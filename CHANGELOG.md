@@ -4,6 +4,13 @@ All notable Musoq package releases are documented here. Release entries are grou
 
 ## Unreleased
 
+## 17.0.24
+
+See the curated release notes for [Musoq Core Engine 17.0.24](release-notes/v17.0.24.md).
+
+- Reduce repeated semantic planning and artifact validation work while binding each request to its current provider.
+- Improve execution costs for segmented projection, selected window aggregates, pattern matching, and ASOF joins with repeated keys.
+
 ## 17.0.23
 
 See the curated release notes for [Musoq Core Engine 17.0.23](release-notes/v17.0.23.md).
