@@ -5,6 +5,8 @@ namespace Musoq.Evaluator.IR.Optimization.Physical;
 
 internal sealed class PhysicalOptimizer
 {
+    private static readonly PlanOptimizationRunner<PhysicalNode> Runner = new(PhysicalOptimizationGroup.Pipeline);
+
     public PhysicalOptimizationResult Optimize(
         PhysicalNode initialPlan,
         PlanProperties initialProperties,
@@ -24,13 +26,13 @@ internal sealed class PhysicalOptimizer
         ArgumentNullException.ThrowIfNull(session);
 
         var trace = new OptimizationTrace();
-        var state = new PhysicalOptimizationState(session);
+        var state = new PhysicalOptimizationState(session, PhysicalPlanningCandidateCollector.Collect(initialPlan));
         var contextState = new OptimizationContextState { PhysicalOptimizationState = state };
         var options = new OptimizationOptions
         {
             StabilityAwareScalarReuseEnabled = session.CompilationOptions.UseStabilityAwareScalarReuse,
         };
-        var result = new PlanOptimizationRunner<PhysicalNode>(PhysicalOptimizationGroup.Pipeline).Run(
+        var result = Runner.Run(
             initialPlan,
             new OptimizationContext(OptimizationStage.PhysicalOptimization, trace, options, contextState)
         );

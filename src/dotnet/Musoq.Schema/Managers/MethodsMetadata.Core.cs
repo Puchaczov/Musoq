@@ -2,7 +2,9 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using Musoq.Plugins;
+using Musoq.Plugins.Attributes;
 
 namespace Musoq.Schema.Managers;
 
@@ -14,7 +16,8 @@ public partial class MethodsMetadata
     private Dictionary<string, string> _normalizedToOriginalMethodNames;
     private ImmutableArray<SqlFunctionDescriptor> _functions;
 
-    private readonly ConcurrentDictionary<MethodInfo, ParameterMetadataInfo> _parameterMetadataCache = new();
+    private static readonly ConditionalWeakTable<MethodInfo, ParameterMetadataInfo> ParameterMetadata = new();
+    private static readonly ConditionalWeakTable<MethodInfo, AggregateDeclaration> AggregateDeclarations = new();
 
     private readonly ConcurrentDictionary<
         MethodResolutionKey,
@@ -35,19 +38,15 @@ public partial class MethodsMetadata
         _normalizedToOriginalMethodNames = new Dictionary<string, string>();
     }
 
-    private ParameterMetadataInfo GetCachedParameterMetadata(MethodInfo method)
+    private static ParameterMetadataInfo GetCachedParameterMetadata(MethodInfo method)
     {
-        return _parameterMetadataCache.GetOrAdd(
+        return ParameterMetadata.GetValue(
             method,
-            static m =>
-            {
-                var parameters = m.GetParameters();
-                return new ParameterMetadataInfo(parameters);
-            }
+            static declaration => new ParameterMetadataInfo(declaration.GetParameters())
         );
     }
 
-    private ParameterInfo[] GetCachedParameters(MethodInfo method)
+    private static ParameterInfo[] GetCachedParameters(MethodInfo method)
     {
         return GetCachedParameterMetadata(method).Parameters;
     }
@@ -55,5 +54,24 @@ public partial class MethodsMetadata
     private int GetCachedMethodIndex(string name, MethodInfo method)
     {
         return _methodIndexCache.TryGetValue((name, method), out var index) ? index : _methods[name].IndexOf(method);
+    }
+
+    private static bool IsAggregateDeclaration(MethodInfo method)
+    {
+        return AggregateDeclarations
+            .GetValue(
+                method,
+                static declaration =>
+                    declaration.GetCustomAttribute<AggregateFunctionAttribute>() is not null
+                        ? AggregateDeclaration.Aggregate
+                        : AggregateDeclaration.Scalar
+            )
+            .IsAggregate;
+    }
+
+    private sealed record AggregateDeclaration(bool IsAggregate)
+    {
+        public static readonly AggregateDeclaration Aggregate = new(true);
+        public static readonly AggregateDeclaration Scalar = new(false);
     }
 }

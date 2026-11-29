@@ -1,7 +1,5 @@
 using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
-using Musoq.Plugins.Attributes;
 using Musoq.Schema.Helpers;
 
 namespace Musoq.Schema.Managers;
@@ -167,7 +165,8 @@ public partial class MethodsMetadata
         }
 
         var methodCount = methods.Count;
-        var candidates = new List<MethodInfo>();
+        var firstCandidate = -1;
+        List<MethodInfo>? candidates = null;
 
         for (var i = 0; i < methodCount; i++)
         {
@@ -177,9 +176,7 @@ public partial class MethodsMetadata
                 continue;
 
             var metadata = GetCachedParameterMetadata(methodInfo);
-            var parameters = metadata
-                .Parameters.Where(static parameter => !parameter.IsDefined(typeof(InjectTypeAttribute)))
-                .ToArray();
+            var parameters = metadata.SqlParameters;
             var optionalParametersCount = metadata.OptionalParametersCount;
             var notAnnotatedParametersCount = metadata.NotAnnotatedParametersCount;
             var paramsParameter = metadata.ParamsParameters;
@@ -249,16 +246,20 @@ public partial class MethodsMetadata
             if (entityType is not null && !IsMethodCompatibleWithEntityType(methodInfo, entityType))
                 continue;
 
+            if (firstCandidate < 0)
+            {
+                firstCandidate = i;
+                continue;
+            }
+
+            candidates ??= [methods[firstCandidate]];
             candidates.Add(methodInfo);
         }
 
-        if (candidates.Count == 0)
-        {
-            index = -1;
-            return false;
-        }
+        index = candidates is null
+            ? firstCandidate
+            : GetCachedMethodIndex(name, SelectBestMethod(name, methodArgs, candidates));
 
-        index = GetCachedMethodIndex(name, SelectBestMethod(name, methodArgs, candidates));
-        return true;
+        return index >= 0;
     }
 }

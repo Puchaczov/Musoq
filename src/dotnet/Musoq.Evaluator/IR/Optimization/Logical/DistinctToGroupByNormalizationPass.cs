@@ -10,6 +10,12 @@ internal sealed class DistinctToGroupByNormalizationPass : IPreLogicalNormalizat
     public OptimizationResult<RootNode> Optimize(RootNode plan, OptimizationContext context)
     {
         ArgumentNullException.ThrowIfNull(plan);
+        if (!ContainsDistinctQuery(plan))
+            return OptimizationResult<RootNode>.NoChange(
+                plan,
+                "No DISTINCT query forms required pre-logical normalization."
+            );
+
         var before = plan.ToString();
 
         var distinctRewriter = new DistinctToGroupByVisitor();
@@ -27,5 +33,17 @@ internal sealed class DistinctToGroupByNormalizationPass : IPreLogicalNormalizat
                 normalized,
                 "No DISTINCT query forms required pre-logical normalization."
             );
+    }
+
+    private static bool ContainsDistinctQuery(Node node)
+    {
+        if (node is QueryNode { Select.IsDistinct: true })
+            return true;
+
+        foreach (var child in ParserNodeChildTraversal.EnumerateChildren(node))
+            if (ContainsDistinctQuery(child))
+                return true;
+
+        return false;
     }
 }

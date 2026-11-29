@@ -12,7 +12,7 @@ internal sealed class AggregateStrategySelectionPass : IPhysicalOptimizationPass
     {
         ArgumentNullException.ThrowIfNull(plan);
         var state = PhysicalOptimizationState.From(context);
-        var rewritten = Rewrite(plan, state);
+        var rewritten = state.HasCandidate(PhysicalPlanningCandidates.Aggregate) ? Rewrite(plan, state) : plan;
 
         return ReferenceEquals(plan, rewritten)
             ? OptimizationResult<PhysicalNode>.NoChange(

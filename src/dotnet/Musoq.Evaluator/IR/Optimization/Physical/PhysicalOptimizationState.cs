@@ -2,8 +2,13 @@ using System.Collections.Generic;
 
 namespace Musoq.Evaluator.IR.Optimization.Physical;
 
-internal sealed class PhysicalOptimizationState(PhysicalOptimizationSession session)
+internal sealed class PhysicalOptimizationState(
+    PhysicalOptimizationSession session,
+    PhysicalPlanningCandidates candidates
+)
 {
+    public bool HasCandidate(PhysicalPlanningCandidates kind) => (candidates & kind) != 0;
+
     public PhysicalOptimizationFacts Facts
     {
         get => session.Facts;

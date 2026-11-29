@@ -7,7 +7,6 @@ using Musoq.Evaluator.IR.Bindings;
 using Musoq.Parser;
 using Musoq.Parser.Nodes;
 using Musoq.Parser.Tokens;
-using Musoq.Plugins.Attributes;
 using static Musoq.Evaluator.Visitors.BuildMetadataAndInferTypesVisitorUtilities;
 
 namespace Musoq.Evaluator.Visitors;
@@ -16,7 +15,7 @@ public partial class BuildMetadataAndInferTypesVisitor
 {
     private static MethodInfo ProcessGenericMethodIfNeeded(MethodInfo method, ArgsListNode args, Type entityType)
     {
-        var isAggregateMethod = method.GetCustomAttribute<AggregateFunctionAttribute>() != null;
+        var isAggregateMethod = IsAggregateDeclarationMethod(method);
 
         if (isAggregateMethod && method.IsGenericMethodDefinition)
             return AggregateDeclarationSpecialization.Bind(
@@ -56,7 +55,7 @@ public partial class BuildMetadataAndInferTypesVisitor
         Func<FunctionToken, ArgsListNode, ArgsListNode?, MethodInfo, string, bool, AccessMethodNode> func
     )
     {
-        var isAggregateMethod = method.GetCustomAttribute<AggregateFunctionAttribute>() != null;
+        var isAggregateMethod = IsAggregateDeclarationMethod(method);
 
         if (isAggregateMethod && _queryState.QueryPart == QueryPart.Where)
             throw new CannotResolveMethodException(
@@ -71,26 +70,9 @@ public partial class BuildMetadataAndInferTypesVisitor
             ThrowFilterOnNonAggregate(node);
 
         if (isAggregateMethod)
-            return ProcessAggregateMethod(node, args, method, context, func);
+            return ProcessAggregateDeclarationMethod(node, args, method, context, func);
 
         return func(node.FunctionToken, args, new ArgsListNode([]), method, context.Alias, canSkipInjectSource);
-    }
-
-    private AccessMethodNode ProcessAggregateMethod(
-        AccessMethodNode node,
-        ArgsListNode args,
-        MethodInfo method,
-        MethodResolutionContext context,
-        Func<FunctionToken, ArgsListNode, ArgsListNode?, MethodInfo, string, bool, AccessMethodNode> func
-    )
-    {
-        if (!IsAggregateDeclarationMethod(method))
-            throw new CannotResolveMethodException(
-                $"Aggregate method {node.Name} must declare a typed AggregateFunctionAttribute.",
-                node.SpanOrEmpty()
-            );
-
-        return ProcessAggregateDeclarationMethod(node, args, method, context, func);
     }
 
     private static bool TryResolveAggregateDeclarationMethod(
@@ -152,11 +134,7 @@ public partial class BuildMetadataAndInferTypesVisitor
 
     private static bool CanUseAggregateDeclarationForArguments(MethodInfo method, ArgsListNode args)
     {
-        var parameters = method.GetParameters();
-        var parentParameterIndex = Array.FindIndex(
-            parameters,
-            static parameter => parameter.GetCustomAttribute<AggregateParentAttribute>() is not null
-        );
+        var parentParameterIndex = AggregateDeclarationMetadata.For(method).FirstParentParameter;
 
         if (parentParameterIndex < 0 || parentParameterIndex >= args.Args.Length)
             return true;
@@ -228,10 +206,10 @@ public partial class BuildMetadataAndInferTypesVisitor
 
     private static IEnumerable<Node> GetAggregateDeclarationValueArguments(MethodInfo method, ArgsListNode args)
     {
-        var parameters = method.GetParameters();
-        for (var index = 0; index < parameters.Length && index < args.Args.Length; index++)
+        var metadata = AggregateDeclarationMetadata.For(method);
+        for (var index = 0; index < metadata.ParameterCount && index < args.Args.Length; index++)
         {
-            if (parameters[index].GetCustomAttribute<AggregateParentAttribute>() is null)
+            if (!metadata.IsParentParameter(index))
                 yield return args.Args[index];
         }
     }
@@ -242,23 +220,14 @@ public partial class BuildMetadataAndInferTypesVisitor
         [NotNullWhen(true)] out Node? parentArgument
     )
     {
-        var parameters = method.GetParameters();
-        for (var index = 0; index < parameters.Length && index < args.Args.Length; index++)
-        {
-            if (parameters[index].GetCustomAttribute<AggregateParentAttribute>() is not null)
-            {
-                parentArgument = args.Args[index];
-                return true;
-            }
-        }
-
-        parentArgument = null;
-        return false;
+        var index = AggregateDeclarationMetadata.For(method).FirstParentParameter;
+        parentArgument = index >= 0 && index < args.Args.Length ? args.Args[index] : null;
+        return parentArgument is not null;
     }
 
     private static bool IsAggregateDeclarationMethod(MethodInfo method)
     {
-        return method.GetCustomAttribute<AggregateFunctionAttribute>() is not null;
+        return AggregateDeclarationMetadata.For(method).IsAggregate;
     }
 
     private static string CreateAggregateIdentifier(AccessMethodNode accessMethod, bool isDistinct)

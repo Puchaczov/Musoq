@@ -5,9 +5,10 @@ using Musoq.Plugins.Attributes;
 
 namespace Musoq.Schema.Managers;
 
-internal readonly struct ParameterMetadataInfo
+internal sealed class ParameterMetadataInfo
 {
     public readonly ParameterInfo[] Parameters;
+    public readonly ParameterInfo[] SqlParameters;
     public readonly int OptionalParametersCount;
     public readonly int NotAnnotatedParametersCount;
     public readonly ParameterInfo[] ParamsParameters;
@@ -17,6 +18,9 @@ internal readonly struct ParameterMetadataInfo
     public ParameterMetadataInfo(ParameterInfo[] parameters)
     {
         Parameters = parameters;
+        SqlParameters = parameters
+            .Where(static parameter => !parameter.IsDefined(typeof(InjectTypeAttribute)))
+            .ToArray();
         OptionalParametersCount = CountOptional(parameters);
         NotAnnotatedParametersCount = CountWithoutInjectType(parameters);
         ParamsParameters = GetParamsParameters(parameters);

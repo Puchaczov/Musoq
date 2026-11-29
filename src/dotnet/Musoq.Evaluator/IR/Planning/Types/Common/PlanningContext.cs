@@ -29,5 +29,9 @@ internal sealed partial record PlanningContext(
 {
     internal bool IsSubquery { get; init; }
 
+    internal RequiredColumnUsageTemplate? RequiredColumnTemplate { get; init; }
+
+    internal Func<string, IDisposable>? BeginPhase { get; init; }
+
     public LogicalNode LogicalPlan => LogicalArtifacts.OptimizedLogicalPlan;
 }

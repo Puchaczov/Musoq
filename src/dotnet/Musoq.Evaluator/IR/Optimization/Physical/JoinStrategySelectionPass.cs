@@ -13,7 +13,7 @@ internal sealed class JoinStrategySelectionPass : IPhysicalOptimizationPass
     {
         ArgumentNullException.ThrowIfNull(plan);
         var state = PhysicalOptimizationState.From(context);
-        var rewritten = Rewrite(plan, state);
+        var rewritten = state.HasCandidate(PhysicalPlanningCandidates.Join) ? Rewrite(plan, state) : plan;
 
         return ReferenceEquals(plan, rewritten)
             ? OptimizationResult<PhysicalNode>.NoChange(plan, "No join candidates were present in the physical plan.")

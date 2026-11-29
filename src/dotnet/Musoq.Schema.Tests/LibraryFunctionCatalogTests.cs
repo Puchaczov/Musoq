@@ -80,6 +80,28 @@ public sealed class LibraryFunctionCatalogTests
         Assert.AreEqual(typeof(CombinedLibrary), window.DeclaringType);
     }
 
+    [TestMethod]
+    public void FilteredAggregateLookup_WhenRepeated_ShouldEvaluateTheCurrentFilter()
+    {
+        var first = new MethodsManager();
+        var second = new MethodsManager();
+        first.RegisterLibraries(new AggregateOverrideLibrary());
+        second.RegisterLibraries(new AggregateOverrideLibrary());
+
+        var allowed = true;
+        Assert.IsTrue(first.TryGetAggregationMethod("measure", [typeof(int?)], null, _ => allowed, out var match));
+        Assert.IsNotNull(match);
+        Assert.AreEqual(typeof(AggregateOverrideLibrary), match.DeclaringType);
+
+        allowed = false;
+        Assert.IsFalse(first.TryGetAggregationMethod("measure", [typeof(int?)], null, _ => allowed, out _));
+        Assert.IsFalse(second.TryGetAggregationMethod("measure", [typeof(int?)], null, _ => allowed, out _));
+
+        allowed = true;
+        Assert.IsTrue(second.TryGetAggregationMethod("measure", [typeof(int?)], null, _ => allowed, out var other));
+        Assert.AreEqual(match, other);
+    }
+
     public class CombinedLibrary : LibraryBase
     {
         [AggregateFunction(typeof(SumAggregateKernel<int>))]

@@ -6,6 +6,7 @@ using Musoq.Converter.Build;
 using Musoq.Converter.Tests.Components;
 using Musoq.Evaluator;
 using Musoq.Evaluator.IR.CodeGeneration;
+using Musoq.Parser.Diagnostics;
 using Musoq.Schema;
 
 namespace Musoq.Converter.Tests;
@@ -15,7 +16,7 @@ namespace Musoq.Converter.Tests;
 public sealed class CompileTimeCancellationContractTests
 {
     [TestMethod]
-    public void SemanticCacheSnapshot_ShouldClearTransientInvocationTokens()
+    public void SemanticPreparationHit_ShouldKeepPlanningRequestTokensTransient()
     {
         var query = $"select i.Value from #artifact.items() i where i.Value = '{Guid.NewGuid():N}'";
         var provider = new ArtifactSchemaProvider(new ArtifactSchema("snapshot"));
@@ -41,13 +42,10 @@ public sealed class CompileTimeCancellationContractTests
             result.CompiledQuery?.Dispose();
         }
 
-        var key = SemanticTemplateCache.CreateKey(
-            CreateSemanticCacheInput(query, provider, options),
-            CancellationToken.None
-        );
-        Assert.IsNotNull(key);
-        Assert.IsTrue(key.HasValue);
-        Assert.IsTrue(SemanticTemplateCache.TryGet(key.Value, CancellationToken.None, out var snapshot));
+        var key = new SemanticTemplateCacheKey(query, ParsedQueryTemplateCache.DefaultParserContract);
+        Assert.IsTrue(SemanticTemplateCache.TryGet(key, CancellationToken.None, out _));
+
+        var snapshot = result.BuildItems!.SemanticArtifacts;
         Assert.IsNotEmpty(snapshot.SourcePlanRequestsPerSchema);
         Assert.IsTrue(
             snapshot.SourcePlanRequestsPerSchema.Values.All(static request =>
@@ -65,25 +63,31 @@ public sealed class CompileTimeCancellationContractTests
     public void SemanticCacheKey_ShouldNotVaryWithInvocationToken()
     {
         var query = $"select i.Value from #artifact.items() i where i.Value = '{Guid.NewGuid():N}'";
-        var provider = new ArtifactSchemaProvider(new ArtifactSchema("key"));
-        var options = new CompilationOptions();
         using var firstCancellation = new CancellationTokenSource();
         using var secondCancellation = new CancellationTokenSource();
 
-        var first = SemanticTemplateCache.CreateKey(
-            CreateSemanticCacheInput(query, provider, options),
-            firstCancellation.Token
+        var context = TransformPipelineContext.From(
+            new BuildItems
+            {
+                RawQuery = query,
+                AssemblyName = "CancellationKey",
+                SchemaProvider = new ArtifactSchemaProvider(new ArtifactSchema("key")),
+                DiagnosticContext = new DiagnosticContext(new SourceText(query)),
+                CancellationToken = firstCancellation.Token,
+                EmitPdb = false,
+            }
         );
+        var first = SemanticTemplateCache.CreateKey(query, context);
         var second = SemanticTemplateCache.CreateKey(
-            CreateSemanticCacheInput(query, provider, options),
-            secondCancellation.Token
+            query,
+            context with
+            {
+                CancellationToken = secondCancellation.Token,
+            }
         );
 
-        Assert.IsNotNull(first);
         Assert.IsTrue(first.HasValue);
-        Assert.IsNotNull(second);
-        Assert.IsTrue(second.HasValue);
-        Assert.AreEqual(first.Value, second.Value);
+        Assert.AreEqual(first, second);
     }
 
     [TestMethod]
@@ -154,29 +158,5 @@ public sealed class CompileTimeCancellationContractTests
         {
             result.CompiledQuery?.Dispose();
         }
-    }
-
-    private static SemanticTemplateCacheInput CreateSemanticCacheInput(
-        string query,
-        ISchemaProvider provider,
-        CompilationOptions options
-    )
-    {
-        return new SemanticTemplateCacheInput(
-            query,
-            provider,
-            options,
-            CompilationPurpose.Execution,
-            ExecutionTargetIds.CSharpClr,
-            QueryResultMode.Table,
-            null,
-            false,
-            null,
-            false,
-            false,
-            false,
-            [],
-            typeof(SchemaRegistry).AssemblyQualifiedName!
-        );
     }
 }

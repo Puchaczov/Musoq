@@ -16,7 +16,9 @@ internal static partial class PlanningPropertyDeriver
         var decisions = new List<PlanningDecision>();
         var scans = CollectSchemaScans(context.LogicalPlan, context.CancellationToken);
         context.CancellationToken.ThrowIfCancellationRequested();
-        var requiredColumnUsageResult = RequiredColumnUsagePlanner.Plan(context.LogicalPlan, context.CancellationToken);
+        var requiredColumnUsageResult = context is { IsSubquery: false, RequiredColumnTemplate: { } template }
+            ? template.Resolve(context.LogicalPlan, context.CancellationToken, context.BeginPhase)
+            : RequiredColumnUsagePlanner.Plan(context.LogicalPlan, context.CancellationToken);
         context.CancellationToken.ThrowIfCancellationRequested();
         decisions.AddRange(requiredColumnUsageResult.Decisions);
         var requiredColumnsByAlias = requiredColumnUsageResult.RequiredColumnsByAlias;
@@ -28,13 +30,13 @@ internal static partial class PlanningPropertyDeriver
         );
         context.CancellationToken.ThrowIfCancellationRequested();
         var pushedPredicates = sourcePredicatePlanningResult.PushedPredicatesBySourceId;
-        var preliminaryDecisions = new List<PlanningDecision>();
+        var projectionDecisions = new List<PlanningDecision>(scans.Count);
         var sources = CreateSourceProperties(
             context,
             scans,
             requiredColumnUsageResult,
             pushedPredicates,
-            preliminaryDecisions
+            projectionDecisions
         );
         context.CancellationToken.ThrowIfCancellationRequested();
         var sourceInteractionForMovement = SourceInteractionPlanner.Plan(
@@ -60,12 +62,17 @@ internal static partial class PlanningPropertyDeriver
         context.CancellationToken.ThrowIfCancellationRequested();
         decisions.AddRange(predicateMovementPlanningResult.Decisions);
 
+        var predicatePlansBeforeMovement = sourcePredicatePlanningResult.PlansBySourceId;
         sourcePredicatePlanningResult = SourcePredicatePlanner.ExpandWithPredicateMovements(
             sourcePredicatePlanningResult,
             sources,
             predicateMovementPlanningResult.Plans
         );
         context.CancellationToken.ThrowIfCancellationRequested();
+        var predicatePlansChanged = !ReferenceEquals(
+            predicatePlansBeforeMovement,
+            sourcePredicatePlanningResult.PlansBySourceId
+        );
         sourcePredicatePlanningResult = sourcePredicatePlanningResult with
         {
             PlansBySourceId = sourcePredicatePlanningResult.PlansBySourceId.ToDictionary(
@@ -75,8 +82,12 @@ internal static partial class PlanningPropertyDeriver
             ),
         };
         decisions.AddRange(sourcePredicatePlanningResult.Decisions);
-        pushedPredicates = sourcePredicatePlanningResult.PushedPredicatesBySourceId;
-        sources = CreateSourceProperties(context, scans, requiredColumnUsageResult, pushedPredicates, decisions);
+        decisions.AddRange(projectionDecisions);
+        var expandedPredicates = sourcePredicatePlanningResult.PushedPredicatesBySourceId;
+        if (!ReferenceEquals(expandedPredicates, pushedPredicates))
+            ApplyExpandedSourcePredicates(sources, expandedPredicates, context.CancellationToken);
+
+        pushedPredicates = expandedPredicates;
         context.CancellationToken.ThrowIfCancellationRequested();
         var projectedColumns = new Dictionary<string, string[]>(StringComparer.Ordinal);
         foreach (var source in sources.Values)
@@ -96,12 +107,10 @@ internal static partial class PlanningPropertyDeriver
         }
 
         context.CancellationToken.ThrowIfCancellationRequested();
-        var sourceInteractionPlanningResult = SourceInteractionPlanner.Plan(
-            context,
-            scans,
-            sources,
-            sourcePredicatePlanningResult.PlansBySourceId
-        );
+        // Interaction facts use the negotiated predicate shape and do not consume its regex timeout.
+        var sourceInteractionPlanningResult = predicatePlansChanged
+            ? SourceInteractionPlanner.Plan(context, scans, sources, sourcePredicatePlanningResult.PlansBySourceId)
+            : sourceInteractionForMovement;
         context.CancellationToken.ThrowIfCancellationRequested();
         decisions.AddRange(sourceInteractionPlanningResult.Decisions);
         var sourcePlanningResult = SourcePlanningPlanner.Plan(

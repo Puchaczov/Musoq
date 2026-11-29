@@ -15,6 +15,7 @@ internal static class TargetArtifactSemanticFactsFactory
         ArgumentNullException.ThrowIfNull(items);
         cancellationToken.ThrowIfCancellationRequested();
 
+        var sourcePlanning = items.PlanningResult?.Facts.SourcePlanning;
         var facts = new TargetArtifactSemanticFacts(
             items.QueryResultMode,
             items.OutputType,
@@ -25,10 +26,7 @@ internal static class TargetArtifactSemanticFactsFactory
             items.SourcePlanRequestsPerSchema.ToDictionary(
                 entry => entry.Key,
                 entry =>
-                    items.PlanningResult?.Properties.SourcePlanRequestsBySourceId.TryGetValue(
-                        entry.Key.Id,
-                        out var planned
-                    ) == true
+                    sourcePlanning?.SourcePlanRequestsBySourceId.TryGetValue(entry.Key.Id, out var planned) == true
                     && planned.RequestedComputedProjections.Count > 0
                         ? entry.Value with
                         {
@@ -37,11 +35,11 @@ internal static class TargetArtifactSemanticFactsFactory
                         : entry.Value
             ),
             cancellationToken,
-            items.PlanningResult?.Facts.SourcePlanning.SourceDescriptorsBySourceId.ToDictionary(
+            sourcePlanning?.SourceDescriptorsBySourceId.ToDictionary(
                 static source => source.Key,
                 static source => source.Value.ExecutionPermissions
             ),
-            items.PlanningResult?.Properties.SourcePlanResultsBySourceId
+            sourcePlanning?.SourcePlanResultsBySourceId
         );
 
         cancellationToken.ThrowIfCancellationRequested();

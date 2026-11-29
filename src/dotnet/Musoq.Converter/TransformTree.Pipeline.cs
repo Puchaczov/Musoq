@@ -1,5 +1,4 @@
 using Musoq.Evaluator;
-using Musoq.Evaluator.IR.Optimization.Logical;
 using Musoq.Evaluator.TemporarySchemas;
 using Musoq.Evaluator.Visitors;
 using Musoq.Evaluator.Visitors.Helpers.CteDependencyGraph;
@@ -15,33 +14,8 @@ public partial class TransformTree(BuildChain successor, ILoggerResolver loggerR
         ArgumentNullException.ThrowIfNull(items);
         items.CancellationToken.ThrowIfCancellationRequested();
         var telemetry = EvaluatorPerformanceTelemetry.BeginPhase("semantic-pipeline");
-        IDisposable? semanticCacheFlight = null;
         try
         {
-            var semanticCacheKey = SemanticTemplateCache.CreateKey(
-                new SemanticTemplateCacheInput(
-                    items.RawQuery,
-                    items.SchemaProvider,
-                    items.CompilationOptions,
-                    items.CompilationPurpose,
-                    items.ExecutionTarget,
-                    items.QueryResultMode,
-                    items.OutputType,
-                    items.EmitPdb,
-                    items.InterpreterSourceCode,
-                    items.HasDeclaredSourceRuntimeSettings,
-                    items.HasSourceRuntimeSettingValues,
-                    items.CreateBuildMetadataAndInferTypesVisitor is not null,
-                    items.AdditionalReferenceTypes,
-                    items.SchemaRegistry?.GetType().AssemblyQualifiedName ?? string.Empty
-                ),
-                items.CancellationToken
-            );
-            semanticCacheFlight = semanticCacheKey is { } key
-                ? SemanticTemplateCache.Acquire(key, items.CancellationToken)
-                : null;
-            if (items.RetainSemanticCacheState)
-                items.SemanticCacheFlight = semanticCacheFlight;
             var context = TransformPipelineContext.From(items) with
             {
                 SchemaProvider = new TransitionSchemaProvider(items.SchemaProvider),
@@ -49,188 +23,132 @@ public partial class TransformTree(BuildChain successor, ILoggerResolver loggerR
             context.CancellationToken.ThrowIfCancellationRequested();
             items.SchemaProvider = context.SchemaProvider;
 
-            SemanticBuildArtifacts? semanticArtifacts = null;
-            if (
-                semanticCacheKey is { } cachedKey
-                && SemanticTemplateCache.TryGet(cachedKey, items.CancellationToken, out var cachedArtifacts)
-            )
-            {
-                context.CancellationToken.ThrowIfCancellationRequested();
-                DiagnosticReplay.AddMissing(context.DiagnosticContext, cachedArtifacts.Phase.Diagnostics);
-                if (context.SourceText is { } sourceText)
-                {
-                    RegexPatternAdvisoryAnalyzer.SuppressLexicalDiagnostics(
-                        cachedArtifacts.Phase.ParsedQuery,
-                        sourceText,
-                        context.DiagnosticContext
-                    );
-                }
+            var parsedQueryTree = items.ParseArtifacts.RawQueryTree;
+            var semanticKey = items.RetainSemanticCacheState
+                ? SemanticTemplateCache.CreateKey(items.RawQuery, context)
+                : null;
+            var (preparation, publication) = PrepareSemanticQuery(parsedQueryTree, context, semanticKey);
+            items.SemanticCachePublication = publication;
+            if (preparation is null)
+                return;
 
-                semanticArtifacts = cachedArtifacts with
-                {
-                    CteExecutionPlan = context.CompilationOptions.UseCteParallelization
-                        ? ComputeCteExecutionPlan(cachedArtifacts.TransformedQueryTree, context.CancellationToken)
-                        : null,
-                };
-                items.CteExecutionPlan = semanticArtifacts.CteExecutionPlan;
-                items.SemanticArtifacts = semanticArtifacts;
+            var normalizedQueryTree = preparation.NormalizedRoot;
+            var queryTree = normalizedQueryTree;
+            context = context.AppendTrace(preparation.Trace);
+            var metadataVisitor = CreateMetadataVisitor(context, preparation.RawColumns);
+            SemanticMetadataPhaseResult? metadataPhase = null;
+            try
+            {
+                using (EvaluatorPerformanceTelemetry.BeginPhase("semantic.metadata-binding"))
+                    metadataPhase = new SemanticMetadataPhaseCoordinator().Analyze(
+                        queryTree,
+                        metadataVisitor,
+                        parsedQueryTree
+                    );
+                queryTree = metadataPhase.Query;
+                context.CancellationToken.ThrowIfCancellationRequested();
             }
-            else
+            catch (Exception ex)
             {
-                ParseBuildArtifacts parseArtifacts = items.ParseArtifacts;
-                var parsedQueryTree = parseArtifacts.RawQueryTree;
-                var queryTree = parsedQueryTree;
-                PreLogicalNormalizationResult? normalization;
-                context.CancellationToken.ThrowIfCancellationRequested();
-                using (EvaluatorPerformanceTelemetry.BeginPhase("semantic.normalization"))
-                    normalization = NormalizeQuery(queryTree, context.DiagnosticContext);
-                if (normalization == null)
-                    return;
-                var normalizedQueryTree = normalization.NormalizedRoot;
-                context.CancellationToken.ThrowIfCancellationRequested();
-                queryTree = normalizedQueryTree;
-                context = context.AppendTrace(normalization.Trace);
-                ExtractRawColumnsVisitor extractColumnsVisitor;
-                using (EvaluatorPerformanceTelemetry.BeginPhase("semantic.raw-columns"))
-                {
-                    extractColumnsVisitor = new ExtractRawColumnsVisitor();
-                    queryTree.Accept(new ExtractRawColumnsTraverseVisitor(extractColumnsVisitor));
-                }
-                context.CancellationToken.ThrowIfCancellationRequested();
-
-                var metadataVisitor = CreateMetadataVisitor(context, extractColumnsVisitor.Columns);
-                SemanticMetadataPhaseResult? metadataPhase = null;
-                try
-                {
-                    using (EvaluatorPerformanceTelemetry.BeginPhase("semantic.metadata-binding"))
-                        metadataPhase = new SemanticMetadataPhaseCoordinator().Analyze(
-                            queryTree,
-                            metadataVisitor,
-                            parsedQueryTree
-                        );
-                    queryTree = metadataPhase.Query;
-                    context.CancellationToken.ThrowIfCancellationRequested();
-                }
-                catch (Exception ex)
-                {
-                    if (ex is OperationCanceledException)
-                        throw;
-
-                    context.CancellationToken.ThrowIfCancellationRequested();
-
-                    DataSourceDiagnosticReporter.ReportOrRethrowProviderFailure(ex, context.DiagnosticContext);
-
-                    if (EvaluatorExceptionTaxonomy.IsExpectedQueryFailure(ex) && !context.DiagnosticContext.HasErrors)
-                        context.DiagnosticContext.ReportException(ex);
-                    else if (
-                        !context.DiagnosticContext.HasErrors && !EvaluatorExceptionTaxonomy.IsExpectedQueryFailure(ex)
-                    )
-                        context.DiagnosticContext.ReportException(InternalDiagnosticException.ForCompiler(ex));
-                }
-
-                if (context.DiagnosticContext.HasErrors || metadataPhase is null)
-                    return;
-
-                context.CancellationToken.ThrowIfCancellationRequested();
-                new SemanticAdvisoryPhaseCoordinator().Analyze(
-                    metadataPhase.Query,
-                    metadataPhase.Metadata,
-                    context.DiagnosticContext,
-                    normalizedQueryTree,
-                    parsedQueryTree,
-                    context.CancellationToken
-                );
-
-                if (context.DiagnosticContext.HasErrors)
-                    return;
+                if (ex is OperationCanceledException)
+                    throw;
 
                 context.CancellationToken.ThrowIfCancellationRequested();
 
-                var metadataQueryTree = queryTree;
-                var semanticMetadata = metadataPhase.Metadata;
+                DataSourceDiagnosticReporter.ReportOrRethrowProviderFailure(ex, context.DiagnosticContext);
 
-                CteExecutionPlan? cteExecutionPlan;
-                context.CancellationToken.ThrowIfCancellationRequested();
-                using (EvaluatorPerformanceTelemetry.BeginPhase("semantic.cte-facts"))
-                    cteExecutionPlan = context.CompilationOptions.UseCteParallelization
-                        ? ComputeCteExecutionPlan(queryTree, context.CancellationToken)
-                        : null;
-                context.CancellationToken.ThrowIfCancellationRequested();
-                items.CteExecutionPlan = cteExecutionPlan;
+                if (EvaluatorExceptionTaxonomy.IsExpectedQueryFailure(ex) && !context.DiagnosticContext.HasErrors)
+                    context.DiagnosticContext.ReportException(ex);
+                else if (!context.DiagnosticContext.HasErrors && !EvaluatorExceptionTaxonomy.IsExpectedQueryFailure(ex))
+                    context.DiagnosticContext.ReportException(InternalDiagnosticException.ForCompiler(ex));
+            }
 
-                var metadataScopeArtifact = metadataPhase.Scope;
-                RootNode rewrittenQueryTree;
-                try
-                {
-                    context.CancellationToken.ThrowIfCancellationRequested();
-                    using (EvaluatorPerformanceTelemetry.BeginPhase("semantic.rewrite"))
-                        rewrittenQueryTree = new SemanticRewritePhaseCoordinator().Rewrite(
-                            queryTree,
-                            metadataScopeArtifact,
-                            context.CompilationOptions
-                        );
-                }
-                catch (Exception ex) when (EvaluatorExceptionTaxonomy.IsExpectedQueryFailure(ex))
-                {
-                    context.CancellationToken.ThrowIfCancellationRequested();
-                    if (!context.DiagnosticContext.HasErrors)
-                        context.DiagnosticContext.ReportException(ex);
-                    return;
-                }
-                queryTree = rewrittenQueryTree;
-                context.CancellationToken.ThrowIfCancellationRequested();
+            if (context.DiagnosticContext.HasErrors || metadataPhase is null)
+                return;
 
-                using (EvaluatorPerformanceTelemetry.BeginPhase("semantic.artifact-freeze"))
-                    semanticArtifacts = BuildSemanticArtifacts(
-                        parsedQueryTree,
-                        normalizedQueryTree,
-                        metadataQueryTree,
-                        rewrittenQueryTree,
-                        semanticMetadata,
-                        metadataScopeArtifact,
-                        cteExecutionPlan,
-                        context.DiagnosticContext.Diagnostics,
-                        context.CancellationToken
-                    );
-                items.SemanticArtifacts = semanticArtifacts;
+            context.CancellationToken.ThrowIfCancellationRequested();
+            new SemanticAdvisoryPhaseCoordinator().Analyze(
+                metadataPhase.Query,
+                metadataPhase.Metadata,
+                context.DiagnosticContext,
+                normalizedQueryTree,
+                parsedQueryTree,
+                context.CancellationToken
+            );
+
+            if (context.DiagnosticContext.HasErrors)
+                return;
+
+            context.CancellationToken.ThrowIfCancellationRequested();
+
+            var metadataQueryTree = queryTree;
+            var semanticMetadata = metadataPhase.Metadata;
+
+            CteExecutionPlan? cteExecutionPlan;
+            context.CancellationToken.ThrowIfCancellationRequested();
+            using (EvaluatorPerformanceTelemetry.BeginPhase("semantic.cte-facts"))
+                cteExecutionPlan = context.CompilationOptions.UseCteParallelization
+                    ? ComputeCteExecutionPlan(queryTree, context.CancellationToken)
+                    : null;
+            context.CancellationToken.ThrowIfCancellationRequested();
+            items.CteExecutionPlan = cteExecutionPlan;
+
+            var metadataScopeArtifact = metadataPhase.Scope;
+            RootNode rewrittenQueryTree;
+            try
+            {
                 context.CancellationToken.ThrowIfCancellationRequested();
-                bool sourceContractsValid;
-                using (EvaluatorPerformanceTelemetry.BeginPhase("semantic.source-contracts"))
-                    sourceContractsValid = ValidateGeneratedExecutionSourceContracts(
-                        context,
+                using (EvaluatorPerformanceTelemetry.BeginPhase("semantic.rewrite"))
+                    rewrittenQueryTree = new SemanticRewritePhaseCoordinator().Rewrite(
                         queryTree,
                         metadataScopeArtifact,
-                        semanticMetadata,
-                        semanticArtifacts
+                        context.CompilationOptions
                     );
-                context.CancellationToken.ThrowIfCancellationRequested();
-                if (!sourceContractsValid)
-                    return;
-
-                if (
-                    semanticCacheKey is { } publishKey
-                    && !semanticArtifacts.HasDeclaredSourceRuntimeSettings
-                    && !semanticArtifacts.HasSourceRuntimeSettingValues
-                )
-                {
-                    context.CancellationToken.ThrowIfCancellationRequested();
-                    items.SemanticCachePublication = SemanticTemplateCache.PreparePublication(
-                        publishKey,
-                        semanticArtifacts with
-                        {
-                            CteExecutionPlan = null,
-                        },
-                        context.CancellationToken
-                    );
-                }
             }
+            catch (Exception ex) when (EvaluatorExceptionTaxonomy.IsExpectedQueryFailure(ex))
+            {
+                context.CancellationToken.ThrowIfCancellationRequested();
+                if (!context.DiagnosticContext.HasErrors)
+                    context.DiagnosticContext.ReportException(ex);
+                return;
+            }
+            queryTree = rewrittenQueryTree;
+            context.CancellationToken.ThrowIfCancellationRequested();
+
+            SemanticBuildArtifacts semanticArtifacts;
+            using (EvaluatorPerformanceTelemetry.BeginPhase("semantic.artifact-freeze"))
+                semanticArtifacts = BuildSemanticArtifacts(
+                    parsedQueryTree,
+                    normalizedQueryTree,
+                    metadataQueryTree,
+                    rewrittenQueryTree,
+                    semanticMetadata,
+                    metadataScopeArtifact,
+                    cteExecutionPlan,
+                    context.DiagnosticContext.Diagnostics,
+                    context.CancellationToken
+                );
+            items.SemanticArtifacts = semanticArtifacts;
+            context.CancellationToken.ThrowIfCancellationRequested();
+            bool sourceContractsValid;
+            using (EvaluatorPerformanceTelemetry.BeginPhase("semantic.source-contracts"))
+                sourceContractsValid = ValidateGeneratedExecutionSourceContracts(
+                    context,
+                    queryTree,
+                    metadataScopeArtifact,
+                    semanticMetadata,
+                    semanticArtifacts
+                );
+            context.CancellationToken.ThrowIfCancellationRequested();
+            if (!sourceContractsValid)
+                return;
 
             var scopeArtifact = semanticArtifacts.ScopeArtifact;
 
             PlanningStageBuildResult? planningStage;
             context.CancellationToken.ThrowIfCancellationRequested();
             using (EvaluatorPerformanceTelemetry.BeginPhase("semantic.planning"))
-                planningStage = BuildPlans(semanticArtifacts, context);
+                planningStage = BuildPlans(semanticArtifacts, context, preparation.RequiredColumns);
             context.CancellationToken.ThrowIfCancellationRequested();
             PlanningBuildArtifacts? planningArtifacts = null;
             if (planningStage != null)
@@ -238,7 +156,7 @@ public partial class TransformTree(BuildChain successor, ILoggerResolver loggerR
                 context = planningStage.Context;
                 semanticArtifacts = planningStage.SemanticArtifacts;
                 planningArtifacts = planningStage.Artifacts;
-                items.SemanticArtifacts = semanticArtifacts;
+                items.UsedWhereNodes = semanticArtifacts.UsedWhereNodes;
                 items.PlanningArtifacts = planningArtifacts;
                 if (
                     PlannedInterpretationReaders.Generate(
@@ -288,12 +206,6 @@ public partial class TransformTree(BuildChain successor, ILoggerResolver loggerR
         }
         finally
         {
-            if (!items.RetainSemanticCacheState)
-            {
-                SemanticTemplateCache.Discard(items.SemanticCachePublication);
-                semanticCacheFlight?.Dispose();
-            }
-
             telemetry.Dispose();
         }
 

@@ -13,7 +13,7 @@ internal sealed class WindowMaterializationPass : IPhysicalOptimizationPass
     {
         ArgumentNullException.ThrowIfNull(plan);
         var state = PhysicalOptimizationState.From(context);
-        var rewritten = Rewrite(plan, state);
+        var rewritten = state.HasCandidate(PhysicalPlanningCandidates.Window) ? Rewrite(plan, state) : plan;
 
         return ReferenceEquals(plan, rewritten)
             ? OptimizationResult<PhysicalNode>.NoChange(plan, "No window inputs required materialization changes.")

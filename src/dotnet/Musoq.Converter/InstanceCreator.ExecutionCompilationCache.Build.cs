@@ -35,10 +35,12 @@ public static partial class InstanceCreator
 
         var diagnosticContext = new DiagnosticContext(new SourceText(script));
         var items = CreateBuildItems(script, assemblyName, schemaProvider, diagnosticContext, cancellationToken);
+        using var semanticCacheScope = new SemanticCacheScope(items);
         items.EmitPdb = Debugger.IsAttached;
         items.CompilationOptions = compilationOptions;
         items.EnableContextualExecution = true;
         items.StopAfterPlanning = true;
+        items.RetainSemanticCacheState = true;
 
         Exception? caughtException = null;
         var cachedBuildStarted = Stopwatch.GetTimestamp();
@@ -135,7 +137,7 @@ public static partial class InstanceCreator
             compiledQuery = new CompiledQuery(runnable);
             runnable = null;
             cancellationToken.ThrowIfCancellationRequested();
-
+            CompleteSemanticCache(items, commit: true, cancellationToken: CancellationToken.None);
             return BuildResult.Success(compiledQuery, diagnostics, script, items);
         }
         catch (OperationCanceledException)

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Threading;
 using Musoq.Evaluator.Visitors;
+using Musoq.Evaluator.Visitors.Helpers.Subqueries;
 using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Nodes;
 
@@ -183,9 +184,31 @@ internal static class ParsedQueryTemplateCache
 
     internal static RootNode CloneForCompilation(RootNode root)
     {
-        var visitor = new CloneQueryVisitor();
-        root.Accept(new CloneTraverseVisitor(visitor));
+        var visitor = new CompilationSyntaxCloneVisitor();
+        root.Accept(new CompilationSyntaxCloneTraversal(visitor));
         return visitor.Root;
+    }
+
+    private sealed class CompilationSyntaxCloneTraversal(CompilationSyntaxCloneVisitor visitor)
+        : CloneTraverseVisitor(visitor)
+    {
+        public override void Visit(WindowFunctionNode node)
+        {
+            node.FunctionCall.Accept(this);
+            node.WindowSpecification?.Accept(this);
+            node.Accept(Visitor);
+        }
+    }
+
+    private sealed class CompilationSyntaxCloneVisitor : CloneQueryVisitor
+    {
+        public override void Visit(WindowFunctionNode node)
+        {
+            var copy = SubqueryWindowCloner.Clone(node, Nodes);
+            if (node.ReturnType is { } returnType)
+                copy.SetReturnType(returnType);
+            Nodes.Push(copy);
+        }
     }
 
     private static ParsedQueryTemplate CloneTemplate(CacheEntry entry)

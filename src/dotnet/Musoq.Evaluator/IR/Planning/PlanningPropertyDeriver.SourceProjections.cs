@@ -9,6 +9,20 @@ namespace Musoq.Evaluator.IR.Planning;
 
 internal static partial class PlanningPropertyDeriver
 {
+    private static void ApplyExpandedSourcePredicates(
+        Dictionary<string, SourcePlanProperties> sources,
+        IReadOnlyDictionary<string, IrExpression[]> expandedPredicates,
+        CancellationToken cancellationToken
+    )
+    {
+        foreach (var (sourceId, predicates) in expandedPredicates)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (sources.TryGetValue(sourceId, out var source) && !ReferenceEquals(source.PushedPredicates, predicates))
+                sources[sourceId] = source with { PushedPredicates = predicates };
+        }
+    }
+
     private static Dictionary<string, ISchemaColumn[]> CreateProjectedSchemaColumns(
         IReadOnlyDictionary<string, SourcePlanProperties> sources,
         CancellationToken cancellationToken

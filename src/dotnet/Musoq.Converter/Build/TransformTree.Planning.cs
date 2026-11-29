@@ -49,13 +49,16 @@ public partial class TransformTree
 
     private static PlanningStageBuildResult? BuildPlans(
         SemanticBuildArtifacts semantic,
-        TransformPipelineContext context
+        TransformPipelineContext context,
+        RequiredColumnUsageTemplate? requiredColumns
     )
     {
         try
         {
             context.CancellationToken.ThrowIfCancellationRequested();
-            var aliasKeyedColumns = CreateAliasKeyedInferredColumns(semantic.Phase.Metadata, context.CancellationToken);
+            var aliasKeyedColumns =
+                semantic.PipelineInferredColumns
+                ?? CreateAliasKeyedInferredColumns(semantic.Phase.Metadata, context.CancellationToken);
             var sourcePlanRequests = new Dictionary<SchemaFromNode, SourcePlanRequest>();
             foreach (var pair in semantic.SourcePlanRequestsPerSchema)
             {
@@ -68,7 +71,7 @@ public partial class TransformTree
                 return null;
             context.CancellationToken.ThrowIfCancellationRequested();
             var planningScope = semantic.ScopeArtifact.CreateScope();
-            var executionShapes = ExecutionShapeResolverFactory.Create(semantic, context.SchemaRegistry);
+            var executionShapes = ExecutionShapeResolverFactory.Create(semantic, context.SchemaRegistry, planningScope);
             var planningContext = new PlanningContext(
                 logicalArtifacts,
                 context.CompilationOptions,
@@ -76,7 +79,7 @@ public partial class TransformTree
                 semantic.UsedColumns,
                 semantic.UsedWhereNodes,
                 sourcePlanRequests,
-                semantic.PipelineInferredColumns ?? aliasKeyedColumns,
+                aliasKeyedColumns,
                 semantic.PipelineUsedColumns
                     ?? new Dictionary<string, IReadOnlySet<string>>(StringComparer.OrdinalIgnoreCase),
                 planningScope,
@@ -87,14 +90,17 @@ public partial class TransformTree
             {
                 CancellationToken = context.CancellationToken,
                 SourceContractDiagnosticLocationsBySource = semantic.SourceContractDiagnosticLocationsPerSchema,
+                RequiredColumnTemplate = requiredColumns,
+                BeginPhase = EvaluatorPerformanceTelemetry.IsEnabled
+                    ? static name => EvaluatorPerformanceTelemetry.BeginPhase(name)
+                    : null,
             };
 
-            var planner = new QueryPlanner();
             var physicalPhase = EvaluatorPerformanceTelemetry.BeginPhase("semantic.physical-plan");
             PlanningResult planningResult;
             try
             {
-                planningResult = planner.Plan(planningContext);
+                planningResult = new QueryPlanner().Plan(planningContext);
             }
             finally
             {
@@ -186,7 +192,7 @@ public partial class TransformTree
 
     private static LogicalPlanningArtifacts? BuildLogicalPlanMeasured(
         RootNode queryTree,
-        Dictionary<string, ISchemaColumn[]> aliasKeyedColumns,
+        IReadOnlyDictionary<string, ISchemaColumn[]> aliasKeyedColumns,
         TransformPipelineContext context
     )
     {

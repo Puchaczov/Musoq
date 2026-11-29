@@ -188,11 +188,13 @@ public static partial class InstanceCreator
 
         var diagnosticContext = new DiagnosticContext(new SourceText(script));
         var items = CreateBuildItems(script, assemblyName, schemaProvider, diagnosticContext, cancellationToken);
+        using var semanticCacheScope = new SemanticCacheScope(items);
         items.ExecutionTarget = executionTarget;
         items.CompilationPurpose = CompilationPurpose.PortableArtifactPackaging;
         items.EmitPdb = Debugger.IsAttached;
         items.FinalizationPurpose = TargetFinalizationPurpose.PortableArtifactPackaging;
         items.CompilationOptions = effectiveCompilationOptions;
+        items.RetainSemanticCacheState = true;
         ConfigureReusableArtifactRendering(items);
         configureItems?.Invoke(items);
         cancellationToken.ThrowIfCancellationRequested();
@@ -312,6 +314,7 @@ public static partial class InstanceCreator
         }
 
         cancellationToken.ThrowIfCancellationRequested();
+        CompleteSemanticCache(items, commit: true);
         return TargetPackageBuildResult.Success(package, inspection, diagnostics, items, compilationOptionsSignature);
     }
 
@@ -610,6 +613,14 @@ public static partial class InstanceCreator
             return BuildResult.Failure(artifactDiagnostics, script);
 
         var effectiveCompilationOptions = compilationOptions ?? new CompilationOptions();
+        using var telemetry = EvaluatorPerformanceTelemetry.BeginCompilation(
+            script,
+            assemblyName,
+            schemaProvider,
+            effectiveCompilationOptions
+        );
+        telemetry.SetCompilationMode("artifact-validation");
+        telemetry.SetReusePath("artifact-validation");
         cancellationToken.ThrowIfCancellationRequested();
         if (DiagnosticSqlCommandParser.TryParse(script, out var diagnosticCommand, out var parserDiagnostics))
         {
@@ -627,9 +638,11 @@ public static partial class InstanceCreator
 
         var diagnosticContext = new DiagnosticContext(new SourceText(script));
         var items = CreateBuildItems(script, assemblyName, schemaProvider, diagnosticContext, cancellationToken);
+        using var semanticCacheScope = new SemanticCacheScope(items);
         items.CompilationPurpose = CompilationPurpose.ArtifactValidation;
         items.EmitPdb = false;
         items.CompilationOptions = effectiveCompilationOptions;
+        items.RetainSemanticCacheState = true;
         ConfigureReusableArtifactRendering(items);
         items.StopAfterPlanning = effectiveLoadOptions.ValidationMode == CompiledQueryArtifactValidationMode.Fast;
 
@@ -764,6 +777,7 @@ public static partial class InstanceCreator
             compiledQuery = new CompiledQuery(runnable, loadedExecutable.LifetimeOwner);
             runnable = null;
             cancellationToken.ThrowIfCancellationRequested();
+            CompleteSemanticCache(items, commit: true, cancellationToken: CancellationToken.None);
             return BuildResult.Success(compiledQuery, diagnostics, script, items);
         }
         catch (OperationCanceledException)

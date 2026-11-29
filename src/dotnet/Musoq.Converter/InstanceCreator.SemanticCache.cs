@@ -17,15 +17,15 @@ public static partial class InstanceCreator
         {
             if (commit && items.SemanticCachePublication is { } publication)
                 SemanticTemplateCache.Commit(publication, cancellationToken ?? items.CancellationToken);
-            else if (!commit)
-                SemanticTemplateCache.Discard(items.SemanticCachePublication);
         }
         finally
         {
             items.SemanticCachePublication = null;
-            var semanticCacheFlight = items.SemanticCacheFlight;
-            items.SemanticCacheFlight = null;
-            semanticCacheFlight?.Dispose();
         }
+    }
+
+    private readonly struct SemanticCacheScope(BuildItems items) : IDisposable
+    {
+        public void Dispose() => CompleteSemanticCache(items, commit: false);
     }
 }

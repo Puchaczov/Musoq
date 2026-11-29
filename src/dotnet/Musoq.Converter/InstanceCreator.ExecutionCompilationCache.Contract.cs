@@ -91,19 +91,6 @@ public static partial class InstanceCreator
         return builder.ToString();
     }
 
-    internal static string CreateSemanticProviderContractSignatureForCache(ISchemaProvider schemaProvider)
-    {
-        return CreateSemanticProviderContractSignatureForCache(schemaProvider, CancellationToken.None);
-    }
-
-    internal static string CreateSemanticProviderContractSignatureForCache(
-        ISchemaProvider schemaProvider,
-        CancellationToken cancellationToken
-    )
-    {
-        return CreateProviderContractSignature(schemaProvider, cancellationToken);
-    }
-
     private static void AppendProviderContractValue(
         StringBuilder builder,
         object? value,

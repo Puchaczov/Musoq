@@ -132,7 +132,7 @@ public static partial class InstanceCreator
     private static IReadOnlyDictionary<string, SourceExecutionPlan> CreateSourceExecutionPlans(BuildItems items)
     {
         var requests = items.SourcePlanRequestsPerSchema;
-        var plannedSources = items.PlanningResult?.Properties.SourcePlanResultsBySourceId;
+        var plannedSources = items.PlanningResult?.Facts.SourcePlanning.SourcePlanResultsBySourceId;
         var result = new Dictionary<string, SourceExecutionPlan>(requests.Count, StringComparer.Ordinal);
         foreach (var requestEntry in requests)
         {

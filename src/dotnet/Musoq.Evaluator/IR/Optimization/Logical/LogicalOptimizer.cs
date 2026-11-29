@@ -4,6 +4,9 @@ namespace Musoq.Evaluator.IR.Optimization.Logical;
 
 internal sealed class LogicalOptimizer
 {
+    private static readonly PlanOptimizationRunner<LogicalNode> Normalizer = new(LogicalNormalizationGroup.Pipeline);
+    private static readonly PlanOptimizationRunner<LogicalNode> Optimizer = new(LogicalOptimizationGroup.Pipeline);
+
     private readonly DiagnosticContext? _diagnosticContext;
     private readonly bool _enableConstantFolding;
 
@@ -21,11 +24,11 @@ internal sealed class LogicalOptimizer
         var options = new OptimizationOptions { ConstantFoldingEnabled = _enableConstantFolding };
         var state = new OptimizationContextState { DiagnosticContext = _diagnosticContext };
         var analysisFacts = new OptimizationAnalysisFactSet();
-        var normalizationResult = new PlanOptimizationRunner<LogicalNode>(LogicalNormalizationGroup.Pipeline).Run(
+        var normalizationResult = Normalizer.Run(
             initialPlan,
             new OptimizationContext(OptimizationStage.LogicalNormalization, trace, options, state, analysisFacts)
         );
-        var optimizationResult = new PlanOptimizationRunner<LogicalNode>(LogicalOptimizationGroup.Pipeline).Run(
+        var optimizationResult = Optimizer.Run(
             normalizationResult.Plan,
             new OptimizationContext(OptimizationStage.LogicalOptimization, trace, options, state, analysisFacts)
         );

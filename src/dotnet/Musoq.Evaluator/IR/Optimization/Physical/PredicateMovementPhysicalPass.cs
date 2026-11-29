@@ -20,7 +20,10 @@ internal sealed class PredicateMovementPhysicalPass : IPhysicalOptimizationPass
     public OptimizationResult<PhysicalNode> Optimize(PhysicalNode plan, OptimizationContext context)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        var rewritten = Rewrite(plan);
+        var rewritten =
+            context.State.PhysicalOptimizationState is { } state && !state.HasCandidate(PhysicalPlanningCandidates.Join)
+                ? plan
+                : Rewrite(plan);
 
         return ReferenceEquals(plan, rewritten)
             ? OptimizationResult<PhysicalNode>.NoChange(plan, "No physical predicate movements were applied.")

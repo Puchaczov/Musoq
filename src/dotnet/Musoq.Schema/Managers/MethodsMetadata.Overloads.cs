@@ -117,9 +117,7 @@ public partial class MethodsMetadata
     private CallableSignaturePreference CreateSignaturePreference(MethodInfo method, int argumentCount)
     {
         var metadata = GetCachedParameterMetadata(method);
-        var parameters = metadata
-            .Parameters.Where(static parameter => !parameter.IsDefined(typeof(InjectTypeAttribute)))
-            .ToArray();
+        var parameters = metadata.SqlParameters;
         var variadic = metadata.ParamsParameters.HasParameters();
         var suppliedTypes = new Type[argumentCount];
         for (var index = 0; index < argumentCount; index++)

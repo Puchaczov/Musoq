@@ -22,12 +22,7 @@ internal sealed class PhysicalPlanningPipeline
         var initialProperties = initialFacts.ToPlanProperties();
         var decisions = new List<PlanningDecision>();
         context.CancellationToken.ThrowIfCancellationRequested();
-        var strategyResult = PhysicalStrategyPlanner.Plan(
-            context.LogicalPlan,
-            context.CompilationOptions,
-            initialProperties.SourcePlanning.SourcePlanResultsBySourceId,
-            context.CancellationToken
-        );
+        var strategyResult = PhysicalStrategyPlanner.Plan(context.LogicalPlan, context.CancellationToken);
         context.CancellationToken.ThrowIfCancellationRequested();
         decisions.AddRange(strategyResult.Decisions);
 

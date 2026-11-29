@@ -7,6 +7,8 @@ namespace Musoq.Evaluator.IR.Optimization.Logical;
 
 internal sealed class PreLogicalNormalizer
 {
+    private static readonly PlanOptimizationRunner<RootNode> Runner = new(PreLogicalNormalizationGroup.Pipeline);
+
     public PreLogicalNormalizationResult Normalize(RootNode initialRoot)
     {
         ArgumentNullException.ThrowIfNull(initialRoot);
@@ -23,7 +25,7 @@ internal sealed class PreLogicalNormalizer
     {
         var trace = new OptimizationTrace();
         var analysisFacts = new OptimizationAnalysisFactSet();
-        var result = new PlanOptimizationRunner<RootNode>(PreLogicalNormalizationGroup.Pipeline).Run(
+        var result = Runner.Run(
             initialRoot,
             new OptimizationContext(OptimizationStage.PreLogicalNormalization, trace, analysisFacts)
         );

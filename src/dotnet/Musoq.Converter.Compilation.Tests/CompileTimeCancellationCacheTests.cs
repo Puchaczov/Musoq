@@ -22,7 +22,7 @@ public sealed class CompileTimeCancellationCacheTests
     {
         var query = $"select d.Dummy from #system.dual() d where d.Dummy = '{Guid.NewGuid():N}'";
         var provider = new SystemSchemaProvider();
-        var key = CreateSemanticCacheKey(query, provider, new CompilationOptions());
+        var key = CreateSemanticCacheKey(query);
         using var cancellation = new CancellationTokenSource();
         var loggerResolver = new CancellingLoggerResolver(cancellation);
 
@@ -40,7 +40,15 @@ public sealed class CompileTimeCancellationCacheTests
         Assert.AreEqual(cancellation.Token, exception.CancellationToken);
         Assert.IsFalse(SemanticTemplateCache.TryGet(key, CancellationToken.None, out _));
 
-        using var nextOwner = SemanticTemplateCache.Acquire(key, CancellationToken.None);
+        var next = InstanceCreator.CompileWithDiagnostics(
+            query,
+            "SemanticCancellationRetry",
+            provider,
+            new TestsLoggerResolver()
+        );
+        using var queryAfterCancellation = next.CompiledQuery;
+        Assert.IsTrue(next.Succeeded, string.Join(Environment.NewLine, next.Errors));
+        Assert.IsTrue(SemanticTemplateCache.TryGet(key, CancellationToken.None, out _));
     }
 
     [TestMethod]
@@ -49,7 +57,7 @@ public sealed class CompileTimeCancellationCacheTests
         var query = $"select i.Value from #artifact.items() i where i.Value = '{Guid.NewGuid():N}'";
         var provider = new ArtifactSchemaProvider(new ArtifactSchema("same"));
         var options = new CompilationOptions();
-        var key = CreateSemanticCacheKey(query, provider, options);
+        var key = CreateSemanticCacheKey(query);
 
         var initial = InstanceCreator.CompileWithDiagnostics(
             query,
@@ -247,28 +255,26 @@ public sealed class CompileTimeCancellationCacheTests
     }
 
     [TestMethod]
-    public async Task SemanticCache_WhenWaiterIsCancelled_ShouldLeaveOwningFlightUsable()
+    public async Task SemanticCache_WhenConcurrentLookupIsCancelled_ShouldPreserveTheTemplate()
     {
-        var key = CreateSemanticCacheKey();
-        using var owner = SemanticTemplateCache.Acquire(key, CancellationToken.None);
+        var query = $"select d.Dummy from #system.dual() d where d.Dummy = '{Guid.NewGuid():N}'";
+        var result = InstanceCreator.CompileWithDiagnostics(
+            query,
+            "ConcurrentLookup",
+            new SystemSchemaProvider(),
+            new TestsLoggerResolver()
+        );
+        using var compiled = result.CompiledQuery;
+        Assert.IsTrue(result.Succeeded, string.Join(Environment.NewLine, result.Errors));
+        var key = CreateSemanticCacheKey(query);
         using var cancellation = new CancellationTokenSource();
-        var waiterRegistered = NewSignal();
-        var waiter = Task.Run(() =>
-            SemanticTemplateCache.AcquireForTests(key, () => waiterRegistered.TrySetResult(true), cancellation.Token)
-        );
-
-        await TestSynchronization.WaitForSignalAsync(
-            waiterRegistered.Task,
-            "The semantic-cache waiter did not register"
-        );
-        var token = cancellation.Token;
         cancellation.Cancel();
 
+        var waiter = Task.Run(() => SemanticTemplateCache.TryGet(key, cancellation.Token, out _));
         var exception = await AwaitCancellationAsync(waiter);
-        Assert.AreEqual(token, exception.CancellationToken);
 
-        owner.Dispose();
-        using var nextOwner = SemanticTemplateCache.Acquire(key, CancellationToken.None);
+        Assert.AreEqual(cancellation.Token, exception.CancellationToken);
+        Assert.IsTrue(SemanticTemplateCache.TryGet(key, CancellationToken.None, out _));
     }
 
     [TestMethod]
@@ -358,7 +364,7 @@ public sealed class CompileTimeCancellationCacheTests
         return new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
     }
 
-    private static async Task<OperationCanceledException> AwaitCancellationAsync(Task<IDisposable> operation)
+    private static async Task<OperationCanceledException> AwaitCancellationAsync(Task operation)
     {
         try
         {
@@ -373,53 +379,8 @@ public sealed class CompileTimeCancellationCacheTests
         throw new AssertFailedException("The cancelled cache waiter did not throw.");
     }
 
-    private static SemanticTemplateCacheKey CreateSemanticCacheKey(
-        string? query = null,
-        ISchemaProvider? provider = null,
-        CompilationOptions? options = null
-    )
-    {
-        if (provider is not null)
-        {
-            return SemanticTemplateCache
-                .CreateKey(
-                    new SemanticTemplateCacheInput(
-                        query ?? throw new ArgumentNullException(nameof(query)),
-                        provider,
-                        options ?? new CompilationOptions(),
-                        CompilationPurpose.Execution,
-                        ExecutionTargetIds.CSharpClr,
-                        QueryResultMode.Table,
-                        null,
-                        false,
-                        null,
-                        false,
-                        false,
-                        false,
-                        [],
-                        typeof(SchemaRegistry).AssemblyQualifiedName!
-                    )
-                )!
-                .Value;
-        }
-
-        return new SemanticTemplateCacheKey(
-            query ?? $"cache-flight-{Guid.NewGuid():N}",
-            "parser",
-            "runtime",
-            "semantics",
-            provider?.GetType().AssemblyQualifiedName ?? "provider",
-            provider is null
-                ? "provider-contract"
-                : InstanceCreator.CreateSemanticProviderContractSignatureForCache(provider),
-            options is null ? "options" : CompilationOptionsFingerprint.Compute(options),
-            ExecutionTargetIds.CSharpClr,
-            QueryResultMode.Table,
-            string.Empty,
-            string.Empty,
-            "registry"
-        );
-    }
+    private static SemanticTemplateCacheKey CreateSemanticCacheKey(string query) =>
+        new(query, ParsedQueryTemplateCache.DefaultParserContract);
 
     private sealed class CancellingLoggerResolver(CancellationTokenSource cancellation) : ILoggerResolver
     {

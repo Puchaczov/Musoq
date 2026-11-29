@@ -86,13 +86,7 @@ public partial class MethodsMetadata
                 out var index,
                 out var actualMethodName,
                 (string exactName, out int idx) =>
-                    TryGetAnnotatedMethodByExactName(
-                        exactName,
-                        methodArgs,
-                        entityType,
-                        static method => method.GetCustomAttribute<AggregateFunctionAttribute>() != null,
-                        out idx
-                    )
+                    TryGetAnnotatedMethodByExactName(exactName, methodArgs, entityType, IsAggregateDeclaration, out idx)
             );
 
             cached = (found, index, actualMethodName);
@@ -122,7 +116,7 @@ public partial class MethodsMetadata
                 name,
                 methodArgs,
                 entityType,
-                method => method.GetCustomAttribute<AggregateFunctionAttribute>() != null && methodFilter(method),
+                method => IsAggregateDeclaration(method) && methodFilter(method),
                 out var index,
                 out var actualMethodName
             ) || actualMethodName is null

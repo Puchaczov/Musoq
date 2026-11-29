@@ -204,6 +204,17 @@ public sealed class SettingsArtifactSchema() : SchemaBase("settings", CreateLibr
 
     public int PlanCount { get; private set; }
 
+    public SourceExecutionPermissions ExecutionPermissions { get; set; }
+
+    public override SourceDescriptor DescribeSource(
+        string name,
+        SourceDescribeContext context,
+        params object?[] parameters
+    )
+    {
+        return base.DescribeSource(name, context, parameters) with { ExecutionPermissions = ExecutionPermissions };
+    }
+
     public override ISchemaTable GetTableByName(
         string name,
         SourceMetadataContext metadataContext,
