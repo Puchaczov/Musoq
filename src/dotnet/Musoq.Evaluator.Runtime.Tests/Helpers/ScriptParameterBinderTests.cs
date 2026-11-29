@@ -308,6 +308,44 @@ public sealed class ScriptParameterBinderTests
         Assert.IsFalse(EvaluationHelper.CollectionParameterNotContains<int?>(null, values));
     }
 
+    [TestMethod]
+    public void CapturedStringMembership_PreservesSnapshotOrderAndThreeValuedEquality()
+    {
+        var input = Enumerable.Repeat<string?>("first", 128).ToArray();
+        input[1] = null;
+        input[^1] = "second";
+        var expected = input.ToArray();
+        var captured = ScriptParameterBinder.GetRequiredCollection<string?>(
+            Capture(slots => slots.SetCollection("names", input)),
+            "names"
+        );
+        input[0] = "changed";
+        input[1] = "also changed";
+
+        CollectionAssert.AreEqual(expected, captured.ToArray());
+        Assert.IsTrue(EvaluationHelper.CollectionParameterMembership("first", captured));
+        Assert.IsTrue(EvaluationHelper.CollectionParameterMembership("second", captured));
+        Assert.IsNull(EvaluationHelper.CollectionParameterMembership("FIRST", captured));
+        Assert.IsNull(EvaluationHelper.CollectionParameterMembership("changed", captured));
+        Assert.IsNull(EvaluationHelper.CollectionParameterMembership(null, captured));
+    }
+
+    [TestMethod]
+    public void CapturedStringMembership_WithoutNullsAndWithEmptyInput_ShouldDistinguishMisses()
+    {
+        var captured = ScriptParameterBinder.GetRequiredCollection<string?>(
+            Capture(slots => slots.SetCollection<string?>("names", ["first"])),
+            "names"
+        );
+        var empty = ScriptParameterBinder.GetRequiredCollection<string?>(
+            Capture(slots => slots.SetCollection<string?>("names", [])),
+            "names"
+        );
+
+        Assert.IsTrue(EvaluationHelper.CollectionParameterNotContains("missing", captured));
+        Assert.IsFalse(EvaluationHelper.CollectionParameterMembership<string?>(null, empty));
+    }
+
     private static ExecutionState Capture(Action<TypedParameterValues> configure)
     {
         var slots = new TypedParameterValues();

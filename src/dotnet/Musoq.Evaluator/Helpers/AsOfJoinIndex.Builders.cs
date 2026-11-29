@@ -194,7 +194,7 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
             null,
             entriesByEqualityKey.ToDictionary(
                 static pair => pair.Key,
-                pair => (IAsOfJoinBucket)AsOfJoinBucket.Create(pair.Value, comparer)
+                pair => AsOfJoinBucket.Create(pair.Value, comparer)
             )
         );
     }
@@ -248,7 +248,7 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
             null,
             entriesByEqualityKey.ToDictionary(
                 static pair => pair.Key,
-                pair => (IAsOfJoinBucket)AsOfJoinBucket.Create(pair.Value, comparer)
+                pair => AsOfJoinBucket.Create(pair.Value, comparer)
             )
         );
     }

@@ -48,7 +48,12 @@ public partial class LibraryBase
         Inline = true,
         EmptyResultBehavior = AggregateEmptyResultBehavior.Null
     )]
-    [WindowFunction(typeof(SumDistinctAggregateKernel<int>), NumericWindowModes, AggregateEmptyResultBehavior.Null)]
+    [WindowFunction(
+        typeof(SumDistinctAggregateKernel<int>),
+        NumericWindowModes | WindowEvaluationModes.Batch,
+        AggregateEmptyResultBehavior.Null,
+        BatchKernelType = typeof(Int32DistinctWindowBatch)
+    )]
     public int? SumDistinct(int? value, [AggregateParent] int parent = 0) => AggregateDeclaration<int?>();
 
     [AggregateFunction(

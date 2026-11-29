@@ -7,10 +7,15 @@ using System.Threading.Tasks;
 
 namespace Musoq.Schema.DataSources;
 
-internal sealed class ProducerChunkedEnumerable<T, TWriter> : IEnumerable<IReadOnlyList<T>>, IDisposable
+internal sealed class ProducerChunkedEnumerable<T, TWriter>
+    : IEnumerable<IReadOnlyList<T>>,
+        IDisposable,
+        IRetainedSourceChunks
     where TWriter : IChunkWriter<T>
 {
     internal static readonly TimeSpan DefaultProducerShutdownWait = TimeSpan.FromMilliseconds(250);
+
+    bool IRetainedSourceChunks.RetainsSuppliedChunks => true;
 
     private readonly int _capacityInChunks;
     private readonly Func<BlockingCollection<IReadOnlyList<T>>, CancellationTokenSource> _createCancellation;

@@ -20,7 +20,14 @@ public sealed class StreamingChunkParallelProjectionQueryTests
     private readonly ILoggerResolver _loggerResolver = new TestsLoggerResolver();
 
     [TestMethod]
-    public void StreamingRowSource_WhenParallelized_ShouldProjectChunksConcurrentlyAndKeepOrder()
+    [DoNotParallelize]
+    [DataRow(2_048, false)]
+    [DataRow(32, false)]
+    [DataRow(32, true)]
+    public void StreamingRowSource_WhenParallelized_ShouldProjectChunksConcurrentlyAndKeepOrder(
+        int chunkSize,
+        bool reportProgress
+    )
     {
         const string query = "select Synchronize(Value) from #schema.rows()";
         var compilationOptions = new CompilationOptions(
@@ -30,9 +37,10 @@ public sealed class StreamingChunkParallelProjectionQueryTests
             forceTableResultMaterialization: true
         );
         using var watchdog = new TestWatchdog();
-        using var probe = new ProjectionConcurrencyProbe(watchdog);
-        var rows = Enumerable.Range(0, 4_096).Select(value => new StreamingProjectionEntity(value)).ToArray();
-        var rowSource = new StreamingProjectionRowSource(rows, chunkSize: 2_048);
+        var firstWorkerValue = chunkSize == 32 ? 4_096 : 0;
+        using var probe = new ProjectionConcurrencyProbe(watchdog, firstWorkerValue, firstWorkerValue + chunkSize);
+        var rows = Enumerable.Range(0, 8_192).Select(value => new StreamingProjectionEntity(value)).ToArray();
+        var rowSource = new StreamingProjectionRowSource(rows, chunkSize);
         var schema = new GenericSchema<StreamingProjectionLibrary>(
             new Dictionary<string, (ISchemaTable SchemaTable, object RowSource)>
             {
@@ -63,6 +71,9 @@ public sealed class StreamingChunkParallelProjectionQueryTests
                 _loggerResolver,
                 compilationOptions
             );
+
+            if (reportProgress)
+                vm.QueryProgress += static (_, _) => { };
 
             using var table = vm.Run(watchdog.Token);
 
@@ -112,7 +123,7 @@ public sealed class StreamingChunkParallelProjectionQueryTests
         }
     }
 
-    public sealed class ProjectionConcurrencyProbe(TestWatchdog watchdog) : IDisposable
+    public sealed class ProjectionConcurrencyProbe(TestWatchdog watchdog, int first, int second) : IDisposable
     {
         private readonly ManualResetEventSlim _twoCallsStarted = new(false);
         private int _currentCalls;
@@ -122,7 +133,7 @@ public sealed class StreamingChunkParallelProjectionQueryTests
 
         public int Synchronize(int value)
         {
-            if (value is not (0 or 2_048))
+            if (value != first && value != second)
                 return value;
 
             var current = Interlocked.Increment(ref _currentCalls);

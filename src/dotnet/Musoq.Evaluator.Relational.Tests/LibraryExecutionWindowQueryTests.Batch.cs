@@ -8,6 +8,30 @@ namespace Musoq.Evaluator.Tests;
 public sealed partial class LibraryExecutionWindowQueryTests
 {
     [TestMethod]
+    public void DecimalBatchRangePeers_WithMixedScaleAndNegativeValues_ShouldPreserveSerialBits()
+    {
+        const string query = """
+            select Position, Sum(Value) over (order by Partition range between current row and current row) as Total
+            from #schema.first() order by Position
+            """;
+        BatchDecimalRow[] input =
+        [
+            new(0, 1, 5.00m),
+            new(1, 1, -2.000m),
+            new(2, 1, null),
+            new(3, 2, null),
+            new(4, 2, null),
+        ];
+        using var compiled = CreateAndRunVirtualMachine(query, input);
+        using var result = compiled.Run(TestContext.CancellationToken);
+
+        var values = result.Select(static row => row.GetValue<decimal?>(1)).ToArray();
+
+        CollectionAssert.AreEqual(new decimal?[] { 3.000m, 3.000m, 3.000m, null, null }, values);
+        CollectionAssert.AreEqual(decimal.GetBits(3.000m), decimal.GetBits(values[0]!.Value));
+    }
+
+    [TestMethod]
     public void DecimalBatchFrames_WhenInputsHaveFixedScale_ShouldMatchIndependentSerialResultsAndBits()
     {
         const string query = """

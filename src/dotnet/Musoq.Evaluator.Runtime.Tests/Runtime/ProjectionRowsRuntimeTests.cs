@@ -6,6 +6,7 @@ using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator.Helpers;
 using Musoq.Evaluator.Runtime;
+using Musoq.Schema.DataSources;
 using Musoq.Tests.Common;
 
 namespace Musoq.Evaluator.Tests.Runtime;
@@ -82,6 +83,72 @@ public sealed class ProjectionRowsRuntimeTests : MSTestContextTestBase
         Assert.AreEqual(4_096, rows.Count);
         Assert.AreEqual(0, rows[0]);
         Assert.AreEqual(4_095, rows[^1]);
+    }
+
+    [TestMethod]
+    public void GetParallelProjectionRowsOrEmpty_WithDuplicateChunkStarts_ShouldIndexNonemptyChunks()
+    {
+        IReadOnlyList<int>[] chunks =
+        [
+            [],
+            [],
+            [42],
+        ];
+
+        var rows = EvaluationHelper.GetParallelProjectionRowsOrEmpty(chunks, threshold: 4_096);
+
+        Assert.AreEqual(42, rows[0]);
+    }
+
+    [TestMethod]
+    public void ProjectValuesParallel_WithEmptyAndUnevenChunks_ShouldPreserveOrderAcrossWorkerBoundaries()
+    {
+        IReadOnlyList<int>[] chunks =
+        [
+            [],
+            Enumerable.Range(0, 1_001).ToArray(),
+            [],
+            [],
+            Enumerable.Range(1_001, 3_495).ToArray(),
+            [],
+            Enumerable.Range(4_496, 505).ToArray(),
+            [],
+        ];
+        var rows = EvaluationHelper.GetParallelProjectionRowsOrEmpty(chunks, threshold: 4_096);
+        var visits = new int[5_001];
+
+        var shards = TypedProjectionRows.ProjectValuesParallel(
+            rows,
+            maxDegreeOfParallelism: 4,
+            value => Interlocked.Increment(ref visits[value]) == 1 && value % 3 == 0,
+            static value => value * 2,
+            CancellationToken.None
+        );
+
+        CollectionAssert.AreEqual(
+            Enumerable
+                .Range(0, visits.Length)
+                .Where(static value => value % 3 == 0)
+                .Select(static value => value * 2)
+                .ToArray(),
+            shards.SelectMany(static shard => shard).ToArray()
+        );
+        CollectionAssert.AreEqual(Enumerable.Repeat(1, visits.Length).ToArray(), visits);
+    }
+
+    [TestMethod]
+    public void GetParallelAggregationRowsOrEmpty_WithAllEmptyChunks_ShouldExposeNoRows()
+    {
+        IReadOnlyList<int>[] chunks =
+        [
+            [],
+            [],
+            [],
+        ];
+
+        var rows = EvaluationHelper.GetParallelAggregationRowsOrEmpty(chunks, threshold: 4_096);
+
+        Assert.IsEmpty(rows);
     }
 
     [TestMethod]
@@ -200,6 +267,100 @@ public sealed class ProjectionRowsRuntimeTests : MSTestContextTestBase
 
         CollectionAssert.AreEqual(new[] { 0, 1, 2 }, projected);
         Assert.IsTrue(projectionThreads.All(thread => thread == callerThread));
+    }
+
+    [TestMethod]
+    public void ProjectChunkedValuesParallel_WhenUnknownSourceReusesLaterBuffer_ShouldConsumeEachChunkBeforeAdvancing()
+    {
+        var caller = Environment.CurrentManagedThreadId;
+        var ownerThreads = new ConcurrentQueue<int>();
+
+        var projected = TypedProjectionRows
+            .ProjectChunkedValuesParallel(
+                ReadChunks(),
+                4,
+                static _ => true,
+                value =>
+                {
+                    ownerThreads.Enqueue(Environment.CurrentManagedThreadId);
+                    return value;
+                },
+                CancellationToken.None
+            )
+            .ToArray();
+
+        CollectionAssert.AreEqual(Enumerable.Range(0, 8_192).ToArray(), projected);
+        Assert.IsTrue(ownerThreads.All(thread => thread == caller));
+
+        static IEnumerable<IReadOnlyList<int>> ReadChunks()
+        {
+            foreach (var chunk in Enumerable.Range(0, 2_048).Chunk(32))
+                yield return chunk;
+
+            var buffer = new int[32];
+            for (var start = 2_048; start < 8_192; start += buffer.Length)
+            {
+                for (var offset = 0; offset < buffer.Length; offset++)
+                    buffer[offset] = start + offset;
+                yield return buffer;
+            }
+        }
+    }
+
+    [TestMethod]
+    public void ProjectChunkedValuesParallel_WhenLateProjectionFails_ShouldReturnEarlierRowsBeforeFailure()
+    {
+        IReadOnlyList<int>[] chunks = Enumerable.Range(0, 8_192).Chunk(32).ToArray();
+        var results = new List<int>();
+
+        var failure = Assert.Throws<InvalidOperationException>(() =>
+            results.AddRange(
+                TypedProjectionRows.ProjectChunkedValuesParallel(
+                    chunks,
+                    2,
+                    static _ => true,
+                    static value => value == 4_105 ? throw new InvalidOperationException("row 4105") : value,
+                    CancellationToken.None
+                )
+            )
+        );
+
+        Assert.AreEqual("row 4105", failure.Message);
+        CollectionAssert.AreEqual(Enumerable.Range(0, 4_105).ToArray(), results);
+    }
+
+    [TestMethod]
+    public void ProjectChunkedValuesParallel_WhenReadAheadFails_ShouldSurfaceEarlierProjectionFailureFirst()
+    {
+        var chunks = DataSourceLifecycle.Read(new FaultingTailSource(), "#test", "rows", "r", "r:1");
+        var results = new List<int>();
+
+        var failure = Assert.Throws<InvalidOperationException>(() =>
+            results.AddRange(
+                TypedProjectionRows.ProjectChunkedValuesParallel(
+                    chunks,
+                    2,
+                    static _ => true,
+                    static value => value == 4_097 ? throw new InvalidOperationException("earlier projection") : value,
+                    CancellationToken.None
+                )
+            )
+        );
+
+        Assert.AreEqual("earlier projection", failure.Message);
+        CollectionAssert.AreEqual(Enumerable.Range(0, 4_097).ToArray(), results);
+    }
+
+    private sealed class FaultingTailSource : RowSourceBase<int>
+    {
+        protected override void CollectChunks(IChunkWriter<int> writer)
+        {
+            foreach (var chunk in Enumerable.Range(0, 4_096).Chunk(32))
+                writer.Write(chunk);
+
+            writer.Write([4_096, 4_097]);
+            throw new FormatException("later datasource enumeration failure");
+        }
     }
 
     [TestMethod]

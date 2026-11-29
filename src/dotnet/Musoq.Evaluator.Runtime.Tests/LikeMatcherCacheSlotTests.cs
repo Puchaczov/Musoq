@@ -72,18 +72,34 @@ public sealed class LikeMatcherCacheSlotTests
     }
 
     [TestMethod]
-    public void LikeDynamic_WhenThirdPatternArrives_ShouldEvictInFifoOrder()
+    [DataRow(3)]
+    [DataRow(8)]
+    public void LikeDynamic_WhenSmallPatternVocabularyRepeats_ShouldPrepareOncePerPattern(int patternCount)
     {
         var cacheSlot = new LikeMatcherCacheSlot();
-        Assert.IsTrue(Operators.LikeDynamic("alpha", "a%", cacheSlot));
-        Assert.IsTrue(Operators.LikeDynamic("bravo", "b%", cacheSlot));
-        Assert.IsTrue(Operators.LikeDynamic("alpha", "a%", cacheSlot));
-        Assert.IsTrue(Operators.LikeDynamic("charlie", "c%", cacheSlot));
-        Assert.IsTrue(Operators.LikeDynamic("bravo", "b%", cacheSlot));
 
-        Assert.AreEqual(3, cacheSlot.MatcherConstructionCount);
-        Assert.IsTrue(Operators.LikeDynamic("alpha", "a%", cacheSlot));
-        Assert.AreEqual(4, cacheSlot.MatcherConstructionCount);
+        for (var repetition = 0; repetition < 16; repetition++)
+        for (var index = 0; index < patternCount; index++)
+            Assert.IsTrue(Operators.LikeDynamic($"value-{index}-payload", $"value-{index}%", cacheSlot));
+
+        Assert.AreEqual(patternCount, cacheSlot.Count);
+        Assert.AreEqual(patternCount, cacheSlot.MatcherConstructionCount);
+    }
+
+    [TestMethod]
+    public void LikeDynamic_WhenPatternExceedsCapacity_ShouldEvictInFifoOrder()
+    {
+        var cacheSlot = new LikeMatcherCacheSlot();
+        for (var index = 0; index < 8; index++)
+            Assert.IsTrue(Operators.LikeDynamic($"value-{index}-payload", $"value-{index}%", cacheSlot));
+
+        Assert.IsTrue(Operators.LikeDynamic("value-0-payload", "value-0%", cacheSlot));
+        Assert.IsTrue(Operators.LikeDynamic("value-8-payload", "value-8%", cacheSlot));
+        Assert.IsTrue(Operators.LikeDynamic("value-1-payload", "value-1%", cacheSlot));
+        Assert.AreEqual(9, cacheSlot.MatcherConstructionCount);
+
+        Assert.IsTrue(Operators.LikeDynamic("value-0-payload", "value-0%", cacheSlot));
+        Assert.AreEqual(10, cacheSlot.MatcherConstructionCount);
     }
 
     [TestMethod]
@@ -142,7 +158,7 @@ public sealed class LikeMatcherCacheSlotTests
             }
         }
 
-        Assert.AreEqual(2, cacheSlot.Count);
+        Assert.AreEqual(8, cacheSlot.Count);
     }
 
     [TestMethod]
@@ -223,6 +239,8 @@ public sealed class LikeMatcherCacheSlotTests
         try
         {
             CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+            Assert.IsTrue(Operators.LikeDynamic("alpha", "a%", cacheSlot));
+            Assert.IsTrue(Operators.LikeDynamic("bravo", "b%", cacheSlot));
             Assert.IsFalse(Operators.LikeDynamic("İ", "I", cacheSlot));
 
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
@@ -230,7 +248,7 @@ public sealed class LikeMatcherCacheSlotTests
 
             CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
             Assert.IsFalse(Operators.LikeDynamic("İ", "I", cacheSlot));
-            Assert.AreEqual(2, cacheSlot.MatcherConstructionCount);
+            Assert.AreEqual(4, cacheSlot.MatcherConstructionCount);
         }
         finally
         {

@@ -85,13 +85,20 @@ public static partial class EvaluationHelper
         if (chunks is null)
             return [];
 
-        var result = new List<T>();
+        var stored = chunks is StoredSourceChunks<T> lifecycle ? lifecycle.Storage : chunks as IReadOnlyList<T>[];
+        var result = stored is null ? new List<T>() : new List<T>(CountStoredArrayRows(stored));
         foreach (var chunk in chunks)
         {
             if (chunk is null || chunk.Count == 0)
                 continue;
 
             result.EnsureCapacity(checked(result.Count + chunk.Count));
+            if (ArrayChunkRows.TryGetSegment(chunk, out var segment))
+            {
+                result.AddRange(new ReadOnlySpan<T>(segment.Array, segment.Offset, segment.Count));
+                continue;
+            }
+
             if (chunk is ICollection<T> collection)
             {
                 result.AddRange(collection);
@@ -103,6 +110,20 @@ public static partial class EvaluationHelper
         }
 
         return result;
+    }
+
+    private static int CountStoredArrayRows<T>(IReadOnlyList<T>[] chunks)
+    {
+        long count = 0;
+        foreach (var chunk in chunks)
+        {
+            if (!ArrayChunkRows.TryGetCount(chunk, out var length))
+                return 0;
+
+            count += length;
+        }
+
+        return count <= Array.MaxLength ? (int)count : 0;
     }
 
     public static IReadOnlyList<T> MaterializeGeneratedRows<T>(IEnumerable<Row>? rows)

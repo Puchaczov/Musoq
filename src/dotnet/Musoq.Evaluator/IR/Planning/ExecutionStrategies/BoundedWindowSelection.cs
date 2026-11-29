@@ -79,4 +79,22 @@ internal static class BoundedWindowSelection
             return true;
         return declaration?.ContextType is null && registration.Frame?.FrameType == WindowFrameType.Rows;
     }
+
+    internal static bool CanUseBatch(WindowFrameNode? frame, Type? batchKernelType)
+    {
+        if (batchKernelType != typeof(Int32DistinctWindowBatch))
+            return batchKernelType is not null;
+
+        if (frame is not { FrameType: WindowFrameType.Rows } || IsUnbounded(frame.Start) || IsUnbounded(frame.End))
+            return false;
+
+        var width = GetOffset(frame.End) - GetOffset(frame.Start) + 1;
+        return width is > 0 and <= Int32DistinctWindowBatch.MaximumFrameLength;
+    }
+
+    private static bool IsUnbounded(WindowFrameBoundNode bound) =>
+        bound.BoundType is WindowFrameBoundType.UnboundedFollowing or WindowFrameBoundType.UnboundedPreceding;
+
+    private static long GetOffset(WindowFrameBoundNode bound) =>
+        bound.BoundType == WindowFrameBoundType.OffsetPreceding ? -(long)bound.Offset : bound.Offset;
 }

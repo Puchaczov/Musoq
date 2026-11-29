@@ -27,7 +27,7 @@ public sealed partial class LibraryExecutionWindowQueryTests
     }
 
     [TestMethod]
-    public void DistinctWindows_WhenFramesRepeatValues_ShouldUseIndependentTypedSets()
+    public void DistinctWindows_WhenFramesRepeatValues_ShouldAggregateEachFrameIndependently()
     {
         const string query = """
             select Position,

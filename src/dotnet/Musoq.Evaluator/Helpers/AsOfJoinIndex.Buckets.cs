@@ -22,58 +22,32 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
             _entries = entries;
         }
 
-        public static AsOfJoinBucket Create(List<AsOfJoinEntry> entries, IComparer<TKey> comparer)
+        public static IAsOfJoinBucket Create(List<AsOfJoinEntry> entries, IComparer<TKey> comparer)
         {
             if (entries.Count == 0)
                 return Empty;
 
+            var hasDuplicates = false;
             entries.Sort(
                 (left, right) =>
                 {
                     var comparison = comparer.Compare(left.Key, right.Key);
-                    return comparison != 0 ? comparison : left.Ordinal.CompareTo(right.Ordinal);
+                    if (comparison != 0)
+                        return comparison;
+
+                    hasDuplicates |= left.Ordinal != right.Ordinal;
+                    return left.Ordinal.CompareTo(right.Ordinal);
                 }
             );
+
+            if (hasDuplicates && PrimitiveTypeResolver.IsPrimitiveType(typeof(TKey)))
+                return Compact(entries, comparer);
 
             return new AsOfJoinBucket(entries.ToArray());
         }
 
-        public T? Find(TKey probeValue, BinaryOpKind comparisonKind, IComparer<TKey> comparer)
-        {
-            if (_entries.Length == 0)
-                return null;
-
-            var index = comparisonKind switch
-            {
-                BinaryOpKind.GreaterOrEqual => FindLastCandidateBeforeProbe(
-                    _entries,
-                    probeValue,
-                    comparer,
-                    includeEqual: true
-                ),
-                BinaryOpKind.GreaterThan => FindLastCandidateBeforeProbe(
-                    _entries,
-                    probeValue,
-                    comparer,
-                    includeEqual: false
-                ),
-                BinaryOpKind.LessOrEqual => FindFirstCandidateAfterProbe(
-                    _entries,
-                    probeValue,
-                    comparer,
-                    includeEqual: true
-                ),
-                BinaryOpKind.LessThan => FindFirstCandidateAfterProbe(
-                    _entries,
-                    probeValue,
-                    comparer,
-                    includeEqual: false
-                ),
-                _ => throw new InvalidOperationException($"Unsupported ASOF comparison kind '{comparisonKind}'."),
-            };
-
-            return index < 0 ? null : _entries[index].Row;
-        }
+        public T? Find(TKey probeValue, BinaryOpKind comparisonKind, IComparer<TKey> comparer) =>
+            FindInSortedEntries(_entries, probeValue, comparisonKind, comparer);
     }
 
     private readonly record struct AsOfJoinEntry(TKey Key, T Row, int Ordinal) : IOrderedEntry;
@@ -88,7 +62,7 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
             _entries = entries;
         }
 
-        public static AsOfJoinTieBucket<TTie> Create(
+        public static IAsOfJoinBucket Create(
             List<AsOfJoinTieEntry<TTie>> entries,
             IComparer<TKey> comparer,
             IComparer<TTie> tieBreakComparer
@@ -97,6 +71,7 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
             if (entries.Count == 0)
                 return Empty;
 
+            var hasDuplicates = false;
             entries.Sort(
                 (left, right) =>
                 {
@@ -104,60 +79,67 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
                     if (comparison != 0)
                         return comparison;
 
+                    hasDuplicates |= left.Ordinal != right.Ordinal;
                     comparison = tieBreakComparer.Compare(left.TieBreakKey, right.TieBreakKey);
                     return comparison != 0 ? comparison : left.Ordinal.CompareTo(right.Ordinal);
                 }
             );
 
+            if (hasDuplicates && PrimitiveTypeResolver.IsPrimitiveType(typeof(TKey)))
+                return Compact(entries, comparer);
+
             return new AsOfJoinTieBucket<TTie>(entries.ToArray());
         }
 
-        public T? Find(TKey probeValue, BinaryOpKind comparisonKind, IComparer<TKey> comparer)
-        {
-            if (_entries.Length == 0)
-                return null;
-
-            var index = comparisonKind switch
-            {
-                BinaryOpKind.GreaterOrEqual => FindLastCandidateBeforeProbe(
-                    _entries,
-                    probeValue,
-                    comparer,
-                    includeEqual: true
-                ),
-                BinaryOpKind.GreaterThan => FindLastCandidateBeforeProbe(
-                    _entries,
-                    probeValue,
-                    comparer,
-                    includeEqual: false
-                ),
-                BinaryOpKind.LessOrEqual => FindFirstCandidateAfterProbe(
-                    _entries,
-                    probeValue,
-                    comparer,
-                    includeEqual: true
-                ),
-                BinaryOpKind.LessThan => FindFirstCandidateAfterProbe(
-                    _entries,
-                    probeValue,
-                    comparer,
-                    includeEqual: false
-                ),
-                _ => throw new InvalidOperationException($"Unsupported ASOF comparison kind '{comparisonKind}'."),
-            };
-
-            return index < 0 ? null : _entries[index].Row;
-        }
+        public T? Find(TKey probeValue, BinaryOpKind comparisonKind, IComparer<TKey> comparer) =>
+            FindInSortedEntries(_entries, probeValue, comparisonKind, comparer);
     }
 
     private readonly record struct AsOfJoinTieEntry<TTie>(TKey Key, T Row, TTie TieBreakKey, int Ordinal)
         : IOrderedEntry;
 
+    private static T? FindInSortedEntries<TEntry>(
+        TEntry[] entries,
+        TKey probeValue,
+        BinaryOpKind comparisonKind,
+        IComparer<TKey> comparer,
+        bool keysMayRepeat = true
+    )
+        where TEntry : struct, IOrderedEntry
+    {
+        if (entries.Length == 0)
+            return null;
+
+        var index = comparisonKind switch
+        {
+            BinaryOpKind.GreaterOrEqual => FindLastCandidateBeforeProbe(
+                entries,
+                probeValue,
+                comparer,
+                includeEqual: true,
+                keysMayRepeat
+            ),
+            BinaryOpKind.GreaterThan => FindLastCandidateBeforeProbe(
+                entries,
+                probeValue,
+                comparer,
+                includeEqual: false,
+                keysMayRepeat
+            ),
+            BinaryOpKind.LessOrEqual => FindFirstCandidateAfterProbe(entries, probeValue, comparer, includeEqual: true),
+            BinaryOpKind.LessThan => FindFirstCandidateAfterProbe(entries, probeValue, comparer, includeEqual: false),
+            _ => throw new InvalidOperationException($"Unsupported ASOF comparison kind '{comparisonKind}'."),
+        };
+
+        return index < 0 ? null : entries[index].Row;
+    }
+
     private static int FindLastCandidateBeforeProbe<TEntry>(
         TEntry[] entries,
         TKey probeValue,
         IComparer<TKey> comparer,
-        bool includeEqual
+        bool includeEqual,
+        bool keysMayRepeat
     )
         where TEntry : struct, IOrderedEntry
     {
@@ -182,7 +164,7 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
             }
         }
 
-        return FirstEqual(entries, result, comparer);
+        return keysMayRepeat ? FirstEqual(entries, result, comparer) : result;
     }
 
     private static int FindFirstCandidateAfterProbe<TEntry>(
@@ -220,6 +202,8 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
     private interface IOrderedEntry
     {
         TKey Key { get; }
+
+        T Row { get; }
     }
 
     private static int FirstEqual<TEntry>(TEntry[] entries, int index, IComparer<TKey> comparer)

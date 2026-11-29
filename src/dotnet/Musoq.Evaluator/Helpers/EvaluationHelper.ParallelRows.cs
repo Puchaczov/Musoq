@@ -221,7 +221,7 @@ public static partial class EvaluationHelper
         return true;
     }
 
-    private sealed class ChunkedReadOnlyList<T> : IReadOnlyList<T>
+    internal sealed class ChunkedReadOnlyList<T> : IReadOnlyList<T>
     {
         private readonly IReadOnlyList<IReadOnlyList<T>> _chunks;
         private readonly int[] _starts;
@@ -249,11 +249,65 @@ public static partial class EvaluationHelper
                 if ((uint)index >= (uint)Count)
                     throw new ArgumentOutOfRangeException(nameof(index));
 
-                var chunkIndex = Array.BinarySearch(_starts, index);
-                if (chunkIndex < 0)
-                    chunkIndex = ~chunkIndex - 1;
-
+                var chunkIndex = FindChunk(index);
                 return _chunks[chunkIndex][index - _starts[chunkIndex]];
+            }
+        }
+
+        internal Cursor GetCursor(int index) => new(this, index);
+
+        private int FindChunk(int index)
+        {
+            var start = 0;
+            var end = _starts.Length;
+            while (start < end)
+            {
+                var middle = start + (end - start) / 2;
+                if (_starts[middle] <= index)
+                    start = middle + 1;
+                else
+                    end = middle;
+            }
+
+            return start - 1;
+        }
+
+        private int GetChunkEnd(int chunkIndex) => chunkIndex + 1 < _starts.Length ? _starts[chunkIndex + 1] : Count;
+
+        internal struct Cursor
+        {
+            private readonly ChunkedReadOnlyList<T> _rows;
+            private IReadOnlyList<T> _chunk;
+            private int _chunkIndex;
+            private int _chunkStart;
+            private int _chunkEnd;
+
+            internal Cursor(ChunkedReadOnlyList<T> rows, int index)
+            {
+                _rows = rows;
+                _chunkIndex = rows.FindChunk(index);
+                _chunk = rows._chunks[_chunkIndex];
+                _chunkStart = rows._starts[_chunkIndex];
+                _chunkEnd = rows.GetChunkEnd(_chunkIndex);
+            }
+
+            internal T Read(int index)
+            {
+                if (index == _chunkEnd)
+                    MoveToNextChunk(index);
+
+                return _chunk[index - _chunkStart];
+            }
+
+            private void MoveToNextChunk(int index)
+            {
+                do
+                {
+                    _chunkEnd = _rows.GetChunkEnd(++_chunkIndex);
+                } while (index == _chunkEnd);
+
+                _chunk = _rows._chunks[_chunkIndex];
+                _chunkStart = _rows._starts[_chunkIndex];
             }
         }
 

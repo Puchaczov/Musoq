@@ -31,7 +31,14 @@ public static partial class WindowFunctionHelpers
         where T : struct, IComparable<T>
     {
         var indices = partitions.Indices;
-        var sortKeys = new StructPartitionSortKey<T>[indices.Length];
+        var largestPartition = 1;
+        for (var partitionIndex = 0; partitionIndex < partitions.PartitionCount; partitionIndex++)
+            largestPartition = Math.Max(largestPartition, partitions.GetLength(partitionIndex));
+
+        if (largestPartition <= 1)
+            return;
+
+        var sortKeys = new StructPartitionSortKey<T>[largestPartition];
 
         for (var partitionIndex = 0; partitionIndex < partitions.PartitionCount; partitionIndex++)
         {
@@ -41,9 +48,9 @@ public static partial class WindowFunctionHelpers
                 continue;
 
             for (var index = 0; index < count; index++)
-                sortKeys[start + index] = new StructPartitionSortKey<T>(orderKeys[indices[start + index]], descending);
+                sortKeys[index] = new StructPartitionSortKey<T>(orderKeys[indices[start + index]], descending);
 
-            Array.Sort(sortKeys, indices, start, count);
+            sortKeys.AsSpan(0, count).Sort(indices.AsSpan(start, count));
         }
     }
 

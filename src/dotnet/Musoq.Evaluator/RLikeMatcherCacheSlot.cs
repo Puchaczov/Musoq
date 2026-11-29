@@ -1,21 +1,22 @@
 using System.Collections.Concurrent;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using Musoq.Evaluator.Runtime;
 
 namespace Musoq.Evaluator;
 
-/// <summary>Holds two prepared RLIKE matchers for one serial region or parallel worker.</summary>
+/// <summary>Holds a bounded set of prepared RLIKE matchers for one serial region or parallel worker.</summary>
 public sealed class RLikeMatcherCacheSlot
 {
     private readonly Func<string, PreparedRLikeMatcher> _matcherFactory;
     private readonly SlotState _serialState;
     private readonly ConcurrentDictionary<int, SlotState>? _workerStates;
 
-    /// <summary>Initializes a serial two-entry matcher cache.</summary>
+    /// <summary>Initializes a serial bounded matcher cache.</summary>
     public RLikeMatcherCacheSlot()
         : this(false) { }
 
-    /// <summary>Initializes a two-entry matcher cache, optionally partitioned by worker thread.</summary>
+    /// <summary>Initializes a bounded matcher cache, optionally partitioned by worker thread.</summary>
     public RLikeMatcherCacheSlot(bool workerLocal)
         : this(workerLocal, Runtime.RuntimeCacheOptions.DefaultRegexTimeout) { }
 
@@ -59,11 +60,9 @@ public sealed class RLikeMatcherCacheSlot
 
     private sealed class SlotState(Func<string, PreparedRLikeMatcher> matcherFactory)
     {
-        private CacheEntry? _first;
-        private CacheEntry? _second;
-        private bool _replaceFirst = true;
+        private MatcherCacheEntries<PreparedRLikeMatcher> _entries;
 
-        public int Count => (_first is null ? 0 : 1) + (_second is null ? 0 : 1);
+        public int Count => _entries.Count;
 
         public int MatcherConstructionCount { get; private set; }
 
@@ -79,53 +78,31 @@ public sealed class RLikeMatcherCacheSlot
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private PreparedRLikeMatcher GetMatcher(string pattern)
         {
-            if (_first is { } first && first.Matches(pattern))
-                return first.Matcher;
-            if (_second is { } second && second.Matches(pattern))
-                return second.Matcher;
+            if (_entries.First is { } first && string.Equals(first.Pattern, pattern, StringComparison.Ordinal))
+                return first;
+            if (_entries.Second is { } second && string.Equals(second.Pattern, pattern, StringComparison.Ordinal))
+                return second;
 
-            return Add(pattern);
+            return GetOrAddExtended(pattern);
         }
 
-        public void Clear()
+        private PreparedRLikeMatcher GetOrAddExtended(string pattern)
         {
-            _first = null;
-            _second = null;
-            _replaceFirst = true;
-            MatcherConstructionCount = 0;
-        }
+            foreach (var cached in _entries.ExtraEntries)
+            {
+                if (!string.Equals(cached.Pattern, pattern, StringComparison.Ordinal))
+                    continue;
 
-        private PreparedRLikeMatcher Add(string pattern)
-        {
+                _entries.RecordSpillHit();
+                return cached;
+            }
+
             var matcher = matcherFactory(pattern);
             if (!string.Equals(matcher.Pattern, pattern, StringComparison.Ordinal))
                 throw new InvalidOperationException("The RLIKE matcher factory returned a different pattern.");
-            var entry = new CacheEntry(pattern, matcher);
             MatcherConstructionCount++;
-
-            if (_first is null)
-                _first = entry;
-            else if (_second is null)
-                _second = entry;
-            else if (_replaceFirst)
-            {
-                _first = entry;
-                _replaceFirst = false;
-            }
-            else
-            {
-                _second = entry;
-                _replaceFirst = true;
-            }
-
+            _entries.Add(matcher);
             return matcher;
         }
-    }
-
-    private sealed record CacheEntry(string Pattern, PreparedRLikeMatcher Matcher)
-    {
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool Matches(string pattern) =>
-            ReferenceEquals(Pattern, pattern) || string.Equals(Pattern, pattern, StringComparison.Ordinal);
     }
 }

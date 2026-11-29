@@ -2,11 +2,12 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using Musoq.Evaluator.Runtime;
 
 namespace Musoq.Evaluator;
 
 /// <summary>
-///     Holds two prepared LIKE matchers for one serial execution region or one parallel worker.
+///     Holds a bounded set of prepared LIKE matchers for one serial execution region or one parallel worker.
 /// </summary>
 /// <remarks>
 ///     Instances are execution-local. A worker-local instance may be shared by generated parallel helpers because it
@@ -18,15 +19,15 @@ public sealed class LikeMatcherCacheSlot
     private readonly SlotState _serialState;
     private readonly ConcurrentDictionary<int, SlotState>? _workerStates;
 
-    /// <summary>Initializes an empty two-entry matcher cache.</summary>
+    /// <summary>Initializes an empty bounded matcher cache.</summary>
     public LikeMatcherCacheSlot()
         : this(false) { }
 
     /// <summary>
-    ///     Initializes an empty two-entry matcher cache, optionally isolating entries by parallel worker thread.
+    ///     Initializes an empty bounded matcher cache, optionally isolating entries by parallel worker thread.
     /// </summary>
     /// <param name="workerLocal">
-    ///     <see langword="true"/> to keep an independent two-entry state for each worker thread;
+    ///     <see langword="true"/> to keep independent cache state for each worker thread;
     ///     otherwise, to use one serial state.
     /// </param>
     public LikeMatcherCacheSlot(bool workerLocal)
@@ -77,26 +78,19 @@ public sealed class LikeMatcherCacheSlot
 
     private sealed class SlotState(Func<string, PreparedLikeMatcher> matcherFactory)
     {
-        private CacheEntry? _first;
-        private CacheEntry? _second;
-        private bool _replaceFirst = true;
+        private MatcherCacheEntries<CacheEntry> _entries;
 
-        public int Count => (_first is null ? 0 : 1) + (_second is null ? 0 : 1);
+        public int Count => _entries.Count;
 
         public int MatcherConstructionCount { get; private set; }
-
-        public PreparedLikeMatcher GetOrAdd(string pattern)
-        {
-            return GetOrAddEntry(pattern, CultureInfo.CurrentCulture).Matcher;
-        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool IsMatch(string content, string pattern)
         {
             var culture = CultureInfo.CurrentCulture;
-            if (_first is { } first && first.Matches(pattern, culture))
+            if (_entries.First is { } first && first.Matches(pattern, culture))
                 return first.IsMatch(content);
-            if (_second is { } second && second.Matches(pattern, culture))
+            if (_entries.Second is { } second && second.Matches(pattern, culture))
                 return second.IsMatch(content);
 
             return GetOrAddEntry(pattern, culture).IsMatch(content);
@@ -104,43 +98,21 @@ public sealed class LikeMatcherCacheSlot
 
         private CacheEntry GetOrAddEntry(string pattern, CultureInfo culture)
         {
-            if (_first is { } first && first.Matches(pattern, culture))
-                return first;
-            if (_second is { } second && second.Matches(pattern, culture))
-                return second;
+            foreach (var cached in _entries.ExtraEntries)
+            {
+                if (!cached.Matches(pattern, culture))
+                    continue;
+
+                _entries.RecordSpillHit();
+                return cached;
+            }
 
             var matcher = matcherFactory(pattern);
             var entry = new CacheEntry(pattern, culture, matcher);
             MatcherConstructionCount++;
 
-            if (_first is null)
-            {
-                _first = entry;
-            }
-            else if (_second is null)
-            {
-                _second = entry;
-            }
-            else if (_replaceFirst)
-            {
-                _first = entry;
-                _replaceFirst = false;
-            }
-            else
-            {
-                _second = entry;
-                _replaceFirst = true;
-            }
-
+            _entries.Add(entry);
             return entry;
-        }
-
-        public void Clear()
-        {
-            _first = null;
-            _second = null;
-            _replaceFirst = true;
-            MatcherConstructionCount = 0;
         }
     }
 

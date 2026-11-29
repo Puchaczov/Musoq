@@ -28,6 +28,9 @@ public static partial class EvaluationHelper
         if (values is CapturedInt32Collection integers && value is int key)
             return integers.Matches(key);
 
+        if (values is CapturedCollection<T> snapshot)
+            return snapshot.Matches(value);
+
         var comparer = EqualityComparer<T>.Default;
         var containsNull = false;
         for (var index = 0; index < values.Count; index++)

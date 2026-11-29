@@ -69,7 +69,7 @@ public sealed class RLikeMatcherRuntimeTests
     }
 
     [TestMethod]
-    public void DynamicMatcher_ShouldRetainTwoEntriesAndEvictInFifoOrder()
+    public void DynamicMatcher_WhenPatternExceedsCapacity_ShouldEvictInFifoOrder()
     {
         var constructions = new ConcurrentDictionary<string, int>(StringComparer.Ordinal);
         var slot = new RLikeMatcherCacheSlot(
@@ -81,17 +81,41 @@ public sealed class RLikeMatcherRuntimeTests
             }
         );
 
-        Assert.IsTrue(Operators.RLikeDynamic("alpha", "alpha", slot));
-        Assert.IsTrue(Operators.RLikeDynamic("beta", "beta", slot));
-        Assert.IsTrue(Operators.RLikeDynamic("alpha", "alpha", slot));
-        Assert.IsTrue(Operators.RLikeDynamic("gamma", "gamma", slot));
-        Assert.IsTrue(Operators.RLikeDynamic("alpha", "alpha", slot));
+        for (var index = 0; index < 8; index++)
+        {
+            var pattern = $"pattern-{index}";
+            Assert.IsTrue(Operators.RLikeDynamic(pattern, pattern, slot));
+        }
 
-        Assert.AreEqual(2, slot.Count);
-        Assert.AreEqual(4, slot.MatcherConstructionCount);
-        Assert.AreEqual(2, constructions["alpha"]);
-        Assert.AreEqual(1, constructions["beta"]);
-        Assert.AreEqual(1, constructions["gamma"]);
+        Assert.IsTrue(Operators.RLikeDynamic("pattern-0", "pattern-0", slot));
+        Assert.IsTrue(Operators.RLikeDynamic("pattern-8", "pattern-8", slot));
+        Assert.IsTrue(Operators.RLikeDynamic("pattern-1", "pattern-1", slot));
+        Assert.AreEqual(9, slot.MatcherConstructionCount);
+
+        Assert.IsTrue(Operators.RLikeDynamic("pattern-0", "pattern-0", slot));
+        Assert.AreEqual(8, slot.Count);
+        Assert.AreEqual(10, slot.MatcherConstructionCount);
+        Assert.AreEqual(2, constructions["pattern-0"]);
+        Assert.AreEqual(1, constructions["pattern-1"]);
+        Assert.AreEqual(1, constructions["pattern-8"]);
+    }
+
+    [TestMethod]
+    [DataRow(3)]
+    [DataRow(8)]
+    public void DynamicMatcher_WhenSmallPatternVocabularyRepeats_ShouldPrepareOncePerPattern(int patternCount)
+    {
+        var slot = new RLikeMatcherCacheSlot(false, CreateMatcher);
+
+        for (var repetition = 0; repetition < 16; repetition++)
+        for (var index = 0; index < patternCount; index++)
+        {
+            var pattern = $"pattern-{index}";
+            Assert.IsTrue(Operators.RLikeDynamic(pattern, pattern, slot));
+        }
+
+        Assert.AreEqual(patternCount, slot.Count);
+        Assert.AreEqual(patternCount, slot.MatcherConstructionCount);
     }
 
     [TestMethod]

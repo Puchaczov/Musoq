@@ -145,8 +145,9 @@ public partial class LibraryBase
     )]
     [WindowFunction(
         typeof(CountDistinctNullableAggregateKernel<int>),
-        NumericWindowModes,
-        AggregateEmptyResultBehavior.Zero
+        NumericWindowModes | WindowEvaluationModes.Batch,
+        AggregateEmptyResultBehavior.Zero,
+        BatchKernelType = typeof(Int32DistinctWindowBatch)
     )]
     public long CountDistinct(int? value, [AggregateParent] int parent = 0) => AggregateDeclaration<long>();
 

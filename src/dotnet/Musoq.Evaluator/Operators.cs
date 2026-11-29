@@ -89,7 +89,7 @@ public partial class Operators
         return content is not null && matcher is not null && matcher.IsMatch(content);
     }
 
-    /// <summary>Matches a value against a runtime LIKE pattern using an execution-local two-entry cache.</summary>
+    /// <summary>Matches a value against a runtime LIKE pattern using a bounded execution-local cache.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool LikeDynamic(string? content, string? searchFor, LikeMatcherCacheSlot cacheSlot)
     {

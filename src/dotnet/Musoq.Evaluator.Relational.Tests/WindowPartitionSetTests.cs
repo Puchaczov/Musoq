@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Converter.Exceptions;
+using Musoq.Evaluator.Helpers;
 using Musoq.Evaluator.Tests.Schema.Generic;
 using Musoq.Parser.Diagnostics;
 using Musoq.Plugins;
@@ -11,6 +13,29 @@ namespace Musoq.Evaluator.Tests;
 [global::Musoq.Tests.Common.CultureTestClass]
 public sealed class WindowPartitionSetTests : GenericEntityTestBase
 {
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void StructSortScratch_WithUnevenPartitions_ShouldRetainPairedSortOrder(bool descending)
+    {
+        var indices = Enumerable.Range(0, 40).ToArray();
+        var keys = indices.Select(static index => (index * 13 + 1) % 7).ToArray();
+        int[] starts = [0, 1, 35, 35, 39];
+        int[] lengths = [1, 34, 0, 4, 1];
+        var partitions = new WindowPartitionSet(indices.Length, indices, starts, lengths);
+        var expected = indices.ToArray();
+        var scratch = keys.ToArray();
+        var comparer = descending
+            ? Comparer<int>.Create(static (left, right) => right.CompareTo(left))
+            : Comparer<int>.Default;
+        Array.Sort(scratch, expected, 1, 34, comparer);
+        Array.Sort(scratch, expected, 35, 4, comparer);
+
+        var sorted = WindowFunctionHelpers.SortStructPartitionSet(partitions, keys, descending);
+
+        CollectionAssert.AreEqual(expected, sorted.Indices);
+    }
+
     [TestMethod]
     public void TypedPartitions_ShouldKeepSeparateNullAndNamedGroups() =>
         AssertOrdinals(

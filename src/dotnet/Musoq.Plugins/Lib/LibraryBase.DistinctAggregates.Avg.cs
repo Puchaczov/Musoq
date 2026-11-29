@@ -64,7 +64,12 @@ public partial class LibraryBase
         Inline = true,
         EmptyResultBehavior = AggregateEmptyResultBehavior.Null
     )]
-    [WindowFunction(typeof(AverageDistinctKernel<int, decimal>), NumericWindowModes, AggregateEmptyResultBehavior.Null)]
+    [WindowFunction(
+        typeof(AverageDistinctKernel<int, decimal>),
+        NumericWindowModes | WindowEvaluationModes.Batch,
+        AggregateEmptyResultBehavior.Null,
+        BatchKernelType = typeof(Int32DistinctWindowBatch)
+    )]
     public decimal? AvgDistinct(int? value, [AggregateParent] int parent = 0) => AggregateDeclaration<decimal?>();
 
     [AggregateFunction(

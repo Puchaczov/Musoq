@@ -38,7 +38,7 @@ internal static class WindowExecutionStrategy
                     !boundedPeers
                     && capture
                     && registration.FilterPredicate is null
-                    && declaration?.BatchKernelType is not null;
+                    && BoundedWindowSelection.CanUseBatch(registration.Frame, declaration?.BatchKernelType);
                 int? captureGroup = null;
                 if (
                     registrations.Length > 1

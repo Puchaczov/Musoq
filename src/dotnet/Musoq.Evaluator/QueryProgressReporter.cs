@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Threading;
+using Musoq.Schema.DataSources;
 
 namespace Musoq.Evaluator;
 
@@ -242,11 +243,14 @@ internal sealed class QueryProgressReporter
 internal sealed class QueryProgressChunkEnumerable<T>(
     IEnumerable<IReadOnlyList<T>> source,
     QueryProgressReporter.QueryProgressSourceReporter reporter
-) : IEnumerable<IReadOnlyList<T>>
+) : IEnumerable<IReadOnlyList<T>>, IRetainedSourceChunks
 {
     private readonly IEnumerable<IReadOnlyList<T>> _source = source ?? throw new ArgumentNullException(nameof(source));
     private readonly QueryProgressReporter.QueryProgressSourceReporter _reporter =
         reporter ?? throw new ArgumentNullException(nameof(reporter));
+
+    bool IRetainedSourceChunks.RetainsSuppliedChunks =>
+        _source is IReadOnlyList<T>[] or IRetainedSourceChunks { RetainsSuppliedChunks: true };
 
     public IEnumerator<IReadOnlyList<T>> GetEnumerator()
     {

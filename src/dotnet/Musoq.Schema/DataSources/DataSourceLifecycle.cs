@@ -207,7 +207,11 @@ public static class DataSourceLifecycle
         }
 
         var guarded = ReadCore(chunks, schemaName, sourceName, alias, sourceContextId);
-        return chunks is IReadOnlyList<T>[] stored ? new StoredSourceChunks<T>(stored, guarded) : guarded;
+        if (chunks is IReadOnlyList<T>[] stored)
+            return new StoredSourceChunks<T>(stored, guarded);
+        if (chunks is IRetainedSourceChunks { RetainsSuppliedChunks: true })
+            return new RetainedSourceChunks<T>(guarded);
+        return guarded;
     }
 
     public static IAsyncEnumerable<IReadOnlyList<T>> ReadAsync<T>(

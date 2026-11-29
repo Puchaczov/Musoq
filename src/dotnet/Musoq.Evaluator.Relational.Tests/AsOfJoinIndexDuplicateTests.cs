@@ -50,6 +50,46 @@ public class AsOfJoinIndexDuplicateTests
         Assert.IsLessThanOrEqualTo(32, counter.Count);
     }
 
+    [TestMethod]
+    [DataRow(BinaryOpKind.GreaterOrEqual, 0)]
+    [DataRow(BinaryOpKind.GreaterThan, 1)]
+    [DataRow(BinaryOpKind.LessOrEqual, 0)]
+    [DataRow(BinaryOpKind.LessThan, -1)]
+    public void BuiltInDuplicateKeys_ShouldChooseFirstRowAtWinningPriority(BinaryOpKind comparison, int probeOffset)
+    {
+        var time = DateTime.UnixEpoch;
+        TimedCandidate[] rows =
+        [
+            new(time.AddTicks(-2), 0),
+            new(time, 1),
+            new(time, 3),
+            new(time, 3),
+            new(time.AddTicks(2), 0),
+        ];
+        var byOrdinal = AsOfJoinIndex<TimedCandidate, DateTime?, int>.Create(
+            rows,
+            null,
+            static row => row.Key,
+            comparison
+        );
+        var byPriority = AsOfJoinIndex<TimedCandidate, DateTime?, int>.Create(
+            rows,
+            null,
+            static row => row.Key,
+            comparison,
+            static row => row.Priority,
+            true,
+            default
+        );
+
+        var probe = time.AddTicks(probeOffset);
+
+        Assert.AreSame(rows[1], byOrdinal.Find(default, probe));
+        Assert.AreSame(rows[2], byPriority.Find(default, probe));
+    }
+
+    private sealed record TimedCandidate(DateTime? Key, int Priority);
+
     private sealed record Candidate(int Ordinal, Key Key);
 
     private sealed class ComparisonCounter
