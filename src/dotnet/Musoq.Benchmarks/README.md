@@ -70,6 +70,27 @@ encode the number of parameter keys and the target hit percentage. Empty allowli
 ./scripts/benchmarks/Run-Benchmarks.ps1 -Mode Local -Filter 'V_In32_1-execution*' -Size 100000 -Job Short -Json
 ```
 
+## Chunked projection scheduling probe
+
+Run this opt-in runtime microbenchmark outside the Local and Official SQL campaigns:
+
+```bash
+dotnet run --project src/dotnet/Musoq.Benchmarks -c Release -- --chunk-projection
+```
+
+Add `--dry` to check execution without collecting performance evidence. BenchmarkDotNet writes the
+reports to `.artifacts/chunk-projection/bdn/`; move the directory before repeating a run you want to keep.
+
+Each case uses prebuilt, retained chunks. Degrees 1, 2, and 4 call the same typed projection helper;
+degree 1 is its serial baseline. Setup checks the full ordered result for all three degrees. Measurement
+consumes every projected value and excludes fixture construction, SQL compilation, and table materialization.
+
+With the current thresholds, 2,048 rows stay serial at either chunk size. At 4,096 rows, 64-row chunks can
+start workers immediately after the probe; 32-row chunks have no parallel tail. At 8,192 rows, 32-row
+chunks can switch after a serial prefix, while 64-row chunks can run the whole projection in parallel.
+Use the timing and allocation ratios to evaluate scheduling overhead for cheap per-row work, not to
+predict speedup for I/O, expensive projection expressions, or whole queries.
+
 ## Measurement boundaries
 
 The Local filter `EP_*` selects paired distributions for correlated ALL, full outer inequality

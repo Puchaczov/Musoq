@@ -8,6 +8,10 @@ public static class CampaignCli
         var json = arguments.Contains("--json", StringComparer.Ordinal);
         try
         {
+            if (arguments is ["--chunk-projection"])
+                return ChunkProjectionBenchmark.Run(ChunkProjectionBenchmark.ShortJob);
+            if (arguments is ["--chunk-projection", "--dry"])
+                return ChunkProjectionBenchmark.Run(BenchmarkDotNet.Jobs.Job.Dry);
             if (arguments is ["--compare-readme", var scriptPath])
             {
                 ReadmeComparison.Write(scriptPath, output);
@@ -20,6 +24,7 @@ public static class CampaignCli
                 );
                 Console.WriteLine("--action SnapshotDiff --baseline-ref <ref> [--candidate-patch <path>] --json");
                 Console.WriteLine("--action Compare --comparison-input <path> --json");
+                Console.WriteLine("--chunk-projection [--dry]");
                 return 0;
             }
             if (
