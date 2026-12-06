@@ -10,7 +10,7 @@ Musoq extends SQL with declarative text and binary layouts, generating parsers a
 
 I increasingly use the engine through coding agents. I ask a question, the agent writes a query, I can read it, validate, and reuse. I am shaping Musoq around that way of working.
 
-[SQL investigations](#keep-the-investigation-in-sql) · [Format discovery](#discover-a-format-then-query-the-files) · [Experiments](#experiments-with-musoq) · [SQL features](#sql-features-at-a-glance) · [Reusable queries](#from-a-question-to-a-reusable-query) · [How it works](#how-a-query-runs) · [Feedback](#feedback)
+[Try Musoq](#try-musoq) · [SQL investigations](#keep-the-investigation-in-sql) · [Format discovery](#discover-a-format-then-query-the-files) · [Experiments](#experiments-with-musoq) · [SQL features](#sql-features-at-a-glance) · [Reusable queries](#from-a-question-to-a-reusable-query) · [How it works](#how-a-query-runs) · [Feedback](#feedback)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![NuGet](https://img.shields.io/badge/NuGet-packages-blue.svg)](https://www.nuget.org/packages?q=musoq)
@@ -24,6 +24,37 @@ With Musoq, you can:
 - **Connect different sources.** Join parsed logs to deployment records, compare inventories, or find records missing from another dataset.
 - **Ask more involved questions.** Calculate running totals, correlate events over time, rank results, and traverse hierarchical relationships using SQL.
 - **Keep the investigation reusable.** Saved parameterized SQL that agent can inspect, refine, and run against new inputs.
+
+## Try Musoq
+
+[![npm](https://img.shields.io/badge/npm-install-CB3837?logo=npm&logoColor=white)](https://github.com/Puchaczov/Musoq.CLI/blob/main/scripts/npm/README.md) Windows and Linux with Node.js 22.14+ and npm 11+.
+
+```sh
+npm install -g @musoq/cli
+```
+
+[![Windows PowerShell](https://img.shields.io/badge/Windows-PowerShell-5391FE)](https://github.com/Puchaczov/Musoq.CLI#install-on-windows) Run as Administrator on Windows x64.
+
+```powershell
+$installer = irm https://raw.githubusercontent.com/Puchaczov/Musoq.CLI/refs/heads/main/scripts/powershell/install.ps1
+& ([scriptblock]::Create($installer))
+```
+
+[![Linux Bash](https://img.shields.io/badge/Linux-Bash-4EAA25?logo=gnubash&logoColor=white)](https://github.com/Puchaczov/Musoq.CLI#install-on-linux) For Linux and WSL, install the prerequisites in the linked guide first.
+
+```bash
+curl -fsSLo musoq-install.sh https://raw.githubusercontent.com/Puchaczov/Musoq.CLI/refs/heads/main/scripts/bash/install.sh && sudo bash musoq-install.sh
+```
+
+On a fresh Linux account, run `mkdir -p "${XDG_DATA_HOME:-$HOME/.local/share}"`. On Alpine, install `icu-libs` as well.
+
+Open a new terminal and check that Musoq can run a query.
+
+```sh
+musoq run "select 1 as Value from system.dual()" --format json
+```
+
+The query returns `[{"Value":1}]`.
 
 ## Keep the investigation in SQL
 
