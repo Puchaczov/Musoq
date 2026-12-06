@@ -1,0 +1,24 @@
+{
+  "caseId": "B08_CrossJoin-execution-Table-Medium",
+  "startedUtc": "2026-11-30T08:08:32.0954877+00:00",
+  "finishedUtc": "2026-11-30T08:10:18.2942761+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 2206342.059659091,
+  "medianNanoseconds": 2185791.015625,
+  "standardDeviationNanoseconds": 93435.76311198839,
+  "confidenceLowerNanoseconds": 2176212.3849796653,
+  "confidenceUpperNanoseconds": 2236471.7343385164,
+  "sampleCount": 110,
+  "allocatedBytesPerOperation": 3658422,
+  "gen0Collections": 14,
+  "gen1Collections": 13,
+  "gen2Collections": 6,
+  "gcOperations": 256,
+  "rawReports": [
+    "raw/dee9facf02284a9e85d27488221a894f/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/dee9facf02284a9e85d27488221a894f/measured-process-29956-ad0521505b1745e6b419a39ca0cacdda.json",
+    "raw/dee9facf02284a9e85d27488221a894f/measured-process-30936-4481c4e915ab4acab58cb60be67bb4c1.json"
+  ],
+  "attemptId": "dee9facf02284a9e85d27488221a894f"
+}

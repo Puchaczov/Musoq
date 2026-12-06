@@ -1,0 +1,24 @@
+{
+  "caseId": "B18_Pivot-execution-Table-Large",
+  "startedUtc": "2026-11-30T10:20:43.398625+00:00",
+  "finishedUtc": "2026-11-30T10:22:13.2053033+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 389379.454819037,
+  "medianNanoseconds": 390179.3701171875,
+  "standardDeviationNanoseconds": 11552.862099205735,
+  "confidenceLowerNanoseconds": 383594.6595478911,
+  "confidenceUpperNanoseconds": 395164.2500901829,
+  "sampleCount": 49,
+  "allocatedBytesPerOperation": 4600,
+  "gen0Collections": 0,
+  "gen1Collections": 0,
+  "gen2Collections": 0,
+  "gcOperations": 2048,
+  "rawReports": [
+    "raw/16ce4fafd0d3487ca036204f6c030523/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/16ce4fafd0d3487ca036204f6c030523/measured-process-45560-0df1136bb1074b85be4e834bafe56cd5.json",
+    "raw/16ce4fafd0d3487ca036204f6c030523/measured-process-73388-0efd40724d3f4fc69c0a3371f14575f1.json"
+  ],
+  "attemptId": "16ce4fafd0d3487ca036204f6c030523"
+}

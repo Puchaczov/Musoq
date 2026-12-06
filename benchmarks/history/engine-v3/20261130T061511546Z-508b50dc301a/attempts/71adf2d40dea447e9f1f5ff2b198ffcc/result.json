@@ -1,0 +1,24 @@
+{
+  "caseId": "B08_ThetaJoin-execution-Table-Large",
+  "startedUtc": "2026-11-30T08:31:42.2271808+00:00",
+  "finishedUtc": "2026-11-30T08:33:12.5941489+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 6690432.830668605,
+  "medianNanoseconds": 6671282.03125,
+  "standardDeviationNanoseconds": 159138.28630410437,
+  "confidenceLowerNanoseconds": 6604577.546702478,
+  "confidenceUpperNanoseconds": 6776288.114634732,
+  "sampleCount": 43,
+  "allocatedBytesPerOperation": 10497557,
+  "gen0Collections": 13,
+  "gen1Collections": 12,
+  "gen2Collections": 10,
+  "gcOperations": 128,
+  "rawReports": [
+    "raw/71adf2d40dea447e9f1f5ff2b198ffcc/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/71adf2d40dea447e9f1f5ff2b198ffcc/measured-process-11884-fc31aad6018c4f25805f4a2feebc84d5.json",
+    "raw/71adf2d40dea447e9f1f5ff2b198ffcc/measured-process-38504-0ef822bbf0a64f5883c910f7d29f1bb3.json"
+  ],
+  "attemptId": "71adf2d40dea447e9f1f5ff2b198ffcc"
+}

@@ -1,0 +1,24 @@
+{
+  "caseId": "B26_ResidualPredicate-execution-Table-Large",
+  "startedUtc": "2026-11-30T11:35:26.8520244+00:00",
+  "finishedUtc": "2026-11-30T11:37:09.2541987+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 1811444.9197972075,
+  "medianNanoseconds": 1796985.44921875,
+  "standardDeviationNanoseconds": 77321.32994979611,
+  "confidenceLowerNanoseconds": 1771801.5623639766,
+  "confidenceUpperNanoseconds": 1851088.2772304383,
+  "sampleCount": 47,
+  "allocatedBytesPerOperation": 1652760,
+  "gen0Collections": 10,
+  "gen1Collections": 9,
+  "gen2Collections": 8,
+  "gcOperations": 512,
+  "rawReports": [
+    "raw/5a999a1a035148c3986d7269a912a693/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/5a999a1a035148c3986d7269a912a693/measured-process-41004-0779b95ab5fe4b469112690f4c997309.json",
+    "raw/5a999a1a035148c3986d7269a912a693/measured-process-52360-765370093d2444fe90260a1320ae86cf.json"
+  ],
+  "attemptId": "5a999a1a035148c3986d7269a912a693"
+}

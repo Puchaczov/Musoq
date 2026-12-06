@@ -1,0 +1,22 @@
+{
+  "processId": 19108,
+  "capturedUtc": "2026-11-30T07:00:45.1925499+00:00",
+  "runtime": ".NET 10.0.14",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "17.0.24\u002B508b50dc301a285363e747073e014d618f348754",
+  "suiteInformationalVersion": "17.0.24\u002B508b50dc301a285363e747073e014d618f348754",
+  "source": {
+    "commit": "508b50dc301a285363e747073e014d618f348754",
+    "branch": null,
+    "tags": [
+      "v17.0.24"
+    ],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": true
+  },
+  "scenarioId": "B02_Filter_Selectivity50",
+  "sql": "select r.Id as Id from perf.rows() r where r.Id % 100 \u003C 50",
+  "inputCount": 10000
+}

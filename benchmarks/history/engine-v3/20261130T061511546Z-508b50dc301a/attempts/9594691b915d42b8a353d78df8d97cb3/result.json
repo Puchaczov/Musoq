@@ -1,0 +1,24 @@
+{
+  "caseId": "X02_JoinWindow-execution-Table-Medium",
+  "startedUtc": "2026-11-30T12:50:08.6997782+00:00",
+  "finishedUtc": "2026-11-30T12:51:37.1799513+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 2625371.7974494486,
+  "medianNanoseconds": 2609427.734375,
+  "standardDeviationNanoseconds": 87806.74602980117,
+  "confidenceLowerNanoseconds": 2588723.600363179,
+  "confidenceUpperNanoseconds": 2662019.994535718,
+  "sampleCount": 68,
+  "allocatedBytesPerOperation": 3156664,
+  "gen0Collections": 13,
+  "gen1Collections": 12,
+  "gen2Collections": 8,
+  "gcOperations": 256,
+  "rawReports": [
+    "raw/9594691b915d42b8a353d78df8d97cb3/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/9594691b915d42b8a353d78df8d97cb3/measured-process-1016-307dd676711a4387aa8052a8db91b04c.json",
+    "raw/9594691b915d42b8a353d78df8d97cb3/measured-process-464-7132ec4acec84a6085100e2a043d83a4.json"
+  ],
+  "attemptId": "9594691b915d42b8a353d78df8d97cb3"
+}

@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-labelledby="title description">
 <title id="title">Analytics workloads at 100,000 rows</title>
-<desc id="description">Mean execution time and cumulative managed allocations per query for 100,000 input rows. Timing whiskers show the observed minimum and maximum. Sales reporting averaged 4.25 ms (3.91–4.55 ms observed), with 6.87 MiB allocated. Join + windows averaged 27.50 ms (26.59–28.72 ms observed), with 31.50 MiB allocated. Reconciliation averaged 14.77 ms (14.16–15.76 ms observed), with 19.65 MiB allocated. Temporal analysis averaged 22.27 ms (21.27–22.90 ms observed), with 27.28 MiB allocated. Log analytics averaged 11.76 ms (11.49–12.09 ms observed), with 28.09 MiB allocated. Packet analytics averaged 72.45 ms (65.83–79.49 ms observed), with 132.75 MiB allocated</desc>
+<desc id="description">Mean execution time and cumulative managed allocations per query for 100,000 input rows. Timing whiskers show the observed minimum and maximum. Sales reporting averaged 4.00 ms (3.58–4.43 ms observed), with 6.87 MiB allocated. Join + windows averaged 26.94 ms (25.82–29.06 ms observed), with 31.50 MiB allocated. Reconciliation averaged 14.48 ms (13.44–15.58 ms observed), with 19.65 MiB allocated. Temporal analysis averaged 22.25 ms (20.64–23.70 ms observed), with 27.28 MiB allocated. Log analytics averaged 11.55 ms (11.09–12.29 ms observed), with 28.09 MiB allocated. Packet analytics averaged 70.70 ms (65.85–78.42 ms observed), with 132.75 MiB allocated</desc>
 <rect width="960" height="560" rx="16" fill="#ffffff"/>
 <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
 <text x="32.00" y="39.00" font-size="23" fill="#0f172a" text-anchor="start" font-weight="700">Analytics workloads at 100,000 rows</text>
-<text x="32.00" y="65.00" font-size="14" fill="#334155" text-anchor="start" font-weight="400">Musoq 17.0.23 | Synthetic in-memory inputs | Table results fully consumed</text>
+<text x="32.00" y="65.00" font-size="14" fill="#334155" text-anchor="start" font-weight="400">Musoq 17.0.24 | Synthetic in-memory inputs | Table results fully consumed</text>
 <text x="32.00" y="96.00" font-size="12" fill="#334155" text-anchor="start" font-weight="400">Mean execution time | Lower is better | Whiskers show observed min–max</text>
 <text x="912.00" y="124.00" font-size="12" fill="#334155" text-anchor="end" font-weight="400">Allocated / query</text>
 <line x1="300.00" y1="135.00" x2="300.00" y2="461.00" stroke="#e2e8f0" stroke-width="1"/>
@@ -19,51 +19,51 @@
 <text x="780.00" y="482.00" font-size="12" fill="#334155" text-anchor="middle" font-weight="400">80 ms</text>
 <text x="32.00" y="159.00" font-size="15" fill="#334155" text-anchor="start" font-weight="600">Sales reporting</text>
 <text x="32.00" y="177.00" font-size="11" fill="#334155" text-anchor="start" font-weight="400">Join, aggregate, rank</text>
-<rect x="300" y="151" width="25.50" height="22" rx="3" fill="#0369a1"/>
-<line x1="323.48" y1="162.00" x2="327.30" y2="162.00" stroke="#0f172a" stroke-width="1.5"/>
-<line x1="323.48" y1="157.00" x2="323.48" y2="167.00" stroke="#0f172a" stroke-width="1.5"/>
-<line x1="327.30" y1="157.00" x2="327.30" y2="167.00" stroke="#0f172a" stroke-width="1.5"/>
-<text x="336.30" y="167.00" font-size="12" fill="#334155" text-anchor="start" font-weight="600">4.25</text>
+<rect x="300" y="151" width="24.00" height="22" rx="3" fill="#0369a1"/>
+<line x1="321.47" y1="162.00" x2="326.59" y2="162.00" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="321.47" y1="157.00" x2="321.47" y2="167.00" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="326.59" y1="157.00" x2="326.59" y2="167.00" stroke="#0f172a" stroke-width="1.5"/>
+<text x="335.59" y="167.00" font-size="12" fill="#334155" text-anchor="start" font-weight="600">4.00</text>
 <text x="912.00" y="167.00" font-size="14" fill="#334155" text-anchor="end" font-weight="400">6.87 MiB</text>
 <text x="32.00" y="212.00" font-size="15" fill="#334155" text-anchor="start" font-weight="600">Join + windows</text>
 <text x="32.00" y="230.00" font-size="11" fill="#334155" text-anchor="start" font-weight="400">Join, running + sliding sums</text>
-<rect x="300" y="204" width="165.01" height="22" rx="3" fill="#7c3aed"/>
-<line x1="459.53" y1="215.00" x2="472.32" y2="215.00" stroke="#0f172a" stroke-width="1.5"/>
-<line x1="459.53" y1="210.00" x2="459.53" y2="220.00" stroke="#0f172a" stroke-width="1.5"/>
-<line x1="472.32" y1="210.00" x2="472.32" y2="220.00" stroke="#0f172a" stroke-width="1.5"/>
-<text x="481.32" y="220.00" font-size="12" fill="#334155" text-anchor="start" font-weight="600">27.50</text>
+<rect x="300" y="204" width="161.63" height="22" rx="3" fill="#7c3aed"/>
+<line x1="454.90" y1="215.00" x2="474.34" y2="215.00" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="454.90" y1="210.00" x2="454.90" y2="220.00" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="474.34" y1="210.00" x2="474.34" y2="220.00" stroke="#0f172a" stroke-width="1.5"/>
+<text x="483.34" y="220.00" font-size="12" fill="#334155" text-anchor="start" font-weight="600">26.94</text>
 <text x="912.00" y="220.00" font-size="14" fill="#334155" text-anchor="end" font-weight="400">31.50 MiB</text>
 <text x="32.00" y="265.00" font-size="15" fill="#334155" text-anchor="start" font-weight="600">Reconciliation</text>
 <text x="32.00" y="283.00" font-size="11" fill="#334155" text-anchor="start" font-weight="400">Full outer join, classify, group</text>
-<rect x="300" y="257" width="88.61" height="22" rx="3" fill="#475569"/>
-<line x1="384.94" y1="268.00" x2="394.53" y2="268.00" stroke="#0f172a" stroke-width="1.5"/>
-<line x1="384.94" y1="263.00" x2="384.94" y2="273.00" stroke="#0f172a" stroke-width="1.5"/>
-<line x1="394.53" y1="263.00" x2="394.53" y2="273.00" stroke="#0f172a" stroke-width="1.5"/>
-<text x="403.53" y="273.00" font-size="12" fill="#334155" text-anchor="start" font-weight="600">14.77</text>
+<rect x="300" y="257" width="86.89" height="22" rx="3" fill="#475569"/>
+<line x1="380.66" y1="268.00" x2="393.46" y2="268.00" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="380.66" y1="263.00" x2="380.66" y2="273.00" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="393.46" y1="263.00" x2="393.46" y2="273.00" stroke="#0f172a" stroke-width="1.5"/>
+<text x="402.46" y="273.00" font-size="12" fill="#334155" text-anchor="start" font-weight="600">14.48</text>
 <text x="912.00" y="273.00" font-size="14" fill="#334155" text-anchor="end" font-weight="400">19.65 MiB</text>
 <text x="32.00" y="318.00" font-size="15" fill="#334155" text-anchor="start" font-weight="600">Temporal analysis</text>
 <text x="32.00" y="336.00" font-size="11" fill="#334155" text-anchor="start" font-weight="400">ASOF join, lag, running sum</text>
-<rect x="300" y="310" width="133.61" height="22" rx="3" fill="#b45309"/>
-<line x1="427.61" y1="321.00" x2="437.39" y2="321.00" stroke="#0f172a" stroke-width="1.5"/>
-<line x1="427.61" y1="316.00" x2="427.61" y2="326.00" stroke="#0f172a" stroke-width="1.5"/>
-<line x1="437.39" y1="316.00" x2="437.39" y2="326.00" stroke="#0f172a" stroke-width="1.5"/>
-<text x="446.39" y="326.00" font-size="12" fill="#334155" text-anchor="start" font-weight="600">22.27</text>
+<rect x="300" y="310" width="133.51" height="22" rx="3" fill="#b45309"/>
+<line x1="423.82" y1="321.00" x2="442.18" y2="321.00" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="423.82" y1="316.00" x2="423.82" y2="326.00" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="442.18" y1="316.00" x2="442.18" y2="326.00" stroke="#0f172a" stroke-width="1.5"/>
+<text x="451.18" y="326.00" font-size="12" fill="#334155" text-anchor="start" font-weight="600">22.25</text>
 <text x="912.00" y="326.00" font-size="14" fill="#334155" text-anchor="end" font-weight="400">27.28 MiB</text>
 <text x="32.00" y="371.00" font-size="15" fill="#334155" text-anchor="start" font-weight="600">Log analytics</text>
 <text x="32.00" y="389.00" font-size="11" fill="#334155" text-anchor="start" font-weight="400">Parse text, filter, aggregate</text>
-<rect x="300" y="363" width="70.56" height="22" rx="3" fill="#047857"/>
-<line x1="368.96" y1="374.00" x2="372.53" y2="374.00" stroke="#0f172a" stroke-width="1.5"/>
-<line x1="368.96" y1="369.00" x2="368.96" y2="379.00" stroke="#0f172a" stroke-width="1.5"/>
-<line x1="372.53" y1="369.00" x2="372.53" y2="379.00" stroke="#0f172a" stroke-width="1.5"/>
-<text x="381.53" y="379.00" font-size="12" fill="#334155" text-anchor="start" font-weight="600">11.76</text>
+<rect x="300" y="363" width="69.30" height="22" rx="3" fill="#047857"/>
+<line x1="366.52" y1="374.00" x2="373.74" y2="374.00" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="366.52" y1="369.00" x2="366.52" y2="379.00" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="373.74" y1="369.00" x2="373.74" y2="379.00" stroke="#0f172a" stroke-width="1.5"/>
+<text x="382.74" y="379.00" font-size="12" fill="#334155" text-anchor="start" font-weight="600">11.55</text>
 <text x="912.00" y="379.00" font-size="14" fill="#334155" text-anchor="end" font-weight="400">28.09 MiB</text>
 <text x="32.00" y="424.00" font-size="15" fill="#334155" text-anchor="start" font-weight="600">Packet analytics</text>
 <text x="32.00" y="442.00" font-size="11" fill="#334155" text-anchor="start" font-weight="400">Decode binary + text, expand, join</text>
-<rect x="300" y="416" width="434.73" height="22" rx="3" fill="#be185d"/>
-<line x1="694.97" y1="427.00" x2="776.93" y2="427.00" stroke="#0f172a" stroke-width="1.5"/>
-<line x1="694.97" y1="422.00" x2="694.97" y2="432.00" stroke="#0f172a" stroke-width="1.5"/>
-<line x1="776.93" y1="422.00" x2="776.93" y2="432.00" stroke="#0f172a" stroke-width="1.5"/>
-<text x="785.93" y="432.00" font-size="12" fill="#334155" text-anchor="start" font-weight="600">72.45</text>
+<rect x="300" y="416" width="424.22" height="22" rx="3" fill="#be185d"/>
+<line x1="695.12" y1="427.00" x2="770.54" y2="427.00" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="695.12" y1="422.00" x2="695.12" y2="432.00" stroke="#0f172a" stroke-width="1.5"/>
+<line x1="770.54" y1="422.00" x2="770.54" y2="432.00" stroke="#0f172a" stroke-width="1.5"/>
+<text x="779.54" y="432.00" font-size="12" fill="#334155" text-anchor="start" font-weight="600">70.70</text>
 <text x="912.00" y="432.00" font-size="14" fill="#334155" text-anchor="end" font-weight="400">132.75 MiB</text>
 <text x="32.00" y="514.00" font-size="12" fill="#334155" text-anchor="start" font-weight="400">Execution only; compilation and source I/O excluded.</text>
 <text x="32.00" y="534.00" font-size="12" fill="#334155" text-anchor="start" font-weight="400">Intel(R) Core(TM) Ultra 9 285K | .NET 10.0.14 | BenchmarkDotNet Official</text>

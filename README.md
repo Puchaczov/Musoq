@@ -155,12 +155,12 @@ At that scale, bottlenecks in earlier versions became serious limits on what I c
 ### Benchmark trends
 
 The charts below follow nine composed synthetic workflows over **100,000 input rows**, using the recorded
-**17.0.17**, **17.0.21**, **17.0.22**, and **17.0.23** Official campaigns. All four used
+**17.0.17**, **17.0.22**, **17.0.23**, and **17.0.24** Official campaigns. All four used
 the same Intel Core Ultra 9 285K, .NET 10.0.14 (SDK 10.0.403), BenchmarkDotNet 0.15.8, and Official settings.
 See the [17.0.17](benchmarks/history/engine-v3/20261111T233043559Z-f182beae1eb5/manifest.json),
-[17.0.21](benchmarks/history/engine-v3/20261118T231738570Z-958c20272747/manifest.json),
 [17.0.22](benchmarks/history/engine-v3/20261122T230407017Z-4cac61673c27/manifest.json), and
-[17.0.23](benchmarks/history/engine-v3/20261127T224018042Z-6932c0f6fab1/manifest.json) campaign records.
+[17.0.23](benchmarks/history/engine-v3/20261127T224018042Z-6932c0f6fab1/manifest.json), and
+[17.0.24](benchmarks/history/engine-v3/20261130T061511546Z-508b50dc301a/manifest.json) campaign records.
 
 ![Mean execution time and observed min–max ranges across four recorded Musoq versions for nine workflows](images/benchmarks/release-execution.svg)
 
@@ -171,11 +171,11 @@ Queries are compiled before measurement; inputs are synthetic and in memory, and
 Timing whiskers show the minimum and maximum of the samples BenchmarkDotNet used to calculate each mean.
 
 <details>
-<summary>17.0.23 workload timings and input-size scaling</summary>
+<summary>17.0.24 workload timings and input-size scaling</summary>
 
-![Mean execution time with observed min–max ranges and managed allocations for six analytics queries over 100,000 input rows at Musoq 17.0.23](images/benchmarks/execution.svg)
+![Mean execution time with observed min–max ranges and managed allocations for six analytics queries over 100,000 input rows at Musoq 17.0.24](images/benchmarks/execution.svg)
 
-![Mean execution time and observed min–max ranges at 1,000, 10,000, and 100,000 input rows for four Musoq 17.0.23 workflows on logarithmic axes](images/benchmarks/scaling.svg)
+![Mean execution time and observed min–max ranges at 1,000, 10,000, and 100,000 input rows for four Musoq 17.0.24 workflows on logarithmic axes](images/benchmarks/scaling.svg)
 
 </details>
 

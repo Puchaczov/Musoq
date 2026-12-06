@@ -1,0 +1,30 @@
+{
+  "caseId": "B01_Scan-compilation-cold-Table-ContractFixture",
+  "startedUtc": "2026-11-30T06:15:54.9638008+00:00",
+  "finishedUtc": "2026-11-30T06:16:33.5785602+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 1644865762.5,
+  "medianNanoseconds": 1641831050,
+  "standardDeviationNanoseconds": 19413557.52302554,
+  "confidenceLowerNanoseconds": 1607747521.9694448,
+  "confidenceUpperNanoseconds": 1681984003.0305552,
+  "sampleCount": 8,
+  "allocatedBytesPerOperation": null,
+  "gen0Collections": null,
+  "gen1Collections": null,
+  "gen2Collections": null,
+  "gcOperations": null,
+  "rawReports": [
+    "raw/c4e47ba2ab41439ab13b8360344145d5/Musoq.Benchmarks.ColdCompilationBenchmark-report-full.json",
+    "raw/c4e47ba2ab41439ab13b8360344145d5/measured-process-10368-2526e84832224b3e940e6f279a3ee97c.json",
+    "raw/c4e47ba2ab41439ab13b8360344145d5/measured-process-29740-cde95791216949a2bcc03de8c7766435.json",
+    "raw/c4e47ba2ab41439ab13b8360344145d5/measured-process-37124-b5e6402be5eb4ddf8031b3e5299505ee.json",
+    "raw/c4e47ba2ab41439ab13b8360344145d5/measured-process-45880-460c9782ce46441aa8f79e66b5205753.json",
+    "raw/c4e47ba2ab41439ab13b8360344145d5/measured-process-47480-d9b4837778ff4d529a129388514b8587.json",
+    "raw/c4e47ba2ab41439ab13b8360344145d5/measured-process-59668-534447e3384549e89c85a5b2918d44ae.json",
+    "raw/c4e47ba2ab41439ab13b8360344145d5/measured-process-74300-768b0cf432584f1ca2f9fbe8dbf3bc9e.json",
+    "raw/c4e47ba2ab41439ab13b8360344145d5/measured-process-8104-cf4f361caced440095d34c7f6657bc04.json"
+  ],
+  "attemptId": "c4e47ba2ab41439ab13b8360344145d5"
+}

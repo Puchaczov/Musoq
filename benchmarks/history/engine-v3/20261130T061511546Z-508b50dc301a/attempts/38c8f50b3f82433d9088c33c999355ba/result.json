@@ -1,0 +1,24 @@
+{
+  "caseId": "B22_Recursive-execution-Table-Medium",
+  "startedUtc": "2026-11-30T10:55:59.6096982+00:00",
+  "finishedUtc": "2026-11-30T10:57:03.9606915+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 1140772.55859375,
+  "medianNanoseconds": 1136845.3125,
+  "standardDeviationNanoseconds": 26893.276278810572,
+  "confidenceLowerNanoseconds": 1126065.1795798338,
+  "confidenceUpperNanoseconds": 1155479.9376076662,
+  "sampleCount": 42,
+  "allocatedBytesPerOperation": 2111784,
+  "gen0Collections": 17,
+  "gen1Collections": 13,
+  "gen2Collections": 12,
+  "gcOperations": 512,
+  "rawReports": [
+    "raw/38c8f50b3f82433d9088c33c999355ba/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/38c8f50b3f82433d9088c33c999355ba/measured-process-43792-f20c3d8a5a734ab39c9220425b3c4ec9.json",
+    "raw/38c8f50b3f82433d9088c33c999355ba/measured-process-48568-045123d13ce446a1b26b818bf1cbf8ca.json"
+  ],
+  "attemptId": "38c8f50b3f82433d9088c33c999355ba"
+}

@@ -1,0 +1,24 @@
+{
+  "caseId": "B18_Unpivot-execution-Table-Medium",
+  "startedUtc": "2026-11-30T10:25:59.5641794+00:00",
+  "finishedUtc": "2026-11-30T10:27:35.8549265+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 1665040.1871744792,
+  "medianNanoseconds": 1663397.94921875,
+  "standardDeviationNanoseconds": 61082.09609480587,
+  "confidenceLowerNanoseconds": 1637730.4719455948,
+  "confidenceUpperNanoseconds": 1692349.9024033637,
+  "sampleCount": 60,
+  "allocatedBytesPerOperation": 2493029,
+  "gen0Collections": 20,
+  "gen1Collections": 16,
+  "gen2Collections": 9,
+  "gcOperations": 512,
+  "rawReports": [
+    "raw/00580211698d49038238f3455adad6c5/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/00580211698d49038238f3455adad6c5/measured-process-67704-01ec4b21d560452caef0849531478d7e.json",
+    "raw/00580211698d49038238f3455adad6c5/measured-process-69812-0d57cafd286e409781cad0288c5dbe21.json"
+  ],
+  "attemptId": "00580211698d49038238f3455adad6c5"
+}

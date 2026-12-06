@@ -1,0 +1,24 @@
+{
+  "caseId": "B28_BinarySwitch-execution-Table-Large",
+  "startedUtc": "2026-11-30T11:59:30.5048821+00:00",
+  "finishedUtc": "2026-11-30T12:02:17.8043142+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 18196112.668010753,
+  "medianNanoseconds": 18365328.125,
+  "standardDeviationNanoseconds": 1034206.3634768014,
+  "confidenceLowerNanoseconds": 17942539.69537809,
+  "confidenceUpperNanoseconds": 18449685.640643414,
+  "sampleCount": 186,
+  "allocatedBytesPerOperation": 36696644,
+  "gen0Collections": 7,
+  "gen1Collections": 4,
+  "gen2Collections": 2,
+  "gcOperations": 32,
+  "rawReports": [
+    "raw/a15cf447d989465c90c4f5c8bf5cd13b/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/a15cf447d989465c90c4f5c8bf5cd13b/measured-process-52972-2f6fd4eb9fce4f04b1a2ea18f9806e98.json",
+    "raw/a15cf447d989465c90c4f5c8bf5cd13b/measured-process-67256-9ad9dd50e08d42adb1f09cd1197bde8c.json"
+  ],
+  "attemptId": "a15cf447d989465c90c4f5c8bf5cd13b"
+}

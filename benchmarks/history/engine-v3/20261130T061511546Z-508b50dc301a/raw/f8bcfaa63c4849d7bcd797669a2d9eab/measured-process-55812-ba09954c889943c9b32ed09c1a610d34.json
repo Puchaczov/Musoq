@@ -1,0 +1,22 @@
+{
+  "processId": 55812,
+  "capturedUtc": "2026-11-30T10:14:40.4195689+00:00",
+  "runtime": ".NET 10.0.14",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "17.0.24\u002B508b50dc301a285363e747073e014d618f348754",
+  "suiteInformationalVersion": "17.0.24\u002B508b50dc301a285363e747073e014d618f348754",
+  "source": {
+    "commit": "508b50dc301a285363e747073e014d618f348754",
+    "branch": null,
+    "tags": [
+      "v17.0.24"
+    ],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": true
+  },
+  "scenarioId": "B17_MultipleWindows",
+  "sql": "select r.Id as Id, RowNumber() over (partition by r.Key\r\norder by r.Id) as Position, Sum(r.Amount) over (order by r.Id) as Total\r\nfrom bench.rows() r\r\nqualify Position = 1\r\norder by Id",
+  "inputCount": 4
+}

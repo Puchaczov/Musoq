@@ -1,0 +1,24 @@
+{
+  "caseId": "X08_PacketAnalytics-execution-Table-Small",
+  "startedUtc": "2026-11-30T13:22:52.1148044+00:00",
+  "finishedUtc": "2026-11-30T13:24:51.9742224+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 373793.94965277775,
+  "medianNanoseconds": 373984.814453125,
+  "standardDeviationNanoseconds": 15004.845483065543,
+  "confidenceLowerNanoseconds": 368411.23951569776,
+  "confidenceUpperNanoseconds": 379176.65978985775,
+  "sampleCount": 90,
+  "allocatedBytesPerOperation": 1360882,
+  "gen0Collections": 44,
+  "gen1Collections": 8,
+  "gen2Collections": 4,
+  "gcOperations": 2048,
+  "rawReports": [
+    "raw/e4fb2fb185c9404091006c2138c97a11/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/e4fb2fb185c9404091006c2138c97a11/measured-process-42768-c7d2cea377484be3af66265d0d7526d2.json",
+    "raw/e4fb2fb185c9404091006c2138c97a11/measured-process-69552-946b140d3183420d8224985b5a21698f.json"
+  ],
+  "attemptId": "e4fb2fb185c9404091006c2138c97a11"
+}

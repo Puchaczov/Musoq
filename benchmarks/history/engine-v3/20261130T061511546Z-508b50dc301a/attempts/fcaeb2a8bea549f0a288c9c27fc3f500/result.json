@@ -1,0 +1,24 @@
+{
+  "caseId": "B15_RankingOffset-execution-Table-Small",
+  "startedUtc": "2026-11-30T09:51:28.7521801+00:00",
+  "finishedUtc": "2026-11-30T09:53:19.6251909+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 71396.52275473384,
+  "medianNanoseconds": 70401.50451660156,
+  "standardDeviationNanoseconds": 3099.4873194963193,
+  "confidenceLowerNanoseconds": 70433.35123320931,
+  "confidenceUpperNanoseconds": 72359.69427625838,
+  "sampleCount": 118,
+  "allocatedBytesPerOperation": 192658,
+  "gen0Collections": 27,
+  "gen1Collections": 2,
+  "gen2Collections": 0,
+  "gcOperations": 8192,
+  "rawReports": [
+    "raw/fcaeb2a8bea549f0a288c9c27fc3f500/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/fcaeb2a8bea549f0a288c9c27fc3f500/measured-process-59284-70d98459b4ef4fdba986c304d94750ac.json",
+    "raw/fcaeb2a8bea549f0a288c9c27fc3f500/measured-process-71084-049e486fa4f74cfca30572fac296298c.json"
+  ],
+  "attemptId": "fcaeb2a8bea549f0a288c9c27fc3f500"
+}

@@ -1,0 +1,24 @@
+{
+  "caseId": "B07_NullableCompositeJoin-execution-Table-Large",
+  "startedUtc": "2026-11-30T07:52:08.4025456+00:00",
+  "finishedUtc": "2026-11-30T07:54:01.7746346+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 18763762.676886793,
+  "medianNanoseconds": 18675915.625,
+  "standardDeviationNanoseconds": 785575.2040530536,
+  "confidenceLowerNanoseconds": 18505434.680437703,
+  "confidenceUpperNanoseconds": 19022090.673335884,
+  "sampleCount": 106,
+  "allocatedBytesPerOperation": 23914674,
+  "gen0Collections": 7,
+  "gen1Collections": 6,
+  "gen2Collections": 6,
+  "gcOperations": 32,
+  "rawReports": [
+    "raw/5a761f5ec65742f0b58b2eed91ba54f5/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/5a761f5ec65742f0b58b2eed91ba54f5/measured-process-29244-1697f925d61545f8bc8f2156bf4d8230.json",
+    "raw/5a761f5ec65742f0b58b2eed91ba54f5/measured-process-56640-865e3203ded14576a17e227944f69a7e.json"
+  ],
+  "attemptId": "5a761f5ec65742f0b58b2eed91ba54f5"
+}

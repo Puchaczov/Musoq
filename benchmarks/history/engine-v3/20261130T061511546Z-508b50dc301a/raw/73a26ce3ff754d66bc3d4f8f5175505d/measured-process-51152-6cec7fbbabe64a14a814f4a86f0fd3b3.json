@@ -1,0 +1,22 @@
+{
+  "processId": 51152,
+  "capturedUtc": "2026-11-30T12:55:20.0745466+00:00",
+  "runtime": ".NET 10.0.14",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "17.0.24\u002B508b50dc301a285363e747073e014d618f348754",
+  "suiteInformationalVersion": "17.0.24\u002B508b50dc301a285363e747073e014d618f348754",
+  "source": {
+    "commit": "508b50dc301a285363e747073e014d618f348754",
+    "branch": null,
+    "tags": [
+      "v17.0.24"
+    ],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": true
+  },
+  "scenarioId": "X03_Reconciliation",
+  "sql": "with classified as (select case when r is missing then \u0027right-only\u0027 when d is missing then \u0027missing\u0027 else \u0027matched\u0027 end as State, r.Optional ?? -1 as Fallback\nfrom bench.rows() r\nfull outer join bench.reconcile() d on r.Key = d.Key) select State, Fallback, Count(*) as Count\nfrom classified\ngroup by State, Fallback\norder by State, Fallback",
+  "inputCount": 10000
+}

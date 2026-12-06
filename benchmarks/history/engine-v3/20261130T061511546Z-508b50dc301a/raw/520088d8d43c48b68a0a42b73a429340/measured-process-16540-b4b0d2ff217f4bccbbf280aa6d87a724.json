@@ -1,0 +1,22 @@
+{
+  "processId": 16540,
+  "capturedUtc": "2026-11-30T07:06:28.7417327+00:00",
+  "runtime": ".NET 10.0.14",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "17.0.24\u002B508b50dc301a285363e747073e014d618f348754",
+  "suiteInformationalVersion": "17.0.24\u002B508b50dc301a285363e747073e014d618f348754",
+  "source": {
+    "commit": "508b50dc301a285363e747073e014d618f348754",
+    "branch": null,
+    "tags": [
+      "v17.0.24"
+    ],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": true
+  },
+  "scenarioId": "B02_Scalar",
+  "sql": "select r.Id as Id, (r.Amount * 2 \u002B r.Id)::long as Value from bench.rows() r order by r.Id",
+  "inputCount": 1000
+}

@@ -1,0 +1,24 @@
+{
+  "caseId": "B07_EqualityJoin_Shuffled-execution-Table-Large",
+  "startedUtc": "2026-11-30T07:46:59.7440309+00:00",
+  "finishedUtc": "2026-11-30T07:48:42.9158718+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 25747321.4375,
+  "medianNanoseconds": 25787021.875,
+  "standardDeviationNanoseconds": 717168.7194200265,
+  "confidenceLowerNanoseconds": 25392296.112930868,
+  "confidenceUpperNanoseconds": 26102346.762069132,
+  "sampleCount": 50,
+  "allocatedBytesPerOperation": 25180638,
+  "gen0Collections": 7,
+  "gen1Collections": 6,
+  "gen2Collections": 6,
+  "gcOperations": 32,
+  "rawReports": [
+    "raw/f8646ac3f53844f290db9b960f21b22e/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/f8646ac3f53844f290db9b960f21b22e/measured-process-20108-bac7fdc83ccd4aed93b344543a9018ea.json",
+    "raw/f8646ac3f53844f290db9b960f21b22e/measured-process-34660-00f749aefa3b40eb949a925b66ad6d84.json"
+  ],
+  "attemptId": "f8646ac3f53844f290db9b960f21b22e"
+}

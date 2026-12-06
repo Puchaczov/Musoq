@@ -1,0 +1,24 @@
+{
+  "caseId": "B07_DuplicateJoin_Fanout8-execution-Table-Small",
+  "startedUtc": "2026-11-30T07:40:39.4819528+00:00",
+  "finishedUtc": "2026-11-30T07:42:20.8015819+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 247081.47259880515,
+  "medianNanoseconds": 242019.2138671875,
+  "standardDeviationNanoseconds": 9999.306764410356,
+  "confidenceLowerNanoseconds": 243382.90002098802,
+  "confidenceUpperNanoseconds": 250780.04517662228,
+  "sampleCount": 85,
+  "allocatedBytesPerOperation": 735198,
+  "gen0Collections": 52,
+  "gen1Collections": 15,
+  "gen2Collections": 0,
+  "gcOperations": 4096,
+  "rawReports": [
+    "raw/e67cbe287feb47d781069c99895f01ae/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/e67cbe287feb47d781069c99895f01ae/measured-process-19176-39a655339a674d8ca5e0fa2146fd4f2a.json",
+    "raw/e67cbe287feb47d781069c99895f01ae/measured-process-36396-e435036d22e342578b9e3288738e624e.json"
+  ],
+  "attemptId": "e67cbe287feb47d781069c99895f01ae"
+}

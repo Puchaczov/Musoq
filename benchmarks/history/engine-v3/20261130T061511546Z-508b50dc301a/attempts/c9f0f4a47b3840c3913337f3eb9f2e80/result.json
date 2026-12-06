@@ -1,0 +1,24 @@
+{
+  "caseId": "X01_SalesReporting-execution-Table-Medium",
+  "startedUtc": "2026-11-30T12:44:48.8937015+00:00",
+  "finishedUtc": "2026-11-30T12:46:38.9687882+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 262988.1041999877,
+  "medianNanoseconds": 261170.2392578125,
+  "standardDeviationNanoseconds": 12501.79078036058,
+  "confidenceLowerNanoseconds": 259250.22306218295,
+  "confidenceUpperNanoseconds": 266725.9853377925,
+  "sampleCount": 127,
+  "allocatedBytesPerOperation": 700952,
+  "gen0Collections": 24,
+  "gen1Collections": 9,
+  "gen2Collections": 5,
+  "gcOperations": 2048,
+  "rawReports": [
+    "raw/c9f0f4a47b3840c3913337f3eb9f2e80/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/c9f0f4a47b3840c3913337f3eb9f2e80/measured-process-16408-27732817a4384dce9a2096ff176211cc.json",
+    "raw/c9f0f4a47b3840c3913337f3eb9f2e80/measured-process-20560-5adef9b2dc484fa6a03d95cc0061b2a5.json"
+  ],
+  "attemptId": "c9f0f4a47b3840c3913337f3eb9f2e80"
+}

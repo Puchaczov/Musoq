@@ -1,0 +1,24 @@
+{
+  "caseId": "B10_CorrelatedFallback-compilation-warm-Table-ContractFixture",
+  "startedUtc": "2026-11-30T08:41:18.69436+00:00",
+  "finishedUtc": "2026-11-30T08:42:07.9584806+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 475663.85323660716,
+  "medianNanoseconds": 474638.0859375,
+  "standardDeviationNanoseconds": 8329.59410295823,
+  "confidenceLowerNanoseconds": 469855.8997005314,
+  "confidenceUpperNanoseconds": 481471.80677268293,
+  "sampleCount": 28,
+  "allocatedBytesPerOperation": 703924,
+  "gen0Collections": 6,
+  "gen1Collections": 0,
+  "gen2Collections": 0,
+  "gcOperations": 512,
+  "rawReports": [
+    "raw/5fce9143514941698c14d7b42c2bfd3c/Musoq.Benchmarks.WarmCompilationBenchmark-report-full.json",
+    "raw/5fce9143514941698c14d7b42c2bfd3c/measured-process-38052-b8f22b5eeaed477ba4910dca7501780b.json",
+    "raw/5fce9143514941698c14d7b42c2bfd3c/measured-process-52108-35929387205d4ab0b5c0d2705372e4ca.json"
+  ],
+  "attemptId": "5fce9143514941698c14d7b42c2bfd3c"
+}

@@ -1,0 +1,24 @@
+{
+  "caseId": "B28_BinarySubstream-compilation-warm-Table-ContractFixture",
+  "startedUtc": "2026-11-30T11:52:07.9946389+00:00",
+  "finishedUtc": "2026-11-30T11:53:43.8303114+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 6895243.65234375,
+  "medianNanoseconds": 6810918.75,
+  "standardDeviationNanoseconds": 396650.1464475664,
+  "confidenceLowerNanoseconds": 6799570.877877807,
+  "confidenceUpperNanoseconds": 6990916.426809693,
+  "sampleCount": 192,
+  "allocatedBytesPerOperation": 4576830,
+  "gen0Collections": 1,
+  "gen1Collections": 0,
+  "gen2Collections": 0,
+  "gcOperations": 32,
+  "rawReports": [
+    "raw/c21de125eb68410fa3da5d4e4e62fddb/Musoq.Benchmarks.WarmCompilationBenchmark-report-full.json",
+    "raw/c21de125eb68410fa3da5d4e4e62fddb/measured-process-10696-b60d48f2797d409c83911ff9879aaa8b.json",
+    "raw/c21de125eb68410fa3da5d4e4e62fddb/measured-process-65876-42908e02a05242888b4084def070271f.json"
+  ],
+  "attemptId": "c21de125eb68410fa3da5d4e4e62fddb"
+}
