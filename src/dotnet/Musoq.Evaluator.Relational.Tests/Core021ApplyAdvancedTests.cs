@@ -398,7 +398,7 @@ public sealed class Core021ApplyAdvancedTests : GenericEntityTestBase
     }
 
     [TestMethod]
-    public void OrdinalityCollision_ShouldReportExactUnsupportedSyntaxContract()
+    public void OrdinalityCollision_ShouldReportTheConflictingColumnAtTheModifier()
     {
         const string query = "select item.Value from #schema.first() a cross apply a.OrdinalItems item with ordinality";
         var exception = Assert.Throws<MusoqQueryException>(() =>
@@ -410,17 +410,14 @@ public sealed class Core021ApplyAdvancedTests : GenericEntityTestBase
 
         var envelope = AssertExactEnvelope(
             exception,
-            DiagnosticCode.MQ2030_UnsupportedSyntax,
-            DiagnosticPhase.Parse,
-            "Visitor 'BuildMetadataAndInferTypesTraverseVisitor' failed during 'ApplyOrdinalityIfNeeded': WITH ORDINALITY cannot be used because apply alias 'item' already exposes an Ordinal column.",
-            0,
-            0,
-            "The query uses syntax that Musoq does not support or that is not valid in this position.",
-            "Core Spec - Statement Structure",
-            [
-                "Rewrite the clause using Musoq SQL syntax.",
-                "If this came from another SQL dialect, check the Musoq equivalent keywords.",
-            ],
+            DiagnosticCode.MQ3002_AmbiguousColumn,
+            DiagnosticPhase.Bind,
+            "Apply alias 'item' already exposes an Ordinal column. Remove WITH ORDINALITY or rename the existing column.",
+            query.IndexOf("with ordinality", StringComparison.Ordinal),
+            "with ordinality".Length,
+            "More than one column matches this name in the query.",
+            "Core Spec - Column References",
+            ["Qualify the source column or give conflicting output columns distinct names."],
             requireSnippet: true
         );
 

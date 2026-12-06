@@ -155,6 +155,7 @@ public partial class CloneQueryVisitor
         )
         {
             ScalarSubqueryId = (node as Parser.JoinFromNode)?.ScalarSubqueryId,
+            OrdinalitySpan = node.OrdinalitySpan,
         }.CopySpansFrom(node);
         Nodes.Push(joinedFrom);
     }
@@ -164,12 +165,10 @@ public partial class CloneQueryVisitor
         ArgumentNullException.ThrowIfNull(node);
         var appliedTable = (FromNode)Nodes.Pop();
         var source = (FromNode)Nodes.Pop();
-        var appliedFrom = new Parser.ApplyFromNode(
-            source,
-            appliedTable,
-            node.ApplyType,
-            node.WithOrdinality
-        ).CopySpansFrom(node);
+        var appliedFrom = new Parser.ApplyFromNode(source, appliedTable, node.ApplyType, node.WithOrdinality)
+        {
+            OrdinalitySpan = node.OrdinalitySpan,
+        }.CopySpansFrom(node);
         Nodes.Push(appliedFrom);
     }
 

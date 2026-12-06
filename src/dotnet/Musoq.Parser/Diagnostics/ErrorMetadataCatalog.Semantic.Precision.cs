@@ -113,10 +113,10 @@ internal static partial class SemanticErrorMetadataCatalog
 
         yield return Entry(
             DiagnosticCode.MQ3101_WindowFunctionInFilter,
-            "Window functions are evaluated after WHERE and HAVING, so they cannot be referenced by those filters.",
+            "The join, WHERE, and HAVING clauses run before window functions are evaluated.",
             [
                 "Move the window predicate to QUALIFY.",
-                "Compute the window value in an inner query and filter it from an outer query.",
+                "Compute the window value in a derived query or CTE before using it as a join key or filter.",
             ],
             "Core Spec - Window Functions"
         );

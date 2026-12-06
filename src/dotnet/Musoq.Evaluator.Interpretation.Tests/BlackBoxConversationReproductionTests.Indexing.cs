@@ -212,6 +212,6 @@ public sealed partial class BlackBoxConversationReproductionTests
             using var table = RunQuery(sql, mode, records);
         });
         TestContext.WriteLine($"DIAGNOSTIC: {exception}");
-        Assert.AreEqual(DiagnosticCode.MQ3018_NoIndexer, exception.PrimaryEnvelope.Code);
+        Assert.AreEqual(DiagnosticCode.MQ3005_TypeMismatch, exception.PrimaryEnvelope.Code);
     }
 }

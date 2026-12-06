@@ -7,27 +7,30 @@ namespace Musoq.Evaluator.Visitors;
 
 internal sealed class NamedWindowDefinitionValidator
 {
-    private readonly Stack<HashSet<string>> _scopes = new();
+    private readonly Stack<Dictionary<string, WindowSpecificationNode>?> _scopes = new();
 
     internal void Precollect(WindowNode? window, Action<DiagnosticCode, string, TextSpan> report)
     {
-        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        if (window != null)
+        if (window == null)
         {
-            foreach (var definition in window.Definitions)
-            {
-                if (names.Add(definition.Name))
-                    continue;
-
-                report(
-                    DiagnosticCode.MQ3105_DuplicateNamedWindow,
-                    $"Window definition '{definition.Name}' is declared more than once in this query.",
-                    definition.SpanOrEmpty()
-                );
-            }
+            _scopes.Push(null);
+            return;
         }
 
-        _scopes.Push(names);
+        var definitions = new Dictionary<string, WindowSpecificationNode>(StringComparer.OrdinalIgnoreCase);
+        foreach (var definition in window.Definitions)
+        {
+            if (definitions.TryAdd(definition.Name, definition.Specification))
+                continue;
+
+            report(
+                DiagnosticCode.MQ3105_DuplicateNamedWindow,
+                $"Window definition '{definition.Name}' is declared more than once in this query.",
+                definition.SpanOrEmpty()
+            );
+        }
+
+        _scopes.Push(definitions);
     }
 
     internal void EndScope()
@@ -36,18 +39,23 @@ internal sealed class NamedWindowDefinitionValidator
             _scopes.Pop();
     }
 
-    internal void Validate(WindowFunctionNode node, Action<DiagnosticCode, string, TextSpan> report)
+    internal WindowSpecificationNode? Resolve(WindowFunctionNode node, Action<DiagnosticCode, string, TextSpan> report)
     {
         if (!node.IsNamedWindowReference || node.WindowName is not { } windowName)
-            return;
+            return null;
 
-        if (_scopes.Count > 0 && _scopes.Peek().Contains(windowName))
-            return;
+        if (
+            _scopes.TryPeek(out var definitions)
+            && definitions != null
+            && definitions.TryGetValue(windowName, out var spec)
+        )
+            return spec;
 
         report(
             DiagnosticCode.MQ3104_UnknownNamedWindow,
             $"Named window '{windowName}' is not defined in the current query.",
             node.SpanOrEmpty()
         );
+        return null;
     }
 }

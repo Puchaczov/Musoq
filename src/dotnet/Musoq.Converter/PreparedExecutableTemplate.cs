@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace Musoq.Converter;
 
 /// <summary>
@@ -11,7 +13,8 @@ internal sealed record PreparedExecutableTemplate
         ExecutableQueryArtifact executableArtifact,
         ExecutionTargetId targetId,
         string runnableTypeName,
-        string? semanticContractFingerprint
+        string? semanticContractFingerprint,
+        ImmutableArray<TargetDiagnostic> finalizationWarnings = default
     )
     {
         ExecutableArtifact = executableArtifact ?? throw new ArgumentNullException(nameof(executableArtifact));
@@ -28,6 +31,7 @@ internal sealed record PreparedExecutableTemplate
         TargetId = targetId;
         RunnableTypeName = runnableTypeName;
         SemanticContractFingerprint = semanticContractFingerprint;
+        FinalizationWarnings = finalizationWarnings.IsDefault ? [] : finalizationWarnings;
     }
 
     internal ExecutableQueryArtifact ExecutableArtifact { get; }
@@ -37,4 +41,5 @@ internal sealed record PreparedExecutableTemplate
     internal string RunnableTypeName { get; }
 
     internal string? SemanticContractFingerprint { get; }
+    internal ImmutableArray<TargetDiagnostic> FinalizationWarnings { get; }
 }

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Linq;
 using System.Threading;
+using Musoq.Converter.Build;
 using Musoq.Converter.Exceptions;
 using Musoq.Evaluator;
 using Musoq.Parser.Diagnostics;
@@ -57,7 +58,7 @@ public static partial class InstanceCreator
         {
             cancellationToken.ThrowIfCancellationRequested();
             caughtException = ce;
-            diagnosticContext.ReportException(ce);
+            TargetDiagnosticReporter.ReportCompilationFailure(ce, diagnosticContext);
         }
         catch (AstValidationException ave)
         {
@@ -138,6 +139,9 @@ public static partial class InstanceCreator
             runnable = null;
             cancellationToken.ThrowIfCancellationRequested();
             CompleteSemanticCache(items, commit: true, cancellationToken: CancellationToken.None);
+            diagnostics.AddRange(
+                cachedCompilation.Template.FinalizationWarnings.Select(TargetDiagnosticReporter.Convert)
+            );
             return BuildResult.Success(compiledQuery, diagnostics, script, items);
         }
         catch (OperationCanceledException)

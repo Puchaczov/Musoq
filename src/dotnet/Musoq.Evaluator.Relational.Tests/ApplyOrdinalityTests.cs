@@ -252,8 +252,8 @@ cross apply source.Items item with ordinality";
 
         AssertErrorEnvelope(
             ex,
-            DiagnosticCode.MQ2030_UnsupportedSyntax,
-            DiagnosticPhase.Parse,
+            DiagnosticCode.MQ3002_AmbiguousColumn,
+            DiagnosticPhase.Bind,
             "already exposes an Ordinal column"
         );
     }

@@ -299,11 +299,14 @@ public class ErrorQualityGroupFuncJoinSetTests : BasicEntityTestBase
         // Act
         var result = analyzer.Analyze(query);
 
-        // Assert — Musoq does not validate that JOIN ON conditions are boolean at
-        // analysis time. The expression type is resolved during code generation, and
-        // non-boolean conditions may be implicitly converted or cause runtime errors.
-        // This is a known limitation of the static analysis phase.
-        AssertNoErrors(result);
+        var error = DiagnosticContractTestAssertions.AssertSingleError(
+            result,
+            DiagnosticCode.MQ3005_TypeMismatch,
+            "non-Boolean JOIN ON condition"
+        );
+        Assert.AreEqual(DiagnosticPhase.Bind, error.Phase);
+        Assert.Contains("JOIN ON clause requires a boolean expression", error.Message);
+        Assert.Contains("Decimal", error.Message);
     }
 
     [TestMethod]

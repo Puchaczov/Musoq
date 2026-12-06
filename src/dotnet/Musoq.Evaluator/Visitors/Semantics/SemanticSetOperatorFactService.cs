@@ -44,28 +44,42 @@ internal sealed class SemanticSetOperatorFactService
 
     public bool TryGetFieldPosition(QueryNode node, string key, out int position)
     {
+        var match = FindField(node, key);
+        position = match.IsUnique ? match.FirstPosition : 0;
+        return match.IsUnique;
+    }
+
+    public SetOperationKeyMatch FindField(QueryNode node, string key)
+    {
         ArgumentNullException.ThrowIfNull(node);
         var fields = node.Select.Fields;
-        for (var i = 0; i < fields.Length; i++)
-        {
-            if (string.Equals(fields[i].FieldName, key, StringComparison.OrdinalIgnoreCase))
-            {
-                position = i;
-                return true;
-            }
-        }
+        var labels = FindMatches(
+            fields,
+            key,
+            static (field, name) => string.Equals(field.FieldName, name, StringComparison.OrdinalIgnoreCase)
+        );
+        return labels.IsMissing ? FindMatches(fields, key, MatchesKey) : labels;
+    }
 
-        for (var i = 0; i < fields.Length; i++)
+    private static SetOperationKeyMatch FindMatches(
+        FieldNode[] fields,
+        string key,
+        Func<FieldNode, string, bool> matches
+    )
+    {
+        var firstPosition = -1;
+        for (var index = 0; index < fields.Length; index++)
         {
-            if (!MatchesKey(fields[i], key))
+            if (!matches(fields[index], key))
                 continue;
 
-            position = i;
-            return true;
+            if (firstPosition >= 0)
+                return new SetOperationKeyMatch(firstPosition, index);
+
+            firstPosition = index;
         }
 
-        position = 0;
-        return false;
+        return new SetOperationKeyMatch(firstPosition, -1);
     }
 
     private static bool MatchesKey(FieldNode field, string key)
@@ -85,4 +99,13 @@ internal sealed class SemanticSetOperatorFactService
 
         return expressionText.EndsWith($".{key}", StringComparison.OrdinalIgnoreCase);
     }
+}
+
+internal readonly record struct SetOperationKeyMatch(int FirstPosition, int SecondPosition)
+{
+    public bool IsMissing => FirstPosition < 0;
+
+    public bool IsAmbiguous => SecondPosition >= 0;
+
+    public bool IsUnique => !IsMissing && !IsAmbiguous;
 }

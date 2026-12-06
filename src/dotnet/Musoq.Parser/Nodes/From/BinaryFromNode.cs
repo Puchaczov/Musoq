@@ -18,4 +18,5 @@ public abstract class BinaryFromNode : FromNode
 
     public FromNode Source { get; }
     public FromNode With { get; }
+    public TextSpan? OrdinalitySpan { get; init; }
 }

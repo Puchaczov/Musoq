@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
@@ -116,7 +117,8 @@ public static partial class InstanceCreator
         string semanticContractFingerprint,
         string runnableTypeName,
         CanonicalExecutionArtifactContract? canonicalContract,
-        CancellationToken cancellationToken
+        CancellationToken cancellationToken,
+        ImmutableArray<TargetDiagnostic> finalizationWarnings = default
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -136,7 +138,8 @@ public static partial class InstanceCreator
                 executableArtifact,
                 executableArtifact.TargetId,
                 runnableTypeName,
-                semanticContractFingerprint
+                semanticContractFingerprint,
+                finalizationWarnings
             ),
             canonicalContract
         );

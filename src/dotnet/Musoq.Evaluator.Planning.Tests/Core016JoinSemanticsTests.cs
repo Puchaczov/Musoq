@@ -278,17 +278,13 @@ public sealed class Core016JoinSemanticsTests : BasicEntityTestBase
 
         Assert.IsFalse(result.HasErrors, string.Join(" | ", result.Diagnostics));
         var warning = result.Warnings.Single(item => item.Code == DiagnosticCode.MQ5019_NullRejectingOuterJoinFilter);
-        var expectedStart = query.IndexOf(
-            "Name",
-            query.IndexOf("where", StringComparison.Ordinal),
-            StringComparison.Ordinal
-        );
+        const string filter = "b.Name = 'match'";
 
         AssertWarningContract(
             warning,
             query,
-            expectedStart,
-            "Name = 'match'".Length,
+            query.IndexOf(filter, StringComparison.Ordinal),
+            filter.Length,
             "WHERE predicate rejects NULL-extended rows from optional alias 'b' and effectively turns the outer join into an inner join",
             "A WHERE predicate is false or UNKNOWN for the NULL-extended row of an outer join, so unmatched rows cannot survive.",
             [

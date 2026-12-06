@@ -18,14 +18,24 @@ public sealed class DiagnosticREC105InterpretationEnumExclusionTests
 {
     public static IEnumerable<object[]> DirectEnumAnnotationCases()
     {
-        yield return ["REC-105-I01", "binary Packet { Status: JobStatus }", DiagnosticCode.MQ2030_UnsupportedSyntax];
+        yield return
+        [
+            "REC-105-I01",
+            "binary Packet { Status: JobStatus }",
+            DiagnosticCode.MQ4003_UndefinedSchemaReference,
+        ];
         yield return
         [
             "REC-105-I02",
             "text Packet { Status: JobStatus }",
             DiagnosticCode.MQ4003_UndefinedSchemaReference,
         ];
-        yield return ["REC-105-I03", "binary Packet { Status: jobstatus }", DiagnosticCode.MQ2030_UnsupportedSyntax];
+        yield return
+        [
+            "REC-105-I03",
+            "binary Packet { Status: jobstatus }",
+            DiagnosticCode.MQ4003_UndefinedSchemaReference,
+        ];
         yield return
         [
             "REC-105-I04",

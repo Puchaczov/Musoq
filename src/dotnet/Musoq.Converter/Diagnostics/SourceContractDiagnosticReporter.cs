@@ -11,7 +11,11 @@ namespace Musoq.Converter.Build;
 
 internal static class SourceContractDiagnosticReporter
 {
-    public static void Report(PlanningResult planningResult, DiagnosticContext diagnosticContext)
+    public static void Report(
+        PlanningResult planningResult,
+        PlanningContext planningContext,
+        DiagnosticContext diagnosticContext
+    )
     {
         ArgumentNullException.ThrowIfNull(planningResult);
         ArgumentNullException.ThrowIfNull(diagnosticContext);
@@ -48,6 +52,7 @@ internal static class SourceContractDiagnosticReporter
         }
         diagnosticContext.AddRange(warningCollector.Snapshot());
         var reported = new HashSet<SourceContractDiagnosticKey>();
+        Dictionary<string, TextSpan>? sourceSpans = null;
         foreach (var candidate in CollectDiagnostics(planningResult))
         {
             if (candidate.Diagnostic.Severity == SourceContractDiagnosticSeverity.Info)
@@ -66,7 +71,17 @@ internal static class SourceContractDiagnosticReporter
                 continue;
 
             var message = CreateMessage(candidate.SourceContextId, candidate.SourcePlan, candidate.Diagnostic);
-            var span = ResolveSpan(planningResult, candidate);
+            var span = ResolveDeclaredSpan(planningResult, candidate);
+            if (
+                span is null
+                && string.IsNullOrWhiteSpace(candidate.Diagnostic.ColumnName)
+                && string.IsNullOrWhiteSpace(candidate.Diagnostic.ModifierKey)
+            )
+            {
+                sourceSpans ??= SourcePlanningDiagnosticReporter.ResolveSourceSpans(planningContext);
+                if (sourceSpans.TryGetValue(candidate.SourceContextId, out var invocationSpan))
+                    span = invocationSpan;
+            }
             if (candidate.Diagnostic.Severity == SourceContractDiagnosticSeverity.Error)
             {
                 if (span.HasValue)
@@ -92,7 +107,10 @@ internal static class SourceContractDiagnosticReporter
         }
     }
 
-    private static TextSpan? ResolveSpan(PlanningResult planningResult, SourceContractDiagnosticCandidate candidate)
+    private static TextSpan? ResolveDeclaredSpan(
+        PlanningResult planningResult,
+        SourceContractDiagnosticCandidate candidate
+    )
     {
         if (
             !planningResult.Properties.SourceContractDiagnosticLocationsBySourceId.TryGetValue(
@@ -164,19 +182,8 @@ internal static class SourceContractDiagnosticReporter
 
         return string.Create(
             CultureInfo.InvariantCulture,
-            $"Source contract {severity} for {FormatSourceTarget(sourceContextId, sourcePlan.ExecutionPlan.Identity)}: {diagnostic.Message}{detailText}"
+            $"Source contract {severity} for {SourcePlanningDiagnosticReporter.FormatSourceTarget(sourceContextId, sourcePlan.ExecutionPlan.Identity)}: {diagnostic.Message}{detailText}"
         );
-    }
-
-    private static string FormatSourceTarget(string sourceContextId, SourceIdentity identity)
-    {
-        if (string.IsNullOrWhiteSpace(identity.SchemaName) || string.IsNullOrWhiteSpace(identity.MethodName))
-            return sourceContextId;
-
-        var alias = string.IsNullOrWhiteSpace(identity.Alias) ? string.Empty : $" as {identity.Alias}";
-        var id = string.IsNullOrWhiteSpace(identity.SourceContextId) ? sourceContextId : identity.SourceContextId;
-
-        return $"#{identity.SchemaName}.{identity.MethodName}(){alias} [{id}]";
     }
 
     private sealed record SourceContractDiagnosticCandidate(

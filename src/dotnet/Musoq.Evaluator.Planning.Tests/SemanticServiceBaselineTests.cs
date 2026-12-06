@@ -268,7 +268,7 @@ public sealed class SemanticServiceBaselineTests
             null
         );
 
-        service.ValidateGroupBySemantics(select, groupBy);
+        service.ValidateGroupBySemantics(select, groupBy, hasExplicitGroupBy: true);
 
         var error = diagnostics.Errors.Single();
         Assert.AreEqual(DiagnosticCode.MQ3012_NonAggregateInSelect, error.Code);

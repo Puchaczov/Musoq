@@ -8,12 +8,12 @@ namespace Musoq.Parser;
 
 public partial class Parser
 {
-    private Node ComposeQuantifiedSubquery(Node left, TokenType operatorType, TokenType quantifier)
+    private Node ComposeQuantifiedSubquery(Node left, TokenType operatorType, TokenType quantifier, int expressionStart)
     {
         using var sourceRegion = _sourceCapture?.Begin(Syntax.SyntaxKind.Subquery, Current);
         var outerAlias = GetSingleQuantifiedOuterAlias();
-        var quantifierToken = ConsumeAndGetToken();
-        var openingParenthesis = ConsumeAndGetToken(TokenType.LeftParenthesis);
+        Consume(Current.TokenType);
+        Consume(TokenType.LeftParenthesis);
 
         if (Current.TokenType != TokenType.Select && Current.TokenType != TokenType.From)
             throw new SyntaxException(
@@ -25,11 +25,7 @@ public partial class Parser
 
         var subquery = ComposeSetOperators(1);
         var closingParenthesis = ConsumeAndGetToken(TokenType.RightParenthesis);
-        var quantifiedSpan = left
-            .Span.Through(quantifierToken.Span)
-            .Through(openingParenthesis.Span)
-            .Through(subquery.Span)
-            .Through(closingParenthesis.Span);
+        var quantifiedSpan = new TextSpan(expressionStart, closingParenthesis.Span.End - expressionStart);
 
         var firstQuery = subquery;
         while (firstQuery is SetOperatorNode set)

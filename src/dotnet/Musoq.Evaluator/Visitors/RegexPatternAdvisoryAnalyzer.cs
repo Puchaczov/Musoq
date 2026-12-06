@@ -9,14 +9,16 @@ namespace Musoq.Evaluator.Visitors;
 
 internal static class RegexPatternAdvisoryAnalyzer
 {
-    private static readonly Dictionary<string, int> PatternIndexes = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly Dictionary<string, (int Index, int MinimumArity, int MaximumArity)> PatternArguments = new(
+        StringComparer.OrdinalIgnoreCase
+    )
     {
-        ["Match"] = 0,
-        ["RegexMatches"] = 0,
-        ["RegexReplace"] = 1,
-        ["RegexExtract"] = 1,
-        ["RegexExtractAll"] = 1,
-        ["IsMatch"] = 1,
+        ["Match"] = (0, 2, 2),
+        ["RegexMatches"] = (0, 2, 2),
+        ["RegexReplace"] = (1, 3, 3),
+        ["RegexExtract"] = (1, 2, 3),
+        ["RegexExtractAll"] = (1, 2, 3),
+        ["IsMatch"] = (1, 2, 2),
     };
 
     internal static IReadOnlyList<Diagnostic> FilterSyntaxDiagnostics(
@@ -31,7 +33,13 @@ internal static class RegexPatternAdvisoryAnalyzer
 
         var suppressedSpans = new HashSet<(int Start, int End)>();
         var literals = new LiteralOriginResolver(query, sourceText);
-        CollectRegexPatterns(query, literals, suppressedSpans, new HashSet<Node>(ReferenceEqualityComparer.Instance));
+        CollectRegexPatterns(
+            query,
+            literals,
+            suppressedSpans,
+            new HashSet<Node>(ReferenceEqualityComparer.Instance),
+            static method => FindPatternArgument(method, method.Name)
+        );
 
         return diagnostics
             .Where(diagnostic =>
@@ -56,7 +64,8 @@ internal static class RegexPatternAdvisoryAnalyzer
             query,
             new LiteralOriginResolver(query, sourceText),
             suppressedSpans,
-            new HashSet<Node>(ReferenceEqualityComparer.Instance)
+            new HashSet<Node>(ReferenceEqualityComparer.Instance),
+            GetBoundRegexPattern
         );
 
         diagnostics.SuppressDiagnostics(diagnostic =>
@@ -83,8 +92,8 @@ internal static class RegexPatternAdvisoryAnalyzer
             case RLikeNode rLike:
                 ReportIfHazardous(context, rLike.Right);
                 break;
-            case AccessMethodNode method:
-                ReportMethodPatternIfHazardous(context, method);
+            case AccessMethodNode method when GetBoundRegexPattern(method) is { } pattern:
+                ReportIfHazardous(context, pattern);
                 break;
         }
 
@@ -92,19 +101,24 @@ internal static class RegexPatternAdvisoryAnalyzer
             Visit(context, child, visited);
     }
 
-    private static void ReportMethodPatternIfHazardous(SemanticAdvisoryContext context, AccessMethodNode method)
+    private static Node? GetBoundRegexPattern(AccessMethodNode method)
     {
-        if (
-            method.Method is not { DeclaringType: { } declaringType } boundMethod
-            || !typeof(LibraryBase).IsAssignableFrom(declaringType)
-            || !PatternIndexes.TryGetValue(boundMethod.Name, out var patternIndex)
-            || patternIndex >= method.Arguments.Args.Length
-        )
-        {
-            return;
-        }
+        return method.Method is { } boundMethod && boundMethod.DeclaringType == typeof(LibraryBase)
+            ? FindPatternArgument(method, boundMethod.Name)
+            : null;
+    }
 
-        ReportIfHazardous(context, method.Arguments.Args[patternIndex]);
+    private static Node? FindPatternArgument(AccessMethodNode method, string name)
+    {
+        var arguments = method.Arguments.Args;
+        if (
+            !PatternArguments.TryGetValue(name, out var pattern)
+            || arguments.Length < pattern.MinimumArity
+            || arguments.Length > pattern.MaximumArity
+        )
+            return null;
+
+        return arguments[pattern.Index];
     }
 
     private static void ReportIfHazardous(SemanticAdvisoryContext context, Node pattern)
@@ -126,47 +140,95 @@ internal static class RegexPatternAdvisoryAnalyzer
 
     private static bool TryFindWordBoundary(LiteralOrigin origin, out TextSpan span)
     {
-        var content = origin.Content;
-        var inCharacterClass = false;
-        for (var index = 0; index < content.Length; index++)
+        span = default;
+        var pattern = origin.Value.AsSpan();
+        if (!pattern.Contains('\b'))
+            return false;
+
+        var sourceIndex = 0;
+        var escaped = false;
+        var classDepth = 0;
+        var classStart = -1;
+        var subtraction = false;
+        for (var index = 0; index < pattern.Length; index++)
         {
-            if (content[index] == '[')
+            var character = pattern[index];
+            if (character == '\b')
             {
-                inCharacterClass = true;
+                var authoredOffset = ReadBackspaceOrigin(origin.Content, ref sourceIndex);
+                if (classDepth == 0 && authoredOffset is { } offset)
+                {
+                    span = origin.ContentSpan(offset, 2);
+                    return true;
+                }
+            }
+
+            if (escaped)
+            {
+                escaped = false;
+                subtraction = false;
                 continue;
             }
 
-            if (content[index] == ']')
+            if (character == '[' && (classDepth == 0 || subtraction))
             {
-                inCharacterClass = false;
-                continue;
+                classStart = index;
+                classDepth++;
+            }
+            else if (character == ']' && classDepth > 0 && CanCloseCharacterClass(pattern, classStart, index))
+            {
+                classDepth--;
+                classStart = -1;
             }
 
-            if (content[index] != '\\' || index + 1 >= content.Length)
+            escaped = character == '\\';
+            subtraction = character == '-' && classDepth > 0 && index > classStart + 1;
+        }
+
+        return false;
+    }
+
+    private static bool CanCloseCharacterClass(ReadOnlySpan<char> pattern, int classStart, int index) =>
+        classStart < 0 || index > classStart + 1 && (index != classStart + 2 || pattern[classStart + 1] != '^');
+
+    private static int? ReadBackspaceOrigin(ReadOnlySpan<char> source, ref int index)
+    {
+        while (index < source.Length)
+        {
+            var start = index++;
+            if (source[start] == '\b')
+                return null;
+            if (source[start] != '\\' || index >= source.Length)
                 continue;
 
-            if (content[index + 1] == '\\' || content[index + 1] == '\'')
-            {
-                index++;
-                continue;
-            }
+            var escape = source[index++];
+            if (escape == 'b')
+                return start;
+            if (escape == '\b')
+                return null;
 
-            if (!inCharacterClass && content[index + 1] == 'b')
+            var hex = escape switch
             {
-                span = origin.ContentSpan(index, 2);
-                return true;
+                'x' => "08",
+                'u' => "0008",
+                _ => null,
+            };
+            if (hex != null && source[index..].StartsWith(hex, StringComparison.Ordinal))
+            {
+                index += hex.Length;
+                return null;
             }
         }
 
-        span = default;
-        return false;
+        return null;
     }
 
     private static void CollectRegexPatterns(
         Node node,
         LiteralOriginResolver literals,
         HashSet<(int Start, int End)> suppressedSpans,
-        HashSet<Node> visited
+        HashSet<Node> visited,
+        Func<AccessMethodNode, Node?> resolvePattern
     )
     {
         if (!visited.Add(node))
@@ -177,15 +239,13 @@ internal static class RegexPatternAdvisoryAnalyzer
             case RLikeNode rLike:
                 AddSuppressibleSpan(literals, rLike.Right, suppressedSpans);
                 break;
-            case AccessMethodNode method
-                when PatternIndexes.TryGetValue(method.Name, out var patternIndex)
-                    && patternIndex < method.Arguments.Args.Length:
-                AddSuppressibleSpan(literals, method.Arguments.Args[patternIndex], suppressedSpans);
+            case AccessMethodNode method when resolvePattern(method) is { } pattern:
+                AddSuppressibleSpan(literals, pattern, suppressedSpans);
                 break;
         }
 
         foreach (var child in ParserNodeTraversalRegistry.EnumerateChildren(node))
-            CollectRegexPatterns(child, literals, suppressedSpans, visited);
+            CollectRegexPatterns(child, literals, suppressedSpans, visited, resolvePattern);
     }
 
     private static void AddSuppressibleSpan(
@@ -197,17 +257,11 @@ internal static class RegexPatternAdvisoryAnalyzer
         if (
             literals.TryResolve(pattern, out var origin)
             && !origin.IsRaw
-            && IsLeadingWordBoundaryEncoding(origin.Content)
+            && origin.Content.Contains("\\b", StringComparison.Ordinal)
+            && StringEscapeRiskDetector.Find(origin.Content, origin.ContentStart) is { } risk
         )
         {
-            suppressedSpans.Add((origin.ContentStart, origin.ContentStart + 2));
+            suppressedSpans.Add((risk.Span.Start, risk.Span.End));
         }
-    }
-
-    private static bool IsLeadingWordBoundaryEncoding(ReadOnlySpan<char> content)
-    {
-        return content.Length >= 2
-            && content[0] == '\\'
-            && (content[1] == 'b' || content.Length >= 3 && content[1] == '\\' && content[2] == 'b');
     }
 }

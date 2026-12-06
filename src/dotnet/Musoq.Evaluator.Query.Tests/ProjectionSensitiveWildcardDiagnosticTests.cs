@@ -24,7 +24,7 @@ public sealed partial class ProjectionSensitiveWildcardTests
         AssertDynamicDiagnostic(
             "select * like 'Z%' from #wildcard.rows() a",
             DiagnosticCode.MQ3045_StarLikeMatchedNoColumns,
-            "Z%"
+            "LIKE [redacted] matched no columns"
         );
     }
 

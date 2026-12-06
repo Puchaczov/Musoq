@@ -117,12 +117,18 @@ public partial class ScriptParameterLanguageRegressionTests
     }
 
     [TestMethod]
-    [DataRow("param(value: int) select $value[0] as Selected from #specstressnative.rows()")]
-    [DataRow("param(value: int[]) select $value['first'] as Selected from #specstressnative.rows()")]
-    public void InvalidParameterIndex_ShouldReportIndexerDiagnostic(string query)
+    [DataRow(
+        "param(value: int) select $value[0] as Selected from #specstressnative.rows()",
+        DiagnosticCode.MQ3018_NoIndexer
+    )]
+    [DataRow(
+        "param(value: int[]) select $value['first'] as Selected from #specstressnative.rows()",
+        DiagnosticCode.MQ3005_TypeMismatch
+    )]
+    public void InvalidParameterIndex_ShouldDistinguishTheReceiverAndIndex(string query, DiagnosticCode code)
     {
         var exception = Assert.Throws<MusoqQueryException>(() => CompileCollectionIndex(query));
-        Assert.AreEqual(DiagnosticCode.MQ3018_NoIndexer, exception.PrimaryEnvelope.Code);
+        Assert.AreEqual(code, exception.PrimaryEnvelope.Code);
     }
 
     [TestMethod]

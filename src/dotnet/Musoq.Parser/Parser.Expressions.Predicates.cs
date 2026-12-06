@@ -12,6 +12,7 @@ public partial class Parser
     private Node ComposeEqualityOperators()
     {
         using var sourceRegion = _sourceCapture?.Begin(Syntax.SyntaxKind.Predicate, Current);
+        var expressionStart = Current.Span.Start;
         var node = ComposeArithmeticExpression(0);
 
         while (
@@ -21,28 +22,14 @@ public partial class Parser
             switch (Current.TokenType)
             {
                 case TokenType.GreaterEqual:
-                    Consume(TokenType.GreaterEqual);
-                    node = ComposeComparisonRight(node, TokenType.GreaterEqual);
-                    break;
                 case TokenType.Greater:
-                    Consume(TokenType.Greater);
-                    node = ComposeComparisonRight(node, TokenType.Greater);
-                    break;
                 case TokenType.LessEqual:
-                    Consume(TokenType.LessEqual);
-                    node = ComposeComparisonRight(node, TokenType.LessEqual);
-                    break;
                 case TokenType.Less:
-                    Consume(TokenType.Less);
-                    node = ComposeComparisonRight(node, TokenType.Less);
-                    break;
                 case TokenType.Equality:
-                    Consume(TokenType.Equality);
-                    node = ComposeComparisonRight(node, TokenType.Equality);
-                    break;
                 case TokenType.Diff:
-                    Consume(TokenType.Diff);
-                    node = ComposeComparisonRight(node, TokenType.Diff);
+                    var comparison = Current.TokenType;
+                    Consume(comparison);
+                    node = ComposeComparisonRight(node, comparison, expressionStart);
                     break;
                 case TokenType.Like:
                 case TokenType.NotLike:
@@ -100,7 +87,7 @@ public partial class Parser
         return CreatePatternPredicate(left, operatorType, right);
     }
 
-    private Node ComposeComparisonRight(Node left, TokenType operatorType)
+    private Node ComposeComparisonRight(Node left, TokenType operatorType, int expressionStart)
     {
         var operatorText = Previous!.Value;
         ThrowIfMissingRightOperand(operatorText);
@@ -112,7 +99,7 @@ public partial class Parser
                 Current.Span
             );
         return TryGetSubqueryQuantifier(out var quantifier)
-            ? ComposeQuantifiedSubquery(left, operatorType, quantifier)
+            ? ComposeQuantifiedSubquery(left, operatorType, quantifier, expressionStart)
             : CreateComparisonPredicate(left, operatorType, ComposeEqualityOperators());
     }
 

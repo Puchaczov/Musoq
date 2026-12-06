@@ -12,15 +12,20 @@ internal sealed partial class LogicalConstantFoldingPass : ILogicalNormalization
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(context);
 
+        var diagnostics = context.State.DiagnosticContext;
         if (!context.Options.ConstantFoldingEnabled)
         {
+            // The folder also detects invalid SQL constant expressions. Keep that
+            // validation when the caller requests the original expression plan.
+            if (diagnostics is not null)
+                Rewrite(plan, new LogicalConstantExpressionFolder(diagnostics));
+
             return OptimizationResult<LogicalNode>.NoChange(
                 plan,
                 "Logical constant folding is disabled by compilation options."
             );
         }
 
-        var diagnostics = context.State.DiagnosticContext;
         var folder = new LogicalConstantExpressionFolder(diagnostics);
         var optimized = Rewrite(plan, folder);
         if (!ReferenceEquals(optimized, plan))

@@ -36,6 +36,8 @@ internal sealed record TargetDiagnostic
 
     public string? SourceSnippet { get; }
 
+    public bool IsActionableWarning { get; init; }
+
     public static TargetDiagnostic Error(string code, string message) =>
         new(code, TargetDiagnosticSeverity.Error, message);
 }

@@ -89,6 +89,8 @@ public partial class TransformTree
             )
             {
                 CancellationToken = context.CancellationToken,
+                Diagnostics = context.DiagnosticContext,
+                ReportSourceDiagnostics = SourcePlanningDiagnosticReporter.Report,
                 SourceContractDiagnosticLocationsBySource = semantic.SourceContractDiagnosticLocationsPerSchema,
                 RequiredColumnTemplate = requiredColumns,
                 BeginPhase = EvaluatorPerformanceTelemetry.IsEnabled
@@ -106,9 +108,6 @@ public partial class TransformTree
             {
                 physicalPhase.Dispose();
             }
-            context.CancellationToken.ThrowIfCancellationRequested();
-            SourceContractDiagnosticReporter.Report(planningResult, context.DiagnosticContext);
-            SourceOptimizationDiagnosticReporter.Report(planningResult, context.DiagnosticContext);
             context.CancellationToken.ThrowIfCancellationRequested();
 
             var updatedContext = context

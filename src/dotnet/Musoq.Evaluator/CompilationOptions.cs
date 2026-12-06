@@ -193,7 +193,8 @@ public partial class CompilationOptions(
         bool? stabilityAwareScalarReuse = null,
         RecursiveCteExecutionLimits? recursiveCteLimits = null,
         TimeSpan? regexMatchTimeout = null,
-        InterpretationExecutionLimits? interpretationLimits = null
+        InterpretationExecutionLimits? interpretationLimits = null,
+        bool? queryIntentHints = null
     )
     {
         return new CompilationOptions(
@@ -216,6 +217,7 @@ public partial class CompilationOptions(
             RecursiveCteLimits = recursiveCteLimits ?? RecursiveCteLimits,
             RegexMatchTimeout = regexMatchTimeout ?? RegexMatchTimeout,
             InterpretationLimits = interpretationLimits ?? InterpretationLimits,
+            EnableQueryIntentHints = queryIntentHints ?? EnableQueryIntentHints,
         };
     }
 }

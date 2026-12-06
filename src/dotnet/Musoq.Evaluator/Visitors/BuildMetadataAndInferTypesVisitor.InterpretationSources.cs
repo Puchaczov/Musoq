@@ -36,9 +36,13 @@ public partial class BuildMetadataAndInferTypesVisitor
                 TextSpan.Empty
             );
 
-        var schema = registration;
+        return CreateInterpretTable(registration, TextSpan.Empty);
+    }
+
+    private ISchemaTable CreateInterpretTable(SchemaRegistration schema, TextSpan schemaSpan)
+    {
         if (schema.Node is BinarySchemaNode)
-            SchemaRegistry.ParentBindings.RequireRoot(schemaName, TextSpan.Empty);
+            RequireSchemaRegistry().ParentBindings.RequireRoot(schema.Name, schemaSpan);
         var columns = new List<ISchemaColumn>();
 
         switch (schema.Node)

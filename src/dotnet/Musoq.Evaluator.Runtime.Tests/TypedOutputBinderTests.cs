@@ -76,7 +76,7 @@ public sealed class TypedOutputBinderTests
             CreatePlan<MissingMemberOutput>(new TypedOutputColumn("Name", 0, typeof(string)))
         );
 
-        StringAssert.Contains(exception.Message, "does not expose writable member 'Name'");
+        StringAssert.Contains(exception.Message, "does not expose public writable member 'Name'");
     }
 
     [TestMethod]

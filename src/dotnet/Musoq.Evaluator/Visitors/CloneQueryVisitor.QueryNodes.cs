@@ -116,7 +116,10 @@ public partial class CloneQueryVisitor
             (string[])node.TypeParameters.Clone(),
             node.ExtendsSpan,
             node.Comments
-        );
+        )
+        {
+            NameSpan = node.NameSpan,
+        };
 
         Nodes.Push(clone.WithSpan(node.Span).WithFullSpan(node.FullSpan));
     }
@@ -128,7 +131,10 @@ public partial class CloneQueryVisitor
         for (var index = fields.Length - 1; index >= 0; index--)
             fields[index] = (TextFieldDefinitionNode)Nodes.Pop();
 
-        var clone = new TextSchemaNode(node.Name, fields, node.Extends, node.ExtendsSpan, node.Comments);
+        var clone = new TextSchemaNode(node.Name, fields, node.Extends, node.ExtendsSpan, node.Comments)
+        {
+            NameSpan = node.NameSpan,
+        };
         Nodes.Push(clone.WithSpan(node.Span).WithFullSpan(node.FullSpan));
     }
 
@@ -152,7 +158,10 @@ public partial class CloneQueryVisitor
                 node.Name,
                 (CteColumnName[])node.Columns.Clone(),
                 node.IsRecursiveDefinition
-            ).CopySpansFrom(node)
+            )
+            {
+                NameSpan = node.NameSpan,
+            }.CopySpansFrom(node)
         );
     }
 

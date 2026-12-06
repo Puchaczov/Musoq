@@ -31,36 +31,8 @@ public partial class BuildMetadataAndInferTypesTraverseVisitor(IAwareExpressionV
 
         if (ident != null && node == theMostOuter && Scope.ScopeSymbolTable.SymbolIsOfType<TableSymbol>(ident.Name))
         {
-            if (TryVisitNamedObjectKey(theMostOuter, ident))
+            if (TryVisitNamedObjectKey(theMostOuter, ident) || TryVisitQualifiedArray(theMostOuter, ident))
                 return;
-
-            if (theMostOuter.Expression is AccessObjectArrayNode arrayNode)
-            {
-                var tableSymbol = Scope.ScopeSymbolTable.GetSymbol<TableSymbol>(ident.Name);
-                var columnInfo = tableSymbol?.GetColumnByAliasAndName(ident.Name, arrayNode.ObjectName);
-
-                if (columnInfo != null)
-                {
-                    string? elementIntendedTypeName = null;
-                    if (
-                        !string.IsNullOrEmpty(columnInfo.IntendedTypeName)
-                        && columnInfo.IntendedTypeName.EndsWith("[]", StringComparison.Ordinal)
-                    )
-                        elementIntendedTypeName = columnInfo.IntendedTypeName.Substring(
-                            0,
-                            columnInfo.IntendedTypeName.Length - 2
-                        );
-
-                    var enhancedArrayNode = new AccessObjectArrayNode(
-                        arrayNode.Token,
-                        columnInfo.ColumnType,
-                        ident.Name,
-                        elementIntendedTypeName
-                    );
-                    enhancedArrayNode.Accept(Visitor);
-                    return;
-                }
-            }
 
             IdentifierNode? column;
             if (theMostOuter.Expression is DotNode dotNode)
@@ -70,7 +42,9 @@ public partial class BuildMetadataAndInferTypesTraverseVisitor(IAwareExpressionV
 
             if (column != null)
             {
-                Visit(new AccessColumnNode(column.Name, ident.Name, node.Span));
+                var access = new AccessColumnNode(column.Name, ident.Name, node.Span);
+                access.WithFullSpan(ident.Span.Through(column.Span));
+                Visit(access);
                 return;
             }
         }
@@ -92,7 +66,9 @@ public partial class BuildMetadataAndInferTypesTraverseVisitor(IAwareExpressionV
                 && metadata.TryBindOuterLiteralIndex(qualifiedColumn, ident.Name)
             )
                 return;
-            Visit(new AccessColumnNode(qualifiedColumn.Name, ident.Name, ident.SpanOrEmpty()));
+            var access = new AccessColumnNode(qualifiedColumn.Name, ident.Name, ident.SpanOrEmpty());
+            access.WithFullSpan(ident.Span.Through(qualifiedColumn.Span));
+            Visit(access);
             return;
         }
 

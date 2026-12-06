@@ -57,9 +57,17 @@ public partial class BuildMetadataAndInferTypesVisitor
     {
         var isAggregateMethod = IsAggregateDeclarationMethod(method);
 
-        if (isAggregateMethod && _queryState.QueryPart == QueryPart.Where)
+        if (isAggregateMethod && _queryState.QueryPart is QueryPart.Where or QueryPart.JoinOn or QueryPart.AsOfTieBreak)
             throw new CannotResolveMethodException(
-                $"Aggregate method {node.Name} cannot be used in WHERE. Use HAVING for aggregate predicates.",
+                _queryState.QueryPart switch
+                {
+                    QueryPart.Where =>
+                        $"Aggregate method {node.Name} cannot be used in WHERE. Use HAVING for aggregate predicates.",
+                    QueryPart.JoinOn =>
+                        $"Aggregate method {node.Name} cannot be used in JOIN ON. Compute it in a subquery or CTE before joining.",
+                    _ =>
+                        $"Aggregate method {node.Name} cannot be used in TIE BREAK BY. Compute it in the right-side source before joining.",
+                },
                 Musoq.Parser.Diagnostics.DiagnosticCode.MQ3011_AggregateNotAllowed,
                 node.SpanOrEmpty()
             );
@@ -70,7 +78,11 @@ public partial class BuildMetadataAndInferTypesVisitor
             ThrowFilterOnNonAggregate(node);
 
         if (isAggregateMethod)
+        {
+            if (node.FilterExpression is { } filter)
+                ValidateExpressionIsBoolean(filter, "FILTER");
             return ProcessAggregateDeclarationMethod(node, args, method, context, func);
+        }
 
         return func(node.FunctionToken, args, new ArgsListNode([]), method, context.Alias, canSkipInjectSource);
     }
@@ -179,7 +191,10 @@ public partial class BuildMetadataAndInferTypesVisitor
         refreshMethodNode.IsCompilerGenerated = true;
 
         _methodResolution.RefreshMethods.Add(refreshMethodNode);
-        var resultIdentifier = AggregateIdentifierNode.ForResult(identifier, displayName, refreshMethodNode);
+        var advisory = _compilationOptions.EnableQueryIntentHints
+            ? QueryShapeAdvisoryAnalyzer.CaptureAggregateEvidence(node, accessMethod)
+            : null;
+        var resultIdentifier = AggregateIdentifierNode.ForResult(identifier, displayName, refreshMethodNode, advisory);
         var result = func(
             node.FunctionToken,
             new ArgsListNode(CreateAggregateDeclarationResultArguments(method, args, resultIdentifier)),

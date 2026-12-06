@@ -72,7 +72,8 @@ internal sealed class SemanticDiagnosticReporter(
         string columnName,
         IEnumerable<string> groupByColumns,
         IEnumerable<(Node Expression, TextSpan Span)> groupByFields,
-        Node? node
+        Node projection,
+        Node location
     )
     {
         if (diagnosticContext == null)
@@ -89,14 +90,14 @@ internal sealed class SemanticDiagnosticReporter(
         // A projection with its own binding/type root cannot also be
         // validated as a sound grouping consumer. Keep the root diagnostic and
         // suppress only the derivative GROUP BY complaint inside that field.
-        if (node != null && DiagnosticRecovery.HasErrorsWithin(diagnosticContext, node))
+        if (DiagnosticRecovery.HasErrorsWithin(diagnosticContext, projection))
             return true;
 
         // An unresolved GROUP BY consumer owns the scope failure only for a
         // projection that depends on that same missing group key. Keep
         // independent sibling projection roots visible.
         var groupByFieldList = groupByFields.ToArray();
-        if (HasDependentUnresolvedGroupByRoot(columnName, groupByFieldList, node))
+        if (HasDependentUnresolvedGroupByRoot(columnName, groupByFieldList, projection))
             return true;
 
         var groupByColumnList = groupByColumns.Select(FormatGroupByColumn).ToArray();
@@ -105,7 +106,7 @@ internal sealed class SemanticDiagnosticReporter(
             DiagnosticCode.MQ3012_NonAggregateInSelect,
             $"Column '{columnName}' must appear in the GROUP BY clause or be used in an aggregate function. "
                 + $"Current GROUP BY columns: {groupByList}.",
-            node
+            location
         );
         return true;
     }

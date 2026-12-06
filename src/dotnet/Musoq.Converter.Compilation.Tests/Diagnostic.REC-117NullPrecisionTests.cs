@@ -290,7 +290,7 @@ public sealed class DiagnosticREC117NullPrecisionTests
             "O01",
             "OUTER_PRESENCE",
             "select a.Dummy, b.Dummy from #join.items() a left join #join.items() b on a.Dummy = b.Dummy where b.Dummy is null",
-            [DiagnosticCode.MQ5018_AmbiguousOuterJoinNullCheck]
+            []
         ),
         ValuesCase(
             "O02",
@@ -302,7 +302,7 @@ public sealed class DiagnosticREC117NullPrecisionTests
             "O03",
             "OUTER_PRESENCE",
             "select a.Dummy, b.Dummy from #join.items() a right join #join.items() b on a.Dummy = b.Dummy where a.Dummy is null",
-            [DiagnosticCode.MQ5018_AmbiguousOuterJoinNullCheck]
+            []
         ),
         JoinCase(
             "O04",
@@ -338,13 +338,13 @@ public sealed class DiagnosticREC117NullPrecisionTests
             "O09",
             "OUTER_PRESENCE",
             "select a.Dummy, b.Dummy from #join.items() a left join #join.items() b on a.Dummy = b.Dummy where b.Dummy is null or a.Dummy is distinct from null",
-            [DiagnosticCode.MQ5018_AmbiguousOuterJoinNullCheck]
+            []
         ),
         JoinCase(
             "O10",
             "OUTER_PRESENCE",
             "select a.Dummy, b.Dummy from #join.items() a left join #join.items() b on a.Dummy = b.Dummy where b.Dummy is null and a.Dummy is distinct from null",
-            [DiagnosticCode.MQ5018_AmbiguousOuterJoinNullCheck]
+            []
         ),
         JoinCase(
             "O11",

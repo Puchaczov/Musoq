@@ -24,6 +24,8 @@ public class CteInnerExpressionNode : Node
 
     public string Name { get; }
 
+    public TextSpan? NameSpan { get; init; }
+
     public CteColumnName[] Columns { get; }
 
     public string[] ColumnNames => Array.ConvertAll(Columns, static column => column.Name);

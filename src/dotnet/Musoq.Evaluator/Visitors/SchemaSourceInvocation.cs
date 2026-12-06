@@ -32,7 +32,7 @@ internal sealed record SchemaSourceParameter(
 internal sealed record CteRelationBinding(
     string Name,
     IReadOnlyList<ISchemaColumn> Columns,
-    StructuralTypeDescriptor Shape,
+    CteRelationShape Shape,
     Type? ScalarType = null
 );
 

@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using Musoq.Evaluator.Visitors.Helpers.CteDependencyGraph;
-using Musoq.Parser;
 using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Nodes;
 
@@ -32,7 +31,7 @@ internal static class UnusedDeclarationAdvisoryAnalyzer
                 context.Report(
                     DiagnosticCode.MQ5022_UnusedCte,
                     ErrorCatalog.GetMessage(DiagnosticCode.MQ5022_UnusedCte, deadCte.Name),
-                    GetDeclarationNameSpan(context, deadCte.Name, definition)
+                    definition.NameSpan ?? definition.Span
                 );
             }
         }
@@ -81,7 +80,7 @@ internal static class UnusedDeclarationAdvisoryAnalyzer
             context.Report(
                 DiagnosticCode.MQ5023_UnusedScriptVariable,
                 ErrorCatalog.GetMessage(DiagnosticCode.MQ5023_UnusedScriptVariable, name),
-                GetDeclarationNameSpan(context, declaration.Name, declaration)
+                declaration.NameSpan ?? declaration.Span
             );
         }
     }
@@ -150,17 +149,5 @@ internal static class UnusedDeclarationAdvisoryAnalyzer
 
         foreach (var child in ParserNodeTraversalRegistry.EnumerateChildren(node))
             CollectVariableReferences(child, declarationNames, references);
-    }
-
-    private static TextSpan GetDeclarationNameSpan(SemanticAdvisoryContext context, string name, Node declaration)
-    {
-        var sourceText = context.Diagnostics.SourceText?.Text;
-        if (sourceText == null || !declaration.HasSpan)
-            return declaration.Span;
-
-        var start = Math.Max(0, declaration.Span.Start);
-        var end = Math.Min(sourceText.Length, declaration.Span.End);
-        var nameStart = sourceText.IndexOf(name, start, end - start, StringComparison.OrdinalIgnoreCase);
-        return nameStart >= 0 ? new TextSpan(nameStart, name.Length) : declaration.Span;
     }
 }

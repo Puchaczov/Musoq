@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Exceptions;
 using Musoq.Parser.Nodes;
 using Musoq.Parser.Tokens;
@@ -22,17 +23,14 @@ public partial class Parser
             if (definitions.Count > 0)
                 Consume(TokenType.Comma);
 
-            var nameToken = Current;
-            _sourceCapture?.Mark(Current, Syntax.SyntaxTokenRole.Identifier);
-            Consume(Current.TokenType);
-            var windowName = nameToken.Value;
+            var nameToken = ConsumeWindowName("in the WINDOW clause");
 
             Consume(TokenType.As);
 
             var spec = ComposeWindowSpecification();
             definitions.Add(
                 (WindowDefinitionNode)
-                    new WindowDefinitionNode(windowName, spec).WithSpan(nameToken.Span.Through(spec.Span))
+                    new WindowDefinitionNode(nameToken.Value, spec).WithSpan(nameToken.Span.Through(spec.Span))
             );
         } while (Current.TokenType == TokenType.Comma);
 
@@ -60,7 +58,9 @@ public partial class Parser
             orderByFields = ComposeWindowOrderedFields();
         }
 
+        RejectUnsupportedWindowFrameSyntax();
         var frame = ComposeWindowFrame();
+        RejectUnsupportedWindowFrameSyntax();
 
         var closingToken = ConsumeAndGetToken(TokenType.RightParenthesis);
 
@@ -82,100 +82,6 @@ public partial class Parser
         return new QualifyNode(ComposeOperations());
     }
 
-    private WindowFrameNode? ComposeWindowFrame()
-    {
-        using var sourceRegion = _sourceCapture?.Begin(Syntax.SyntaxKind.WindowFrame, Current);
-        if (!IsContextualKeyword("rows") && !IsContextualKeyword("range"))
-            return null;
-
-        var frameType = IsContextualKeyword("rows") ? WindowFrameType.Rows : WindowFrameType.Range;
-
-        Consume(Current.TokenType);
-
-        if (Current.Value?.Equals("between", StringComparison.OrdinalIgnoreCase) == true)
-        {
-            Consume(TokenType.Between);
-            var start = ComposeWindowFrameBound();
-
-            if (Current.TokenType != TokenType.And)
-                throw new SyntaxException("Expected 'AND' after frame start bound.", _lexer.AlreadyResolvedQueryPart);
-            Consume(TokenType.And);
-
-            var end = ComposeWindowFrameBound();
-            return new WindowFrameNode(frameType, start, end);
-        }
-
-        var singleBound = ComposeWindowFrameBound();
-        var implicitEnd = new WindowFrameBoundNode(WindowFrameBoundType.CurrentRow);
-        return new WindowFrameNode(frameType, singleBound, implicitEnd);
-    }
-
-    private WindowFrameBoundNode ComposeWindowFrameBound()
-    {
-        if (IsContextualKeyword("unbounded"))
-        {
-            Consume(Current.TokenType);
-            if (IsContextualKeyword("preceding"))
-            {
-                Consume(Current.TokenType);
-                return new WindowFrameBoundNode(WindowFrameBoundType.UnboundedPreceding);
-            }
-            if (IsContextualKeyword("following"))
-            {
-                Consume(Current.TokenType);
-                return new WindowFrameBoundNode(WindowFrameBoundType.UnboundedFollowing);
-            }
-
-            throw new SyntaxException(
-                "Expected 'PRECEDING' or 'FOLLOWING' after 'UNBOUNDED'.",
-                _lexer.AlreadyResolvedQueryPart
-            );
-        }
-
-        if (Current.TokenType == TokenType.CurrentRow)
-        {
-            Consume(TokenType.CurrentRow);
-            return new WindowFrameBoundNode(WindowFrameBoundType.CurrentRow);
-        }
-
-        if (Current.TokenType == TokenType.Integer)
-        {
-            var offsetToken = (IntegerToken)Current;
-            int offset;
-            try
-            {
-                offset = int.Parse(offsetToken.Value, System.Globalization.CultureInfo.InvariantCulture);
-            }
-            catch (Exception ex) when (IsNumericConstructionFailure(ex))
-            {
-                throw NumericLiteralOutOfRange(offsetToken, ex);
-            }
-
-            Consume(TokenType.Integer);
-
-            if (IsContextualKeyword("preceding"))
-            {
-                Consume(Current.TokenType);
-                return new WindowFrameBoundNode(WindowFrameBoundType.OffsetPreceding, offset);
-            }
-            if (IsContextualKeyword("following"))
-            {
-                Consume(Current.TokenType);
-                return new WindowFrameBoundNode(WindowFrameBoundType.OffsetFollowing, offset);
-            }
-
-            throw new SyntaxException(
-                "Expected 'PRECEDING' or 'FOLLOWING' after integer offset.",
-                _lexer.AlreadyResolvedQueryPart
-            );
-        }
-
-        throw new SyntaxException(
-            "Expected window frame bound (UNBOUNDED PRECEDING/FOLLOWING, CURRENT ROW, or N PRECEDING/FOLLOWING).",
-            _lexer.AlreadyResolvedQueryPart
-        );
-    }
-
     private bool IsContextualKeyword(string keyword)
     {
         return Current.Value?.Equals(keyword, StringComparison.OrdinalIgnoreCase) == true;
@@ -195,8 +101,7 @@ public partial class Parser
                 );
             }
 
-            _sourceCapture?.Mark(Current, Syntax.SyntaxTokenRole.Identifier);
-            var windowNameToken = ConsumeAndGetToken(Current.TokenType);
+            var windowNameToken = ConsumeWindowName("after OVER");
             return ((WindowFunctionNode)new WindowFunctionNode(methodNode, windowNameToken.Value)).WithSpan(
                 methodNode.Span.Through(windowNameToken.Span)
             );
@@ -216,5 +121,22 @@ public partial class Parser
         }
 
         return methodNode;
+    }
+
+    private Token ConsumeWindowName(string context)
+    {
+        if (
+            Current.TokenType is not (TokenType.Identifier or TokenType.Word)
+            && !SqlKeywordTokenFacts.IsContextualExpressionIdentifier(Current.TokenType)
+        )
+            throw new SyntaxException(
+                $"Expected a window name {context}. Use an identifier or a bracket-quoted name.",
+                _lexer.AlreadyResolvedQueryPart,
+                DiagnosticCode.MQ2001_UnexpectedToken,
+                Current.Span
+            );
+
+        _sourceCapture?.Mark(Current, Syntax.SyntaxTokenRole.Identifier);
+        return ConsumeAndGetToken(Current.TokenType);
     }
 }

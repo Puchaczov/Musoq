@@ -65,8 +65,8 @@ public sealed partial class PublishedDiagnosticQueryTests
         DiagnosticPhase.Bind,
         DiagnosticSeverity.Error,
         DiagnosticSourceKind.Query,
-        7,
-        1,
+        14,
+        4,
         false,
         "",
         ""

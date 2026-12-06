@@ -6,6 +6,7 @@ using Musoq.Evaluator.Tables;
 using Musoq.Parser;
 using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Nodes;
+using Musoq.Plugins;
 using Musoq.Plugins.Attributes;
 using Musoq.Schema;
 
@@ -20,13 +21,10 @@ public partial class BuildMetadataAndInferTypesVisitor
 
     internal void EndCurrentQueryWindowDefinitionScope() => _namedWindowValidator.EndScope();
 
-    private void ValidateNamedWindowReference(WindowFunctionNode node) =>
-        _namedWindowValidator.Validate(node, ReportWindowException);
-
     public override void Visit(WindowFunctionNode node)
     {
         ArgumentNullException.ThrowIfNull(node);
-        ValidateNamedWindowReference(node);
+        var namedSpec = _namedWindowValidator.Resolve(node, ReportWindowException);
         var spec =
             node.WindowSpecification != null
                 ? PopSemanticNode("Visit(WindowFunctionNode).WindowSpec") as WindowSpecificationNode
@@ -60,15 +58,25 @@ public partial class BuildMetadataAndInferTypesVisitor
                 or "NTILE"
                 or "LAG"
                 or "LEAD";
-        if (resolvedFactory?.GetCustomAttribute<WindowFunctionAttribute>() is { KernelType: not null } declaration)
+        var declaration = resolvedFactory?.GetCustomAttribute<WindowFunctionAttribute>();
+        if (declaration is { KernelType: not null })
             requiresOrderBy = declaration.RequiresOrderBy;
 
-        if (requiresOrderBy && spec != null && spec.OrderByFields.Length == 0)
+        if (filterExpression != null)
+        {
+            if (declaration is { ContextType: not null } or { RankingKind: not WindowRankingKind.None })
+                ThrowFilterOnNonAggregate(node.FunctionCall);
+            else
+                ValidateExpressionIsBoolean(filterExpression, "FILTER");
+        }
+
+        var effectiveSpec = spec ?? namedSpec;
+        if (requiresOrderBy && effectiveSpec is { OrderByFields.Length: 0 })
         {
             ReportWindowException(
                 DiagnosticCode.MQ3099_WindowOrderByRequired,
                 $"Window function '{node.FunctionCall.Name}' requires ORDER BY inside its OVER specification.",
-                spec.SpanOrEmpty()
+                effectiveSpec.SpanOrEmpty()
             );
         }
 
@@ -84,14 +92,18 @@ public partial class BuildMetadataAndInferTypesVisitor
             );
         }
 
-        if (_queryState.QueryPart is QueryPart.Where or QueryPart.Having)
+        if (_queryState.QueryPart is QueryPart.Where or QueryPart.Having or QueryPart.JoinOn or QueryPart.AsOfTieBreak)
         {
-            var clause = _queryState.QueryPart == QueryPart.Where ? "WHERE" : "HAVING";
-            ReportWindowException(
-                DiagnosticCode.MQ3101_WindowFunctionInFilter,
-                $"Window functions are not allowed in {clause}; use QUALIFY to filter window results.",
-                node.SpanOrEmpty()
-            );
+            var message = _queryState.QueryPart switch
+            {
+                QueryPart.Where => "Window functions are not allowed in WHERE; use QUALIFY to filter window results.",
+                QueryPart.Having => "Window functions are not allowed in HAVING; use QUALIFY to filter window results.",
+                QueryPart.AsOfTieBreak =>
+                    "Window functions are not allowed in TIE BREAK BY. Compute the key in the right-side source before joining.",
+                _ =>
+                    "Window functions are not allowed in JOIN ON. Compute the window value before joining, or use QUALIFY to filter the joined result.",
+            };
+            ReportWindowException(DiagnosticCode.MQ3101_WindowFunctionInFilter, message, node.SpanOrEmpty());
         }
 
         var functionCall = new AccessMethodNode(
@@ -232,8 +244,11 @@ public partial class BuildMetadataAndInferTypesVisitor
         }
     }
 
-    private void ValidateQualifyReferencesWindowFunction(QualifyNode qualify)
+    private void ValidateQualifyReferencesWindowFunction(QualifyNode qualify, QualifyNode source)
     {
+        if (DiagnosticContext?.HasErrors == true && DiagnosticRecovery.HasErrorsWithin(DiagnosticContext, source))
+            return;
+
         if (WindowExpressionPresence.Contains(qualify.Expression))
             return;
 

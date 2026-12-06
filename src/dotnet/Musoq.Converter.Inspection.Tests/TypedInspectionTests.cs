@@ -104,7 +104,7 @@ public class TypedInspectionTests
         Assert.IsTrue(result.HasOutputBindingDiagnostics);
         Assert.IsFalse(result.HasFinalSinkRejectionDiagnostics);
         Assert.AreEqual(string.Empty, result.GeneratedCSharpCode);
-        StringAssert.Contains(result.OutputBindingDiagnostics[0], "does not expose writable member 'Name'");
+        StringAssert.Contains(result.OutputBindingDiagnostics[0], "does not expose public writable member 'Name'");
     }
 
     [TestMethod]

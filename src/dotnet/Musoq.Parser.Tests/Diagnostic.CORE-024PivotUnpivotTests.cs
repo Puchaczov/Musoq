@@ -131,7 +131,7 @@ public sealed class DiagnosticCore024PivotUnpivotTests
             query,
             DiagnosticCode.MQ2008_DuplicateAlias,
             "PIVOT generated duplicate output column name 'sales'. Use unique pivot value aliases or measure aliases.",
-            SpanOf(query, "Sum"),
+            new TextSpan(query.IndexOf("sales)", StringComparison.Ordinal), "sales".Length),
             "Core Spec - Aliasing"
         );
     }

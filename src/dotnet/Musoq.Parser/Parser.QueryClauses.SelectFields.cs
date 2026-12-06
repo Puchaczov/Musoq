@@ -93,7 +93,10 @@ public partial class Parser
         EnsureNumericLiteralBoundary(fieldExpression);
         var alias = ComposeAlias(AliasContext.Projection);
         EnsureAliasSyntax(alias, AliasContext.Projection);
-        return new FieldNode(fieldExpression, order, alias.Alias);
+        var field = new FieldNode(fieldExpression, order, alias.Alias);
+        if (alias.HasAlias)
+            field.WithFullSpan(field.Span.Through(alias.Span));
+        return field;
     }
 
     private void EnsureNumericLiteralBoundary(Node fieldExpression)
@@ -159,9 +162,10 @@ public partial class Parser
     private SyntaxException InvalidOrderByList(DiagnosticCode code, string message, TextSpan span) =>
         new(message, _lexer.AlreadyResolvedQueryPart, code, span);
 
-    private FieldOrderedNode ConsumeFieldOrdered(int level)
+    private FieldOrderedNode ConsumeFieldOrdered(int level) => ConsumeFieldOrdering(ComposeOperations(), level);
+
+    private FieldOrderedNode ConsumeFieldOrdering(Node fieldExpression, int level)
     {
-        var fieldExpression = ComposeOperations();
         var ordering = ComposeOrdering();
         return new FieldOrderedNode(fieldExpression, level, string.Empty, ordering.Order, ordering.NullOrdering);
     }

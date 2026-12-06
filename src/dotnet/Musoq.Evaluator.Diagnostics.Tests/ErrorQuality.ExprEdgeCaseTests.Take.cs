@@ -85,8 +85,7 @@ public partial class ErrorQualityExprEdgeCaseTests
         // Act
         var result = analyzer.Analyze(query);
 
-        // Assert — Expressions are not supported in TAKE; parser expects a literal.
-        AssertHasErrorCode(result, DiagnosticCode.MQ2001_UnexpectedToken, "TAKE with expression 2 + 3");
+        AssertHasErrorCode(result, DiagnosticCode.MQ2038_InvalidSliceCount, "TAKE with expression 2 + 3");
     }
 
     [TestMethod]

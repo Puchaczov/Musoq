@@ -1,9 +1,7 @@
 namespace Musoq.Parser.Diagnostics;
 
-/// <summary>Enumeration of all diagnostic codes used in Musoq.</summary>
 public enum DiagnosticCode
 {
-    // Lexer Errors (MQ1xxx)
     MQ1001_UnknownToken = 1001,
     MQ1002_UnterminatedString = 1002,
     MQ1003_InvalidNumericLiteral = 1003,
@@ -14,7 +12,6 @@ public enum DiagnosticCode
     MQ1008_InvalidOctalNumber = 1008,
     MQ1009_NumericLiteralOutOfRange = 1009,
 
-    // Parser/Syntax Errors (MQ2xxx)
     MQ2001_UnexpectedToken = 2001,
     MQ2002_MissingToken = 2002,
     MQ2003_InvalidExpression = 2003,
@@ -64,7 +61,6 @@ public enum DiagnosticCode
     MQ2047_EmptyEnumDeclaration = 2047,
     MQ2048_UnsupportedEnumSyntax = 2048,
 
-    // Semantic Errors (MQ3xxx)
     MQ3001_UnknownColumn = 3001,
     MQ3002_AmbiguousColumn = 3002,
     MQ3005_TypeMismatch = 3005,
@@ -173,8 +169,11 @@ public enum DiagnosticCode
     MQ3116_AmbiguousRelationArgument = 3116,
     MQ3117_UnsupportedColumnInstanceMethod = 3117,
     MQ3118_InvalidPagingCount = 3118,
+    MQ3119_AsOfJoinTieBreakRequiresRightSide = 3119,
+    MQ3120_AsOfJoinTieBreakNotOrderable = 3120,
+    MQ3121_AsOfJoinUnsupportedOnCondition = 3121,
+    MQ3122_AsOfJoinComparisonRequiresOppositeSides = 3122,
 
-    // Schema Definition Errors (MQ4xxx)
     MQ4001_InvalidBinarySchemaField = 4001,
     MQ4002_InvalidTextSchemaField = 4002,
     MQ4003_UndefinedSchemaReference = 4003,
@@ -192,7 +191,6 @@ public enum DiagnosticCode
     MQ4015_InvalidSubstreamTarget = 4015,
     MQ4016_UnsupportedSchemaConstruction = 4016,
 
-    // Warnings (MQ5xxx)
     MQ5003_ImplicitTypeConversion = 5003,
     MQ5008_UnreachableCode = 5008,
     MQ5010_TautologicalCondition = 5010,
@@ -212,6 +210,9 @@ public enum DiagnosticCode
     MQ5025_ImpossibleImplicitConversion = 5025,
     MQ5026_SetOperationSliceScope = 5026,
     MQ5027_ReportedDataSourceWarning = 5027,
+    MQ5028_UnrestrictedJoinSide = 5028,
+    MQ5029_AmbiguousRowSelection = 5029,
+    MQ5101_QueryIntentHint = 5101,
 
     // Runtime Errors (MQ7xxx)
     MQ7003_RequiredScriptParameterMissing = 7003,
@@ -248,11 +249,10 @@ public enum DiagnosticCode
     MQ7115_InterpretationGeneralError = 7115,
     MQ7020_ReportedDataSourceFailure = 7020,
 
-    // Code Generation Errors (MQ8xxx)
     MQ8001_CodeGenerationFailed = 8001,
     MQ8002_CompiledArtifactIncompatible = 8002,
+    MQ8003_GeneratedSourceWarning = 8003,
 
-    // Internal (MQ9xxx)
     MQ9001_InternalCompilerError = 9001,
     MQ9002_InternalExecutionError = 9002,
 }

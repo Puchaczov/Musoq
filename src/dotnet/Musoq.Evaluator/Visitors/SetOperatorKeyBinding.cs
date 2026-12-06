@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
+using Musoq.Evaluator.Exceptions;
 using Musoq.Parser;
+using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Nodes;
 using Musoq.Schema;
 using Musoq.Schema.DataSources;
@@ -65,7 +67,23 @@ public partial class BuildMetadataAndInferTypesVisitor
         var missingKeyIndex = -1;
         for (var keyIndex = 0; keyIndex < keys.Count; keyIndex++)
         {
-            if (!TryGetSetOperatorFieldPosition(query, keys[keyIndex], out _))
+            var key = keys[keyIndex];
+            var match = FindSetOperatorKey(query, key);
+            if (match.IsAmbiguous)
+            {
+                var span = GetSetOperatorKeySpan(node, keyIndex);
+                var message =
+                    $"Set operation key '{key}' matches columns {match.FirstPosition + 1} and {match.SecondPosition + 1} in the left projection. Give the columns distinct aliases.";
+                if (DiagnosticContext != null)
+                {
+                    DiagnosticContext.ReportError(DiagnosticCode.MQ3002_AmbiguousColumn, message, span);
+                    return false;
+                }
+
+                throw new QuerySyntaxException(message, span, DiagnosticCode.MQ3002_AmbiguousColumn);
+            }
+
+            if (match.IsMissing)
             {
                 missingKeyIndex = keyIndex;
                 break;

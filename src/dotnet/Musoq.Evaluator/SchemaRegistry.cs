@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Nodes;
 using Musoq.Parser.Nodes.InterpretationSchema;
 
@@ -77,23 +78,29 @@ public class SchemaRegistry
     /// <exception cref="InvalidOperationException">Thrown when a schema with the same name is already registered.</exception>
     public void Register(string name, Node node)
     {
+        if (!TryRegister(name, node))
+            throw new InvalidOperationException(
+                $"Schema '{name}' is already defined. Schema names must be unique within a query batch."
+            );
+    }
+
+    internal bool TryRegister(string name, Node node)
+    {
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentNullException(nameof(name));
         ArgumentNullException.ThrowIfNull(node);
 
-        if (_schemas.ContainsKey(name))
-            throw new InvalidOperationException(
-                $"Schema '{name}' is already defined. Schema names must be unique within a query batch."
-            );
-
         var registration = new SchemaRegistration(name, node);
-        _schemas[name] = registration;
+        if (!_schemas.TryAdd(name, registration))
+            return false;
+
         _orderedSchemas.Add(registration);
         _parentBindings = null;
         _binaryCompositions = null;
         _textResultTypes.Clear();
         _hasTextSchemas |= node is TextSchemaNode;
         _embeddedTextShapes = null;
+        return true;
     }
 
     /// <summary>
@@ -138,10 +145,22 @@ public class SchemaRegistry
     /// <exception cref="InvalidOperationException">Thrown when the reference is invalid.</exception>
     public void ValidateReference(string referencedName, string referencingName)
     {
+        if (GetInvalidReference(referencedName, referencingName) is { } error)
+            throw new InvalidOperationException(error.Message);
+    }
+
+    internal (DiagnosticCode Code, string Message)? GetInvalidReference(string referencedName, string referencingName)
+    {
+        if (referencedName.Equals(referencingName, StringComparison.OrdinalIgnoreCase))
+            return (
+                DiagnosticCode.MQ4004_CircularSchemaReference,
+                $"Schema '{referencingName}' references itself, creating a circular schema reference."
+            );
+
         if (!_schemas.TryGetValue(referencedName, out var referenced))
-            throw new InvalidOperationException(
-                $"Schema '{referencingName}' references undefined schema '{referencedName}'. "
-                    + $"Schemas must be defined before they can be referenced."
+            return (
+                DiagnosticCode.MQ4003_UndefinedSchemaReference,
+                $"Schema '{referencingName}' references undefined schema '{referencedName}'. Define it before '{referencingName}'."
             );
 
         var referencedIndex = _orderedSchemas.IndexOf(referenced);
@@ -154,10 +173,12 @@ public class SchemaRegistry
             }
 
         if (referencingIndex >= 0 && referencedIndex >= referencingIndex)
-            throw new InvalidOperationException(
-                $"Schema '{referencingName}' references '{referencedName}', but '{referencedName}' "
-                    + $"is defined after '{referencingName}'. Referenced schemas must be defined first."
+            return (
+                DiagnosticCode.MQ4003_UndefinedSchemaReference,
+                $"Schema '{referencingName}' references '{referencedName}', but '{referencedName}' is defined later. Referenced schemas must be defined first."
             );
+
+        return null;
     }
 
     /// <summary>

@@ -511,6 +511,7 @@ public sealed partial class CSharpRenderer
             );
 
         var resultInfo = renderPlan.ResultInfo;
+        TypedOutputBinding.ValidateGeneratedResultType(outputType);
         var binding = TypedOutputBinding.Create(outputType, resultInfo.Columns);
         var rowsMethodName = QueryMethodNameResolver.ResolveRows(_context, queryIdentifier);
         var shapeRowsMethodName = QueryMethodNameResolver.ResolveShapeRows(_context, queryIdentifier);

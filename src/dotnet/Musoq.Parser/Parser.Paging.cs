@@ -10,19 +10,35 @@ public partial class Parser
     private Node ComposeSliceCount(string clause)
     {
         using var sourceRegion = _sourceCapture?.Begin(Syntax.SyntaxKind.PagingClause, Current);
+        Node count;
         if (Current.TokenType == TokenType.ParameterReference)
         {
             var reference = ConsumeAndGetToken(TokenType.ParameterReference);
-            return new ParameterReferenceNode(reference.Value, null, reference.Span);
+            count = new ParameterReferenceNode(reference.Value, null, reference.Span);
+        }
+        else
+        {
+            if (Current.TokenType != TokenType.Integer)
+                throw InvalidSliceCount(clause, Current.Span);
+
+            var countToken = Current;
+            var integer = ComposeInteger();
+            if (countToken.Value.StartsWith("-", StringComparison.Ordinal) || IsNegativeInteger(integer))
+                throw InvalidSliceCount(clause, countToken.Span);
+            count = integer;
         }
 
-        if (Current.TokenType != TokenType.Integer)
-            throw InvalidSliceCount(clause, Current.Span);
-
-        var countToken = Current;
-        var count = ComposeInteger();
-        if (countToken.Value.StartsWith("-", StringComparison.Ordinal) || IsNegativeInteger(count))
-            throw InvalidSliceCount(clause, countToken.Span);
+        if (
+            GetArithmeticPrecedence(Current.TokenType) >= 0
+            || IsEqualityOperator(Current)
+            || Current.TokenType is TokenType.DoubleColon or TokenType.LeftSquareBracket
+        )
+            throw new SyntaxException(
+                $"{clause} count must be a non-negative integer literal or a direct $name reference.",
+                _lexer.AlreadyResolvedQueryPart,
+                DiagnosticCode.MQ2038_InvalidSliceCount,
+                Current.Span
+            );
 
         return count;
     }

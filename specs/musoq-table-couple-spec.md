@@ -713,7 +713,7 @@ Datasources may report contract diagnostics when describing or validating a sour
 | `Warning` | Reported as `MQ5013_SourceContractWarning` and appears in planning text |
 | `Error` | Reported as `MQ3071_SourceContractError`, stops binding, and appears in source inspection |
 
-When a diagnostic references a TABLE column and modifier, normal diagnostics SHOULD point at the modifier text. If only the column is referenced, they SHOULD point at the column declaration. Diagnostics without available source-location metadata MUST retain an unknown location while keeping the datasource message. Unknown location is distinct from a genuine zero-length insertion point: public envelopes omit unknown offsets, line/column, and length; an authored insertion point retains its known position and zero length.
+When a diagnostic references a TABLE column and modifier, normal diagnostics SHOULD point at the modifier text. If only the column is referenced, they SHOULD point at the column declaration. A source-wide diagnostic SHOULD point at the authored source invocation when it is available. Diagnostics without available source-location metadata MUST retain an unknown location while keeping the datasource message. Unknown location is distinct from a genuine zero-length insertion point: public envelopes omit unknown offsets, line/column, and length; an authored insertion point retains its known position and zero length.
 
 Typical source contract diagnostics include:
 

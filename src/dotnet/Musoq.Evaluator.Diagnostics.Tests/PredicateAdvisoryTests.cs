@@ -64,18 +64,8 @@ public sealed partial class PredicateAdvisoryTests
         AssertCode(constantFalse, DiagnosticCode.MQ5011_ContradictoryCondition);
         AssertCode(conflictingEquality, DiagnosticCode.MQ5011_ContradictoryCondition);
         AssertCode(conflictingRange, DiagnosticCode.MQ5011_ContradictoryCondition);
-        Assert.IsFalse(
-            complementaryNull.Warnings.Any(static item =>
-                item.Code == DiagnosticCode.MQ5010_TautologicalCondition
-                || item.Code == DiagnosticCode.MQ5011_ContradictoryCondition
-            )
-        );
-        Assert.IsFalse(
-            contradictoryNull.Warnings.Any(static item =>
-                item.Code == DiagnosticCode.MQ5010_TautologicalCondition
-                || item.Code == DiagnosticCode.MQ5011_ContradictoryCondition
-            )
-        );
+        AssertCode(complementaryNull, DiagnosticCode.MQ5010_TautologicalCondition);
+        AssertCode(contradictoryNull, DiagnosticCode.MQ5011_ContradictoryCondition);
     }
 
     [TestMethod]

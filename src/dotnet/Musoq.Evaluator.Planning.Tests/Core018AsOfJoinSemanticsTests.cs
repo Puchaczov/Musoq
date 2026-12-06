@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Musoq.Converter;
 using Musoq.Evaluator.Tables;
 using Musoq.Evaluator.Tests.Schema.Basic;
 using Musoq.Parser;
@@ -12,6 +13,47 @@ namespace Musoq.Evaluator.Tests;
 [global::Musoq.Tests.Common.CultureTestClass]
 public sealed class Core018AsOfJoinSemanticsTests : BasicEntityTestBase
 {
+    private const string AsOfNullCheckQuery =
+        "select a.Name from #A.Entities() a asof left join #B.Entities() b "
+        + "on a.Country = b.Country and a.NullableValue >= b.NullableValue where ";
+
+    [TestMethod]
+    [DataRow("b.NullableValue")]
+    [DataRow("b.Country")]
+    public void AsOfLeftJoin_NullCheckOnRequiredMatchKey_CompilesWithoutAnAmbiguityWarning(string column)
+    {
+        var result = CompileNullCheck(AsOfNullCheckQuery + column + " is null");
+
+        Assert.IsTrue(result.Succeeded, string.Join(" | ", result.Diagnostics));
+        using var compiled = result.CompiledQuery;
+        Assert.IsEmpty(result.Warnings, string.Join(" | ", result.Diagnostics));
+    }
+
+    [TestMethod]
+    public void AsOfLeftJoin_NullCheckOnNullablePayload_StillReportsAmbiguity()
+    {
+        const string query = AsOfNullCheckQuery + "b.Name is null";
+        var result = CompileNullCheck(query);
+
+        Assert.IsTrue(result.Succeeded, string.Join(" | ", result.Diagnostics));
+        using var compiled = result.CompiledQuery;
+        var warning = result.Warnings.Single();
+        Assert.AreEqual(DiagnosticCode.MQ5018_AmbiguousOuterJoinNullCheck, warning.Code);
+        Assert.AreEqual(DiagnosticSeverity.Warning, warning.Severity);
+        Assert.AreEqual(DiagnosticPhase.Bind, warning.Phase);
+        Assert.AreEqual(DiagnosticSourceKind.Query, warning.SourceKind);
+        Assert.Contains("b.Name", warning.Message);
+        Assert.AreEqual(new TextSpan(query.LastIndexOf("Name", StringComparison.Ordinal), 4), warning.Span);
+    }
+
+    private BuildResult CompileNullCheck(string query)
+    {
+        var provider = new BasicSchemaProvider<BasicEntity>(
+            new Dictionary<string, IEnumerable<BasicEntity>> { ["#A"] = [], ["#B"] = [] }
+        );
+        return InstanceCreator.CompileWithDiagnostics(query, nameof(CompileNullCheck), provider, LoggerResolver);
+    }
+
     [TestMethod]
     public void AsOfJoin_NullEqualityAndInequalityKeys_ShouldNotMatch()
     {
@@ -224,14 +266,11 @@ public sealed class Core018AsOfJoinSemanticsTests : BasicEntityTestBase
 
         AssertSemanticDiagnosticContract(
             query,
-            DiagnosticCode.MQ3039_AsOfJoinInequalityMustReferenceBothSides,
+            DiagnosticCode.MQ3119_AsOfJoinTieBreakRequiresRightSide,
             "ASOF JOIN TIE BREAK BY expression must reference only right-side columns.",
-            "Name",
-            "The ASOF JOIN inequality must compare values from the left and right sources.",
-            [
-                "Reference one column from each side of the join in the inequality.",
-                "Use source aliases to make each side explicit.",
-            ]
+            "a.Name",
+            "ASOF JOIN TIE BREAK BY orders right-side candidates within one match key.",
+            ["Reference only right-side columns in TIE BREAK BY."]
         );
     }
 
@@ -244,14 +283,11 @@ public sealed class Core018AsOfJoinSemanticsTests : BasicEntityTestBase
 
         AssertSemanticDiagnosticContract(
             query,
-            DiagnosticCode.MQ3040_AsOfJoinInequalityColumnNotOrderable,
-            "ASOF JOIN inequality column type 'Int32[]' is not orderable.",
-            "Array",
-            "The ASOF JOIN inequality uses a column type that cannot be ordered.",
-            [
-                "Use a numeric, date, or other comparable column for the as-of inequality.",
-                "Convert the column to an orderable type before joining.",
-            ]
+            DiagnosticCode.MQ3120_AsOfJoinTieBreakNotOrderable,
+            "ASOF JOIN TIE BREAK BY expression type 'Int32[]' is not orderable.",
+            "b.Array",
+            "ASOF JOIN TIE BREAK BY requires an orderable expression.",
+            ["Choose an orderable right-side expression for TIE BREAK BY."]
         );
     }
 

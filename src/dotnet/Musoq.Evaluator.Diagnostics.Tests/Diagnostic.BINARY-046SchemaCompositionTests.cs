@@ -21,7 +21,7 @@ public sealed class DiagnosticBinary046SchemaCompositionTests
         var result = Analyze(query);
         var diagnostic = DiagnosticContractTestAssertions.AssertSingleError(
             result,
-            DiagnosticCode.MQ2030_UnsupportedSyntax,
+            DiagnosticCode.MQ4003_UndefinedSchemaReference,
             "missing binary inheritance target"
         );
 
@@ -117,7 +117,7 @@ public sealed class DiagnosticBinary046SchemaCompositionTests
         var result = Analyze(query);
         var diagnostic = DiagnosticContractTestAssertions.AssertSingleError(
             result,
-            DiagnosticCode.MQ2030_UnsupportedSyntax,
+            DiagnosticCode.MQ4003_UndefinedSchemaReference,
             "undefined binary-text composition schema"
         );
 

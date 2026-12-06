@@ -45,12 +45,13 @@ internal static class PivotQueryBuilder
                     measure.Span
                 );
 
+        var hasSingleMeasure = measures.Length == 1;
         foreach (var value in values)
         foreach (var measure in measures)
         {
             var method = (AccessMethodNode)measure.Expression;
-            var outputName = CreateOutputName(value, measure, method, measures.Length == 1);
-            AddOutputName(outputNames, outputName, measure.Span, queryPart);
+            var outputName = CreateOutputName(value, measure, method, hasSingleMeasure);
+            AddOutputName(outputNames, outputName, hasSingleMeasure ? value.NameSpan : measure.Span, queryPart);
             fields.Add(
                 new FieldNode(
                     CreateFilteredMeasure(keys, value.Expressions, method),

@@ -134,8 +134,8 @@ public sealed class DiagnosticRework083StarModifierContractTests : BasicEntityTe
         "select * like 'Z%' from #A.Entities()",
         DiagnosticCode.MQ3045_StarLikeMatchedNoColumns,
         DiagnosticPhase.Bind,
-        "Star modifier LIKE 'Z%' matched no columns.",
-        "*"
+        "Star modifier LIKE [redacted] matched no columns.",
+        "'Z%'"
     )]
     [DataRow(
         "select * exclude (Name, name) from #A.Entities()",
@@ -163,7 +163,7 @@ public sealed class DiagnosticRework083StarModifierContractTests : BasicEntityTe
         DiagnosticCode.MQ3068_StarRenameDuplicateSource,
         DiagnosticPhase.Bind,
         "Duplicate source column 'name' in RENAME list.",
-        "*"
+        "name"
     )]
     [DataRow(
         "select * rename (Name as Label, City as Label) from #A.Entities()",
@@ -184,7 +184,7 @@ public sealed class DiagnosticRework083StarModifierContractTests : BasicEntityTe
         DiagnosticCode.MQ3070_StarRenameColumnNotFound,
         DiagnosticPhase.Bind,
         "RENAME references non-existent output column 'Missing'.",
-        "*"
+        "Missing"
     )]
     public void InvalidModifierForms_ShouldExposeExactBindEnvelopes(
         string query,
@@ -247,7 +247,7 @@ public sealed class DiagnosticRework083StarModifierContractTests : BasicEntityTe
         Assert.AreEqual(DiagnosticSourceKind.Query, envelope.SourceKind);
         Assert.AreEqual(expectedMessage, envelope.Message);
 
-        var offset = query.IndexOf(expectedSpanText, StringComparison.Ordinal);
+        var offset = query.LastIndexOf(expectedSpanText, StringComparison.Ordinal);
         Assert.IsGreaterThanOrEqualTo(0, offset);
         Assert.AreEqual(offset, envelope.Offset);
         Assert.AreEqual(expectedSpanText.Length, envelope.Length);

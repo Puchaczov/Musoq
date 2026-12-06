@@ -31,8 +31,6 @@ internal static class CommonColumnTypeResolver
         if (nonNullTypes.Length == 0)
             return NullNode.NullType.Instance;
 
-        var typeErrorSpan = FindTypeErrorSpan(expressions, nonNullTypes, errorSpan);
-
         Type columnType;
         if (nonNullTypes.Length == 1)
         {
@@ -40,7 +38,7 @@ internal static class CommonColumnTypeResolver
         }
         else if (nonNullTypes.All(BinaryOperatorTypeRules.IsNumericType))
         {
-            columnType = ResolveNumericColumnType(columnName, nonNullTypes, typeErrorSpan, diagnosticKind);
+            columnType = ResolveNumericColumnType(columnName, expressions, nonNullTypes, errorSpan, diagnosticKind);
         }
         else
         {
@@ -48,7 +46,7 @@ internal static class CommonColumnTypeResolver
                 CreateIncompatibleTypesMessage(columnName, nonNullTypes, diagnosticKind),
                 columnName,
                 nonNullTypes,
-                typeErrorSpan,
+                FindIncompatibleTypesSpan(expressions, nonNullTypes[0], errorSpan),
                 diagnosticKind,
                 "incompatible-types"
             );
@@ -65,6 +63,7 @@ internal static class CommonColumnTypeResolver
 
     private static Type ResolveNumericColumnType(
         string columnName,
+        IReadOnlyList<Node> expressions,
         IReadOnlyList<Type> types,
         TextSpan errorSpan,
         CommonColumnTypeDiagnosticKind diagnosticKind
@@ -72,12 +71,17 @@ internal static class CommonColumnTypeResolver
     {
         if (types.Contains(typeof(decimal)))
         {
-            if (types.Any(type => type == typeof(float) || type == typeof(double)))
+            if (types.Any(IsFloatingPoint))
                 throw CreateTypeFailure(
                     CreateDecimalFloatingPointMessage(columnName, diagnosticKind),
                     columnName,
                     types,
-                    errorSpan,
+                    FindNumericConflictSpan(
+                        expressions,
+                        static type => type == typeof(decimal),
+                        IsFloatingPoint,
+                        errorSpan
+                    ),
                     diagnosticKind,
                     "decimal-floating-point-mix"
                 );
@@ -93,16 +97,17 @@ internal static class CommonColumnTypeResolver
 
         if (types.Contains(typeof(ulong)))
         {
-            if (
-                types.Any(type =>
-                    type == typeof(sbyte) || type == typeof(short) || type == typeof(int) || type == typeof(long)
-                )
-            )
+            if (types.Any(IsSignedInteger))
                 throw CreateTypeFailure(
                     CreateUlongSignedMessage(columnName, diagnosticKind),
                     columnName,
                     types,
-                    errorSpan,
+                    FindNumericConflictSpan(
+                        expressions,
+                        static type => type == typeof(ulong),
+                        IsSignedInteger,
+                        errorSpan
+                    ),
                     diagnosticKind,
                     "ulong-signed-mix"
                 );
@@ -144,28 +149,54 @@ internal static class CommonColumnTypeResolver
             : new ValuesSourceException(message, span);
     }
 
-    private static TextSpan FindTypeErrorSpan(
+    private static TextSpan FindIncompatibleTypesSpan(
         IReadOnlyList<Node> expressions,
-        IReadOnlyList<Type> nonNullTypes,
+        Type firstType,
         TextSpan fallback
     )
     {
-        if (nonNullTypes.Count < 2)
-            return fallback;
-
-        var firstType = nonNullTypes[0];
+        var startsNumeric = BinaryOperatorTypeRules.IsNumericType(firstType);
         foreach (var expression in expressions)
         {
-            var type = expression.ReturnType;
-            if (type == null || IsExplicitNullType(type) || StripNullable(type) == firstType)
+            if (expression.ReturnType is not { } type || IsExplicitNullType(type))
                 continue;
 
-            if (expression.HasSpan)
-                return expression.Span;
+            type = StripNullable(type);
+            if (type != firstType && (!startsNumeric || !BinaryOperatorTypeRules.IsNumericType(type)))
+                return expression.HasSpan ? expression.Span : fallback;
         }
 
         return fallback;
     }
+
+    private static TextSpan FindNumericConflictSpan(
+        IReadOnlyList<Node> expressions,
+        Func<Type, bool> isFirstType,
+        Func<Type, bool> isSecondType,
+        TextSpan fallback
+    )
+    {
+        var foundFirst = false;
+        var foundSecond = false;
+        foreach (var expression in expressions)
+        {
+            if (expression.ReturnType is not { } type || IsExplicitNullType(type))
+                continue;
+
+            type = StripNullable(type);
+            foundFirst |= isFirstType(type);
+            foundSecond |= isSecondType(type);
+            if (foundFirst && foundSecond)
+                return expression.HasSpan ? expression.Span : fallback;
+        }
+
+        return fallback;
+    }
+
+    private static bool IsFloatingPoint(Type type) => type == typeof(float) || type == typeof(double);
+
+    private static bool IsSignedInteger(Type type) =>
+        type == typeof(sbyte) || type == typeof(short) || type == typeof(int) || type == typeof(long);
 
     private static string CreateIncompatibleTypesMessage(
         string columnName,

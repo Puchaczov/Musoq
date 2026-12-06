@@ -1,6 +1,9 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Musoq.Converter;
+using Musoq.Evaluator.Tests.Components;
 using Musoq.Evaluator.Tests.Schema.Basic;
 using Musoq.Parser.Diagnostics;
 
@@ -9,6 +12,57 @@ namespace Musoq.Evaluator.Tests;
 [TestClass]
 public sealed class OuterJoinAdvisoryTests
 {
+    [TestMethod]
+    [DataRow("a.NullableValue = b.NullableValue", null, 0)]
+    [DataRow("a.Id = b.Id and b.NullableValue = a.NullableValue", null, 0)]
+    [DataRow("a.NullableValue = b.NullableValue or b.NullableValue = 99", null, 0)]
+    [DataRow("a.NullableValue is not distinct from b.NullableValue", "RN", 1)]
+    [DataRow("a.NullableValue = b.NullableValue or a.Id = b.Id", "RN", 1)]
+    public void NullableJoinKeyIsNull_WarnsOnlyWhenTheJoinCanMatchANullKey(
+        string matchPredicate,
+        string? matchedNullName,
+        int expectedWarningCount
+    )
+    {
+        var query = $"""
+            select a.Name as L, b.Name as R
+            from #A.Entities() a left join #B.Entities() b on {matchPredicate}
+            where b.NullableValue is null
+            """;
+        var provider = new BasicSchemaProvider<BasicEntity>(
+            new Dictionary<string, IEnumerable<BasicEntity>>
+            {
+                ["#A"] =
+                [
+                    new("L1") { Id = 1, NullableValue = 1 },
+                    new("LN") { Id = 2 },
+                    new("L2") { Id = 3, NullableValue = 2 },
+                ],
+                ["#B"] = [new("R1") { Id = 1, NullableValue = 1 }, new("RN") { Id = 2 }],
+            }
+        );
+
+        var build = InstanceCreator.CompileWithDiagnostics(
+            query,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver()
+        );
+
+        Assert.IsTrue(build.Succeeded, string.Join(" | ", build.Diagnostics));
+        using var compiled = build.CompiledQuery!;
+        using var result = compiled.Run();
+        TableMaterializationTestHelper.AssertRowsUnordered(
+            result,
+            new object?[] { "L2", null },
+            new object?[] { "LN", matchedNullName }
+        );
+        Assert.AreEqual(
+            expectedWarningCount,
+            build.Warnings.Count(static warning => warning.Code == DiagnosticCode.MQ5018_AmbiguousOuterJoinNullCheck)
+        );
+    }
+
     [TestMethod]
     public void NullableOptionalColumnIsNull_ReportsAmbiguousPresenceWarning()
     {

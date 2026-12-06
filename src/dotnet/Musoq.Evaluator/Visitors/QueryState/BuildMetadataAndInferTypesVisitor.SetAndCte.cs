@@ -100,7 +100,7 @@ public partial class BuildMetadataAndInferTypesVisitor
             );
 
         if (!hasProvisionalColumns && parentScope.ScopeSymbolTable.SymbolIsOfType<TableSymbol>(node.Name))
-            throw new AliasAlreadyUsedException(node.Name, node.SpanOrEmpty());
+            throw new AliasAlreadyUsedException(node.Name, node.NameSpan ?? node.SpanOrEmpty());
 
         var tableSymbol = new TableSymbol(node.Name, new TransitionSchema(node.Name, table), table, false);
         if (hasProvisionalColumns)
@@ -128,7 +128,12 @@ public partial class BuildMetadataAndInferTypesVisitor
                     );
                 }
 
-        PushSemanticNode(new CteInnerExpressionNode(exportedSet, node.Name, node.Columns, hasProvisionalColumns));
+        PushSemanticNode(
+            new CteInnerExpressionNode(exportedSet, node.Name, node.Columns, hasProvisionalColumns)
+            {
+                NameSpan = node.NameSpan,
+            }
+        );
     }
 
     internal void PrepareRecursiveCteAnchor(CteInnerExpressionNode definition)

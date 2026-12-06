@@ -15,12 +15,19 @@ internal static class UnreachableBranchAdvisoryAnalyzer
             static definition => definition.Name,
             StringComparer.Ordinal
         );
+        var resolver = context.Constants;
 
-        Visit(context, context.Query, variables, new HashSet<Node>(ReferenceEqualityComparer.Instance));
+        Visit(context, context.Query, variables, resolver, new HashSet<Node>(ReferenceEqualityComparer.Instance));
 
         if (!ReferenceEquals(context.SourceQuery, context.Query))
         {
-            Visit(context, context.SourceQuery, variables, new HashSet<Node>(ReferenceEqualityComparer.Instance));
+            Visit(
+                context,
+                context.SourceQuery,
+                variables,
+                resolver,
+                new HashSet<Node>(ReferenceEqualityComparer.Instance)
+            );
         }
     }
 
@@ -28,6 +35,7 @@ internal static class UnreachableBranchAdvisoryAnalyzer
         SemanticAdvisoryContext context,
         Node node,
         IReadOnlyDictionary<string, ScriptVariableDefinition> variables,
+        PredicateConstantResolver resolver,
         HashSet<Node> visited
     )
     {
@@ -37,7 +45,7 @@ internal static class UnreachableBranchAdvisoryAnalyzer
         switch (node)
         {
             case CaseNode caseNode:
-                AnalyzeCase(context, caseNode, variables);
+                AnalyzeCase(context, caseNode, variables, resolver);
                 break;
             case CoalesceNode coalesce:
                 AnalyzeCoalesce(context, coalesce, variables);
@@ -45,17 +53,19 @@ internal static class UnreachableBranchAdvisoryAnalyzer
         }
 
         foreach (var child in ParserNodeTraversalRegistry.EnumerateChildren(node))
-            Visit(context, child, variables, visited);
+            Visit(context, child, variables, resolver, visited);
     }
 
     private static void AnalyzeCase(
         SemanticAdvisoryContext context,
         CaseNode caseNode,
-        IReadOnlyDictionary<string, ScriptVariableDefinition> variables
+        IReadOnlyDictionary<string, ScriptVariableDefinition> variables,
+        PredicateConstantResolver resolver
     )
     {
         var seenDeterministicConditions = new HashSet<(string Expression, string SourceAliases)>();
         var sourceAliases = new StringBuilder();
+        List<(NumericCondition Condition, Node When)>? earlierNumericBranches = null;
         var tailIsUnreachable = false;
         var tailWarningReported = false;
 
@@ -98,11 +108,54 @@ internal static class UnreachableBranchAdvisoryAnalyzer
                 IsDeterministic(condition, sourceAliases)
                 && !seenDeterministicConditions.Add((condition.Id, sourceAliases.ToString()))
             )
+            {
                 Report(context, pair.When, "A deterministic CASE WHEN condition is duplicated and cannot be selected.");
+                continue;
+            }
+
+            if (
+                AdvisoryNumericFacts.GetCondition(context, resolver, condition)
+                is not { InDomain.IsEmpty: false } numeric
+            )
+                continue;
+            earlierNumericBranches ??= [];
+            ReportShadowedBranch(context, condition, numeric, earlierNumericBranches);
         }
 
         if (tailIsUnreachable && !tailWarningReported)
             Report(context, caseNode.Else, "A CASE ELSE branch follows a condition that is always true.");
+    }
+
+    private static void ReportShadowedBranch(
+        SemanticAdvisoryContext context,
+        Node when,
+        NumericCondition numeric,
+        List<(NumericCondition Condition, Node When)> earlier
+    )
+    {
+        var current = numeric.InDomain;
+        foreach (var (condition, previousWhen) in earlier)
+        {
+            if (
+                !AdvisoryNumericFacts.SameColumn(numeric.Column, condition.Column)
+                || condition.InDomain.Intersect(current) != current
+            )
+                continue;
+
+            context.Report(
+                DiagnosticCode.MQ5008_UnreachableCode,
+                "This CASE WHEN cannot be selected because its matches are covered by an earlier condition.",
+                when.Span,
+                new AdvisoryGuidance(
+                    "Move the more specific WHEN before the broader one if it should take precedence.",
+                    Related: new AdvisoryRelatedSpan(previousWhen.Span, "Earlier matching CASE WHEN")
+                )
+            );
+            return;
+        }
+
+        if (earlier.Count < 256)
+            earlier.Add((numeric, when));
     }
 
     private static void AnalyzeCoalesce(

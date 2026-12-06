@@ -1,5 +1,4 @@
-using System.Linq;
-using System.Text;
+using System.Collections.Immutable;
 using Musoq.Converter.Build;
 using Musoq.Converter.Exceptions;
 
@@ -7,7 +6,7 @@ namespace Musoq.Converter;
 
 public static partial class InstanceCreator
 {
-    private static void FinalizeExecutionArtifacts(BuildItems items)
+    private static ImmutableArray<TargetDiagnostic> FinalizeExecutionArtifacts(BuildItems items)
     {
         ArgumentNullException.ThrowIfNull(items);
 
@@ -21,19 +20,8 @@ public static partial class InstanceCreator
         items.CompilationArtifacts = CompilationBuildArtifacts.From(finalization);
 
         if (finalization.Success)
-            return;
+            return TargetDiagnosticReporter.CollectFinalizationWarnings(finalization);
 
-        var message = new StringBuilder();
-        foreach (
-            var diagnostic in finalization.Diagnostics.Where(static diagnostic =>
-                diagnostic.Severity == TargetDiagnosticSeverity.Error
-            )
-        )
-        {
-            items.CancellationToken.ThrowIfCancellationRequested();
-            message.AppendLine(diagnostic.Message);
-        }
-
-        throw new CompilationException(message.ToString());
+        throw CompilationException.FromFinalization(finalization, items.CancellationToken);
     }
 }

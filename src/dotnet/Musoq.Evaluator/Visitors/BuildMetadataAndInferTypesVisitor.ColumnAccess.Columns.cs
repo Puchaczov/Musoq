@@ -192,6 +192,7 @@ public partial class BuildMetadataAndInferTypesVisitor
                 usedColumns.Add(column);
 
         var accessColumn = StructuralProjectionColumns.CreateAccess(column, tuple.TableName, node.Span);
+        accessColumn.WithFullSpan(node.FullSpan);
         if (column is ScalarEnumResultColumn wrapped)
             _enumBinding.WrappedScalarElements[accessColumn] = wrapped.ElementType;
         if (column.EnumType != null)
@@ -255,7 +256,7 @@ public partial class BuildMetadataAndInferTypesVisitor
         if (TryBindSetResultModifierColumn(node.Name, string.Empty, node))
             return;
 
-        if (_queryState.QueryPart != QueryPart.From)
+        if (_queryState.QueryPart is not (QueryPart.From or QueryPart.AsOfTieBreak))
         {
             if (
                 _queryState.QueryPart == QueryPart.OrderBy
@@ -331,6 +332,6 @@ public partial class BuildMetadataAndInferTypesVisitor
             );
         }
 
-        PushSemanticNode(new IdentifierNode(node.Name));
+        PushSemanticNode(new IdentifierNode(node.Name, null, node.Span));
     }
 }

@@ -10,7 +10,7 @@ internal static partial class PredicateAdvisoryAnalyzer
 {
     public static void Analyze(SemanticAdvisoryContext context)
     {
-        var resolver = new PredicateConstantResolver(context.Query);
+        var resolver = context.Constants;
         var variables = context.Metadata.ScriptVariableDefinitions.ToDictionary(
             static definition => definition.Name,
             StringComparer.Ordinal
@@ -109,22 +109,14 @@ internal static partial class PredicateAdvisoryAnalyzer
         if (reportGeneric && TryReportSelfComparison(context, node))
             return;
 
-        if (
-            reportGeneric
-            && node is IsNullNode { IsNegated: false, Expression: AccessColumnNode column }
-            && IsStaticallyNonNullable(column.ReturnType)
-        )
-        {
-            context.Report(
-                DiagnosticCode.MQ5011_ContradictoryCondition,
-                "Predicate checks IS NULL on a statically non-nullable column and can never be true.",
-                node.Span
-            );
+        if (reportGeneric && TryReportNullTest(context, node))
             return;
-        }
 
         if (reportGeneric)
+        {
             ReportConstantPredicate(context, variables, node, clauseName);
+            TryReportNumericContradiction(context, resolver, node);
+        }
 
         if (node is AndNode and)
         {
@@ -136,7 +128,6 @@ internal static partial class PredicateAdvisoryAnalyzer
 
         if (node is OrNode or)
         {
-            ReportProvenOr(context, resolver, or);
             AnalyzePredicateNode(context, resolver, variables, or.Left, analyzed, false, clauseName);
             AnalyzePredicateNode(context, resolver, variables, or.Right, analyzed, false, clauseName);
             return;
@@ -175,18 +166,58 @@ internal static partial class PredicateAdvisoryAnalyzer
         string clauseName
     )
     {
-        if (ContainsNullComparison(node, variables))
+        if (!node.HasSpan || ContainsNullComparison(node, variables))
             return;
 
-        var result = ScriptVariableInitializerEvaluator.EvaluateStaticExpression(node, variables);
-        if (!result.Success || result.Value is not bool value)
-            return;
+        var decisiveExpression =
+            FindDominatingOperand(node, outcome: true) ?? FindDominatingOperand(node, outcome: false);
+        bool value;
+        if (decisiveExpression is BooleanNode { ObjValue: bool literal })
+            value = literal;
+        else
+        {
+            var result = ScriptVariableInitializerEvaluator.EvaluateStaticExpression(node, variables);
+            if (!result.Success || result.Value is not bool proven)
+                return;
+            decisiveExpression = node;
+            value = proven;
+        }
 
         var code = value ? DiagnosticCode.MQ5010_TautologicalCondition : DiagnosticCode.MQ5011_ContradictoryCondition;
-        var message = value
-            ? $"{clauseName} clause always evaluates to true and has no effect."
-            : $"{clauseName} clause always evaluates to false; no rows will be returned.";
-        context.Report(code, message, node.Span);
+        if (value && clauseName == "ON")
+        {
+            context.Report(
+                code,
+                "ON clause always evaluates to true, so every row pair satisfies the join condition.",
+                decisiveExpression.Span,
+                new AdvisoryGuidance(
+                    "Add the intended match predicate. For an inner join, use CROSS JOIN if every pair is intended.",
+                    Explanation: "An ON condition that is always true imposes no restriction on matching rows."
+                )
+            );
+            return;
+        }
+        var message = (value, clauseName) switch
+        {
+            (true, _) => $"{clauseName} clause always evaluates to true and has no effect.",
+            (false, "ON") => "ON clause always evaluates to false, so no row pairs can match.",
+            (false, "FILTER") => "FILTER clause always evaluates to false and excludes every row from this aggregate.",
+            _ => $"{clauseName} clause always evaluates to false, so no rows pass this predicate.",
+        };
+        context.Report(code, message, decisiveExpression.Span);
+    }
+
+    internal static Node? FindDominatingOperand(Node expression, bool outcome)
+    {
+        return expression switch
+        {
+            BooleanNode { ObjValue: bool value, HasSpan: true } when value == outcome => expression,
+            AndNode conjunction when !outcome => FindDominatingOperand(conjunction.Left, false)
+                ?? FindDominatingOperand(conjunction.Right, false),
+            OrNode disjunction when outcome => FindDominatingOperand(disjunction.Left, true)
+                ?? FindDominatingOperand(disjunction.Right, true),
+            _ => null,
+        };
     }
 
     private static bool ContainsNullComparison(

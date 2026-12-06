@@ -131,10 +131,10 @@ public partial class Parser
     {
         if (Current.TokenType == TokenType.Take)
         {
-            Consume(TokenType.Take);
+            var keyword = ConsumeAndGetToken(TokenType.Take);
             var intNode = ComposeSliceCount("TAKE");
 
-            return new TakeNode(intNode);
+            return (TakeNode)new TakeNode(intNode).WithFullSpan(keyword.Span.Through(intNode.Span));
         }
 
         return null;

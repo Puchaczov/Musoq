@@ -27,7 +27,7 @@ public partial class BuildMetadataAndInferTypesTraverseVisitor
     {
         var output = joinType is JoinType.LeftSemi or JoinType.LeftAntiSemi
             ? left.WithFullTableName(outputId)
-            : left.MergeSymbols(right);
+            : left.MergeSymbols(right, outputId);
 
         return joinType switch
         {

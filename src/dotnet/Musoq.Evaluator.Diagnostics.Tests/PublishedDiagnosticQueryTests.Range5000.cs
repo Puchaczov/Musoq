@@ -130,8 +130,8 @@ public sealed partial class PublishedDiagnosticQueryTests
         DiagnosticPhase.Bind,
         DiagnosticSeverity.Warning,
         DiagnosticSourceKind.Query,
-        80,
-        4,
+        78,
+        6,
         true,
         "",
         ""

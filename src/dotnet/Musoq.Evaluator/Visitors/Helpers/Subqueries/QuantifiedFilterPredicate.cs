@@ -42,9 +42,9 @@ internal static class QuantifiedFilterPredicate
         }
         Node predicate;
         if (node.Quantifier == TokenType.All)
-            predicate = CreateAllQuantifiedPredicate(left, node.Comparison, right);
+            predicate = CreateAllQuantifiedPredicate(left, right, node);
         else
-            predicate = CreateAnyQuantifiedPredicate(left, node.Comparison, right);
+            predicate = CreateAnyQuantifiedPredicate(left, right, node);
         var where = query.Where is null ? predicate : new AndNode(query.Where.Expression, predicate);
         var body = new QueryNode(
             new SelectNode([
@@ -85,27 +85,28 @@ internal static class QuantifiedFilterPredicate
             _ => null,
         };
 
-    private static AndNode CreateAnyQuantifiedPredicate(Node left, TokenType operatorType, Node right)
+    private static AndNode CreateAnyQuantifiedPredicate(Node left, Node right, QuantifiedSubqueryNode source)
     {
         return new AndNode(
             new AndNode(
                 new IsNullNode(CloneQuantifiedOperand(left), true),
                 new IsNullNode(CloneQuantifiedOperand(right), true)
             ),
-            CreateComparisonPredicate(CloneQuantifiedOperand(left), operatorType, CloneQuantifiedOperand(right))
+            CreateComparisonPredicate(CloneQuantifiedOperand(left), source.Comparison, CloneQuantifiedOperand(right))
+                .CopySpansFrom(source)
         );
     }
 
-    private static OrNode CreateAllQuantifiedPredicate(Node left, TokenType operatorType, Node right)
+    private static OrNode CreateAllQuantifiedPredicate(Node left, Node right, QuantifiedSubqueryNode source)
     {
         var lhs = CloneQuantifiedOperand(left);
         var rhs = CloneQuantifiedOperand(right);
         // Ordered comparisons against NaN and their opposite are both false.
-        Node counterexample = operatorType switch
+        Node counterexample = source.Comparison switch
         {
-            TokenType.Equality => new DiffNode(lhs, rhs),
-            TokenType.Diff => new EqualityNode(lhs, rhs),
-            _ => new NotNode(CreateComparisonPredicate(lhs, operatorType, rhs)),
+            TokenType.Equality => new DiffNode(lhs, rhs).CopySpansFrom(source),
+            TokenType.Diff => new EqualityNode(lhs, rhs).CopySpansFrom(source),
+            _ => new NotNode(CreateComparisonPredicate(lhs, source.Comparison, rhs).CopySpansFrom(source)),
         };
         return new OrNode(
             new OrNode(

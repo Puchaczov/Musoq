@@ -70,7 +70,8 @@ public partial class TransformTree(BuildChain successor, ILoggerResolver loggerR
                 context.DiagnosticContext,
                 normalizedQueryTree,
                 parsedQueryTree,
-                context.CancellationToken
+                context.CancellationToken,
+                context.CompilationOptions.EnableQueryIntentHints
             );
 
             if (context.DiagnosticContext.HasErrors)

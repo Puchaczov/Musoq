@@ -1,12 +1,9 @@
 using System.Collections.Generic;
-using Musoq.Evaluator.Exceptions;
 using Musoq.Evaluator.Resources;
 using Musoq.Evaluator.Utils.Symbols;
 using Musoq.Parser;
-using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Nodes;
 using Musoq.Parser.Nodes.From;
-using Musoq.Schema.DataSources;
 
 namespace Musoq.Evaluator.Visitors;
 
@@ -73,11 +70,10 @@ public partial class BuildMetadataAndInferTypesTraverseVisitor
 
         var id = $"{sourceIdentifier}{Scope[join.With.Id]}";
 
-        Scope.ScopeSymbolTable.AddSymbol(id, firstTableSymbol.MergeSymbols(secondTableSymbol));
+        Scope.ScopeSymbolTable.AddSymbol(id, firstTableSymbol.MergeSymbols(secondTableSymbol, id));
         Scope[MetaAttributes.ProcessedQueryId] = id;
 
-        join.Expression.Accept(this);
-        join.TieBreak?.Accept(this);
+        BindJoinExpressions(join);
         Scope.ScopeSymbolTable.UpdateSymbol(
             id,
             CreateJoinOutputSymbol(join.JoinType, id, firstTableSymbol, secondTableSymbol)
@@ -108,16 +104,33 @@ public partial class BuildMetadataAndInferTypesTraverseVisitor
 
             id = $"{id}{Scope[join.With.Id]}";
 
-            Scope.ScopeSymbolTable.AddSymbol(id, previousTableSymbol.MergeSymbols(currentTableSymbol));
+            Scope.ScopeSymbolTable.AddSymbol(id, previousTableSymbol.MergeSymbols(currentTableSymbol, id));
             Scope[MetaAttributes.ProcessedQueryId] = id;
 
-            join.Expression.Accept(this);
-            join.TieBreak?.Accept(this);
+            BindJoinExpressions(join);
             Scope.ScopeSymbolTable.UpdateSymbol(
                 id,
                 CreateJoinOutputSymbol(join.JoinType, id, previousTableSymbol, currentTableSymbol)
             );
             join.Accept(Visitor);
+        }
+    }
+
+    private void BindJoinExpressions(JoinFromNode join)
+    {
+        SetQueryPart(QueryPart.JoinOn);
+        try
+        {
+            join.Expression.Accept(this);
+            if (join.TieBreak is { } tieBreak)
+            {
+                SetQueryPart(QueryPart.AsOfTieBreak);
+                tieBreak.Accept(this);
+            }
+        }
+        finally
+        {
+            SetQueryPart(QueryPart.From);
         }
     }
 
@@ -203,43 +216,6 @@ public partial class BuildMetadataAndInferTypesTraverseVisitor
     {
         if (Visitor is BuildMetadataAndInferTypesVisitor metadataVisitor)
             metadataVisitor.SetApplyInputSource(identifier);
-    }
-
-    private TableSymbol ApplyOrdinalityIfNeeded(FromNode sourceNode, string rightAlias, TableSymbol rightTableSymbol)
-    {
-        var withOrdinality = sourceNode switch
-        {
-            ApplyFromNode apply => apply.WithOrdinality,
-            JoinFromNode join => join.WithOrdinality,
-            _ => false,
-        };
-        if (!withOrdinality)
-            return rightTableSymbol;
-
-        const string ordinalityColumnName = "Ordinal";
-        if (rightTableSymbol.AliasContainsColumn(rightAlias, ordinalityColumnName))
-        {
-            throw new VisitorException(
-                nameof(BuildMetadataAndInferTypesTraverseVisitor),
-                nameof(ApplyOrdinalityIfNeeded),
-                $"WITH ORDINALITY cannot be used because apply alias '{rightAlias}' already exposes an Ordinal column.",
-                DiagnosticCode.MQ2030_UnsupportedSyntax,
-                TextSpan.Empty
-            );
-        }
-
-        var ordinalColumn = new SchemaColumn(
-            ordinalityColumnName,
-            rightTableSymbol.GetColumns(rightAlias).Length,
-            typeof(int)
-        );
-        var updatedSymbol = rightTableSymbol.WithAdditionalColumn(rightAlias, ordinalColumn);
-
-        Scope.ScopeSymbolTable.UpdateSymbol(rightAlias, updatedSymbol);
-        if (Visitor is BuildMetadataAndInferTypesVisitor metadataVisitor)
-            metadataVisitor.UpdateInferredColumnsByAlias(rightAlias, updatedSymbol.GetColumns(rightAlias));
-
-        return updatedSymbol;
     }
 
     public override void Visit(ValuesFromNode node)

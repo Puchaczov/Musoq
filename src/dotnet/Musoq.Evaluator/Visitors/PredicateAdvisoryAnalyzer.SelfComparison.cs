@@ -1,7 +1,5 @@
-using System.Linq;
 using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Nodes;
-using Musoq.Schema;
 
 namespace Musoq.Evaluator.Visitors;
 
@@ -15,7 +13,7 @@ internal static partial class PredicateAdvisoryAnalyzer
             || !string.Equals(ColumnKey(left), ColumnKey(right), StringComparison.Ordinal)
             || left.ReturnType != right.ReturnType
             || !IsSafeSelfComparisonType(left.ReturnType)
-            || !IsStableDirectColumn(context, left)
+            || !context.IsStableColumn(left)
         )
             return false;
 
@@ -41,24 +39,5 @@ internal static partial class PredicateAdvisoryAnalyzer
             || type == typeof(DateTimeOffset)
             || type == typeof(TimeSpan)
             || type == typeof(Guid);
-    }
-
-    private static bool IsStableDirectColumn(SemanticAdvisoryContext context, AccessColumnNode column)
-    {
-        var columns = context
-            .Metadata.InferredColumns.Where(entry =>
-                string.Equals(entry.Key.Alias, column.Alias, StringComparison.Ordinal)
-            )
-            .SelectMany(entry => entry.Value)
-            .Concat(
-                context
-                    .Metadata.InferredColumnsByAlias.Where(entry =>
-                        string.Equals(entry.Key, column.Alias, StringComparison.Ordinal)
-                    )
-                    .SelectMany(entry => entry.Value)
-            )
-            .Where(candidate => string.Equals(candidate.ColumnName, column.Name, StringComparison.Ordinal))
-            .ToArray();
-        return columns.Length > 0 && columns.All(candidate => candidate.Stability == ColumnStability.Stable);
     }
 }

@@ -238,17 +238,17 @@ public partial class QueryInspectionTests
         Assert.IsFalse(generatedJson.RootElement.TryGetProperty("location", out _), "D04");
         Assert.AreEqual("generated-source", generatedJson.RootElement.GetProperty("source").GetString(), "D04");
 
-        var genericWarningResult = CompileWithContractDiagnostics(
+        var unlocatedWarningResult = CompileWithContractDiagnostics(
             "select 1 from #contract.items()",
-            ContractDiagnosticMode.GenericWarning
+            ContractDiagnosticMode.UnlocatedColumnWarning
         );
-        AssertUnknownLocation(genericWarningResult.Warnings.Single(), "D05");
+        AssertUnknownLocation(unlocatedWarningResult.Warnings.Single(), "D05");
 
-        var genericErrorResult = CompileWithContractDiagnostics(
+        var unlocatedErrorResult = CompileWithContractDiagnostics(
             "select 1 from #contract.items()",
-            ContractDiagnosticMode.GenericError
+            ContractDiagnosticMode.UnlocatedColumnError
         );
-        AssertUnknownLocation(genericErrorResult.Errors.Single(), "D06");
+        AssertUnknownLocation(unlocatedErrorResult.Errors.Single(), "D06");
     }
 
     private BuildResult CompileWithContractDiagnostics(string query, ContractDiagnosticMode mode)

@@ -19,8 +19,11 @@ public partial class ErrorQualityBinaryTextSchemaTests
         // Act
         var result = analyzer.Analyze(query);
 
-        // Assert — circular reference should produce MQ4004 or equivalent
-        AssertHasDiagnosticCode(result, DiagnosticCode.MQ2030_UnsupportedSyntax, "circular binary schema reference");
+        AssertHasDiagnosticCode(
+            result,
+            DiagnosticCode.MQ4004_CircularSchemaReference,
+            "circular binary schema reference"
+        );
     }
 
     #endregion
@@ -43,8 +46,11 @@ public partial class ErrorQualityBinaryTextSchemaTests
         // Act
         var result = analyzer.Analyze(query);
 
-        // Assert — undefined schema reference should produce MQ4003 or equivalent
-        AssertHasDiagnosticCode(result, DiagnosticCode.MQ2030_UnsupportedSyntax, "undefined nested schema reference");
+        AssertHasDiagnosticCode(
+            result,
+            DiagnosticCode.MQ4003_UndefinedSchemaReference,
+            "undefined nested schema reference"
+        );
     }
 
     #endregion
@@ -66,8 +72,7 @@ public partial class ErrorQualityBinaryTextSchemaTests
         // Act
         var result = analyzer.Analyze(query);
 
-        // Assert — Interpret() on string should produce type error
-        AssertHasDiagnosticCode(result, DiagnosticCode.MQ2030_UnsupportedSyntax, "Interpret() on string column");
+        AssertHasDiagnosticCode(result, DiagnosticCode.MQ3005_TypeMismatch, "Interpret() on string column");
     }
 
     #endregion
@@ -89,8 +94,7 @@ public partial class ErrorQualityBinaryTextSchemaTests
         // Act
         var result = analyzer.Analyze(query);
 
-        // Assert — wrong arg count should produce error
-        AssertHasDiagnosticCode(result, DiagnosticCode.MQ2030_UnsupportedSyntax, "Interpret() with wrong arg count");
+        AssertHasDiagnosticCode(result, DiagnosticCode.MQ3087_InvalidCallableArity, "Interpret() with wrong arg count");
     }
 
     #endregion
@@ -106,14 +110,14 @@ public partial class ErrorQualityBinaryTextSchemaTests
             "binary Header {\n"
             + "    Magic: int le\n"
             + "};\n"
-            + "select h.Version from #A.Entities() a cross apply Interpret<Header>(a.Name) h"
+            + "select h.Version from #A.Entities() a cross apply Interpret<Header>(array { 1ub, 0ub, 0ub, 0ub }) h"
         );
 
         // Act
         var result = analyzer.Analyze(query);
 
         // Assert — accessing non-existent field should produce column error
-        AssertHasDiagnosticCode(result, DiagnosticCode.MQ2030_UnsupportedSyntax, "accessing non-existent binary field");
+        AssertHasDiagnosticCode(result, DiagnosticCode.MQ3001_UnknownColumn, "accessing non-existent binary field");
     }
 
     #endregion

@@ -234,7 +234,8 @@ public sealed class QueryAnalyzer
                         diagnosticContext,
                         normalizedQueryTree,
                         parsedQueryTree,
-                        cancellationToken
+                        cancellationToken,
+                        _compilationOptions?.EnableQueryIntentHints ?? false
                     );
                     cancellationToken.ThrowIfCancellationRequested();
                 }

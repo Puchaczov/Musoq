@@ -32,12 +32,4 @@ public sealed partial class ExecutionCSharpRenderer
 
         return GetUnsupportedCurrentNodeReason(node);
     }
-
-    private static string? GetUnsupportedCurrentNodeReason(ExecutionNode node)
-    {
-        if (CanRenderNode(node))
-            return null;
-
-        return $"Execution IR C# backend cannot render node {node.GetType().Name}.";
-    }
 }

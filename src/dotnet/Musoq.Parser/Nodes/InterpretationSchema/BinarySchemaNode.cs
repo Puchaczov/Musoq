@@ -56,6 +56,9 @@ public class BinarySchemaNode : Node
     /// </summary>
     public string Name { get; }
 
+    /// <summary>Source span of the declared schema name, when parsed from query text.</summary>
+    public TextSpan? NameSpan { get; init; }
+
     /// <summary>
     ///     Gets the field definitions (both parsed and computed).
     /// </summary>

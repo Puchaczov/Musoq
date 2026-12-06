@@ -98,7 +98,7 @@ internal static class TypedOutputBinder
             var alias = NormalizeAlias(column.Name);
             if (!members.TryGetValue(alias, out var member))
                 throw new InvalidOperationException(
-                    $"Typed output type '{outputType.FullName}' does not expose writable member '{alias}'."
+                    $"Typed output type '{outputType.FullName}' does not expose public writable member '{alias}'."
                 );
 
             if (!CanAssign(column.Type, member.Type))
@@ -117,7 +117,7 @@ internal static class TypedOutputBinder
         var members = new Dictionary<string, BindableMember>(StringComparer.OrdinalIgnoreCase);
         foreach (var property in outputType.GetProperties(BindingFlags.Public | BindingFlags.Instance))
         {
-            if (property.GetIndexParameters().Length != 0 || property.SetMethod == null)
+            if (property.GetIndexParameters().Length != 0 || property.SetMethod is not { IsPublic: true })
                 continue;
 
             AddMember(members, new BindableMember(property.Name, property.PropertyType, property));

@@ -7,7 +7,7 @@ namespace Musoq.Evaluator.Visitors;
 /// <summary>Builds the structural output shape exposed by a CTE relation.</summary>
 internal static class CteRelationShapeFactory
 {
-    public static StructuralTypeDescriptor CreateRecordShape(IReadOnlyList<ISchemaColumn> columns)
+    public static CteRelationShape CreateRecordShape(IReadOnlyList<ISchemaColumn> columns)
     {
         ArgumentNullException.ThrowIfNull(columns);
 
@@ -17,7 +17,7 @@ internal static class CteRelationShapeFactory
         {
             var column = columns[index];
             if (!names.Add(column.ColumnName))
-                throw new InvalidOperationException($"CTE output contains duplicate column '{column.ColumnName}'.");
+                return new CteRelationShape(null, column.ColumnName);
 
             fields[index] = new StructuralFieldDescriptor(
                 column.ColumnName,
@@ -26,6 +26,8 @@ internal static class CteRelationShapeFactory
             );
         }
 
-        return StructuralTypeDescriptor.Record(typeof(StructuralValue), fields);
+        return new CteRelationShape(StructuralTypeDescriptor.Record(typeof(StructuralValue), fields), null);
     }
 }
+
+internal readonly record struct CteRelationShape(StructuralTypeDescriptor? Record, string? DuplicateColumnName);

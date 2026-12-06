@@ -22,6 +22,7 @@ public partial class SchemaParser
     private BinarySchemaNode ComposeBinarySchemaBody(TextSpan schemaStartSpan = default)
     {
         using var sourceRegion = _sourceCapture?.Begin(Syntax.SyntaxKind.BinarySchema, Current);
+        var nameSpan = Current.Span;
         var name = ComposeIdentifierOrWord();
         var typeParameters = ComposeOptionalTypeParameters();
         var extends = ComposeOptionalExtends(out var extendsSpan);
@@ -40,7 +41,10 @@ public partial class SchemaParser
             typeParameters,
             extendsSpan,
             GetSchemaComments(schemaStartSpan.Through(closingToken.Span))
-        );
+        )
+        {
+            NameSpan = nameSpan,
+        };
 
         return (BinarySchemaNode)schema.WithSpan(schemaStartSpan.Through(closingToken.Span));
     }

@@ -24,6 +24,9 @@ internal sealed class PredicateConstantResolver
         if (node is NullNode or ConstantValueNode)
             return node;
 
+        if (node is CastNode cast)
+            return Resolve(cast.Expression, resolving) as NullNode;
+
         var name = node switch
         {
             ParameterReferenceNode parameter => parameter.Name,

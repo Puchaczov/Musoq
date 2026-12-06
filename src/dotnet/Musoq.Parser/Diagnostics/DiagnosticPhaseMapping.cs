@@ -17,7 +17,8 @@ public static class DiagnosticPhaseMapping
             5027 or 7020 => DiagnosticPhase.DataSource,
             (int)DiagnosticCode.MQ5014_SuspiciousOrdinaryStringEscape => DiagnosticPhase.Parse,
             >= 4001 and <= 4016 => DiagnosticPhase.Schema,
-            (int)DiagnosticCode.MQ8001_CodeGenerationFailed => DiagnosticPhase.CodeGeneration,
+            (int)DiagnosticCode.MQ8001_CodeGenerationFailed or (int)DiagnosticCode.MQ8003_GeneratedSourceWarning =>
+                DiagnosticPhase.CodeGeneration,
             (int)DiagnosticCode.MQ7010_DataSourceOpenFailed
             or (int)DiagnosticCode.MQ7011_DataSourceReadFailed
             or (int)DiagnosticCode.MQ7012_DataSourceCleanupFailed => DiagnosticPhase.DataSource,

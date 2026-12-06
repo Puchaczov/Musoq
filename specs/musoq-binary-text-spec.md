@@ -2102,6 +2102,7 @@ ISE failures for invalid arguments supplied through those APIs.
 | Circular schema reference | `MQ4004` | Schema | Reference completing the cycle |
 | Invalid field type/composition | `MQ4007`, `MQ4014`–`MQ4016` | Schema | Offending type/modifier |
 | Duplicate schema field | `MQ4008` | Schema | Duplicate field |
+| Duplicate binary or text schema name in a batch | `MQ4009` | Schema | Duplicate declaration name |
 | Invalid interpretation callable context | `MQ3033` | Bind | Call site |
 | Input interpretation failure `ISE0001`–`ISE0015` | `MQ7101`–`MQ7115`, respectively | Runtime | Separate binary/text input location |
 

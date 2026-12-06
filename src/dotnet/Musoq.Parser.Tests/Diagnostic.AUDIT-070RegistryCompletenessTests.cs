@@ -67,6 +67,11 @@ public sealed class DiagnosticAudit070RegistryCompletenessTests
 
     private static DiagnosticSeverity ExpectedSeverity(DiagnosticCode code)
     {
-        return (int)code is >= 5000 and < 6000 ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error;
+        if (code == DiagnosticCode.MQ5101_QueryIntentHint)
+            return DiagnosticSeverity.Hint;
+
+        return (int)code is >= 5000 and < 6000 || code == DiagnosticCode.MQ8003_GeneratedSourceWarning
+            ? DiagnosticSeverity.Warning
+            : DiagnosticSeverity.Error;
     }
 }

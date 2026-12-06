@@ -50,5 +50,33 @@ internal static partial class WarningMetadataCatalog
             ],
             "Core Spec - Type System"
         );
+
+        yield return Entry(
+            DiagnosticCode.MQ5028_UnrestrictedJoinSide,
+            "A join condition or one of its alternatives leaves one input unrestricted.",
+            ["Add a match predicate that relates columns from both sides of the join."],
+            "Core Spec - JOIN Clause"
+        );
+
+        yield return Entry(
+            DiagnosticCode.MQ5029_AmbiguousRowSelection,
+            "The ordering keys cannot distinguish eligible rows, so selection can depend on source encounter order.",
+            ["Supply an ordering or tie-break key that distinguishes eligible rows."],
+            "Core Spec - Ordering and Joins"
+        );
+
+        yield return Entry(
+            DiagnosticCode.MQ5101_QueryIntentHint,
+            "The query uses a valid construct whose effect may differ from the intended result.",
+            ["Check whether the described effect matches the intended result."],
+            "Core Spec - Diagnostic Contract"
+        );
+
+        yield return Entry(
+            DiagnosticCode.MQ8003_GeneratedSourceWarning,
+            "The compiler reported a warning while emitting the generated target code.",
+            ["Follow the target compiler's guidance for the referenced callable or type."],
+            "Architecture - Code Generation"
+        );
     }
 }

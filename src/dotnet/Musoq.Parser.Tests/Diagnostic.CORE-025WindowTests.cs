@@ -35,7 +35,7 @@ public sealed class DiagnosticCore025WindowTests
             query,
             DiagnosticCode.MQ2014_TrailingComma,
             "Window PARTITION BY list has a trailing comma. Add another expression or remove the comma.",
-            SpanOf(query, "order by")
+            SpanOf(query, ",")
         );
     }
 
@@ -48,7 +48,7 @@ public sealed class DiagnosticCore025WindowTests
             query,
             DiagnosticCode.MQ2014_TrailingComma,
             "Window ORDER BY list has a trailing comma. Add another expression or remove the comma.",
-            new TextSpan(query.IndexOf(",)", StringComparison.Ordinal) + 1, 1)
+            SpanOf(query, ",")
         );
     }
 

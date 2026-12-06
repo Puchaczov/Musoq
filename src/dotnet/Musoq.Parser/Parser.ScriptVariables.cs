@@ -56,15 +56,18 @@ public partial class Parser
         var span = start.Span.Through(endSpan);
 
         if (typeSyntax == null)
-            return new ScriptVariableDeclarationNode(name.Value, initializer, span);
+            return new ScriptVariableDeclarationNode(name.Value, initializer, span) { NameSpan = name.Span };
 
         if (
             TryGetLegacyTypeParts(typeSyntax, out var typeName, out var isNullable)
             && initializer is not ArrayLiteralNode
         )
-            return new ScriptVariableDeclarationNode(name.Value, typeName, isNullable, initializer, span);
+            return new ScriptVariableDeclarationNode(name.Value, typeName, isNullable, initializer, span)
+            {
+                NameSpan = name.Span,
+            };
 
-        return new ScriptVariableDeclarationNode(name.Value, typeSyntax, initializer, span);
+        return new ScriptVariableDeclarationNode(name.Value, typeSyntax, initializer, span) { NameSpan = name.Span };
     }
 
     private Token ConsumeScriptVariableName()

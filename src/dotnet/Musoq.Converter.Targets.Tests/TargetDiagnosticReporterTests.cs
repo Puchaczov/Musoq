@@ -25,7 +25,7 @@ public sealed class TargetDiagnosticReporterTests
         TargetDiagnosticReporter.Report([targetDiagnostic], context);
 
         var diagnostic = context.Diagnostics.Single();
-        Assert.AreEqual(DiagnosticCode.MQ8001_CodeGenerationFailed, diagnostic.Code);
+        Assert.AreEqual(DiagnosticCode.MQ8003_GeneratedSourceWarning, diagnostic.Code);
         Assert.AreEqual(DiagnosticSeverity.Warning, diagnostic.Severity);
         Assert.AreEqual(DiagnosticPhase.CodeGeneration, diagnostic.Phase);
         Assert.AreEqual(DiagnosticSourceKind.GeneratedSource, diagnostic.SourceKind);

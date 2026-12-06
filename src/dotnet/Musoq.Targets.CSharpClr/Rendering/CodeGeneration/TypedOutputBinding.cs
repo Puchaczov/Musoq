@@ -18,6 +18,19 @@ internal sealed class TypedOutputBinding
 
     public Type OutputType => _plan.OutputType;
 
+    public static void ValidateGeneratedResultType(Type outputType)
+    {
+        if (!outputType.IsVisible)
+            throw new InvalidOperationException($"Typed output type '{outputType.FullName}' must be public.");
+        if (outputType.IsAbstract)
+        {
+            var reason = outputType.IsInterface ? "is an interface" : "is abstract";
+            throw new InvalidOperationException(
+                $"Typed output type '{outputType.FullName}' {reason}. Supply a concrete result type."
+            );
+        }
+    }
+
     public static TypedOutputBinding Create(Type outputType, IReadOnlyList<ExecutionColumnMetadataField> columns)
     {
         ArgumentNullException.ThrowIfNull(outputType);

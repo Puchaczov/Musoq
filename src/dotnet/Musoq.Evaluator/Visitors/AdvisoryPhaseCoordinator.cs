@@ -14,7 +14,8 @@ internal sealed class SemanticAdvisoryPhaseCoordinator
         DiagnosticContext diagnosticContext,
         RootNode? sourceQuery = null,
         RootNode? authoredQuery = null,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        bool enableQueryIntentHints = false
     )
     {
         ArgumentNullException.ThrowIfNull(query);
@@ -27,7 +28,8 @@ internal sealed class SemanticAdvisoryPhaseCoordinator
             diagnosticContext,
             sourceQuery,
             authoredQuery,
-            cancellationToken
+            cancellationToken,
+            enableQueryIntentHints
         );
         RegexPatternAdvisoryAnalyzer.Analyze(context);
         context.ThrowIfCancellationRequested();
@@ -48,6 +50,8 @@ internal sealed class SemanticAdvisoryPhaseCoordinator
         UnusedDeclarationAdvisoryAnalyzer.Analyze(context);
         context.ThrowIfCancellationRequested();
         OrderingSlicingAdvisoryAnalyzer.Analyze(context);
+        context.ThrowIfCancellationRequested();
+        QueryShapeAdvisoryAnalyzer.Analyze(context);
         context.ThrowIfCancellationRequested();
     }
 }

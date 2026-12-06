@@ -56,19 +56,19 @@ public class CteDependencyGraphBuilder
         }
 
         var outerReferences = ExtractCteReferences(cteExpression.OuterExpression, cteNames, cancellationToken);
-        foreach (var dep in outerReferences)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            outerNode.Dependencies.Add(dep);
-            nodes[dep].Dependents.Add(CteGraphNode.OuterQueryNodeName);
-        }
-
+        outerNode.Dependencies.UnionWith(outerReferences);
         MarkReachableFromOuter(outerNode, nodes, cancellationToken);
 
-        var hasReachableCycle = ComputeExecutionLevels(nodes, cancellationToken);
+        var cycle = ComputeExecutionLevels(nodes, cancellationToken);
 
-        cancellationToken.ThrowIfCancellationRequested();
-        return new CteDependencyGraph(nodes, outerNode) { HasReachableDependencyCycle = hasReachableCycle };
+        // The outer query's display marker can share a name with an authored CTE.
+        foreach (var dependency in outerReferences)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            nodes[dependency].Dependents.Add(CteGraphNode.OuterQueryNodeName);
+        }
+
+        return new CteDependencyGraph(nodes, outerNode) { ReachableDependencyCycle = cycle };
     }
 
     private static IReadOnlySet<string> ExtractCteReferences(
@@ -110,7 +110,7 @@ public class CteDependencyGraphBuilder
         }
     }
 
-    private static bool ComputeExecutionLevels(
+    private static IReadOnlyList<string> ComputeExecutionLevels(
         Dictionary<string, CteGraphNode> nodes,
         CancellationToken cancellationToken
     )
@@ -125,7 +125,7 @@ public class CteDependencyGraphBuilder
         }
 
         if (reachableNodes.Count == 0)
-            return false;
+            return [];
 
         var inDegree = new Dictionary<string, int>();
         foreach (var node in reachableNodes)
@@ -163,7 +163,7 @@ public class CteDependencyGraphBuilder
             foreach (var dependent in currentNode.Dependents)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (dependent == CteGraphNode.OuterQueryNodeName || !nodes.TryGetValue(dependent, out var depNode))
+                if (!nodes.TryGetValue(dependent, out var depNode))
                     continue;
 
                 if (!depNode.IsReachable)
@@ -180,6 +180,26 @@ public class CteDependencyGraphBuilder
         }
 
         cancellationToken.ThrowIfCancellationRequested();
-        return processedCount != reachableNodes.Count;
+        return processedCount == reachableNodes.Count ? [] : FindReachableCycle(nodes, inDegree, cancellationToken);
+    }
+
+    private static IReadOnlyList<string> FindReachableCycle(
+        Dictionary<string, CteGraphNode> nodes,
+        Dictionary<string, int> remainingDependencies,
+        CancellationToken cancellationToken
+    )
+    {
+        // Every remaining node depends on another unscheduled node. A repeated name closes a cycle.
+        var path = new List<string>();
+        var positions = new Dictionary<string, int>(StringComparer.Ordinal);
+        var name = remainingDependencies.First(entry => entry.Value > 0).Key;
+        while (positions.TryAdd(name, path.Count))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            path.Add(name);
+            name = nodes[name].Dependencies.First(dependency => remainingDependencies[dependency] > 0);
+        }
+
+        return [.. path.Skip(positions[name]), name];
     }
 }

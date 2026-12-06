@@ -44,6 +44,14 @@ public class AliasedFromNode : FromNode
     /// <summary>Source span of the callable name, when parsed from query text.</summary>
     public TextSpan? MethodSpan { get; private set; }
 
+    /// <summary>Source span of the type argument within a parsed generic callable token.</summary>
+    public TextSpan? TypeParameterSpan =>
+        MethodSpan is { } span
+        && TypeParameter is { } parameter
+        && span.Length == Identifier.Length + parameter.Length + 2
+            ? new TextSpan(span.Start + Identifier.Length + 1, parameter.Length)
+            : null;
+
     public AliasedFromNode WithMethodSpan(TextSpan span)
     {
         MethodSpan = span;

@@ -747,7 +747,7 @@ public sealed class DiagnosticREC141BinaryExamplesTests : BinaryOrTextualEvaluat
                 TestCompilationOptions
             )
         );
-        StringAssert.Contains(publishedException.Message, "MQ2030");
+        Assert.AreEqual(DiagnosticCode.MQ4003_UndefinedSchemaReference, publishedException.PrimaryEnvelope.Code);
 
         var offsetException = Assert.ThrowsExactly<MusoqQueryException>(() =>
             CompileGeneratedQuery(

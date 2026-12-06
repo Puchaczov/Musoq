@@ -4,7 +4,11 @@ public sealed partial class ExecutionCSharpRenderer
 {
     private static string CreateMissingMethodTargetMessage(ExecutionMethodCall methodCall)
     {
-        var declaringTypeName = methodCall.Method.RequireClrMethod().DeclaringType?.FullName ?? "<unknown>";
+        var declaringType = methodCall.Method.RequireClrMethod().DeclaringType;
+        if (declaringType != null && GetObjectConstructionFailure(declaringType) is { } failure)
+            return failure;
+
+        var declaringTypeName = declaringType?.FullName ?? "<unknown>";
         return $"Method call {declaringTypeName}.{methodCall.Method.MethodName} requires a reusable target assigned by MethodTargetReusePass before C# rendering.";
     }
 

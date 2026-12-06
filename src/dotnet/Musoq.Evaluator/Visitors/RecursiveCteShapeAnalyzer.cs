@@ -33,10 +33,13 @@ public sealed class RecursiveCteShapeAnalyzer
     {
         ArgumentNullException.ThrowIfNull(cte);
 
-        var names = Array.ConvertAll(cte.InnerExpression, static definition => definition.Name);
         var indexes = new Dictionary<string, int>(StringComparer.Ordinal);
-        for (var index = 0; index < names.Length; index++)
-            indexes[names[index]] = index;
+        for (var index = 0; index < cte.InnerExpression.Length; index++)
+        {
+            var definition = cte.InnerExpression[index];
+            if (!indexes.TryAdd(definition.Name, index))
+                throw new AliasAlreadyUsedException(definition.Name, definition.NameSpan ?? definition.SpanOrEmpty());
+        }
 
         var descriptors = new Dictionary<string, RecursiveCteShapeDescriptor>(StringComparer.Ordinal);
         for (var index = 0; index < cte.InnerExpression.Length; index++)

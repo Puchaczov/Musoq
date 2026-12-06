@@ -156,7 +156,7 @@ public partial class Parser
             var closingParenthesis = ConsumeAndGetToken(TokenType.RightParenthesis);
             expressions.Add(
                 (CteInnerExpressionNode)
-                    new CteInnerExpressionNode(innerSets, col.Name, columns).WithSpan(
+                    new CteInnerExpressionNode(innerSets, col.Name, columns) { NameSpan = col.Span }.WithSpan(
                         col.Span.Through(closingParenthesis.Span)
                     )
             );
@@ -181,9 +181,10 @@ public partial class Parser
                 closingParenthesis = ConsumeAndGetToken(TokenType.RightParenthesis);
                 expressions.Add(
                     (CteInnerExpressionNode)
-                        new CteInnerExpressionNode(innerSets, nextColumn.Name, columns).WithSpan(
-                            nextColumn.Span.Through(closingParenthesis.Span)
-                        )
+                        new CteInnerExpressionNode(innerSets, nextColumn.Name, columns)
+                        {
+                            NameSpan = nextColumn.Span,
+                        }.WithSpan(nextColumn.Span.Through(closingParenthesis.Span))
                 );
             }
 

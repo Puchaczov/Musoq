@@ -89,8 +89,30 @@ public sealed partial class ExecutionCSharpRenderer
             && ExecutionIrAnalysis.CollectNodes<ExecutionStoreCteIndex>(task.Body).Any();
     }
 
+    private static string? GetUnsupportedCurrentNodeReason(ExecutionNode node)
+    {
+        if (CanRenderNode(node))
+            return null;
+
+        if (node is ExecutionCreateObject createObject)
+            return GetObjectConstructionFailure(createObject.Target.Type.RequireClrType());
+
+        return $"Execution IR C# backend cannot render node {node.GetType().Name}.";
+    }
+
     private static bool CanRenderDefaultConstructibleObject(Type targetType) =>
-        CanReferenceType(targetType) && (targetType.IsValueType || targetType.GetConstructor(Type.EmptyTypes) != null);
+        GetObjectConstructionFailure(targetType) == null;
+
+    private static string? GetObjectConstructionFailure(Type targetType)
+    {
+        if (!CanReferenceType(targetType))
+            return $"The C# target cannot create an instance of '{targetType}' because the CLR type is not public or is otherwise inaccessible.";
+
+        if (!targetType.IsValueType && targetType.GetConstructor(Type.EmptyTypes) == null)
+            return $"The C# target cannot create an instance of '{targetType}'. A public parameterless constructor is required.";
+
+        return null;
+    }
 
     private static bool CanRenderCreateHashPayload(ExecutionCreateHashPayload createPayload)
     {

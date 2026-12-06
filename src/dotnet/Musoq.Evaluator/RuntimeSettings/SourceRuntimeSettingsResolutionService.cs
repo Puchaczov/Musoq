@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using Microsoft.Extensions.Logging;
+using Musoq.Evaluator.Utils;
 using Musoq.Parser.Diagnostics;
-using Musoq.Parser.Nodes;
 using Musoq.Parser.Nodes.From;
 using Musoq.Schema;
 
@@ -126,7 +126,7 @@ internal sealed class SourceRuntimeSettingsResolutionService(
     private void ReportMissingSourceRuntimeSettings(
         IEnumerable<SourceRuntimeSettingDescription> descriptions,
         SourceIdentity identity,
-        Node node,
+        SchemaFromNode node,
         CancellationToken cancellationToken
     )
     {
@@ -141,7 +141,10 @@ internal sealed class SourceRuntimeSettingsResolutionService(
 
             if (diagnosticContext != null)
             {
-                diagnosticContext.ReportError(DiagnosticCode.MQ3067_MissingSourceRuntimeSetting, message, node);
+                if (node.GetInvocationSpan() is { } span)
+                    diagnosticContext.ReportError(DiagnosticCode.MQ3067_MissingSourceRuntimeSetting, message, span);
+                else
+                    diagnosticContext.ReportError(DiagnosticCode.MQ3067_MissingSourceRuntimeSetting, message);
                 continue;
             }
 

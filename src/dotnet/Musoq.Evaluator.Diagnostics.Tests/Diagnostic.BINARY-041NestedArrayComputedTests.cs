@@ -207,15 +207,15 @@ public sealed class DiagnosticBinary041NestedArrayComputedTests : BinaryOrTextua
 
         var diagnostic = DiagnosticContractTestAssertions.AssertSingleError(
             result,
-            DiagnosticCode.MQ2030_UnsupportedSyntax,
+            DiagnosticCode.MQ4003_UndefinedSchemaReference,
             "binary schema reference declared after its use"
         );
         var expectedSpan = new TextSpan(query.IndexOf("Inner", StringComparison.Ordinal), "Inner".Length);
         var envelope = MusoqErrorEnvelope.FromDiagnostic(diagnostic, query);
 
         Assert.AreEqual(expectedSpan, diagnostic.Span);
-        Assert.AreEqual(DiagnosticPhase.Parse, diagnostic.Phase);
-        Assert.AreEqual(DiagnosticSourceKind.Query, diagnostic.SourceKind);
+        Assert.AreEqual(DiagnosticPhase.Schema, diagnostic.Phase);
+        Assert.AreEqual(DiagnosticSourceKind.Schema, diagnostic.SourceKind);
         Assert.IsFalse(string.IsNullOrWhiteSpace(envelope.Explanation));
         Assert.IsNotEmpty(envelope.SuggestedFixes);
         Assert.IsNotEmpty(envelope.Actions);

@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading;
@@ -145,7 +146,7 @@ public static partial class InstanceCreator
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 caughtException = ce;
-                diagnosticContext.ReportException(ce);
+                TargetDiagnosticReporter.ReportCompilationFailure(ce, diagnosticContext);
             }
             catch (AstValidationException ave)
             {
@@ -219,6 +220,7 @@ public static partial class InstanceCreator
             if (canonicalCompilation is not null)
             {
                 items.ExecutableArtifact = canonicalCompilation.Template.ExecutableArtifact;
+                TargetDiagnosticReporter.Report(canonicalCompilation.Template.FinalizationWarnings, diagnosticContext);
 
                 ExecutionCompilationCachePublication? canonicalAliasPublication = null;
                 if (cacheKey.HasValue && semanticContractFingerprint is not null)
@@ -286,17 +288,19 @@ public static partial class InstanceCreator
             if (canonicalContract is not null)
                 telemetry.SetCacheOutcome("canonical-miss");
 
+            ImmutableArray<TargetDiagnostic> finalizationWarnings;
             try
             {
                 using (EvaluatorPerformanceTelemetry.BeginPhase("emission"))
-                    FinalizeExecutionArtifacts(items);
+                    finalizationWarnings = FinalizeExecutionArtifacts(items);
                 cancellationToken.ThrowIfCancellationRequested();
+                TargetDiagnosticReporter.Report(finalizationWarnings, diagnosticContext);
             }
             catch (CompilationException ce)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 caughtException = ce;
-                diagnosticContext.ReportException(ce);
+                TargetDiagnosticReporter.ReportCompilationFailure(ce, diagnosticContext);
                 return BuildResult.Failure(diagnosticContext.Diagnostics.ToList(), script, caughtException, items);
             }
             catch (OperationCanceledException)
@@ -362,7 +366,8 @@ public static partial class InstanceCreator
                             publicationFingerprint,
                             runnableTypeName,
                             canonicalContract,
-                            cancellationToken
+                            cancellationToken,
+                            finalizationWarnings
                         );
                         cacheArtifact = null!;
                     }

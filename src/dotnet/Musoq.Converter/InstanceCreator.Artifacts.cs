@@ -214,7 +214,7 @@ public static partial class InstanceCreator
         {
             cancellationToken.ThrowIfCancellationRequested();
             caughtException = ce;
-            diagnosticContext.ReportException(ce);
+            TargetDiagnosticReporter.ReportCompilationFailure(ce, diagnosticContext);
         }
         catch (AstValidationException ave)
         {
@@ -661,7 +661,7 @@ public static partial class InstanceCreator
         {
             cancellationToken.ThrowIfCancellationRequested();
             caughtException = ce;
-            diagnosticContext.ReportException(ce);
+            TargetDiagnosticReporter.ReportCompilationFailure(ce, diagnosticContext);
         }
         catch (AstValidationException ave)
         {

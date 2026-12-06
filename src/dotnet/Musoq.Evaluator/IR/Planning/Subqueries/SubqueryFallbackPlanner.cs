@@ -49,7 +49,10 @@ internal sealed class SubqueryFallbackPlanner(PlanningContext context) : IrExpre
     {
         context.CancellationToken.ThrowIfCancellationRequested();
         var query = node.Kind == SubqueryResultKind.Exists ? ExistsProjection.Prepare(node.Query) : node.Query;
-        var optimized = new LogicalOptimizer(context.CompilationOptions.UseConstantFolding).Optimize(query);
+        var optimized = new LogicalOptimizer(
+            context.CompilationOptions.UseConstantFolding,
+            context.Diagnostics
+        ).Optimize(query);
         var nestedContext = context with
         {
             IsSubquery = true,

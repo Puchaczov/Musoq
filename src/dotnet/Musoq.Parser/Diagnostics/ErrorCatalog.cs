@@ -220,6 +220,14 @@ public static class ErrorCatalog
             "Enum descriptor for column '{0}' does not match the compiled source contract.",
         [DiagnosticCode.MQ3116_AmbiguousRelationArgument] =
             "Datasource argument '{0}' is ambiguous between a scalar column and a complete CTE relation.",
+        [DiagnosticCode.MQ3119_AsOfJoinTieBreakRequiresRightSide] =
+            "ASOF JOIN TIE BREAK BY expression must reference only right-side columns.",
+        [DiagnosticCode.MQ3120_AsOfJoinTieBreakNotOrderable] =
+            "ASOF JOIN TIE BREAK BY expression type '{0}' is not orderable.",
+        [DiagnosticCode.MQ3121_AsOfJoinUnsupportedOnCondition] =
+            "ASOF JOIN ON supports equality partitions and one ordered comparison (>=, >, <=, <).",
+        [DiagnosticCode.MQ3122_AsOfJoinComparisonRequiresOppositeSides] =
+            "ASOF JOIN ON comparisons must use one operand from each side of the join.",
 
         // Schema Definition Errors (MQ4xxx)
         [DiagnosticCode.MQ4001_InvalidBinarySchemaField] = "Invalid binary schema field '{0}'",
@@ -282,6 +290,9 @@ public static class ErrorCatalog
             "Numeric execution exceeded the range of its result or accumulator type.",
         [DiagnosticCode.MQ7020_ReportedDataSourceFailure] = "The datasource reported a failure.",
         [DiagnosticCode.MQ5027_ReportedDataSourceWarning] = "The datasource reported a warning.",
+        [DiagnosticCode.MQ5028_UnrestrictedJoinSide] = "The join condition leaves one input unrestricted.",
+        [DiagnosticCode.MQ5029_AmbiguousRowSelection] = "The ordering keys cannot distinguish eligible rows.",
+        [DiagnosticCode.MQ5101_QueryIntentHint] = "This query construct may have an unintended effect.",
         [DiagnosticCode.MQ7014_MalformedRuntimeInput] = "Runtime input is malformed.",
         [DiagnosticCode.MQ7101_InterpretationInsufficientData] = "Input ended before interpretation could finish.",
         [DiagnosticCode.MQ7102_InterpretationValidationFailed] =
@@ -306,6 +317,7 @@ public static class ErrorCatalog
         [DiagnosticCode.MQ7115_InterpretationGeneralError] = "Input could not be interpreted.",
         // Code Generation Errors (MQ8xxx)
         [DiagnosticCode.MQ8001_CodeGenerationFailed] = "Generated C# code failed to compile: {0}",
+        [DiagnosticCode.MQ8003_GeneratedSourceWarning] = "Generated code warning: {0}",
         [DiagnosticCode.MQ8002_CompiledArtifactIncompatible] =
             "Compiled query artifact is incompatible with the current host contract: {0}",
 
@@ -388,6 +400,8 @@ public static class ErrorCatalog
 
         return codeValue switch
         {
+            (int)DiagnosticCode.MQ8003_GeneratedSourceWarning => DiagnosticSeverity.Warning,
+            (int)DiagnosticCode.MQ5101_QueryIntentHint => DiagnosticSeverity.Hint,
             >= 5000 and < 6000 => DiagnosticSeverity.Warning,
             >= 1000 and < 5000 => DiagnosticSeverity.Error,
             >= 6000 and < 9000 => DiagnosticSeverity.Error,
@@ -413,6 +427,7 @@ public static class ErrorCatalog
             >= 2000 and < 3000 => "Syntax",
             >= 3000 and < 4000 => "Semantic",
             >= 4000 and < 5000 => "Schema",
+            (int)DiagnosticCode.MQ5101_QueryIntentHint => "Hint",
             >= 5000 and < 6000 => "Warning",
             >= 6000 and < 7000 => "FeatureGate",
             >= 7000 and < 8000 => "Runtime",

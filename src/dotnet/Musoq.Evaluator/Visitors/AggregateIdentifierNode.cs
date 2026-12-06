@@ -11,13 +11,19 @@ internal sealed class AggregateIdentifierNode(string identifier, string displayN
 
     internal AccessMethodNode? RefreshWithSubquery { get; private init; }
 
+    internal AggregateAdvisoryEvidence? AdvisoryEvidence { get; private init; }
+
     internal static AggregateIdentifierNode ForResult(
         string identifier,
         string displayName,
-        AccessMethodNode refresh
+        AccessMethodNode refresh,
+        AggregateAdvisoryEvidence? advisoryEvidence
     ) =>
         new(identifier, displayName)
         {
             RefreshWithSubquery = ParserNodeChildTraversal.Contains<SubqueryApplyNode>(refresh) ? refresh : null,
+            AdvisoryEvidence = advisoryEvidence,
         };
 }
+
+internal sealed record AggregateAdvisoryEvidence(bool CountsRows, AccessColumnNode? Measure, TextSpan Span);

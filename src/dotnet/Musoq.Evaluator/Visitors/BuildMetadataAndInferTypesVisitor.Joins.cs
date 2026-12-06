@@ -1,7 +1,5 @@
 using System.Collections.Generic;
-using System.Linq;
 using Musoq.Evaluator.Exceptions;
-using Musoq.Evaluator.IR;
 using Musoq.Parser;
 using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Nodes;
@@ -35,6 +33,8 @@ public partial class BuildMetadataAndInferTypesVisitor
 
         if (node.JoinType is JoinType.AsOf or JoinType.AsOfLeft)
             ValidateAsOfJoinCondition(expression, source, joinedTable, tieBreak);
+        else
+            ValidateExpressionIsBoolean(expression, "JOIN ON");
 
         if (node is Parser.JoinFromNode { ScalarSubqueryId: { } scalarId })
             _semanticState.Subqueries.RecordScalarComparison(scalarId, joinedTable.Alias, expression);
@@ -70,7 +70,7 @@ public partial class BuildMetadataAndInferTypesVisitor
             return;
         }
 
-        var (inequalities, _) = CollectConditions(expression);
+        var (inequalities, equalities, unsupportedCondition) = CollectConditions(expression);
 
         if (inequalities.Count == 0)
         {
@@ -92,12 +92,24 @@ public partial class BuildMetadataAndInferTypesVisitor
             return;
         }
 
+        if (unsupportedCondition is not null)
+        {
+            ReportOrThrowAsOfDiagnostic(
+                DiagnosticCode.MQ3121_AsOfJoinUnsupportedOnCondition,
+                "ASOF JOIN ON supports equality partitions and one ordered comparison (>=, >, <=, <).",
+                unsupportedCondition.SpanOrEmpty()
+            );
+            return;
+        }
+
         var inequality = inequalities[0];
-        var leftAliases = CollectFromNodeAliases(source);
-        var rightAliases = CollectFromNodeAliases(joinedTable);
-        ValidateInequalityReferencesBothSides(inequality, leftAliases, rightAliases);
+        var sources = new AsOfJoinSourceReferences(source, joinedTable);
+        ValidateComparisonSides(inequality, sources);
+        if (equalities is not null)
+            foreach (var equality in equalities)
+                ValidateComparisonSides(equality, sources);
         ValidateInequalityColumnIsOrderable(inequality);
-        ValidateTieBreakReferencesRightSide(tieBreak, leftAliases, rightAliases);
+        ValidateTieBreakReferencesRightSide(tieBreak, sources);
         ValidateTieBreakColumnIsOrderable(tieBreak);
     }
 
@@ -112,10 +124,13 @@ public partial class BuildMetadataAndInferTypesVisitor
         return false;
     }
 
-    private static (List<BinaryNode> Inequalities, int EqualityCount) CollectConditions(Node node)
+    private static (List<BinaryNode> Inequalities, List<EqualityNode>? Equalities, Node? Unsupported) CollectConditions(
+        Node node
+    )
     {
         var inequalities = new List<BinaryNode>();
-        var equalityCount = 0;
+        List<EqualityNode>? equalities = null;
+        Node? unsupported = null;
         var stack = new Stack<Node>();
         stack.Push(node);
 
@@ -130,16 +145,15 @@ public partial class BuildMetadataAndInferTypesVisitor
                 continue;
             }
 
-            if (current is BinaryNode binary)
-            {
-                if (IsInequalityNode(binary))
-                    inequalities.Add(binary);
-                else
-                    equalityCount++;
-            }
+            if (current is BinaryNode binary && IsInequalityNode(binary))
+                inequalities.Add(binary);
+            else if (current is EqualityNode equality)
+                (equalities ??= []).Add(equality);
+            else
+                unsupported ??= current;
         }
 
-        return (inequalities, equalityCount);
+        return (inequalities, equalities, unsupported);
     }
 
     private static bool IsInequalityNode(BinaryNode node)
@@ -147,95 +161,47 @@ public partial class BuildMetadataAndInferTypesVisitor
         return node is GreaterNode or LessNode or GreaterOrEqualNode or LessOrEqualNode;
     }
 
-    private void ValidateInequalityReferencesBothSides(
-        BinaryNode inequality,
-        HashSet<string> leftAliases,
-        HashSet<string> rightAliases
-    )
+    private void ValidateComparisonSides(BinaryNode comparison, AsOfJoinSourceReferences sources)
     {
-        var columnAliases = ExtractSourceAliases(inequality.Left);
-        columnAliases.UnionWith(ExtractSourceAliases(inequality.Right));
+        var left = sources.GetSides(comparison.Left);
+        var right = sources.GetSides(comparison.Right);
+        if (
+            (left, right)
+            is
+                (AsOfJoinSourceReferences.Side.Left, AsOfJoinSourceReferences.Side.Right)
+                or
+                (AsOfJoinSourceReferences.Side.Right, AsOfJoinSourceReferences.Side.Left)
+        )
+            return;
 
-        var referencesLeft = columnAliases.Overlaps(leftAliases);
-        var referencesRight = columnAliases.Overlaps(rightAliases);
-
-        if (!referencesLeft || !referencesRight)
+        if (comparison is not EqualityNode && (left | right) != AsOfJoinSourceReferences.Side.Both)
+        {
             ReportOrThrowAsOfDiagnostic(
                 DiagnosticCode.MQ3039_AsOfJoinInequalityMustReferenceBothSides,
                 "ASOF JOIN inequality must reference columns from both sides.",
-                inequality.Span
+                comparison.Span
             );
+            return;
+        }
+
+        ReportOrThrowAsOfDiagnostic(
+            DiagnosticCode.MQ3122_AsOfJoinComparisonRequiresOppositeSides,
+            "ASOF JOIN ON comparisons must use one operand from each side of the join.",
+            comparison.SpanOrEmpty()
+        );
     }
 
-    private void ValidateTieBreakReferencesRightSide(
-        FieldOrderedNode? tieBreak,
-        HashSet<string> leftAliases,
-        HashSet<string> rightAliases
-    )
+    private void ValidateTieBreakReferencesRightSide(FieldOrderedNode? tieBreak, AsOfJoinSourceReferences sources)
     {
         if (tieBreak == null)
             return;
 
-        var columnAliases = ExtractSourceAliases(tieBreak.Expression);
-        if (columnAliases.Count == 0)
-            return;
-
-        if (columnAliases.Overlaps(leftAliases) || columnAliases.Any(alias => !rightAliases.Contains(alias)))
+        if (!sources.ReferencesOnlyRightSide(tieBreak.Expression))
             ReportOrThrowAsOfDiagnostic(
-                DiagnosticCode.MQ3039_AsOfJoinInequalityMustReferenceBothSides,
+                DiagnosticCode.MQ3119_AsOfJoinTieBreakRequiresRightSide,
                 "ASOF JOIN TIE BREAK BY expression must reference only right-side columns.",
                 tieBreak.SpanOrEmpty()
             );
-    }
-
-    private static HashSet<string> CollectFromNodeAliases(FromNode node)
-    {
-        var aliases = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        CollectFromNodeAliasesRecursive(node, aliases);
-        return aliases;
-    }
-
-    private static void CollectFromNodeAliasesRecursive(FromNode node, HashSet<string> aliases)
-    {
-        if (node == null)
-            return;
-
-        aliases.Add(node.Alias);
-
-        if (node is JoinFromNode joinNode)
-        {
-            CollectFromNodeAliasesRecursive(joinNode.Source, aliases);
-            CollectFromNodeAliasesRecursive(joinNode.With, aliases);
-        }
-    }
-
-    private static HashSet<string> ExtractSourceAliases(Node node)
-    {
-        var aliases = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var stack = new Stack<Node>();
-        stack.Push(node);
-
-        while (stack.Count > 0)
-        {
-            var current = stack.Pop();
-
-            if (current is AccessColumnNode col)
-            {
-                aliases.Add(col.Alias);
-                continue;
-            }
-
-            if (
-                current is AccessMethodNode { Method: { } method, Alias.Length: > 0 } call
-                && SourceInjectionMethodFacts.FindInjectedSourceParameter(method) != null
-            )
-                aliases.Add(call.Alias);
-
-            foreach (var child in ParserNodeChildTraversal.EnumerateChildren(current))
-                stack.Push(child);
-        }
-
-        return aliases;
     }
 
     private void ValidateInequalityColumnIsOrderable(BinaryNode inequality)
@@ -249,7 +215,21 @@ public partial class BuildMetadataAndInferTypesVisitor
         if (tieBreak == null)
             return;
 
-        ThrowIfNotOrderable(tieBreak.Expression.ReturnType, tieBreak.Expression.SpanOrEmpty());
+        var type = tieBreak.Expression.ReturnType;
+        if (type is not null)
+            type = Nullable.GetUnderlyingType(type) ?? type;
+
+        if (type is not null && IsOrderableType(type))
+            return;
+
+        var message = type is null
+            ? "ASOF JOIN TIE BREAK BY expression type could not be inferred."
+            : $"ASOF JOIN TIE BREAK BY expression type '{type.Name}' is not orderable.";
+        ReportOrThrowAsOfDiagnostic(
+            DiagnosticCode.MQ3120_AsOfJoinTieBreakNotOrderable,
+            message,
+            tieBreak.SpanOrEmpty()
+        );
     }
 
     private void ThrowIfNotOrderable(Type? columnType, TextSpan span)
@@ -291,14 +271,5 @@ public partial class BuildMetadataAndInferTypesVisitor
         );
     }
 
-    private static bool IsOrderableType(Type type)
-    {
-        return typeof(IComparable).IsAssignableFrom(type)
-            || type.IsPrimitive
-            || type == typeof(string)
-            || type == typeof(DateTime)
-            || type == typeof(DateTimeOffset)
-            || type == typeof(TimeSpan)
-            || type == typeof(decimal);
-    }
+    private static bool IsOrderableType(Type type) => type.IsPrimitive || typeof(IComparable).IsAssignableFrom(type);
 }

@@ -113,12 +113,12 @@ public sealed class DiagnosticREC140DocumentationConflictTests : BinaryInterpret
 
         var diagnostic = DiagnosticContractTestAssertions.AssertSingleError(
             result,
-            DiagnosticCode.MQ2030_UnsupportedSyntax,
+            DiagnosticCode.MQ4003_UndefinedSchemaReference,
             "documentation schema reference forward declaration"
         );
 
-        Assert.AreEqual(DiagnosticPhase.Parse, diagnostic.Phase);
-        Assert.AreEqual(DiagnosticSourceKind.Query, diagnostic.SourceKind);
+        Assert.AreEqual(DiagnosticPhase.Schema, diagnostic.Phase);
+        Assert.AreEqual(DiagnosticSourceKind.Schema, diagnostic.SourceKind);
         Assert.AreEqual("Point", query.Substring(diagnostic.Span.Start, diagnostic.Span.Length));
     }
 

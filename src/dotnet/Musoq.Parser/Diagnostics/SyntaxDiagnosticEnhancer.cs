@@ -73,13 +73,13 @@ internal static partial class SyntaxDiagnosticEnhancer
     {
         var metadata = ErrorMetadataCatalog.Get(code);
         var allowKeywordEnhancement =
-            code
-            is DiagnosticCode.MQ2001_UnexpectedToken
-                or DiagnosticCode.MQ2004_MissingFromClause
-                or DiagnosticCode.MQ2030_UnsupportedSyntax;
+            code is DiagnosticCode.MQ2001_UnexpectedToken or DiagnosticCode.MQ2004_MissingFromClause;
         var allowDialectEnhancement =
             allowKeywordEnhancement
-            || code is DiagnosticCode.MQ2009_InvalidOrderByExpression or DiagnosticCode.MQ2021_UnclosedFunctionCall;
+            || code
+                is DiagnosticCode.MQ2030_UnsupportedSyntax
+                    or DiagnosticCode.MQ2009_InvalidOrderByExpression
+                    or DiagnosticCode.MQ2021_UnclosedFunctionCall;
         var keywordCandidate = allowKeywordEnhancement ? GetKeywordCandidate(currentToken, sourceText, span) : null;
         var keywordSuggestion = allowKeywordEnhancement ? GetKeywordSuggestion(currentToken, sourceText, span) : null;
         var dialectHelp = allowDialectEnhancement ? GetDialectKeywordHelp(currentToken, sourceText, span) : null;

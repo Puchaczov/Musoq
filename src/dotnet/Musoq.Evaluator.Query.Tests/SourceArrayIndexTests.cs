@@ -72,14 +72,14 @@ public sealed class SourceArrayIndexTests
     }
 
     [TestMethod]
-    [DataRow("r.Items[r.Position + 0.5]")]
-    [DataRow("r.Items['bad']")]
-    public void InvalidSourceArrayIndex_ShouldReportAnIndexerBindingDiagnostic(string expression)
+    [DataRow("r.Items[r.Position + 0.5]", DiagnosticCode.MQ3005_TypeMismatch)]
+    [DataRow("r.Items['bad']", DiagnosticCode.MQ3018_NoIndexer)]
+    public void InvalidSourceArrayIndex_IdentifiesTheUnsupportedIndex(string expression, DiagnosticCode code)
     {
         var error = Assert.Throws<MusoqQueryException>(() =>
             Compile($"select {expression} from #schema.first() r", new([10], 0))
         );
-        Assert.AreEqual(DiagnosticCode.MQ3018_NoIndexer, error.PrimaryEnvelope!.Code);
+        Assert.AreEqual(code, error.PrimaryEnvelope!.Code);
         Assert.AreEqual(DiagnosticPhase.Bind, error.PrimaryEnvelope.Phase);
     }
 

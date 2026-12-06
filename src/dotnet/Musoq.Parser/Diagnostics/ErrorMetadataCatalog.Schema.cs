@@ -26,17 +26,14 @@ internal static class SchemaErrorMetadataCatalog
 
         yield return Entry(
             DiagnosticCode.MQ4003_UndefinedSchemaReference,
-            "The interpretation schema referenced by Interpret, Parse, or InterpretAt was not defined.",
-            [
-                "Define the schema in a DEFINE SCHEMA block before referencing it.",
-                "Verify the schema name matches exactly.",
-            ],
+            "The referenced interpretation schema is unavailable here.",
+            ["Declare the schema before its first reference.", "Check the referenced schema name."],
             "Binary/Text Spec - Schema References"
         );
 
         yield return Entry(
             DiagnosticCode.MQ4004_CircularSchemaReference,
-            "Interpretation schemas reference each other in a cycle.",
+            "An interpretation schema reference creates a cycle.",
             [
                 "Break the schema reference cycle.",
                 "Use a flat field or a separately parsed schema boundary where recursion is not supported.",
@@ -80,8 +77,8 @@ internal static class SchemaErrorMetadataCatalog
 
         yield return Entry(
             DiagnosticCode.MQ4009_InvalidSchemaName,
-            "The schema name is missing or uses invalid identifier syntax.",
-            ["Use a valid schema identifier.", "Check for punctuation or whitespace in the schema name."],
+            "A schema declaration needs a valid identifier that is unique in the query batch.",
+            ["Use a valid schema identifier.", "Rename or remove a duplicate schema declaration."],
             "Binary/Text Spec - Schema Definitions"
         );
 

@@ -37,7 +37,7 @@ public partial class BuildMetadataAndInferTypesVisitor
             throw new StarModifierValidationException(
                 $"Star modifier {direction} '{node.LikePattern}' matched no columns.",
                 DiagnosticCode.MQ3045_StarLikeMatchedNoColumns,
-                span
+                node.LikePatternSpan ?? span
             );
         }
 

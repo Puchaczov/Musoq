@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
+using Musoq.Converter.Exceptions;
 using Musoq.Evaluator;
 using Musoq.Parser.Diagnostics;
 
@@ -7,6 +9,20 @@ namespace Musoq.Converter.Build;
 
 internal static class TargetDiagnosticReporter
 {
+    public static void ReportCompilationFailure(CompilationException exception, DiagnosticContext context)
+    {
+        var targetDiagnostics = exception.TargetDiagnostics;
+        if (!targetDiagnostics.Any(static item => item.Severity == TargetDiagnosticSeverity.Error))
+            context.ReportException(exception);
+
+        Report(
+            targetDiagnostics.Where(static item =>
+                item.Severity == TargetDiagnosticSeverity.Error || item.IsActionableWarning
+            ),
+            context
+        );
+    }
+
     public static void Report(IEnumerable<TargetDiagnostic> targetDiagnostics, DiagnosticContext context)
     {
         ArgumentNullException.ThrowIfNull(targetDiagnostics);
@@ -15,11 +31,18 @@ internal static class TargetDiagnosticReporter
         context.AddRange(targetDiagnostics.Select(Convert));
     }
 
-    private static Diagnostic Convert(TargetDiagnostic diagnostic)
+    public static ImmutableArray<TargetDiagnostic> CollectFinalizationWarnings(TargetFinalizationResult result)
+    {
+        return result.Diagnostics.Where(static item => item.IsActionableWarning).ToImmutableArray();
+    }
+
+    public static Diagnostic Convert(TargetDiagnostic diagnostic)
     {
         var (start, end) = ResolveLocations(diagnostic);
         return new Diagnostic(
-            DiagnosticCode.MQ8001_CodeGenerationFailed,
+            diagnostic.Severity == TargetDiagnosticSeverity.Warning
+                ? DiagnosticCode.MQ8003_GeneratedSourceWarning
+                : DiagnosticCode.MQ8001_CodeGenerationFailed,
             MapSeverity(diagnostic.Severity),
             $"[{diagnostic.Code}] {diagnostic.Message}",
             start,

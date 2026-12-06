@@ -35,7 +35,7 @@ public partial class Parser
             if (Current.TokenType == TokenType.Comma)
                 Consume(TokenType.Comma);
 
-            var sourceName = ConsumePossiblyQualifiedColumnIdentifier();
+            var (sourceName, sourceSpan) = ConsumePossiblyQualifiedColumnIdentifier();
 
             if (Current.TokenType != TokenType.As)
                 throw new SyntaxException(
@@ -47,7 +47,7 @@ public partial class Parser
 
             Consume(TokenType.As);
 
-            items.Add(new StarRenameItemNode(sourceName, ConsumeColumnIdentifier()));
+            items.Add(new StarRenameItemNode(sourceName, ConsumeColumnIdentifier()) { SourceSpan = sourceSpan });
         } while (Current.TokenType == TokenType.Comma);
 
         if (Current.TokenType != TokenType.RightParenthesis)
@@ -63,22 +63,24 @@ public partial class Parser
         return items.ToArray();
     }
 
-    private string ConsumePossiblyQualifiedColumnIdentifier()
+    private (string Name, TextSpan Span) ConsumePossiblyQualifiedColumnIdentifier()
     {
+        var span = Current.Span;
         var columnName = ConsumeColumnIdentifier();
 
         if (Current.TokenType != TokenType.Dot)
-            return columnName;
+            return (columnName, span);
 
         Consume(TokenType.Dot);
+        span = span.Through(Current.Span);
 
         if (Current.TokenType == TokenType.Property)
         {
             var memberName = Current.Value;
             Consume(TokenType.Property);
-            return $"{columnName}.{memberName}";
+            return ($"{columnName}.{memberName}", span);
         }
 
-        return $"{columnName}.{ConsumeColumnIdentifier()}";
+        return ($"{columnName}.{ConsumeColumnIdentifier()}", span);
     }
 }

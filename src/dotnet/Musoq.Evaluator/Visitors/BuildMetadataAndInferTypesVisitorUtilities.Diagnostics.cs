@@ -7,6 +7,7 @@ using Musoq.Evaluator.Exceptions;
 using Musoq.Evaluator.Tables;
 using Musoq.Evaluator.TemporarySchemas;
 using Musoq.Parser;
+using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Nodes;
 using Musoq.Schema;
 
@@ -109,25 +110,35 @@ public static partial class BuildMetadataAndInferTypesVisitorUtilities
             || functionName.Equals("PartialParse", StringComparison.OrdinalIgnoreCase);
     }
 
-    internal static void ThrowIfOldInterpretSyntax(string functionName, ArgsListNode args)
+    internal static QuerySyntaxException MissingInterpretationSchemaParameter(
+        string functionName,
+        ArgsListNode args,
+        TextSpan? methodSpan
+    )
     {
-        if (args.Args.Length < 2)
-            return;
-
-        var lastArg = args.Args[^1];
-        var schemaName = lastArg switch
+        var requiresOffset = functionName.Equals("InterpretAt", StringComparison.OrdinalIgnoreCase);
+        var legacySchemaIndex = requiresOffset ? 2 : 1;
+        var valueArguments = requiresOffset ? "data, offset" : "data";
+        if (args.Args.Length > legacySchemaIndex)
         {
-            StringNode sn => sn.Value,
-            WordNode wn => wn.Value,
-            _ => null,
-        };
+            var schemaArgument = args.Args[legacySchemaIndex];
+            var schemaName = schemaArgument switch
+            {
+                StringNode literal => literal.Value,
+                WordNode word => word.Value,
+                _ => null,
+            };
+            if (schemaName != null)
+                return new QuerySyntaxException(
+                    $"Passing the schema name as an argument to {functionName} is no longer supported. Move it into angle brackets, as in {functionName}<{schemaName}>({valueArguments}).",
+                    schemaArgument.SpanOrEmpty()
+                );
+        }
 
-        if (schemaName == null)
-            return;
-
-        throw new QuerySyntaxException(
-            $"The syntax '{functionName}(data, ''{schemaName}'')' is no longer supported. Use '{functionName}<{schemaName}>(data)' instead.",
-            args.Span
+        return new QuerySyntaxException(
+            $"{functionName} requires a schema type parameter. Use {functionName}<Schema>({valueArguments}).",
+            methodSpan is { } span ? new TextSpan(span.End, 0) : args.Span,
+            DiagnosticCode.MQ2002_MissingToken
         );
     }
 

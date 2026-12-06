@@ -1,5 +1,6 @@
 using Musoq.Parser.Nodes;
 using Musoq.Parser.Nodes.From;
+using static Musoq.Evaluator.Visitors.BuildMetadataAndInferTypesVisitorUtilities;
 
 namespace Musoq.Evaluator.Visitors;
 
@@ -65,12 +66,11 @@ public partial class RewriteQueryTraverseVisitor
         var schemaName = accessMethod.TypeParameter;
 
         if (string.IsNullOrEmpty(schemaName))
-        {
-            ThrowIfOldInterpretSyntax(accessMethod.Name, args);
-            throw new InvalidOperationException(
-                $"{accessMethod.Name} requires a type parameter. Use '{accessMethod.Name}<SchemaName>(data)' syntax."
+            throw MissingInterpretationSchemaParameter(
+                accessMethod.Name,
+                accessMethod.Arguments,
+                accessMethod.FunctionToken.Span
             );
-        }
 
         if (accessMethod.Name.Equals("InterpretAt", StringComparison.OrdinalIgnoreCase))
         {
@@ -108,12 +108,7 @@ public partial class RewriteQueryTraverseVisitor
         var schemaName = node.TypeParameter;
 
         if (string.IsNullOrEmpty(schemaName))
-        {
-            ThrowIfOldInterpretSyntaxInAliasedFrom(node);
-            throw new InvalidOperationException(
-                $"{node.Identifier} requires a type parameter. Use '{node.Identifier}<SchemaName>(data)' syntax."
-            );
-        }
+            throw MissingInterpretationSchemaParameter(node.Identifier, node.Args, node.MethodSpan);
 
         var dataSource = node.Args.Args[0];
 
@@ -169,49 +164,5 @@ public partial class RewriteQueryTraverseVisitor
             target.CopySpansFrom(source);
 
         return target;
-    }
-
-    private static void ThrowIfOldInterpretSyntax(string functionName, Node[] args)
-    {
-        if (functionName.Equals("InterpretAt", StringComparison.OrdinalIgnoreCase))
-        {
-            if (args is [_, _, StringNode schemaArg, ..])
-                throw new InvalidOperationException(
-                    $"The syntax 'InterpretAt(data, offset, ''{schemaArg.Value}'')' is no longer supported. Use 'InterpretAt<{schemaArg.Value}>(data, offset)' instead."
-                );
-        }
-        else
-        {
-            if (args is [_, StringNode schemaArg, ..])
-                throw new InvalidOperationException(
-                    $"The syntax '{functionName}(data, ''{schemaArg.Value}'')' is no longer supported. Use '{functionName}<{schemaArg.Value}>(data)' instead."
-                );
-        }
-    }
-
-    private static void ThrowIfOldInterpretSyntaxInAliasedFrom(AliasedFromNode node)
-    {
-        var args = node.Args.Args;
-
-        if (node.Identifier.Equals("InterpretAt", StringComparison.OrdinalIgnoreCase))
-        {
-            if (args is [_, _, StringNode or WordNode, ..])
-            {
-                var name = args[2] is StringNode s ? s.Value : ((WordNode)args[2]).Value;
-                throw new InvalidOperationException(
-                    $"The syntax 'InterpretAt(data, offset, ''{name}'')' is no longer supported. Use 'InterpretAt<{name}>(data, offset)' instead."
-                );
-            }
-        }
-        else
-        {
-            if (args is [_, StringNode or WordNode, ..])
-            {
-                var name = args[1] is StringNode s ? s.Value : ((WordNode)args[1]).Value;
-                throw new InvalidOperationException(
-                    $"The syntax '{node.Identifier}(data, ''{name}'')' is no longer supported. Use '{node.Identifier}<{name}>(data)' instead."
-                );
-            }
-        }
     }
 }

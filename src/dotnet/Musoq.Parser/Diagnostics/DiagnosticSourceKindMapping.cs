@@ -18,7 +18,8 @@ internal static class DiagnosticSourceKindMapping
             >= 7010 and <= 7012 => DiagnosticSourceKind.DataSource,
             >= 7014 and <= 7115 => DiagnosticSourceKind.Runtime,
             (int)DiagnosticCode.MQ8001_CodeGenerationFailed
-            or (int)DiagnosticCode.MQ8002_CompiledArtifactIncompatible => DiagnosticSourceKind.GeneratedSource,
+            or (int)DiagnosticCode.MQ8002_CompiledArtifactIncompatible
+            or (int)DiagnosticCode.MQ8003_GeneratedSourceWarning => DiagnosticSourceKind.GeneratedSource,
             (int)DiagnosticCode.MQ9001_InternalCompilerError or (int)DiagnosticCode.MQ9002_InternalExecutionError =>
                 DiagnosticSourceKind.Internal,
             _ => DiagnosticSourceKind.Query,

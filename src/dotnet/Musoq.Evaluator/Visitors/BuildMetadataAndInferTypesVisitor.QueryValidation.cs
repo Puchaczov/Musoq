@@ -6,9 +6,9 @@ namespace Musoq.Evaluator.Visitors;
 
 public partial class BuildMetadataAndInferTypesVisitor
 {
-    private void ValidateGroupBySemantics(SelectNode select, GroupByNode groupBy)
+    private void ValidateGroupBySemantics(SelectNode select, GroupByNode groupBy, bool hasExplicitGroupBy)
     {
-        _queryValidationService.ValidateGroupBySemantics(select, groupBy);
+        _queryValidationService.ValidateGroupBySemantics(select, groupBy, hasExplicitGroupBy);
     }
 
     private void ValidateSelectFieldsArePrimitive(FieldNode[] fields, string context)

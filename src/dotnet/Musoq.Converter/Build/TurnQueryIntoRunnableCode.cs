@@ -1,5 +1,3 @@
-using System.Linq;
-using System.Text;
 using System.Threading;
 using Musoq.Converter.Exceptions;
 
@@ -24,9 +22,15 @@ public partial class TurnQueryIntoRunnableCode(BuildChain? successor) : BuildCha
             items.CancellationToken.ThrowIfCancellationRequested();
 
             if (!artifacts.FinalizationResult.Success)
-                throw new CompilationException(
-                    CreateCompilationErrorText(artifacts.FinalizationResult, items.CancellationToken)
+                throw CompilationException.FromFinalization(
+                    artifacts.FinalizationResult,
+                    items.CancellationToken,
+                    includeSourceSnippets: true
                 );
+            TargetDiagnosticReporter.Report(
+                TargetDiagnosticReporter.CollectFinalizationWarnings(artifacts.FinalizationResult),
+                items.DiagnosticContext
+            );
         }
         finally
         {
@@ -40,37 +44,22 @@ public partial class TurnQueryIntoRunnableCode(BuildChain? successor) : BuildCha
     private static CompilationBuildArtifacts Finalize(
         RenderingBuildArtifacts rendering,
         bool emitPdb,
-        TargetFinalizationPurpose purpose
+        TargetFinalizationPurpose purpose,
+        CancellationToken cancellationToken
     )
     {
+        cancellationToken.ThrowIfCancellationRequested();
+        var context =
+            cancellationToken == CancellationToken.None
+                ? new TargetFinalizationOptionsContext(emitPdb)
+                : new TargetFinalizationOptionsContext(emitPdb, CancellationToken: cancellationToken);
         var options = ExecutionTargetCatalog.CreateFinalizationOptions(
             rendering.Artifact.TargetId,
             purpose == TargetFinalizationPurpose.Execution
-                ? new TargetFinalizationOptionsContext(emitPdb)
-                : new TargetFinalizationOptionsContext(emitPdb, purpose)
+                ? context
+                : new TargetFinalizationOptionsContext(emitPdb, purpose, cancellationToken)
         );
+        cancellationToken.ThrowIfCancellationRequested();
         return CompilationBuildArtifacts.From(ExecutionTargetCatalog.FinalizeArtifact(rendering.Artifact, options));
-    }
-
-    private static string CreateCompilationErrorText(
-        TargetFinalizationResult result,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var all = new StringBuilder();
-
-        foreach (
-            var diagnostic in result.Diagnostics.Where(static diagnostic =>
-                diagnostic.Severity == TargetDiagnosticSeverity.Error
-            )
-        )
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            all.AppendLine(diagnostic.Message);
-            if (!string.IsNullOrWhiteSpace(diagnostic.SourceSnippet))
-                all.AppendLine(diagnostic.SourceSnippet);
-        }
-
-        return all.ToString();
     }
 }

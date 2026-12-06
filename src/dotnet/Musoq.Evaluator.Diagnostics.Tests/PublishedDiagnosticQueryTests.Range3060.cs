@@ -91,8 +91,8 @@ public sealed partial class PublishedDiagnosticQueryTests
         DiagnosticPhase.Bind,
         DiagnosticSeverity.Error,
         DiagnosticSourceKind.Query,
-        7,
-        1,
+        31,
+        4,
         false,
         "",
         ""
@@ -117,8 +117,8 @@ public sealed partial class PublishedDiagnosticQueryTests
         DiagnosticPhase.Bind,
         DiagnosticSeverity.Error,
         DiagnosticSourceKind.Query,
+        17,
         7,
-        1,
         false,
         "",
         ""

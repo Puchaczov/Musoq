@@ -79,7 +79,10 @@ public partial class SubqueryToCteRewriteVisitor
                         join.JoinType,
                         join.TieBreak,
                         join.WithOrdinality
-                    ),
+                    )
+                    {
+                        OrdinalitySpan = join.OrdinalitySpan,
+                    },
                     false,
                     null
                 );
@@ -91,16 +94,12 @@ public partial class SubqueryToCteRewriteVisitor
                 var rightVisibleAliases = MergeAliases(visibleOuterAliases, CollectFromAliases(source.From));
                 var with = RewriteDerivedTablesToCtes(apply.With, cteInnerExpressions, rightVisibleAliases, true);
 
-                if (!with.WasDerivedTable)
+                if (!with.WasDerivedTable || with.JoinPredicate is null)
                     return new DerivedTableRewriteResult(
-                        new Parser.ApplyFromNode(source.From, with.From, apply.ApplyType, apply.WithOrdinality),
-                        false,
-                        null
-                    );
-
-                if (with.JoinPredicate is null)
-                    return new DerivedTableRewriteResult(
-                        new Parser.ApplyFromNode(source.From, with.From, apply.ApplyType, apply.WithOrdinality),
+                        new Parser.ApplyFromNode(source.From, with.From, apply.ApplyType, apply.WithOrdinality)
+                        {
+                            OrdinalitySpan = apply.OrdinalitySpan,
+                        },
                         false,
                         null
                     );
@@ -112,7 +111,10 @@ public partial class SubqueryToCteRewriteVisitor
                         with.JoinPredicate,
                         apply.ApplyType == ApplyType.Cross ? JoinType.Inner : JoinType.OuterLeft,
                         withOrdinality: apply.WithOrdinality
-                    ),
+                    )
+                    {
+                        OrdinalitySpan = apply.OrdinalitySpan,
+                    },
                     false,
                     null
                 );

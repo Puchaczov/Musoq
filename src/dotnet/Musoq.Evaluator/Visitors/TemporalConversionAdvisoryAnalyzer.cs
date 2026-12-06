@@ -18,46 +18,13 @@ internal static class TemporalConversionAdvisoryAnalyzer
             return;
 
         if (node is AccessMethodNode method)
-        {
-            ReportIfAmbiguousImplicitConversion(context, method);
-            ReportIfImpossibleImplicitConversion(context, method);
-        }
+            ReportImplicitConversion(context, method);
 
         foreach (var child in ParserNodeTraversalRegistry.EnumerateChildren(node))
             Visit(context, child, visited);
     }
 
-    private static void ReportIfAmbiguousImplicitConversion(SemanticAdvisoryContext context, AccessMethodNode method)
-    {
-        var targetName = method.Name switch
-        {
-            "ToDateTime" => "DateTime",
-            "ToDateTimeOffset" => "DateTimeOffset",
-            _ => null,
-        };
-        if (targetName == null || method.ArgsCount != 1)
-            return;
-
-        var argument = method.Arguments.Args[0];
-        if (
-            !argument.HasSpan
-            || method.Span.Start != argument.Span.Start
-            || method.Span.Length != argument.Span.Length
-            || !context.Literals.TryResolve(argument, out var origin)
-            || !IsAmbiguousDateText(origin.Value)
-        )
-        {
-            return;
-        }
-
-        context.Report(
-            DiagnosticCode.MQ5003_ImplicitTypeConversion,
-            ErrorCatalog.GetMessage(DiagnosticCode.MQ5003_ImplicitTypeConversion, "string", targetName),
-            origin.Span
-        );
-    }
-
-    private static void ReportIfImpossibleImplicitConversion(SemanticAdvisoryContext context, AccessMethodNode method)
+    private static void ReportImplicitConversion(SemanticAdvisoryContext context, AccessMethodNode method)
     {
         var targetName = method.Name switch
         {
@@ -75,17 +42,27 @@ internal static class TemporalConversionAdvisoryAnalyzer
             || method.Span.Start != argument.Span.Start
             || method.Span.Length != argument.Span.Length
             || !context.Literals.TryResolve(argument, out var origin)
-            || CanParse(targetName, origin.Value)
         )
         {
             return;
         }
 
-        context.Report(
-            DiagnosticCode.MQ5025_ImpossibleImplicitConversion,
-            ErrorCatalog.GetMessage(DiagnosticCode.MQ5025_ImpossibleImplicitConversion, targetName),
-            origin.Span
-        );
+        if (!CanParse(targetName, origin.Value))
+        {
+            context.Report(
+                DiagnosticCode.MQ5025_ImpossibleImplicitConversion,
+                ErrorCatalog.GetMessage(DiagnosticCode.MQ5025_ImpossibleImplicitConversion, targetName),
+                origin.Span
+            );
+            return;
+        }
+
+        if (targetName is "DateTime" or "DateTimeOffset" && IsAmbiguousDateText(origin.Value))
+            context.Report(
+                DiagnosticCode.MQ5003_ImplicitTypeConversion,
+                ErrorCatalog.GetMessage(DiagnosticCode.MQ5003_ImplicitTypeConversion, "string", targetName),
+                origin.Span
+            );
     }
 
     private static bool CanParse(string targetName, string value)
@@ -128,7 +105,11 @@ internal static class TemporalConversionAdvisoryAnalyzer
         if (!TryReadComponent(text, ref position, out _, out var yearDigits))
             return false;
 
-        return firstDigits != 4 && yearDigits >= 2 && first is >= 1 and <= 12 && second is >= 1 and <= 12;
+        return firstDigits != 4
+            && yearDigits >= 2
+            && first != second
+            && first is >= 1 and <= 12
+            && second is >= 1 and <= 12;
     }
 
     private static bool TryReadComponent(ReadOnlySpan<char> text, ref int position, out int value, out int digits)

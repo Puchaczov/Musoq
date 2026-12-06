@@ -34,7 +34,7 @@ public partial class SchemaDefinitionVisitor : NoOpExpressionVisitor
     public override void Visit(BinarySchemaNode node)
     {
         ArgumentNullException.ThrowIfNull(node);
-        Registry.Register(node.Name, node);
+        RegisterDefinition(node, node.Name, node.NameSpan);
         _fieldReferenceScope = node;
 
         ValidateGenericParameters(node);
@@ -83,7 +83,7 @@ public partial class SchemaDefinitionVisitor : NoOpExpressionVisitor
     public override void Visit(TextSchemaNode node)
     {
         ArgumentNullException.ThrowIfNull(node);
-        Registry.Register(node.Name, node);
+        RegisterDefinition(node, node.Name, node.NameSpan);
 
         if (!string.IsNullOrWhiteSpace(node.Extends))
         {
@@ -167,6 +167,16 @@ public partial class SchemaDefinitionVisitor : NoOpExpressionVisitor
                 }
             }
         }
+    }
+
+    private void RegisterDefinition(Node node, string name, TextSpan? nameSpan)
+    {
+        if (!Registry.TryRegister(name, node))
+            throw new QuerySyntaxException(
+                $"Schema '{name}' is already defined. Schema names must be unique within a query batch.",
+                nameSpan,
+                DiagnosticCode.MQ4009_InvalidSchemaName
+            );
     }
 
     private void ValidateTextFieldSchemaReference(
@@ -524,14 +534,8 @@ public partial class SchemaDefinitionVisitor : NoOpExpressionVisitor
 
     private void ValidateSchemaReference(string referencedName, string referencingName, TextSpan span)
     {
-        try
-        {
-            Registry.ValidateReference(referencedName, referencingName);
-        }
-        catch (InvalidOperationException exception)
-        {
-            throw new QuerySyntaxException(exception.Message, span, exception);
-        }
+        if (Registry.GetInvalidReference(referencedName, referencingName) is { } error)
+            throw new QuerySyntaxException(error.Message, span, error.Code);
     }
 
     private void ValidateFieldReferences(
@@ -868,29 +872,30 @@ public partial class SchemaDefinitionVisitor : NoOpExpressionVisitor
         if (string.IsNullOrWhiteSpace(parentName))
             return;
 
+        var referenceSpan = GetInheritanceSpan(childSchemaName, parentName);
+        ValidateSchemaReference(parentName, childSchemaName, referenceSpan);
+
         if (
             !Registry.TryGetSchema(parentName, out var registration)
             || registration?.Node is not BinarySchemaNode parent
         )
             throw new QuerySyntaxException(
-                $"Binary schema '{childSchemaName}' extends undefined or non-binary schema '{parentName}'.",
-                GetInheritanceSpan(childSchemaName, parentName),
+                $"Binary schema '{childSchemaName}' extends non-binary schema '{parentName}'.",
+                referenceSpan,
                 DiagnosticCode.MQ2030_UnsupportedSyntax
             );
-
-        ValidateSchemaReference(parentName, childSchemaName, GetInheritanceSpan(childSchemaName, parentName));
 
         if (parent.IsGeneric)
             throw InvalidGenericSchemaReference(
                 $"Binary schema '{childSchemaName}' cannot extend generic schema '{parent.Name}' without type arguments.",
-                GetInheritanceSpan(childSchemaName, parentName)
+                referenceSpan
             );
 
         if (!inheritancePath.Add(parent.Name))
             throw new QuerySyntaxException(
                 $"Binary schema inheritance contains a cycle involving '{parent.Name}'.",
-                GetInheritanceSpan(childSchemaName, parentName),
-                DiagnosticCode.MQ2030_UnsupportedSyntax
+                referenceSpan,
+                DiagnosticCode.MQ4004_CircularSchemaReference
             );
 
         try

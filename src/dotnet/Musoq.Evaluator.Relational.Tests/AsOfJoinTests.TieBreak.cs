@@ -209,7 +209,7 @@ public partial class AsOfJoinTests
 
         AssertErrorEnvelope(
             ex,
-            DiagnosticCode.MQ3039_AsOfJoinInequalityMustReferenceBothSides,
+            DiagnosticCode.MQ3119_AsOfJoinTieBreakRequiresRightSide,
             DiagnosticPhase.Bind,
             "right-side"
         );

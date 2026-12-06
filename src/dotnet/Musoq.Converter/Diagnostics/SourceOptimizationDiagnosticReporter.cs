@@ -11,12 +11,18 @@ namespace Musoq.Converter.Build;
 
 internal static class SourceOptimizationDiagnosticReporter
 {
-    public static void Report(PlanningResult planningResult, DiagnosticContext diagnosticContext)
+    public static void Report(
+        PlanningResult planningResult,
+        PlanningContext planningContext,
+        DiagnosticContext diagnosticContext
+    )
     {
         ArgumentNullException.ThrowIfNull(planningResult);
+        ArgumentNullException.ThrowIfNull(planningContext);
         ArgumentNullException.ThrowIfNull(diagnosticContext);
 
         var reported = new HashSet<SourceOptimizationDiagnosticKey>();
+        Dictionary<string, TextSpan>? sourceSpans = null;
         foreach (var candidate in CollectWarnings(planningResult))
         {
             var key = new SourceOptimizationDiagnosticKey(
@@ -29,11 +35,12 @@ internal static class SourceOptimizationDiagnosticReporter
             if (!reported.Add(key))
                 continue;
 
-            diagnosticContext.ReportWarning(
-                DiagnosticCode.MQ5013_SourceContractWarning,
-                CreateMessage(candidate.SourceContextId, candidate.SourcePlan, candidate.Diagnostic),
-                TextSpan.Empty
-            );
+            sourceSpans ??= SourcePlanningDiagnosticReporter.ResolveSourceSpans(planningContext);
+            var message = CreateMessage(candidate.SourceContextId, candidate.SourcePlan, candidate.Diagnostic);
+            if (sourceSpans.TryGetValue(candidate.SourceContextId, out var span))
+                diagnosticContext.ReportWarning(DiagnosticCode.MQ5013_SourceContractWarning, message, span);
+            else
+                diagnosticContext.ReportWarning(DiagnosticCode.MQ5013_SourceContractWarning, message);
         }
     }
 
@@ -79,19 +86,8 @@ internal static class SourceOptimizationDiagnosticReporter
 
         return string.Create(
             CultureInfo.InvariantCulture,
-            $"Source optimization warning for {FormatSourceTarget(sourceContextId, sourcePlan.ExecutionPlan.Identity)}: {diagnostic.Message}{details}"
+            $"Source optimization warning for {SourcePlanningDiagnosticReporter.FormatSourceTarget(sourceContextId, sourcePlan.ExecutionPlan.Identity)}: {diagnostic.Message}{details}"
         );
-    }
-
-    private static string FormatSourceTarget(string sourceContextId, SourceIdentity identity)
-    {
-        if (string.IsNullOrWhiteSpace(identity.SchemaName) || string.IsNullOrWhiteSpace(identity.MethodName))
-            return sourceContextId;
-
-        var alias = string.IsNullOrWhiteSpace(identity.Alias) ? string.Empty : $" as {identity.Alias}";
-        var id = string.IsNullOrWhiteSpace(identity.SourceContextId) ? sourceContextId : identity.SourceContextId;
-
-        return $"#{identity.SchemaName}.{identity.MethodName}(){alias} [{id}]";
     }
 
     private sealed record SourceOptimizationDiagnosticCandidate(

@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using Musoq.Evaluator.Exceptions;
+using Musoq.Evaluator.Helpers;
 using Musoq.Evaluator.Resources;
 using Musoq.Evaluator.Tables;
 using Musoq.Evaluator.TemporarySchemas;
 using Musoq.Evaluator.Utils.Symbols;
+using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Nodes;
 using Musoq.Schema.Exceptions;
 using Musoq.Schema.Reflection;
@@ -44,20 +46,14 @@ public partial class BuildMetadataAndInferTypesVisitor
                     "Interpret function source must provide a type parameter in this branch."
                 );
 
-            _interpretationSchemasByAlias[_sourceBinding.QueryAlias] = schemaName;
-
-            var isPartialInterpret = IsPartialResultInterpretFunction(node.Identifier);
-            var interpretTable = isPartialInterpret
-                ? CreatePartialInterpretTable(schemaName)
-                : CreateInterpretTable(schemaName);
-
+            var schemaSpan = node.TypeParameterSpan ?? node.MethodSpan ?? node.SpanOrEmpty();
             var schemaRegistration =
                 SchemaRegistry?.TryGetSchema(schemaName, out var registeredSchema) == true ? registeredSchema : null;
             if (schemaRegistration == null)
                 throw new UnknownInterpretationSchemaException(
                     schemaName,
                     $"Interpretation schema '{schemaName}' is not defined.",
-                    node.SpanOrEmpty()
+                    schemaSpan
                 );
 
             var isTextSchema =
@@ -67,12 +63,15 @@ public partial class BuildMetadataAndInferTypesVisitor
                 || node.Identifier.Equals("TryParse", StringComparison.OrdinalIgnoreCase)
                 || node.Identifier.Equals("PartialParse", StringComparison.OrdinalIgnoreCase);
             if (isParse != isTextSchema)
+            {
+                var requiredKind = isParse ? "text" : "binary";
+                var actualKind = isTextSchema ? "text" : "binary";
                 throw new QuerySyntaxException(
-                    isParse
-                        ? $"{node.Identifier} requires a text interpretation schema."
-                        : $"{node.Identifier} requires a binary interpretation schema.",
-                    args.SpanOrEmpty()
+                    $"{node.Identifier} requires a {requiredKind} interpretation schema, but '{schemaName}' is {actualKind}.",
+                    schemaSpan,
+                    DiagnosticCode.MQ3005_TypeMismatch
                 );
+            }
 
             var expectedArgumentCount = node.Identifier.Equals("InterpretAt", StringComparison.OrdinalIgnoreCase)
                 ? 2
@@ -80,25 +79,29 @@ public partial class BuildMetadataAndInferTypesVisitor
             if (args.Args.Length != expectedArgumentCount)
                 throw new QuerySyntaxException(
                     $"{node.Identifier}<{schemaName}> expects {expectedArgumentCount} argument{(expectedArgumentCount == 1 ? string.Empty : "s")}, but received {args.Args.Length}.",
-                    args.Span
+                    args.Span,
+                    DiagnosticCode.MQ3087_InvalidCallableArity
                 );
 
             var dataType = args.Args[0].ReturnType;
             if (expectedArgumentCount == 2)
                 InterpretationOffsetBinding.RequireInt(args.Args[1]);
-            var dataTypeIsCompatible =
-                dataType == null
-                || dataType == typeof(object)
-                || (isTextSchema ? dataType == typeof(string) : dataType == typeof(byte[]));
-            if (!dataTypeIsCompatible)
+            var requiredType = isTextSchema ? typeof(string) : typeof(byte[]);
+            if (dataType != null && dataType != typeof(object) && dataType != requiredType)
+            {
+                var actualType = dataType is NullNode.NullType ? "null" : EvaluationHelper.GetCastableType(dataType);
                 throw new QuerySyntaxException(
-                    isTextSchema
-                        ? $"{node.Identifier}<{schemaName}> requires a string source value."
-                        : $"{node.Identifier}<{schemaName}> requires a byte-array source value.",
-                    args.Args[0].SpanOrEmpty()
+                    $"{node.Identifier}<{schemaName}> requires {EvaluationHelper.GetCastableType(requiredType)} input, but received {actualType}.",
+                    args.Args[0].SpanOrEmpty(),
+                    DiagnosticCode.MQ3005_TypeMismatch
                 );
-            Type? returnType = null;
-            returnType = schemaRegistration.GeneratedType;
+            }
+            _interpretationSchemasByAlias[_sourceBinding.QueryAlias] = schemaName;
+            var isPartialInterpret = IsPartialResultInterpretFunction(node.Identifier);
+            var interpretTable = isPartialInterpret
+                ? CreatePartialInterpretTable(schemaName)
+                : CreateInterpretTable(schemaRegistration, schemaSpan);
+            var returnType = schemaRegistration.GeneratedType;
             if (returnType != null && isPartialInterpret)
                 returnType = typeof(Schema.Interpreters.PartialInterpretResult<>).MakeGenericType(returnType);
 
@@ -150,13 +153,7 @@ public partial class BuildMetadataAndInferTypesVisitor
         }
 
         if (IsInterpretFunction(node.Identifier) && node.TypeParameter == null)
-        {
-            ThrowIfOldInterpretSyntax(node.Identifier, node.Args);
-            throw new QuerySyntaxException(
-                $"The {node.Identifier} source requires a schema type parameter, for example {node.Identifier}<Schema>(data).",
-                node.SpanOrEmpty()
-            );
-        }
+            throw MissingInterpretationSchemaParameter(node.Identifier, node.Args, node.MethodSpan);
 
         // A function-shaped FROM item is not necessarily a datasource.  Reject
         // named arguments before standalone function resolution so an unknown
@@ -219,7 +216,8 @@ public partial class BuildMetadataAndInferTypesVisitor
             node.InSourcePosition,
             hasExternallyProvidedTypes
         );
-        aliasedSchemaFromNode.WithMethodSpan(sourceSpan);
+        if (node.MethodSpan is { } sourceNameSpan)
+            aliasedSchemaFromNode.WithMethodSpan(sourceNameSpan);
         if (!sourceSpan.IsEmpty)
             aliasedSchemaFromNode.WithSpan(sourceSpan);
         var queryId = node.InSourcePosition.ToString(System.Globalization.CultureInfo.InvariantCulture);

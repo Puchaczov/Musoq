@@ -59,7 +59,7 @@ internal sealed partial class PhysicalLoweringImplementation
             SourceEntityShape source => source with { Fields = fields },
             GeneratedRowShape generated => generated with { Fields = fields },
             TableRowShape tableRow => tableRow with { Fields = fields },
-            ValuesRowShape values => new ValuesRowShape(values.Alias, values.GeneratedShape with { Fields = fields }),
+            ValuesRowShape values => values with { Fields = fields },
             _ => shape,
         };
     }

@@ -88,10 +88,10 @@ public partial class BuildMetadataAndInferTypesVisitor
         {
             ValidateExpressionIsPrimitive(qualify.Expression, "QUALIFY");
             ValidateExpressionIsBoolean(qualify.Expression, "QUALIFY");
-            ValidateQualifyReferencesWindowFunction(qualify);
+            ValidateQualifyReferencesWindowFunction(qualify, node.Qualify ?? qualify);
         }
         if (groupBy != null)
-            ValidateGroupBySemantics(select, groupBy);
+            ValidateGroupBySemantics(select, groupBy, node.GroupBy != null);
 
         long? skipValue = skip?.Expression is IntegerNode skipInt
             ? Convert.ToInt64(skipInt.ObjValue, System.Globalization.CultureInfo.InvariantCulture)

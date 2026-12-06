@@ -19,6 +19,8 @@ public class AllColumnsNode(
 
     public string? LikePattern { get; } = likePattern;
 
+    public TextSpan? LikePatternSpan { get; init; }
+
     public bool IsNotLike { get; } = isNotLike;
 
     public string[]? ExcludeColumns { get; } = excludeColumns;

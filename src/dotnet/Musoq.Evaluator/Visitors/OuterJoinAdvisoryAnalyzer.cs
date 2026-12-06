@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Musoq.Evaluator.Utils;
+using Musoq.Parser;
 using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Nodes;
 using Musoq.Parser.Nodes.From;
@@ -9,6 +10,15 @@ namespace Musoq.Evaluator.Visitors;
 
 internal static class OuterJoinAdvisoryAnalyzer
 {
+    internal static bool RejectsMissingRow(SemanticAdvisoryContext context, Node predicate, string alias)
+    {
+        var variables = context.Metadata.ScriptVariableDefinitions.ToDictionary(
+            static definition => definition.Name,
+            StringComparer.Ordinal
+        );
+        return !EvaluateMissingRow(predicate, alias, variables).CanBeTrue;
+    }
+
     public static void Analyze(SemanticAdvisoryContext context)
     {
         var sourceColumns = CreateSourceColumnMap(context.Metadata.SourceContracts);
@@ -61,9 +71,21 @@ internal static class OuterJoinAdvisoryAnalyzer
             context.Report(
                 DiagnosticCode.MQ5019_NullRejectingOuterJoinFilter,
                 ErrorCatalog.GetMessage(DiagnosticCode.MQ5019_NullRejectingOuterJoinFilter, alias.Name),
-                missingRow.RejectingNode?.Span ?? predicate.Span
+                GetRejectingPredicateSpan(missingRow.RejectingNode ?? predicate)
             );
         }
+    }
+
+    private static TextSpan GetRejectingPredicateSpan(Node predicate)
+    {
+        var span = predicate.Span;
+        foreach (var column in EnumerateNodes(predicate).OfType<AccessColumnNode>())
+        {
+            if (span.Contains(column.Span))
+                span = span.Through(column.FullSpan);
+        }
+
+        return span;
     }
 
     private static void ReportAmbiguousNullChecks(
@@ -73,12 +95,19 @@ internal static class OuterJoinAdvisoryAnalyzer
         IReadOnlyDictionary<string, IReadOnlyDictionary<string, BoundSchemaColumn>> sourceColumns
     )
     {
+        if (alias.SourceNodeId == null || !sourceColumns.TryGetValue(alias.SourceNodeId, out var columns))
+            return;
+
         foreach (var node in EnumerateNodes(predicate))
         {
             if (
                 node is not IsNullNode { IsNegated: false, Expression: AccessColumnNode column }
                 || !string.Equals(column.Alias, alias.Name, StringComparison.OrdinalIgnoreCase)
-                || !IsOriginalNullable(sourceColumns, column.Alias, column.Name)
+                || !columns.TryGetValue(column.Name, out var metadata)
+                || !metadata.IsNullable
+                || alias.MatchPredicates.Exists(match =>
+                    RequiresNonNullMatchOperand(match.Predicate, column, match.Type)
+                )
             )
                 continue;
 
@@ -90,15 +119,30 @@ internal static class OuterJoinAdvisoryAnalyzer
         }
     }
 
-    private static bool IsOriginalNullable(
-        IReadOnlyDictionary<string, IReadOnlyDictionary<string, BoundSchemaColumn>> sourceColumns,
-        string alias,
-        string column
-    )
+    private static bool RequiresNonNullMatchOperand(Node predicate, AccessColumnNode column, JoinType joinType)
     {
-        return sourceColumns.TryGetValue(alias, out var columns)
-            && columns.TryGetValue(column, out var metadata)
-            && metadata.IsNullable;
+        return predicate switch
+        {
+            EqualityNode equality => IsSameColumn(equality.Left, column) || IsSameColumn(equality.Right, column),
+            BinaryNode inequality
+                when joinType == JoinType.AsOfLeft
+                    && inequality is GreaterNode or LessNode or GreaterOrEqualNode or LessOrEqualNode => IsSameColumn(
+                inequality.Left,
+                column
+            ) || IsSameColumn(inequality.Right, column),
+            AndNode and => RequiresNonNullMatchOperand(and.Left, column, joinType)
+                || RequiresNonNullMatchOperand(and.Right, column, joinType),
+            OrNode or => RequiresNonNullMatchOperand(or.Left, column, joinType)
+                && RequiresNonNullMatchOperand(or.Right, column, joinType),
+            _ => false,
+        };
+    }
+
+    private static bool IsSameColumn(Node operand, AccessColumnNode column)
+    {
+        return operand is AccessColumnNode candidate
+            && string.Equals(candidate.Alias, column.Alias, StringComparison.Ordinal)
+            && string.Equals(candidate.Name, column.Name, StringComparison.Ordinal);
     }
 
     private static IReadOnlyDictionary<string, OptionalAlias> CollectOptionalAliases(FromNode from)
@@ -122,17 +166,22 @@ internal static class OuterJoinAdvisoryAnalyzer
                 CollectOptionalAliases(apply.Apply, aliases);
                 return;
             case JoinFromNode join:
-                AddOptionalJoinAliases(join.JoinType, join.Source, join.With, aliases);
+                AddOptionalJoinAliases((join.JoinType, join.Expression), join.Source, join.With, aliases);
                 CollectOptionalAliases(join.Source, aliases);
                 CollectOptionalAliases(join.With, aliases);
                 return;
             case JoinSourcesTableFromNode join:
-                AddOptionalJoinAliases(join.JoinType, join.First, join.Second, aliases);
+                AddOptionalJoinAliases((join.JoinType, join.Expression), join.First, join.Second, aliases);
                 CollectOptionalAliases(join.First, aliases);
                 CollectOptionalAliases(join.Second, aliases);
                 return;
             case JoinInMemoryWithSourceTableFromNode join:
-                AddOptionalJoinAliases(join.JoinType, join.InMemoryTableAlias, join.SourceTable, aliases);
+                AddOptionalJoinAliases(
+                    (join.JoinType, join.Expression),
+                    join.InMemoryTableAlias,
+                    join.SourceTable,
+                    aliases
+                );
                 CollectOptionalAliases(join.SourceTable, aliases);
                 return;
             case ApplyFromNode apply:
@@ -156,46 +205,71 @@ internal static class OuterJoinAdvisoryAnalyzer
     }
 
     private static void AddOptionalJoinAliases(
-        JoinType joinType,
+        (JoinType Type, Node Predicate) join,
         FromNode first,
         FromNode second,
         IDictionary<string, OptionalAlias> aliases
     )
     {
-        if (joinType is JoinType.OuterRight or JoinType.OuterFull)
-            AddAliases(first, aliases);
+        if (join.Type is JoinType.OuterRight or JoinType.OuterFull)
+            AddAliases(first, aliases, join.Type == JoinType.OuterRight ? join : null);
 
-        if (joinType is JoinType.OuterLeft or JoinType.AsOfLeft or JoinType.OuterFull)
-            AddAliases(second, aliases);
+        AddOptionalRightAliases(join, second, aliases);
     }
 
     private static void AddOptionalJoinAliases(
-        JoinType joinType,
+        (JoinType Type, Node Predicate) join,
         string firstAlias,
         FromNode second,
         IDictionary<string, OptionalAlias> aliases
     )
     {
-        if (joinType is JoinType.OuterRight or JoinType.OuterFull)
-            AddAlias(firstAlias, aliases);
+        if (join.Type is JoinType.OuterRight or JoinType.OuterFull)
+            AddAlias((firstAlias, null), aliases, join.Type == JoinType.OuterRight ? join : null);
 
-        if (joinType is JoinType.OuterLeft or JoinType.AsOfLeft or JoinType.OuterFull)
-            AddAliases(second, aliases);
+        AddOptionalRightAliases(join, second, aliases);
     }
 
-    private static void AddAliases(FromNode from, IDictionary<string, OptionalAlias> aliases)
+    private static void AddOptionalRightAliases(
+        (JoinType Type, Node Predicate) join,
+        FromNode right,
+        IDictionary<string, OptionalAlias> aliases
+    )
+    {
+        if (join.Type is JoinType.OuterLeft or JoinType.AsOfLeft or JoinType.OuterFull)
+            AddAliases(right, aliases, join.Type == JoinType.OuterFull ? null : join);
+    }
+
+    private static void AddAliases(
+        FromNode from,
+        IDictionary<string, OptionalAlias> aliases,
+        (JoinType Type, Node Predicate)? match = null
+    )
     {
         foreach (var alias in EnumerateAliases(from))
-            AddAlias(alias, aliases);
+            AddAlias(alias, aliases, match);
     }
 
-    private static void AddAlias(string alias, IDictionary<string, OptionalAlias> aliases)
+    private static void AddAlias(
+        (string Name, string? SourceNodeId) alias,
+        IDictionary<string, OptionalAlias> aliases,
+        (JoinType Type, Node Predicate)? match
+    )
     {
-        if (!string.IsNullOrWhiteSpace(alias))
-            aliases.TryAdd(alias, new OptionalAlias(alias));
+        if (string.IsNullOrWhiteSpace(alias.Name))
+            return;
+
+        if (!aliases.TryGetValue(alias.Name, out var optionalAlias))
+        {
+            optionalAlias = new OptionalAlias(alias.Name, alias.SourceNodeId);
+            aliases.Add(alias.Name, optionalAlias);
+        }
+
+        if (match is { } predicate)
+            optionalAlias.MatchPredicates.Add(predicate);
     }
 
-    private static IEnumerable<string> EnumerateAliases(FromNode from)
+    private static IEnumerable<(string Name, string? SourceNodeId)> EnumerateAliases(FromNode from)
     {
         switch (from)
         {
@@ -214,11 +288,13 @@ internal static class OuterJoinAdvisoryAnalyzer
             case ApplySourcesTableFromNode apply:
                 return EnumerateAliases(apply.First).Concat(EnumerateAliases(apply.Second));
             case JoinInMemoryWithSourceTableFromNode join:
-                return new[] { join.InMemoryTableAlias }.Concat(EnumerateAliases(join.SourceTable));
+                return EnumerateAliases(join.SourceTable).Prepend((join.InMemoryTableAlias, null));
             case ApplyInMemoryWithSourceTableFromNode apply:
-                return new[] { apply.InMemoryTableAlias }.Concat(EnumerateAliases(apply.SourceTable));
+                return EnumerateAliases(apply.SourceTable).Prepend((apply.InMemoryTableAlias, null));
             default:
-                return string.IsNullOrWhiteSpace(from.Alias) ? [] : [from.Alias];
+                return string.IsNullOrWhiteSpace(from.Alias)
+                    ? []
+                    : [(from.Alias, from is SchemaFromNode source ? source.Id : null)];
         }
     }
 
@@ -227,8 +303,7 @@ internal static class OuterJoinAdvisoryAnalyzer
     )
     {
         return contracts
-            .Where(static contract => !string.IsNullOrWhiteSpace(contract.Identity.Alias))
-            .GroupBy(static contract => contract.Identity.Alias, StringComparer.OrdinalIgnoreCase)
+            .GroupBy(static contract => contract.SourceNodeId, StringComparer.Ordinal)
             .ToDictionary(
                 static group => group.Key,
                 static group =>
@@ -241,7 +316,7 @@ internal static class OuterJoinAdvisoryAnalyzer
                                 static group => group.First(),
                                 StringComparer.OrdinalIgnoreCase
                             ),
-                StringComparer.OrdinalIgnoreCase
+                StringComparer.Ordinal
             );
     }
 
@@ -405,7 +480,10 @@ internal static class OuterJoinAdvisoryAnalyzer
             && string.Equals(identifier.Name, alias, StringComparison.OrdinalIgnoreCase);
     }
 
-    private readonly record struct OptionalAlias(string Name);
+    private readonly record struct OptionalAlias(string Name, string? SourceNodeId)
+    {
+        public List<(JoinType Type, Node Predicate)> MatchPredicates { get; } = [];
+    }
 
     [Flags]
     private enum MissingTruth

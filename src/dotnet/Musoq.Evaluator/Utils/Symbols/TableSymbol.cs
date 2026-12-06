@@ -156,7 +156,9 @@ public class TableSymbol : Symbol
         return columns.ToArray();
     }
 
-    public TableSymbol MergeSymbols(TableSymbol other)
+    public TableSymbol MergeSymbols(TableSymbol other) => MergeSymbols(other, null);
+
+    internal TableSymbol MergeSymbols(TableSymbol other, string? fullTableName)
     {
         ArgumentNullException.ThrowIfNull(other);
         var symbol = new TableSymbol();
@@ -167,7 +169,7 @@ public class TableSymbol : Symbol
         AddTableBindings(other, symbol, compoundTableColumns, other._orders);
 
         symbol.SetFullBinding(
-            string.Concat(symbol._orders),
+            fullTableName ?? string.Concat(symbol._orders),
             new DynamicTable(
                 compoundTableColumns.ToArray(),
                 caseSensitive: IsCaseSensitiveTable(FullTable) || IsCaseSensitiveTable(other.FullTable)

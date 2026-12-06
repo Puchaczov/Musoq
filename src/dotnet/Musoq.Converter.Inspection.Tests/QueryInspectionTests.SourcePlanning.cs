@@ -5,6 +5,8 @@ using System.Linq;
 using System.Reflection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Converter.Tests.Schema;
+using Musoq.Evaluator;
+using Musoq.Parser;
 using Musoq.Parser.Diagnostics;
 using Musoq.Schema;
 using Musoq.Schema.DataSources;
@@ -14,6 +16,52 @@ namespace Musoq.Converter.Tests;
 
 public partial class QueryInspectionTests
 {
+    private const string CorrelatedPlanningDiagnosticQuery =
+        "select case when o.Name = 'x' then (select i.Name from #planning.items() i where i.Value > o.Value) "
+        + "else 'none' end from #planning.items() o";
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void QueryIntentHints_PreserveDatasourcePlanningAndDoNotOpenRows(bool acceptPlan)
+    {
+        const string query = "select p.Name from #planning.items() p where p.Value >= 1 take 1";
+        SourcePlanResult Plan(SourcePlanRequest request) =>
+            acceptPlan
+                ? SourcePlanResult.AcceptAll(request)
+                : SourcePlanResult.RejectAll(request) with
+                {
+                    Diagnostics = [OptimizationDiagnostic.Warning("test declines pushdown")],
+                };
+
+        var withoutHints = new PlanningSchemaProvider(Plan);
+        var withHints = new PlanningSchemaProvider(Plan);
+        var options = new CompilationOptions().WithQueryIntentHints();
+        const string assembly = nameof(QueryIntentHints_PreserveDatasourcePlanningAndDoNotOpenRows);
+        var baseline = InstanceCreator.CompileForInspection(query, assembly, withoutHints, _loggerResolver);
+        var candidate = InstanceCreator.CompileForInspection(query, assembly, withHints, _loggerResolver, options);
+
+        Assert.AreEqual(1, withoutHints.DescribeCount);
+        Assert.AreEqual(withoutHints.DescribeCount, withHints.DescribeCount);
+        Assert.HasCount(1, withoutHints.Requests);
+        Assert.HasCount(1, withHints.Requests);
+        Assert.AreEqual(withoutHints.Requests.Single().Identity, withHints.Requests.Single().Identity);
+        Assert.AreEqual(withoutHints.Requests.Single().Take, withHints.Requests.Single().Take);
+        Assert.IsEmpty(withoutHints.ExecutionPlans);
+        Assert.IsEmpty(withHints.ExecutionPlans);
+        Assert.AreEqual(baseline.PlanningText, candidate.PlanningText);
+        Assert.AreEqual(baseline.ExecutionPlanText, candidate.ExecutionPlanText);
+        Assert.AreEqual(baseline.GeneratedCSharpCode, candidate.GeneratedCSharpCode);
+        CollectionAssert.AreEqual(
+            baseline.Warnings.Select(warning => (warning.Code, warning.Message, warning.Span)).ToArray(),
+            candidate.Warnings.Select(warning => (warning.Code, warning.Message, warning.Span)).ToArray()
+        );
+        Assert.AreEqual(
+            "unorderedTake",
+            candidate.Diagnostics.Single(diagnostic => diagnostic.Severity == DiagnosticSeverity.Hint).Arguments["rule"]
+        );
+    }
+
     [TestMethod]
     public void CompileForInspection_WhenSourceAcceptsSourceLocalOrderSkipTake_ShouldReportAcceptedPlan()
     {
@@ -74,13 +122,15 @@ public partial class QueryInspectionTests
     [TestMethod]
     public void CompileWithDiagnostics_WhenSourceReportsOptimizationWarning_ShouldExposeSourceWarning()
     {
+        const string query = "select p.Name from #planning.items() p";
+        const string source = "#planning.items()";
         var provider = new PlanningSchemaProvider(static request =>
         {
             var rejected = SourcePlanResult.RejectAll(request);
             return rejected with { Diagnostics = [OptimizationDiagnostic.Warning("source declined ordering")] };
         });
         var result = InstanceCreator.CompileWithDiagnostics(
-            "select p.Name from #planning.items() p",
+            query,
             Guid.NewGuid().ToString(),
             provider,
             _loggerResolver
@@ -89,8 +139,13 @@ public partial class QueryInspectionTests
         var warning = result.Warnings.Single(item => item.Code == DiagnosticCode.MQ5013_SourceContractWarning);
 
         Assert.IsTrue(result.Succeeded);
+        using var compiled = result.CompiledQuery;
+        Assert.AreEqual(DiagnosticSeverity.Warning, warning.Severity);
+        Assert.AreEqual(DiagnosticPhase.Bind, warning.Phase);
+        Assert.AreEqual(DiagnosticSourceKind.Query, warning.SourceKind);
         Assert.Contains("Source optimization warning", warning.Message);
         Assert.Contains("source declined ordering", warning.Message);
+        Assert.AreEqual(new TextSpan(query.IndexOf(source, StringComparison.Ordinal), source.Length), warning.Span);
     }
 
     [TestMethod]
@@ -134,6 +189,147 @@ public partial class QueryInspectionTests
 
         Assert.IsTrue(result.Succeeded);
         Assert.IsFalse(result.Warnings.Any(static item => item.Code == DiagnosticCode.MQ5013_SourceContractWarning));
+    }
+
+    [TestMethod]
+    public void CompileWithDiagnostics_WhenCorrelatedSourceReportsWarning_PreservesTheInnerInvocation()
+    {
+        const string innerSource = "#planning.items()";
+        var provider = new PlanningSchemaProvider(static request =>
+            SourcePlanResult.RejectAll(request) with
+            {
+                Diagnostics =
+                    request.Identity.Alias == "i" ? [OptimizationDiagnostic.Warning("Inner scan warning.")] : [],
+            }
+        );
+
+        var result = InstanceCreator.CompileWithDiagnostics(
+            CorrelatedPlanningDiagnosticQuery,
+            nameof(CompileWithDiagnostics_WhenCorrelatedSourceReportsWarning_PreservesTheInnerInvocation),
+            provider,
+            _loggerResolver
+        );
+
+        Assert.IsTrue(result.Succeeded, string.Join(" | ", result.Diagnostics));
+        using var compiled = result.CompiledQuery;
+        Assert.HasCount(1, result.Warnings, string.Join(" | ", result.Diagnostics));
+        var warning = result.Warnings.Single();
+        Assert.AreEqual(DiagnosticCode.MQ5013_SourceContractWarning, warning.Code);
+        Assert.AreEqual(DiagnosticSeverity.Warning, warning.Severity);
+        Assert.AreEqual(DiagnosticPhase.Bind, warning.Phase);
+        Assert.AreEqual(DiagnosticSourceKind.Query, warning.SourceKind);
+        Assert.Contains("Inner scan warning.", warning.Message);
+        Assert.AreEqual(
+            new TextSpan(
+                CorrelatedPlanningDiagnosticQuery.IndexOf(innerSource, StringComparison.Ordinal),
+                innerSource.Length
+            ),
+            warning.Span
+        );
+    }
+
+    [TestMethod]
+    public void CompileWithDiagnostics_WhenCorrelatedSourceReportsContractError_RejectsCompilation()
+    {
+        const string innerSource = "#planning.items()";
+        var provider = new PlanningSchemaProvider(static request =>
+            SourcePlanResult.RejectAll(request) with
+            {
+                ContractDiagnostics =
+                    request.Identity.Alias == "i"
+                        ? [SourceContractDiagnostic.Error("Inner scan contract error.", "InnerContract")]
+                        : [],
+            }
+        );
+
+        var result = InstanceCreator.CompileWithDiagnostics(
+            CorrelatedPlanningDiagnosticQuery,
+            nameof(CompileWithDiagnostics_WhenCorrelatedSourceReportsContractError_RejectsCompilation),
+            provider,
+            _loggerResolver
+        );
+
+        Assert.IsFalse(result.Succeeded, string.Join(" | ", result.Diagnostics));
+        var error = result.Errors.Single();
+        Assert.AreEqual(DiagnosticCode.MQ3071_SourceContractError, error.Code, error.ToDetailedString());
+        Assert.AreEqual(DiagnosticSeverity.Error, error.Severity);
+        Assert.AreEqual(DiagnosticPhase.Bind, error.Phase);
+        Assert.AreEqual(DiagnosticSourceKind.Query, error.SourceKind);
+        Assert.AreEqual(
+            new TextSpan(
+                CorrelatedPlanningDiagnosticQuery.IndexOf(innerSource, StringComparison.Ordinal),
+                innerSource.Length
+            ),
+            error.Span
+        );
+        Assert.Contains("Inner scan contract error.", error.Message);
+        Assert.Contains("sourceCode=InnerContract", error.Message);
+        Assert.Contains("origin=TryPlanSource", error.Message);
+    }
+
+    [TestMethod]
+    [DataRow(SourceContractDiagnosticSeverity.Warning)]
+    [DataRow(SourceContractDiagnosticSeverity.Info)]
+    public void CompileWithDiagnostics_WhenSourceReportsGeneralContractAdvice_UsesItsInvocation(
+        SourceContractDiagnosticSeverity severity
+    )
+    {
+        const string query = "select p.Name from #planning.items() p";
+        const string source = "#planning.items()";
+        var provider = new PlanningSchemaProvider(request =>
+            SourcePlanResult.RejectAll(request) with
+            {
+                ContractDiagnostics =
+                [
+                    new SourceContractDiagnostic(severity, "Provider contract advisory.", "TestContract"),
+                ],
+            }
+        );
+        var result = InstanceCreator.CompileWithDiagnostics(
+            query,
+            nameof(CompileWithDiagnostics_WhenSourceReportsGeneralContractAdvice_UsesItsInvocation),
+            provider,
+            _loggerResolver
+        );
+
+        Assert.IsTrue(result.Succeeded, string.Join(" | ", result.Diagnostics));
+        using var compiled = result.CompiledQuery;
+        if (severity == SourceContractDiagnosticSeverity.Info)
+        {
+            Assert.IsEmpty(result.Diagnostics);
+            return;
+        }
+
+        var warning = result.Warnings.Single();
+        Assert.AreEqual(DiagnosticCode.MQ5013_SourceContractWarning, warning.Code);
+        Assert.AreEqual(DiagnosticSeverity.Warning, warning.Severity);
+        Assert.AreEqual(DiagnosticPhase.Bind, warning.Phase);
+        Assert.AreEqual(DiagnosticSourceKind.Query, warning.SourceKind);
+        Assert.Contains("Provider contract advisory.", warning.Message);
+        Assert.Contains("sourceCode=TestContract", warning.Message);
+        Assert.AreEqual(new TextSpan(query.IndexOf(source, StringComparison.Ordinal), source.Length), warning.Span);
+    }
+
+    [TestMethod]
+    public void CompileWithDiagnostics_WhenCorrelatedSourceReportsOnlyInfo_RemainsQuiet()
+    {
+        var provider = new PlanningSchemaProvider(static request =>
+            SourcePlanResult.RejectAll(request) with
+            {
+                Diagnostics = request.Identity.Alias == "i" ? [OptimizationDiagnostic.Info("Inner scan info.")] : [],
+            }
+        );
+
+        var result = InstanceCreator.CompileWithDiagnostics(
+            CorrelatedPlanningDiagnosticQuery,
+            nameof(CompileWithDiagnostics_WhenCorrelatedSourceReportsOnlyInfo_RemainsQuiet),
+            provider,
+            _loggerResolver
+        );
+
+        Assert.IsTrue(result.Succeeded, string.Join(" | ", result.Diagnostics));
+        using var compiled = result.CompiledQuery;
+        Assert.IsEmpty(result.Warnings);
     }
 
     [TestMethod]

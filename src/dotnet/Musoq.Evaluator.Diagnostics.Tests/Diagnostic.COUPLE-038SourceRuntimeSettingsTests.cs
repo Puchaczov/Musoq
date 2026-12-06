@@ -15,6 +15,49 @@ public sealed class DiagnosticCouple038SourceRuntimeSettingsTests
     private static readonly CompilationOptions CompilationOptions = new(usePrimitiveTypeValidation: false);
 
     [TestMethod]
+    [DataRow("select Token from #settings.items()", "#settings.items()")]
+    [DataRow("couple #settings.items with settings prod as ProdItems; select Token from proditems() p", "proditems()")]
+    public void MissingSetting_CompilationIdentifiesTheAuthoredInvocation(string query, string invocation)
+    {
+        var result = InstanceCreator.CompileWithDiagnostics(
+            query,
+            nameof(MissingSetting_CompilationIdentifiesTheAuthoredInvocation),
+            new SourceRuntimeSettingsLifecycleTestsFixtures.SettingsSchemaProvider(declareRequirement: true),
+            new TestsLoggerResolver(),
+            CompilationOptions
+        );
+
+        Assert.IsFalse(result.Succeeded);
+        var error = result.Errors.Single();
+        Assert.AreEqual(DiagnosticCode.MQ3067_MissingSourceRuntimeSetting, error.Code, error.ToDetailedString());
+        Assert.AreEqual(DiagnosticSeverity.Error, error.Severity);
+        Assert.AreEqual(DiagnosticPhase.Bind, error.Phase);
+        Assert.AreEqual(DiagnosticSourceKind.Query, error.SourceKind);
+        Assert.Contains("settings.items", error.Message);
+        Assert.Contains("TOKEN", error.Message);
+        Assert.DoesNotContain("prod-token", error.Message);
+        Assert.AreEqual(SpanOf(query, invocation), error.Span);
+    }
+
+    [TestMethod]
+    [DataRow("select Token from #settings.items()")]
+    [DataRow("couple #settings.items with settings prod as ProdItems; select Token from proditems() p")]
+    public void ResolvedSetting_CompilationSucceeds(string query)
+    {
+        var result = InstanceCreator.CompileWithDiagnostics(
+            query,
+            nameof(ResolvedSetting_CompilationSucceeds),
+            new SourceRuntimeSettingsLifecycleTestsFixtures.SettingsSchemaProvider(declareRequirement: true),
+            new TestsLoggerResolver(),
+            new CompilationOptions(sourceRuntimeSettingsResolver: new ProfileSettingsResolver())
+        );
+
+        Assert.IsTrue(result.Succeeded, string.Join(" | ", result.Diagnostics));
+        using var compiled = result.CompiledQuery;
+        Assert.IsEmpty(result.Diagnostics);
+    }
+
+    [TestMethod]
     public void CoupledAliases_WithDifferentProfiles_KeepSettingsIsolatedAcrossSourcePhases()
     {
         var provider = new SourceRuntimeSettingsLifecycleTestsFixtures.SettingsSchemaProvider(declareRequirement: true);
@@ -70,7 +113,7 @@ public sealed class DiagnosticCouple038SourceRuntimeSettingsTests
             DiagnosticCode.MQ3067_MissingSourceRuntimeSetting,
             "missing coupled source runtime setting"
         );
-        var expectedSpan = SpanOf(query, "()");
+        var expectedSpan = SpanOf(query, "proditems()");
 
         Assert.AreEqual(expectedSpan, diagnostic.Span);
         Assert.Contains("TOKEN", diagnostic.Message);

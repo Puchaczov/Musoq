@@ -32,13 +32,14 @@ public static class RecursiveCtePrevalidator
             return;
 
         var graph = new CteDependencyGraphBuilder().Build(cte);
-        if (!graph.HasReachableDependencyCycle)
+        var cycle = graph.ReachableDependencyCycle;
+        if (cycle.Count == 0)
             return;
 
         throw new RecursiveCteValidationException(
             DiagnosticCode.MQ3016_CircularReference,
-            "Reachable CTE definitions contain a circular dependency.",
-            cte.Span
+            $"A reachable CTE has a circular dependency involving {string.Join(" -> ", cycle)}.",
+            graph.GetCte(cycle[0]).AstNode?.NameSpan ?? cte.Span
         );
     }
 

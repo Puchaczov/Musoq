@@ -40,10 +40,10 @@ public partial class BuildMetadataAndInferTypesVisitor
     {
         var index = PopSemanticNode("Visit(ArrayIndexNode).Index");
         var array = PopSemanticNode("Visit(ArrayIndexNode).Array");
-        var elementType =
-            index.ReturnType == typeof(int)
-                ? StructuralProjectionBinding.IndexedElementType(array.ReturnType)
-                : GetLiteralKeyValueType(array.ReturnType, index);
+        var elementType = StructuralProjectionBinding.IndexedElementType(array.ReturnType);
+        if (elementType != null && index.ReturnType != typeof(int))
+            ValidateIndexType(index, node.Index);
+        elementType ??= GetLiteralKeyValueType(array.ReturnType, index);
         if (elementType == null)
         {
             var message = $"Expression '{array}' requires a collection and an integer index.";
@@ -55,6 +55,20 @@ public partial class BuildMetadataAndInferTypesVisitor
         }
 
         PushSemanticNode(new ArrayIndexNode(array, index, elementType).CopySpansFrom(node));
+    }
+
+    private void ValidateIndexType(Node index, Node source)
+    {
+        if (DiagnosticContext?.HasErrors == true && DiagnosticRecovery.HasErrorsWithin(DiagnosticContext, source))
+            return;
+
+        var actualType = index.ReturnType ?? typeof(object);
+        var displayType = actualType is NullNode.NullType ? "null" : EvaluationHelper.GetCastableType(actualType);
+        var location = source.HasSpan ? source : index;
+        if (TryReportTypeMismatch($"The index expression requires int, but received {displayType}.", location))
+            return;
+
+        throw new TypeMismatchException(typeof(int), actualType, location.SpanOrEmpty());
     }
 
     private static Type? GetLiteralKeyValueType(Type? type, Node index) =>

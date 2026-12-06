@@ -456,7 +456,7 @@ The following warnings are active in the core language:
 | `MQ5015_SuspiciousRegexEscape` | Bind | Ordinary source `\b` becomes a backspace before regex evaluation in `RLIKE` or a bound regex-pattern parameter. | Raw `r'\b'`, ordinary `'\\b'`, `[\b]`, and preserved `\d`, `\s`, and `\w` remain quiet. | Use a raw regex literal or double the backslash. |
 | `MQ5016_GlobWildcardInLike` | Bind | A constant `LIKE` pattern uses glob `*`, or path-like `?`, without SQL `%` or `_`. | Dynamic patterns, ordinary prose, SQL wildcards, and patterns with whitespace remain quiet. | Use `%` / `_` for `LIKE`, or `RLIKE` for regex patterns. |
 | `MQ5017_NullComparison` | Bind | `=`, `<>`, `!=`, `<`, `<=`, `>`, or `>=` compares an operand with literal or proven-NULL value in a predicate context. | Projection/order expressions, `IS NULL`, `IS NOT NULL`, and `IS [NOT] DISTINCT FROM` remain quiet. | Use an explicit NULL predicate or null-safe distinctness operator. |
-| `MQ5018_AmbiguousOuterJoinNullCheck` | Bind | `optional_alias.column IS NULL` can mean either a missing outer-join row or a present row whose original nullable column is NULL. | Original non-nullable columns and unknown derived/CTE nullability remain quiet; explicit `alias IS PRESENT` / `IS MISSING` suppresses the warning. | Test row presence or choose a non-nullable presence column. |
+| `MQ5018_AmbiguousOuterJoinNullCheck` | Bind | `optional_alias.column IS NULL` can mean either a missing outer-join row or a present row whose original nullable column is NULL. | Suppressed for non-nullable columns, required equality keys of a `LEFT` or `RIGHT JOIN`, required keys of an `ASOF LEFT JOIN`, unknown derived/CTE nullability, and explicit `alias IS PRESENT` / `IS MISSING` checks. | Test row presence or choose a non-nullable presence column. |
 | `MQ5019_NullRejectingOuterJoinFilter` | Bind | A `WHERE` predicate is provably false or UNKNOWN for the NULL-extended row of an outer join/apply. | `ON` restrictions, inner joins, preserving `OR` branches, and uncertain method semantics remain quiet. | Move an intended match restriction into `ON`, or state row-presence intent explicitly. |
 | `MQ5020_SetOperationOrderByScope` | Bind | Compatibility identifier for the completed set-ordering migration. | Never emitted by the current language version. | No action is required; trailing ordering is result-level. |
 | `MQ5021_UnorderedSkip` | Bind | A positive `SKIP` has no `ORDER BY` in the same query block. | `SKIP 0`, `TAKE` without `SKIP`, and ordered slicing remain quiet. | Add a deterministic `ORDER BY` or remove `SKIP`. |
@@ -1738,9 +1738,9 @@ select * like '%o%' exclude (Country) replace (Population * 3 as Population) ren
 - EXCLUDE, REPLACE, and RENAME column names are matched **case-insensitively**.
 - EXCLUDE must not remove all columns (compile-time error MQ3043).
 - REPLACE targets must exist in the surviving column set (after LIKE and EXCLUDE).
-- RENAME targets the post-LIKE/post-EXCLUDE/post-REPLACE output name.
+- RENAME source names identify output columns after LIKE, EXCLUDE, and REPLACE. Qualify an ambiguous source name with its table alias (MQ3002).
 - A column cannot appear in both EXCLUDE and REPLACE (compile-time error MQ3044).
-- Duplicate entries within EXCLUDE, REPLACE, or RENAME are forbidden (MQ3046, MQ3047, MQ3068).
+- Duplicate entries within EXCLUDE or REPLACE are forbidden (MQ3046, MQ3047). Each resolved source column may appear once in RENAME (MQ3068).
 - RENAME target names must not duplicate another output column (MQ3069).
 - LIKE/NOT LIKE patterns must match at least one column (MQ3045).
 - `EXCLUDE`, `REPLACE`, and `RENAME` are **context-sensitive keywords** — they are only treated as keywords immediately after `*` or `alias.*`. In all other positions, they are valid identifiers.
@@ -2804,8 +2804,13 @@ left join values {
 
 When a nullable column from the optional side is tested with `IS NULL`,
 `MQ5018_AmbiguousOuterJoinNullCheck` explains that NULL can mean either a
-missing row or a present row containing NULL. A `WHERE` predicate that is
-provably false or UNKNOWN for the NULL-extended row produces
+missing row or a present row containing NULL. If the `ON` predicate requires
+an ordinary equality comparison on that column to succeed, a row with a NULL
+key cannot match and the warning is suppressed. `IS NOT DISTINCT FROM` can
+match two NULL keys, so a check on that key can still warn. The same rule
+applies to the optional side of a `RIGHT JOIN`.
+
+A `WHERE` predicate that is provably false or UNKNOWN for the NULL-extended row produces
 `MQ5019_NullRejectingOuterJoinFilter`. Put intended match restrictions in
 `ON`, or use `alias IS PRESENT` / `alias IS MISSING` when row existence is
 the actual condition.
@@ -3355,6 +3360,7 @@ tie break by b.UpdatedAt desc nulls last
 Rules:
 
 - The tie-break expression MUST reference the right-side alias only.
+- Compute aggregate or window tie-break values in the right-side query before joining.
 - `ASC` is the default direction; `DESC` reverses the tie-break ordering.
 - `NULLS FIRST` and `NULLS LAST` are supported. If omitted, ascending tie-break keys place `NULL` first and descending tie-break keys place `NULL` last.
 - Tie-break ordering applies only among candidates with the same ASOF inequality key and the same equality partition. It does not change which inequality key is nearest.
@@ -3366,6 +3372,11 @@ Rules:
 - If the right-side inequality column is `NULL`: **that right row is never a match candidate**
 - If an equality column is `NULL` on either side: **no match** (standard SQL `NULL ≠ NULL` semantics)
 
+In an `ASOF LEFT JOIN`, an `IS NULL` check on a right-hand equality or
+inequality key that must be non-NULL to match does not produce
+`MQ5018_AmbiguousOuterJoinNullCheck`. The warning still applies to an
+originally nullable right-hand payload column that can be NULL on a match.
+
 #### 8.11.8 ON Clause Validation
 
 The ASOF JOIN ON clause has specific requirements beyond normal joins:
@@ -3375,7 +3386,9 @@ The ASOF JOIN ON clause has specific requirements beyond normal joins:
 3. **No OR in the ON clause.** OR breaks the partition-then-search semantics and produces error `AsOfJoinDoesNotSupportOr`.
 4. **The inequality MUST reference both sides.** A one-sided inequality produces error `AsOfJoinInequalityMustReferenceBothSides`.
 5. **The inequality column type MUST be orderable** (have a declared total-order contract). Non-orderable types produce error `AsOfJoinInequalityColumnNotOrderable`.
-6. **The tie-break expression MUST reference the right side only** and MUST have an orderable type.
+6. **The tie-break expression MUST reference the right side only** (`MQ3119`) and MUST have an orderable type (`MQ3120`).
+7. **Additional ON conditions MUST be equality predicates** for partitioning (`MQ3121`).
+8. **Each comparison pairs a left-side expression with a right-side expression** (`MQ3122`).
 
 See [§23](#23-diagnostic-contract-and-catalog) for the full diagnostic catalog.
 
@@ -4857,7 +4870,7 @@ Window functions occupy a specific position in the query evaluation pipeline:
 6. `ORDER BY` — final ordering of the output
 7. `SKIP` / `TAKE` — pagination
 
-This means window functions cannot appear in `WHERE` or `HAVING` clauses. They can only appear in the `SELECT` list. To filter rows based on window function results, use the `QUALIFY` clause.
+Window functions cannot appear in `JOIN ON`, `WHERE`, or `HAVING`. To filter rows based on window function results, use `QUALIFY`. To join on a window result, compute it in a derived query or CTE before joining.
 
 ### 11.9 Restrictions
 
@@ -5239,6 +5252,8 @@ query1 INTERSECT (key_col1) query2
 If the key list is omitted, or if the key list is written as empty parentheses `()`, Musoq uses all projected values from the left query in ordinal order as the effective comparison key.
 
 The key columns specify which projected values are used to determine row identity for deduplication, difference, or intersection. Explicit key names are resolved against the left query projection. The resulting ordinal positions are then compared on both sides.
+If an explicit key name matches multiple left-side output columns, compilation
+reports `MQ3002` at that key. Use distinct output aliases to identify the key.
 
 All three operations use the same component-wise key equality. NULL key
 components compare equal to NULL and unequal to non-NULL values. Text comparison
@@ -7073,9 +7088,10 @@ Nullable date/time types (`DateTime?`, `DateTimeOffset?`, `TimeSpan?`) behave id
 Ambiguous numeric date text such as `01/02/2026` can be interpreted in more
 than one culture-specific order. When such a string is implicitly converted
 to `DateTime` or `DateTimeOffset`, binding reports
-`MQ5003_ImplicitTypeConversion`. ISO year-first text, an unambiguous
-component greater than 12, month names, `TimeSpan`, and explicit conversion
-formats remain quiet; prefer ISO text or `ToDateTimeWithFormat`.
+`MQ5003_ImplicitTypeConversion`. ISO year-first text, equal month and day
+components, an unambiguous component greater than 12, month names, `TimeSpan`,
+and explicit conversion formats remain quiet. Unparseable constants report
+MQ5025. Prefer ISO text or `ToDateTimeWithFormat`.
 
 ### 22.3 Numeric Type Promotion
 
@@ -7218,11 +7234,11 @@ explanation, and correction for each entry.
 | Phase | Active code families | Default source domain |
 |-------|----------------------|------------------------|
 | Parse | MQ1001–MQ1009, MQ2001–MQ2048 | Query |
-| Bind | MQ3001, MQ3002, MQ3005, MQ3007, MQ3008, MQ3010–MQ3035, MQ3036–MQ3105; MQ5003, MQ5008, MQ5010–MQ5025 | Query |
+| Bind | MQ3001, MQ3002, MQ3005, MQ3007, MQ3008, MQ3010–MQ3122; MQ5003, MQ5008, MQ5010–MQ5025 | Query |
 | Schema | MQ4016 and schema-definition MQ4001–MQ4015 | Schema |
 | DataSource | Source construction and provider diagnostics | DataSource or Schema |
 | Runtime | MQ7003–MQ7012 | Runtime or DataSource |
-| CodeGeneration | MQ8001 | GeneratedSource |
+| CodeGeneration | MQ8001, MQ8003 | GeneratedSource |
 | Internal | MQ9001–MQ9002 | Internal |
 
 A diagnostic instance may override the default source domain when the failure
@@ -7301,21 +7317,23 @@ advisories are Bind-phase diagnostics.
 | Code | Trigger | Quiet cases | Correction |
 |------|---------|-------------|------------|
 | MQ5003_ImplicitTypeConversion | An ambiguous numeric date string is implicitly converted to DateTime or DateTimeOffset. | ISO/year-first text, month names, unambiguous components, TimeSpan, widening, and explicit format calls. | Use ISO text or an explicit format conversion. |
-| MQ5008_UnreachableCode | CASE branch, CASE tail, or coalesce fallback is proven unreachable. | Nullable, dynamic, literal-NULL, and uncertain values. | Remove or correct the unreachable branch. |
-| MQ5010_TautologicalCondition | A deterministic predicate is proven always true. | Floating-point, method-call, dynamic, and null-sensitive identities. | Remove the redundant predicate. |
-| MQ5011_ContradictoryCondition | A deterministic predicate is proven impossible. | The same conservative proof limits as MQ5010. | Correct the conflicting condition. |
+| MQ5008_UnreachableCode | A CASE branch or coalesce fallback is proven unreachable, including a numeric WHEN condition already covered by an earlier WHEN on the same stable column. | Different columns, unproven coverage, and expressions that could vary between evaluations. | Move a more specific WHEN before the broader one or remove the unreachable branch. |
+| MQ5010_TautologicalCondition | A predicate always passes, for example `true OR p`, `IS NOT NULL` on a stable non-nullable column, or complementary NULL tests on the same stable column. In JOIN ON, an always-true predicate accepts every row pair. | Unproven identities, including nullable comparisons such as `x = x`. | Remove a redundant filter or add the intended match predicate in JOIN ON. |
+| MQ5011_ContradictoryCondition | A predicate cannot pass, for example `false AND p`, incompatible integral bounds, reversed numeric BETWEEN bounds, incompatible literal IN and equality, or conflicting NULL tests on the same stable column. | Unproven comparisons, including values that require an uncertain coercion. | Correct the conflicting condition. |
 | MQ5013_SourceContractWarning | A datasource reports a non-fatal contract or modifier issue. | No provider warning. | Follow the provider correction. |
 | MQ5014_SuspiciousOrdinaryStringEscape | A recognized ordinary escape changes rooted path text or relative path-like text bound to a path-sensitive string destination. | Raw strings, doubled backslashes, unknown escapes, standalone escapes, and bare relative projections. | Use r'...' or double each intended backslash. |
 | MQ5015_SuspiciousRegexEscape | Ordinary source \b becomes backspace in RLIKE or a bound regex-pattern parameter. | Raw r'\b', ordinary '\\b', character-class [\b], and preserved \d, \s, \w. | Use a raw regex literal or double the backslash. |
 | MQ5016_GlobWildcardInLike | A constant LIKE pattern looks like a glob using * or path-like ?. | SQL %/_ patterns, dynamic patterns, whitespace prose, and ordinary questions. | Use %/_ for LIKE or RLIKE for regex semantics. |
 | MQ5017_NullComparison | =, <>, !=, <, <=, >, or >= compares with NULL in a predicate context. | IS NULL, IS NOT NULL, IS DISTINCT FROM, and projected/order expressions. | Use an explicit NULL or null-safe predicate. |
-| MQ5018_AmbiguousOuterJoinNullCheck | An optional-side nullable column IS NULL cannot distinguish row absence from a present NULL value. | Non-nullable/unknown derived columns and explicit PRESENT/MISSING checks. | Test row presence or use a non-nullable presence column. |
+| MQ5018_AmbiguousOuterJoinNullCheck | An optional-side nullable column IS NULL cannot distinguish row absence from a present NULL value. | Non-nullable or unknown derived columns, required equality keys of a `LEFT` or `RIGHT JOIN`, required keys of an `ASOF LEFT JOIN`, and explicit PRESENT/MISSING checks. | Test row presence or use a non-nullable presence column. |
 | MQ5019_NullRejectingOuterJoinFilter | WHERE is provably false or UNKNOWN for NULL-extended optional rows. | ON predicates, inner joins, preserving OR branches, and unknown method semantics. | Move an intended match restriction into ON or state row presence. |
 | MQ5021_UnorderedSkip | Positive SKIP has no ORDER BY in its query block. | SKIP 0, TAKE-only, and ordered slicing. | Add a deterministic ORDER BY or remove SKIP. |
 | MQ5022_UnusedCte | A user CTE is not transitively reachable from the outer query. | Live dependencies, nested live scopes, and synthesized CTEs. | Remove it or reference it from live work. |
 | MQ5023_UnusedScriptVariable | A let declaration is not transitively used by executable work. | Script parameters and declarations used only by live dependencies. | Remove it or use it. |
 | MQ5024_NullSensitiveNotIn | NOT IN has a literal/proven-NULL member or nullable result. | IN, null-free collections, and proven null exclusion. | Filter NULLs or use a null-aware predicate. |
 | MQ5025_ImpossibleImplicitConversion | An engine-selected implicit conversion of a constant is proven unable to succeed. | Dynamic values, explicit soft conversions, and uncertain plugin conversions. | Use a compatible literal or explicit conversion. |
+| MQ5028_UnrestrictedJoinSide | An ordinary JOIN ON predicate or a top-level OR alternative can match every row on an input because the condition only references the other input. | CROSS JOIN and cases where every possible alternative requires both inputs. | Require the intended match predicate between the two inputs. |
+| MQ5029_AmbiguousRowSelection | `constantOrderingKeys` identifies a slice or ROW_NUMBER ordered only by invariant keys. `asofNearestMatchTie` identifies an ASOF JOIN with a proven nearest-key tie in inline VALUES and no TIE BREAK BY. | A slice proven to return every row or no rows, singleton selection inputs, and ASOF candidates that only tie farther from the probe. | Supply varying sort keys or an appropriate TIE BREAK BY key. |
 
 Specific advisories take precedence over generic tautology, contradiction, and
 unreachable diagnostics for the same source region.
@@ -7325,6 +7343,20 @@ Removed diagnostic identifiers remain reserved.
 `MQ5020_SetOperationOrderByScope` and `MQ5026_SetOperationSliceScope` are
 retained as catalog compatibility identifiers for the completed set-modifier
 migration. The current language version does not emit them.
+
+Callers of the .NET compilation APIs can enable `MQ5101_QueryIntentHint` with
+`new CompilationOptions().WithQueryIntentHints()`. Read hints in `Diagnostics`
+or the full diagnostic envelopes. Each hint has severity `Hint` and a `rule`
+argument, so callers can select the cases relevant to their application.
+
+| Rule | When to check the query |
+|------|-------------------------|
+| `countRowsAfterLeftJoin` | `COUNT(*)` includes preserved rows with no match. Use the right-side match column if only matches should count. |
+| `aggregationAfterJoinFanout` | An inline join provably repeats a source row used by `SUM`. Check the intended aggregation grain. |
+| `duplicateOutputLabels` | The final projection exposes the same label more than once. Give the projected columns distinct aliases when consumers read by name. |
+| `unorderedTake` | A positive `TAKE` has no ordering in its query block. Add an `ORDER BY` if the choice of rows matters. |
+| `truncatingIntegerDivision` | Known integral operands give a nonzero remainder. Convert an operand to decimal if the fraction is needed. |
+| `dateOnlyTimestampEnd` | An inclusive date-only `DateTime` end converts to midnight. Use an exclusive next-day bound to include the full date. |
 
 ### 23.6 Schema, datasource, runtime, and internal failures
 
@@ -7338,6 +7370,7 @@ migration. The current language version does not emit them.
 | MQ7012 | Datasource cleanup/disposal failure. | DataSource domain; cancellation remains cancellation, not a cleanup error. |
 | MQ7017 | A finite regex match budget was exhausted. | Runtime domain; include safe operator, engine, and limit facts without exposing pattern or input values. |
 | MQ8001 | Generated code did not compile. | GeneratedSource domain; retain target-native facts and add SQL relation only for exact mappings. |
+| MQ8003 | Generated code triggered an actionable compiler warning, such as a call to an obsolete provider function. | Use the target diagnostic code and generated location to identify the call and follow its replacement guidance. |
 | MQ8002 | A compiled artifact is incompatible with the current host contract. | GeneratedSource or Runtime domain; recompile rather than treating it as syntax. |
 | MQ9001–MQ9002 | An engine invariant failed without a query- or source-owned root classification. | Internal domain, safe message, and correlation ID; raw details require explicit verbose output. |
 

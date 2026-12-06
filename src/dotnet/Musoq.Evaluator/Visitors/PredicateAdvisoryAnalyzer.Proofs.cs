@@ -12,16 +12,7 @@ internal static partial class PredicateAdvisoryAnalyzer
         AndNode node
     )
     {
-        if (
-            !TryCreateFact(resolver, node.Left, out var left)
-            || !TryCreateFact(resolver, node.Right, out var right)
-            || !string.Equals(left.Column, right.Column, StringComparison.Ordinal)
-            || IsNullSensitive(left)
-            || IsNullSensitive(right)
-        )
-            return;
-
-        if (!FactsContradict(left, right))
+        if (!HaveContradictoryFacts(context, resolver, node))
             return;
 
         context.Report(
@@ -31,47 +22,20 @@ internal static partial class PredicateAdvisoryAnalyzer
         );
     }
 
-    private static void ReportProvenOr(SemanticAdvisoryContext context, PredicateConstantResolver resolver, OrNode node)
-    {
-        if (
-            !TryCreateFact(resolver, node.Left, out var left)
-            || !TryCreateFact(resolver, node.Right, out var right)
-            || !string.Equals(left.Column, right.Column, StringComparison.Ordinal)
-            || IsNullSensitive(left)
-            || IsNullSensitive(right)
-            || !(
-                (left.Kind == FactKind.IsNull && right.Kind == FactKind.IsNotNull)
-                || (left.Kind == FactKind.IsNotNull && right.Kind == FactKind.IsNull)
-            )
-        )
-            return;
-
-        context.Report(
-            DiagnosticCode.MQ5010_TautologicalCondition,
-            "Predicate always evaluates to true because every value is either NULL or not NULL.",
-            node.Span
-        );
-    }
-
-    private static bool IsNullSensitive(PredicateFact fact)
-    {
-        return fact.Kind is FactKind.IsNull or FactKind.IsNotNull;
-    }
+    private static bool HaveContradictoryFacts(
+        SemanticAdvisoryContext context,
+        PredicateConstantResolver resolver,
+        AndNode node
+    ) =>
+        TryCreateFact(resolver, node.Left, out var left)
+        && TryCreateFact(resolver, node.Right, out var right)
+        && AdvisoryNumericFacts.SameColumn(left.Column, right.Column)
+        && context.IsStableColumn(left.Column)
+        && FactsContradict(left, right);
 
     private static bool TryCreateFact(PredicateConstantResolver resolver, Node node, out PredicateFact fact)
     {
-        if (node is IsNullNode isNull && isNull.Expression is AccessColumnNode column)
-        {
-            fact = new PredicateFact(
-                ColumnKey(column),
-                isNull.IsNegated ? FactKind.IsNotNull : FactKind.IsNull,
-                null,
-                false
-            );
-            return true;
-        }
-
-        if (node is not BinaryNode comparison || !IsComparison(node))
+        if (node is not BinaryNode comparison || !IsComparison(node) || node is DiffNode)
         {
             fact = default;
             return false;
@@ -79,19 +43,19 @@ internal static partial class PredicateAdvisoryAnalyzer
 
         if (
             comparison.Left is AccessColumnNode leftColumn
-            && TryGetValue(resolver, comparison.Right, out var rightValue)
+            && TryGetValue(resolver, comparison.Right, leftColumn, out var rightValue)
         )
         {
-            fact = CreateFact(ColumnKey(leftColumn), node, rightValue, false);
+            fact = CreateFact(leftColumn, node, rightValue, false);
             return true;
         }
 
         if (
             comparison.Right is AccessColumnNode rightColumn
-            && TryGetValue(resolver, comparison.Left, out var leftValue)
+            && TryGetValue(resolver, comparison.Left, rightColumn, out var leftValue)
         )
         {
-            fact = CreateFact(ColumnKey(rightColumn), node, leftValue, true);
+            fact = CreateFact(rightColumn, node, leftValue, true);
             return true;
         }
 
@@ -99,7 +63,7 @@ internal static partial class PredicateAdvisoryAnalyzer
         return false;
     }
 
-    private static PredicateFact CreateFact(string column, Node comparison, object? value, bool reversed)
+    private static PredicateFact CreateFact(AccessColumnNode column, Node comparison, object? value, bool reversed)
     {
         var kind = comparison switch
         {
@@ -110,20 +74,11 @@ internal static partial class PredicateAdvisoryAnalyzer
             LessOrEqualNode => reversed ? FactKind.LowerInclusive : FactKind.UpperInclusive,
             _ => FactKind.Equal,
         };
-        return new PredicateFact(column, kind, value, true);
+        return new PredicateFact(column, kind, value);
     }
 
     private static bool FactsContradict(PredicateFact left, PredicateFact right)
     {
-        if (
-            left.Kind == FactKind.IsNull && right.Kind == FactKind.IsNotNull
-            || left.Kind == FactKind.IsNotNull && right.Kind == FactKind.IsNull
-        )
-            return true;
-
-        if (!left.HasValue || !right.HasValue)
-            return false;
-
         if (left.Kind == FactKind.Equal && right.Kind == FactKind.Equal)
             return !ValuesEqual(left.Value, right.Value);
 
@@ -140,7 +95,10 @@ internal static partial class PredicateAdvisoryAnalyzer
 
     private static bool Satisfies(object? value, PredicateFact fact)
     {
-        if (!TryDecimal(value, out var actual) || !TryDecimal(fact.Value, out var bound))
+        if (
+            !AdvisoryNumericFacts.TryNumber(value, out var actual)
+            || !AdvisoryNumericFacts.TryNumber(fact.Value, out var bound)
+        )
             return true;
 
         return fact.Kind switch
@@ -155,13 +113,21 @@ internal static partial class PredicateAdvisoryAnalyzer
 
     private static bool BoundsContradict(PredicateFact lower, PredicateFact upper)
     {
-        if (!TryDecimal(lower.Value, out var low) || !TryDecimal(upper.Value, out var high))
+        if (
+            !AdvisoryNumericFacts.TryNumber(lower.Value, out var low)
+            || !AdvisoryNumericFacts.TryNumber(upper.Value, out var high)
+        )
             return false;
 
         return low > high || low == high && (lower.Kind == FactKind.Lower || upper.Kind == FactKind.Upper);
     }
 
-    private static bool TryGetValue(PredicateConstantResolver resolver, Node node, out object? value)
+    private static bool TryGetValue(
+        PredicateConstantResolver resolver,
+        Node node,
+        AccessColumnNode column,
+        out object? value
+    )
     {
         var resolved = resolver.Resolve(node);
         if (resolved is not ConstantValueNode constant || resolved is NullNode)
@@ -171,7 +137,10 @@ internal static partial class PredicateAdvisoryAnalyzer
         }
 
         value = constant.ObjValue;
-        return value is not float and not double;
+        var type = Nullable.GetUnderlyingType(column.ReturnType) ?? column.ReturnType;
+        if (type == typeof(decimal) || AdvisoryNumericFacts.IntegralDomain(type).HasValue)
+            return AdvisoryNumericFacts.TryNumber(value, out _);
+        return (type == typeof(string) || type == typeof(bool)) && value?.GetType() == type;
     }
 
     private static bool TryFindNullOperand(PredicateConstantResolver resolver, Node node, out Node nullOperand)
@@ -228,47 +197,13 @@ internal static partial class PredicateAdvisoryAnalyzer
 
     private static bool ValuesEqual(object? left, object? right)
     {
-        if (TryDecimal(left, out var leftNumber) && TryDecimal(right, out var rightNumber))
+        if (
+            AdvisoryNumericFacts.TryNumber(left, out var leftNumber)
+            && AdvisoryNumericFacts.TryNumber(right, out var rightNumber)
+        )
             return leftNumber == rightNumber;
 
         return Equals(left, right);
-    }
-
-    private static bool TryDecimal(object? value, out decimal result)
-    {
-        switch (value)
-        {
-            case byte number:
-                result = number;
-                return true;
-            case sbyte number:
-                result = number;
-                return true;
-            case short number:
-                result = number;
-                return true;
-            case ushort number:
-                result = number;
-                return true;
-            case int number:
-                result = number;
-                return true;
-            case uint number:
-                result = number;
-                return true;
-            case long number:
-                result = number;
-                return true;
-            case ulong number:
-                result = number;
-                return true;
-            case decimal number:
-                result = number;
-                return true;
-            default:
-                result = default;
-                return false;
-        }
     }
 
     private enum FactKind
@@ -278,9 +213,7 @@ internal static partial class PredicateAdvisoryAnalyzer
         LowerInclusive,
         Upper,
         UpperInclusive,
-        IsNull,
-        IsNotNull,
     }
 
-    private readonly record struct PredicateFact(string Column, FactKind Kind, object? Value, bool HasValue);
+    private readonly record struct PredicateFact(AccessColumnNode Column, FactKind Kind, object? Value);
 }

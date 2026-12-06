@@ -21,6 +21,7 @@ public partial class SchemaParser
     private TextSchemaNode ComposeTextSchemaBody(TextSpan schemaStartSpan = default)
     {
         using var sourceRegion = _sourceCapture?.Begin(Syntax.SyntaxKind.TextSchema, Current);
+        var nameSpan = Current.Span;
         var name = ComposeIdentifierOrWord();
         var extends = ComposeOptionalExtends(out var extendsSpan);
 
@@ -37,7 +38,10 @@ public partial class SchemaParser
             extends,
             extendsSpan,
             GetSchemaComments(schemaStartSpan.Through(closingToken.Span))
-        );
+        )
+        {
+            NameSpan = nameSpan,
+        };
 
         return (TextSchemaNode)schema.WithSpan(schemaStartSpan.Through(closingToken.Span));
     }

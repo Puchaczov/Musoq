@@ -108,16 +108,19 @@ public partial class Parser
         using var sourceRegion = _sourceCapture?.Begin(Syntax.SyntaxKind.Apply, Current);
         var with = Compose(parser => parser.ComposeSource(SourceParseContext.ApplyRight));
         EnsureStableAlias(with, operatorText, false);
-        var withOrdinality = ConsumeWithOrdinalityIfPresent();
+        var ordinalitySpan = ConsumeWithOrdinalityIfPresent();
 
-        return new ApplyFromNode(from, with.Node, applyType, withOrdinality);
+        return new ApplyFromNode(from, with.Node, applyType, ordinalitySpan.HasValue)
+        {
+            OrdinalitySpan = ordinalitySpan,
+        };
     }
 
-    private bool ConsumeWithOrdinalityIfPresent()
+    private TextSpan? ConsumeWithOrdinalityIfPresent()
     {
         using var sourceRegion = _sourceCapture?.Begin(Syntax.SyntaxKind.Keyword, Current);
         if (Current.TokenType != TokenType.With)
-            return false;
+            return null;
 
         var withToken = ConsumeAndGetToken(TokenType.With);
         if (
@@ -133,8 +136,8 @@ public partial class Parser
             );
         }
 
-        Consume(Current.TokenType);
-        return true;
+        var ordinality = ConsumeAndGetToken(Current.TokenType);
+        return withToken.Span.Through(ordinality.Span);
     }
 
     private JoinFromNode ComposeConditionJoin(FromNode from, JoinType joinType, string operatorText)
@@ -192,9 +195,13 @@ public partial class Parser
 
         Consume(Current.TokenType);
 
+        var expressionStart = Current.Span;
         var expression = ComposeOperations();
+        var expressionSpan = expressionStart.Through(Previous?.Span ?? expression.Span);
         var ordering = ComposeOrdering(allowClauseBoundaries: true);
-        return new FieldOrderedNode(expression, 0, string.Empty, ordering.Order, ordering.NullOrdering);
+        var tieBreak = new FieldOrderedNode(expression, 0, string.Empty, ordering.Order, ordering.NullOrdering);
+        tieBreak.WithSpan(expressionSpan);
+        return tieBreak;
     }
 
     private SchemaMethodFromNode ComposeSchemaMethod()

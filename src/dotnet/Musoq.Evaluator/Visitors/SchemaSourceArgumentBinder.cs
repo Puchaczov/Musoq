@@ -927,7 +927,14 @@ internal static partial class SchemaSourceArgumentBinder
         }
         else if (receiver.ElementType.Kind == StructuralTypeKind.Record)
         {
-            inputElement = relation.Shape;
+            if (relation.Shape.Record is not { } record)
+            {
+                error =
+                    $"CTE relation '{relation.Name}' has duplicate column '{relation.Shape.DuplicateColumnName}'. Give each output column a distinct name.";
+                return false;
+            }
+
+            inputElement = record;
         }
         else
         {

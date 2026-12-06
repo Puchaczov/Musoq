@@ -62,7 +62,7 @@ public class CteGraphNode
     /// <summary>
     ///     Gets a value indicating whether this is the outer query pseudo-node.
     /// </summary>
-    public bool IsOuterQuery => Name == OuterQueryNodeName;
+    public bool IsOuterQuery => AstNode is null && Name == OuterQueryNodeName;
 
     /// <summary>
     ///     Gets a value indicating whether this CTE has any dependencies on other CTEs.

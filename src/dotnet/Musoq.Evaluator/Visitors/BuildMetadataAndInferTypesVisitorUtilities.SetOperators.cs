@@ -23,4 +23,9 @@ public static partial class BuildMetadataAndInferTypesVisitorUtilities
     {
         return SetOperatorFactService.TryGetFieldPosition(node, key, out position);
     }
+
+    internal static SetOperationKeyMatch FindSetOperatorKey(QueryNode node, string key)
+    {
+        return SetOperatorFactService.FindField(node, key);
+    }
 }

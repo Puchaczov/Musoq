@@ -63,13 +63,13 @@ public sealed class DiagnosticBinary045SubstreamTests : BinaryInterpretationTest
         var result = Analyze(query);
         var diagnostic = DiagnosticContractTestAssertions.AssertSingleError(
             result,
-            DiagnosticCode.MQ2030_UnsupportedSyntax,
+            DiagnosticCode.MQ4003_UndefinedSchemaReference,
             "unknown nested substream schema reference"
         );
         var expectedSpan = new TextSpan(query.IndexOf("MissingBody", StringComparison.Ordinal), "MissingBody".Length);
 
         Assert.AreEqual(expectedSpan, diagnostic.Span);
-        Assert.AreEqual(DiagnosticPhase.Parse, diagnostic.Phase);
+        Assert.AreEqual(DiagnosticPhase.Schema, diagnostic.Phase);
     }
 
     [TestMethod]

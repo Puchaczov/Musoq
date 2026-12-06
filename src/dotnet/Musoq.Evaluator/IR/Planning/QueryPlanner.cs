@@ -106,12 +106,14 @@ internal sealed class QueryPlanner
         decisions.AddRange(MaterializationPlanner.Plan(physicalPlan, executionPlanningArtifacts.ExecutionStrategies));
         context.CancellationToken.ThrowIfCancellationRequested();
 
-        return new PlanningResult(
+        var result = new PlanningResult(
             context.LogicalArtifacts,
             physicalPlanningArtifacts,
             executionPlanningArtifacts,
             planFacts,
             decisions
         );
+        context.ReportSourceDiagnostics?.Invoke(result, context);
+        return result;
     }
 }

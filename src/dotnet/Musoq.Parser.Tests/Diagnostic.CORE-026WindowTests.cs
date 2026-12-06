@@ -37,7 +37,7 @@ public sealed class DiagnosticCore026WindowTests
         AssertParseDiagnostic(
             query,
             DiagnosticCode.MQ2001_UnexpectedToken,
-            "Expected window frame bound (UNBOUNDED PRECEDING/FOLLOWING, CURRENT ROW, or N PRECEDING/FOLLOWING). Musoq does not support SQL Server OFFSET/FETCH ROWS syntax. Use TAKE and SKIP instead.",
+            "Expected window frame bound (UNBOUNDED PRECEDING/FOLLOWING, CURRENT ROW, or N PRECEDING/FOLLOWING).",
             new TextSpan(query.IndexOf("and)", StringComparison.Ordinal) + "and".Length, 1)
         );
     }
@@ -50,8 +50,8 @@ public sealed class DiagnosticCore026WindowTests
 
         AssertParseDiagnostic(
             query,
-            DiagnosticCode.MQ2009_InvalidOrderByExpression,
-            "Unrecognized token for ComposeOrder(), the token was Identifier.",
+            DiagnosticCode.MQ2030_UnsupportedSyntax,
+            "GROUPS window frames are not supported. Use ROWS or RANGE.",
             SpanOf(query, "groups")
         );
     }

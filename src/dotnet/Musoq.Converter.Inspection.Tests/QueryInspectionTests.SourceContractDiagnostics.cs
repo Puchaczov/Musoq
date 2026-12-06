@@ -91,9 +91,9 @@ public partial class QueryInspectionTests
     }
 
     [TestMethod]
-    public void CompileWithDiagnostics_WhenSourceContractDiagnosticHasNoTableOrigin_ShouldReportUsefulMessageWithUnknownLocation()
+    public void CompileWithDiagnostics_WhenContractColumnHasNoTableOrigin_PreservesUnknownLocation()
     {
-        var provider = new ContractDiagnosticSchemaProvider(ContractDiagnosticMode.GenericWarning);
+        var provider = new ContractDiagnosticSchemaProvider(ContractDiagnosticMode.UnlocatedColumnWarning);
         var result = InstanceCreator.CompileWithDiagnostics(
             "select 1 from #contract.items()",
             Guid.NewGuid().ToString(),
@@ -106,6 +106,7 @@ public partial class QueryInspectionTests
         Assert.IsTrue(result.Succeeded);
         Assert.Contains("The source reported a contract diagnostic without table-origin metadata.", warning.Message);
         Assert.Contains("sourceCode=GenericContractWarning", warning.Message);
+        Assert.Contains("column=Name", warning.Message);
         Assert.AreEqual(SourceLocation.None, warning.Location);
         Assert.AreEqual(SourceLocation.None, warning.EndLocation);
         AssertUnknownLocation(MusoqErrorEnvelope.FromDiagnostic(warning), "existing-generic-warning");
@@ -130,8 +131,8 @@ public partial class QueryInspectionTests
         WarnUnsupportedEncoding,
         RequireUtf8Encoding,
         RequireAmountString,
-        GenericWarning,
-        GenericError,
+        UnlocatedColumnWarning,
+        UnlocatedColumnError,
         BothOrigin,
     }
 
@@ -217,25 +218,31 @@ public partial class QueryInspectionTests
 
         private SourceContractDiagnostic[] CreateDescriptorDiagnostics(IReadOnlyCollection<ISchemaColumn> columns)
         {
-            if (mode == ContractDiagnosticMode.GenericWarning)
+            if (mode == ContractDiagnosticMode.UnlocatedColumnWarning)
             {
                 return
                 [
                     SourceContractDiagnostic.Warning(
                         "The source reported a contract diagnostic without table-origin metadata.",
                         "GenericContractWarning"
-                    ),
+                    ) with
+                    {
+                        ColumnName = "Name",
+                    },
                 ];
             }
 
-            if (mode == ContractDiagnosticMode.GenericError)
+            if (mode == ContractDiagnosticMode.UnlocatedColumnError)
             {
                 return
                 [
                     SourceContractDiagnostic.Error(
                         "The source reported an error without table-origin metadata.",
                         "GenericContractError"
-                    ),
+                    ) with
+                    {
+                        ColumnName = "Name",
+                    },
                 ];
             }
 

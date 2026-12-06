@@ -26,8 +26,8 @@ internal static partial class SemanticErrorMetadataCatalog
 
         yield return Entry(
             DiagnosticCode.MQ3002_AmbiguousColumn,
-            "The column name matches columns in multiple data sources and is ambiguous.",
-            ["Qualify the column with a table alias: alias.ColumnName."],
+            "More than one column matches this name in the query.",
+            ["Qualify the source column or give conflicting output columns distinct names."],
             "Core Spec - Column References"
         );
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Nodes;
 using Musoq.Parser.Nodes.From;
@@ -10,15 +11,19 @@ internal static class NullSensitiveMembershipAdvisoryAnalyzer
     public static void Analyze(SemanticAdvisoryContext context)
     {
         var resolver = new PredicateConstantResolver(context.Query);
-        VisitStructure(context, resolver, context.Query, new HashSet<Node>(ReferenceEqualityComparer.Instance));
+        VisitStructure(
+            context.Query,
+            node => ReportNullMember(context, node, FindNullListMember(node, resolver)),
+            new HashSet<Node>(ReferenceEqualityComparer.Instance)
+        );
+        VisitStructure(
+            context.AuthoredQuery,
+            node => ReportNullMember(context, node, FindGuaranteedNullResult(node, resolver)),
+            new HashSet<Node>(ReferenceEqualityComparer.Instance)
+        );
     }
 
-    private static void VisitStructure(
-        SemanticAdvisoryContext context,
-        PredicateConstantResolver resolver,
-        Node node,
-        HashSet<Node> visited
-    )
+    private static void VisitStructure(Node node, Action<Node> analyze, HashSet<Node> visited)
     {
         if (!visited.Add(node))
             return;
@@ -26,68 +31,87 @@ internal static class NullSensitiveMembershipAdvisoryAnalyzer
         switch (node)
         {
             case WhereNode where:
-                AnalyzePredicate(context, resolver, where.Expression);
+                AnalyzePredicate(where.Expression, analyze);
                 break;
             case HavingNode having:
-                AnalyzePredicate(context, resolver, having.Expression);
+                AnalyzePredicate(having.Expression, analyze);
                 break;
             case QualifyNode qualify:
-                AnalyzePredicate(context, resolver, qualify.Expression);
+                AnalyzePredicate(qualify.Expression, analyze);
                 break;
             case JoinFromNode join:
-                AnalyzePredicate(context, resolver, join.Expression);
+                AnalyzePredicate(join.Expression, analyze);
                 break;
             case JoinSourcesTableFromNode join:
-                AnalyzePredicate(context, resolver, join.Expression);
+                AnalyzePredicate(join.Expression, analyze);
                 break;
             case JoinInMemoryWithSourceTableFromNode join:
-                AnalyzePredicate(context, resolver, join.Expression);
+                AnalyzePredicate(join.Expression, analyze);
                 break;
             case AccessMethodNode method when method.FilterExpression is { } filter:
-                AnalyzePredicate(context, resolver, filter);
+                AnalyzePredicate(filter, analyze);
                 break;
         }
 
         foreach (var child in ParserNodeTraversalRegistry.EnumerateChildren(node))
-            VisitStructure(context, resolver, child, visited);
+            VisitStructure(child, analyze, visited);
     }
 
-    private static void AnalyzePredicate(
-        SemanticAdvisoryContext context,
-        PredicateConstantResolver resolver,
-        Node predicate
-    )
+    private static void AnalyzePredicate(Node predicate, Action<Node> analyze)
     {
-        VisitPredicate(context, resolver, predicate, new HashSet<Node>(ReferenceEqualityComparer.Instance));
+        VisitPredicate(predicate, analyze, new HashSet<Node>(ReferenceEqualityComparer.Instance));
     }
 
-    private static void VisitPredicate(
-        SemanticAdvisoryContext context,
-        PredicateConstantResolver resolver,
-        Node node,
-        HashSet<Node> visited
-    )
+    private static void VisitPredicate(Node node, Action<Node> analyze, HashSet<Node> visited)
     {
         if (!visited.Add(node))
             return;
 
-        if (node is NotNode { Expression: InNode membership } && membership.Right is ArgsListNode args)
-        {
-            foreach (var candidate in args.Args)
-            {
-                if (resolver.Resolve(candidate) is NullNode nullValue)
-                {
-                    context.Report(
-                        DiagnosticCode.MQ5024_NullSensitiveNotIn,
-                        ErrorCatalog.GetMessage(DiagnosticCode.MQ5024_NullSensitiveNotIn),
-                        nullValue.HasSpan ? nullValue.Span : membership.Span
-                    );
-                    break;
-                }
-            }
-        }
-
+        analyze(node);
         foreach (var child in ParserNodeTraversalRegistry.EnumerateChildren(node))
-            VisitPredicate(context, resolver, child, visited);
+            VisitPredicate(child, analyze, visited);
+    }
+
+    private static NullNode? FindNullListMember(Node node, PredicateConstantResolver resolver) =>
+        node is NotNode { Expression: InNode { Right: ArgsListNode args } }
+            ? args.Args.Select(resolver.Resolve).OfType<NullNode>().FirstOrDefault()
+            : null;
+
+    private static NullNode? FindGuaranteedNullResult(Node node, PredicateConstantResolver resolver)
+    {
+        // Only a nonempty inline source with no row-removing clauses proves that the NULL is present.
+        return
+            node
+                is NotNode
+                {
+                    Expression: InQueryNode
+                    {
+                        Subquery: QueryNode
+                        {
+                            From: ExpressionFromNode { Expression: ValuesFromNode { Rows.Count: > 0 } },
+                            Where: null,
+                            GroupBy: null,
+                            Qualify: null,
+                            Skip: null,
+                            Take: null,
+                        } query,
+                    },
+                }
+            && query.Select.Fields is [{ Expression: var projection }]
+            ? resolver.Resolve(projection) as NullNode
+            : null;
+    }
+
+    private static void ReportNullMember(SemanticAdvisoryContext context, Node node, NullNode? nullValue)
+    {
+        if (nullValue is null)
+            return;
+
+        var membership = ((NotNode)node).Expression;
+        context.Report(
+            DiagnosticCode.MQ5024_NullSensitiveNotIn,
+            ErrorCatalog.GetMessage(DiagnosticCode.MQ5024_NullSensitiveNotIn),
+            nullValue.HasSpan ? nullValue.Span : membership.Span
+        );
     }
 }

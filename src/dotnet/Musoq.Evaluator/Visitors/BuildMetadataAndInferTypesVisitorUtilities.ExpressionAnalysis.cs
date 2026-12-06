@@ -10,11 +10,6 @@ namespace Musoq.Evaluator.Visitors;
 /// </summary>
 public static partial class BuildMetadataAndInferTypesVisitorUtilities
 {
-    internal static bool IsConstantExpression(Node expression)
-    {
-        return expression is IntegerNode or DecimalNode or WordNode or StringNode or NullNode;
-    }
-
     internal static bool ContainsAggregateFunction(Node expression)
     {
         var stack = new Stack<Node>();
@@ -104,60 +99,6 @@ public static partial class BuildMetadataAndInferTypesVisitorUtilities
                 case AccessMethodNode method:
                     foreach (var arg in method.Arguments.Args)
                         stack.Push(arg);
-                    break;
-            }
-        }
-    }
-
-    internal static void FindNonGroupedColumns(
-        Node expression,
-        HashSet<string> groupByExpressions,
-        HashSet<string> groupByColumnNames,
-        List<string> nonGroupedColumns
-    )
-    {
-        var stack = new Stack<Node>();
-        stack.Push(expression);
-
-        while (stack.Count > 0)
-        {
-            var current = stack.Pop();
-
-            if (groupByExpressions.Contains(current.ToString()))
-                continue;
-
-            if (current is AccessMethodNode methodNode && methodNode.IsAggregateMethod())
-                continue;
-
-            switch (current)
-            {
-                case AccessColumnNode columnNode:
-                    if (!groupByColumnNames.Contains(columnNode.ToString()))
-                        nonGroupedColumns.Add(columnNode.Name);
-                    break;
-                case AccessMethodNode method:
-                    foreach (var arg in method.Arguments.Args)
-                        stack.Push(arg);
-                    break;
-                case BinaryNode binary:
-                    stack.Push(binary.Left);
-                    stack.Push(binary.Right);
-                    break;
-                case UnaryNode unary:
-                    stack.Push(unary.Expression);
-                    break;
-                case FieldNode field:
-                    stack.Push(field.Expression);
-                    break;
-                case CaseNode caseNode:
-                    foreach (var whenThen in caseNode.WhenThenPairs)
-                    {
-                        stack.Push(whenThen.When);
-                        stack.Push(whenThen.Then);
-                    }
-
-                    if (caseNode.Else != null)
-                        stack.Push(caseNode.Else);
                     break;
             }
         }

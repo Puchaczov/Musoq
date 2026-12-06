@@ -94,7 +94,8 @@ public partial class Parser
                     DiagnosticCode.MQ2022_InvalidAlias,
                     aliasSpan.IsEmpty ? expressions[0].Span : aliasSpan
                 );
-            values.Add(new PivotValue(expressions, alias));
+            var nameSpan = aliasSpan.IsEmpty ? expressions[0].Span.Through(expressions[^1].Span) : aliasSpan;
+            values.Add(new PivotValue(expressions, alias, nameSpan));
             if (Current.TokenType != TokenType.Comma)
                 break;
             Consume(TokenType.Comma);

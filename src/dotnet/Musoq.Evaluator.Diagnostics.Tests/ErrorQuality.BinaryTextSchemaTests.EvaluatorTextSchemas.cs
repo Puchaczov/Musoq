@@ -16,14 +16,14 @@ public partial class ErrorQualityBinaryTextSchemaTests
             "text LogLine {\n"
             + "    Data: rest\n"
             + "};\n"
-            + "select l.Data from #A.Entities() a cross apply Parse(a.Population) l"
+            + "select l.Data from #A.Entities() a cross apply Parse<LogLine>(a.Population) l"
         );
 
         // Act
         var result = analyzer.Analyze(query);
 
         // Assert — Parse() on integer should produce type error
-        AssertHasDiagnosticCode(result, DiagnosticCode.MQ2030_UnsupportedSyntax, "Parse() on integer column");
+        AssertHasDiagnosticCode(result, DiagnosticCode.MQ3005_TypeMismatch, "Parse() on numeric column");
     }
 
     #endregion
@@ -51,20 +51,20 @@ public partial class ErrorQualityBinaryTextSchemaTests
     [TestMethod]
     public void E_TEXT_03_ParseWrongArgCount()
     {
-        // Arrange — Parse() with only 1 argument
+        // Arrange — Parse has a schema argument but no input value.
         var analyzer = CreateAnalyzer();
         var query = (
             "text LogLine {\n"
             + "    Data: rest\n"
             + "};\n"
-            + "select l.Data from #A.Entities() a cross apply Parse(a.Name) l"
+            + "select l.Data from #A.Entities() a cross apply Parse<LogLine>() l"
         );
 
         // Act
         var result = analyzer.Analyze(query);
 
         // Assert — Parse() with wrong arg count should produce error
-        AssertHasDiagnosticCode(result, DiagnosticCode.MQ2030_UnsupportedSyntax, "Parse() with wrong arg count");
+        AssertHasDiagnosticCode(result, DiagnosticCode.MQ3087_InvalidCallableArity, "Parse() with wrong arg count");
     }
 
     #endregion
@@ -103,14 +103,14 @@ public partial class ErrorQualityBinaryTextSchemaTests
             "binary Header {\n"
             + "    Magic: int le\n"
             + "};\n"
-            + "select l.Magic from #A.Entities() a cross apply Parse(a.Name) l"
+            + "select l.Magic from #A.Entities() a cross apply Parse<Header>(a.Name) l"
         );
 
         // Act
         var result = analyzer.Analyze(query);
 
         // Assert — Parse() with binary schema name may confuse
-        AssertHasDiagnosticCode(result, DiagnosticCode.MQ2030_UnsupportedSyntax, "Parse() with binary schema name");
+        AssertHasDiagnosticCode(result, DiagnosticCode.MQ3005_TypeMismatch, "Parse() with binary schema name");
     }
 
     #endregion
@@ -133,7 +133,7 @@ public partial class ErrorQualityBinaryTextSchemaTests
         var result = analyzer.Analyze(query);
 
         // Assert — Interpret() with text schema name should error
-        AssertHasDiagnosticCode(result, DiagnosticCode.MQ2030_UnsupportedSyntax, "Interpret() with text schema name");
+        AssertHasDiagnosticCode(result, DiagnosticCode.MQ3005_TypeMismatch, "Interpret() with text schema name");
     }
 
     #endregion

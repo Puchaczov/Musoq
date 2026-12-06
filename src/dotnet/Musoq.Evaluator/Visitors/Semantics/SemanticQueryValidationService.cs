@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using Musoq.Evaluator.Exceptions;
+using Musoq.Evaluator.Helpers;
+using Musoq.Evaluator.Visitors.Helpers.Subqueries;
 using Musoq.Parser;
 using Musoq.Parser.Nodes;
 using static Musoq.Evaluator.Visitors.BuildMetadataAndInferTypesVisitorUtilities;
@@ -72,50 +74,79 @@ internal sealed class SemanticQueryValidationService(
         throw new InvalidQueryExpressionTypeException(expression.ToString(), returnType, context);
     }
 
-    public void ValidateGroupBySemantics(SelectNode select, GroupByNode groupBy)
+    public void ValidateGroupBySemantics(SelectNode select, GroupByNode groupBy, bool hasExplicitGroupBy)
     {
-        var groupByExpressionStrings = new HashSet<string>(
-            groupBy.Fields.Select(f => f.Expression.ToString()),
+        var groupByExpressions = groupBy.Fields.ToLookup(
+            static field => field.Expression.ToString(),
+            static field => field.Expression,
             StringComparer.OrdinalIgnoreCase
         );
-
-        var groupByColumnNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var groupByColumns = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var field in groupBy.Fields)
-            CollectColumnNames(field.Expression, groupByColumnNames);
-
-        var nonAggregatedFields = new List<(FieldNode Field, string ColumnName)>();
-        foreach (var field in select.Fields)
-        {
-            if (IsConstantExpression(field.Expression))
-                continue;
-
-            if (groupByExpressionStrings.Contains(field.Expression.ToString()))
-                continue;
-
-            if (ContainsAggregateFunction(field.Expression))
-                continue;
-
-            var nonGroupedColumns = new List<string>();
-            FindNonGroupedColumns(field.Expression, groupByExpressionStrings, groupByColumnNames, nonGroupedColumns);
-
-            if (nonGroupedColumns.Count <= 0)
-                continue;
-
-            nonAggregatedFields.Add((field, nonGroupedColumns[0]));
-        }
+            CollectColumnNames(field.Expression, groupByColumns);
 
         var groupByNames = groupBy.Fields.Select(f => f.Expression.ToString()).ToArray();
         var groupByFields = groupBy
             .Fields.Select(field => (field.Expression, GetExpressionSpan(field.Expression)))
             .ToArray();
 
-        foreach (var (field, columnName) in nonAggregatedFields)
+        foreach (var field in select.Fields)
         {
-            if (diagnosticReporter.TryReportNonAggregatedColumnInSelect(columnName, groupByNames, groupByFields, field))
+            if (!hasExplicitGroupBy && ContainsAggregateFunction(field.Expression))
                 continue;
 
-            throw new NonAggregatedColumnInSelectException(columnName, groupByNames, field.SpanOrEmpty());
+            var column = FindUngroupedColumn(field.Expression, groupByExpressions, groupByColumns);
+            if (column == null)
+                continue;
+
+            var location = column.HasSpan ? (Node)column : field;
+            if (
+                diagnosticReporter.TryReportNonAggregatedColumnInSelect(
+                    column.Name,
+                    groupByNames,
+                    groupByFields,
+                    field,
+                    location
+                )
+            )
+                continue;
+
+            throw new NonAggregatedColumnInSelectException(column.Name, groupByNames, location.SpanOrEmpty());
         }
+    }
+
+    private static AccessColumnNode? FindUngroupedColumn(
+        Node expression,
+        ILookup<string, Node> keys,
+        IReadOnlySet<string> groupedColumns
+    )
+    {
+        if (
+            expression is AccessMethodNode aggregate && aggregate.IsAggregateMethod()
+            || expression is WindowFunctionNode or ScalarSubqueryNode or ExistsQueryNode
+            || keys[expression.ToString()]
+                .Any(key => GroupingExpressionEquality.HasSameStructureAndValues(key, expression))
+        )
+            return null;
+
+        if (expression is AccessColumnNode column)
+            return groupedColumns.Contains(column.ToString()) ? null : column;
+
+        // Subquery bodies own their own grouping scopes. Outer operands still belong to this projection.
+        if (expression is InQueryNode membership)
+            return FindUngroupedColumn(membership.Left, keys, groupedColumns);
+        if (expression is QuantifiedSubqueryNode quantified)
+            return FindUngroupedColumn(quantified.Left, keys, groupedColumns);
+        if (expression is SubqueryApplyNode { IsBound: false } apply)
+            return apply.Operand == null ? null : FindUngroupedColumn(apply.Operand, keys, groupedColumns);
+
+        foreach (var child in ParserNodeChildTraversal.EnumerateChildren(expression))
+        {
+            if (FindUngroupedColumn(child, keys, groupedColumns) is { } ungrouped)
+                return ungrouped;
+        }
+
+        return null;
     }
 
     private static TextSpan GetExpressionSpan(Node expression)

@@ -50,6 +50,8 @@ public sealed class ScriptVariableDeclarationNode : Node
 
     public string Name { get; }
 
+    public TextSpan? NameSpan { get; init; }
+
     public string TypeName { get; }
 
     public bool IsNullable { get; }

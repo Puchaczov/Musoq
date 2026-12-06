@@ -345,7 +345,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
     }
 
     [TestMethod]
-    public void CrossDomainInterpretation_ShouldReportUnsupportedSyntaxWithPreciseSpan()
+    public void CrossDomainInterpretation_ShouldReportTypeMismatchAtTheSchemaReference()
     {
         const string query = (
             "binary Packet {\n"
@@ -376,21 +376,21 @@ public partial class BinaryOrTextualSchemaFeaturesTests
 
         AssertErrorEnvelope(
             exception,
-            DiagnosticCode.MQ2030_UnsupportedSyntax,
-            DiagnosticPhase.Parse,
+            DiagnosticCode.MQ3005_TypeMismatch,
+            DiagnosticPhase.Bind,
             "binary interpretation schema"
         );
         var envelope = exception.PrimaryEnvelope;
         Assert.AreEqual(DiagnosticSourceKind.Query, envelope.SourceKind);
         Assert.IsNotNull(envelope.Offset);
         Assert.IsNotNull(envelope.Length);
-        var argumentStart = query.IndexOf("(f.Content)", StringComparison.Ordinal);
-        var expectedSpan = new TextSpan(argumentStart, "(f.Content)".Length);
+        var typeStart = query.LastIndexOf("LabelRecord", StringComparison.Ordinal);
+        var expectedSpan = new TextSpan(typeStart, "LabelRecord".Length);
         Assert.AreEqual(expectedSpan.Start, envelope.Offset);
         Assert.AreEqual(expectedSpan.Length, envelope.Length);
         Assert.AreEqual(expectedSpan.End, envelope.EndOffset);
         Assert.IsNotNull(envelope.Snippet);
-        StringAssert.Contains(envelope.Snippet, "(f.Content)");
+        StringAssert.Contains(envelope.Snippet, "Interpret<LabelRecord>");
         StringAssert.Contains(envelope.Message, "binary interpretation schema");
         Assert.IsNotEmpty(envelope.SuggestedFixes);
         Assert.IsNotEmpty(envelope.Actions);

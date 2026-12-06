@@ -19,7 +19,12 @@ public partial class StarModifierTests
 
         var ex = Assert.Throws<MusoqQueryException>(() => CreateAndRunVirtualMachine(query, sources));
 
-        AssertErrorEnvelope(ex, DiagnosticCode.MQ3045_StarLikeMatchedNoColumns, DiagnosticPhase.Bind, "zzz%");
+        AssertErrorEnvelope(
+            ex,
+            DiagnosticCode.MQ3045_StarLikeMatchedNoColumns,
+            DiagnosticPhase.Bind,
+            "LIKE [redacted] matched no columns"
+        );
     }
 
     [TestMethod]

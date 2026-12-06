@@ -57,27 +57,32 @@ public partial class BuildMetadataAndInferTypesVisitor
         if (node.RenameItems is not { Length: > 0 })
             return;
 
-        var sourceSeen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var renamedIndexes = new Dictionary<int, string>();
 
         foreach (var rename in node.RenameItems)
         {
-            if (!sourceSeen.Add(rename.SourceName))
+            var sourceIndex = FindRenameSourceIndex(projectedColumns, rename.SourceName);
+            var sourceSpan = rename.SourceSpan ?? span;
+            if (sourceIndex == AmbiguousRenameSource)
                 throw new StarModifierValidationException(
-                    $"Duplicate source column '{rename.SourceName}' in RENAME list.",
-                    DiagnosticCode.MQ3068_StarRenameDuplicateSource,
-                    span
+                    $"RENAME source column '{rename.SourceName}' matches more than one output column. Qualify it with its source alias.",
+                    DiagnosticCode.MQ3002_AmbiguousColumn,
+                    sourceSpan
                 );
 
-            var sourceIndex = FindRenameSourceIndex(projectedColumns, rename.SourceName);
-            if (sourceIndex < 0)
+            if (sourceIndex == MissingRenameSource)
                 throw new StarModifierValidationException(
                     $"RENAME references non-existent output column '{rename.SourceName}'.",
                     DiagnosticCode.MQ3070_StarRenameColumnNotFound,
-                    span
+                    sourceSpan
                 );
 
-            renamedIndexes[sourceIndex] = rename.TargetName;
+            if (!renamedIndexes.TryAdd(sourceIndex, rename.TargetName))
+                throw new StarModifierValidationException(
+                    $"Duplicate source column '{rename.SourceName}' in RENAME list.",
+                    DiagnosticCode.MQ3068_StarRenameDuplicateSource,
+                    sourceSpan
+                );
         }
 
         ApplyRenameTargets(projectedColumns, renamedIndexes, span);
@@ -116,10 +121,13 @@ public partial class BuildMetadataAndInferTypesVisitor
             projectedColumns[index].OutputName = targetName;
     }
 
+    private const int MissingRenameSource = -1;
+    private const int AmbiguousRenameSource = -2;
+
     private static int FindRenameSourceIndex(List<StarProjectedColumn> projectedColumns, string sourceName)
     {
         var exactIndex = FindRenameSourceIndex(projectedColumns, sourceName, static column => column.OutputName);
-        if (exactIndex >= 0)
+        if (exactIndex != MissingRenameSource)
             return exactIndex;
 
         var qualifiedIndex = FindRenameSourceIndex(
@@ -127,7 +135,7 @@ public partial class BuildMetadataAndInferTypesVisitor
             sourceName,
             static column => $"{column.TableIdentifier}.{column.Column.ColumnName}"
         );
-        if (qualifiedIndex >= 0)
+        if (qualifiedIndex != MissingRenameSource)
             return qualifiedIndex;
 
         return FindRenameSourceIndex(projectedColumns, sourceName, static column => column.Column.ColumnName);
@@ -139,14 +147,14 @@ public partial class BuildMetadataAndInferTypesVisitor
         Func<StarProjectedColumn, string> nameSelector
     )
     {
-        var matchIndex = -1;
+        var matchIndex = MissingRenameSource;
         for (var i = 0; i < projectedColumns.Count; i++)
         {
             if (!string.Equals(nameSelector(projectedColumns[i]), sourceName, StringComparison.OrdinalIgnoreCase))
                 continue;
 
-            if (matchIndex >= 0)
-                return -1;
+            if (matchIndex != MissingRenameSource)
+                return AmbiguousRenameSource;
 
             matchIndex = i;
         }

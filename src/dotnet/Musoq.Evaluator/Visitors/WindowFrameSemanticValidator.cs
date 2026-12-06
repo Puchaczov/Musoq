@@ -16,7 +16,7 @@ internal static class WindowFrameSemanticValidator
         if (frame == null)
             return;
 
-        if (GetBoundRank(frame.Start.BoundType) > GetBoundRank(frame.End.BoundType))
+        if (GetBoundPosition(frame.Start) > GetBoundPosition(frame.End))
         {
             report(
                 DiagnosticCode.MQ3053_InvalidWindowFrameBounds,
@@ -52,16 +52,16 @@ internal static class WindowFrameSemanticValidator
             || frame.End.BoundType is WindowFrameBoundType.OffsetPreceding or WindowFrameBoundType.OffsetFollowing;
     }
 
-    private static int GetBoundRank(WindowFrameBoundType boundType)
+    private static long GetBoundPosition(WindowFrameBoundNode bound)
     {
-        return boundType switch
+        return bound.BoundType switch
         {
-            WindowFrameBoundType.UnboundedPreceding => 0,
-            WindowFrameBoundType.OffsetPreceding => 1,
-            WindowFrameBoundType.CurrentRow => 2,
-            WindowFrameBoundType.OffsetFollowing => 3,
-            WindowFrameBoundType.UnboundedFollowing => 4,
-            _ => throw new ArgumentOutOfRangeException(nameof(boundType), boundType, null),
+            WindowFrameBoundType.UnboundedPreceding => long.MinValue,
+            WindowFrameBoundType.OffsetPreceding => -(long)bound.Offset,
+            WindowFrameBoundType.CurrentRow => 0,
+            WindowFrameBoundType.OffsetFollowing => bound.Offset,
+            WindowFrameBoundType.UnboundedFollowing => long.MaxValue,
+            _ => throw new ArgumentOutOfRangeException(nameof(bound), bound.BoundType, null),
         };
     }
 

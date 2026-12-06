@@ -1,7 +1,10 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Emit;
+using Microsoft.CodeAnalysis.Text;
 
 namespace Musoq.Targets.CSharpClr;
 
@@ -19,14 +22,26 @@ internal sealed record CSharpClrFinalizationResult(EmitResult EmitResult, Execut
         for (var index = 0; index < result.Diagnostics.Length; index++)
         {
             var diagnostic = result.Diagnostics[index];
+            var reportWarning =
+                diagnostic.Severity == DiagnosticSeverity.Warning
+                && (
+                    diagnostic.Id is "CS0612" or "CS0618" || diagnostic.Descriptor.CustomTags.Contains("CustomObsolete")
+                );
             diagnostics[index] = new TargetDiagnostic(
                 diagnostic.Id,
                 MapSeverity(diagnostic.Severity),
                 diagnostic.ToString(),
                 CreateSourceRange(diagnostic),
                 diagnostic.Location.SourceTree?.FilePath,
-                CreateDiagnosticSourceSnippet(diagnostic)
-            );
+                diagnostic.Severity == DiagnosticSeverity.Error || reportWarning
+                    ? CreateSafeDiagnosticSourceSnippet(diagnostic)
+                    : null
+            )
+            {
+                // Obsolete provider APIs can be replaced by the SQL author. Most compiler
+                // warnings describe implementation details of otherwise valid generated code.
+                IsActionableWarning = reportWarning,
+            };
         }
 
         return diagnostics;
@@ -61,42 +76,56 @@ internal sealed record CSharpClrFinalizationResult(EmitResult EmitResult, Execut
         );
     }
 
-    private static string? CreateDiagnosticSourceSnippet(Diagnostic diagnostic)
+    private static string? CreateSafeDiagnosticSourceSnippet(Diagnostic diagnostic)
     {
-        if (!diagnostic.Location.IsInSource)
+        if (diagnostic.Location.SourceTree is not { } tree || !diagnostic.Location.IsInSource)
             return null;
 
-        var sourceTree = diagnostic.Location.SourceTree;
-        if (sourceTree is null)
-            return null;
+        var sourceText = tree.GetText();
+        var position = diagnostic.Location.GetLineSpan().StartLinePosition;
+        var firstLine = Math.Max(0, position.Line - 1);
+        var lastLine = Math.Min(sourceText.Lines.Count - 1, position.Line + 1);
+        var snippetSpan = TextSpan.FromBounds(sourceText.Lines[firstLine].Start, sourceText.Lines[lastLine].End);
+        var snippet = sourceText.ToString(snippetSpan).ToCharArray();
 
-        var sourceText = sourceTree.GetText();
-        var lineSpan = diagnostic.Location.GetLineSpan();
-        var lineIndex = lineSpan.StartLinePosition.Line;
-
-        if (lineIndex < 0 || lineIndex >= sourceText.Lines.Count)
-            return null;
-
-        var builder = new StringBuilder();
-        var start = Math.Max(0, lineIndex - 1);
-        var end = Math.Min(sourceText.Lines.Count - 1, lineIndex + 1);
-
-        builder.AppendLine("-- source snippet --");
-
-        for (var index = start; index <= end; index++)
+        // Generated tokens can contain values copied from SQL literals. Mask their
+        // original widths so the generated range and caret still identify the call.
+        foreach (var token in tree.GetRoot().DescendantTokens(snippetSpan))
         {
-            var textLine = sourceText.Lines[index].ToString().TrimEnd();
-            builder.Append(index + 1);
-            builder.Append(": ");
-            builder.AppendLine(textLine);
+            if (!IsLiteralValue(token.Kind()) || token.Span.Intersection(snippetSpan) is not { } literalSpan)
+                continue;
+
+            var start = literalSpan.Start - snippetSpan.Start;
+            Array.Fill(snippet, '*', start, literalSpan.Length);
         }
 
-        var caretColumn = Math.Max(0, lineSpan.StartLinePosition.Character);
+        var builder = new StringBuilder();
+        builder.AppendLine("-- source snippet --");
+        for (var index = firstLine; index <= lastLine; index++)
+        {
+            var span = sourceText.Lines[index].Span;
+            builder.Append(index + 1);
+            builder.Append(": ");
+            builder.Append(snippet, span.Start - snippetSpan.Start, span.Length);
+            builder.AppendLine();
+        }
+
         builder.Append("   ");
-        builder.Append(' ', Math.Min(caretColumn, 120));
+        builder.Append(' ', Math.Min(position.Character, 120));
         builder.AppendLine("^");
         builder.Append("-- end snippet --");
-
         return builder.ToString();
     }
+
+    private static bool IsLiteralValue(SyntaxKind kind) =>
+        kind
+            is SyntaxKind.StringLiteralToken
+                or SyntaxKind.Utf8StringLiteralToken
+                or SyntaxKind.SingleLineRawStringLiteralToken
+                or SyntaxKind.MultiLineRawStringLiteralToken
+                or SyntaxKind.Utf8SingleLineRawStringLiteralToken
+                or SyntaxKind.Utf8MultiLineRawStringLiteralToken
+                or SyntaxKind.CharacterLiteralToken
+                or SyntaxKind.NumericLiteralToken
+                or SyntaxKind.InterpolatedStringTextToken;
 }

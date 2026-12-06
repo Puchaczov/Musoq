@@ -294,8 +294,18 @@ public sealed class DiagnosticREC118ProofAndTemporalTests
             [],
             ParameterKind.Double
         ),
-        ValuesCase("T10", "TAUTOLOGY", ValuesSeed + " where row.Value is null or row.Value is not null", []),
-        ValuesCase("T11", "TAUTOLOGY", ValuesTwoSeed + " where row.Value is null and row.Value is not null", []),
+        ValuesCase(
+            "T10",
+            "TAUTOLOGY",
+            ValuesSeed + " where row.Value is null or row.Value is not null",
+            [DiagnosticCode.MQ5010_TautologicalCondition]
+        ),
+        ValuesCase(
+            "T11",
+            "TAUTOLOGY",
+            ValuesTwoSeed + " where row.Value is null and row.Value is not null",
+            [DiagnosticCode.MQ5011_ContradictoryCondition]
+        ),
         SystemCase(
             "T12",
             "TAUTOLOGY",
@@ -337,7 +347,12 @@ public sealed class DiagnosticREC118ProofAndTemporalTests
             ParameterKind.DoublePair
         ),
         ValuesCase("C08", "CONTRADICTION", ValuesSeed + " where row.Value = ToInt32(1) and row.Value < ToInt32(0)", []),
-        ValuesCase("C09", "CONTRADICTION", ValuesTwoSeed + " where row.Value is null and row.Value is not null", []),
+        ValuesCase(
+            "C09",
+            "CONTRADICTION",
+            ValuesTwoSeed + " where row.Value is null and row.Value is not null",
+            [DiagnosticCode.MQ5011_ContradictoryCondition]
+        ),
         ValuesCase("C10", "CONTRADICTION", ValuesSeed + " where row.Value > ToInt32(0)", []),
         ValuesCase("C11", "CONTRADICTION", ValuesSeed + " where row.Value = row.Value + 1", []),
         SystemCase(

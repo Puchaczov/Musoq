@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Musoq.Parser.Lexing;
 using Musoq.Parser.Tokens;
 
 namespace Musoq.Parser.Diagnostics;
@@ -120,9 +121,6 @@ internal static partial class SyntaxDiagnosticEnhancer
 
         if (sourceText != null)
         {
-            if (IsIncompleteWindowRowsFrame(sourceText.Text, span.Start))
-                return DialectKeywordHelpMap["ROWS"];
-
             var nearbyHelp = GetNearbyDialectKeywordHelp(sourceText.Text, span.Start);
             if (nearbyHelp != null)
                 return nearbyHelp;
@@ -162,6 +160,43 @@ internal static partial class SyntaxDiagnosticEnhancer
     }
 
     private static DialectKeywordHelp? GetNearbyDialectKeywordHelp(string text, int diagnosticStart)
+    {
+        var candidate = FindNearbyDialectKeywordHelp(text, diagnosticStart);
+        if (candidate == null)
+            return null;
+
+        var code = ExcludeCommentsAndLiterals(text, diagnosticStart);
+        return ReferenceEquals(code, text) ? candidate : FindNearbyDialectKeywordHelp(code, diagnosticStart);
+    }
+
+    private static string ExcludeCommentsAndLiterals(string text, int diagnosticStart)
+    {
+        var lexer = new Lexer(text, skipWhiteSpaces: true, recoverOnError: true);
+        char[]? code = null;
+        Token token;
+        do
+        {
+            token = lexer.Next();
+            if (
+                token.TokenType == TokenType.StringLiteral
+                || token.TokenType == TokenType.Identifier && text[token.Span.Start] == '['
+            )
+            {
+                code ??= text.ToCharArray();
+                code.AsSpan(token.Span.Start, token.Span.Length).Fill('_');
+            }
+        } while (token.TokenType != TokenType.EndOfFile && token.Span.Start < diagnosticStart);
+
+        foreach (var comment in lexer.Comments)
+        {
+            code ??= text.ToCharArray();
+            code.AsSpan(comment.Span.Start, comment.Span.Length).Fill(' ');
+        }
+
+        return code == null ? text : new string(code);
+    }
+
+    private static DialectKeywordHelp? FindNearbyDialectKeywordHelp(string text, int diagnosticStart)
     {
         var nearestPosition = -1;
         string? nearestKeyword = null;
@@ -241,29 +276,6 @@ internal static partial class SyntaxDiagnosticEnhancer
     private static bool IsDialectWordBoundary(char character)
     {
         return !char.IsLetterOrDigit(character) && character != '_' && character != '.';
-    }
-
-    private static bool IsIncompleteWindowRowsFrame(string text, int diagnosticStart)
-    {
-        if (diagnosticStart <= 0 || diagnosticStart > text.Length)
-            return false;
-
-        var rowsPosition = FindLastWholeWordBefore(text, "ROWS", diagnosticStart);
-        if (rowsPosition < 0)
-            return false;
-
-        var overPosition = FindLastWholeWordBefore(text, "OVER", rowsPosition);
-        if (overPosition < 0)
-            return false;
-
-        var openingParenthesis = text.IndexOf('(', overPosition + 4, rowsPosition - overPosition - 4);
-        if (
-            openingParenthesis < 0
-            || text.IndexOf(')', openingParenthesis + 1, rowsPosition - openingParenthesis - 1) >= 0
-        )
-            return false;
-
-        return text.IndexOf(')', rowsPosition + 4, diagnosticStart - rowsPosition - 4) < 0;
     }
 
     private static int FindLastWholeWordBefore(string text, string word, int exclusiveEnd)

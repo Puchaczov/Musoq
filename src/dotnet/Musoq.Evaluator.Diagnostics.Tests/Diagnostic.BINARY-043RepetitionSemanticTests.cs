@@ -72,14 +72,14 @@ public sealed class DiagnosticBinary043RepetitionSemanticTests
         var result = Analyze(query);
         var diagnostic = DiagnosticContractTestAssertions.AssertSingleError(
             result,
-            DiagnosticCode.MQ2030_UnsupportedSyntax,
+            DiagnosticCode.MQ4003_UndefinedSchemaReference,
             "forward repeat element schema reference"
         );
         var expectedStart = query.IndexOf("Inner", StringComparison.Ordinal);
 
         Assert.AreEqual(new TextSpan(expectedStart, "Inner".Length), diagnostic.Span);
-        Assert.AreEqual(DiagnosticPhase.Parse, diagnostic.Phase);
-        Assert.AreEqual(DiagnosticSourceKind.Query, diagnostic.SourceKind);
+        Assert.AreEqual(DiagnosticPhase.Schema, diagnostic.Phase);
+        Assert.AreEqual(DiagnosticSourceKind.Schema, diagnostic.SourceKind);
     }
 
     private static QueryAnalysisResult Analyze(string query)

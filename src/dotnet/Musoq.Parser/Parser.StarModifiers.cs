@@ -20,6 +20,7 @@ public partial class Parser
         }
 
         string? likePattern = null;
+        TextSpan? likePatternSpan = null;
         var isNotLike = false;
         string[]? excludeColumns = null;
         StarReplaceItemNode[]? replaceItems = null;
@@ -39,6 +40,7 @@ public partial class Parser
                 );
 
             likePattern = Current.Value;
+            likePatternSpan = Current.Span;
             Consume(Current.TokenType);
         }
 
@@ -71,14 +73,10 @@ public partial class Parser
                 Current.Span
             );
 
-        return new AllColumnsNode(
-            allColumns.Alias,
-            likePattern,
-            isNotLike,
-            excludeColumns,
-            replaceItems,
-            renameItems
-        ).WithSpan(allColumns.Span);
+        return new AllColumnsNode(allColumns.Alias, likePattern, isNotLike, excludeColumns, replaceItems, renameItems)
+        {
+            LikePatternSpan = likePatternSpan,
+        }.WithSpan(allColumns.Span);
     }
 
     private bool IsStarModifierStart()

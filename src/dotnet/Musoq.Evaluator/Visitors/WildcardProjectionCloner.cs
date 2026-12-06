@@ -23,6 +23,9 @@ internal static class WildcardProjectionCloner
             node.ExcludeColumns,
             replacements,
             node.RenameItems
-        ).CopySpansFrom(node);
+        )
+        {
+            LikePatternSpan = node.LikePatternSpan,
+        }.CopySpansFrom(node);
     }
 }

@@ -11,16 +11,13 @@ public partial class SubqueryToCteRewriteVisitor
 
         foreach (var set in sets)
         {
-            if (set.Value is not CteExpressionNode nested)
+            if (set.Value is CteExpressionNode nested)
             {
-                flattened.Add(set);
-                continue;
+                flattened.AddRange(nested.InnerExpression);
+                flattened.Add(StructuralNodeRebuildSupport.RebuildCte(set, nested.OuterExpression));
             }
-
-            flattened.AddRange(nested.InnerExpression);
-            flattened.Add(
-                new CteInnerExpressionNode(nested.OuterExpression, set.Name, set.Columns, set.IsRecursiveDefinition)
-            );
+            else
+                flattened.Add(set);
         }
 
         return flattened.ToArray();

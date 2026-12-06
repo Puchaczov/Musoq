@@ -6,6 +6,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Converter.Tests.Components;
 using Musoq.Converter.Tests.Schema;
 using Musoq.Evaluator;
+using Musoq.Parser;
 using Musoq.Parser.Diagnostics;
 using Musoq.Schema;
 using Musoq.Schema.DataSources;
@@ -19,6 +20,92 @@ namespace Musoq.Converter.Tests;
 public sealed class AdvisoryWarningPropagationTests
 {
     private readonly TestsLoggerResolver _loggerResolver = new();
+    private const string NullableLeftJoin =
+        "select a.Dummy from #join.items() a left join #join.items() b on a.Dummy is not distinct from b.Dummy";
+
+    [TestMethod]
+    [DataRow("b")]
+    [DataRow("i")]
+    public void InnerNullCheck_DoesNotUseTheOuterOptionalAlias(string alias)
+    {
+        var query =
+            $"{NullableLeftJoin} where exists (select {alias}.Dummy from #join.items() {alias} where {alias}.Dummy is null)";
+        var result = InstanceCreator.CompileWithDiagnostics(
+            query,
+            nameof(InnerNullCheck_DoesNotUseTheOuterOptionalAlias),
+            new NullableJoinSchemaProvider(),
+            _loggerResolver
+        );
+
+        Assert.IsTrue(result.Succeeded, FormatDiagnostics(result.Diagnostics, query));
+        Assert.IsEmpty(result.Warnings, FormatDiagnostics(result.Warnings, query));
+    }
+
+    [TestMethod]
+    [DataRow("")]
+    [DataRow(
+        " and exists (select t.Dummy from #join.items() t left join #join.items() b on t.Dummy = b.Dummy where b is present)"
+    )]
+    [DataRow(
+        " and exists (select t.Dummy from #join.items() t left join #join.items() i on t.Dummy = i.Dummy where i is present)"
+    )]
+    public void NullRejectingFilter_WarningSpansTheQualifiedExpression(string suffix)
+    {
+        const string filter = "b.Dummy = 'x'";
+        var query = $"{NullableLeftJoin} where {filter}{suffix}";
+        var result = InstanceCreator.CompileWithDiagnostics(
+            query,
+            nameof(NullRejectingFilter_WarningSpansTheQualifiedExpression),
+            new NullableJoinSchemaProvider(),
+            _loggerResolver
+        );
+
+        Assert.IsTrue(result.Succeeded, FormatDiagnostics(result.Diagnostics, query));
+        Assert.HasCount(1, result.Warnings, FormatDiagnostics(result.Warnings, query));
+        var warning = result.Warnings.Single();
+        Assert.AreEqual(DiagnosticCode.MQ5019_NullRejectingOuterJoinFilter, warning.Code);
+        Assert.AreEqual(DiagnosticSeverity.Warning, warning.Severity);
+        Assert.AreEqual(DiagnosticPhase.Bind, warning.Phase);
+        Assert.AreEqual(DiagnosticSourceKind.Query, warning.SourceKind);
+        Assert.Contains("'b'", warning.Message);
+        Assert.AreEqual(new TextSpan(query.IndexOf(filter, StringComparison.Ordinal), filter.Length), warning.Span);
+    }
+
+    [TestMethod]
+    public void OuterPresenceGuard_ExplainsThatNullRejectingFilterIsIntentional()
+    {
+        const string query = NullableLeftJoin + " where b is present and b.Dummy = 'x'";
+        var result = InstanceCreator.CompileWithDiagnostics(
+            query,
+            nameof(OuterPresenceGuard_ExplainsThatNullRejectingFilterIsIntentional),
+            new NullableJoinSchemaProvider(),
+            _loggerResolver
+        );
+
+        Assert.IsTrue(result.Succeeded, FormatDiagnostics(result.Diagnostics, query));
+        Assert.IsEmpty(result.Warnings, FormatDiagnostics(result.Warnings, query));
+    }
+
+    [TestMethod]
+    [DataRow("b")]
+    [DataRow("i")]
+    public void OptionalCteAlias_DoesNotInheritNullabilityFromAnUnrelatedScope(string innerAlias)
+    {
+        var query =
+            $"with d as (select {innerAlias}.Dummy from #join.items() {innerAlias}) "
+            + "select a.Dummy from #join.items() a left join d b on a.Dummy is not distinct from b.Dummy "
+            + "where b.Dummy is null";
+
+        var result = InstanceCreator.CompileWithDiagnostics(
+            query,
+            nameof(OptionalCteAlias_DoesNotInheritNullabilityFromAnUnrelatedScope),
+            new NullableJoinSchemaProvider(),
+            _loggerResolver
+        );
+
+        Assert.IsTrue(result.Succeeded, FormatDiagnostics(result.Diagnostics, query));
+        Assert.IsEmpty(result.Warnings, FormatDiagnostics(result.Warnings, query));
+    }
 
     [TestMethod]
     public void AnalyzerAndDiagnosticCompilation_ShouldExposeTheSameWarningContract()
@@ -417,7 +504,7 @@ public sealed class AdvisoryWarningPropagationTests
                 static () => new SystemSchemaProvider()
             ),
             new(
-                @"select a.Dummy, b.Dummy from #join.items() a left join #join.items() b on a.Dummy = b.Dummy where b.Dummy is null",
+                @"select a.Dummy, b.Dummy from #join.items() a left join #join.items() b on a.Dummy is not distinct from b.Dummy where b.Dummy is null",
                 DiagnosticCode.MQ5018_AmbiguousOuterJoinNullCheck,
                 static () => new NullableJoinSchemaProvider()
             ),

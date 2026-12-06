@@ -201,7 +201,7 @@ public sealed partial class RewriteQueryVisitor
     public void Visit(CteInnerExpressionNode node)
     {
         ArgumentNullException.ThrowIfNull(node);
-        Nodes.Push(new CteInnerExpressionNode(Nodes.Pop(), node.Name, node.Columns, node.IsRecursiveDefinition));
+        Nodes.Push(StructuralNodeRebuildSupport.RebuildCte(node, Nodes.Pop()));
     }
 
     public void SetScope(Scope scope)

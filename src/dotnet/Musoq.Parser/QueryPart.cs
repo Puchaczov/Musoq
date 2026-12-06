@@ -10,4 +10,6 @@ public enum QueryPart
     Having,
     Qualify,
     OrderBy,
+    JoinOn,
+    AsOfTieBreak,
 }

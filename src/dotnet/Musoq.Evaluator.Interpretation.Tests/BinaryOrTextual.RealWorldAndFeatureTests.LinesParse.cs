@@ -167,10 +167,8 @@ public partial class BinaryOrTextualRealWorldAndFeatureTests
             innerMessage.Contains("no longer supported", StringComparison.OrdinalIgnoreCase),
             $"Expected error about old syntax being unsupported, got: {innerMessage}"
         );
-        Assert.IsTrue(
-            innerMessage.Contains("Parse<LogEntry>", StringComparison.Ordinal),
-            $"Expected error to suggest new syntax 'Parse<LogEntry>', got: {innerMessage}"
-        );
+        Assert.Contains("Move it into angle brackets", innerMessage);
+        Assert.Contains("Parse<[redacted]>(data)", innerMessage);
     }
 
     #endregion

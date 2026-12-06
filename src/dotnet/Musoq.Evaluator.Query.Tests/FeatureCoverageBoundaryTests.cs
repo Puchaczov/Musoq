@@ -70,8 +70,8 @@ public sealed class FeatureCoverageBoundaryTests
             "select Sum(Population) over (order by Population rows between current row and current row exclude current row) from #A.Entities()"
         );
 
-        AssertPrimaryDiagnostic(groups, DiagnosticCode.MQ2009_InvalidOrderByExpression);
-        AssertPrimaryDiagnostic(exclude, DiagnosticCode.MQ2001_UnexpectedToken);
+        AssertPrimaryDiagnostic(groups, DiagnosticCode.MQ2030_UnsupportedSyntax);
+        AssertPrimaryDiagnostic(exclude, DiagnosticCode.MQ2030_UnsupportedSyntax);
     }
 
     private static QueryAnalysisResult Analyze(string query)

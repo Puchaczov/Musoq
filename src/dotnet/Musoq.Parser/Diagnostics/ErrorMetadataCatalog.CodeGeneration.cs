@@ -9,8 +9,8 @@ internal static class CodeGenerationErrorMetadataCatalog
     {
         yield return Entry(
             DiagnosticCode.MQ8001_CodeGenerationFailed,
-            "The Roslyn compilation of the internally generated C# code failed. This is typically an internal engine issue, not a user error.",
-            ["Report the query to the Musoq issue tracker.", "Try simplifying the query to narrow down the trigger."],
+            "The execution target could not render or compile the generated code.",
+            ["Check the target message for an unsupported operation or callable before reporting the query."],
             "Architecture - Code Generation"
         );
 
