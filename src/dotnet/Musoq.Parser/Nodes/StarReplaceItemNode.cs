@@ -1,3 +1,5 @@
+using Musoq.Parser.Helpers;
+
 namespace Musoq.Parser.Nodes;
 
 public class StarReplaceItemNode(Node expression, string columnName) : Node
@@ -17,6 +19,6 @@ public class StarReplaceItemNode(Node expression, string columnName) : Node
 
     public override string ToString()
     {
-        return $"{Expression} as {ColumnName}";
+        return $"{NumericLiteralNode.FormatOperand(Expression)} as {SqlIdentifierText.Format(ColumnName)}";
     }
 }

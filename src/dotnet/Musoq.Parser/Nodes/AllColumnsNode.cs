@@ -1,4 +1,5 @@
 ﻿using System.Linq;
+using Musoq.Parser.Helpers;
 
 namespace Musoq.Parser.Nodes;
 
@@ -48,7 +49,7 @@ public class AllColumnsNode(
                 ? $"Exclude({string.Join(",", ExcludeColumns)})"
                 : string.Empty;
             var replacePart = ReplaceItems is { Length: > 0 }
-                ? $"Replace({string.Join(",", ReplaceItems.Select(r => r.ColumnName))})"
+                ? $"Replace({string.Join(",", ReplaceItems.Select(r => r.Id))})"
                 : string.Empty;
             var renamePart = RenameItems is { Length: > 0 }
                 ? $"Rename({string.Join(",", RenameItems.Select(r => $"{r.SourceName}->{r.TargetName}"))})"
@@ -73,9 +74,12 @@ public class AllColumnsNode(
 
         var parts = star;
         if (LikePattern != null)
-            parts += IsNotLike ? $" not like '{LikePattern}'" : $" like '{LikePattern}'";
+        {
+            var pattern = LikePattern.Escape();
+            parts += IsNotLike ? $" not like '{pattern}'" : $" like '{pattern}'";
+        }
         if (ExcludeColumns is { Length: > 0 })
-            parts += $" exclude ({string.Join(", ", ExcludeColumns)})";
+            parts += $" exclude ({string.Join(", ", ExcludeColumns.Select(SqlIdentifierText.Format))})";
         if (ReplaceItems is { Length: > 0 })
             parts += $" replace ({string.Join(", ", ReplaceItems.Select(r => r.ToString()))})";
         if (RenameItems is { Length: > 0 })

@@ -1,6 +1,4 @@
-﻿using System.Text;
-
-namespace Musoq.Parser.Nodes;
+﻿namespace Musoq.Parser.Nodes;
 
 public class CteExpressionNode : Node
 {
@@ -35,25 +33,7 @@ public class CteExpressionNode : Node
 
     public override string ToString()
     {
-        var query = new StringBuilder();
-
-        query.Append("with");
-        if (IsRecursive)
-            query.Append(" recursive");
-        query.Append(' ');
-
-        for (var i = 0; i < InnerExpression.Length - 1; i++)
-        {
-            query.Append('(');
-            query.Append(InnerExpression[i].ToString());
-            query.Append("), ");
-        }
-
-        query.Append('(');
-        query.Append(InnerExpression[^1].ToString());
-        query.Append(") ");
-        query.Append(OuterExpression.ToString());
-
-        return query.ToString();
+        var prefix = IsRecursive ? "with recursive" : "with";
+        return $"{prefix} {string.Join<CteInnerExpressionNode>(", ", InnerExpression)} {OuterExpression}";
     }
 }

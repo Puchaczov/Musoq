@@ -1,3 +1,5 @@
+using Musoq.Parser.Helpers;
+
 namespace Musoq.Parser.Nodes.From;
 
 public class ValuesFieldNode(string name, Node expression, TextSpan nameSpan)
@@ -15,6 +17,6 @@ public class ValuesFieldNode(string name, Node expression, TextSpan nameSpan)
 
     public override string ToString()
     {
-        return $"{Name}: {Expression.ToString()}";
+        return $"{SqlIdentifierText.Format(Name)}: {Expression.ToString()}";
     }
 }

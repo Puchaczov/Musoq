@@ -48,6 +48,6 @@ public class CteInnerExpressionNode : Node
                 ? string.Empty
                 : $" ({string.Join(", ", Array.ConvertAll(Columns, static column => column.Name))})";
 
-        return $"{Name}{columns} as {Value.ToString()}";
+        return $"{Name}{columns} as ({Value})";
     }
 }

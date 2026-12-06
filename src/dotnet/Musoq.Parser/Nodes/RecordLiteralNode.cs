@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using Musoq.Parser.Helpers;
 
 namespace Musoq.Parser.Nodes;
 
@@ -32,7 +33,8 @@ public sealed class RecordFieldNode
 
     public string Id => $"{nameof(RecordFieldNode)}{Name}{Expression.Id}";
 
-    public override string ToString() => $"{Name}: {Expression}";
+    public override string ToString() =>
+        $"{SqlIdentifierText.Format(Name)}: {NumericLiteralNode.FormatOperand(Expression)}";
 }
 
 /// <summary>
@@ -64,5 +66,5 @@ public sealed class RecordLiteralNode : ArgsListNode
 
     public override string Id => $"{nameof(RecordLiteralNode)}{string.Concat(Fields.Select(static item => item.Id))}";
 
-    public override string ToString() => $"({base.ToString()})";
+    public override string ToString() => $"({string.Join(", ", Fields)})";
 }

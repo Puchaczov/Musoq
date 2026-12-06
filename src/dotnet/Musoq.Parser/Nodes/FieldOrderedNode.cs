@@ -1,3 +1,5 @@
+using Musoq.Parser.Helpers;
+
 namespace Musoq.Parser.Nodes;
 
 public class FieldOrderedNode(
@@ -40,6 +42,9 @@ public class FieldOrderedNode(
             _ => string.Empty,
         };
 
-        return $"{Expression.ToString()}{order}{nulls}";
+        var expression = Expression.ToString();
+        if (Expression is IdentifierNode identifier and not AccessRawIdentifierNode && expression == identifier.Name)
+            expression = SqlIdentifierText.Format(identifier.Name);
+        return $"{expression}{order}{nulls}";
     }
 }

@@ -1,3 +1,5 @@
+using Musoq.Parser.Helpers;
+
 namespace Musoq.Parser.Nodes.From;
 
 public class UnpivotEntryNode(Node expression, string nameValue, TextSpan nameValueSpan)
@@ -15,6 +17,6 @@ public class UnpivotEntryNode(Node expression, string nameValue, TextSpan nameVa
 
     public override string ToString()
     {
-        return $"{Expression} as {NameValue}";
+        return $"{NumericLiteralNode.FormatOperand(Expression)} as {SqlIdentifierText.FormatAlias(NameValue)}";
     }
 }

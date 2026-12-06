@@ -1,4 +1,6 @@
 ﻿using System.Text;
+using Musoq.Parser.Helpers;
+using Musoq.Parser.Nodes.From;
 
 namespace Musoq.Parser.Nodes;
 
@@ -124,36 +126,43 @@ public class QueryNode : Node
     public override string ToString()
     {
         var builder = new StringBuilder();
+        var unpivot = From is ExpressionFromNode expression
+            ? expression.Expression as UnpivotFromNode
+            : From as UnpivotFromNode;
 
-        var otherClauses = new Node?[] { From, Where, GroupBy, Window, Qualify, OrderBy, Skip };
-
-        builder.Append(Select.ToString());
-
-        const char separator = ' ';
-
-        foreach (var clause in otherClauses)
+        if (unpivot != null && CanUseUnpivotSyntax())
+            builder.Append(unpivot.ToString());
+        else
         {
-            if (clause == null)
-                continue;
-
-            var clauseString = clause.ToString();
-
-            if (clauseString is { Length: > 0 } && builder[^1] != separator && clauseString[0] != separator)
-                builder.Append(separator);
-
-            builder.Append(clauseString);
+            builder.Append(Select.ToString());
+            if (unpivot != null)
+                builder.Append($"from ({unpivot}) {SqlIdentifierText.FormatAlias(unpivot.Alias)}");
+            else
+                AppendClause(builder, From);
         }
 
-        if (Take == null)
-            return builder.ToString();
-
-        var takeString = Take.ToString();
-
-        if (takeString is { Length: > 0 } && builder[^1] != separator && takeString[0] != separator)
-            builder.Append(separator);
-
-        builder.Append(takeString);
-
+        foreach (var clause in new Node?[] { Where, GroupBy, Window, Qualify, OrderBy, Skip, Take })
+            AppendClause(builder, clause);
         return builder.ToString();
+    }
+
+    private bool CanUseUnpivotSyntax() =>
+        Where == null
+        && GroupBy == null
+        && Window == null
+        && Qualify == null
+        && !Select.IsDistinct
+        && Select.Fields
+            is [{ HasExplicitFieldName: false, Expression: AllColumnsNode { Alias: null, HasModifiers: false } }];
+
+    private static void AppendClause(StringBuilder builder, Node? clause)
+    {
+        if (clause == null)
+            return;
+
+        var sql = clause.ToString();
+        if (sql.Length > 0 && builder[^1] != ' ' && sql[0] != ' ')
+            builder.Append(' ');
+        builder.Append(sql);
     }
 }

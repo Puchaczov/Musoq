@@ -37,7 +37,7 @@ public abstract class Node
     [DebuggerStepThrough]
     public abstract void Accept(IExpressionVisitor visitor);
 
-    public new abstract string ToString();
+    public abstract override string ToString();
 
     /// <summary>
     ///     Creates a copy of this node with the specified span.

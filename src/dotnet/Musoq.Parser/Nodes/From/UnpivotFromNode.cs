@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Musoq.Parser.Helpers;
 
 namespace Musoq.Parser.Nodes.From;
 
@@ -76,10 +77,14 @@ public class UnpivotFromNode : FromNode
 
     public override string ToString()
     {
+        var source = Source is ExpressionFromNode expression ? expression.Expression : Source;
+        var nameColumn = SqlIdentifierText.Format(NameColumn);
+        var valueColumn = SqlIdentifierText.Format(ValueColumn);
         var keep =
-            KeepFields.Count == 0
-                ? string.Empty
-                : $" keep {string.Join(", ", KeepFields.Select(field => field.ToString()))}";
-        return $"{Source} unpivot on {NameColumn} in ({string.Join(", ", Entries.Select(entry => entry.ToString()))}) using {ValueColumn}{keep}";
+            KeepFields.Count == 0 ? string.Empty : $" keep {string.Join(", ", KeepFields.Select(RenderKeepField))}";
+        return $"unpivot {source} on {nameColumn} in ({string.Join(", ", Entries)}) using {valueColumn}{keep}";
     }
+
+    private static string RenderKeepField(FieldNode field) =>
+        $"{NumericLiteralNode.FormatOperand(field.Expression)} as {SqlIdentifierText.FormatAlias(field.FieldName)}";
 }
