@@ -4,6 +4,14 @@ All notable Musoq package releases are documented here. Release entries are grou
 
 ## Unreleased
 
+## 17.0.25
+
+See the curated release notes for [Musoq Core Engine 17.0.25](release-notes/v17.0.25.md).
+
+- Improve SQL diagnostics and source locations. Add opt-in query-intent hints for callers that want advice about potentially unintended results.
+- Preserve query results and result types across grouping, correlation, set operations, windows, indexing, and interpretation.
+- Preserve SQL semantics when serializing and reparsing query trees, including quoted names, interpretation declarations, UNPIVOT, and authored parameters.
+
 ## 17.0.24
 
 See the curated release notes for [Musoq Core Engine 17.0.24](release-notes/v17.0.24.md).
