@@ -10,7 +10,7 @@ Musoq extends SQL with declarative text and binary layouts, generating parsers a
 
 I increasingly use the engine through coding agents. I ask a question, the agent writes a query, I can read it, validate, and reuse. I am shaping Musoq around that way of working.
 
-[SQL investigations](#keep-the-investigation-in-sql) · [Format discovery](#discover-a-format-then-query-the-files) · [Dogfooding](#using-musoq-to-develop-musoq) · [SQL features](#sql-features-at-a-glance) · [Reusable queries](#from-a-question-to-a-reusable-query) · [Experiments](#experiments-with-musoq) · [How it works](#how-a-query-runs)
+[SQL investigations](#keep-the-investigation-in-sql) · [Format discovery](#discover-a-format-then-query-the-files) · [Experiments](#experiments-with-musoq) · [SQL features](#sql-features-at-a-glance) · [Reusable queries](#from-a-question-to-a-reusable-query) · [How it works](#how-a-query-runs) · [Feedback](#feedback)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![NuGet](https://img.shields.io/badge/NuGet-packages-blue.svg)](https://www.nuget.org/packages?q=musoq)
@@ -24,12 +24,6 @@ With Musoq, you can:
 - **Connect different sources.** Join parsed logs to deployment records, compare inventories, or find records missing from another dataset.
 - **Ask more involved questions.** Calculate running totals, correlate events over time, rank results, and traverse hierarchical relationships using SQL.
 - **Keep the investigation reusable.** Saved parameterized SQL that agent can inspect, refine, and run against new inputs.
-
-## Feedback
-
-I welcome bug reports, feature ideas, and feedback from people using Musoq. Please report bugs and documentation problems in [GitHub Issues](https://github.com/Puchaczov/Musoq/issues). In Discussions, share feature [ideas](https://github.com/Puchaczov/Musoq/discussions/categories/ideas) or ask questions in [Q&A](https://github.com/Puchaczov/Musoq/discussions/categories/q-a).
-
-I accept pull requests only from repository collaborators. See the [contribution guidelines](CONTRIBUTING.md) for what to include in a report.
 
 ## Keep the investigation in SQL
 
@@ -146,6 +140,636 @@ cross join os.zip($archive) e
 order by Entry
 ```
 
+## Experiments with Musoq
+
+One thing I enjoy about Musoq is how quickly I can try an idea. These experiments show what an agent can build with SQL and declarative format descriptions.
+
+<details>
+<summary>Query a SQLite table directly from its database file</summary>
+
+I asked an agent to build a Musoq query that reads SQLite rows straight from the file bytes. The query uses binary declarations to decode the database header, walk the table's B-tree, and read records from ordinary rowid and `WITHOUT ROWID` tables. It uses the filesystem datasource and Musoq SQL to read the file without calling SQLite.
+
+Pass the absolute `filePath`, `tableName`, and `columns` as query parameters. For the bundled example, use the `events` table in `docs/examples/experiments/sqlite-page/inputs/telemetry.db`. The result includes a JSON object with the requested columns and the page and cell offset for each record. `skipRows` and `takeRows` let you page through records in file order. Use a checkpointed database with record payloads that fit on their pages.
+
+I tried this on eight synthetic databases. The experiment matched SQLite's row counts across 47 tables and compared 3,004 rows field by field.
+
+```sql
+-- Read a SQLite main file using Musoq's filesystem source and binary interpretation.
+-- SQLite file format: https://www.sqlite.org/fileformat2.html
+-- Params example: {"filePath":"C:/path/to/Musoq/docs/examples/experiments/sqlite-page/inputs/telemetry.db","tableName":"events","columns":["device","state"]}
+-- The output is one row per stored record, with a JSON object of requested columns.
+PARAM(filePath: string, tableName: string, columns: string[], skipRows: int = 0, takeRows: int = 1000)
+
+-- Split a CREATE TABLE body at top-level commas while preserving quoted text,
+-- quoted identifiers, comments and nested expressions such as CHECK and DEFAULT.
+LET ddlParts: string = r'(?s)\G\s*((?>[^(),"''`\[/-]+|"(?:[^"]|"")*"|''(?:[^'']|'''')*''|`(?:[^`]|``)*`|\[[^\]]*\]|--[^
+]*|/\*.*?\*/|-(?!--)|/(?!\*)|(?<depth>\()|(?<-depth>\))|(?(depth),|(?!)))+)(?(depth)(?!))(?:,|$)';
+LET identifier: string = r'("(?:[^"]|"")*"|`(?:[^`]|``)*`|\[[^\]]*\]|[\p{L}_][\p{L}\p{M}\p{N}_$]*)';
+LET leadingTrivia: string = r'(?:\s|--[^
+]*|/\*[\s\S]*?\*/)*';
+
+BINARY Varint {
+    B0: byte,
+    B1: byte WHEN B0 >= 128,
+    B2: byte WHEN B1 >= 128,
+    B3: byte WHEN B2 >= 128,
+    B4: byte WHEN B3 >= 128,
+    B5: byte WHEN B4 >= 128,
+    B6: byte WHEN B5 >= 128,
+    B7: byte WHEN B6 >= 128,
+    B8: byte WHEN B7 >= 128,
+    Width: CASE
+        WHEN B0 < 128 THEN 1
+        WHEN B1 < 128 THEN 2
+        WHEN B2 < 128 THEN 3
+        WHEN B3 < 128 THEN 4
+        WHEN B4 < 128 THEN 5
+        WHEN B5 < 128 THEN 6
+        WHEN B6 < 128 THEN 7
+        WHEN B7 < 128 THEN 8
+        ELSE 9
+    END,
+    UnsignedValue: CASE
+        WHEN Width = 1 THEN (B0 & 127) * 1.0
+        WHEN Width = 2 THEN (B0 & 127) * 128.0 + ((B1 ?? 0) & 127) * 1.0
+        WHEN Width = 3 THEN (B0 & 127) * 16384.0 + ((B1 ?? 0) & 127) * 128.0 + (
+                (B2 ?? 0) & 127
+            ) * 1.0
+        WHEN
+            Width = 4
+        THEN
+            (B0 & 127) * 2097152.0 + ((B1 ?? 0) & 127) * 16384.0 + ((B2 ?? 0) & 127) * 128.0 + (
+                (B3 ?? 0) & 127
+            ) * 1.0
+        WHEN
+            Width = 5
+        THEN
+            (B0 & 127) * 268435456.0 + ((B1 ?? 0) & 127) * 2097152.0 + (
+                (B2 ?? 0) & 127
+            ) * 16384.0 + ((B3 ?? 0) & 127) * 128.0 + ((B4 ?? 0) & 127) * 1.0
+        WHEN
+            Width = 6
+        THEN
+            (B0 & 127) * 34359738368.0 + ((B1 ?? 0) & 127) * 268435456.0 + (
+                (B2 ?? 0) & 127
+            ) * 2097152.0 + ((B3 ?? 0) & 127) * 16384.0 + ((B4 ?? 0) & 127) * 128.0 + (
+                (B5 ?? 0) & 127
+            ) * 1.0
+        WHEN
+            Width = 7
+        THEN
+            (B0 & 127) * 4398046511104.0 + ((B1 ?? 0) & 127) * 34359738368.0 + (
+                (B2 ?? 0) & 127
+            ) * 268435456.0 + ((B3 ?? 0) & 127) * 2097152.0 + ((B4 ?? 0) & 127) * 16384.0 + (
+                (B5 ?? 0) & 127
+            ) * 128.0 + ((B6 ?? 0) & 127) * 1.0
+        WHEN
+            Width = 8
+        THEN
+            (B0 & 127) * 562949953421312.0 + ((B1 ?? 0) & 127) * 4398046511104.0 + (
+                (B2 ?? 0) & 127
+            ) * 34359738368.0 + ((B3 ?? 0) & 127) * 268435456.0 + ((B4 ?? 0) & 127) * 2097152.0 + (
+                (B5 ?? 0) & 127
+            ) * 16384.0 + ((B6 ?? 0) & 127) * 128.0 + ((B7 ?? 0) & 127) * 1.0
+        ELSE
+            (B0 & 127) * 144115188075855872.0 + ((B1 ?? 0) & 127) * 1125899906842624.0 + (
+                (B2 ?? 0) & 127
+            ) * 8796093022208.0 + ((B3 ?? 0) & 127) * 68719476736.0 + (
+                (B4 ?? 0) & 127
+            ) * 536870912.0 + ((B5 ?? 0) & 127) * 4194304.0 + ((B6 ?? 0) & 127) * 32768.0 + (
+                (B7 ?? 0) & 127
+            ) * 256.0 + (B8 ?? 0) * 1.0
+    END,
+    Value: CASE
+        WHEN UnsignedValue > 9223372036854775807.0 THEN UnsignedValue - 18446744073709551616.0
+        ELSE UnsignedValue * 1.0
+    END
+};
+
+-- SQLite also stores signed fixed-width integers. Three- and six-byte formats
+-- combine a signed high part with an unsigned low part. For example, a high
+-- byte of -1 and low word FFFF give -1*65536 + 65535 = -1.
+-- Schema computed fields consume no bytes. be means big-endian: high bytes first.
+BINARY Int24 {
+    High: sbyte,
+    Low: ushort be,
+    Value: High * 65536.0 + Low
+};
+
+BINARY Int48 {
+    High: short be,
+    Low: uint be,
+    Value: High * 4294967296.0 + Low
+};
+
+-- Database header and pages
+-- A named nested schema uses parent.PageSize to read a size from its container.
+-- This block represents a whole page, including the database header on page 1.
+BINARY PageBlock {
+    Data: byte[parent.PageSize]
+};
+
+-- The first 16 bytes are SQLite's exact signature, including the final zero.
+-- Header bytes 16..17 give page size; the special value 1 means 65536 bytes.
+-- Byte 20 gives reserved bytes at each page end. Bytes 28..31 give page count;
+-- bytes 56..59 give encoding: 1=UTF-8, 2=UTF-16LE, 3=UTF-16BE.
+-- AT is absolute within this input buffer. Pages AT 0 deliberately seeks back
+-- and reads the file as pages after extracting the header facts.
+-- A zero-length array consumes no bytes. A negative length fails interpretation.
+BINARY Database {
+    Signature: byte[16] magic[
+        0x53,
+        0x51,
+        0x4C,
+        0x69,
+        0x74,
+        0x65,
+        0x20,
+        0x66,
+        0x6F,
+        0x72,
+        0x6D,
+        0x61,
+        0x74,
+        0x20,
+        0x33,
+        0
+    ],
+    RawPageSize: ushort be oneOf[1, 512, 1024, 2048, 4096, 8192, 16384, 32768],
+    PageSize: CASE
+        WHEN RawPageSize = 1 THEN 65536
+        ELSE RawPageSize
+    END,
+    Reserved: byte AT 20,
+    PageCount: uint be AT 28,
+    PageCountCheck: byte[
+        CASE
+            WHEN PageCount > 0 THEN 0
+            ELSE -1
+        END
+    ],
+    Encoding: uint be oneOf[1, 2, 3] AT 56,
+    PageDescriptor: byte[5] AT 16,
+    EncodingBytes: byte[4] AT 56,
+    Pages: PageBlock[PageCount] AT 0
+};
+
+-- B-tree pages have a cell count at +3. Leaf pointer slots begin at +8.
+-- Interior pointer slots begin at +12, after the four-byte rightmost child.
+-- Each cell pointer is a two-byte page-relative location, not a row ID.
+-- The first page's b-tree header starts after its 100-byte database header.
+-- The query supplies that header slice; actual cell reads still use a full page.
+BINARY PageHeader {
+    Kind: byte,
+    CellCount: ushort be AT 3 WHEN Kind = 2 OR Kind = 5 OR Kind = 10 OR Kind = 13,
+    RightChild: uint be AT 8 WHEN Kind = 2 OR Kind = 5,
+    Pointers: ushort be[CellCount ?? 0] AT CASE
+        WHEN Kind = 2 OR Kind = 5 THEN 12
+        ELSE 8
+    END
+};
+
+BINARY ChildPointer {
+    PageNumber: uint be
+};
+
+-- Catalog records contain the object type, name, table name, root page and DDL.
+BINARY CatalogRecord {
+    Encoding: uint be,
+    HeaderSize: Varint,
+    Type0: Varint,
+    Type1: Varint,
+    Type2: Varint,
+    Type3: Varint,
+    Type4: Varint,
+    HeaderCheck: byte[
+        CASE
+            WHEN
+                HeaderSize.Value = HeaderSize.Width + Type0.Width + Type1.Width + Type2.Width + Type3.Width + Type4.Width
+                AND Type0.Value >= 13
+                AND Type0.Value % 2 = 1
+                AND Type1.Value >= 13
+                AND Type1.Value % 2 = 1
+                AND Type2.Value >= 13
+                AND Type2.Value % 2 = 1
+            THEN
+                0
+            ELSE -1
+        END
+    ],
+    ObjectType8: string[(Type0.Value - 13) / 2] utf8 WHEN Encoding = 1,
+    ObjectType16LE: string[(Type0.Value - 13) / 2] utf16le WHEN Encoding = 2,
+    ObjectType16BE: string[(Type0.Value - 13) / 2] utf16be WHEN Encoding = 3,
+    Name8: string[(Type1.Value - 13) / 2] utf8 WHEN Encoding = 1,
+    Name16LE: string[(Type1.Value - 13) / 2] utf16le WHEN Encoding = 2,
+    Name16BE: string[(Type1.Value - 13) / 2] utf16be WHEN Encoding = 3,
+    Table8: string[(Type2.Value - 13) / 2] utf8 WHEN Encoding = 1,
+    Table16LE: string[(Type2.Value - 13) / 2] utf16le WHEN Encoding = 2,
+    Table16BE: string[(Type2.Value - 13) / 2] utf16be WHEN Encoding = 3,
+    Root1: sbyte WHEN Type3.Value = 1,
+    Root2: short be WHEN Type3.Value = 2,
+    Root3: Int24 WHEN Type3.Value = 3,
+    Root4: int be WHEN Type3.Value = 4,
+    Root6: Int48 WHEN Type3.Value = 5,
+    Root8: long be WHEN Type3.Value = 6,
+    RootPage: CASE
+        WHEN
+            Type3.Value = 0
+            OR Type3.Value = 8
+        THEN
+            (0 * 1.0)
+        WHEN Type3.Value = 9 THEN 1.0
+        WHEN Type3.Value = 1 THEN Root1 * 1.0
+        WHEN Type3.Value = 2 THEN Root2 * 1.0
+        WHEN Type3.Value = 3 THEN Root3.Value * 1.0
+        WHEN Type3.Value = 4 THEN Root4 * 1.0
+        WHEN Type3.Value = 5 THEN Root6.Value * 1.0
+        WHEN Type3.Value = 6 THEN Root8
+        ELSE NULL
+    END,
+    Ddl8: string[(Type4.Value - 13) / 2] utf8 WHEN Type4.Value >= 13 AND Type4.Value % 2 = 1 AND Encoding = 1,
+    Ddl16LE: string[(Type4.Value - 13) / 2] utf16le WHEN Type4.Value >= 13 AND Type4.Value % 2 = 1 AND Encoding = 2,
+    Ddl16BE: string[(Type4.Value - 13) / 2] utf16be WHEN Type4.Value >= 13 AND Type4.Value % 2 = 1 AND Encoding = 3,
+    Ddl: Ddl8 ?? Ddl16LE ?? Ddl16BE,
+    ObjectType: ObjectType8 ?? ObjectType16LE ?? ObjectType16BE,
+    Name: Name8 ?? Name16LE ?? Name16BE,
+    TableName: Table8 ?? Table16LE ?? Table16BE
+};
+
+-- SQLite serial types specify a storage class and payload width.
+BINARY SerialType {
+    Code: Varint,
+    ByteLength: CASE
+        WHEN
+            Code.Value = 0
+            OR Code.Value = 8
+            OR Code.Value = 9
+        THEN
+            0
+        WHEN
+            (
+                Code.Value >= 1
+                AND Code.Value <= 4
+            )
+        THEN
+            Code.Value * 1.0
+        WHEN Code.Value = 5 THEN 6
+        WHEN
+            Code.Value = 6
+            OR Code.Value = 7
+        THEN
+            8
+        WHEN
+            Code.Value >= 13
+            AND Code.Value % 2 = 1
+        THEN
+            (Code.Value - 13) / 2
+        WHEN Code.Value >= 12 THEN (Code.Value - 12) / 2
+        ELSE -1
+    END
+};
+
+-- The query builds a temporary buffer: [encoding bytes][original type varint]
+-- [original field bytes]. This descriptor makes one layout reusable for every
+-- stored field, without assuming a fixed table shape.
+-- Numeric fields use signed big-endian or IEEE-754 double decoding. Text uses
+-- exactly its declared byte length. Conditional fields consume bytes only for
+-- the active type/encoding. Empty text/blob are handled explicitly by the query.
+BINARY FieldValue {
+    Encoding: uint be oneOf[1, 2, 3],
+    Serial: Varint,
+    SerialCheck: byte[
+        CASE
+            WHEN
+                Serial.Value >= 0
+                AND Serial.Value <> 10
+                AND Serial.Value <> 11
+            THEN
+                0
+            ELSE -1
+        END
+    ],
+    Int1: sbyte WHEN Serial.Value = 1,
+    Int2: short be WHEN Serial.Value = 2,
+    Int3: Int24 WHEN Serial.Value = 3,
+    Int4: int be WHEN Serial.Value = 4,
+    Int6: Int48 WHEN Serial.Value = 5,
+    Int8: long be WHEN Serial.Value = 6,
+    RealValue: double be WHEN Serial.Value = 7,
+    Text8: string[
+        CASE
+            WHEN Serial.Value >= 13 THEN (Serial.Value - 13) / 2
+            ELSE 0
+        END
+    ] utf8 WHEN Serial.Value > 13
+    AND Serial.Value % 2 = 1
+    AND Encoding = 1,
+    Text16LE: string[
+        CASE
+            WHEN Serial.Value >= 13 THEN (Serial.Value - 13) / 2
+            ELSE 0
+        END
+    ] utf16le WHEN Serial.Value > 13
+    AND Serial.Value % 2 = 1
+    AND Encoding = 2,
+    Text16BE: string[
+        CASE
+            WHEN Serial.Value >= 13 THEN (Serial.Value - 13) / 2
+            ELSE 0
+        END
+    ] utf16be WHEN Serial.Value > 13
+    AND Serial.Value % 2 = 1
+    AND Encoding = 3,
+    BlobValue: byte[
+        CASE
+            WHEN Serial.Value >= 12 THEN (Serial.Value - 12) / 2
+            ELSE 0
+        END
+    ] WHEN Serial.Value > 12
+    AND Serial.Value % 2 = 0,
+    IntegerValue: CASE
+        WHEN Serial.Value = 8 THEN (0 * 1.0)
+        WHEN Serial.Value = 9 THEN 1.0
+        WHEN Serial.Value = 1 THEN Int1 * 1.0
+        WHEN Serial.Value = 2 THEN Int2 * 1.0
+        WHEN Serial.Value = 3 THEN Int3.Value * 1.0
+        WHEN Serial.Value = 4 THEN Int4 * 1.0
+        WHEN Serial.Value = 5 THEN Int6.Value * 1.0
+        WHEN Serial.Value = 6 THEN Int8
+        ELSE NULL
+    END,
+    TextValue: CASE
+        WHEN Serial.Value = 13 THEN ''
+        ELSE Text8 ?? Text16LE ?? Text16BE
+    END
+};
+
+BINARY StoredTableExists { Present: byte magic 1 };
+BINARY RequestedColumnExists { Present: byte magic 1 };
+BINARY ReadArguments {
+    NonNegativePaging: byte magic 1,
+    NonEmptyColumnList: byte magic 1
+};
+
+-- The input descriptor precedes a slice of the cell and carries its page kind
+-- and usable size. The local payload limit differs between table and index pages.
+BINARY CellPayload {
+    Kind: byte oneOf[2, 10, 13],
+    RawPageSize: ushort be,
+    _: byte[2],
+    Reserved: byte,
+    UsableSize: CASE WHEN RawPageSize = 1 THEN 65536 ELSE RawPageSize END - Reserved,
+    _: uint be WHEN Kind = 2,
+    Size: Varint,
+    Key: Varint WHEN Kind = 13,
+    IndexLimitScaled: (UsableSize - 12) * 64,
+    LocalLimit: CASE
+        WHEN Kind = 13 THEN UsableSize - 35
+        ELSE (IndexLimitScaled - IndexLimitScaled % 255) / 255 - 23
+    END,
+    PayloadMustBeLocal: byte[CASE WHEN Size.Value >= 0 AND Size.Value <= LocalLimit THEN 0 ELSE -1 END],
+    Payload: byte[Size.Value],
+    RowId: CASE WHEN Kind = 13 THEN Key.Value ELSE NULL END
+};
+
+BINARY TypeList { Types: SerialType repeat until eof };
+
+BINARY StoredRecord {
+    HeaderSize: Varint,
+    Header: substream[HeaderSize.Value - HeaderSize.Width] as TypeList,
+    TypeBytes: byte[HeaderSize.Value - HeaderSize.Width] AT HeaderSize.Width
+};
+
+WITH RECURSIVE pages AS (
+    SELECT block.Ordinal + 1 AS PageNumber, block.Data AS Data,
+           db.PageSize AS PageSize, db.Reserved AS Reserved, h.Kind AS Kind,
+           h.RightChild AS RightChild, h.Pointers AS Pointers, h.CellCount AS CellCount,
+           db.PageDescriptor AS PageDescriptor, db.EncodingBytes AS EncodingBytes
+    FROM os.file($filePath) f
+    CROSS APPLY Interpret<Database>(f.GetFileBytes()) db
+    CROSS APPLY db.Pages block WITH ORDINALITY
+    CROSS APPLY Interpret<PageHeader>(
+        f.EnumerableToArray(f.Skip(block.Data, CASE WHEN block.Ordinal = 0 THEN 100 ELSE 0 END))
+    ) h
+),
+branches AS (
+    SELECT p.PageNumber, p.Data, p.RightChild, p.Pointers
+    FROM pages p WHERE p.Kind IN (2, 5)
+),
+edges AS (
+    SELECT p.PageNumber AS Parent, (p.ToInt32(p.RightChild) ?? 0) AS Child
+    FROM branches p
+    UNION ALL
+    SELECT p.PageNumber AS Parent, (p.ToInt32(c.PageNumber) ?? 0) AS Child
+    FROM branches p
+    CROSS APPLY p.Pointers ptr
+    CROSS APPLY InterpretAt<ChildPointer>(p.Data, p.ToInt32(ptr.Value) ?? 0) c
+),
+catalog_tree AS (
+    SELECT 1 AS PageNumber FROM system.dual()
+    UNION ALL
+    SELECT e.Child AS PageNumber FROM catalog_tree t INNER JOIN edges e ON t.PageNumber = e.Parent
+),
+catalog_leaves AS (
+    SELECT p.Data, p.PageSize, p.Reserved, p.Pointers, p.PageDescriptor, p.EncodingBytes
+    FROM catalog_tree t INNER JOIN pages p ON t.PageNumber = p.PageNumber AND p.Kind = 13
+),
+catalog AS (
+    SELECT entry.Name AS Name, entry.RootPage AS RootPage, entry.Ddl AS Ddl
+    FROM catalog_leaves p
+    CROSS APPLY p.Pointers ptr
+    CROSS APPLY Interpret<CellPayload>(p.MergeArrays(p.FromHexToBytes('0D'), p.PageDescriptor, p.EnumerableToArray(
+        p.SkipAndTake(p.Data, p.ToInt32(ptr.Value) ?? 0, p.PageSize - p.Reserved - ptr.Value)
+    ))) cell
+    CROSS APPLY Interpret<CatalogRecord>(p.MergeArrays(p.EncodingBytes, cell.Payload)) entry
+    WHERE entry.ObjectType = 'table' AND entry.RootPage > 0
+),
+table_match AS (
+    SELECT t.Name AS Name, (f.ToInt32(t.RootPage) ?? 0) AS RootPage, t.Ddl AS Ddl,
+           CASE WHEN t.Name IS NULL THEN '00' ELSE '01' END AS Found
+    FROM system.dual() f
+    LEFT JOIN catalog t ON f.ToLowerInvariant($tableName) = t.ToLowerInvariant(t.Name)
+),
+requested_table AS (
+    SELECT t.Name, t.RootPage, t.Ddl
+    FROM table_match t
+    CROSS APPLY Interpret<StoredTableExists>(t.FromHexToBytes(t.Found)) checkTable
+    WHERE checkTable.Present = 1
+),
+tree_root AS (
+    SELECT t.RootPage FROM requested_table t
+),
+table_definition AS (
+    SELECT t.Name, t.RootPage, p.Kind IN (2, 10) AS IsWithoutRowId,
+           t.RegexExtract(t.Ddl, r'(?is)^CREATE\s+TABLE\s+' + $identifier + $leadingTrivia + r'[(](.*)[)][^()]*$', 2) AS Body
+    FROM requested_table t INNER JOIN pages p ON t.RootPage = p.PageNumber
+),
+definitions AS (
+    SELECT t.Name, t.RootPage, t.IsWithoutRowId, part.Ordinal AS ClauseIndex, part.Value AS Clause
+    FROM table_definition t
+    CROSS APPLY t.RegexExtractAll(t.Body, $ddlParts, 1) part WITH ORDINALITY
+),
+column_tokens AS (
+    SELECT d.ClauseIndex, d.IsWithoutRowId, d.RegexExtract(d.Clause, '^' + $leadingTrivia + $identifier, 1) AS Token,
+           d.RegexReplace(d.Clause, '^' + $leadingTrivia + $identifier, '') AS Attributes
+    FROM definitions d
+    WHERE NOT d.IsMatch(d.Clause, '(?i)^' + $leadingTrivia + r'(?:CONSTRAINT|PRIMARY|UNIQUE|CHECK|FOREIGN)\b')
+),
+primary_key_clauses AS (
+    SELECT d.RegexExtract(d.Clause, '(?is)^' + $leadingTrivia + r'(?:CONSTRAINT\s+' + $identifier + r'[\s]+)?PRIMARY\s+KEY\s*[(](.*)[)]', 2) AS KeyColumns
+    FROM definitions d
+),
+primary_key_tokens AS (
+    SELECT p.Ordinal AS KeyIndex, k.RegexExtract(p.Value, '^' + $leadingTrivia + $identifier, 1) AS Token
+    FROM primary_key_clauses k
+    CROSS APPLY k.RegexExtractAll(k.KeyColumns ?? '', $ddlParts, 1) p WITH ORDINALITY
+),
+column_names AS (
+    SELECT c.RegexReplace(c.RegexReplace(c.Token, r'(?s)^(?:"(.*)"|`(.*)`|\[(.*)\])$', r'$1$2$3'), r'(["`])\1', r'$1') AS Name,
+           c.ClauseIndex, c.Attributes, c.IsWithoutRowId
+    FROM column_tokens c
+),
+primary_key_names AS (
+    SELECT k.RegexReplace(k.RegexReplace(k.Token, r'(?s)^(?:"(.*)"|`(.*)`|\[(.*)\])$', r'$1$2$3'), r'(["`])\1', r'$1') AS Name,
+           k.KeyIndex, Count(*) OVER () AS KeyCount
+    FROM primary_key_tokens k
+),
+column_properties AS (
+    SELECT c.Name, c.ClauseIndex, c.Attributes, c.IsWithoutRowId, k.KeyIndex, k.KeyCount,
+           c.IsMatch(c.Attributes, r'(?is)^\s*INTEGER\b\s*(?:$|CONSTRAINT\b|PRIMARY\b|NOT\b|NULL\b|UNIQUE\b|CHECK\b|DEFAULT\b|COLLATE\b|REFERENCES\b)') AS IsInteger,
+           c.IsMatch(c.Attributes, r'(?is)\bPRIMARY\s+KEY\b') AS HasInlineKey,
+           c.IsMatch(c.Attributes, r'(?is)\bPRIMARY\s+KEY\s+DESC\b') AS IsInlineDescending,
+           c.IsMatch(c.Attributes, r'(?is)^\s*(?:REAL|FLOAT|DOUBLE(?:\s+PRECISION)?)\b') AS IsReal
+    FROM column_names c
+    LEFT JOIN primary_key_names k ON c.ToLowerInvariant(c.Name) = k.ToLowerInvariant(k.Name)
+),
+ordered_columns AS (
+    SELECT c.Name, c.Attributes, c.IsReal,
+           NOT c.IsWithoutRowId AND c.IsInteger AND ((c.HasInlineKey AND NOT c.IsInlineDescending) OR c.KeyCount = 1) AS IsRowIdAlias,
+           RowNumber() OVER (ORDER BY
+               CASE WHEN c.IsWithoutRowId AND c.HasInlineKey THEN 0
+                    WHEN c.IsWithoutRowId AND c.KeyIndex IS NOT NULL THEN c.KeyIndex + 1
+                    ELSE 1000000 END,
+               c.ClauseIndex) - 1 AS FieldIndex
+    FROM column_properties c
+),
+requested_name_values AS (
+    SELECT inputs.ToLowerInvariant(w.Value) AS Name
+    FROM (SELECT $columns AS Names FROM system.dual()) inputs
+    CROSS APPLY Interpret<ReadArguments>(inputs.FromHexToBytes(
+        CASE WHEN $skipRows >= 0 AND $takeRows >= 0 THEN '01' ELSE '00' END +
+        CASE WHEN inputs.Length(inputs.EnumerableToArray(inputs.Names)) > 0 THEN '01' ELSE '00' END
+    )) checked
+    CROSS APPLY inputs.Names w
+    WHERE checked.NonNegativePaging = 1 AND checked.NonEmptyColumnList = 1
+),
+requested_names AS (
+    SELECT DISTINCT w.Name FROM requested_name_values w
+),
+column_matches AS (
+    SELECT c.Name, c.FieldIndex, c.IsRowIdAlias, c.IsReal,
+           CASE WHEN c.Name IS NULL THEN '00' ELSE '01' END AS Found
+    FROM requested_names w
+    LEFT JOIN ordered_columns c ON w.Name = c.ToLowerInvariant(c.Name)
+),
+selected_columns AS (
+    SELECT c.Name, c.FieldIndex, c.IsRowIdAlias, c.IsReal
+    FROM column_matches c
+    CROSS APPLY Interpret<RequestedColumnExists>(c.FromHexToBytes(c.Found)) checkColumn
+    WHERE checkColumn.Present = 1
+),
+
+-- Visit only the pages that belong to the requested table. An index-style
+-- interior cell stores a row as well as a left child. A table-style interior
+-- cell stores only a child and separator key.
+table_tree AS (
+    SELECT t.RootPage AS PageNumber FROM tree_root t
+    UNION ALL
+    SELECT e.Child AS PageNumber FROM table_tree t INNER JOIN edges e ON t.PageNumber = e.Parent
+),
+stored_pages AS (
+    SELECT p.PageNumber, p.Data, p.PageSize, p.Reserved, p.Pointers, p.EncodingBytes,
+           p.MergeArrays(p.FromHexToBytes(CASE WHEN p.Kind = 13 THEN '0D' WHEN p.Kind = 10 THEN '0A' ELSE '02' END),
+                         p.PageDescriptor) AS CellDescriptor
+    FROM table_tree t INNER JOIN pages p ON t.PageNumber = p.PageNumber
+    WHERE p.Kind IN (2, 10, 13)
+),
+-- Order cell pointers before opening record payloads, then page the ordered keys.
+selected_cells AS (
+    SELECT p.PageNumber, p.Data, p.EncodingBytes, p.CellDescriptor, p.PageSize, p.Reserved,
+           ptr.Value AS CellOffset, ptr.Ordinal AS CellOrdinal
+    FROM stored_pages p CROSS APPLY p.Pointers ptr WITH ORDINALITY
+    ORDER BY p.PageNumber, ptr.Ordinal
+    SKIP $skipRows TAKE $takeRows
+),
+records AS (
+    SELECT p.PageNumber, p.CellOffset, p.CellOrdinal, p.EncodingBytes, cell.Payload AS Payload,
+           p.ToInt64(cell.RowId) AS RowId,
+           (p.ToInt32(h.HeaderSize.Value) ?? 0) AS HeaderSize, h.TypeBytes AS TypeBytes,
+           h.Header.Types AS Types
+    FROM selected_cells p
+    CROSS APPLY Interpret<CellPayload>(p.MergeArrays(p.CellDescriptor, p.EnumerableToArray(
+        p.SkipAndTake(p.Data, p.ToInt32(p.CellOffset) ?? 0, p.PageSize - p.Reserved - p.CellOffset)
+    ))) cell
+    CROSS APPLY Interpret<StoredRecord>(cell.Payload) h
+),
+
+-- The substream stops the repeat at the end of the record header. The
+-- running sums locate each original serial-type varint and its field body.
+serial_types AS (
+    SELECT r.PageNumber, r.CellOffset, r.HeaderSize, r.TypeBytes, r.Payload, r.RowId, r.CellOrdinal, r.EncodingBytes,
+           s.Ordinal AS FieldIndex, s.Code.Width AS TypeWidth,
+           (r.ToInt32(s.Code.Value) ?? -1) AS SerialCode, (r.ToInt32(s.ByteLength) ?? -1) AS ByteLength
+    FROM records r CROSS APPLY r.Types s WITH ORDINALITY
+),
+field_positions AS (
+    SELECT s.PageNumber, s.CellOffset, s.TypeWidth, s.SerialCode, s.ByteLength,
+           s.TypeBytes, s.Payload, s.RowId, s.CellOrdinal, s.EncodingBytes, s.FieldIndex,
+           (s.ToInt32(Sum(s.TypeWidth) OVER (
+               PARTITION BY s.PageNumber, s.CellOffset ORDER BY s.FieldIndex ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+           )) ?? 0) - s.TypeWidth AS TypeOffset,
+           s.HeaderSize + Sum(s.ByteLength) OVER (
+               PARTITION BY s.PageNumber, s.CellOffset ORDER BY s.FieldIndex ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+           ) - s.ByteLength AS BodyOffset
+    FROM serial_types s
+),
+selected_fields AS (
+    SELECT p.PageNumber, p.CellOffset, p.TypeOffset, p.TypeWidth, p.BodyOffset, p.ByteLength, p.SerialCode,
+           p.TypeBytes, p.Payload, p.RowId, p.CellOrdinal, p.EncodingBytes,
+           c.Name, c.IsRowIdAlias, c.IsReal
+    FROM field_positions p INNER JOIN selected_columns c ON p.FieldIndex = c.FieldIndex
+),
+decoded_fields AS (
+    SELECT p.PageNumber, p.CellOffset, p.CellOrdinal, p.RowId, p.ToJson(p.Name) + ':' +
+           CASE
+               WHEN p.IsRowIdAlias THEN p.ToJson(p.RowId)
+               WHEN p.SerialCode = 0 THEN 'null'
+               WHEN p.SerialCode = 7 THEN p.ToJson(v.RealValue)
+               WHEN p.SerialCode BETWEEN 1 AND 6 OR p.SerialCode IN (8, 9) THEN
+                   CASE WHEN p.IsReal THEN p.ToJson(p.ToDouble(v.IntegerValue)) ELSE p.ToJson(p.ToInt64(v.IntegerValue)) END
+               WHEN p.SerialCode = 12 THEN '{"$blob":""}'
+               WHEN p.SerialCode > 12 AND p.SerialCode % 2 = 0 THEN '{"$blob":' + p.ToJson(p.ToHex(v.BlobValue, '')) + '}'
+               ELSE p.ToJson(v.TextValue)
+           END AS JsonMember
+    FROM selected_fields p
+    CROSS APPLY Interpret<FieldValue>(p.MergeArrays(
+        p.EncodingBytes,
+        p.EnumerableToArray(p.SkipAndTake(p.TypeBytes, p.TypeOffset, p.TypeWidth)),
+        p.EnumerableToArray(p.SkipAndTake(p.Payload, p.ToInt32(p.BodyOffset) ?? 0, p.ByteLength))
+    )) v
+),
+result_rows AS (
+    SELECT d.PageNumber, d.CellOffset, d.CellOrdinal, d.RowId, '{' + AggregateValues(d.JsonMember, ',') + '}' AS ValuesJson
+    FROM decoded_fields d
+    GROUP BY d.PageNumber, d.CellOffset, d.CellOrdinal, d.RowId
+)
+SELECT r.RowId, r.ValuesJson, r.PageNumber, r.CellOffset
+FROM result_rows r
+ORDER BY r.PageNumber, r.CellOrdinal
+```
+
+</details>
+
 ## Performance
 
 Performance has become one of my main priorities for Musoq. I use it to process growing amounts of data in more formats, and some workloads span dozens of gigabytes. Agents can issue several queries as they investigate a question, so I need the engine to stay fast as that work adds up.
@@ -199,9 +823,6 @@ The engine currently applies several kinds of optimization:
 
 These choices depend on query shape, compilation options, and source contracts.
 
-Planning uses rules and available row-count information. It does not currently perform a global cost-based search over alternative join orders. Providers can supply useful estimates, but files, APIs, and live system resources do not necessarily expose reliable statistics or support reading the same data again.
-
-Musoq also does not automatically cache arbitrary source or plugin calls. A changing file, a volatile field, a nondeterministic function, or a correlated source can make apparently repeated work produce different results. Moving or reusing that work must preserve the query's meaning and the source's evaluation contract.
 
 The current execution model is primarily row-oriented and managed.
 
@@ -237,24 +858,6 @@ Diagnostic-aware compilation reports likely mistakes, including null-sensitive p
 ## From a question to a reusable query
 
 I want to ask a question, let an agent work through the data, and keep the SQL it used to answer it. That query should be something I can read, check, and run again.
-
-## Experiments with Musoq
-
-One thing I enjoy about Musoq is how quickly I can try an idea. These experiments show what an agent can build with SQL and declarative format descriptions.
-
-### Query a SQLite table from the raw database file
-
-Point the [standalone SQL script](docs/examples/experiments/sqlite-page/read-sqlite-table.sql) at a database file and give it a table name. Musoq reads the original bytes, decodes the database header and catalog, finds the table's root page, and follows its page tree to extract all stored rows from a supported rowid table. The decoding uses Musoq's binary declarations and SQL, without a SQLite API or SQLite datasource.
-
-The script accepts `databasePath` and `tableName` as typed query parameters. Supply them through the engine's `CompiledQuery.TypedParameters` API in a host with a filesystem datasource. The bundled input is `docs/examples/experiments/sqlite-page/inputs/telemetry.db`, with table `events`.
-
-Change `databasePath` and `tableName` to choose another database and table. The bundled example decodes all **480 rows** of `events` across ten leaf pages. Each result includes the table name, row ID, stored field values as JSON, and page/cell coordinates.
-
-This experimental reader supports ordinary rowid tables whose record payloads fit on their leaf pages. Use a small, consistent, checkpointed main-database file; the reader loads its pages into memory. Its output represents stored records rather than SQLite's full `SELECT *` semantics: it does not reconstruct column names, schema defaults, generated columns, or affinity conversions. Overflow payloads, WAL/journal replay, virtual tables, and `WITHOUT ROWID` tables are outside its scope. Recursive CTE limits still apply to deep trees and very wide records.
-
-[![Watch the 2:01 walkthrough: reading SQLite rows from raw bytes with Musoq](images/experiments/sqlite-page-preview.png)](images/experiments/sqlite-page.mp4)
-
-The movie shows how the smaller page reader was built. The standalone script above extends that approach to a parameterized table reader.
 
 ## How a query runs
 
@@ -300,12 +903,6 @@ flowchart TD
     Sources[(Data sources)] -->|Records| Run
 ```
 
-### Providers supply contracts and records
-
-Each provider tells Musoq which source methods, columns, types, and functions it exposes. Musoq uses that information to resolve field access and function calls. The provider reads the data; Musoq applies the SQL operations to the returned records.
-
-An agent can inspect that information before writing a query. It can check the source methods and their arguments, the returned fields, and the available functions, then write SQL using what it found.
-
 ## AI Usage
 
 I started Musoq long before LLMs became everyday tools. I had questions about data, and writing Python or other scripts to answer them was tedious. I wanted to express those questions in SQL and let the runtime do the work.
@@ -337,6 +934,12 @@ I also want to find out how far I can get with AI-driven implementation. Extensi
 At some point, I want to try native C++ alongside the managed runtime, vectorization where the row-oriented engine can benefit, and generating IL directly instead of going through C#. There will probably be other approaches I haven't thought of yet or will find in someone's article. Trying them and seeing what works is part of the fun.
 
 I really enjoy watching an agent read the specification and documentation of the current version, understand what is available, produce a query and iterate on it.
+
+## Feedback
+
+I welcome bug reports, feature ideas, and feedback from people using Musoq. Please report bugs and documentation problems in [GitHub Issues](https://github.com/Puchaczov/Musoq/issues). In Discussions, share feature [ideas](https://github.com/Puchaczov/Musoq/discussions/categories/ideas) or ask questions in [Q&A](https://github.com/Puchaczov/Musoq/discussions/categories/q-a).
+
+I accept pull requests only from repository collaborators. See the [contribution guidelines](CONTRIBUTING.md) for what to include in a report.
 
 ## License
 
