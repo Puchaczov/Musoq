@@ -67,11 +67,7 @@ public partial class SubqueryToCteRewriteVisitor
             if (CanMoveHavingPredicateSubqueryBeforeGrouping(subquery, groupKeys))
                 continue;
 
-            throw SubqueryDiagnosticFactory.InvalidSubquery(
-                "HAVING predicate subquery rewrite",
-                "Predicate subqueries in HAVING can be decorrelated before grouping only when they reference grouping keys. Predicates that depend on non-grouped row values require aggregate-phase APPLY lowering.",
-                subquery.PredicateNode
-            );
+            throw SubqueryDiagnosticFactory.InvalidHavingGroupReference(subquery.PredicateNode);
         }
     }
 
@@ -101,6 +97,8 @@ public partial class SubqueryToCteRewriteVisitor
 
     private static bool ReferencesOnlyGroupKeys(Node expression, IReadOnlySet<string> groupKeys)
     {
+        if (expression is ConstantValueNode)
+            return true;
         var columns = CollectAccessColumns(expression);
         return columns.Length > 0 && columns.All(column => IsGroupKey(column, groupKeys));
     }

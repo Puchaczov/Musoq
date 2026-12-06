@@ -25,13 +25,7 @@ public sealed class CaseNullabilityAnalysisTests
         );
         var source = new CaseNode([(new WhenNode(condition), new ThenNode(new IntegerNode(0)))], new ElseNode(value));
 
-        var result = CaseExpressionBinding.Bind(
-            source,
-            source.WhenThenPairs,
-            source.Else,
-            [typeof(int), typeof(int?)],
-            _ => stable
-        );
+        var result = CaseExpressionBinding.Bind(source, source.WhenThenPairs, source.Else, _ => stable);
 
         Assert.AreEqual(expected, result.ReturnType);
     }

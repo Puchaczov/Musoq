@@ -7,6 +7,37 @@ namespace Musoq.Evaluator.Tests;
 
 public sealed partial class IsDistinctFromTests
 {
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void NullSafeComparisonsShouldEvaluateMissingOuterRows(bool materialize)
+    {
+        const string select =
+            "select l.Id as L,r.Id as R,l.K is distinct from r.K as D,"
+            + "l.K is not distinct from r.K as N from values {(Id:1,K:1),(Id:1,K:1),(Id:2,K:2),(Id:3,K:null)} l "
+            + "left join values {(Id:4,K:1),(Id:4,K:1),(Id:5,K:3),(Id:6,K:null)} r on l.K=r.K";
+        var query = materialize ? "with q as (" + select + ") select q.* from q" : select;
+        using var compiled = CreateAndRunVirtualMachine(query, EmptySources());
+        using var result = compiled.Run(TestContext.CancellationToken);
+
+        TableMaterializationTestHelper.AssertRowsUnordered(
+            result,
+            [1, 4, false, true],
+            [1, 4, false, true],
+            [1, 4, false, true],
+            [1, 4, false, true],
+            [2, null, true, false],
+            [3, null, false, true]
+        );
+        TableMaterializationTestHelper.AssertColumns(
+            result,
+            ("L", typeof(int)),
+            ("R", typeof(int?)),
+            ("D", typeof(bool)),
+            ("N", typeof(bool))
+        );
+    }
+
     private const string StringPairComparisons =
         "p.LeftValue is distinct from p.RightValue as IsDistinct, p.LeftValue is not distinct from p.RightValue as IsNotDistinct ";
 

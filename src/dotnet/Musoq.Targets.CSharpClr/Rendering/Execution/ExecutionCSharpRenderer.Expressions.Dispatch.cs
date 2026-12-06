@@ -128,9 +128,7 @@ public sealed partial class ExecutionCSharpRenderer
 
     private ExpressionSyntax RenderStoredTableRows(ExecutionStoredTableRows storedRows, ExecutionRenderContext context)
     {
-        return
-            context.Session.DeclaredStoredRowsCaches.Contains(storedRows.TableIndex)
-            && context.Session.StoredRowsCacheNames.TryGetValue(storedRows.TableIndex, out var cacheName)
+        return context.Session.DeclaredStoredRowsCaches.TryGetValue(storedRows.TableIndex, out var cacheName)
             ? CreateIdentifierName(cacheName)
             : CreateStoredTableRowsRead(storedRows, context);
     }

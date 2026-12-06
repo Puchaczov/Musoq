@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Musoq.Evaluator.Visitors.Helpers.Subqueries;
 using Musoq.Parser;
 using Musoq.Parser.Nodes;
 using Musoq.Parser.Nodes.From;
@@ -144,25 +145,19 @@ public class ExtractAccessColumnFromQueryVisitor : CloneQueryVisitor
 
     private void CollectColumnsFromExpression(Node node)
     {
-        switch (node)
+        if (node is AccessColumnNode column)
         {
-            case AccessColumnNode accessColumn:
-                RecordColumn(accessColumn);
-                return;
-            case BinaryNode binary:
-                CollectColumnsFromExpression(binary.Left);
-                CollectColumnsFromExpression(binary.Right);
-                return;
-            case UnaryNode unary:
-                CollectColumnsFromExpression(unary.Expression);
-                return;
-            case AccessMethodNode method:
-                foreach (var arg in method.Arguments.Args)
-                    CollectColumnsFromExpression(arg);
-                if (method.FilterExpression != null)
-                    CollectColumnsFromExpression(method.FilterExpression);
-                return;
+            if (column is not SubqueryParameterNode)
+                RecordColumn(column);
+            return;
         }
+
+        // Bound subqueries expose their captures through the registry. Their local columns belong to the inner scope.
+        if (node is ScalarSubqueryNode and not SubqueryApplyNode { IsBound: true })
+            return;
+
+        foreach (var child in ParserNodeChildTraversal.EnumerateChildren(node))
+            CollectColumnsFromExpression(child);
     }
 
     private void RecordColumn(AccessColumnNode node)

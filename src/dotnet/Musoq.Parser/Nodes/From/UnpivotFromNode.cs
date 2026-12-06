@@ -14,14 +14,7 @@ public class UnpivotFromNode : FromNode
         IReadOnlyList<UnpivotEntryNode> entries,
         IReadOnlyList<FieldNode> keepFields
     )
-        : base(DefaultAlias)
-    {
-        Source = source ?? throw new ArgumentNullException(nameof(source));
-        NameColumn = nameColumn ?? throw new ArgumentNullException(nameof(nameColumn));
-        ValueColumn = valueColumn ?? throw new ArgumentNullException(nameof(valueColumn));
-        Entries = entries ?? throw new ArgumentNullException(nameof(entries));
-        KeepFields = keepFields ?? throw new ArgumentNullException(nameof(keepFields));
-    }
+        : this(source, nameColumn, valueColumn, entries, keepFields, null, DefaultAlias) { }
 
     public UnpivotFromNode(
         FromNode source,
@@ -31,7 +24,18 @@ public class UnpivotFromNode : FromNode
         IReadOnlyList<FieldNode> keepFields,
         Type returnType
     )
-        : base(DefaultAlias, returnType)
+        : this(source, nameColumn, valueColumn, entries, keepFields, returnType, DefaultAlias) { }
+
+    protected internal UnpivotFromNode(
+        FromNode source,
+        string nameColumn,
+        string valueColumn,
+        IReadOnlyList<UnpivotEntryNode> entries,
+        IReadOnlyList<FieldNode> keepFields,
+        Type? returnType,
+        string alias
+    )
+        : base(alias, returnType)
     {
         Source = source ?? throw new ArgumentNullException(nameof(source));
         NameColumn = nameColumn ?? throw new ArgumentNullException(nameof(nameColumn));
@@ -49,6 +53,17 @@ public class UnpivotFromNode : FromNode
     public IReadOnlyList<UnpivotEntryNode> Entries { get; }
 
     public IReadOnlyList<FieldNode> KeepFields { get; }
+
+    public virtual UnpivotFromNode WithInputs(
+        FromNode source,
+        IReadOnlyList<UnpivotEntryNode> entries,
+        IReadOnlyList<FieldNode> keepFields
+    ) =>
+        new(source, NameColumn, ValueColumn, entries, keepFields, ReturnType, Alias)
+        {
+            Span = Span,
+            FullSpan = FullSpan,
+        };
 
     public override string Id =>
         $"{nameof(UnpivotFromNode)}{Source.Id}{NameColumn}{ValueColumn}{string.Join(string.Empty, Entries.Select(entry => entry.Id))}{string.Join(string.Empty, KeepFields.Select(keepField => keepField.Id))}";

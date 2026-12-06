@@ -54,8 +54,11 @@ public sealed partial class CSharpRenderer
         if (unsupportedReason != null)
             return ExecutionQueryRenderOutcome.Unsupported(unsupportedReason);
 
-        foreach (var member in executionRenderer.RenderSubqueryMembers(plan))
+        foreach (var member in unprofiledExecutionRenderer.RenderSubqueryMembers(plan))
             _context.AddClassMember(member);
+        if (!ReferenceEquals(executionRenderer, unprofiledExecutionRenderer))
+            foreach (var member in executionRenderer.RenderSubqueryMembers(plan))
+                AddCompatibleExecutionMember(member);
 
         var hasTableViaRowsRenderPlan = TryGetTableViaRowsRenderPlan(plan, out var precomputedRenderPlan);
         var tableDirectSink = hasTableViaRowsRenderPlan
@@ -362,23 +365,7 @@ public sealed partial class CSharpRenderer
             )
         )
         {
-            var memberIdentity = CreateClassMemberIdentity(classMember);
-            var existingMember = _context
-                .ClassMembers.OfType<MemberDeclarationSyntax>()
-                .FirstOrDefault(member => CreateClassMemberIdentity(member) == memberIdentity);
-            if (existingMember != null)
-            {
-                if (!existingMember.IsEquivalentTo(classMember))
-                {
-                    throw new InvalidOperationException(
-                        $"Generated execution member '{memberIdentity}' has conflicting profiled and unprofiled declarations."
-                    );
-                }
-
-                continue;
-            }
-
-            _context.AddClassMember(classMember);
+            AddCompatibleExecutionMember(classMember);
         }
     }
 

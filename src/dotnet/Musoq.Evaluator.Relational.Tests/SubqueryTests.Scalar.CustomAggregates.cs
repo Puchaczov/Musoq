@@ -5,6 +5,30 @@ namespace Musoq.Evaluator.Tests;
 public partial class SubqueryTests
 {
     [TestMethod]
+    public void SumsOfTheSameInnerQueryBoundToDifferentColumnsShouldRemainDistinct()
+    {
+        const string query = """
+            select Sum(case when o.H is null then null else
+                       (select i.I from values {(I:1),(I:2)} i where i.I=o.K) end) as A,
+                   Sum(case when o.H is null then null else
+                       (select i.I from values {(I:1),(I:2)} i where i.I=o.H) end) as B
+            from values {(K:1,H:2),(K:1,H:2),(K:2,H:2),(K:null,H:null)} o
+            """;
+        AssertQueryRows(query, [4, 6]);
+    }
+
+    [TestMethod]
+    public void AggregateInputShouldEvaluateGuardedScalarCountForEachOuterRow()
+    {
+        const string query = """
+            select Sum(case when o.K is not null then
+                (select Count(*) from values {(K:1),(K:1),(K:2),(K:null)} i where i.K=o.K)
+                else 1 end) as M from values {(K:1),(K:1),(K:2),(K:null)} o
+            """;
+        AssertQueryRows(query, [6L]);
+    }
+
+    [TestMethod]
     [DataRow("Count(*) + 1", 1L)]
     [DataRow("Count(*) + Count(b.K)", 0L)]
     [DataRow("Coalesce(Sum(b.K), 7)", 7)]

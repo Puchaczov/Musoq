@@ -19,4 +19,7 @@ public class JoinFromNode(
         typeof(RowSource<>),
         tieBreak,
         withOrdinality
-    );
+    )
+{
+    internal string? ScalarSubqueryId { get; init; }
+}

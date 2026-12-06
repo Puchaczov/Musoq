@@ -14,6 +14,22 @@ namespace Musoq.Evaluator.Tests;
 public partial class JoinFullOuterJoinTests : BasicEntityTestBase
 {
     [TestMethod]
+    [DataRow("i.K")]
+    [DataRow("i.K+0")]
+    public void FullJoinWithDerivedBuildRowsShouldPreserveMatchesAndBothUnmatchedSides(string key)
+    {
+        var sql =
+            "select l.Id,r.Id from values {(Id:1,K:1),(Id:2,K:2)} l full join "
+            + "(select i.Id,"
+            + key
+            + " as K from values {(Id:7,K:1),(Id:7,K:1),(Id:9,K:4)} i) r on l.K=r.K";
+        using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
+        using var result = compiled.Run(TestContext.CancellationToken);
+
+        TableMaterializationTestHelper.AssertRowsUnordered(result, [1, 7], [1, 7], [2, null], [null, 9]);
+    }
+
+    [TestMethod]
     public void FullOuterJoin_WithOnlyMatches_ShouldReturnMatchedRows()
     {
         const string query = "select a.Id, b.Id from #A.entities() a full outer join #B.entities() b on a.Id = b.Id";

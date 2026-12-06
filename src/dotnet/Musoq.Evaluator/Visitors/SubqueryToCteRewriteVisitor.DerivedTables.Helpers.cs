@@ -17,7 +17,7 @@ public partial class SubqueryToCteRewriteVisitor
         return DerivedTableCorrelationAnalyzer.Analyze(body, visibleOuterAliases);
     }
 
-    private static HashSet<string> CollectFromAliases(FromNode from)
+    internal static HashSet<string> CollectFromAliases(FromNode from)
     {
         var aliases = CreateAliasSet();
         CollectFromAliases(from, aliases);

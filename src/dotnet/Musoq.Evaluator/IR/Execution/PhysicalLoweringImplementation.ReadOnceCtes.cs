@@ -47,7 +47,7 @@ internal sealed partial class PhysicalLoweringImplementation
             cteShapesByName,
             schemaFromIndexes,
             pruningPlan,
-            applySidecarIndexes: false,
+            allowSiblingFusion: false,
             scope
         );
         if (!prefix.IsBuilt)

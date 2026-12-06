@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Musoq.Evaluator.Exceptions;
+using Musoq.Evaluator.Visitors.Helpers;
 using Musoq.Evaluator.Visitors.Helpers.Subqueries;
 using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Nodes;
@@ -71,9 +72,12 @@ public partial class SubqueryToCteRewriteVisitor
             ? PrepareExistsSubquery(subqueryInfo, subqueryBody, cteName, cteInnerExpressions)
             : PrepareInSubquery(subqueryInfo, subqueryBody, cteName, cteInnerExpressions);
 
-        cteInnerExpressions.Add(new CteInnerExpressionNode(rewrite.CteBody, cteName));
-
         var diagnosticSpan = rewrite.DiagnosticNode.SpanOrEmpty();
+        var columns =
+            subqueryInfo.IsIn && rewrite.CteBody is SetOperatorNode or SingleSetNode
+                ? new[] { new CteColumnName(rewrite.CteColumnName, diagnosticSpan) }
+                : [];
+        cteInnerExpressions.Add(new CteInnerExpressionNode(rewrite.CteBody, cteName, columns));
         var cteColumnRef = new AccessColumnNode(rewrite.CteColumnName, cteName, diagnosticSpan);
         EqualityNode match = subqueryInfo.IsIn
             ? new MaterializedInEqualityNode(rewrite.LeftSide, cteColumnRef)
@@ -130,11 +134,15 @@ public partial class SubqueryToCteRewriteVisitor
                 inQueryNode.Span
             );
 
-        var columnName = GetSubqueryOutputColumnName(leafQuery.Select.Fields[0]);
+        var projected = leafQuery.Select.Fields[0];
         var leftSide = NormalizeSubqueryLeftSide(inQueryNode.Left);
-        var leftNeedsRename = leftSide is AccessColumnNode { Alias: null or "" };
-        var cteColumnName = leftNeedsRename ? GeneratedSubqueryContract.CreateKeyColumnName(cteName) : columnName;
-        var cteOutputNeedsRename = leftNeedsRename || ShouldRenameSubqueryOutput(leafQuery.Select.Fields[0]);
+        var needsKey =
+            leftSide is AccessColumnNode { Alias: null or "" }
+            || QueryRewriteUtilities.GetResultFieldName(projected) != projected.FieldName;
+        var cteColumnName = needsKey
+            ? GeneratedSubqueryContract.CreateKeyColumnName(cteName)
+            : GetSubqueryOutputColumnName(projected);
+        var cteOutputNeedsRename = needsKey || ShouldRenameSubqueryOutput(projected);
 
         Node cteBody;
         Node? correlationJoinExpression = null;

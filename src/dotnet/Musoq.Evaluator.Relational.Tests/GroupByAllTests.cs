@@ -11,6 +11,56 @@ namespace Musoq.Evaluator.Tests;
 public class GroupByAllTests : BasicEntityTestBase
 {
     [TestMethod]
+    [DataRow("v.[X IS NULL]", "v.X is null", false, true, false)]
+    [DataRow("not v.[X IS NULL]", "not (v.X is null)", true, false, true)]
+    public void InferredKeysShouldDistinguishAQuotedColumnFromANullTest(
+        string column,
+        string predicate,
+        bool columnValue,
+        bool nullValue,
+        bool presentValue
+    )
+    {
+        var sql =
+            $"select {column} as A,{predicate} as B,Count(*) as N "
+            + "from values {(X:null,[X IS NULL]:false),(X:7,[X IS NULL]:false),(X:7,[X IS NULL]:false)} v group by all";
+        using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
+        using var table = compiled.Run(TestContext.CancellationToken);
+
+        TableMaterializationTestHelper.AssertRowsUnordered(
+            table,
+            [columnValue, nullValue, 1L],
+            [columnValue, presentValue, 2L]
+        );
+    }
+
+    [TestMethod]
+    [DataRow("Count(1) is null", false)]
+    [DataRow("Count(1) between 2 and 3", true)]
+    [DataRow("1 in (Count(1),5)", false)]
+    [DataRow("Count(1) in (select 2 from values {(K:1)} i)", true)]
+    [DataRow("Count(1) > any (select 1 from values {(K:1)} i)", true)]
+    public void AggregateInsidePredicateShouldBeExcludedFromInferredKeys(string expression, bool expected)
+    {
+        var sql = $"select {expression} from values {{(N:1),(N:1)}} v group by all";
+        using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
+        using var table = query.Run(TestContext.CancellationToken);
+        TableMaterializationTestHelper.AssertRowsUnordered(table, [expected]);
+    }
+
+    [TestMethod]
+    public void AggregateInsideScalarSubqueryShouldLeaveTheOuterGroupingKeyIntact()
+    {
+        const string sql = """
+            select (select Max(i.X) from values {(X:2)} i where i.X=o.N) as X,Count(1) as C
+            from values {(N:1),(N:2),(N:2)} o group by all
+            """;
+        using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
+        using var table = query.Run(TestContext.CancellationToken);
+        TableMaterializationTestHelper.AssertRowsUnordered(table, [null, 1L], [2, 2L]);
+    }
+
+    [TestMethod]
     public void GroupByNullOnlyColumn_ShouldCountEveryInputRow()
     {
         const string sql =

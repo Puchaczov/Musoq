@@ -1,3 +1,4 @@
+using Musoq.Parser.Lexing;
 using Musoq.Parser.Tokens;
 
 namespace Musoq.Parser;
@@ -61,6 +62,15 @@ internal static class SqlKeywordTokenFacts
             or TokenType.Between => true,
             _ => false,
         };
+    }
+
+    public static bool TryGetQuantifier(Token token, out TokenType quantifier)
+    {
+        quantifier = token.TokenType;
+        // A name adjacent to its opening parenthesis is lexed as a function.
+        if (token is FunctionToken && !KeywordLookup.TryGetKeyword(token.Value, out quantifier))
+            return false;
+        return quantifier is TokenType.Any or TokenType.Some or TokenType.All;
     }
 
     public static bool IsContextualExpressionIdentifier(TokenType tokenType)

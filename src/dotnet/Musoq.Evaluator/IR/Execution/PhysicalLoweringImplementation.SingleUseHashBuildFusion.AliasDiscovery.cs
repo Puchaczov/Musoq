@@ -1,3 +1,4 @@
+using Musoq.Evaluator.IR.Logical.Nodes;
 using Musoq.Evaluator.IR.Physical;
 using Musoq.Evaluator.IR.Physical.Nodes;
 
@@ -7,7 +8,8 @@ internal sealed partial class PhysicalLoweringImplementation
 {
     private static bool TryFindHashBuildCteRef(PhysicalNode node, string cteName, out PhysicalCteRefNode cteRef)
     {
-        if (node is PhysicalHashJoinNode hashJoin)
+        // Full outer joins revisit materialized build rows by index to emit every unmatched occurrence.
+        if (node is PhysicalHashJoinNode { Kind: not JoinKind.FullOuter } hashJoin)
         {
             if (
                 TryGetHashBuildCteRef(hashJoin.Left, hashJoin, cteName, out cteRef)

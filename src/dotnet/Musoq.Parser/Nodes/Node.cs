@@ -23,6 +23,15 @@ public abstract class Node
 
     public abstract Type? ReturnType { get; }
 
+    private protected static Type MakeNullable(Type? type)
+    {
+        if (type == null || type == typeof(void) || type is NullNode.NullType)
+            return typeof(object);
+        return type.IsValueType && Nullable.GetUnderlyingType(type) is null
+            ? typeof(Nullable<>).MakeGenericType(type)
+            : type;
+    }
+
     public abstract string Id { get; }
 
     [DebuggerStepThrough]

@@ -12,6 +12,43 @@ namespace Musoq.Evaluator.Tests;
 public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
 {
     [TestMethod]
+    public void CteShouldExposeDistinctScalarResultsAfterItsInputPhaseEnds()
+    {
+        const string sql = """
+            with d as (select distinct o.K+(select 7 from values {(I:1)} i) as X
+                       from values {(K:1),(K:1),(K:2),(K:null),(K:null)} o)
+            select d.X from d
+            """;
+        using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
+        using var table = compiled.Run(TestContext.CancellationToken);
+        TableMaterializationTestHelper.AssertRowsUnordered(table, [8], [9], [null]);
+    }
+
+    [TestMethod]
+    public void DistinctScalarShouldDeduplicateEqualResultsFromDifferentBindings()
+    {
+        const string sql = """
+            select distinct (select i.V from values {(I:1,V:7),(I:2,V:7)} i where i.I=o.K) as X
+            from values {(K:1),(K:1),(K:2),(K:null),(K:null)} o
+            """;
+        using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
+        using var table = compiled.Run(TestContext.CancellationToken);
+        TableMaterializationTestHelper.AssertRowsUnordered(table, [7], [null]);
+    }
+
+    [TestMethod]
+    public void DistinctExistsShouldDeduplicateBothTruthValues()
+    {
+        const string sql = """
+            select distinct exists(select i.I from values {(I:1)} i where i.I=o.K) as X
+            from values {(K:1),(K:1),(K:2),(K:null),(K:null)} o
+            """;
+        using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
+        using var table = compiled.Run(TestContext.CancellationToken);
+        TableMaterializationTestHelper.AssertRowsUnordered(table, [true], [false]);
+    }
+
+    [TestMethod]
     [DataRow("(select b.X from values {(X:4)} b)+1", 5)]
     [DataRow("(select b.X from values {(X:true)} b) and true", true)]
     public void ScalarOperand_ShouldUseBoundProjectionTypeInBinaryExpressions(string expression, object expected)
@@ -42,6 +79,67 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
             failure,
             Musoq.Parser.Diagnostics.DiagnosticCode.MQ7016_ScalarSubqueryCardinalityViolation
         );
+    }
+
+    [TestMethod]
+    [DataRow("float", "int", "16777216", "16777217")]
+    [DataRow("double", "long", "9007199254740992", "9007199254740993")]
+    public void CorrelatedCountShouldCompareMixedNumericKeysBeforeGrouping(
+        string outerType,
+        string innerType,
+        string first,
+        string second
+    )
+    {
+        var sql = $$"""
+            with lhs as (select v.T::{{outerType}} as K from values {(T:'{{first}}'),(T:'{{first}}'),(T:null)} v),
+                 rhs as (select v.T::{{innerType}} as K from values {(T:'{{first}}'),(T:'{{second}}'),(T:'{{second}}')} v)
+            select (select Count(*) from rhs r where r.K=l.K) from lhs l
+            """;
+        using var compiled = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
+        using var table = compiled.Run(TestContext.CancellationToken);
+        TableMaterializationTestHelper.AssertRowsUnordered(table, [3L], [3L], [0L]);
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void ComputedInnerCorrelationShouldGroupAllMatchingRows(bool page)
+    {
+        var projection = page ? "i.V" : "Count(*)";
+        var paging = page ? "order by i.V desc take 1" : string.Empty;
+        var sql = $$"""
+            select o.K,(select {{projection}} from values {(K:1,V:2),(K:3,V:7),(K:3,V:7),(K:null,V:5)} i
+                        where i.K%2=o.K {{paging}}) as M from values {(K:1),(K:1),(K:null)} o
+            """;
+        using var compiled = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
+        using var table = compiled.Run(TestContext.CancellationToken);
+        if (page)
+            TableMaterializationTestHelper.AssertRowsUnordered(table, [1, 7], [1, 7], [null, null]);
+        else
+            TableMaterializationTestHelper.AssertRowsUnordered(table, [1, 3L], [1, 3L], [null, 0L]);
+    }
+
+    [TestMethod]
+    public void LosslessMixedScalarComparisonShouldRetainIndependentHashPartition()
+    {
+        const string sql = """
+            select o.K,(select Count(*) from values {(P:1,K:2),(P:1,K:2),(P:2,K:2),(P:1,K:null)} r
+                        where r.P=o.P and r.K=o.K) as M
+            from values {(P:1,K:2l),(P:1,K:2l),(P:2,K:2l),(P:1,K:null)} o
+            """;
+        var sources = new Dictionary<string, IEnumerable<BasicEntity>>();
+        using var compiled = CreateAndRunVirtualMachine(sql, sources);
+        using var table = compiled.Run(TestContext.CancellationToken);
+        TableMaterializationTestHelper.AssertRowsUnordered(table, [2L, 2L], [2L, 2L], [2L, 1L], [null, 0L]);
+        var inspection = InstanceCreator.CompileForInspection(
+            sql,
+            Guid.NewGuid().ToString(),
+            new BasicSchemaProvider<BasicEntity>(sources),
+            LoggerResolver,
+            TestCompilationOptions
+        );
+        Assert.Contains("PhysicalHashJoin [LeftSingle]", inspection.PhysicalPlanText);
     }
 
     [TestMethod]

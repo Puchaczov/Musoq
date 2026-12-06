@@ -13,7 +13,7 @@ public class ArrayIndexNode(Node array, Node index, Type? returnType = null) : N
 
     public override Type ReturnType { get; } = returnType ?? typeof(object);
 
-    public override string Id { get; } = $"{nameof(ArrayIndexNode)}{array}{index}";
+    public override string Id { get; } = $"{nameof(ArrayIndexNode)}{array.Id}[{index.Id}]";
 
     public override void Accept(IExpressionVisitor visitor)
     {
@@ -23,6 +23,6 @@ public class ArrayIndexNode(Node array, Node index, Type? returnType = null) : N
 
     public override string ToString()
     {
-        return $"{Array}[{Index}]";
+        return $"{Array.ToString()}[{Index.ToString()}]";
     }
 }

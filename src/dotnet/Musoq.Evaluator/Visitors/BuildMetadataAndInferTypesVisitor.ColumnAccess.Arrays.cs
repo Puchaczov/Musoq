@@ -49,6 +49,11 @@ public partial class BuildMetadataAndInferTypesVisitor
         }
 
         var parentNode = TraversalFrame.NodeCount > 0 ? PeekSemanticNode("Visit(AccessObjectArrayNode).Parent") : null;
+        if (StructuralProjectionBinding.IndexedProperty(parentNode, node) is { } indexed)
+        {
+            PushSemanticNode(indexed);
+            return;
+        }
         var parentNodeType = parentNode?.ReturnType;
         var intendedName = InterpretationPropertyBinding.GetIntendedTypeName(parentNode);
         if (
@@ -77,6 +82,8 @@ public partial class BuildMetadataAndInferTypesVisitor
                 PushSemanticNode(columnAccessNode);
                 return;
             }
+            if (TryBindOuterLiteralIndex(node))
+                return;
         }
 
         if (parentNodeType != null && parentNodeType.IsAssignableTo(typeof(IDynamicMetaObjectProvider)))

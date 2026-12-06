@@ -1,5 +1,6 @@
 using System.Linq;
 using Musoq.Evaluator.IR.Expressions;
+using Musoq.Evaluator.Visitors.Helpers.Subqueries;
 using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Nodes;
 using Musoq.Schema;
@@ -83,6 +84,22 @@ public partial class BuildMetadataAndInferTypesVisitor
         return true;
     }
 
+    private void BindScalarSubqueryEnumResult(AccessMethodNode node, ArgsListNode args, AccessMethodNode accessMethod)
+    {
+        if (!GeneratedSubqueryContract.TransportsScalarValue(node) || args.Args is not [var input])
+            return;
+
+        if (_enumBinding.WrappedScalarElements.TryGetValue(input, out var elementType))
+            MarkEnumExpression(accessMethod, elementType);
+        else if (TryGetEnumExpressionType(input, out var descriptor))
+        {
+            if (GeneratedSubqueryContract.WrapsCorrelatedScalarValue(node))
+                _enumBinding.WrappedScalarElements[accessMethod] = descriptor;
+            else
+                MarkEnumExpression(accessMethod, descriptor);
+        }
+    }
+
     private bool TryRejectUnsupportedEnumMethod(AccessMethodNode node)
     {
         if (
@@ -92,7 +109,8 @@ public partial class BuildMetadataAndInferTypesVisitor
             return false;
 
         if (
-            node.Name.Equals("Count", StringComparison.OrdinalIgnoreCase)
+            GeneratedSubqueryContract.TransportsScalarValue(node)
+            || node.Name.Equals("Count", StringComparison.OrdinalIgnoreCase)
             || node.Name.Equals("CountDistinct", StringComparison.OrdinalIgnoreCase)
         )
             return false;

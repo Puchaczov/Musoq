@@ -202,7 +202,7 @@ internal sealed partial class PhysicalLoweringImplementation
             cteShapesByName,
             schemaFromIndexes,
             pruningPlan,
-            applySidecarIndexes: true,
+            allowSiblingFusion: true,
             scope
         );
         if (!prefix.IsBuilt)
@@ -240,7 +240,7 @@ internal sealed partial class PhysicalLoweringImplementation
         );
     }
 
-    private static SidecarJoinCteLowerer CreateSidecarJoinCteLowerer(LoweringScope scope)
+    private SidecarJoinCteLowerer CreateSidecarJoinCteLowerer(LoweringScope scope)
     {
         return new SidecarJoinCteLowerer(
             UnwrapSingleStatement,

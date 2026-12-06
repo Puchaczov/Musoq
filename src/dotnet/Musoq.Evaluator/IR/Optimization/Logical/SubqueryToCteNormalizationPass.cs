@@ -16,9 +16,13 @@ internal sealed class SubqueryToCteNormalizationPass : IPreLogicalNormalizationP
         ArgumentNullException.ThrowIfNull(plan);
 
         var before = plan.ToString();
-        var subqueryRewriter = new SubqueryToCteRewriteVisitor();
+        var subqueryRewriter = new SubqueryToCteRewriteVisitor
+        {
+            MixedKeyScalarSubqueries = context.State.MixedKeyScalarSubqueries,
+        };
         var subqueryTraverser = new SubqueryToCteRewriteTraverseVisitor(subqueryRewriter);
         plan.Accept(subqueryTraverser);
+        var normalized = subqueryRewriter.NormalizeSetOrderAfterCorrelation(subqueryTraverser);
 
         var rewriteRequests = subqueryRewriter.RewriteRequests;
         var decisions = rewriteRequests
@@ -31,7 +35,6 @@ internal sealed class SubqueryToCteNormalizationPass : IPreLogicalNormalizationP
         context.AnalysisFacts.Set(CorrelatedSubqueryPlanningFacts.RewriteRequests, rewriteRequests);
         context.AnalysisFacts.Set(CorrelatedSubqueryPlanningFacts.Decisions, decisions);
 
-        var normalized = subqueryTraverser.Root;
         var changed = !string.Equals(before, normalized.ToString(), StringComparison.Ordinal);
 
         return changed

@@ -5,6 +5,17 @@ namespace Musoq.Evaluator.Visitors;
 
 public partial class RewriteQueryTraverseVisitor
 {
+    public override void Visit(WordNode node)
+    {
+        if (
+            node is AggregateIdentifierNode { RefreshWithSubquery: { } refresh }
+            && Visitor is RewriteQueryVisitor rewriter
+        )
+            rewriter.RewriteAggregateRefresh(refresh, this);
+
+        base.Visit(node);
+    }
+
     public override void Visit(ScalarSubqueryNode node)
     {
         if (node is not SubqueryApplyNode apply)

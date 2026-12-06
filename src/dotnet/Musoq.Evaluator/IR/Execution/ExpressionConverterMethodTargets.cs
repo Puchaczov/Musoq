@@ -44,14 +44,7 @@ public static partial class ExecutionExpressionConverter
         );
 
         if (converted is ExecutionMethodCall call)
-            converted = call with
-            {
-                BufferSemantics = method.BufferSemantics,
-                IsOpaqueBufferProducer = method.ReturnType == typeof(byte[]) && method.BufferSemantics is null,
-                EnumIntrinsic = method.EnumIntrinsic,
-                OperandEnumType = method.OperandEnumType,
-                EnumMask = method.EnumMask,
-            };
+            converted = call.WithSourceSemantics(method);
         return method.BufferPlan is { } bufferPlan
             ? new ExecutionByteBufferOperation(converted, bufferPlan)
             : converted;

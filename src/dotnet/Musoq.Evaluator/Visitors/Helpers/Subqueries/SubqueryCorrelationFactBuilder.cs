@@ -119,7 +119,7 @@ internal static partial class SubqueryCorrelationFactBuilder
         return true;
     }
 
-    private static bool TryGetDirectColumn(
+    internal static bool TryGetDirectColumn(
         Node node,
         [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out AccessColumnNode? column
     )

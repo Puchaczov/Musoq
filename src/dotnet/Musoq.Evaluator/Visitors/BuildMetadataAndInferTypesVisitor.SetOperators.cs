@@ -200,7 +200,10 @@ public partial class BuildMetadataAndInferTypesVisitor
         throw new UnknownAliasException(alias, node.SpanOrEmpty(), GetVisibleAliases());
     }
 
-    private void VisitSetOperationNode(SetOperatorNode node, string setOperatorName)
+    internal QueryNode GetBoundSetOperand() =>
+        PeekSemanticNode() as QueryNode ?? throw new InvalidOperationException("Expected a bound left set operand.");
+
+    internal void VisitSetOperationNode(SetOperatorNode node, string setOperatorName, QueryNode? chainOutput = null)
     {
         var right = PopSemanticNode();
         var left = PopSemanticNode();
@@ -208,6 +211,7 @@ public partial class BuildMetadataAndInferTypesVisitor
         if (left is not QueryNode leftQuery)
             throw new InvalidOperationException($"Expected left side of {setOperatorName} to be a query node.");
 
+        var keyProjection = chainOutput ?? leftQuery;
         var keys = node.Keys;
         if (node.Keys.Length > 0 && _activeRecursiveCteName != null)
         {
@@ -219,7 +223,7 @@ public partial class BuildMetadataAndInferTypesVisitor
                 return;
             }
         }
-        else if (node.Keys.Length > 0 && !ValidateSetOperatorKeys(leftQuery, node.Keys, node))
+        else if (node.Keys.Length > 0 && !ValidateSetOperatorKeys(keyProjection, node.Keys, node))
         {
             PushSemanticNode(left);
             PushSemanticNode(right);
@@ -240,8 +244,8 @@ public partial class BuildMetadataAndInferTypesVisitor
         else
             MakeSureBothSideFieldsAreOfAssignableTypes(leftQuery, PreviousSetOperatorPositionKey(), key);
 
-        MutableSetOperatorFieldPositions.Add(key, CreateSetOperatorPositionIndexes(leftQuery, keys));
-        MutableSetOperatorFieldTypes.Add(key, CreateSetOperatorPositionTypes(leftQuery, keys));
+        MutableSetOperatorFieldPositions.Add(key, CreateSetOperatorPositionIndexes(keyProjection, keys));
+        MutableSetOperatorFieldTypes.Add(key, CreateSetOperatorPositionTypes(keyProjection, keys));
 
         var rightMethodName = TraversalFrame.PopMethod(VisitorName, "Visit(SetOperatorNode).RightMethod");
         var leftMethodName = TraversalFrame.PopMethod(VisitorName, "Visit(SetOperatorNode).LeftMethod");

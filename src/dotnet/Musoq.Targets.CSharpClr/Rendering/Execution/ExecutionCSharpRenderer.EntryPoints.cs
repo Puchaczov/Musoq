@@ -60,6 +60,9 @@ public sealed partial class ExecutionCSharpRenderer
         return RenderBlock(block, CreateIsolatedRenderContext());
     }
 
+    private BlockSyntax RenderScopedBlock(ExecutionBlock block, ExecutionRenderContext context) =>
+        RenderWithStoredRowsCacheScope(context, () => RenderBlock(block, context));
+
     private BlockSyntax RenderBlock(ExecutionBlock block, ExecutionRenderContext context)
     {
         ArgumentNullException.ThrowIfNull(block);

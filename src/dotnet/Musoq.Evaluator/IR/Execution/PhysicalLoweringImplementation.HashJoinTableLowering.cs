@@ -7,7 +7,6 @@ internal sealed partial class PhysicalLoweringImplementation
 {
     private TableBuildResult CompleteHashJoinTableBuild(HashJoinBuildContext context, HashJoinTableLowering lowering)
     {
-        context = PruneFusedHashPayload(context, lowering.MatchedBody);
         var matchesLoop = new ExecutionForEach(
             context.Sides.Build.Variable,
             new ExecutionVariableRead(context.Matches),
@@ -43,7 +42,7 @@ internal sealed partial class PhysicalLoweringImplementation
         }
         else
         {
-            var buildLoop = CreateHashBuildLoop(context);
+            var buildLoop = CreateHashBuildLoop(ref context, lowering.MatchedBody);
             nodes.Add(
                 new ExecutionCreateHash(
                     context.Hash,

@@ -84,7 +84,9 @@ internal sealed partial class SubqueryCorrelationAnalyzer : RawTraverseVisitor<S
     public override void Visit(ExistsQueryNode node)
     {
         var scope = new SubqueryScopeBuilder(node, GetVisibleAliases(), _cteDefinitionDepth > 0);
-        var ignoredQueries = MarkExistsProjectionQueries(node.Subquery);
+        if (node is QuantifiedSubqueryNode quantified)
+            quantified.Left.Accept(this);
+        var ignoredQueries = node is QuantifiedSubqueryNode ? [] : MarkExistsProjectionQueries(node.Subquery);
 
         _subqueryScopes.Push(scope);
         try
@@ -104,6 +106,8 @@ internal sealed partial class SubqueryCorrelationAnalyzer : RawTraverseVisitor<S
 
     public override void Visit(ScalarSubqueryNode node)
     {
+        if (node is SubqueryApplyNode apply)
+            apply.Operand?.Accept(this);
         var scope = new SubqueryScopeBuilder(node, GetVisibleAliases(), _cteDefinitionDepth > 0);
 
         _subqueryScopes.Push(scope);
@@ -138,10 +142,22 @@ internal sealed partial class SubqueryCorrelationAnalyzer : RawTraverseVisitor<S
         }
 
         if (!IsOuterAlias(alias))
+        {
+            // Normalization visits nested query blocks before their enclosing blocks.
+            foreach (var scope in _subqueryScopes)
+                scope.RequiresEnclosingScopeBinding = true;
             return;
+        }
 
+        var directlyReferencingScope = _subqueryScopes.Count > 0 ? _subqueryScopes.Peek() : null;
         foreach (var scope in _subqueryScopes)
-            if (scope.OuterAliases.Contains(alias))
-                scope.AddCorrelatedAlias(alias);
+        {
+            if (!scope.OuterAliases.Contains(alias))
+                continue;
+            scope.AddCorrelatedAlias(alias);
+            // Extracting a direct join key cannot remove a capture inside another query block.
+            if (scope != directlyReferencingScope)
+                scope.RequiresEnclosingScopeBinding = true;
+        }
     }
 }

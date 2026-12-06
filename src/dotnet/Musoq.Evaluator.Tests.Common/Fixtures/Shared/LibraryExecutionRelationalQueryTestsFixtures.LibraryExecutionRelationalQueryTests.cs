@@ -35,8 +35,8 @@ public partial class LibraryExecutionRelationalQueryTestsFixtures
         int Last,
         int Missing,
         decimal? NullableAmount,
-        decimal Cost,
-        decimal MissingCost
+        decimal? Cost,
+        decimal? MissingCost
     );
 
     public sealed record EnumerableEntity(IEnumerable<int> Items);

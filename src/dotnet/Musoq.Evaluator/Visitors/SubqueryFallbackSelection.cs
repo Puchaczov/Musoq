@@ -1,6 +1,7 @@
 using System.Linq;
 using Musoq.Evaluator.Visitors.Helpers.Subqueries;
 using Musoq.Parser.Nodes;
+using Musoq.Parser.Nodes.From;
 using Musoq.Parser.Tokens;
 
 namespace Musoq.Evaluator.Visitors;
@@ -43,6 +44,8 @@ internal sealed class SubqueryFallbackSelection(SubqueryToCteRewriteVisitor owne
         internal QueryNode Result => (QueryNode)Nodes.Pop();
         internal int GuardDepth { get; set; }
         internal Node? DirectFilter { get; set; }
+        internal FromNode? JoinRight { get; set; }
+        internal GroupByNode? HavingGroup { get; set; }
 
         public override void Visit(WindowFunctionNode node) => Nodes.Push(SubqueryWindowCloner.Clone(node, Nodes));
 
@@ -73,7 +76,9 @@ internal sealed class SubqueryFallbackSelection(SubqueryToCteRewriteVisitor owne
             if (
                 ReferenceEquals(DirectFilter, node)
                 && GuardDepth == 0
-                && QuantifiedFilterPredicate.Create(quantified, operand) is { } predicate
+                && analysis.Subqueries.FirstOrDefault(info => ReferenceEquals(info.Node, node))
+                    is { RequiresEnclosingScopeBinding: false } scope
+                && QuantifiedFilterPredicate.Create(quantified, operand, scope) is { } predicate
             )
             {
                 Nodes.Push(predicate);
@@ -116,6 +121,37 @@ internal sealed class SubqueryFallbackSelection(SubqueryToCteRewriteVisitor owne
                     original
                 );
             var correlation = analysis.Subqueries.FirstOrDefault(info => ReferenceEquals(info.Node, original));
+            if (
+                HavingGroup != null
+                && (
+                    HavingSubqueryGrouping.RequiresProjectionBinding(HavingGroup)
+                    || original is InQueryNode { Left: IdentifierNode }
+                )
+            )
+                return "HAVING requires grouping keys and operands from the bound projection.";
+            if (kind == SubqueryApplyKind.Scalar && owner.MixedKeyScalarSubqueries?.Contains(original.Id) == true)
+                return "Scalar correlation must compare the bound keys before grouping or paging when their types differ.";
+            if (JoinRight is { } rightSource)
+            {
+                var aliases = SubqueryToCteRewriteVisitor.CollectFromAliases(rightSource);
+                if (
+                    correlation?.CorrelatedAliases.Overlaps(aliases) == true
+                    || original is InQueryNode membershipTest
+                        && (
+                            HasUnqualifiedReference(membershipTest.Left)
+                            || SubqueryCorrelationUtilities.ReferencesAnyAlias(membershipTest.Left, aliases)
+                        )
+                )
+                    return "The join predicate requires the candidate right row.";
+            }
+            if (correlation is { RequiresEnclosingScopeBinding: true })
+                return "A qualified reference requires binding in an enclosing query scope.";
+            if (
+                correlation is { IsCorrelated: true }
+                && query is QueryNode { Where: { } filter }
+                && SubqueryCorrelationUtilities.RequiresLocalMethodBinding(filter.Expression, correlation)
+            )
+                return "A correlated predicate calls a method on its local source row.";
             if (HasUnqualifiedReference(query))
                 return "Unqualified references require lexical scope binding before selecting an execution strategy.";
             if (GuardDepth > 0)
@@ -128,6 +164,8 @@ internal sealed class SubqueryFallbackSelection(SubqueryToCteRewriteVisitor owne
                 return "Predicate truth depends on the completed inner result for this binding.";
             if (kind == SubqueryApplyKind.Scalar && correlation is { IsCorrelated: true })
             {
+                if (query is QueryNode paged && SubqueryToCteRewriteVisitor.RequiresPerBindingScalarPaging(paged))
+                    return "Scalar paging depends on the original input order or on bound script counts.";
                 var projection = SubqueryBindingScope.GetSubqueryFields(query)[0].Expression;
                 if (SubqueryCorrelationUtilities.ReferencesAnyAlias(projection, correlation.CorrelatedAliases))
                     return "The projection contains typed outer references.";
@@ -154,8 +192,6 @@ internal sealed class SubqueryFallbackSelection(SubqueryToCteRewriteVisitor owne
 
     private sealed class FallbackSelectionTraversal(FallbackSelection selection) : CloneTraverseVisitor(selection)
     {
-        private bool _requiresProjectionScope;
-
         public override void Visit(WindowFunctionNode node)
         {
             node.FunctionCall.Accept(this);
@@ -179,19 +215,33 @@ internal sealed class SubqueryFallbackSelection(SubqueryToCteRewriteVisitor owne
 
         public override void Visit(QueryNode node)
         {
-            var previous = _requiresProjectionScope;
-            _requiresProjectionScope = node.Where is not null || node.Qualify is not null || node.GroupBy is not null;
-            base.Visit(node);
-            _requiresProjectionScope = previous;
+            foreach (var clause in ParserNodeChildTraversal.EnumerateChildren(node))
+            {
+                var requiresResultScope = clause switch
+                {
+                    SelectNode => node.Where != null || node.Qualify != null || node.GroupBy != null,
+                    OrderByNode or WindowNode or QualifyNode => node.GroupBy != null,
+                    _ => false,
+                };
+                if (requiresResultScope)
+                    selection.GuardDepth++;
+                clause.Accept(this);
+                if (requiresResultScope)
+                    selection.GuardDepth--;
+            }
+            node.Accept(selection);
         }
 
-        public override void Visit(SelectNode node)
+        public override void Visit(JoinFromNode node)
         {
-            if (_requiresProjectionScope)
-                selection.GuardDepth++;
-            base.Visit(node);
-            if (_requiresProjectionScope)
-                selection.GuardDepth--;
+            node.Source.Accept(this);
+            node.With.Accept(this);
+            var previous = selection.JoinRight;
+            selection.JoinRight = node.With;
+            node.Expression.Accept(this);
+            node.TieBreak?.Accept(this);
+            selection.JoinRight = previous;
+            node.Accept(selection);
         }
 
         public override void Visit(GroupByNode node)
@@ -200,7 +250,9 @@ internal sealed class SubqueryFallbackSelection(SubqueryToCteRewriteVisitor owne
             foreach (var field in node.Fields)
                 field.Accept(this);
             selection.GuardDepth--;
+            selection.HavingGroup = node;
             node.Having?.Accept(this);
+            selection.HavingGroup = null;
             node.Accept(selection);
         }
 

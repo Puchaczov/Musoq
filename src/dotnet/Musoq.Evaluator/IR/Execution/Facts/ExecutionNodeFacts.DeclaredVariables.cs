@@ -10,6 +10,8 @@ internal static partial class ExecutionNodeFacts
         {
             foreach (var variable in GetWindowDeclaredVariables(window))
                 yield return variable;
+            if (node is ExecutionComputeRankingWindow { WinnerPositions: { } positions })
+                yield return positions;
             yield break;
         }
 
@@ -64,6 +66,9 @@ internal static partial class ExecutionNodeFacts
                 break;
             case ExecutionInitializeAggregateState initialize:
                 yield return initialize.Target;
+                break;
+            case ExecutionCreateHashPayload createPayload:
+                yield return createPayload.Payload;
                 break;
             case ExecutionCreateGeneratedRow createRow:
                 yield return createRow.Row;

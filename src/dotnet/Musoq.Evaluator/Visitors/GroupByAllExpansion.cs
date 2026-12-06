@@ -30,9 +30,7 @@ internal static class GroupByAllExpansion
                 seenExpressions.Add(text, variants);
             }
             else if (
-                variants.Any(previous =>
-                    GetStringLiterals(previous).SequenceEqual(GetStringLiterals(expression), StringComparer.Ordinal)
-                )
+                variants.Any(previous => GroupingExpressionEquality.HasSameStructureAndValues(previous, expression))
             )
             {
                 continue;
@@ -47,9 +45,4 @@ internal static class GroupByAllExpansion
 
         return new GroupByNode(fields.ToArray(), groupBy.Having, false, groupBy.Span);
     }
-
-    private static IEnumerable<string> GetStringLiterals(Node expression) =>
-        expression is ConstantValueNode { ObjValue: string value }
-            ? [value]
-            : ParserNodeChildTraversal.EnumerateChildren(expression).SelectMany(GetStringLiterals);
 }

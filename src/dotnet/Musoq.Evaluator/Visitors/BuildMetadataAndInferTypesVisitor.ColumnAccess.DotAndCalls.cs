@@ -194,6 +194,6 @@ public partial class BuildMetadataAndInferTypesVisitor
         for (var i = node.Args.Length - 1; i >= 0; --i)
             args[i] = PopSemanticNode(VisitorOperationNames.VisitArgsListNode);
 
-        PushSemanticNode(StructuralNodeRebuildSupport.Rebuild(node, args));
+        PushSemanticNode(StructuralNodeRebuildSupport.Rebuild(node, args, bindArrayType: true));
     }
 }

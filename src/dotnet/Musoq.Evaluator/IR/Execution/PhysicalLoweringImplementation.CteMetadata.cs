@@ -98,7 +98,7 @@ internal sealed partial class PhysicalLoweringImplementation
         return new MultiStatementIndexes(cteIndexes, producerIndexByName, cteShapesByName, statementNamePrefix);
     }
 
-    private static Dictionary<string, CteReferenceClassification> ClassifyMultiStatementCteReferences(
+    private Dictionary<string, CteReferenceClassification> ClassifyMultiStatementCteReferences(
         PhysicalMultiStatementNode multiStatement,
         MultiStatementIndexes indexes
     )
@@ -124,7 +124,7 @@ internal sealed partial class PhysicalLoweringImplementation
         return classifications;
     }
 
-    private static Dictionary<string, CteReferenceClassification> ClassifyCteReferences(PhysicalCteNode cte)
+    private Dictionary<string, CteReferenceClassification> ClassifyCteReferences(PhysicalCteNode cte)
     {
         var referenceCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         foreach (var definition in cte.Definitions)
@@ -156,7 +156,17 @@ internal sealed partial class PhysicalLoweringImplementation
             && !classification.Flags.HasFlag(CteOutputFlags.SideEffectSensitive);
     }
 
-    private static void CountCteReferences(PhysicalNode node, IDictionary<string, int> counts)
+    private void CountCteReferences(PhysicalNode node, IDictionary<string, int> counts)
+    {
+        CountRelationalCteReferences(node, counts);
+        foreach (var name in _shapeResolver.Subqueries.CapturedCteNames(node))
+        {
+            counts.TryGetValue(name, out var count);
+            counts[name] = count + 1;
+        }
+    }
+
+    private static void CountRelationalCteReferences(PhysicalNode node, IDictionary<string, int> counts)
     {
         if (node is PhysicalCteRefNode cteRef)
         {
@@ -166,7 +176,7 @@ internal sealed partial class PhysicalLoweringImplementation
         }
 
         foreach (var child in node.Children)
-            CountCteReferences(child, counts);
+            CountRelationalCteReferences(child, counts);
     }
 
     private static CteOutputFlags ClassifyCteOutput(PhysicalNode node)

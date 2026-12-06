@@ -74,11 +74,18 @@ public sealed partial class ExecutionCSharpRenderer
 
         for (var index = coalesce.Expressions.Count - 2; index >= 0; index--)
         {
-            current = SyntaxFactory.BinaryExpression(
-                SyntaxKind.CoalesceExpression,
-                Result(coalesce.Expressions[index]),
-                current
-            );
+            var operand = coalesce.Expressions[index];
+            var left = Result(operand);
+            if (
+                generated == null
+                && operand is ExecutionFieldRead { SourceReadType: { } storage }
+                && Nullable.GetUnderlyingType(operand.ReturnType.ResolveClrType()) == storage.ResolveClrType()
+            )
+                left = SyntaxFactory.CastExpression(
+                    CreateTypeSyntax(operand.ReturnType),
+                    SyntaxFactory.ParenthesizedExpression(left)
+                );
+            current = SyntaxFactory.BinaryExpression(SyntaxKind.CoalesceExpression, left, current);
         }
 
         return SyntaxFactory.ParenthesizedExpression(current);

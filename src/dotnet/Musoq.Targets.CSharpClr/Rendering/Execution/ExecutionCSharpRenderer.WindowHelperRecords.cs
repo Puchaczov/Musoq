@@ -11,8 +11,12 @@ public sealed partial class ExecutionCSharpRenderer
         ExecutionWindowKeyArray? PartitionKeys,
         ExecutionVariable? PartitionBuilder,
         ExecutionWindowKeyArray OrderKeys,
-        IReadOnlyList<CapturedLocal> Captures
-    );
+        IReadOnlyList<CapturedLocal> Captures,
+        bool RequiresQueryScope
+    )
+    {
+        public bool ShouldExtract => PartitionKeys is { ShouldExtract: true } || OrderKeys.ShouldExtract;
+    }
 
     private sealed record WindowAppendRowsHelper(
         string FunctionName,

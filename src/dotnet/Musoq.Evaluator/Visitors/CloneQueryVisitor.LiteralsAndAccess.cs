@@ -148,31 +148,7 @@ public partial class CloneQueryVisitor
         Nodes.Push(ColumnAccessNodeCopy.Create(node));
     }
 
-    public override void Visit(AllColumnsNode node)
-    {
-        ArgumentNullException.ThrowIfNull(node);
-        StarReplaceItemNode[]? clonedReplaceItems = null;
-        if (node.ReplaceItems is { Length: > 0 })
-        {
-            clonedReplaceItems = new StarReplaceItemNode[node.ReplaceItems.Length];
-            for (var i = node.ReplaceItems.Length - 1; i >= 0; i--)
-            {
-                var clonedExpr = Nodes.Pop();
-                clonedReplaceItems[i] = new StarReplaceItemNode(clonedExpr, node.ReplaceItems[i].ColumnName);
-            }
-        }
-
-        Nodes.Push(
-            new AllColumnsNode(
-                node.Alias,
-                node.LikePattern,
-                node.IsNotLike,
-                node.ExcludeColumns,
-                clonedReplaceItems ?? node.ReplaceItems,
-                node.RenameItems
-            ).CopySpansFrom(node)
-        );
-    }
+    public override void Visit(AllColumnsNode node) => Nodes.Push(WildcardProjectionCloner.Clone(node, Nodes));
 
     public override void Visit(IdentifierNode node)
     {

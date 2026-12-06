@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Musoq.Parser.Nodes;
 
@@ -5,21 +6,23 @@ namespace Musoq.Evaluator.Visitors;
 
 public partial class SubqueryToCteRewriteVisitor
 {
-    public override void Visit(CteExpressionNode node)
+    public override void Visit(CteExpressionNode node) => RebuildCteExpression(node, Nodes);
+
+    private static void RebuildCteExpression(CteExpressionNode node, Stack<Node> nodes)
     {
         ArgumentNullException.ThrowIfNull(node);
         var sets = new CteInnerExpressionNode[node.InnerExpression.Length];
 
         for (var i = node.InnerExpression.Length - 1; i >= 0; --i)
-            sets[i] = (CteInnerExpressionNode)Nodes.Pop();
+            sets[i] = (CteInnerExpressionNode)nodes.Pop();
 
         sets = FlattenNestedCteDefinitions(sets);
-        var outer = Nodes.Pop();
+        var outer = nodes.Pop();
 
         if (outer is CteExpressionNode innerCte)
         {
             var mergedSets = sets.Concat(innerCte.InnerExpression).ToArray();
-            Nodes.Push(
+            nodes.Push(
                 new CteExpressionNode(
                     mergedSets,
                     innerCte.OuterExpression,
@@ -29,7 +32,7 @@ public partial class SubqueryToCteRewriteVisitor
         }
         else
         {
-            Nodes.Push(new CteExpressionNode(sets, outer, node.IsRecursive).CopySpansFrom(node));
+            nodes.Push(new CteExpressionNode(sets, outer, node.IsRecursive).CopySpansFrom(node));
         }
     }
 }

@@ -1,6 +1,4 @@
-using Musoq.Evaluator.Helpers;
 using Musoq.Evaluator.Resources;
-using Musoq.Evaluator.Utils.Symbols;
 using Musoq.Parser.Nodes;
 
 namespace Musoq.Evaluator.Visitors;
@@ -64,22 +62,6 @@ public sealed partial class RewriteQueryVisitor
             ScoreWhere = where,
             ScoreOrderBy = orderBy,
         };
-    }
-
-    private void LoadRefreshMethods(QueryRewriteContext context)
-    {
-        if (
-            !Scope.ScopeSymbolTable.SymbolIsOfType<RefreshMethodsSymbol>(
-                context.From.Alias.ToRefreshMethodsSymbolName()
-            )
-        )
-        {
-            return;
-        }
-
-        context.UsedRefreshMethods = Scope
-            .ScopeSymbolTable.GetSymbol<RefreshMethodsSymbol>(context.From.Alias.ToRefreshMethodsSymbolName())
-            .RefreshMethods;
     }
 
     private static bool ShouldSplitGroupedQuery(QueryRewriteContext context)

@@ -64,6 +64,18 @@ public sealed record ExecutionMethodCall : ExecutionExpression
 
     internal EnumIntrinsicKind? EnumIntrinsic { get; init; }
 
+    internal ExecutionMethodCall WithSourceSemantics(MethodCall source) =>
+        source.BufferSemantics is null && source.ReturnType != typeof(byte[]) && source.EnumIntrinsic is null
+            ? this
+            : this with
+            {
+                BufferSemantics = source.BufferSemantics,
+                IsOpaqueBufferProducer = source.ReturnType == typeof(byte[]) && source.BufferSemantics is null,
+                EnumIntrinsic = source.EnumIntrinsic,
+                OperandEnumType = source.OperandEnumType,
+                EnumMask = source.EnumMask,
+            };
+
     internal ByteBufferCallableSemantics? BufferSemantics { get; init; }
     internal bool IsOpaqueBufferProducer { get; init; }
 

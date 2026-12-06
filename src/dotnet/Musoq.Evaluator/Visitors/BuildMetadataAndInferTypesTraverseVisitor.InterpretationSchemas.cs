@@ -30,17 +30,29 @@ public partial class BuildMetadataAndInferTypesTraverseVisitor
         Visitor.SetScope(Scope);
     }
 
-    private void TraverseSetOperatorWithScope(SetOperatorNode node)
+    private void TraverseSetOperatorWithScope(SetOperatorNode node, QueryNode? chainOutput = null)
     {
         node.Left.Accept(this);
-        node.Right.Accept(this);
-        node.Accept(Visitor);
+        var bindingVisitor = Visitor as BuildMetadataAndInferTypesVisitor;
+        if (node.Right is SetOperatorNode next && bindingVisitor != null)
+        {
+            // The syntax tree nests on the right, but every subsequent operator consumes
+            // a left-associated result with the first operand's column names.
+            LoadScope(bindingVisitor.GetSetOperatorName(next));
+            TraverseSetOperatorWithScope(next, chainOutput ?? bindingVisitor.GetBoundSetOperand());
+        }
+        else
+            node.Right.Accept(this);
+
+        if (chainOutput != null && bindingVisitor != null)
+            bindingVisitor.VisitSetOperationNode(node, bindingVisitor.GetSetOperatorName(node), chainOutput);
+        else
+            node.Accept(Visitor);
 
         if (node.ResultOrderBy != null || node.ResultSkip != null || node.ResultTake != null)
         {
-            var bindingVisitor =
-                Visitor as BuildMetadataAndInferTypesVisitor
-                ?? throw new InvalidOperationException(
+            if (bindingVisitor == null)
+                throw new InvalidOperationException(
                     "Set result modifiers require the metadata and type inference visitor."
                 );
             bindingVisitor.BeginSetResultModifierBinding();

@@ -89,7 +89,12 @@ public partial class BuildMetadataAndInferTypesVisitor
             .CurrentScope.ScopeSymbolTable.AddOrGetSymbol<AliasesSymbol>(MetaAttributes.Aliases)
             .AddAlias(_sourceBinding.QueryAlias);
         _sourceBinding.CurrentScope[node.Id] = _sourceBinding.QueryAlias;
-        if (Array.Exists(tableSchemaPair.Table.Columns, static column => column.EnumType != null))
+        if (
+            Array.Exists(
+                tableSchemaPair.Table.Columns,
+                static column => column.EnumType != null || column is ScalarEnumResultColumn
+            )
+        )
             _sourceBinding.InferredColumnsByAlias.TryAdd(_sourceBinding.QueryAlias, tableSchemaPair.Table.Columns);
 
         _sourceBinding.AliasMapToInMemoryTableMap.Add(_sourceBinding.QueryAlias, node.VariableName);

@@ -102,7 +102,7 @@ public class RewritePartsToUseJoinTransitionTable(string alias = "") : CloneQuer
         for (int i = 0, j = fields.Length - 1; i < fields.Length; i++, j--)
             fields[j] = (FieldNode)Nodes.Pop();
 
-        ChangedSelect = new SelectNode(fields);
+        ChangedSelect = new SelectNode(fields, node.IsDistinct, node.Span);
     }
 
     public override void Visit(GroupByNode node)

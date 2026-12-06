@@ -88,7 +88,7 @@ public sealed partial class ExecutionCSharpRenderer
     {
         return StatementEmitter.CreateIf(
             this.RenderBooleanCondition(branch.Condition, context),
-            RenderBlock(branch.Body, context)
+            RenderScopedBlock(branch.Body, context)
         );
     }
 

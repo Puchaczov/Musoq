@@ -8,6 +8,49 @@ namespace Musoq.Evaluator.Tests;
 public class ArrayAccessEdgeCaseTests : BasicEntityTestBase
 {
     [TestMethod]
+    [DataRow("'key_name'", null)]
+    [DataRow("r'A'", "B")]
+    [DataRow(@"'\u0041'", "B")]
+    [DataRow("''", null)]
+    [DataRow("'Łódź'", null)]
+    public void QuotedDictionaryLookupShouldUseTheDecodedStringLiteral(string literal, string? expected)
+    {
+        var sql = $"select (select o.Dictionary[{literal}] from values {{(I:1)}} i) from #A.Entities() o";
+        using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource(new BasicEntity(), new BasicEntity()));
+        using var table = query.Run(TestContext.CancellationToken);
+        TableMaterializationTestHelper.AssertRowsUnordered(table, [expected], [expected]);
+    }
+
+    [TestMethod]
+    public void StringIndexExpressionShouldUseTheCurrentRowAndReturnTheDefaultCharacterWhenAbsent()
+    {
+        const string sql = "select S[I] from values {(S:'ab',I:1),(S:'ab',I:-1),(S:null,I:3),(S:'',I:0)} v";
+        AssertQueryRows(sql, ['b'], ['b'], ['\0'], ['\0']);
+    }
+
+    [TestMethod]
+    [DataRow("o.S[1]")]
+    [DataRow("S[1]")]
+    public void ScalarSubqueryShouldIndexACapturedString(string expression)
+    {
+        var sql = $"select (select {expression} from values {{(D:1)}} i) from values {{(S:'ab')}} o";
+        AssertQueryRows(sql, ['b']);
+    }
+
+    [TestMethod]
+    [DataRow("o.Dictionary['A']", "B")]
+    [DataRow("Dictionary['A']", "B")]
+    [DataRow("o.Dictionary['Z']", null)]
+    [DataRow("o.Children[1].Name", "child2")]
+    public void ScalarSubqueryShouldKeepLiteralLookupOnACapturedCollection(string expression, string? expected)
+    {
+        var sql = $"select (select {expression} from values {{(D:1)}} i) from #A.Entities() o";
+        using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource(new BasicEntity("Ada")));
+        using var table = compiled.Run(TestContext.CancellationToken);
+        TableMaterializationTestHelper.AssertRowsUnordered(table, [expected]);
+    }
+
+    [TestMethod]
     [DataRow("select Dictionary['A'] as Value from #A.Entities()", "B")]
     [DataRow("select Dictionary['Z'] as Value from #A.Entities()", null)]
     [DataRow("select e.Dictionary['A'] as Value from #A.Entities() e", "B")]

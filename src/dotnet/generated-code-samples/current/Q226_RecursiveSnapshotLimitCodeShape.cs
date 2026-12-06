@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 with recursive reachable (Id, Depth) as (select RootId, 0 from #graph.roots() union (Id) select case when e.TargetId is null then r.Id else e.TargetId end, r.Depth + 1 from reachable r outer apply #graph.edges() e where e.SourceId is null or e.SourceId = r.Id) select Id, Depth from reachable order by Id
 */
@@ -104,10 +104,10 @@ ExecutionPlan [compiled]
             Let [sourceId: int? = e.SourceId]
             If [(sourceId IS NULL OR (sourceId = r.Id))]
               Let [targetId: int? = e.TargetId]
-              RecursiveAppend [cte0NextFrontier <- Cte0Row0(Id: CASE WHEN targetId IS NULL THEN r.Id ELSE targetId END::int32, Depth: (r.Depth + 1)); identity cte0Seen (Id); guard cte0.Count + cte0NextFrontier.Count < 100]
+              RecursiveAppend [cte0NextFrontier <- Cte0Row0(Id: CASE WHEN targetId IS NULL THEN r.Id ELSE targetId END, Depth: (r.Depth + 1)); identity cte0Seen (Id); guard cte0.Count + cte0NextFrontier.Count < 100]
           If [NOT eHasMatch]
             If [((TRUE OR NULL) = TRUE)]
-              RecursiveAppend [cte0NextFrontier <- Cte0Row0(Id: CASE WHEN TRUE THEN r.Id ELSE NULL END::int32, Depth: (r.Depth + 1)); identity cte0Seen (Id); guard cte0.Count + cte0NextFrontier.Count < 100]
+              RecursiveAppend [cte0NextFrontier <- Cte0Row0(Id: r.Id, Depth: (r.Depth + 1)); identity cte0Seen (Id); guard cte0.Count + cte0NextFrontier.Count < 100]
     PhaseBoundary [Where:cte0]
     PhaseBoundary [Select:cte0]
     StoreTable [cte0 -> _cteRowResults.Slot0: List<Cte0Row0>]
@@ -409,7 +409,7 @@ namespace GeneratedSample_Q226_RecursiveSnapshotLimitCodeShape
                                             token.ThrowIfCancellationRequested();
                                         }
 
-                                        var __cte0NextFrontierCandidate0 = (int)((targetId == null) ? (int?)r.Id : (int?)targetId);
+                                        var __cte0NextFrontierCandidate0 = ((targetId == null) ? (int)r.Id : (int)targetId);
                                         var __cte0NextFrontierCandidate1 = (r.Depth + 1);
                                         if (cte0Seen.Add(__cte0NextFrontierCandidate0))
                                         {
@@ -439,7 +439,7 @@ namespace GeneratedSample_Q226_RecursiveSnapshotLimitCodeShape
                                             token.ThrowIfCancellationRequested();
                                         }
 
-                                        var __cte0NextFrontierCandidate0 = (int)(true ? (int?)r.Id : (int?)null);
+                                        var __cte0NextFrontierCandidate0 = r.Id;
                                         var __cte0NextFrontierCandidate1 = (r.Depth + 1);
                                         if (cte0Seen.Add(__cte0NextFrontierCandidate0))
                                         {

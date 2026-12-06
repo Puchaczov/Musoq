@@ -23,6 +23,7 @@ internal static class OuterApplyNullSubstitutionService
             ExecutionUnary unary => SubstituteUnary(unary, rightAlias),
             ExecutionStrictCast strictCast => SubstituteStrictCast(strictCast, rightAlias),
             ExecutionMethodCall method => SubstituteMethodCall(method, rightAlias),
+            ExecutionSubquery subquery => SubstituteSubquery(subquery, rightAlias),
             ExecutionIsNullCheck isNull => SubstituteIsNullCheck(isNull, rightAlias),
             ExecutionRowPresence rowPresence
                 when string.Equals(rowPresence.Alias, rightAlias, StringComparison.OrdinalIgnoreCase) =>
@@ -134,6 +135,16 @@ internal static class OuterApplyNullSubstitutionService
         return binary.Kind switch
         {
             BinaryOpKind.And or BinaryOpKind.Or => SubstituteBooleanBinary(binary.Kind, left, right),
+            BinaryOpKind.IsDistinctFrom or BinaryOpKind.IsNotDistinctFrom when left.IsUnknown || right.IsUnknown =>
+                OuterApplyNullSubstitutionResult.Known(
+                    left.IsUnknown && right.IsUnknown
+                        ? new ExecutionLiteral(binary.Kind == BinaryOpKind.IsNotDistinctFrom, typeof(bool))
+                        : new ExecutionIsNullCheck(
+                            left.IsUnknown ? right.Expression : left.Expression,
+                            binary.Kind == BinaryOpKind.IsDistinctFrom,
+                            typeof(bool)
+                        )
+                ),
             _ when left.IsUnknown || right.IsUnknown => OuterApplyNullSubstitutionResult.Unknown(),
             _ => OuterApplyNullSubstitutionResult.Known(
                 binary with
@@ -192,11 +203,44 @@ internal static class OuterApplyNullSubstitutionService
         );
     }
 
+    private static OuterApplyNullSubstitutionResult SubstituteSubquery(ExecutionSubquery subquery, string rightAlias)
+    {
+        var bindings = SubstituteArguments(subquery.Bindings, rightAlias);
+        if (!bindings.IsBuilt)
+            return OuterApplyNullSubstitutionResult.Unsupported(bindings.UnsupportedReason);
+
+        var operand = subquery.Operand;
+        if (operand is not null)
+        {
+            var value = SubstituteRightAlias(operand, rightAlias);
+            if (!value.IsBuilt)
+                return value;
+            operand = value.IsUnknown ? CreateNullLiteral(operand.ReturnType) : value.Expression;
+        }
+
+        return OuterApplyNullSubstitutionResult.Known(
+            subquery with
+            {
+                Bindings = bindings.Expressions,
+                Operand = operand,
+            }
+        );
+    }
+
     private static OuterApplyNullSubstitutionResult SubstituteMethodCall(ExecutionMethodCall method, string rightAlias)
     {
         var arguments = SubstituteArguments(method.Arguments, rightAlias);
         if (!arguments.IsBuilt)
             return OuterApplyNullSubstitutionResult.Unsupported(arguments.UnsupportedReason);
+
+        if (
+            method.EnumIntrinsic is { } intrinsic
+            && arguments.Expressions[0] is ExecutionLiteral { Value.Kind: ExecutionConstantKind.Null }
+        )
+        {
+            var value = intrinsic == EnumIntrinsicKind.EnumName ? (object?)null : false;
+            return OuterApplyNullSubstitutionResult.Known(new ExecutionLiteral(value, method.ReturnType));
+        }
 
         var injectedSource = method.InjectedSource;
         var injectedSourceIsUnknown = false;
@@ -456,6 +500,7 @@ internal static class OuterApplyNullSubstitutionService
     private static OuterApplyNullSubstitutionResult SubstituteCaseWhen(ExecutionCaseWhen caseWhen, string rightAlias)
     {
         var branches = new List<ExecutionCaseWhenBranch>(caseWhen.Branches.Count);
+        var fallback = caseWhen.ElseExpression;
         var hasNullResult = false;
         foreach (var branch in caseWhen.Branches)
         {
@@ -470,6 +515,18 @@ internal static class OuterApplyNullSubstitutionService
             if (!conditionExpression.IsBuilt)
                 return OuterApplyNullSubstitutionResult.Unsupported(conditionExpression.UnsupportedReason);
 
+            if (
+                branch.Condition is not ExecutionLiteral
+                && conditionExpression.Value
+                    is ExecutionLiteral { Value.Kind: ExecutionConstantKind.Boolean } conditionLiteral
+            )
+            {
+                if (conditionLiteral.Value.UnsignedInteger == 0)
+                    continue;
+                fallback = branch.Result;
+                break;
+            }
+
             var result = SubstituteRightAlias(branch.Result, rightAlias);
             if (!result.IsBuilt)
                 return result;
@@ -480,7 +537,7 @@ internal static class OuterApplyNullSubstitutionService
             branches.Add(new ExecutionCaseWhenBranch(conditionExpression.Value, resultExpression));
         }
 
-        var elseExpression = SubstituteCaseElse(caseWhen.ElseExpression, rightAlias);
+        var elseExpression = SubstituteCaseElse(fallback, rightAlias);
         if (!elseExpression.IsBuilt)
             return OuterApplyNullSubstitutionResult.Unsupported(elseExpression.UnsupportedReason);
 

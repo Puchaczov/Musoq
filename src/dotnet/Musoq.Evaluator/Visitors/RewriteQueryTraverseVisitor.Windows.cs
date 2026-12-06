@@ -21,11 +21,7 @@ public partial class RewriteQueryTraverseVisitor
         node.Accept(Visitor);
     }
 
-    public override void Visit(WindowDefinitionNode node)
-    {
-        ArgumentNullException.ThrowIfNull(node);
-        node.Accept(Visitor);
-    }
+    public override void Visit(WindowDefinitionNode node) => VisitChildrenThenNode(node);
 
     public override void Visit(WindowNode node) => VisitChildrenThenNode(node);
 }

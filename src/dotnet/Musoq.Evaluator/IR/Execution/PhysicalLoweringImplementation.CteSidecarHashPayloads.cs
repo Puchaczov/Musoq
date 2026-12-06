@@ -155,6 +155,7 @@ internal sealed partial class PhysicalLoweringImplementation
         {
             Fields = fields,
             Contexts = contexts,
+            GeneratedRowTypeName = payloadShape.TypeName,
         };
     }
 

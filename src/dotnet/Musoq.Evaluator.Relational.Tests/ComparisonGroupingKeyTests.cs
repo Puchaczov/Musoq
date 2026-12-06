@@ -10,6 +10,37 @@ public sealed class ComparisonGroupingKeyTests : BasicEntityTestBase
     private const string Input = " from values {(x: 1), (x: null), (x: 2), (x: null), (x: 1)} v";
 
     [TestMethod]
+    [DataRow("param(p:int=0,P:int=1)")]
+    [DataRow("let p:int=0; let P:int=1;")]
+    public void GroupByAllShouldKeepCaseSensitiveParameterAndVariableKeys(string declarations)
+    {
+        var sql = declarations + " select N+$p,N+$P from values {(N:1)} v group by all";
+        AssertQueryRows(sql, [1, 2]);
+    }
+
+    [TestMethod]
+    [DataRow("select Dictionary['A'],Dictionary['a'] from #A.Entities() group by all")]
+    [DataRow("select b.Dictionary['A'],b.Dictionary['a'] from #A.Entities() b group by all")]
+    [DataRow("select Dictionary['A'],Dictionary['a'] from #A.Entities() group by 1,2")]
+    public void InferredGroupingKeysShouldPreserveDictionaryKeyCase(string sql)
+    {
+        using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource(new BasicEntity("Ada")));
+        using var table = compiled.Run(TestContext.CancellationToken);
+        TableMaterializationTestHelper.AssertRowsUnordered(table, ["B", null]);
+    }
+
+    [TestMethod]
+    public void InferredComparisonKeysShouldKeepNullsAndCountDuplicateRows()
+    {
+        const string sql = """
+            param(k:string='a',K:string='A')
+            select S=$k as L,S=$K as U,Count(*) as C
+            from values {(S:'a'),(S:'A'),(S:'A'),(S:null)} v group by all
+            """;
+        AssertQueryRows(sql, [true, false, 1L], [false, true, 2L], [null, null, 1L]);
+    }
+
+    [TestMethod]
     public void DistinctComparison_ShouldRetainTrueFalseAndUnknown()
     {
         using var query = CreateAndRunVirtualMachine(

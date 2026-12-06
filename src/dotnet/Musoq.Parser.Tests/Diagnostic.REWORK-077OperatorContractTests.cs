@@ -161,6 +161,20 @@ public sealed class DiagnosticRework077OperatorContractTests
     }
 
     [TestMethod]
+    [DataRow("anY", TokenType.Any)]
+    [DataRow("SomE", TokenType.Some)]
+    [DataRow("all", TokenType.All)]
+    public void AdjacentParenthesisShouldRetainTheQuantifierAndItsQuery(string spelling, TokenType quantifier)
+    {
+        var comparison = Assert.IsInstanceOfType<QuantifiedSubqueryNode>(
+            ParseWhereExpression($"1 > {spelling}(select 1 from #some.a())")
+        );
+
+        Assert.AreEqual(quantifier, comparison.Quantifier);
+        Assert.IsInstanceOfType<QueryNode>(comparison.Subquery);
+    }
+
+    [TestMethod]
     public void QuantifiedOperandsWithSameName_ShouldRetainTheirOriginalSources()
     {
         const string query = "select N from values { (N: 3) } v where N > ANY (select N from values { (N: 2) } t)";

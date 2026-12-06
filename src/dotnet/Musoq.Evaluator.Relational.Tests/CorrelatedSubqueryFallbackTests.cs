@@ -196,6 +196,132 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
     }
 
     [TestMethod]
+    [DataRow("take 1", false)]
+    [DataRow("skip 1 take 1", true)]
+    [DataRow("order by i.V take 1", false)]
+    public void EqualityCorrelatedPagingShouldAllowUnorderedIdenticalMatches(string page, bool skipped)
+    {
+        var query =
+            "select o.K,(select i.V from values {(K:1,V:7),(K:1,V:7),(K:2,V:9)} i where i.K=o.K "
+            + page
+            + ") as Selected from values {(K:1),(K:1),(K:2),(K:3)} o";
+        using var compiled = CreateAndRunVirtualMachine(query, Sources());
+        using var table = compiled.Run(TestContext.CancellationToken);
+
+        TableMaterializationTestHelper.AssertRowsUnordered(
+            table,
+            [1, 7],
+            [1, 7],
+            [2, skipped ? null : (int?)9],
+            [3, null]
+        );
+    }
+
+    [TestMethod]
+    [DataRow("param(p:int=1)", "take $p", false)]
+    [DataRow("let p:int=1", "take $p", false)]
+    [DataRow("param(p:int=1)", "skip $p take 1", true)]
+    public void EqualityCorrelatedPagingShouldUseTheBoundScriptCount(string declaration, string page, bool skipped)
+    {
+        var query =
+            declaration
+            + "\nselect o.K,(select i.V from values {(K:1,V:7),(K:1,V:7),(K:2,V:9)} i "
+            + "where i.K=o.K order by i.V "
+            + page
+            + ") as Selected from values {(K:1),(K:1),(K:2),(K:3)} o";
+        using var compiled = CreateAndRunVirtualMachine(query, Sources());
+        using var table = compiled.Run(TestContext.CancellationToken);
+
+        TableMaterializationTestHelper.AssertRowsUnordered(
+            table,
+            [1, 7],
+            [1, 7],
+            [2, skipped ? null : (int?)9],
+            [3, null]
+        );
+    }
+
+    [TestMethod]
+    [DataRow("i.K=o.K", "")]
+    [DataRow("i.K=o.K and i.K=m.M", "")]
+    [DataRow("i.K=o.K and i.K=m.M", "o.K is not null and ")]
+    public void NestedMembershipOfAnOuterRowShouldCarryItsGrandparentAcrossTheMiddleScope(string inner, string anchor)
+    {
+        var query =
+            "select o.K,exists(select m.M from values {(M:1),(M:2)} m where "
+            + anchor
+            + "exists(select i.K from values {(K:1),(K:2),(K:2)} i where "
+            + inner
+            + ")) as Hit from values {(K:1),(K:2),(K:2),(K:4),(K:null)} o";
+        using var compiled = CreateAndRunVirtualMachine(query, Sources());
+        using var table = compiled.Run(TestContext.CancellationToken);
+
+        TableMaterializationTestHelper.AssertRowsUnordered(
+            table,
+            [1, true],
+            [2, true],
+            [2, true],
+            [4, false],
+            [null, false]
+        );
+    }
+
+    [TestMethod]
+    [DataRow("o.K <> some", "i.K=m.M", true)]
+    [DataRow("o.K >= all", "i.K=m.M", true)]
+    [DataRow("m.M = any", "i.K=o.K", false)]
+    [DataRow("o.K = any", "i.K=m.M", false)]
+    public void QuantifiedFilterShouldKeepItsGrandparentOperandAndInnerCaptures(
+        string comparison,
+        string filter,
+        bool matchesFour
+    )
+    {
+        var query =
+            "select o.K,exists(select m.M from values {(M:1),(M:2)} m where "
+            + comparison
+            + " (select i.K from values {(K:1),(K:2),(K:2)} i where "
+            + filter
+            + ")) as H from values {(K:1),(K:2),(K:2),(K:4),(K:null)} o";
+        using var compiled = CreateAndRunVirtualMachine(query, Sources());
+        using var table = compiled.Run(TestContext.CancellationToken);
+
+        TableMaterializationTestHelper.AssertRowsUnordered(
+            table,
+            [1, true],
+            [2, true],
+            [2, true],
+            [4, matchesFour],
+            [null, false]
+        );
+    }
+
+    [TestMethod]
+    [DataRow("m.M>=o.K", "i.K=o.K")]
+    [DataRow("m.M=o.K", "i.K=o.K and i.K=m.M")]
+    [DataRow("m.M>=o.K", "i.K=m.M")]
+    public void DirectAndNestedCorrelationsShouldBothKeepTheirOuterBinding(string middle, string inner)
+    {
+        var query =
+            "select o.K,exists(select m.M from values {(M:1),(M:2)} m where "
+            + middle
+            + " and exists(select i.K from values {(K:1),(K:2),(K:2)} i where "
+            + inner
+            + ")) as H from values {(K:1),(K:2),(K:2),(K:4),(K:null)} o";
+        using var compiled = CreateAndRunVirtualMachine(query, Sources());
+        using var table = compiled.Run(TestContext.CancellationToken);
+
+        TableMaterializationTestHelper.AssertRowsUnordered(
+            table,
+            [1, true],
+            [2, true],
+            [2, true],
+            [4, false],
+            [null, false]
+        );
+    }
+
+    [TestMethod]
     public void Fallback_ShouldReadTheEnclosingScriptVariable()
     {
         const string query =
@@ -270,6 +396,17 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
         using var table = compiled.Run(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, true], [2, true], [4, false]);
+    }
+
+    [TestMethod]
+    [DataRow("i.S::int,RowNumber() over (order by i.S) as W", "", true)]
+    [DataRow("Lag(i.S::int) over (order by i.S) as U", "", true)]
+    [DataRow("Lag(i.S::int) over (order by i.S) as U,RowNumber() over (order by i.S) as W", " qualify W=1", true)]
+    [DataRow("i.S::int,RowNumber() over (order by i.S) as W", " qualify W=2", false)]
+    public void ExistsShouldComputeOnlyWindowValuesUsedForRowPresence(string fields, string qualify, bool expected)
+    {
+        var sql = $"select exists (select {fields} from values {{(S:'bad')}} i{qualify}) as E from values {{(K:1)}} o";
+        AssertQueryRows(sql, [expected]);
     }
 
     [TestMethod]

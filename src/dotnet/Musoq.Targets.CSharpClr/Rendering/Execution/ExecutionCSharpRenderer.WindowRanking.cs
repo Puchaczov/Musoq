@@ -11,44 +11,13 @@ public sealed partial class ExecutionCSharpRenderer
         ExecutionComputeRankingWindow ranking
     )
     {
-        const string indexVariableName = "windowIndex";
-        var index = new ExecutionVariable(indexVariableName, typeof(int));
         var partitionKeys = ResolveRankingPartitionKeyArray(ranking);
         var orderKeys = ResolveRankingOrderKeyArray(ranking);
-        var extractionStatements = new List<StatementSyntax>();
         var statements = new List<StatementSyntax>();
         var extractionHelper = CreateRankingWindowKeyExtractionHelper(ranking, generatedRowTypeName: null);
 
         if (CanUseFusedIntOrderRankingWindow(ranking))
             return RenderFusedIntOrderRankingWindow(renderContext, ranking, partitionKeys);
-
-        if ((partitionKeys?.ShouldExtract ?? false) || orderKeys.ShouldExtract)
-        {
-            extractionStatements.AddRange(
-                CreateIndexedItemDeclarations(ranking.Item, ranking.Buffer, index, ranking.RowAccessMode)
-            );
-
-            if (partitionKeys is { ShouldExtract: true })
-                extractionStatements.AddRange(
-                    CreateWindowPartitionKeyExtractionStatements(
-                        partitionKeys,
-                        extractionHelper.PartitionBuilder,
-                        index.Name,
-                        CreateRankingPartitionKeyExpression(renderContext, partitionKeys, ranking.PartitionKey!)
-                    )
-                );
-
-            if (orderKeys.ShouldExtract)
-            {
-                extractionStatements.Add(
-                    CreateWindowKeyArrayAssignment(
-                        orderKeys,
-                        index.Name,
-                        CreateRankingOrderKeyExpression(renderContext, orderKeys, ranking.OrderKeys)
-                    )
-                );
-            }
-        }
 
         if (ShouldMaterializeWindowKeyArray(partitionKeys))
         {
@@ -75,10 +44,7 @@ public sealed partial class ExecutionCSharpRenderer
             );
         }
 
-        if (extractionStatements.Count > 0)
-        {
-            statements.Add(CreateRankingWindowKeyExtractionInvocation(extractionHelper));
-        }
+        AddRankingWindowKeyExtraction(statements, renderContext, extractionHelper);
 
         AddWindowPartitionDeclarations(
             statements,

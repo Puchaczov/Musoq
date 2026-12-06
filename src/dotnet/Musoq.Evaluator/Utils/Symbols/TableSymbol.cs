@@ -275,6 +275,16 @@ public class TableSymbol : Symbol
 
     private ISchemaColumn ConvertColumnToNullable(ISchemaColumn column)
     {
+        if (column is StructuralProjectionColumn)
+            return column;
+        if (column is ScalarEnumResultColumn wrapped)
+            return new ScalarEnumResultColumn(
+                column.ColumnName,
+                column.ColumnIndex,
+                ConvertToNullable(column.ColumnType),
+                wrapped.ElementType
+            );
+
         var converted = new SchemaColumn(
             column.ColumnName,
             column.ColumnIndex,

@@ -38,7 +38,7 @@ internal sealed partial class SubqueryCorrelationAnalyzer
         return aliases;
     }
 
-    private static HashSet<string> CollectAliases(FromNode node)
+    internal static HashSet<string> CollectAliases(FromNode node)
     {
         var aliases = CreateAliasSet();
         CollectAliases(node, aliases);

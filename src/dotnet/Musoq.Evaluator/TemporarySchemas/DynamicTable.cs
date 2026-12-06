@@ -17,13 +17,15 @@ public class DynamicTable : ISchemaTable
             f.ColumnIndex,
             f.ColumnType,
             f.SourceReadType,
-            EnumFingerprint = f.EnumType?.Fingerprint,
+            EnumFingerprint = f.EnumType?.Fingerprint ?? (f as ScalarEnumResultColumn)?.ElementType.Fingerprint,
         });
 
         Columns = distinctColumnsGroups
             .Select(group =>
             {
                 var firstColumn = group.First();
+                if (firstColumn is ScalarEnumResultColumn or StructuralProjectionColumn)
+                    return firstColumn;
                 var merged = new SchemaColumn(
                     group.Key.ColumnName,
                     group.Key.ColumnIndex,

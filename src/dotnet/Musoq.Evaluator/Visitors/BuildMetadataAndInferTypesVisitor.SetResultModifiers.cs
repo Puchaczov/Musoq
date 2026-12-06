@@ -205,7 +205,7 @@ public partial class BuildMetadataAndInferTypesVisitor
         };
     }
 
-    private string GetSetOperatorName(SetOperatorNode node)
+    internal string GetSetOperatorName(SetOperatorNode node)
     {
         return node switch
         {

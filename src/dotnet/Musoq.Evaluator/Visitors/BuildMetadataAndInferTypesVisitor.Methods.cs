@@ -38,6 +38,7 @@ public partial class BuildMetadataAndInferTypesVisitor
 
         var accessMethod = CreateAccessMethod(node, args, method, methodContext, canSkipInjectSource, func);
 
+        BindScalarSubqueryEnumResult(node, args, accessMethod);
         node.ChangeMethod(method);
         FinalizeMethodVisit(method, accessMethod);
     }

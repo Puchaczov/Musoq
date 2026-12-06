@@ -206,14 +206,14 @@ public partial class BuildMetadataAndInferTypesVisitor
         boundWhenThenPairs = new List<(Node When, Node Then)>(whenThenPairs.Count);
         foreach (var pair in whenThenPairs)
         {
-            boundWhenThenPairs.Add((pair.When, BindEnumCaseResult(pair.Then, descriptor)));
+            boundWhenThenPairs.Add((pair.When, BindEnumResult(pair.Then, descriptor, "CASE")));
         }
 
-        boundElseNode = BindEnumCaseResult(elseNode, descriptor);
+        boundElseNode = BindEnumResult(elseNode, descriptor, "CASE");
         return true;
     }
 
-    private Node BindEnumCaseResult(Node result, EnumTypeDescriptor descriptor)
+    private Node BindEnumResult(Node result, EnumTypeDescriptor descriptor, string operation)
     {
         var expression = result switch
         {
@@ -237,7 +237,7 @@ public partial class BuildMetadataAndInferTypesVisitor
 
         ReportEnumSemanticError(
             DiagnosticCode.MQ3110_UnsupportedEnumOperator,
-            $"CASE results for enum type '{descriptor.DisplayName}' must be NULL, exact quoted member names, or expressions of the same enum identity.",
+            $"{operation} results for enum type '{descriptor.DisplayName}' must be NULL, exact quoted member names, or expressions of the same enum identity.",
             expression
         );
         return result;

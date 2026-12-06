@@ -12,12 +12,14 @@ public partial class BuildMetadataAndInferTypesTraverseVisitor
         SetQueryPart(QueryPart.From);
         node.Source.Accept(this);
 
+        SetQueryPart(QueryPart.Select);
         foreach (var entry in node.Entries)
             entry.Expression.Accept(this);
 
         foreach (var keepField in node.KeepFields)
             keepField.Accept(this);
 
+        SetQueryPart(QueryPart.From);
         node.Accept(Visitor);
     }
 }

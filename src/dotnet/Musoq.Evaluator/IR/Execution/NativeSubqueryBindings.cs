@@ -24,8 +24,32 @@ internal sealed class NativeSubqueryBindings
 {
     private readonly Dictionary<string, IReadOnlyList<SubqueryCteBinding>> _bindings = new(StringComparer.Ordinal);
 
+    private readonly Dictionary<string, string[]> _capturedCteNames = new(StringComparer.Ordinal);
+
+    internal IEnumerable<string> CapturedCteNames(PhysicalNode query)
+    {
+        if (_capturedCteNames.Count == 0)
+            yield break;
+
+        foreach (var expression in Expressions(query).OfType<SubqueryExpression>())
+            if (_capturedCteNames.TryGetValue(expression.Identifier, out var names))
+                foreach (var name in names)
+                    yield return name;
+    }
+
     internal IReadOnlyList<SubqueryCteBinding> Get(string identifier) =>
         _bindings.TryGetValue(identifier, out var bindings) ? bindings : [];
+
+    internal void RegisterCteInputs(
+        PhysicalNode query,
+        IReadOnlyDictionary<string, int> indexes,
+        IReadOnlyDictionary<string, GeneratedRowShape> shapes,
+        IReadOnlyList<SubqueryCteBinding> inherited
+    )
+    {
+        if (_bindings.Count > 0)
+            Register(query, indexes, shapes, inherited);
+    }
 
     internal void Register(
         PhysicalNode query,
@@ -48,7 +72,14 @@ internal sealed class NativeSubqueryBindings
             var body = expression.Planning?.Result.PhysicalArtifacts.OptimizedPhysicalPlan;
             if (body is null)
                 continue;
-            _bindings[expression.Identifier] = ExternalNames(body)
+            if (!_bindings.ContainsKey(expression.Identifier))
+            {
+                var capturedNames = ExternalNames(body).ToArray();
+                if (capturedNames.Length > 0)
+                    _capturedCteNames.Add(expression.Identifier, capturedNames);
+            }
+            _bindings[expression.Identifier] = _capturedCteNames
+                .GetValueOrDefault(expression.Identifier, [])
                 .Where(available.ContainsKey)
                 .Select((name, index) => available[name] with { ParameterName = $"__subqueryCte{index}" })
                 .ToArray();

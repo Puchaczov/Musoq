@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using Musoq.Evaluator.IR.Expressions;
+using Musoq.Evaluator.IR.Planning;
 
 namespace Musoq.Evaluator.IR.Execution;
 
@@ -149,17 +150,10 @@ internal static class WindowQualifyBounds
     private static bool TryGetIntegralLiteral(IrExpression expression, out long value)
     {
         value = 0;
-        if (expression is not Literal literal || literal.Value == null)
+        if (expression is not Literal literal || !BoundedWindowSelection.IsIntegralBound(literal.Value))
             return false;
 
-        try
-        {
-            value = Convert.ToInt64(literal.Value, CultureInfo.InvariantCulture);
-            return true;
-        }
-        catch (Exception exception) when (exception is FormatException or InvalidCastException or OverflowException)
-        {
-            return false;
-        }
+        value = Convert.ToInt64(literal.Value, CultureInfo.InvariantCulture);
+        return true;
     }
 }

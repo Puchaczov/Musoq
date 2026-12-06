@@ -36,20 +36,9 @@ public partial class BuildMetadataAndInferTypesVisitor
 
         RegisterUnpivotSource(node, columns);
 
-        var unpivot = new UnpivotFromNode(
-            source,
-            node.NameColumn,
-            node.ValueColumn,
-            entries,
-            keepFields,
-            typeof(object)
+        PushSemanticNode(
+            new Parser.BoundUnpivotFromNode(node, source, entries, keepFields, columns).CopySpansFrom(node)
         );
-        if (node.HasSpan)
-            unpivot.WithSpan(node.Span);
-        if (!node.FullSpan.IsEmpty)
-            unpivot.WithFullSpan(node.FullSpan);
-
-        PushSemanticNode(unpivot);
     }
 
     private FieldNode[] PopUnpivotKeepFields(UnpivotFromNode node)
@@ -109,7 +98,7 @@ public partial class BuildMetadataAndInferTypesVisitor
 
     private void RegisterUnpivotSource(UnpivotFromNode node, ISchemaColumn[] columns)
     {
-        _sourceBinding.QueryAlias = UnpivotFromNode.DefaultAlias;
+        _sourceBinding.QueryAlias = node.Alias;
         _sourceBinding.CurrentScope[MetaAttributes.ProcessedQueryId] = _sourceBinding.QueryAlias;
 
         if (HasAlreadyUsedAlias(_sourceBinding.QueryAlias))

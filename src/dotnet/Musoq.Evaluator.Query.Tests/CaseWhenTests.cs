@@ -11,6 +11,18 @@ namespace Musoq.Evaluator.Tests;
 public class CaseWhenTests : BasicEntityTestBase
 {
     [TestMethod]
+    public void BooleanCaseInsideAnIntegerCaseConditionShouldKeepItsOwnBranchType()
+    {
+        const string sql = """
+            select v.K,case when case when v.K is null then true else false end then 1 else 0 end as X
+            from values {(K:1),(K:1),(K:null)} v
+            """;
+        using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
+        using var table = compiled.Run(TestContext.CancellationToken);
+        TableMaterializationTestHelper.AssertRowsUnordered(table, [1, 0], [1, 0], [null, 1]);
+    }
+
+    [TestMethod]
     public void WhenWhenTrueCaseWhenTest()
     {
         var query = "select (case when 1 = 1 then 1 else 0 end) as Value from #A.entities()";

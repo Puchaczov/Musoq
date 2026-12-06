@@ -225,7 +225,12 @@ internal static partial class ExecutionExpressionCseFacts
             or ExecutionComputeOffsetWindow
             or ExecutionComputePluginWindow
             or ExecutionWindowAggregateKernel => ExecutionNodeFacts.GetLocalExpressions(node),
-            ExecutionCreateRangeIndex or ExecutionRangeProbe => ExecutionNodeFacts.GetLocalExpressions(node),
+            ExecutionCreateRangeIndex index => ExecutionNodeFacts
+                .GetLocalExpressions(index)
+                .Where(expression => IsIndependentOfRangeCandidate(expression, index)),
+            ExecutionRangeProbe probe => probe.PartitionKeys is { Count: > 0 } keys
+                ? keys.Select(key => key.Left).Append(probe.ProbeKey)
+                : [probe.ProbeKey],
             ExecutionRecursiveCteAppend append => append
                 .AppendRow.Values.Select(static value => value.Value)
                 .Concat(append.AppendRow.Contexts)
@@ -233,6 +238,11 @@ internal static partial class ExecutionExpressionCseFacts
             _ => [],
         };
     }
+
+    internal static bool IsIndependentOfRangeCandidate(
+        ExecutionExpression expression,
+        ExecutionCreateRangeIndex index
+    ) => !ExecutionIrAnalysis.ContainsVariableUse(expression, index.Candidate.Name, includeFieldAliases: true);
 
     public static IEnumerable<HoistOccurrence> CollectHoistableOccurrences(
         ExecutionExpression expression,

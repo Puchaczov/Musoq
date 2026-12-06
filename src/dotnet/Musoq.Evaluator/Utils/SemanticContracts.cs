@@ -45,6 +45,8 @@ internal sealed class BoundSchemaColumn : ISchemaColumn
 
     public EnumTypeDescriptor? EnumType { get; }
 
+    internal EnumTypeDescriptor? ScalarEnumElementType { get; private init; }
+
     public IReadOnlyDictionary<string, string> ReadModifiers { get; }
 
     public string? IntendedTypeName { get; }
@@ -72,7 +74,10 @@ internal sealed class BoundSchemaColumn : ISchemaColumn
                 )
             ),
             column.Stability
-        );
+        )
+        {
+            ScalarEnumElementType = ScalarEnumResultColumn.GetElementType(column),
+        };
     }
 }
 

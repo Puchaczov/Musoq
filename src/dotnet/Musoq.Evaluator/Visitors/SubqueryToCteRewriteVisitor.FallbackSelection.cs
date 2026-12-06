@@ -9,6 +9,8 @@ public partial class SubqueryToCteRewriteVisitor
 {
     private readonly Dictionary<Node, string> _fallbackReasons = new(ReferenceEqualityComparer.Instance);
 
+    internal IReadOnlySet<string>? MixedKeyScalarSubqueries { get; init; }
+
     internal IReadOnlyDictionary<Node, string> FallbackReasons => _fallbackReasons;
 
     internal void RecordFallback(Node node, string reason) => _fallbackReasons[node] = reason;

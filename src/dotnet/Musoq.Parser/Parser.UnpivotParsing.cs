@@ -34,20 +34,20 @@ public partial class Parser
             var orderBy = ComposeOrderBy();
             var skip = ComposeSkip();
             var take = ComposeTake();
-            var unpivot = new UnpivotFromNode(sourceExpression, nameColumn.Name, valueColumn.Name, entries, keepFields);
-            var select = new SelectNode([new FieldNode(new AllColumnsNode(), 0, null)]);
-            return new QueryNode(
-                select,
-                new ExpressionFromNode(unpivot),
+            var outputAlias = UnpivotFromNode.DefaultAlias;
+            while (IsKnownFromAlias(outputAlias))
+                outputAlias += "_";
+            var unpivot = new UnpivotFromNode(
+                sourceExpression,
+                nameColumn.Name,
+                valueColumn.Name,
+                entries,
+                keepFields,
                 null,
-                null,
-                orderBy,
-                skip,
-                take,
-                null,
-                null,
-                default
+                outputAlias
             );
+            var select = new SelectNode([new FieldNode(new AllColumnsNode(), 0, null)]);
+            return new QueryNode(select, new ExpressionFromNode(unpivot), null, null, orderBy, skip, take);
         }
         finally
         {
@@ -245,32 +245,24 @@ public partial class Parser
 
     private static bool IsUnpivotClauseTerminator(TokenType tokenType)
     {
-        return tokenType
-            is TokenType.OrderBy
-                or TokenType.Skip
-                or TokenType.Take
-                or TokenType.RightParenthesis
-                or TokenType.Semicolon
-                or TokenType.EndOfFile
-                or TokenType.Union
-                or TokenType.UnionAll
-                or TokenType.Except
-                or TokenType.Intersect;
+        return IsSetOperator(tokenType)
+            || tokenType
+                is TokenType.OrderBy
+                    or TokenType.Skip
+                    or TokenType.Take
+                    or TokenType.RightParenthesis
+                    or TokenType.Semicolon
+                    or TokenType.EndOfFile;
     }
 
     private static bool TryCreateUnpivotStableAlias(Node expression, out string alias)
     {
-        switch (expression)
+        alias = expression switch
         {
-            case IdentifierNode identifier:
-                alias = identifier.Name;
-                return !string.IsNullOrWhiteSpace(alias);
-            case DotNode { Expression: IdentifierNode identifier }:
-                alias = identifier.Name;
-                return !string.IsNullOrWhiteSpace(alias);
-            default:
-                alias = string.Empty;
-                return false;
-        }
+            IdentifierNode identifier => identifier.Name,
+            DotNode { Expression: IdentifierNode identifier } => identifier.Name,
+            _ => string.Empty,
+        };
+        return !string.IsNullOrWhiteSpace(alias);
     }
 }

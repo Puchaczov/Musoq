@@ -276,7 +276,7 @@ internal sealed partial class PhysicalLoweringImplementation
         var querySession = scope.WithFusedCteHashBuildSources(
             MergeFusedCteHashBuildSources(scope.FusedCteHashBuildSources, fusedHashBuildSources)
         );
-        _shapeResolver.Subqueries.Register(cte.Query, cteIndexes, cteShapesByName, scope.SubqueryCtes);
+        _shapeResolver.Subqueries.RegisterCteInputs(cte.Query, cteIndexes, cteShapesByName, scope.SubqueryCtes);
         var queryResult = BuildPlanTable(
             cte.Query,
             "result",

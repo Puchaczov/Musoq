@@ -20,7 +20,7 @@ internal static class ParserNodeTraversalRegistry
         Children<AccessMethodNode>(static node => Optional(node.FilterExpression, node.Arguments)),
         Children<IsNullNode>(static node => Optional(node.Expression)),
         Children<RowPresenceNode>(static node => Optional(node.Expression)),
-        Children<AllColumnsNode>(AllColumnsChildren),
+        Children<AllColumnsNode>(AllColumnsChildren, includeDerivedTypes: true),
         Children<DotNode>(static node => Optional(node.Root, node.Expression)),
         Children<RootNode>(static node => Optional(node.Expression)),
         Children<SingleSetNode>(static node => Optional(node.Query)),
@@ -70,7 +70,7 @@ internal static class ParserNodeTraversalRegistry
         Leaf<InMemoryTableFromNode>(includeDerivedTypes: true),
         Leaf<InMemoryGroupedFromNode>(includeDerivedTypes: true),
         Children<ValuesFromNode>(ValuesChildren),
-        Children<UnpivotFromNode>(UnpivotChildren),
+        Children<UnpivotFromNode>(UnpivotChildren, includeDerivedTypes: true),
         Children<JoinFromNode>(
             static node => Optional(node.Source, node.With, node.Expression, node.TieBreak),
             includeDerivedTypes: true

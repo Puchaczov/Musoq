@@ -13,8 +13,10 @@ public partial class BuildMetadataAndInferTypesVisitor
         ReferenceEqualityComparer.Instance
     );
 
-    private ISchemaColumn PreserveInterpretationColumnShape(ISchemaColumn column, Node node) =>
-        InterpretationColumn.Preserve(column, ExpressionPresence(node));
+    private ISchemaColumn PreserveProjectedColumnShape(ISchemaColumn column, Node node) =>
+        _enumBinding.WrappedScalarElements.TryGetValue(node, out var elementType)
+            ? new ScalarEnumResultColumn(column.ColumnName, column.ColumnIndex, column.ColumnType, elementType)
+            : InterpretationColumn.Preserve(column, ExpressionPresence(node));
 
     private InterpretationPresence ExpressionPresence(Node node)
     {

@@ -1,6 +1,7 @@
 using Musoq.Evaluator.Exceptions;
 using Musoq.Evaluator.Helpers;
 using Musoq.Evaluator.Utils.Symbols;
+using Musoq.Evaluator.Visitors.Helpers.Subqueries;
 using Musoq.Parser.Nodes;
 
 namespace Musoq.Evaluator.Visitors;
@@ -29,6 +30,8 @@ public partial class BuildMetadataAndInferTypesVisitor
         }
 
         groupBy = GroupByAllExpansion.ExpandIfNeeded(select, NormalizeGroupByOrdinals(select, groupBy, node.GroupBy));
+        if (groupBy?.Having is { } having)
+            HavingSubqueryGrouping.ValidatePredicateInputs(having.Expression, groupBy.Fields);
         if (groupBy == null && _methodResolution.RefreshMethods.Count > 0)
             groupBy = new GroupByNode([new FieldNode(new IntegerNode("1", "s"), 0, string.Empty)], null);
 

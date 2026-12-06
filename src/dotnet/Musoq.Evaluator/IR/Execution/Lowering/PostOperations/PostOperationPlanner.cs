@@ -401,7 +401,7 @@ internal sealed class PostOperationPlanner
             if (!IsRowNumberProjection(field.Expression))
                 continue;
 
-            var rowField = RowShapeLookup.ResolveProjectedField(rowShape, field.OutputName);
+            var rowField = rowShape.Fields.FirstOrDefault(candidate => candidate.OutputIndex == field.OutputIndex);
             if (rowField == null)
                 continue;
 

@@ -6,6 +6,17 @@ namespace Musoq.Evaluator.Tests;
 public partial class QualifyTests
 {
     [TestMethod]
+    [DataRow("qualify Count(*) over (partition by o.K)>1")]
+    [DataRow("window w as (partition by o.K) qualify Count(*) over w>1")]
+    public void QualifyShouldCountDuplicateRowsBeforeDistinctProjection(string clause)
+    {
+        var sql = "select distinct o.K as X from values {(K:1),(K:1),(K:2),(K:null),(K:null)} o " + clause;
+        using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
+        using var table = compiled.Run(TestContext.CancellationToken);
+        TableMaterializationTestHelper.AssertRowsUnordered(table, [1], [null]);
+    }
+
+    [TestMethod]
     public void WhenQualifyWithOrderBySkipTake_ShouldPageAfterFilteringAndOrdering()
     {
         var query = (

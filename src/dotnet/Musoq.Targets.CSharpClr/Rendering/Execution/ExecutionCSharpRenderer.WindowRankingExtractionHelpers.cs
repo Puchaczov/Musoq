@@ -23,11 +23,21 @@ public sealed partial class ExecutionCSharpRenderer
             .WithBody(StatementEmitter.CreateBlock(CreateRankingWindowKeyExtractionBody(renderContext, helper)));
     }
 
-    private static ExpressionStatementSyntax CreateRankingWindowKeyExtractionInvocation(
+    private void AddRankingWindowKeyExtraction(
+        List<StatementSyntax> statements,
+        ExecutionRenderContext renderContext,
         RankingWindowKeyExtractionHelper helper
     )
     {
-        return CreateHelperInvocation(helper.FunctionName, CreateRankingWindowKeyExtractionArguments(helper));
+        if (!helper.ShouldExtract)
+            return;
+
+        if (helper.RequiresQueryScope)
+            statements.AddRange(CreateRankingWindowKeyExtractionBody(renderContext, helper));
+        else
+            statements.Add(
+                CreateHelperInvocation(helper.FunctionName, CreateRankingWindowKeyExtractionArguments(helper))
+            );
     }
 
     private IReadOnlyList<StatementSyntax> CreateRankingWindowKeyExtractionBody(
@@ -163,7 +173,7 @@ public sealed partial class ExecutionCSharpRenderer
                         materializedRowTypeNames
                     );
                     var helper = CreateRankingWindowKeyExtractionHelper(first, generatedRowTypeName);
-                    if (helper.PartitionKeys is { ShouldExtract: true } || helper.OrderKeys.ShouldExtract)
+                    if (helper.ShouldExtract && !helper.RequiresQueryScope)
                         yield return helper;
                 }
 
@@ -181,7 +191,7 @@ public sealed partial class ExecutionCSharpRenderer
                     materializedRowTypeNames
                 );
                 var helper = CreateRankingWindowKeyExtractionHelper(ranking, generatedRowTypeName);
-                if (helper.PartitionKeys is { ShouldExtract: true } || helper.OrderKeys.ShouldExtract)
+                if (helper.ShouldExtract && !helper.RequiresQueryScope)
                     yield return helper;
             }
 
@@ -215,7 +225,12 @@ public sealed partial class ExecutionCSharpRenderer
             partitionKeys,
             CreateWindowPartitionBuilderVariable(ranking.Results, partitionKeys, ranking.Partitions),
             orderKeys,
-            CollectRankingWindowKeyExtractionCaptures(ranking, partitionKeys, orderKeys)
+            CollectRankingWindowKeyExtractionCaptures(ranking, partitionKeys, orderKeys),
+            ExecutionIrAnalysis
+                .GetNodeExpressions(ranking)
+                .Any(expression =>
+                    ExecutionIrAnalysis.FlattenExpressions(expression).Any(static child => child is ExecutionSubquery)
+                )
         );
     }
 

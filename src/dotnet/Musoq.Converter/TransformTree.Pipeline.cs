@@ -32,20 +32,15 @@ public partial class TransformTree(BuildChain successor, ILoggerResolver loggerR
             if (preparation is null)
                 return;
 
-            var normalizedQueryTree = preparation.NormalizedRoot;
-            var queryTree = normalizedQueryTree;
-            context = context.AppendTrace(preparation.Trace);
-            var metadataVisitor = CreateMetadataVisitor(context, preparation.RawColumns);
             SemanticMetadataPhaseResult? metadataPhase = null;
             try
             {
+                var initialPreparation = preparation;
                 using (EvaluatorPerformanceTelemetry.BeginPhase("semantic.metadata-binding"))
-                    metadataPhase = new SemanticMetadataPhaseCoordinator().Analyze(
-                        queryTree,
-                        metadataVisitor,
-                        parsedQueryTree
-                    );
-                queryTree = metadataPhase.Query;
+                    (metadataPhase, preparation) = BindSemanticQuery(parsedQueryTree, initialPreparation, context);
+                if (!ReferenceEquals(preparation, initialPreparation))
+                    items.SemanticCachePublication = null;
+                context = context.AppendTrace(preparation.Trace);
                 context.CancellationToken.ThrowIfCancellationRequested();
             }
             catch (Exception ex)
@@ -67,6 +62,8 @@ public partial class TransformTree(BuildChain successor, ILoggerResolver loggerR
                 return;
 
             context.CancellationToken.ThrowIfCancellationRequested();
+            var normalizedQueryTree = preparation.NormalizedRoot;
+            var queryTree = metadataPhase.Query;
             new SemanticAdvisoryPhaseCoordinator().Analyze(
                 metadataPhase.Query,
                 metadataPhase.Metadata,

@@ -16,11 +16,4 @@ public partial class SubqueryToCteRewriteVisitor
     );
 
     private sealed record ScalarSubqueryRewrite(QueryNode Query, Node JoinExpression);
-
-    private sealed record ScalarSubqueryJoin(
-        InMemoryTableFromNode CteRef,
-        Node JoinExpression,
-        Node Replacement,
-        JoinType JoinType
-    );
 }

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Musoq.Evaluator.Helpers;
+using Musoq.Evaluator.Visitors.Helpers.Subqueries;
 using Musoq.Parser.Nodes;
 
 namespace Musoq.Evaluator.Visitors;
@@ -45,21 +46,27 @@ public static partial class BuildMetadataAndInferTypesVisitorUtilities
                 case UnaryNode unary:
                     stack.Push(unary.Expression);
                     break;
-                case CastNode cast:
-                    stack.Push(cast.Expression);
+                case InQueryNode membership:
+                    stack.Push(membership.Left);
                     break;
-                case FieldNode field:
-                    stack.Push(field.Expression);
+                case QuantifiedSubqueryNode quantified:
+                    stack.Push(quantified.Left);
                     break;
-                case CaseNode caseNode:
-                    foreach (var whenThen in caseNode.WhenThenPairs)
-                    {
-                        stack.Push(whenThen.When);
-                        stack.Push(whenThen.Then);
-                    }
-
-                    if (caseNode.Else != null)
-                        stack.Push(caseNode.Else);
+                case SubqueryApplyNode apply:
+                    if (apply.Operand is not null)
+                        stack.Push(apply.Operand);
+                    break;
+                case ScalarSubqueryNode or ExistsQueryNode:
+                    break;
+                case AccessColumnNode
+                or IdentifierNode
+                or ConstantValueNode
+                or ParameterReferenceNode
+                or ScriptVariableReferenceNode:
+                    break;
+                default:
+                    foreach (var child in ParserNodeChildTraversal.EnumerateChildren(current))
+                        stack.Push(child);
                     break;
             }
         }

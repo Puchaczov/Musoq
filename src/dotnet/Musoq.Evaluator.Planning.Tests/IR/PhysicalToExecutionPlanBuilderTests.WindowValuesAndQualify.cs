@@ -1,5 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator.IR.Bindings;
+using Musoq.Evaluator.IR.Execution;
 using Musoq.Evaluator.IR.Expressions;
 using Musoq.Evaluator.IR.Physical.Nodes;
 using Musoq.Parser.Nodes;
@@ -8,6 +9,29 @@ namespace Musoq.Evaluator.Tests.IR;
 
 public sealed partial class PhysicalToExecutionPlanBuilderTests
 {
+    [TestMethod]
+    public void FractionalQualifyPredicateShouldRetainItsOriginalComparison()
+    {
+        var predicate = new BinaryOp(
+            BinaryOpKind.LessThan,
+            new WindowFunctionRef(0, typeof(long)),
+            new Literal(1.4m, typeof(decimal)),
+            typeof(bool)
+        );
+        var registration = new WindowRegistration(null, "RowNumber", [], [], [], 0, typeof(long))
+        {
+            UseOrdinalUpperBounds = true,
+        };
+        var ranking = WindowRegistrationBuildResult.SuccessRanking(
+            registration,
+            ExecutionRankingWindowFunction.RowNumber
+        );
+        var plan = WindowQualifyBounds.Create(predicate, [ranking]);
+
+        Assert.IsEmpty(plan.UpperBounds);
+        Assert.AreSame(predicate, plan.Predicate);
+    }
+
     [TestMethod]
     public void Build_WhenPlanHasFirstValueWindow_ShouldReturnWindowExecutionPlan()
     {

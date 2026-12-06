@@ -198,8 +198,10 @@ public partial class BuildMetadataAndInferTypesVisitor
         }
 
         var alias = aliasNode.Name;
-        var hasTableSymbol = TryGetCurrentTableSymbol(out var tableSymbol);
-        if (!hasTableSymbol || tableSymbol == null || !tableSymbol.ContainsAlias(alias))
+        TryGetCurrentTableSymbol(out var tableSymbol);
+        var isOuter = tableSymbol?.ContainsAlias(alias) != true;
+        var source = isOuter ? _semanticState.Subqueries.ResolveSubqueryOuterTable(alias) : tableSymbol;
+        if (source is null)
         {
             var availableAliases = tableSymbol?.CompoundTables ?? [];
             if (TryReportUnknownAlias(alias, availableAliases, node))
@@ -218,7 +220,7 @@ public partial class BuildMetadataAndInferTypesVisitor
             );
         }
 
-        if (!tableSymbol.CanAliasBeMissing(alias))
+        if (!source.CanAliasBeMissing(alias))
         {
             var message =
                 $"Row presence predicates require an alias that can be absent because of LEFT, RIGHT, FULL, ASOF LEFT JOIN, or OUTER APPLY. Alias '{alias}' is always present in this scope.";
@@ -237,9 +239,7 @@ public partial class BuildMetadataAndInferTypesVisitor
             throw new InvalidOperationException(message);
         }
 
-        PushSemanticNode(
-            new RowPresenceNode(aliasNode, node.IsPresent).WithSpan(node.Span).WithFullSpan(node.FullSpan)
-        );
+        PushSemanticNode(isOuter ? _semanticState.Subqueries.CaptureOuterValue(node, alias) : node);
     }
 
     private bool TryGetCurrentTableSymbol(out TableSymbol? tableSymbol)

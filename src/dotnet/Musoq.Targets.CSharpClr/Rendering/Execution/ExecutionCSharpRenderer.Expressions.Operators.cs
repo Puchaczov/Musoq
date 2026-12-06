@@ -41,6 +41,13 @@ public sealed partial class ExecutionCSharpRenderer
 
         var left = RenderExpression(binary.Left, context);
         var right = RenderBinaryRightOperand(binary, context);
+        if (binary.Kind == BinaryOpKind.Add && IsDurationFirstTimestampAddition(binary))
+        {
+            return SyntaxFactory.InvocationExpression(
+                SyntaxFactory.ParseExpression($"Operators.{nameof(Operators.AddDuration)}"),
+                CreateArgumentList([left, right])
+            );
+        }
         if (binary.Kind is BinaryOpKind.Divide or BinaryOpKind.Modulo)
         {
             var resultType = binary.ReturnType.RequireClrType();
@@ -56,6 +63,16 @@ public sealed partial class ExecutionCSharpRenderer
         );
 
         return RequiresBinaryResultCast(binary) ? CastIfNeeded(expression, binary.ReturnType) : expression;
+    }
+
+    private static bool IsDurationFirstTimestampAddition(ExecutionBinary binary)
+    {
+        var duration = binary.Left.ReturnType.RequireClrType();
+        if ((Nullable.GetUnderlyingType(duration) ?? duration) != typeof(TimeSpan))
+            return false;
+        var timestamp = binary.Right.ReturnType.RequireClrType();
+        var type = Nullable.GetUnderlyingType(timestamp) ?? timestamp;
+        return type == typeof(DateTime) || type == typeof(DateTimeOffset);
     }
 
     private static ExpressionSyntax ConvertSignedOperand(ExpressionSyntax operand, Type source, Type common)

@@ -10,10 +10,14 @@ internal static class CaseExpressionBinding
         CaseNode source,
         IReadOnlyList<(Node When, Node Then)> branches,
         Node otherwise,
-        IReadOnlyList<Type> resultTypes,
         Func<AccessColumnNode, bool> isStableColumn
     )
     {
+        var resultTypes = new Type[branches.Count + 1];
+        for (var index = 0; index < branches.Count; index++)
+            resultTypes[index] = branches[index].Then.ReturnType ?? typeof(object);
+        resultTypes[^1] = otherwise.ReturnType ?? typeof(object);
+
         var common = resultTypes.All(type =>
             CommonColumnTypeResolver.IsExplicitNullType(type) || type == typeof(DBNull)
         )

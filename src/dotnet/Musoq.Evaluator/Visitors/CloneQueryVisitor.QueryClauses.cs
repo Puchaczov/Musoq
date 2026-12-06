@@ -152,7 +152,10 @@ public partial class CloneQueryVisitor
             node.JoinType,
             tieBreak,
             node.WithOrdinality
-        ).CopySpansFrom(node);
+        )
+        {
+            ScalarSubqueryId = (node as Parser.JoinFromNode)?.ScalarSubqueryId,
+        }.CopySpansFrom(node);
         Nodes.Push(joinedFrom);
     }
 

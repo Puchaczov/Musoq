@@ -99,13 +99,17 @@ internal sealed class NativeInlineRecordBindings(int firstDefinitionIndex) : Exe
             );
         if (expression is ExecutionStructuralArray array)
         {
-            var element =
-                array.Elements.Count == 0
-                    ? StructuralTypeDescriptor.Scalar(array.ElementType.ResolveClrType())
-                    : Describe(array.Elements[0]);
+            var exemplar = array.Elements.FirstOrDefault(value => value is not ExecutionLiteral { Value: null });
+            var element = exemplar is ExecutionStructuralRecord or ExecutionStructuralArray
+                ? Describe(exemplar)
+                : DescribeScalar(array.ElementType.ResolveClrType());
             return StructuralTypeDescriptor.Collection(array.ReturnType.ResolveClrType(), element);
         }
-        var type = expression.ReturnType.ResolveClrType();
+        return DescribeScalar(expression.ReturnType.ResolveClrType());
+    }
+
+    private static StructuralTypeDescriptor DescribeScalar(Type type)
+    {
         var unresolved = ConcreteValueShape.FindUnresolvedMember(type);
         if (unresolved is not null)
             throw new SourcePlanContractException(

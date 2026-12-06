@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Musoq.Evaluator.Exceptions;
+using Musoq.Evaluator.Tables;
 using Musoq.Evaluator.Utils.Symbols;
 using Musoq.Parser.Nodes;
 using Musoq.Schema;
@@ -9,7 +10,7 @@ namespace Musoq.Evaluator.Visitors;
 
 public partial class BuildMetadataAndInferTypesVisitor
 {
-    private void ProcessSingleTable(
+    private List<FieldNode> ProcessSingleTable(
         AllColumnsNode node,
         TableSymbol tableSymbol,
         string identifier,
@@ -32,14 +33,14 @@ public partial class BuildMetadataAndInferTypesVisitor
 
         var eligibleColumns = new List<ISchemaColumn>();
         foreach (var column in table.Columns)
-            if (BuildMetadataAndInferTypesVisitorUtilities.ShouldIncludeColumnInStarExpansion(column.ColumnType))
+            if (IncludesWildcardColumn(tuple.Schema, column))
                 eligibleColumns.Add(column);
 
         var filteredColumns = node.HasModifiers
             ? ApplyStarModifiers(node, eligibleColumns, inferredReplaceExpressions)
             : null;
 
-        var generatedColumns = GetOrCreateGeneratedColumns(generatedColumnIdentifier);
+        var generatedColumns = CreateGeneratedColumns(generatedColumnIdentifier);
 
         if (filteredColumns != null)
         {
@@ -92,10 +93,16 @@ public partial class BuildMetadataAndInferTypesVisitor
         }
 
         UpdateUsedColumns(generatedColumnIdentifier, table);
+        return generatedColumns;
     }
 
-    private void ProcessCompoundTable(AllColumnsNode node, TableSymbol tableSymbol, Node[]? inferredReplaceExpressions)
+    private List<FieldNode> ProcessCompoundTable(
+        AllColumnsNode node,
+        TableSymbol tableSymbol,
+        Node[]? inferredReplaceExpressions
+    )
     {
+        var expanded = new List<FieldNode>();
         if (!node.HasModifiers)
         {
             foreach (var tableIdentifier in tableSymbol.CompoundTables)
@@ -103,13 +110,11 @@ public partial class BuildMetadataAndInferTypesVisitor
                 var tuple = tableSymbol.GetTableByAlias(tableIdentifier);
                 var table = tuple.Table;
 
-                var generatedColumns = GetOrCreateGeneratedColumns(tableIdentifier);
+                var generatedColumns = CreateGeneratedColumns(tableIdentifier);
 
                 var positionCounter = 0;
                 foreach (var column in table.Columns)
-                    if (
-                        BuildMetadataAndInferTypesVisitorUtilities.ShouldIncludeColumnInStarExpansion(column.ColumnType)
-                    )
+                    if (IncludesWildcardColumn(tuple.Schema, column))
                         AddColumnToGeneratedColumns(
                             tableSymbol,
                             column,
@@ -120,24 +125,19 @@ public partial class BuildMetadataAndInferTypesVisitor
                         );
 
                 UpdateUsedColumns(tableIdentifier, table);
+                expanded.AddRange(generatedColumns);
             }
 
-            return;
+            return expanded;
         }
 
         var allEligible = new List<(string TableIdentifier, ISchemaColumn Column)>();
-        var tablesByIdentifier = new Dictionary<string, (ISchemaTable Table, TableSymbol Symbol)>(
-            StringComparer.OrdinalIgnoreCase
-        );
-
         foreach (var tableIdentifier in tableSymbol.CompoundTables)
         {
             var tuple = tableSymbol.GetTableByAlias(tableIdentifier);
             var table = tuple.Table;
-            tablesByIdentifier[tableIdentifier] = (table, tableSymbol);
-
             foreach (var column in table.Columns)
-                if (BuildMetadataAndInferTypesVisitorUtilities.ShouldIncludeColumnInStarExpansion(column.ColumnType))
+                if (IncludesWildcardColumn(tuple.Schema, column))
                     allEligible.Add((tableIdentifier, column));
         }
 
@@ -148,13 +148,13 @@ public partial class BuildMetadataAndInferTypesVisitor
 
         foreach (var tableIdentifier in tableSymbol.CompoundTables)
         {
-            var (table, _) = tablesByIdentifier[tableIdentifier];
-            var generatedColumns = GetOrCreateGeneratedColumns(tableIdentifier);
+            var (schema, table, _) = tableSymbol.GetTableByAlias(tableIdentifier);
+            var generatedColumns = CreateGeneratedColumns(tableIdentifier);
 
             var positionCounter = 0;
             foreach (var column in table.Columns)
             {
-                if (!BuildMetadataAndInferTypesVisitorUtilities.ShouldIncludeColumnInStarExpansion(column.ColumnType))
+                if (!IncludesWildcardColumn(schema, column))
                     continue;
 
                 var projectedEntry = projected.FirstOrDefault(e =>
@@ -190,8 +190,14 @@ public partial class BuildMetadataAndInferTypesVisitor
             }
 
             UpdateUsedColumns(tableIdentifier, table);
+            expanded.AddRange(generatedColumns);
         }
+        return expanded;
     }
+
+    private static bool IncludesWildcardColumn(ISchema schema, ISchemaColumn column) =>
+        schema is TransitionSchema { HasExplicitProjection: true }
+        || BuildMetadataAndInferTypesVisitorUtilities.ShouldIncludeColumnInStarExpansion(column.ColumnType);
 
     private static int FindOriginalIndex(
         List<(string TableIdentifier, ISchemaColumn Column)> allEligible,

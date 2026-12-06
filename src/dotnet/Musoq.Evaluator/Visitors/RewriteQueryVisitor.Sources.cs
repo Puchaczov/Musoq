@@ -130,7 +130,7 @@ public sealed partial class RewriteQueryVisitor
         }
 
         var source = (FromNode)Nodes.Pop();
-        Nodes.Push(new UnpivotFromNode(source, node.NameColumn, node.ValueColumn, entries, keepFields));
+        Nodes.Push(node.WithInputs(source, entries, keepFields));
     }
 
     public void Visit(AccessMethodFromNode node)

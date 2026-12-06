@@ -5,6 +5,18 @@ namespace Musoq.Evaluator.Tests;
 
 public partial class ConstantFoldingTests
 {
+    [TestMethod]
+    [DataRow("select 'Z' < 'a' as E from values {(I:1)} v", true)]
+    [DataRow("select 'é' = 'e\\u0301' as E from values {(I:1)} v", false)]
+    [DataRow("let e: bool = 'Z' between 'A' and 'a'; select $e as E from values {(I:1)} v", true)]
+    public void ConstantTextComparisonShouldUseOrdinalCodeUnits(string sql, bool expected)
+    {
+        using var compiled = CreateAndRunVirtualMachine(sql, SingleEntitySource);
+        using var table = compiled.Run(TestContext.CancellationToken);
+
+        TableMaterializationTestHelper.AssertRowsUnordered(table, [expected]);
+    }
+
     #region String concatenation folding
 
     [TestMethod]

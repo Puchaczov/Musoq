@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Musoq.Evaluator.Visitors.Helpers.Subqueries;
 using Musoq.Parser.Nodes;
 using Musoq.Schema;
 
@@ -6,6 +7,22 @@ namespace Musoq.Evaluator.IR.Expressions;
 
 public sealed partial class ExpressionConverter
 {
+    private EnumTypeDescriptor? ResolveMethodEnumType(AccessMethodNode node, IReadOnlyList<IrExpression> arguments)
+    {
+        if (!GeneratedSubqueryContract.TransportsScalarValue(node))
+            return ResolveNativeEnumType(node);
+
+        if (GeneratedSubqueryContract.WrapsCorrelatedScalarValue(node) || arguments.Count != 1)
+            return null;
+
+        var argument = arguments[0];
+        return argument switch
+        {
+            ColumnRef column => argument.EnumType ?? ScalarEnumElementResolver?.Invoke(column.Alias, column.ColumnName),
+            _ => argument.EnumType,
+        };
+    }
+
     private static IrExpression ConvertEnumIntrinsic(
         AccessMethodNode node,
         IReadOnlyList<IrExpression> arguments,

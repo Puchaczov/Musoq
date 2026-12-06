@@ -1,5 +1,6 @@
-using System.Globalization;
 using Musoq.Parser.Diagnostics;
+using Musoq.Parser.Exceptions;
+using Musoq.Parser.Helpers;
 
 namespace Musoq.Evaluator.Visitors;
 
@@ -16,13 +17,22 @@ internal static partial class ScriptVariableInitializerEvaluator
 
         try
         {
-            var leftValue = Convert.ToDecimal(left, CultureInfo.InvariantCulture);
-            var rightValue = Convert.ToDecimal(right, CultureInfo.InvariantCulture);
-            var result = ConstantOperatorEvaluator.EvaluateDecimalArithmetic(operation, leftValue, rightValue);
-            return ScriptConstantEvaluationResult.Evaluated(result, typeof(decimal));
+            var leftType = left.GetType();
+            var rightType = operation is ConstantOperatorKind.LeftShift or ConstantOperatorKind.RightShift
+                ? leftType
+                : right.GetType();
+            var type = NodeHelpers.GetReturnTypeMap(leftType, rightType);
+            var result = ConstantOperatorEvaluator.EvaluateNumeric(operation, left, right, type);
+            return ScriptConstantEvaluationResult.Evaluated(result, type);
         }
         catch (Exception ex)
-            when (ex is InvalidCastException or FormatException or OverflowException or DivideByZeroException)
+            when (ex
+                    is InvalidCastException
+                        or FormatException
+                        or OverflowException
+                        or DivideByZeroException
+                        or InvalidOperandTypesException
+            )
         {
             return ScriptConstantEvaluationResult.Failed(
                 DiagnosticCode.MQ3065_InvalidScriptVariableInitializer,
@@ -43,12 +53,7 @@ internal static partial class ScriptVariableInitializerEvaluator
         if (!ConstantOperatorEvaluator.IsInteger(left) || !ConstantOperatorEvaluator.IsInteger(right))
             return InvalidOperandFailure("integer bitwise expression");
 
-        var leftValue = Convert.ToInt64(left, CultureInfo.InvariantCulture);
-        var rightValue = Convert.ToInt64(right, CultureInfo.InvariantCulture);
-        return ScriptConstantEvaluationResult.Evaluated(
-            ConstantOperatorEvaluator.EvaluateIntegralBitwise(operation, leftValue, rightValue),
-            typeof(long)
-        );
+        return EvaluateNumeric(left, right, operation);
     }
 
     private static ScriptConstantEvaluationResult EvaluateShift(
@@ -63,11 +68,6 @@ internal static partial class ScriptVariableInitializerEvaluator
         if (!ConstantOperatorEvaluator.IsInteger(left) || !ConstantOperatorEvaluator.IsInteger(right))
             return InvalidOperandFailure("integer shift expression");
 
-        var leftValue = Convert.ToInt64(left, CultureInfo.InvariantCulture);
-        var rightValue = Convert.ToInt32(right, CultureInfo.InvariantCulture);
-        return ScriptConstantEvaluationResult.Evaluated(
-            ConstantOperatorEvaluator.EvaluateIntegralShift(operation, leftValue, rightValue),
-            typeof(long)
-        );
+        return EvaluateNumeric(left, right, operation);
     }
 }

@@ -23,13 +23,22 @@ internal static class StructuralNodeRebuildSupport
             : new ScriptVariableDeclarationNode(node.Name, node.TypeName, node.IsNullable, initializer, node.Span);
     }
 
-    public static ArgsListNode Rebuild(ArgsListNode node, Node[] arguments)
+    public static ArgsListNode Rebuild(ArgsListNode node, Node[] arguments, bool bindArrayType = false)
     {
         ArgumentNullException.ThrowIfNull(node);
         ArgumentNullException.ThrowIfNull(arguments);
 
-        if (node is ArrayLiteralNode)
-            return new ArrayLiteralNode(arguments, node.Span);
+        if (node is ArrayLiteralNode array)
+        {
+            var type = array.ReturnType;
+            if (bindArrayType && type is null)
+            {
+                var element = StructuralArrayTypeInference.ElementType(arguments);
+                if (element != typeof(object))
+                    type = element.MakeArrayType();
+            }
+            return new ArrayLiteralNode(arguments, node.Span, type);
+        }
 
         if (node is RecordLiteralNode record)
         {

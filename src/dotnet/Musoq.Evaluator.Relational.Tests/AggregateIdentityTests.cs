@@ -8,6 +8,66 @@ namespace Musoq.Evaluator.Tests;
 public class AggregateIdentityTests : BasicEntityTestBase
 {
     [TestMethod]
+    [DataRow("select Count(Dictionary['Z']),Count(Dictionary['A']) from #A.Entities()")]
+    [DataRow("select Count(Dictionary[r'Z']),Count(Dictionary[r'A']) from #A.Entities()")]
+    [DataRow(
+        "select Count(1) filter (where Dictionary['a']='B'),Count(1) filter (where Dictionary['A']='B') from #A.Entities()"
+    )]
+    public void AggregateIdentityShouldDistinguishDictionaryKeyValues(string sql)
+    {
+        using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource(new BasicEntity("Ada")));
+        using var result = query.Run(TestContext.CancellationToken);
+        TableMaterializationTestHelper.AssertRowsUnordered(result, [0L, 1L]);
+    }
+
+    [TestMethod]
+    [DataRow("select Sum(Array[0]),Sum(Array[2]) from #A.Entities()")]
+    [DataRow("select Sum(b.Array[0+0]),Sum(b.Array[1+1]) from #A.Entities() b")]
+    public void AggregateIdentityShouldDistinguishNumericIndexes(string sql)
+    {
+        using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource(new BasicEntity("Ada")));
+        using var result = query.Run(TestContext.CancellationToken);
+        TableMaterializationTestHelper.AssertRowsUnordered(result, [0, 2]);
+    }
+
+    [TestMethod]
+    [DataRow("l.K is null", "r.K is null", 2L)]
+    [DataRow("l.K between 0 and 2", "r.K between 0 and 2", 4L)]
+    [DataRow("1 in (3,l.K)", "1 in (3,r.K)", 4L)]
+    public void FilteredCountsShouldDistinguishTheSourceOfNestedColumnReads(string left, string right, long leftCount)
+    {
+        var sql = $$"""
+            select Count(*) filter (where {{left}}) as A,Count(*) filter (where {{right}}) as B
+            from values {(K:1),(K:1),(K:null)} l cross join values {(K:1),(K:null)} r
+            """;
+        using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
+        using var table = compiled.Run(TestContext.CancellationToken);
+        TableMaterializationTestHelper.AssertRowsUnordered(table, [leftCount, 3L]);
+    }
+
+    [TestMethod]
+    [DataRow(true, true)]
+    [DataRow(true, false)]
+    [DataRow(false, true)]
+    [DataRow(false, false)]
+    public void ReusedFilterComparisonsShouldKeepTheirOwnConditionalOperands(bool coalesce, bool reuse)
+    {
+        var left = coalesce ? "(l.K ?? 0)=0" : "(case when l.K is null then 0 else 1 end)=0";
+        var right = coalesce ? "(r.K ?? 0)=0" : "(case when r.K is null then 0 else 1 end)=0";
+        var sql = $$"""
+            select Count(*) filter (where {{left}}) as A,Count(*) filter (where {{right}}) as B
+            from values {(K:1),(K:1),(K:null)} l cross join values {(K:1),(K:null)} r
+            """;
+        using var compiled = CreateAndRunVirtualMachine(
+            sql,
+            CreateSingleSource(),
+            new CompilationOptions(useCommonSubexpressionElimination: reuse)
+        );
+        using var table = compiled.Run(TestContext.CancellationToken);
+        TableMaterializationTestHelper.AssertRowsUnordered(table, [2L, 3L]);
+    }
+
+    [TestMethod]
     public void FilteredCountsKeepDifferentNumericDivisions()
     {
         const string sql =

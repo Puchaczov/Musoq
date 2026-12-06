@@ -12,8 +12,8 @@ internal sealed class SubqueryBindingFrame : IDisposable
     private readonly SemanticAnalysisState _state;
     private readonly KeyValuePair<string, SchemaFromNode>[] _sources;
     private readonly KeyValuePair<string, string>[] _tables;
+    private readonly KeyValuePair<string, Node>[] _selectAliases;
     private readonly AccessMethodNode[] _refresh;
-    private readonly Type[] _caseTypes;
     private readonly QueryPart _part;
     private readonly bool _insideWindowFunction;
     private readonly string _identifier;
@@ -29,8 +29,8 @@ internal sealed class SubqueryBindingFrame : IDisposable
         _sources = source.AliasToSchemaFromNodeMap.ToArray();
         Identities = new Dictionary<string, (int, string)>(source.SchemaFromInfo);
         _tables = source.AliasMapToInMemoryTableMap.ToArray();
+        _selectAliases = state.ResultShape.SelectFieldAliases.ToArray();
         _refresh = state.MethodResolution.RefreshMethods.ToArray();
-        _caseTypes = state.Diagnostics.NullSuspiciousTypes.ToArray();
         _part = state.Query.QueryPart;
         _insideWindowFunction = state.Query.InsideWindowFunction;
         state.Query.InsideWindowFunction = false;
@@ -46,8 +46,8 @@ internal sealed class SubqueryBindingFrame : IDisposable
         source.AliasToSchemaFromNodeMap.Clear();
         source.SchemaFromInfo.Clear();
         source.AliasMapToInMemoryTableMap.Clear();
+        state.ResultShape.SelectFieldAliases.Clear();
         state.MethodResolution.RefreshMethods.Clear();
-        state.Diagnostics.NullSuspiciousTypes.Clear();
         source.Identifier = string.Empty;
         source.QueryAlias = string.Empty;
         source.UsedSchemasQuantity = 0;
@@ -62,10 +62,9 @@ internal sealed class SubqueryBindingFrame : IDisposable
         Restore(source.AliasToSchemaFromNodeMap, _sources);
         Restore(source.SchemaFromInfo, Identities);
         Restore(source.AliasMapToInMemoryTableMap, _tables);
+        Restore(_state.ResultShape.SelectFieldAliases, _selectAliases);
         _state.MethodResolution.RefreshMethods.Clear();
         _state.MethodResolution.RefreshMethods.AddRange(_refresh);
-        _state.Diagnostics.NullSuspiciousTypes.Clear();
-        _state.Diagnostics.NullSuspiciousTypes.AddRange(_caseTypes);
         _state.Query.QueryPart = _part;
         _state.Query.InsideWindowFunction = _insideWindowFunction;
         source.Identifier = _identifier;

@@ -14,15 +14,13 @@ internal sealed partial class PhysicalLoweringImplementation
         Dictionary<string, GeneratedRowShape> cteShapesByName,
         Dictionary<string, int> schemaFromIndexes,
         CteDefinitionPruningPlan pruningPlan,
-        bool applySidecarIndexes,
+        bool allowSiblingFusion,
         LoweringScope scope
     )
     {
         var shapes = new List<RowShape>();
         var nodes = new List<ExecutionNode>();
-        var cteReferenceClassifications = applySidecarIndexes
-            ? ClassifyCteReferences(cte)
-            : new Dictionary<string, CteReferenceClassification>(StringComparer.OrdinalIgnoreCase);
+        IReadOnlyDictionary<string, CteReferenceClassification>? cteReferenceClassifications = null;
 
         for (var index = 0; index < exclusiveEndIndex; )
         {
@@ -55,7 +53,7 @@ internal sealed partial class PhysicalLoweringImplementation
             }
 
             if (
-                applySidecarIndexes
+                allowSiblingFusion
                 && TryBuildFusedPrefixSiblings(
                     cte,
                     index,
@@ -65,7 +63,7 @@ internal sealed partial class PhysicalLoweringImplementation
                     cteShapesByName,
                     schemaFromIndexes,
                     pruningPlan,
-                    cteReferenceClassifications,
+                    cteReferenceClassifications ??= ClassifyCteReferences(cte),
                     shapes,
                     nodes,
                     scope,
@@ -90,13 +88,14 @@ internal sealed partial class PhysicalLoweringImplementation
                 scope
             );
 
-            if (applySidecarIndexes)
+            var storeRows = true;
+            var sidecarSpecs = ExecutionStrategies.GetCteSidecarIndexSpecs(cte, definition.Name);
+            if (allowSiblingFusion || sidecarSpecs.Count != 0)
             {
-                var sidecarSpecs = ExecutionStrategies.GetCteSidecarIndexSpecs(cte, definition.Name);
                 result = ApplyCteSidecarOptimizations(
                     definition.Name,
                     sidecarSpecs,
-                    cteReferenceClassifications,
+                    cteReferenceClassifications ??= ClassifyCteReferences(cte),
                     pruningPlan,
                     result,
                     scope,
@@ -104,21 +103,7 @@ internal sealed partial class PhysicalLoweringImplementation
                     out var sidecarUpdatedScope
                 );
                 scope = sidecarUpdatedScope;
-
-                if (!result.IsBuilt)
-                    return CteDefinitionPrefixBuildResult.Unsupported(result.UnsupportedReason) with
-                    {
-                        UpdatedScope = scope,
-                    };
-
-                cteShapesByName[definition.Name] = result.RowShape;
-                shapes.AddRange(result.Shapes);
-                nodes.AddRange(result.Nodes);
-                if (storage.StoreRows)
-                    nodes.Add(new ExecutionStoreTable(result.Table, index));
-
-                index++;
-                continue;
+                storeRows = storage.StoreRows;
             }
 
             if (!result.IsBuilt)
@@ -130,7 +115,8 @@ internal sealed partial class PhysicalLoweringImplementation
             cteShapesByName[definition.Name] = result.RowShape;
             shapes.AddRange(result.Shapes);
             nodes.AddRange(result.Nodes);
-            nodes.Add(new ExecutionStoreTable(result.Table, index));
+            if (storeRows)
+                nodes.Add(new ExecutionStoreTable(result.Table, index));
             index++;
         }
 

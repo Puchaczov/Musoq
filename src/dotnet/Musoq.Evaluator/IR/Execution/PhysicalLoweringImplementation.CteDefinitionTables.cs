@@ -18,6 +18,7 @@ internal sealed partial class PhysicalLoweringImplementation
     )
     {
         definition = ApplyCteDefinitionPruning(definition, pruningPlan);
+        _shapeResolver.Subqueries.RegisterCteInputs(definition.Plan, cteIndexes, cteShapesByName, scope.SubqueryCtes);
         var cteName = CreateCteTableName(index, cteDefinitionNames);
         var result = BuildPlanTable(
             definition.Plan,

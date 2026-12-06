@@ -7,6 +7,41 @@ namespace Musoq.Evaluator.Tests;
 public partial class SubqueryTests
 {
     [TestMethod]
+    [DataRow("ANY(")]
+    [DataRow("SomE(")]
+    [DataRow("all(")]
+    [DataRow("ANY (")]
+    public void QuantifiedComparisonShouldAcceptAnAdjacentParenthesis(string quantifier)
+    {
+        var query =
+            "select o.K,o.K = "
+            + quantifier
+            + "select i.K from values {(K:2)} i) as Matched from values {(K:1),(K:2),(K:2),(K:null)} o";
+        AssertQueryRows(query, [1, false], [2, true], [2, true], [null, null]);
+    }
+
+    [TestMethod]
+    public void QuantifiedFilterShouldCaptureAnUnqualifiedOuterColumnInTheInnerProjection()
+    {
+        AssertQueryRows("select N from values {(N:1)} o where 1 >= all (select N from values {(T:7)} i)", [1]);
+    }
+
+    [TestMethod]
+    [DataRow("any")]
+    [DataRow("all")]
+    public void QuantifiedFilterShouldKeepItsLeftOperandOutsideAShadowingInnerSource(string quantifier)
+    {
+        var sql = $"select x.N from values {{(N:2)}} x where x.N > {quantifier} (select x.N from values {{(N:1)}} x)";
+        AssertQueryRows(sql, [2]);
+    }
+
+    [TestMethod]
+    public void QuantifiedProjectionShouldBindTheSameAliasIndependentlyInBothQueryBlocks()
+    {
+        AssertQueryRows("select x.N > any (select x.N from values {(N:1)} x) as P from values {(N:2)} x", [true]);
+    }
+
+    [TestMethod]
     [DataRow("ANY")]
     [DataRow("SOME")]
     [DataRow("ALL")]

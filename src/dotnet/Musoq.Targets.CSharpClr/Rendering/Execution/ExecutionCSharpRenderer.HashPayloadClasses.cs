@@ -27,7 +27,7 @@ public sealed partial class ExecutionCSharpRenderer
         return SyntaxFactory
             .FieldDeclaration(
                 SyntaxFactory
-                    .VariableDeclaration(CreateTypeSyntax(field.Type))
+                    .VariableDeclaration(CreateGeneratedFieldTypeSyntax(field))
                     .WithVariables(
                         SyntaxFactory.SingletonSeparatedList(
                             SyntaxFactory.VariableDeclarator(EscapeIdentifier(GetGeneratedFieldName(field)))
@@ -48,7 +48,7 @@ public sealed partial class ExecutionCSharpRenderer
             var fieldName = GetGeneratedFieldName(field);
             return SyntaxFactory
                 .Parameter(SyntaxFactory.Identifier(EscapeIdentifier(fieldName)))
-                .WithType(CreateTypeSyntax(field.Type));
+                .WithType(CreateGeneratedFieldTypeSyntax(field));
         });
         var assignments = fields.Select(field =>
         {

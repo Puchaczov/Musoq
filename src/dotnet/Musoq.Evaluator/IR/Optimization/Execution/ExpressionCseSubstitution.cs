@@ -106,13 +106,22 @@ internal static partial class ExpressionCseSubstitution
             ExecutionCreateRangeIndex rangeIndex => rangeIndex with
             {
                 Candidates = Replace(rangeIndex.Candidates, variablesBySignature),
-                CandidateKey = Replace(rangeIndex.CandidateKey, variablesBySignature),
-                PartitionKeys = Replace(rangeIndex.PartitionKeys, variablesBySignature),
+                CandidateKey = ReplaceRangeSelector(rangeIndex.CandidateKey, rangeIndex, variablesBySignature),
+                PartitionKeys = rangeIndex
+                    .PartitionKeys?.Select(key =>
+                        key with
+                        {
+                            Right = ReplaceRangeSelector(key.Right, rangeIndex, variablesBySignature),
+                        }
+                    )
+                    .ToArray(),
             },
             ExecutionRangeProbe rangeProbe => rangeProbe with
             {
                 ProbeKey = Replace(rangeProbe.ProbeKey, variablesBySignature),
-                PartitionKeys = Replace(rangeProbe.PartitionKeys, variablesBySignature),
+                PartitionKeys = rangeProbe
+                    .PartitionKeys?.Select(key => key with { Left = Replace(key.Left, variablesBySignature) })
+                    .ToArray(),
             },
             ExecutionRecursiveCteAppend recursiveAppend => recursiveAppend with
             {
@@ -326,21 +335,14 @@ internal static partial class ExpressionCseSubstitution
         return tieBreak == null ? null : tieBreak with { Key = Replace(tieBreak.Key, variablesBySignature) };
     }
 
-    private static IReadOnlyList<ExecutionAsOfEqualityKey>? Replace(
-        IReadOnlyList<ExecutionAsOfEqualityKey>? keys,
+    private static ExecutionExpression ReplaceRangeSelector(
+        ExecutionExpression selector,
+        ExecutionCreateRangeIndex index,
         IReadOnlyDictionary<string, ExecutionVariable> variablesBySignature
-    )
-    {
-        return keys
-            ?.Select(key =>
-                key with
-                {
-                    Left = Replace(key.Left, variablesBySignature),
-                    Right = Replace(key.Right, variablesBySignature),
-                }
-            )
-            .ToArray();
-    }
+    ) =>
+        ExecutionExpressionCseFacts.IsIndependentOfRangeCandidate(selector, index)
+            ? Replace(selector, variablesBySignature)
+            : selector;
 
     private static ExecutionNode ReplaceAggregateNodeExpressions(
         ExecutionNode node,

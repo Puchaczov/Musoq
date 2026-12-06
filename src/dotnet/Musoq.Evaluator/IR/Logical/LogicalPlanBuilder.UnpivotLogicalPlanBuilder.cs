@@ -28,7 +28,9 @@ public sealed partial class LogicalPlanBuilder
                 entries,
                 keepFields,
                 source,
-                BuildOutputSchema(node.Alias)
+                node is Parser.BoundUnpivotFromNode bound
+                    ? CreateOutputSchema(bound.Columns)
+                    : BuildOutputSchema(node.Alias)
             )
         );
     }

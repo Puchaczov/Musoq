@@ -14,6 +14,12 @@ public partial class LibraryExecutionProviderQueryTestsFixtures
 
     public sealed record IndexedChild(int Value);
 
+    public sealed record NumericMapRow(
+        int Id,
+        IReadOnlyDictionary<string, int>? Map,
+        IDictionary<string, int>? Mutable
+    );
+
     public sealed record IndexedParent(
         int Position,
         IndexedChild[]? Children,

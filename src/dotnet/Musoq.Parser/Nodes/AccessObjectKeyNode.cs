@@ -54,13 +54,14 @@ public class AccessObjectKeyNode(KeyAccessToken token) : IdentifierNode(token.Na
             if (indexableType == null)
                 return null;
 
-            return (
+            var valueType = (
                 from propertyInfo in indexableType.GetProperties()
                 where
                     propertyInfo.GetIndexParameters() is [{ ParameterType: var parameterType }]
                     && parameterType == typeof(string)
                 select propertyInfo.PropertyType
             ).FirstOrDefault();
+            return valueType is null ? null : MakeNullable(valueType);
         }
     }
 

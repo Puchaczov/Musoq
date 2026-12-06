@@ -199,7 +199,10 @@ public partial class SubqueryToCteRewriteVisitor
         foreach (var localJoin in localJoins)
             source = appendJoin(source, localJoin);
 
-        return new Parser.JoinFromNode(source, with, expression, join.JoinType, join.TieBreak, join.WithOrdinality);
+        return new Parser.JoinFromNode(source, with, expression, join.JoinType, join.TieBreak, join.WithOrdinality)
+        {
+            ScalarSubqueryId = join.ScalarSubqueryId,
+        };
     }
 
     private static Node? RewriteExpressionContext<TJoin>(

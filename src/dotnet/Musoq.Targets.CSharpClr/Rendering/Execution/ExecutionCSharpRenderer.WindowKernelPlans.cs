@@ -31,49 +31,14 @@ public sealed partial class ExecutionCSharpRenderer
 
         if (rankings.Any(static ranking => ranking.LibraryGet is null))
             throw UnsupportedShape.Of("Ranking execution requires registered library operations.");
-        const string indexVariableName = "windowIndex";
         var first = rankings[0];
         var partitionKeys = ResolveRankingPartitionKeyArray(first);
         var orderKeys = ResolveRankingOrderKeyArray(first);
-        var extractionStatements = new List<StatementSyntax>();
         var statements = new List<StatementSyntax>();
         var extractionHelper = CreateRankingWindowKeyExtractionHelper(first, generatedRowTypeName: null);
 
         if (rankings.Count == 1 && CanUseFusedIntOrderRankingWindow(first))
             return RenderComputeRankingWindow(renderContext, first);
-
-        if ((partitionKeys?.ShouldExtract ?? false) || orderKeys.ShouldExtract)
-        {
-            extractionStatements.AddRange(
-                CreateIndexedItemDeclarations(
-                    first.Item,
-                    first.Buffer,
-                    new ExecutionVariable(indexVariableName, typeof(int)),
-                    first.RowAccessMode
-                )
-            );
-
-            if (partitionKeys is { ShouldExtract: true })
-                extractionStatements.AddRange(
-                    CreateWindowPartitionKeyExtractionStatements(
-                        partitionKeys,
-                        extractionHelper.PartitionBuilder,
-                        indexVariableName,
-                        CreateRankingPartitionKeyExpression(renderContext, partitionKeys, first.PartitionKey!)
-                    )
-                );
-
-            if (orderKeys.ShouldExtract)
-            {
-                extractionStatements.Add(
-                    CreateWindowKeyArrayAssignment(
-                        orderKeys,
-                        indexVariableName,
-                        CreateRankingOrderKeyExpression(renderContext, orderKeys, first.OrderKeys)
-                    )
-                );
-            }
-        }
 
         if (ShouldMaterializeWindowKeyArray(partitionKeys))
         {
@@ -100,8 +65,7 @@ public sealed partial class ExecutionCSharpRenderer
             );
         }
 
-        if (extractionStatements.Count > 0)
-            statements.Add(CreateRankingWindowKeyExtractionInvocation(extractionHelper));
+        AddRankingWindowKeyExtraction(statements, renderContext, extractionHelper);
 
         AddWindowPartitionDeclarations(
             statements,

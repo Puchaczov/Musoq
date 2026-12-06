@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Musoq.Parser;
 using Musoq.Parser.Nodes;
+using Musoq.Schema;
 
 namespace Musoq.Evaluator.Visitors.Helpers.Subqueries;
 
@@ -38,10 +39,16 @@ internal sealed class SubqueryApplyNode(
             : base.ToString();
 }
 
-internal sealed class SubqueryParameterNode(int index, Type type, TextSpan span, string? displayName = null)
-    : AccessColumnNode($"__outer{index}", string.Empty, type, span)
+internal sealed class SubqueryParameterNode(
+    int index,
+    Type type,
+    TextSpan span,
+    string? displayName = null,
+    EnumTypeDescriptor? enumType = null
+) : AccessColumnNode($"__outer{index}", string.Empty, type, span)
 {
     internal int Index { get; } = index;
+    internal EnumTypeDescriptor? EnumType { get; } = enumType;
 
     public override string ToString() => displayName ?? base.ToString();
 }

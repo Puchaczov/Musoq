@@ -19,6 +19,7 @@ public sealed partial class ExpressionConverter
             : new Coalesce([.. expressions], RequireReturnType(node))
             {
                 InterpretationTypeName = InterpretationPropertyBinding.GetIntendedTypeName(node),
+                EnumType = ResolveCommonEnumType(expressions),
             };
     }
 

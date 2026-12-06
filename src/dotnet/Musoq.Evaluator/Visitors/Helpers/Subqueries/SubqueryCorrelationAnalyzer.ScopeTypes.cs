@@ -14,6 +14,7 @@ internal sealed partial class SubqueryCorrelationAnalyzer
         private readonly HashSet<string> _illegalOuterConsumingCteAliases = CreateAliasSet();
 
         public HashSet<string> OuterAliases { get; } = CopyAliasSet(outerAliases);
+        public bool RequiresEnclosingScopeBinding { get; set; }
 
         public void AddLocalAliases(IEnumerable<string> aliases)
         {
@@ -42,7 +43,8 @@ internal sealed partial class SubqueryCorrelationAnalyzer
                 correlatedAliases,
                 CopyAliasSet(_illegalOuterConsumingCteAliases),
                 SubqueryCorrelationFactBuilder.Build(node, localAliases, OuterAliases, correlatedAliases),
-                isInsideCteDefinition
+                isInsideCteDefinition,
+                RequiresEnclosingScopeBinding
             );
         }
     }

@@ -290,14 +290,17 @@ public sealed class LibraryExecutionRelationalQueryTests : GenericEntityTestBase
             ("Last", typeof(int)),
             ("Missing", typeof(int)),
             ("NullableAmount", typeof(decimal?)),
-            ("Cost", typeof(decimal)),
-            ("MissingCost", typeof(decimal))
+            ("Cost", typeof(decimal?)),
+            ("MissingCost", typeof(decimal?))
         );
         Assert.HasCount(2, tableRows);
         Assert.AreEqual(3, tableRows[0].GetValue<int>(1));
         Assert.AreEqual(0, tableRows[1].GetValue<int>(1));
         Assert.IsNull(tableRows[0].GetValue<decimal?>(3));
-        Assert.AreEqual(4m, tableRows[0].GetValue<decimal>(4));
+        Assert.AreEqual(4m, tableRows[0].GetValue<decimal?>(4));
+        Assert.IsNull(tableRows[0].GetValue<decimal?>(5));
+        Assert.IsNull(tableRows[1].GetValue<decimal?>(4));
+        Assert.IsNull(tableRows[1].GetValue<decimal?>(5));
 
         var compiled = InstanceCreator.CompileForTypedProfile<IndexedOutput>(
             query,
@@ -308,8 +311,8 @@ public sealed class LibraryExecutionRelationalQueryTests : GenericEntityTestBase
         var rows = compiled.RunWithProfile(TestContext.CancellationToken).Rows.ToArray();
 
         Assert.HasCount(2, rows);
-        Assert.AreEqual(new IndexedOutput(1, 3, 0, null, 4m, 0m), rows[0]);
-        Assert.AreEqual(new IndexedOutput(2, 0, 0, null, 0m, 0m), rows[1]);
+        Assert.AreEqual(new IndexedOutput(1, 3, 0, null, 4m, null), rows[0]);
+        Assert.AreEqual(new IndexedOutput(2, 0, 0, null, null, null), rows[1]);
     }
 
     [TestMethod]

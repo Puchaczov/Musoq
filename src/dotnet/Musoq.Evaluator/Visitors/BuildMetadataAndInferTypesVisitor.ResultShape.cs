@@ -27,12 +27,7 @@ public partial class BuildMetadataAndInferTypesVisitor
 
         foreach (var field in reorderedList)
             if (field.Expression is AllColumnsNode allColumnsNode)
-                _resultShapeBindingService.AddAllColumnsFields(
-                    _sourceBinding,
-                    fields,
-                    allColumnsNode,
-                    ref positionCounter
-                );
+                _resultShapeBindingService.AddAllColumnsFields(fields, allColumnsNode, ref positionCounter);
             else
                 fields.Add(
                     new FieldNode(field.Expression, positionCounter++, field.FieldName, field.HasExplicitFieldName)
@@ -66,19 +61,11 @@ public partial class BuildMetadataAndInferTypesVisitor
         }
     }
 
-    private List<FieldNode> GetOrCreateGeneratedColumns(string identifier)
+    private List<FieldNode> CreateGeneratedColumns(string identifier)
     {
-        if (!_resultShape.GeneratedColumns.TryGetValue(identifier, out var generatedColumns))
-        {
-            generatedColumns = [];
-            _resultShape.GeneratedColumns.Add(identifier, generatedColumns);
-        }
-        else
-        {
-            generatedColumns.Clear();
-        }
-
-        return generatedColumns;
+        var columns = new List<FieldNode>();
+        _resultShape.GeneratedColumns[identifier] = columns;
+        return columns;
     }
 
     private void AddColumnToGeneratedColumns(
@@ -93,17 +80,12 @@ public partial class BuildMetadataAndInferTypesVisitor
     {
         AddAssembly(column.ColumnType.Assembly);
 
-        var accessColumn = new AccessColumnNode(
-            column.ColumnName,
+        var accessColumn = StructuralProjectionColumns.CreateAccess(
+            column,
             identifier,
-            column.ColumnType,
             sourceSpan,
-            column.IntendedTypeName
-        )
-        {
-            SourceColumnIndex =
-                tableSymbol.FullTable.GetColumnsByName(column.ColumnName).Length > 1 ? column.ColumnIndex : null,
-        };
+            tableSymbol.FullTable.GetColumnsByName(column.ColumnName).Length > 1 ? column.ColumnIndex : null
+        );
         if (column.EnumType != null)
             MarkEnumExpression(accessColumn, column.EnumType);
         var fieldName = outputName ?? column.ColumnName;

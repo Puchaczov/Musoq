@@ -7,6 +7,22 @@ namespace Musoq.Evaluator.Tests;
 public partial class SetsOperatorsTests
 {
     [TestMethod]
+    [DataRow("Other")]
+    [DataRow("K")]
+    public void ChainedSetKeysShouldUseTheFirstProjectionNames(string middleName)
+    {
+        var sql = $$"""
+            select a.A as K from values {(A:1),(A:1),(A:null),(A:2)} a
+            union all select b.B as {{middleName}} from values {(B:3)} b
+            intersect (K) select f.F as Final from values {(F:1),(F:1),(F:null)} f
+            """;
+        using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
+        using var table = compiled.Run(TestContext.CancellationToken);
+
+        TableMaterializationTestHelper.AssertRowsUnordered(table, [1], [1], [null]);
+    }
+
+    [TestMethod]
     public void MixedSourcesExceptUnionScenarioTest()
     {
         var query =

@@ -53,7 +53,7 @@ public sealed partial class ExecutionCSharpRenderer
                 forEach
             )
         );
-        bodyStatements.AddRange(RenderBlock(forEach.Body, context).Statements);
+        bodyStatements.AddRange(RenderScopedBlock(forEach.Body, context).Statements);
 
         var loop = StatementEmitter.CreateForeach(
             EscapeIdentifier(forEach.Item.Name),
@@ -164,7 +164,7 @@ public sealed partial class ExecutionCSharpRenderer
                 forEach
             )
         );
-        bodyStatements.AddRange(RenderBlock(forEach.Body, context).Statements);
+        bodyStatements.AddRange(RenderScopedBlock(forEach.Body, context).Statements);
 
         var count = SyntaxFactory.MemberAccessExpression(
             SyntaxKind.SimpleMemberAccessExpression,
@@ -227,7 +227,7 @@ public sealed partial class ExecutionCSharpRenderer
                 forEach
             )
         );
-        bodyStatements.AddRange(RenderBlock(forEach.Body, context).Statements);
+        bodyStatements.AddRange(RenderScopedBlock(forEach.Body, context).Statements);
         bodyStatements.Add(
             SyntaxFactory.ExpressionStatement(
                 SyntaxFactory.PrefixUnaryExpression(
@@ -307,7 +307,7 @@ public sealed partial class ExecutionCSharpRenderer
             )
         );
         using (EnterGeneratedRowVariableType(context, forEach.Item.Name, rowsVariable.GeneratedRowTypeName!))
-            bodyStatements.AddRange(RenderBlock(forEach.Body, context).Statements);
+            bodyStatements.AddRange(RenderScopedBlock(forEach.Body, context).Statements);
 
         var loop = CreateIndexedForLoop(indexVariable.Name, rowsVariable, StatementEmitter.CreateBlock(bodyStatements));
 
@@ -421,7 +421,7 @@ public sealed partial class ExecutionCSharpRenderer
         if (
             source is not ExecutionStoredTableRows storedRows
             || !context.Session.StoredRowsCacheNames.TryGetValue(storedRows.TableIndex, out var cacheName)
-            || !context.Session.DeclaredStoredRowsCaches.Add(storedRows.TableIndex)
+            || context.Session.DeclaredStoredRowsCaches.ContainsKey(storedRows.TableIndex)
         )
         {
             return null;
@@ -429,7 +429,7 @@ public sealed partial class ExecutionCSharpRenderer
 
         return CreateLocalDeclaration(
             SyntaxFactory.IdentifierName("var"),
-            cacheName,
+            DeclareStoredRowsCache(storedRows.TableIndex, cacheName, context),
             CreateStoredTableRowsRead(storedRows, context)
         );
     }
@@ -462,7 +462,7 @@ public sealed partial class ExecutionCSharpRenderer
                 forEachIndexed
             )
         );
-        bodyStatements.AddRange(RenderBlock(forEachIndexed.Body, context).Statements);
+        bodyStatements.AddRange(RenderScopedBlock(forEachIndexed.Body, context).Statements);
 
         return CreateIndexedForLoop(
             forEachIndexed.Index.Name,

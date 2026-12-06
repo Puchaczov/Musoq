@@ -10,6 +10,62 @@ namespace Musoq.Evaluator.Tests;
 public sealed class QuantifiedSubquerySemanticsTests : BasicEntityTestBase
 {
     [TestMethod]
+    [DataRow("any", "LeftSemi")]
+    [DataRow("all", "LeftAntiSemi")]
+    public void IndependentlyBoundSourceColumnShouldKeepTheQuantifiedFilterJoin(string quantifier, string join)
+    {
+        var sql =
+            $"select o.Population from #A.Entities() o where o.Population > {quantifier} (select Population from #B.Entities() i)";
+        var sources = new Dictionary<string, IEnumerable<BasicEntity>> { ["#A"] = [], ["#B"] = [] };
+        var inspection = Musoq.Converter.InstanceCreator.CompileForInspection(
+            sql,
+            Guid.NewGuid().ToString(),
+            new BasicSchemaProvider<BasicEntity>(sources),
+            LoggerResolver
+        );
+        StringAssert.Contains(inspection.PhysicalPlanText, join);
+    }
+
+    [TestMethod]
+    [DataRow("=")]
+    [DataRow("<>")]
+    [DataRow(">")]
+    [DataRow(">=")]
+    [DataRow("<")]
+    [DataRow("<=")]
+    public void IndependentlyBoundFilterShouldPreserveMultiplicityAndThreeValuedComparisons(string operation)
+    {
+        int?[] outer = [null, 1, 2, 2, 3];
+        int?[][] sets =
+        [
+            [],
+            [2, 2],
+            [2, null],
+        ];
+        foreach (var inner in sets)
+        {
+            var sources = new Dictionary<string, IEnumerable<BasicEntity>>
+            {
+                ["#A"] = outer.Select(value => new BasicEntity { NullableValue = value }),
+                ["#B"] = inner.Select(value => new BasicEntity { NullableValue = value }),
+            };
+            foreach (var quantifier in new[] { "ANY", "ALL" })
+            {
+                var sql =
+                    $"select o.NullableValue from #A.entities() o where o.NullableValue {operation} {quantifier}"
+                    + " (select NullableValue from #B.entities() i)";
+                var expected = outer
+                    .Where(value => Reduce(inner.Select(other => Compare(value, other, operation)), quantifier) is true)
+                    .Select(value => new object?[] { value })
+                    .ToArray();
+                using var query = CreateAndRunVirtualMachine(sql, sources);
+                using var result = query.Run(TestContext.CancellationToken);
+                TableMaterializationTestHelper.AssertRowsUnordered(result, expected);
+            }
+        }
+    }
+
+    [TestMethod]
     [DataRow("ANY", "=")]
     [DataRow("ANY", "<>")]
     [DataRow("ANY", ">")]

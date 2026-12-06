@@ -75,7 +75,7 @@ internal sealed partial class ExpressionCseHoistingPass : IExecutionIrOptimizati
         bool enableStabilityAwareRegionReuse
     ) : ExecutionIrRewriter
     {
-        private readonly Stack<HashSet<string>> _visibleNameScopes = new();
+        private readonly Stack<NameScope> _visibleNameScopes = new();
         private int _helperBodyDepth;
 
         public int InsertedLets { get; private set; }
@@ -98,8 +98,9 @@ internal sealed partial class ExpressionCseHoistingPass : IExecutionIrOptimizati
 
         public override ExecutionBlock RewriteBlock(ExecutionBlock block)
         {
-            var usedNames = CreateUsedNameScope(block);
-            _visibleNameScopes.Push(usedNames);
+            var scope = CreateNameScope(block);
+            var usedNames = scope.Used;
+            _visibleNameScopes.Push(scope);
             try
             {
                 var builder = new ExecutionBlockRewriteBuilder(block);
@@ -117,7 +118,7 @@ internal sealed partial class ExpressionCseHoistingPass : IExecutionIrOptimizati
                     foreach (var let in hoisted.Lets)
                     {
                         builder.Add(let);
-                        usedNames.Add(let.Variable.Name);
+                        ReserveGeneratedName(let.Variable.Name);
                         InsertedLets++;
                     }
 
@@ -138,6 +139,8 @@ internal sealed partial class ExpressionCseHoistingPass : IExecutionIrOptimizati
                 var hoistedBlock = TryHoistBlockExpressions(rewrittenBlock, usedNames, enableStabilityAwareRegionReuse);
                 if (hoistedBlock.Lets.Count > 0)
                 {
+                    foreach (var let in hoistedBlock.Lets)
+                        ReserveGeneratedName(let.Variable.Name);
                     InsertedLets += hoistedBlock.Lets.Count;
                     RewrittenNodes++;
                     if (_helperBodyDepth > 0)
@@ -152,17 +155,32 @@ internal sealed partial class ExpressionCseHoistingPass : IExecutionIrOptimizati
             }
         }
 
-        private HashSet<string> CreateUsedNameScope(ExecutionBlock block)
+        private void ReserveGeneratedName(string name)
         {
-            var usedNames =
-                _visibleNameScopes.Count == 0
-                    ? new HashSet<string>(StringComparer.Ordinal)
-                    : new HashSet<string>(_visibleNameScopes.Peek(), StringComparer.Ordinal);
+            // An enclosing block can still introduce a local after its nested blocks are rewritten.
+            foreach (var scope in _visibleNameScopes)
+                if (scope.Used.Add(name))
+                    (scope.DescendantNames ??= new(StringComparer.Ordinal)).Add(name);
+        }
 
-            foreach (var name in ExecutionIrAnalysis.CollectDeclaredVariableNames(block))
-                usedNames.Add(name);
+        private sealed record NameScope(HashSet<string> Used)
+        {
+            internal HashSet<string>? DescendantNames { get; set; }
+        }
 
-            return usedNames;
+        private NameScope CreateNameScope(ExecutionBlock block)
+        {
+            var usedNames = new HashSet<string>(StringComparer.Ordinal);
+            if (_visibleNameScopes.TryPeek(out var parent))
+            {
+                usedNames.UnionWith(parent.Used);
+                // Sibling blocks can independently declare the same local.
+                if (parent.DescendantNames is { } siblings)
+                    usedNames.ExceptWith(siblings);
+            }
+
+            usedNames.UnionWith(ExecutionIrAnalysis.CollectDeclaredVariableNames(block));
+            return new NameScope(usedNames);
         }
 
         protected override ExecutionNode RewriteForEachIndexed(ExecutionForEachIndexed node)
@@ -284,7 +302,7 @@ internal sealed partial class ExpressionCseHoistingPass : IExecutionIrOptimizati
             var occurrences = enableStabilityAwareRegionReuse
                 ? ExecutionExpressionCseFacts.CollectStableScalarReuseOccurrences(hoistRegion)
                 : ExecutionExpressionCseFacts.CollectHoistableOccurrences(hoistRegion);
-            var plan = ExpressionHoistPlanner.Create(occurrences, usedNames);
+            var plan = ExpressionHoistPlanner.Create(occurrences, usedNames, hoistRegion: hoistRegion);
             if (plan.Lets.Count == 0)
                 return new HoistedBlock([], block);
 
@@ -487,8 +505,8 @@ internal sealed partial class ExpressionCseHoistingPass : IExecutionIrOptimizati
                     .Concat(aggregateSet.AccumulatorInput == null ? [] : [aggregateSet.AccumulatorInput])
                     .ToArray(),
                 ExecutionAggregateCapturedValueSet capturedValueSet => [capturedValueSet.Value],
-                ExecutionCreateRangeIndex or ExecutionRangeProbe => ExecutionNodeFacts
-                    .GetLocalExpressions(node)
+                ExecutionCreateRangeIndex or ExecutionRangeProbe => ExecutionExpressionCseFacts
+                    .GetStableScalarReuseExpressions(node)
                     .ToArray(),
                 ExecutionRecursiveCteAppend append => append
                     .AppendRow.Values.Select(static value => value.Value)

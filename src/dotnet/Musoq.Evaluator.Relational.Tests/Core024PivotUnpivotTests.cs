@@ -12,6 +12,35 @@ namespace Musoq.Evaluator.Tests;
 public sealed class Core024PivotUnpivotTests : BasicEntityTestBase
 {
     [TestMethod]
+    public void UnpivotSetBranchesShouldUseTheirOwnOutputColumns()
+    {
+        const string sql = """
+            unpivot values {(N:1)} v on L in (v.N) using X
+            union all
+            unpivot values {(M:2)} w on L in (w.M) using Y
+            """;
+        AssertQueryRows(sql, ["N", 1], ["M", 2]);
+    }
+
+    [TestMethod]
+    public void UnpivotShouldAllowSourceNamedLikeTheGeneratedOutput()
+    {
+        AssertQueryRows("unpivot values {(N:1)} __unpivot on L in (__unpivot.N) using X", ["N", 1]);
+    }
+
+    [TestMethod]
+    public void UnpivotShouldBindUnqualifiedEntryToTheSourceColumn()
+    {
+        AssertQueryRows("unpivot values {(N:1)} v on L in (N) using X", ["N", 1]);
+    }
+
+    [TestMethod]
+    public void UnpivotShouldBindUnqualifiedKeepToTheSourceColumn()
+    {
+        AssertQueryRows("unpivot values {(N:1)} v on L in (v.N) using X keep N", [1, "N", 1]);
+    }
+
+    [TestMethod]
     [DataRow("null")]
     [DataRow("v.N")]
     public void UnpivotOnlyNullEntries_ShouldPreserveTheNamedValueColumn(string entry)

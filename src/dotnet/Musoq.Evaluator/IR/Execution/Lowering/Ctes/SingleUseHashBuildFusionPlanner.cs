@@ -25,7 +25,8 @@ internal sealed class SingleUseHashBuildFusionPlanner
         IReadOnlyList<RowShape> shapes,
         ExecutionBlock matchedBody,
         string payloadAlias,
-        [NotNullWhen(true)] out FusedHashPayloadPruningResult? result
+        [NotNullWhen(true)] out FusedHashPayloadPruningResult? result,
+        ExecutionExpression? payloadKey = null
     )
     {
         result = null;
@@ -33,7 +34,7 @@ internal sealed class SingleUseHashBuildFusionPlanner
         if (payload.Shape.Fields.Count == 0)
             return false;
 
-        if (!TryCollectRequiredPayloadFieldNames(matchedBody, payloadAlias, out var requiredFields))
+        if (!TryCollectRequiredPayloadFieldNames(matchedBody, payloadAlias, out var requiredFields, payloadKey))
             return false;
 
         var prunedFields = payload
@@ -58,18 +59,14 @@ internal sealed class SingleUseHashBuildFusionPlanner
     public bool TryCollectRequiredPayloadFieldNames(
         ExecutionBlock block,
         string payloadAlias,
-        out IReadOnlySet<string> requiredFields
+        out IReadOnlySet<string> requiredFields,
+        ExecutionExpression? payloadKey = null
     )
     {
         var fields = new HashSet<string>(StringComparer.Ordinal);
-        if (!TryCollectRequiredPayloadFieldNames(block, payloadAlias, fields))
-        {
-            requiredFields = fields;
-            return false;
-        }
-
         requiredFields = fields;
-        return true;
+        return TryCollectRequiredPayloadFieldNames(block, payloadAlias, fields)
+            && (payloadKey is null || TryCollectRequiredPayloadFieldNames(payloadKey, payloadAlias, fields));
     }
 
     private static bool TryCreatePrunedPayloadValues(

@@ -5,7 +5,7 @@ namespace Musoq.Evaluator.IR.Execution;
 
 internal sealed partial class PhysicalLoweringImplementation
 {
-    private static GeneratedRowShape CreateNullExtendedGeneratedShape(
+    private GeneratedRowShape CreateNullExtendedGeneratedShape(
         string typeName,
         IReadOnlyList<NullExtendedProjectedValue> fields,
         IReadOnlyDictionary<string, RowShape> sourceLookup,
@@ -38,7 +38,7 @@ internal sealed partial class PhysicalLoweringImplementation
         );
     }
 
-    private static GeneratedRowShape CreateFullOuterNullExtendedGeneratedShape(
+    private GeneratedRowShape CreateFullOuterNullExtendedGeneratedShape(
         string typeName,
         IReadOnlyList<FullOuterNullExtendedProjectedValue> fields,
         IReadOnlyDictionary<string, RowShape> sourceLookup,

@@ -20,9 +20,6 @@ public partial class CloneQueryVisitor
         }
 
         var source = (FromNode)Nodes.Pop();
-        var cloned = new UnpivotFromNode(source, node.NameColumn, node.ValueColumn, entries, keepFields);
-        if (node.HasSpan)
-            cloned.WithSpan(node.Span);
-        Nodes.Push(cloned);
+        Nodes.Push(node.WithInputs(source, entries, keepFields));
     }
 }

@@ -72,7 +72,8 @@ public sealed partial class RewriteQueryVisitor
 
     public void Visit(WindowDefinitionNode node)
     {
-        Nodes.Push(node);
+        var specification = (WindowSpecificationNode)Nodes.Pop();
+        Nodes.Push(new WindowDefinitionNode(node.Name, specification).CopySpansFrom(node));
     }
 
     public void Visit(WindowNode node)

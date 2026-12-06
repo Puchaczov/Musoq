@@ -28,9 +28,9 @@ internal sealed partial class SubqueryCorrelationAnalyzer
                 queries.Add(singleSet.Query);
                 return;
 
-            case SetOperatorNode setOperator:
-                CollectExistsProjectionQueries(setOperator.Left, queries);
-                CollectExistsProjectionQueries(setOperator.Right, queries);
+            case UnionAllNode append:
+                CollectExistsProjectionQueries(append.Left, queries);
+                CollectExistsProjectionQueries(append.Right, queries);
                 return;
 
             case CteExpressionNode cte:

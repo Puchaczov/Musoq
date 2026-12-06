@@ -28,10 +28,8 @@ public partial class BuildMetadataAndInferTypesVisitor
         if (node.LikePattern == null)
             return [.. columns];
 
-        var matcher = CreateLikeColumnMatcher(node.LikePattern);
-        var filtered = node.IsNotLike
-            ? columns.Where(c => !matcher(c.ColumnName)).ToList()
-            : columns.Where(c => matcher(c.ColumnName)).ToList();
+        var matcher = Operators.PrepareLike(node.LikePattern);
+        var filtered = columns.Where(c => Operators.LikePrepared(c.ColumnName, matcher) != node.IsNotLike).ToList();
 
         if (filtered.Count == 0)
         {
@@ -154,33 +152,5 @@ public partial class BuildMetadataAndInferTypesVisitor
         }
 
         return result;
-    }
-
-    private static Func<string, bool> CreateLikeColumnMatcher(string pattern)
-    {
-        var sb = new System.Text.StringBuilder("^");
-        foreach (var ch in pattern)
-        {
-            switch (ch)
-            {
-                case '%':
-                    sb.Append(".*");
-                    break;
-                case '_':
-                    sb.Append('.');
-                    break;
-                default:
-                    sb.Append(System.Text.RegularExpressions.Regex.Escape(ch.ToString()));
-                    break;
-            }
-        }
-        sb.Append('$');
-
-        var regex = new System.Text.RegularExpressions.Regex(
-            sb.ToString(),
-            System.Text.RegularExpressions.RegexOptions.IgnoreCase
-                | System.Text.RegularExpressions.RegexOptions.Compiled
-        );
-        return regex.IsMatch;
     }
 }

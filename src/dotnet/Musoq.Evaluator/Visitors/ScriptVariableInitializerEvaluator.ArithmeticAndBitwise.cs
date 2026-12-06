@@ -36,7 +36,7 @@ internal static partial class ScriptVariableInitializerEvaluator
         if (left == null || right == null)
             return ScriptConstantEvaluationResult.Evaluated(null, typeof(object));
 
-        if (ConstantOperatorEvaluator.IsZero(right))
+        if (ConstantOperatorEvaluator.IsNonFloatingZero(left, right))
             return ScriptConstantEvaluationResult.Failed(
                 DiagnosticCode.MQ3065_InvalidScriptVariableInitializer,
                 "Script variable initializer cannot divide by zero."
@@ -50,7 +50,7 @@ internal static partial class ScriptVariableInitializerEvaluator
         if (left == null || right == null)
             return ScriptConstantEvaluationResult.Evaluated(null, typeof(object));
 
-        if (ConstantOperatorEvaluator.IsZero(right))
+        if (ConstantOperatorEvaluator.IsNonFloatingZero(left, right))
             return ScriptConstantEvaluationResult.Failed(
                 DiagnosticCode.MQ3065_InvalidScriptVariableInitializer,
                 "Script variable initializer cannot divide by zero."

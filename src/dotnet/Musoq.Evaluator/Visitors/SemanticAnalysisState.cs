@@ -91,8 +91,6 @@ internal sealed record MethodResolutionState
 
 internal sealed record DiagnosticState
 {
-    public List<Type> NullSuspiciousTypes { get; } = [];
-
     public bool HasSeenNonParameterStatement { get; set; }
 }
 

@@ -59,6 +59,12 @@ internal sealed partial class PhysicalLoweringImplementation
         var contextFreeDefinitions = CreateContextFreeCteDefinitions(cte);
         contextFreeDefinitions.ExceptWith(CteColumnUsageCollector.CollectContextRequiredCteDefinitions(cte, names));
 
+        foreach (var name in _shapeResolver.Subqueries.CapturedCteNames(cte))
+        {
+            compact.Remove(name);
+            contextFreeDefinitions.Remove(name);
+        }
+
         return new CteDefinitionPruningPlan(compact, contextFreeDefinitions);
     }
 

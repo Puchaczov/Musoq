@@ -8,7 +8,7 @@ public sealed partial class IrExpressionPrinter : IrExpressionVisitor<string>
     private bool ForBinding { get; init; }
 
     internal static string PrintForBinding(IrExpression expression) =>
-        new IrExpressionPrinter { ForBinding = true }.Visit(expression);
+        new IrExpressionPrinter { ForBinding = true, DelimitIdentifiers = true }.Visit(expression);
 
     protected override string VisitMemberAccess(MemberAccess node) => $"{Visit(node.Receiver)}.{node.MemberName}";
 
@@ -16,21 +16,6 @@ public sealed partial class IrExpressionPrinter : IrExpressionVisitor<string>
     {
         var printer = new IrExpressionPrinter();
         return printer.Visit(expression);
-    }
-
-    protected override string VisitColumnRef(ColumnRef node)
-    {
-        return string.IsNullOrEmpty(node.Alias) ? node.ColumnName : $"{node.Alias}.{node.ColumnName}";
-    }
-
-    protected override string VisitScriptParameterRef(ScriptParameterRef node)
-    {
-        return $"${node.Name}";
-    }
-
-    protected override string VisitScriptVariableRef(ScriptVariableRef node)
-    {
-        return $"${node.Name}";
     }
 
     protected override string VisitWildcardLiteral(WildcardLiteral node)

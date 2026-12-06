@@ -211,7 +211,7 @@ public sealed partial class ExecutionCSharpRenderer
         var previousStoredGeneratedRowsLoopNameCounts = session.StoredGeneratedRowsLoopNameCounts;
         var previousProfileRecorderInScope = session.ProfileRecorderInScope;
         var previousEmitChunkLoopCancellationChecks = session.EmitChunkLoopCancellationChecks;
-        session.DeclaredStoredRowsCaches = new HashSet<int>(previousDeclaredStoredRowsCaches);
+        session.DeclaredStoredRowsCaches = new Dictionary<int, string>(previousDeclaredStoredRowsCaches);
         session.StoredGeneratedRowsLoopNameCounts = [];
         session.ProfileRecorderInScope = profileRecorderInScope;
         session.EmitChunkLoopCancellationChecks = emitChunkLoopCancellationChecks;

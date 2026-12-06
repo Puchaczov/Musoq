@@ -191,17 +191,16 @@ public sealed class SemanticServiceBaselineTests
     public void ResultShapeBindingService_AddAllColumnsFields_ShouldUseGeneratedProjectionColumns()
     {
         var resultShape = new ResultShapeState();
-        var sourceBinding = new SourceBindingState { Identifier = "items" };
-        resultShape.GeneratedColumns["items"] =
-        [
-            new FieldNode(new IntegerNode(1), 0, "Id"),
-            new FieldNode(new StringNode("ada"), 1, "Name"),
-        ];
         var service = new SemanticResultShapeBindingService(resultShape);
+        var star = new AllColumnsNode("items");
+        service.BindStar(
+            star,
+            [new FieldNode(new IntegerNode(1), 0, "Id"), new FieldNode(new StringNode("ada"), 1, "Name")]
+        );
         var fields = new List<FieldNode>();
         var position = 3;
 
-        service.AddAllColumnsFields(sourceBinding, fields, new AllColumnsNode(), ref position);
+        service.AddAllColumnsFields(fields, star, ref position);
 
         Assert.AreEqual(2, fields.Count);
         Assert.AreEqual("Id", fields[0].FieldName);

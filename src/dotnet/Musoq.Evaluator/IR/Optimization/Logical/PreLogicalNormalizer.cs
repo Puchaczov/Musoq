@@ -5,7 +5,7 @@ using Musoq.Parser.Nodes;
 
 namespace Musoq.Evaluator.IR.Optimization.Logical;
 
-internal sealed class PreLogicalNormalizer
+internal sealed class PreLogicalNormalizer(IReadOnlySet<string>? mixedKeyScalarSubqueries = null)
 {
     private static readonly PlanOptimizationRunner<RootNode> Runner = new(PreLogicalNormalizationGroup.Pipeline);
 
@@ -21,13 +21,21 @@ internal sealed class PreLogicalNormalizer
         return NormalizeValidated(initialRoot);
     }
 
-    private static PreLogicalNormalizationResult NormalizeValidated(RootNode initialRoot)
+    private PreLogicalNormalizationResult NormalizeValidated(RootNode initialRoot)
     {
         var trace = new OptimizationTrace();
         var analysisFacts = new OptimizationAnalysisFactSet();
         var result = Runner.Run(
             initialRoot,
-            new OptimizationContext(OptimizationStage.PreLogicalNormalization, trace, analysisFacts)
+            new OptimizationContext(
+                OptimizationStage.PreLogicalNormalization,
+                trace,
+                OptimizationOptions.Default,
+                mixedKeyScalarSubqueries is null
+                    ? OptimizationContextState.Empty
+                    : new OptimizationContextState { MixedKeyScalarSubqueries = mixedKeyScalarSubqueries },
+                analysisFacts
+            )
         );
 
         analysisFacts.TryGet<IReadOnlyList<CorrelatedSubqueryDecision>>(

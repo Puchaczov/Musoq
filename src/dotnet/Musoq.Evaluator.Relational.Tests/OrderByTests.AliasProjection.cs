@@ -9,6 +9,19 @@ namespace Musoq.Evaluator.Tests;
 public partial class OrderByTests
 {
     [TestMethod]
+    [DataRow("")]
+    [DataRow(" as Z")]
+    public void SortingAfterAScalarSubqueryShouldRetainOuterProjectionAliases(string innerAlias)
+    {
+        var sql =
+            "select o.K as A from values {(K:2),(K:1),(K:1),(K:null)} o "
+            + $"order by case when o.K is null then 0 else (select 1{innerAlias} from values {{(I:1)}} i) end desc,A";
+        using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
+        using var table = compiled.Run(TestContext.CancellationToken);
+        TableMaterializationTestHelper.AssertRowsInOrder(table, [1], [1], [2], [null]);
+    }
+
+    [TestMethod]
     public void WhenOrderByUsesProjectionAlias_ShouldKeepCompatibilityBehaviorWithoutMq5009()
     {
         const string query = "select City as SortKey, Money from #A.Entities() order by SortKey";

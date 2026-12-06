@@ -19,6 +19,8 @@ internal sealed class SemanticSourceBindingService(SourceBindingState sourceBind
                 return true;
             }
 
+            if (scope.Name == "Query")
+                break;
             scope = scope.Parent;
         }
 

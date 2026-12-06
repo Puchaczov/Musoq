@@ -15,13 +15,25 @@ internal static class ExecutionIndexedAccessBinding
             return generated;
         if (
             access.Array is ExecutionScriptParameterRead or ExecutionScriptVariableRead
+                && access.Array.ReturnType.ResolveClrType() != typeof(string)
             || ExecutionIrAnalysis.FlattenExpressions(access.Array).Any(IsDynamicRead)
         )
             return access;
         var collection = access.Array.ReturnType.ResolveClrType();
+        if (
+            collection.IsArray
+            && access.Array is ExecutionFieldRead { SourceReadType: { } sourceReadType }
+            && CollectionStorageTypes.UsesCollectionInterface(collection, sourceReadType.ResolveClrType())
+        )
+            collection = sourceReadType.ResolveClrType();
+        else if (
+            collection.IsSZArray && access.Array is ExecutionFieldRead { AccessStrategy: GeneratedRowNestedAccess }
+        )
+            // Generated record members can hold an array or a captured read-only collection.
+            collection = FindContract(collection, typeof(IReadOnlyList<>)) ?? collection;
         if (ConcreteValueShape.FindUnresolvedValueType(collection) != null)
             return access;
-        var method = Resolve(collection, access.Index.ReturnType.ResolveClrType());
+        var method = Resolve(collection, access.Index.ReturnType.ResolveClrType(), access.ReturnType.ResolveClrType());
         if (method == null)
             return access;
         return new ExecutionMethodCall(
@@ -70,16 +82,22 @@ internal static class ExecutionIndexedAccessBinding
             is ExecutionMemberRead { IsDynamic: true }
                 or ExecutionFieldRead { AccessStrategy: RuntimeDynamicMemberAccess or RuntimeDynamicMemberPathAccess };
 
-    private static MethodInfo? Resolve(Type collection, Type index)
+    private static MethodInfo? Resolve(Type collection, Type index, Type result)
     {
         if (collection == typeof(string) && IsIntegerIndex(index))
             return typeof(SafeArrayAccess).GetMethod(nameof(SafeArrayAccess.GetTypedStringCharacter));
         var dictionary = FindContract(collection, typeof(IReadOnlyDictionary<,>));
         if (dictionary != null)
-            return ResolveDictionary(new DictionaryContract(collection, dictionary, index, DictionaryAccess.ReadOnly));
+            return ResolveDictionary(
+                new DictionaryContract(collection, dictionary, index, DictionaryAccess.ReadOnly),
+                result
+            );
         dictionary = FindContract(collection, typeof(IDictionary<,>));
         if (dictionary != null)
-            return ResolveDictionary(new DictionaryContract(collection, dictionary, index, DictionaryAccess.Mutable));
+            return ResolveDictionary(
+                new DictionaryContract(collection, dictionary, index, DictionaryAccess.Mutable),
+                result
+            );
         return ResolveList(collection, index);
     }
 
@@ -100,13 +118,21 @@ internal static class ExecutionIndexedAccessBinding
         return null;
     }
 
-    private static MethodInfo? ResolveDictionary(DictionaryContract dictionary)
+    private static MethodInfo? ResolveDictionary(DictionaryContract dictionary, Type result)
     {
         var arguments = dictionary.Contract.GetGenericArguments();
         var key = arguments[0];
         var nullable = Nullable.GetUnderlyingType(dictionary.Index) == key;
         if (!nullable && !key.IsAssignableFrom(dictionary.Index))
             return null;
+        if (key == typeof(string) && Nullable.GetUnderlyingType(result) == arguments[1])
+        {
+            var lookup =
+                dictionary.Access == DictionaryAccess.ReadOnly
+                    ? nameof(SafeArrayAccess.GetOptionalReadOnlyDictionaryValue)
+                    : nameof(SafeArrayAccess.GetOptionalMutableDictionaryValue);
+            return Close(lookup, dictionary.Collection, arguments[1]);
+        }
         var name = (dictionary.Access, nullable) switch
         {
             (DictionaryAccess.ReadOnly, false) => nameof(SafeArrayAccess.GetTypedDictionaryValue),

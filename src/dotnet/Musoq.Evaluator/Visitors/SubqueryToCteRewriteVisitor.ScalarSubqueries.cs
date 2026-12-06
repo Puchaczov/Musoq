@@ -30,8 +30,7 @@ public partial class SubqueryToCteRewriteVisitor
         var context = RewriteExpressionContext(
             new SubqueryRewriteContext(select, from, whereExpression, groupBy, orderBy, window, qualify),
             rewriter,
-            static (currentFrom, join) =>
-                new Parser.JoinFromNode(currentFrom, join.CteRef, join.JoinExpression, join.JoinType)
+            static (currentFrom, join) => join.AppendTo(currentFrom)
         );
 
         return new ScalarRewriteResult(
@@ -130,7 +129,13 @@ public partial class SubqueryToCteRewriteVisitor
         }
 
         var cteRef = new Parser.InMemoryTableFromNode(cteName, cteName);
-        return new ScalarSubqueryJoin(cteRef, scalarRewrite.JoinExpression, replacement, joinType);
+        return new ScalarSubqueryJoin(
+            cteRef,
+            scalarRewrite.JoinExpression,
+            replacement,
+            joinType,
+            joinType == JoinType.LeftSingle ? node.Id : null
+        );
     }
 
     private ScalarSubqueryRewrite RewriteCorrelatedScalarSubquery(
@@ -181,7 +186,7 @@ public partial class SubqueryToCteRewriteVisitor
         )
             return rangeRewrite;
 
-        if (correlated.Length == 0 || correlated.Any(predicate => predicate is not EqualityNode))
+        if (!CanPartitionScalarByInnerKeys(correlated, correlation.LocalAliases))
             ThrowUnsupportedScalarCorrelation(node);
 
         var local = conjuncts.Where(predicate => !correlated.Contains(predicate)).ToArray();

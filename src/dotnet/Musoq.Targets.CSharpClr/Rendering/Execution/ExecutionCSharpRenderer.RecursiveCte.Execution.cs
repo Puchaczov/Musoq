@@ -82,103 +82,99 @@ public sealed partial class ExecutionCSharpRenderer
                 )
             );
 
-            var loopStatements = new List<StatementSyntax>
-            {
-                CreatePeriodicCancellationCheck(iterationName, mask: 63),
-                CreateRecursiveLimitGuard(
-                    recursiveCte.Name,
-                    iterationName,
-                    recursiveCte.MaxIterations,
-                    DiagnosticCode.MQ7007_RecursiveCteIterationLimitExceeded
-                ),
-                SyntaxFactory.ExpressionStatement(
-                    SyntaxFactory.PostfixUnaryExpression(
-                        SyntaxKind.PostIncrementExpression,
-                        SyntaxFactory.IdentifierName(iterationName)
-                    )
-                ),
-                CreateInvocationStatement(recursiveCte.NextFrontier.Name, nameof(List<object>.Clear)),
-            };
-            if (recursiveProfileDescriptor != null)
-            {
-                loopStatements.Add(
-                    OperatorProfileCounterFacts.CreateCounterRowsStatement(
-                        OperatorProfileCounterFacts.CreateInputRowsVariableName(recursiveProfileDescriptor),
-                        CreateRecursiveCountExpression(recursiveCte.CurrentFrontier.Name)
-                    )
-                );
-            }
-
-            var previousSkipInitialCancellationCheck = session.SkipInitialLoopCancellationCheck;
-            var previousRecursiveCancellationCounter = session.RecursiveCteCancellationCounterName;
-            try
-            {
-                session.SkipInitialLoopCancellationCheck = true;
-                session.RecursiveCteCancellationCounterName = cancellationCounterName;
-                loopStatements.AddRange(RenderBlock(recursiveCte.RecursiveMember, context).Statements);
-            }
-            finally
-            {
-                session.SkipInitialLoopCancellationCheck = previousSkipInitialCancellationCheck;
-                session.RecursiveCteCancellationCounterName = previousRecursiveCancellationCounter;
-            }
-            if (recursiveProfileDescriptor != null)
-            {
-                loopStatements.Add(
-                    OperatorProfileCounterFacts.CreateCounterRowsStatement(
-                        OperatorProfileCounterFacts.CreateOutputRowsVariableName(recursiveProfileDescriptor),
-                        CreateRecursiveCountExpression(recursiveCte.NextFrontier.Name)
-                    )
-                );
-            }
-
-            loopStatements.Add(
-                CreateInvocationStatement(
-                    recursiveCte.Result.Name,
-                    nameof(List<object>.AddRange),
-                    SyntaxFactory.IdentifierName(recursiveCte.NextFrontier.Name)
-                )
+            var hasFrontierRows = SyntaxFactory.BinaryExpression(
+                SyntaxKind.GreaterThanExpression,
+                CreateRecursiveCountExpression(recursiveCte.CurrentFrontier.Name),
+                CreateIntLiteral(0)
             );
+            var recursiveExecution = RenderWithStoredRowsCacheScope(
+                context,
+                () =>
+                {
+                    var recursiveStatements = RenderBlock(recursiveCte.InvariantSetup, context).Statements.ToList();
+                    var loopStatements = new List<StatementSyntax>
+                    {
+                        CreatePeriodicCancellationCheck(iterationName, mask: 63),
+                        CreateRecursiveLimitGuard(
+                            recursiveCte.Name,
+                            iterationName,
+                            recursiveCte.MaxIterations,
+                            DiagnosticCode.MQ7007_RecursiveCteIterationLimitExceeded
+                        ),
+                        SyntaxFactory.ExpressionStatement(
+                            SyntaxFactory.PostfixUnaryExpression(
+                                SyntaxKind.PostIncrementExpression,
+                                SyntaxFactory.IdentifierName(iterationName)
+                            )
+                        ),
+                        CreateInvocationStatement(recursiveCte.NextFrontier.Name, nameof(List<object>.Clear)),
+                    };
+                    if (recursiveProfileDescriptor != null)
+                    {
+                        loopStatements.Add(
+                            OperatorProfileCounterFacts.CreateCounterRowsStatement(
+                                OperatorProfileCounterFacts.CreateInputRowsVariableName(recursiveProfileDescriptor),
+                                CreateRecursiveCountExpression(recursiveCte.CurrentFrontier.Name)
+                            )
+                        );
+                    }
 
-            var swapName = $"__{recursiveCte.Result.Name}FrontierSwap";
-            loopStatements.Add(
-                CreateLocalDeclaration(
-                    SyntaxFactory.IdentifierName("var"),
-                    swapName,
-                    SyntaxFactory.IdentifierName(recursiveCte.CurrentFrontier.Name)
-                )
-            );
-            loopStatements.Add(CreateAssignment(recursiveCte.CurrentFrontier.Name, recursiveCte.NextFrontier.Name));
-            loopStatements.Add(CreateAssignment(recursiveCte.NextFrontier.Name, swapName));
+                    var previousSkipInitialCancellationCheck = session.SkipInitialLoopCancellationCheck;
+                    var previousRecursiveCancellationCounter = session.RecursiveCteCancellationCounterName;
+                    try
+                    {
+                        session.SkipInitialLoopCancellationCheck = true;
+                        session.RecursiveCteCancellationCounterName = cancellationCounterName;
+                        loopStatements.AddRange(RenderScopedBlock(recursiveCte.RecursiveMember, context).Statements);
+                    }
+                    finally
+                    {
+                        session.SkipInitialLoopCancellationCheck = previousSkipInitialCancellationCheck;
+                        session.RecursiveCteCancellationCounterName = previousRecursiveCancellationCounter;
+                    }
+                    if (recursiveProfileDescriptor != null)
+                    {
+                        loopStatements.Add(
+                            OperatorProfileCounterFacts.CreateCounterRowsStatement(
+                                OperatorProfileCounterFacts.CreateOutputRowsVariableName(recursiveProfileDescriptor),
+                                CreateRecursiveCountExpression(recursiveCte.NextFrontier.Name)
+                            )
+                        );
+                    }
 
-            var fixedPointLoop = SyntaxFactory.WhileStatement(
-                SyntaxFactory.BinaryExpression(
-                    SyntaxKind.GreaterThanExpression,
-                    CreateRecursiveCountExpression(recursiveCte.CurrentFrontier.Name),
-                    CreateIntLiteral(0)
-                ),
-                StatementEmitter.CreateBlock(loopStatements)
+                    loopStatements.Add(
+                        CreateInvocationStatement(
+                            recursiveCte.Result.Name,
+                            nameof(List<object>.AddRange),
+                            SyntaxFactory.IdentifierName(recursiveCte.NextFrontier.Name)
+                        )
+                    );
+
+                    var swapName = $"__{recursiveCte.Result.Name}FrontierSwap";
+                    loopStatements.Add(
+                        CreateLocalDeclaration(
+                            SyntaxFactory.IdentifierName("var"),
+                            swapName,
+                            SyntaxFactory.IdentifierName(recursiveCte.CurrentFrontier.Name)
+                        )
+                    );
+                    loopStatements.Add(
+                        CreateAssignment(recursiveCte.CurrentFrontier.Name, recursiveCte.NextFrontier.Name)
+                    );
+                    loopStatements.Add(CreateAssignment(recursiveCte.NextFrontier.Name, swapName));
+
+                    recursiveStatements.Add(
+                        SyntaxFactory.WhileStatement(hasFrontierRows, StatementEmitter.CreateBlock(loopStatements))
+                    );
+                    return recursiveStatements;
+                }
             );
             if (recursiveCte.InvariantSetup.Nodes.Count == 0)
-            {
-                statements.Add(fixedPointLoop);
-            }
+                statements.AddRange(recursiveExecution);
             else
-            {
-                var recursiveStatements = new List<StatementSyntax>();
-                recursiveStatements.AddRange(RenderBlock(recursiveCte.InvariantSetup, context).Statements);
-                recursiveStatements.Add(fixedPointLoop);
                 statements.Add(
-                    SyntaxFactory.IfStatement(
-                        SyntaxFactory.BinaryExpression(
-                            SyntaxKind.GreaterThanExpression,
-                            CreateRecursiveCountExpression(recursiveCte.CurrentFrontier.Name),
-                            CreateIntLiteral(0)
-                        ),
-                        StatementEmitter.CreateBlock(recursiveStatements)
-                    )
+                    SyntaxFactory.IfStatement(hasFrontierRows, StatementEmitter.CreateBlock(recursiveExecution))
                 );
-            }
 
             return statements;
         }

@@ -11,7 +11,6 @@ namespace Musoq.Evaluator.Visitors;
 public partial class BuildMetadataAndInferTypesVisitor
 {
     private readonly Stack<(Dictionary<string, FieldNode> Aliases, SelectNode Projection)> _selectAliasScopes = new();
-    private readonly HashSet<string> _activeSelectAliasReferences = new(StringComparer.OrdinalIgnoreCase);
 
     internal void PrecollectCurrentQuerySelectAliases(SelectNode select)
     {
@@ -42,37 +41,17 @@ public partial class BuildMetadataAndInferTypesVisitor
             _selectAliasScopes.Pop();
     }
 
-    internal bool TryGetSelectAliasExpressionForCurrentClause(string identifier, out Node expression)
+    internal FieldNode? ResolveSelectAliasForCurrentClause(string identifier)
     {
-        expression = null!;
+        if (
+            !CanCurrentClauseUseSelectAlias()
+            || !_selectAliasScopes.TryPeek(out var scope)
+            || !scope.Aliases.TryGetValue(identifier, out var field)
+            || IsCurrentSourceColumnForSelectAlias(identifier)
+        )
+            return null;
 
-        if (!CanCurrentClauseUseSelectAlias())
-            return false;
-
-        if (_selectAliasScopes.Count == 0)
-            return false;
-
-        if (_activeSelectAliasReferences.Contains(identifier))
-            return false;
-
-        if (IsCurrentSourceColumnForSelectAlias(identifier))
-            return false;
-
-        if (!_selectAliasScopes.Peek().Aliases.TryGetValue(identifier, out var field))
-            return false;
-
-        expression = CloneExpression(field.Expression);
-        return true;
-    }
-
-    internal void EnterSelectAliasReference(string identifier)
-    {
-        _activeSelectAliasReferences.Add(identifier);
-    }
-
-    internal void ExitSelectAliasReference(string identifier)
-    {
-        _activeSelectAliasReferences.Remove(identifier);
+        return field;
     }
 
     private bool CanCurrentClauseUseSelectAlias()
@@ -131,7 +110,7 @@ public partial class BuildMetadataAndInferTypesVisitor
         }
     }
 
-    private static Node CloneExpression(Node expression)
+    internal static Node CloneExpression(Node expression)
     {
         var cloneVisitor = new SelectAliasCloneVisitor();
         var cloneTraverser = new CloneTraverseVisitor(cloneVisitor);

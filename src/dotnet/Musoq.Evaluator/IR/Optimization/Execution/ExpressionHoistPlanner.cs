@@ -11,7 +11,8 @@ internal static class ExpressionHoistPlanner
     public static ExpressionHoistPlan Create(
         IEnumerable<ExecutionExpressionCseFacts.HoistOccurrence> occurrences,
         HashSet<string> usedNames,
-        HashSet<string>? requiredSignatures = null
+        HashSet<string>? requiredSignatures = null,
+        ExecutionBlock? hoistRegion = null
     )
     {
         var counts = new Dictionary<string, ExpressionHoistCandidate>(StringComparer.Ordinal);
@@ -42,9 +43,24 @@ internal static class ExpressionHoistPlanner
             };
         }
 
+        string[]? localDeclarations = null;
+        bool IsAvailableAtInsertion(ExpressionHoistCandidate candidate)
+        {
+            if (hoistRegion is null)
+                return true;
+
+            localDeclarations ??= ExecutionIrAnalysis.CollectDeclaredVariableNames(hoistRegion).ToArray();
+            foreach (var name in localDeclarations)
+                if (ExecutionIrAnalysis.ContainsVariableUse(candidate.Expression, name, includeFieldAliases: true))
+                    return false;
+
+            return true;
+        }
+
         var candidates = counts
             .Values.Where(static candidate => candidate is { Count: > 1, SafeCount: > 0 })
             .Where(candidate => requiredSignatures == null || requiredSignatures.Contains(candidate.Signature))
+            .Where(IsAvailableAtInsertion)
             .OrderBy(static candidate => candidate.Depth)
             .ThenBy(static candidate => candidate.Ordinal)
             .ToArray();
@@ -62,7 +78,9 @@ internal static class ExpressionHoistPlanner
         foreach (var candidate in candidates)
         {
             var variable = variables[candidate.Signature];
-            var value = ExpressionCseSubstitution.Replace(candidate.Expression, availableVariables);
+            var value = CollectionStorageTypes.BindProjectedRead(
+                ExpressionCseSubstitution.Replace(candidate.Expression, availableVariables)
+            );
             lets.Add(new ExecutionLet(variable, value, ExecutionLetCacheMode.SuppressMethodCache));
             availableVariables.Add(candidate.Signature, variable);
         }
@@ -87,7 +105,7 @@ internal static class ExpressionHoistPlanner
 
         return new ExecutionVariable(
             CreateHoistedVariableName(candidate, usedNames),
-            expression.ReturnType,
+            CollectionStorageTypes.ReadType(expression),
             ExecutionGeneratedTypeName.For(expression)
         );
     }

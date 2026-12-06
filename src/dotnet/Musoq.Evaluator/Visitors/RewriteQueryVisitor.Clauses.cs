@@ -14,7 +14,7 @@ public sealed partial class RewriteQueryVisitor
             new FieldNode(
                 Nodes.Pop(),
                 node.FieldOrder,
-                QueryRewriteUtilities.RewriteFieldNameWithoutStringPrefixAndSuffix(node.FieldName),
+                QueryRewriteUtilities.GetResultFieldName(node),
                 node.HasExplicitFieldName
             ).CopySpansFrom(node)
         );
@@ -27,7 +27,7 @@ public sealed partial class RewriteQueryVisitor
             new FieldOrderedNode(
                 Nodes.Pop(),
                 node.FieldOrder,
-                QueryRewriteUtilities.RewriteFieldNameWithoutStringPrefixAndSuffix(node.FieldName),
+                QueryRewriteUtilities.GetResultFieldName(node),
                 node.HasExplicitFieldName,
                 node.Order,
                 node.NullOrdering

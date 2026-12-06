@@ -98,17 +98,6 @@ public abstract class BinaryNode : Node
         return type == null || type == typeof(void) || type is NullNode.NullType;
     }
 
-    private static Type MakeNullable(Type? type)
-    {
-        if (type == null || type == typeof(void) || type is NullNode.NullType)
-            return typeof(object);
-
-        if (type.IsValueType && !(type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Nullable<>)))
-            return typeof(Nullable<>).MakeGenericType(type);
-
-        return type;
-    }
-
     private bool ShouldLiftNullableArithmetic(Type? leftType, Type? rightType, Type? returnType)
     {
         if (

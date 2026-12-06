@@ -51,6 +51,8 @@ internal static partial class ExecutionNodeFacts
             ExecutionForEachIndexed forEachIndexed => index switch
             {
                 0 => forEachIndexed.Source,
+                1 => forEachIndexed.WinnerRanks ?? forEachIndexed.WinnerPositions,
+                2 when forEachIndexed.WinnerRanks is not null => forEachIndexed.WinnerPositions,
                 _ => null,
             },
             ExecutionParallelSingleKeyAggregateLoop parallelAggregate => index switch

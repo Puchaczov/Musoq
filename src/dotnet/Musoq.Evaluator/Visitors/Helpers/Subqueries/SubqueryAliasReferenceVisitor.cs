@@ -19,6 +19,12 @@ internal sealed class SubqueryAliasReferenceVisitor : NoOpExpressionVisitor
         RecordAliasReference(node.Alias, node.Span);
     }
 
+    public override void Visit(RowPresenceNode node)
+    {
+        if (node.Expression is IdentifierNode alias)
+            RecordAliasReference(alias.Name, node.Span);
+    }
+
     public override void Visit(AccessObjectArrayNode node)
     {
         RecordAliasReference(node.TableAlias, node.Span);

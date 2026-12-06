@@ -29,12 +29,14 @@ internal static class ExistsProjection
                 Prepare(append.Right, true),
                 []
             ),
-            ProjectNode { IsDistinct: false } project when HasOnlyRowFilters(project.Input) => new ProjectNode(
-                preserveSetSchema
-                    ? project.Fields.Select(UndemandedSetField).ToArray()
-                    : [new ProjectedField("__existsValue", new Literal(1, typeof(int)), 0)],
-                project.Input
-            ),
+            ProjectNode { IsDistinct: false } project
+                when HasOnlyRowFilters(project.Input) || project.Input is WindowNode or QualifyFilterNode =>
+                new ProjectNode(
+                    preserveSetSchema
+                        ? project.Fields.Select(UndemandedSetField).ToArray()
+                        : [new ProjectedField("__existsValue", new Literal(1, typeof(int)), 0)],
+                    PrepareWindowInput(project.Input)
+                ),
             CteNode cte => new CteNode(cte.Definitions, Prepare(cte.Query, preserveSetSchema)),
             _ => query,
         };
@@ -46,6 +48,25 @@ internal static class ExistsProjection
         {
             Expression = new CaseWhen([], null, field.Expression.ReturnType),
         };
+
+    private static LogicalNode PrepareWindowInput(LogicalNode input)
+    {
+        if (input is WindowNode window)
+            return window.Input;
+        if (input is not QualifyFilterNode { Input: WindowNode qualified } filter)
+            return input;
+
+        var required = IrExpressionTraversal
+            .SelfAndDescendants(filter.Predicate)
+            .OfType<WindowFunctionRef>()
+            .Select(reference => reference.WindowIndex)
+            .ToHashSet();
+        var registrations = qualified.Registrations.Where(item => required.Contains(item.WindowIndex)).ToArray();
+        if (registrations.Length == qualified.Registrations.Length)
+            return filter;
+        var rows = registrations.Length == 0 ? qualified.Input : new WindowNode(registrations, qualified.Input);
+        return new QualifyFilterNode(filter.Predicate, rows);
+    }
 
     private static bool HasOnlyRowFilters(LogicalNode node) =>
         node is SchemaScanNode or CteRefNode or ValuesScanNode

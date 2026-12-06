@@ -35,7 +35,7 @@ public sealed partial class ExecutionCSharpRenderer
                     forEach,
                     renderContext
                 ),
-                ExecutionScopedBlock scopedBlock => [renderer.RenderBlock(scopedBlock.Body, renderContext)],
+                ExecutionScopedBlock scopedBlock => [renderer.RenderScopedBlock(scopedBlock.Body, renderContext)],
                 ExecutionForEachIndexed forEachIndexed =>
                 [
                     renderer.RenderForEachIndexed(forEachIndexed, renderContext),

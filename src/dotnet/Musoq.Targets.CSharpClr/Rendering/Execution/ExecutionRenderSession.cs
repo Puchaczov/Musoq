@@ -18,7 +18,9 @@ internal sealed class ExecutionRenderSession
     internal bool ProfileRecorderInScope { get; set; }
     internal bool IsSubqueryHelper { get; set; }
     internal IReadOnlyDictionary<int, string> StoredRowsCacheNames { get; set; } = new Dictionary<int, string>();
-    internal HashSet<int> DeclaredStoredRowsCaches { get; set; } = [];
+    internal Dictionary<int, string> DeclaredStoredRowsCaches { get; set; } = [];
+    internal int StoredRowsCacheScope { get; set; }
+    internal int StoredRowsCacheScopeCount { get; set; }
     internal IReadOnlyDictionary<string, GeneratedRowShape> TableRowShapesByVariableName { get; set; } =
         new Dictionary<string, GeneratedRowShape>(StringComparer.Ordinal);
     internal IReadOnlyDictionary<string, HashSet<string>> GeneratedRowVariableTypeNamesByName { get; set; } =

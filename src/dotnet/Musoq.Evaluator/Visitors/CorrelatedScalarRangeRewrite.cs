@@ -23,7 +23,8 @@ public partial class SubqueryToCteRewriteVisitor
             correlated.Length == 0
             || correlated.Count(IsSingleRangeCorrelation) != 1
             || correlated.Any(static predicate => predicate is not EqualityNode && !IsSingleRangeCorrelation(predicate))
-            || BuildMetadataAndInferTypesVisitorUtilities.ContainsAggregateFunction(valueExpression)
+            // The projected call can be a source-provided aggregate. Binding must determine its cardinality.
+            || ParserNodeChildTraversal.ContainsProjectionCall(valueExpression)
         )
             return false;
 

@@ -1,12 +1,11 @@
 using Musoq.Parser.Nodes;
-using Musoq.Parser.Nodes.From;
 using Musoq.Parser.Tokens;
 
 namespace Musoq.Evaluator.Visitors.Helpers.Subqueries;
 
 internal static class QuantifiedFilterPredicate
 {
-    internal static Node? Create(QuantifiedSubqueryNode node, Node left)
+    internal static Node? Create(QuantifiedSubqueryNode node, Node left, SubqueryCorrelationInfo scope)
     {
         if (
             node.Subquery
@@ -27,10 +26,20 @@ internal static class QuantifiedFilterPredicate
             return null;
         if (node.Quantifier is TokenType.Any or TokenType.Some && node.Comparison == TokenType.Equality)
             return new InQueryNode(left, query).CopySpansFrom(node);
-        var right = QualifyQuantifiedColumn(
-            query.Select.Fields[0].Expression,
-            GetSingleQuantifiedSourceAlias(query.From)
-        );
+        var right = query.Select.Fields[0].Expression;
+        // Moving the comparison inside the subquery must preserve both lexical bindings.
+        if (right is not ConstantValueNode && string.IsNullOrEmpty(GetQualifier(right)))
+            return null;
+        if (left is not ConstantValueNode)
+        {
+            var qualifier = GetQualifier(left);
+            if (
+                string.IsNullOrEmpty(qualifier)
+                || !scope.OuterAliases.Contains(qualifier)
+                || scope.LocalAliases.Contains(qualifier)
+            )
+                return null;
+        }
         Node predicate;
         if (node.Quantifier == TokenType.All)
             predicate = CreateAllQuantifiedPredicate(left, node.Comparison, right);
@@ -61,31 +70,20 @@ internal static class QuantifiedFilterPredicate
     }
 
     internal static bool IsSimple(Node node) =>
-        node is AccessColumnNode or IdentifierNode or ConstantValueNode
-        || node is DotNode { Root: IdentifierNode, Expression: IdentifierNode };
+        node is AccessColumnNode or ConstantValueNode
+        || IsPlainIdentifier(node)
+        || node is DotNode dot && IsPlainIdentifier(dot.Root) && IsPlainIdentifier(dot.Expression);
 
-    private static Node QualifyQuantifiedColumn(Node node, string? alias)
-    {
-        if (node is not IdentifierNode identifier || string.IsNullOrEmpty(alias))
-            return node;
+    private static bool IsPlainIdentifier(Node node) =>
+        node is IdentifierNode and not (AccessObjectArrayNode or AccessObjectKeyNode);
 
-        return new AccessColumnNode(
-            identifier.Name,
-            alias,
-            identifier.ReturnType ?? typeof(void),
-            identifier.Span
-        ).WithFullSpan(identifier.FullSpan);
-    }
-
-    private static string? GetSingleQuantifiedSourceAlias(FromNode source)
-    {
-        return source switch
+    private static string? GetQualifier(Node node) =>
+        node switch
         {
-            ExpressionFromNode expression => GetSingleQuantifiedSourceAlias(expression.Expression),
-            JoinNode or JoinFromNode or ApplyNode or ApplyFromNode => null,
-            _ => source.Alias,
+            AccessColumnNode column => column.Alias,
+            DotNode { Root: IdentifierNode alias } => alias.Name,
+            _ => null,
         };
-    }
 
     private static AndNode CreateAnyQuantifiedPredicate(Node left, TokenType operatorType, Node right)
     {

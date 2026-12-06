@@ -7,6 +7,19 @@ namespace Musoq.Evaluator.Visitors.Helpers.Subqueries;
 
 internal static class SubqueryCorrelationUtilities
 {
+    internal static bool RequiresLocalMethodBinding(Node predicate, SubqueryCorrelationInfo correlation)
+    {
+        if (predicate is AndNode and)
+            return RequiresLocalMethodBinding(and.Left, correlation)
+                || RequiresLocalMethodBinding(and.Right, correlation);
+
+        return ContainsLocalMethod(predicate) && ReferencesAnyAlias(predicate, correlation.CorrelatedAliases);
+
+        bool ContainsLocalMethod(Node node) =>
+            node is AccessMethodNode method && correlation.LocalAliases.Contains(method.Alias)
+            || node is not QueryNode && ParserNodeTraversalRegistry.EnumerateChildren(node).Any(ContainsLocalMethod);
+    }
+
     public static Node[] SplitConjuncts(Node expression)
     {
         if (expression is not AndNode and)

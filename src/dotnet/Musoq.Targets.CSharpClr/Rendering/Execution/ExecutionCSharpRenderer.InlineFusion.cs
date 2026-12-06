@@ -3,6 +3,7 @@ using System.Linq;
 using System.Reflection;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Musoq.Evaluator.IR.Execution.Facts;
 using Musoq.Evaluator.Tables;
 
 namespace Musoq.Targets.CSharpClr;
@@ -90,6 +91,7 @@ public sealed partial class ExecutionCSharpRenderer
             .OfType<ExecutionCreateTable>()
             .Select(static create => create.Table)
             .Concat(bodyNodes.OfType<ExecutionSetOperation>().Select(static operation => operation.Target))
+            .Concat(GetTableResultsUsedAfterPhase(nodes, beginIndex, endIndex))
             .DistinctBy(static table => table.Name, StringComparer.Ordinal)
             .ToArray();
         var hoistedLibraries = bodyNodes.OfType<ExecutionCreateAggregateLibrary>().ToArray();
@@ -102,9 +104,24 @@ public sealed partial class ExecutionCSharpRenderer
             context.Session.StoredRowsCacheNames,
             context.Session.DeclaredStoredRowsCaches
         );
-        var body = RenderBlockNodes(bodyNodes, context)
-            .Select(statement => RewriteHoistedDeclaration(statement, hoistedTables, hoistedLibraries, hoistedObjects))
+        var cacheDeclarations = hoistedStoredRowsCaches
+            .Select(cache =>
+                CreateLocalDeclaration(
+                    SyntaxFactory.IdentifierName("var"),
+                    DeclareStoredRowsCache(cache.StoredRows.TableIndex, cache.CacheName, context),
+                    CreateStoredTableRowsRead(cache.StoredRows, context)
+                )
+            )
             .ToArray();
+        var body = RenderWithStoredRowsCacheScope(
+            context,
+            () =>
+                RenderBlockNodes(bodyNodes, context)
+                    .Select(statement =>
+                        RewriteHoistedDeclaration(statement, hoistedTables, hoistedLibraries, hoistedObjects)
+                    )
+                    .ToArray()
+        );
         var end = RenderNode(nodes[endIndex], context).ToArray();
         var guardedBody = SyntaxFactory
             .TryStatement()
@@ -117,15 +134,31 @@ public sealed partial class ExecutionCSharpRenderer
             .. hoistedTables.Select(table => CreateHoistedTableDeclaration(table, context)),
             .. hoistedLibraries.Select(CreateHoistedLibraryDeclaration),
             .. hoistedObjects.Select(CreateHoistedObjectDeclaration),
-            .. hoistedStoredRowsCaches.Select(cache =>
-                CreateLocalDeclaration(
-                    SyntaxFactory.IdentifierName("var"),
-                    cache.CacheName,
-                    CreateStoredTableRowsRead(cache.StoredRows, context)
-                )
-            ),
+            .. cacheDeclarations,
             guardedBody,
         ];
+    }
+
+    private static IEnumerable<ExecutionVariable> GetTableResultsUsedAfterPhase(
+        IReadOnlyList<ExecutionNode> nodes,
+        int beginIndex,
+        int endIndex
+    )
+    {
+        for (var index = beginIndex + 1; index < endIndex; index++)
+        {
+            if (!ExecutionNodeFacts.TryGetTablePostOperation(nodes[index], out var operation))
+                continue;
+
+            for (var next = endIndex + 1; next < nodes.Count; next++)
+            {
+                if (!ExecutionIrAnalysis.ContainsVariableUse(nodes[next], operation.Target.Name))
+                    continue;
+
+                yield return operation.Target;
+                break;
+            }
+        }
     }
 
     private static LocalDeclarationStatementSyntax CreateHoistedLibraryDeclaration(

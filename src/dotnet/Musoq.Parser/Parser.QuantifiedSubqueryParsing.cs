@@ -8,13 +8,11 @@ namespace Musoq.Parser;
 
 public partial class Parser
 {
-    private Node ComposeQuantifiedSubquery(Node left, TokenType operatorType)
+    private Node ComposeQuantifiedSubquery(Node left, TokenType operatorType, TokenType quantifier)
     {
         using var sourceRegion = _sourceCapture?.Begin(Syntax.SyntaxKind.Subquery, Current);
         var outerAlias = GetSingleQuantifiedOuterAlias();
-        var quantifierToken = Current;
-        var quantifier = quantifierToken.TokenType;
-        Consume(quantifier);
+        var quantifierToken = ConsumeAndGetToken();
         var openingParenthesis = ConsumeAndGetToken(TokenType.LeftParenthesis);
 
         if (Current.TokenType != TokenType.Select && Current.TokenType != TokenType.From)
@@ -54,7 +52,11 @@ public partial class Parser
 
     private static Node QualifyQuantifiedColumn(Node node, string? alias)
     {
-        if (node is not IdentifierNode identifier || string.IsNullOrEmpty(alias))
+        if (
+            node is not IdentifierNode identifier
+            || node is AccessObjectArrayNode or AccessObjectKeyNode
+            || string.IsNullOrEmpty(alias)
+        )
             return node;
 
         return new AccessColumnNode(
@@ -87,6 +89,7 @@ public partial class Parser
         };
     }
 
-    private static bool IsQuantifiedSubqueryToken(TokenType tokenType) =>
-        tokenType is TokenType.Any or TokenType.Some or TokenType.All;
+    private bool TryGetSubqueryQuantifier(out TokenType quantifier) =>
+        SqlKeywordTokenFacts.TryGetQuantifier(Current, out quantifier)
+        && (Current is not FunctionToken || PeekSignificantToken(2).TokenType is TokenType.Select or TokenType.From);
 }

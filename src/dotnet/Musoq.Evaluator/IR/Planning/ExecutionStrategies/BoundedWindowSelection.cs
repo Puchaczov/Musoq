@@ -38,7 +38,7 @@ internal static class BoundedWindowSelection
         };
     }
 
-    private static bool IsIntegralBound(object? value) =>
+    internal static bool IsIntegralBound(object? value) =>
         value is byte or sbyte or short or ushort or int or uint or long;
 
     internal static bool CanReusePeers(WindowRegistration registration)

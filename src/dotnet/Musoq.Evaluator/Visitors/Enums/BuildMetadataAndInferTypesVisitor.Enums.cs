@@ -110,6 +110,9 @@ public partial class BuildMetadataAndInferTypesVisitor
 
         switch (node)
         {
+            case Helpers.Subqueries.SubqueryParameterNode { EnumType: { } captured }:
+                descriptor = captured;
+                return true;
             case FieldNode field:
                 return TryGetEnumExpressionType(field.Expression, out descriptor);
             case ThenNode then:

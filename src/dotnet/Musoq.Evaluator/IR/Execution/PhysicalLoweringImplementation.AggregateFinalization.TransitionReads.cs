@@ -18,6 +18,7 @@ internal sealed partial class PhysicalLoweringImplementation
         );
         if (_shapeResolver.ScriptValues.HasGeneratedStorage || _shapeResolver.InlineRecords.Carriers.Any())
             expression = new NativeScriptGenericBinding(_shapeResolver.ScriptValues).RewriteExpression(expression);
+        expression = CollectionStorageTypes.BindProjectedRead(expression);
         if (
             expression is not ExecutionFieldRead fieldRead
             || fieldRead.AccessStrategy != null

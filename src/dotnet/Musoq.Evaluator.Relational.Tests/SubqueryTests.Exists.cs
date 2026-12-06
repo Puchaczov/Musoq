@@ -8,6 +8,37 @@ namespace Musoq.Evaluator.Tests;
 public partial class SubqueryTests
 {
     [TestMethod]
+    public void ExistsShouldEvaluateQualifiedMethodAgainstItsInnerSource()
+    {
+        const string sql = """
+            select o.K,exists(select i.K from values {(K:-1),(K:-1),(K:3),(K:null)} i
+                              where i.Abs(i.K)=o.K) as M from values {(K:1),(K:1),(K:2),(K:null)} o
+            """;
+        AssertQueryRows(sql, [1, true], [1, true], [2, false], [null, false]);
+    }
+
+    [TestMethod]
+    [DataRow("intersect", true)]
+    [DataRow("except", false)]
+    public void ExistsShouldBindAnOuterValueUsedByASetKey(string operation, bool expected)
+    {
+        var sql =
+            $"select exists (select o.K as V from values {{(I:1)}} i {operation} (V) "
+            + "select 1 as V from values {(J:1)} j) as E from values {(K:1)} o";
+        AssertQueryRows(sql, [expected]);
+    }
+
+    [TestMethod]
+    public void ExistsSetFilterShouldRetainEachMatchingOuterRow()
+    {
+        const string sql = """
+            select o.K from values {(K:1),(K:1),(K:2),(K:null)} o
+            where exists (select o.K as V from values {(N:1)} i intersect (V) select j.N from values {(N:1)} j)
+            """;
+        AssertQueryRows(sql, [1], [1]);
+    }
+
+    [TestMethod]
     public void WhenExistsSubquery_IsUncorrelatedAndNonEmpty_ShouldUseLeftSemiJoin()
     {
         const string query = (

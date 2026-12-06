@@ -1,9 +1,32 @@
+using System.Linq;
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Musoq.Targets.CSharpClr;
 
 public sealed partial class CSharpRenderer
 {
+    private void AddCompatibleExecutionMember(MemberDeclarationSyntax classMember)
+    {
+        var memberIdentity = CreateClassMemberIdentity(classMember);
+        var existingMember = _context
+            .ClassMembers.OfType<MemberDeclarationSyntax>()
+            .FirstOrDefault(member => CreateClassMemberIdentity(member) == memberIdentity);
+        if (existingMember != null)
+        {
+            if (!existingMember.IsEquivalentTo(classMember))
+            {
+                throw new InvalidOperationException(
+                    $"Generated execution member '{memberIdentity}' has conflicting profiled and unprofiled declarations."
+                );
+            }
+
+            return;
+        }
+
+        _context.AddClassMember(classMember);
+    }
+
     private bool TryCreateTableShapeStreamingMethods(
         ExecutionPlan plan,
         ExecutionCSharpRenderer profiledRenderer,

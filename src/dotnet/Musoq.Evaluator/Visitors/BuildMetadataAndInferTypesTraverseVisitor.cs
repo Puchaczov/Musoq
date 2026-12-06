@@ -87,6 +87,11 @@ public partial class BuildMetadataAndInferTypesTraverseVisitor(IAwareExpressionV
             )
         )
         {
+            if (
+                Visitor is BuildMetadataAndInferTypesVisitor metadata
+                && metadata.TryBindOuterLiteralIndex(qualifiedColumn, ident.Name)
+            )
+                return;
             Visit(new AccessColumnNode(qualifiedColumn.Name, ident.Name, ident.SpanOrEmpty()));
             return;
         }

@@ -103,7 +103,8 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         var content = ReadSample("K16_TypedIndexedValues.cs").Content;
 
         Assert.Contains("GetTypedReadOnlyListElement<int[], int>", content);
-        Assert.Contains("GetTypedDictionaryValue<Dictionary<string, decimal>, string, decimal>", content);
+        Assert.Contains("GetOptionalReadOnlyDictionaryValue<Dictionary<string, decimal>, decimal>", content);
+        Assert.Contains("new Column(\"MissingCost\", typeof(decimal?), 5)", content);
         Assert.DoesNotContain("GetIndexedElement(", content);
         Assert.DoesNotContain("MethodInfo.Invoke", content);
     }

@@ -9,6 +9,18 @@ namespace Musoq.Parser.Tests;
 public class ParserUnpivotTests
 {
     [TestMethod]
+    public void Unpivot_ShouldChooseAnOutputAliasOutsideBothJoinedSourceAliases()
+    {
+        const string sql = """
+            unpivot values {(N:1)} __unpivot inner join values {(N:2)} __unpivot_ on 1=1
+            on Label in (__unpivot.N) using Value
+            """;
+        var source = AssertUnpivot(GetSingleQuery(Parse(sql)).From);
+        Assert.AreNotEqual("__unpivot", source.Alias);
+        Assert.AreNotEqual("__unpivot_", source.Alias);
+    }
+
+    [TestMethod]
     public void Unpivot_ShouldParseSourceEntriesKeepAndPostClauses()
     {
         var root = Parse(

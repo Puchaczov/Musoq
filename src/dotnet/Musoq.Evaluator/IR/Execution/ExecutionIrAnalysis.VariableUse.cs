@@ -5,17 +5,6 @@ namespace Musoq.Evaluator.IR.Execution;
 
 internal static partial class ExecutionIrAnalysis
 {
-    internal static bool IsVariableUsedAfter(IReadOnlyList<ExecutionNode> nodes, int index, string variableName)
-    {
-        for (var nextIndex = index + 1; nextIndex < nodes.Count; nextIndex++)
-        {
-            if (ContainsVariableUse(nodes[nextIndex], variableName))
-                return true;
-        }
-
-        return false;
-    }
-
     internal static bool ContainsVariableUse(ExecutionBlock block, string variableName)
     {
         var visitor = new VariableUseNodeVisitor(variableName);
@@ -36,15 +25,22 @@ internal static partial class ExecutionIrAnalysis
         return false;
     }
 
-    internal static bool ContainsVariableUse(ExecutionExpression? expression, string variableName)
+    internal static bool ContainsVariableUse(
+        ExecutionExpression? expression,
+        string variableName,
+        bool includeFieldAliases = false
+    )
     {
-        var visitor = new VariableUseExpressionVisitor(variableName);
+        var visitor = new VariableUseExpressionVisitor(variableName, includeFieldAliases);
         return !ExecutionIrTraversal.VisitExpressions(expression, ref visitor);
     }
 
-    private readonly struct VariableUseExpressionVisitor(string name) : IExecutionExpressionVisitor
+    private readonly struct VariableUseExpressionVisitor(string name, bool includeFieldAliases)
+        : IExecutionExpressionVisitor
     {
-        public bool Visit(ExecutionExpression expression) => !ExpressionUsesVariable(expression, name);
+        public bool Visit(ExecutionExpression expression) =>
+            !ExpressionUsesVariable(expression, name)
+            && !(includeFieldAliases && expression is ExecutionFieldRead read && read.Alias == name);
     }
 
     private readonly struct VariableUseNodeVisitor(string name) : IExecutionNodeVisitor

@@ -423,7 +423,7 @@ public sealed partial class ExecutionCSharpRenderer
         var session = context.Session;
         var previousDeclaredStoredRowsCaches = session.DeclaredStoredRowsCaches;
         var previousUseQueryRunContext = session.UseQueryRunContext;
-        session.DeclaredStoredRowsCaches = new HashSet<int>(previousDeclaredStoredRowsCaches);
+        session.DeclaredStoredRowsCaches = new Dictionary<int, string>(previousDeclaredStoredRowsCaches);
         session.UseQueryRunContext = false;
 
         try

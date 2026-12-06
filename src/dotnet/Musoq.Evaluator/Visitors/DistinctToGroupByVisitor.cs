@@ -29,6 +29,7 @@ public class DistinctToGroupByVisitor : CloneQueryVisitor
         if (
             select is { IsDistinct: true }
             && groupBy == null
+            && qualify == null
             && !ParserNodeChildTraversal.ContainsProjectionCall(select)
             && (
                 ParserNodeChildTraversal.Contains<IdentifierNode>(select)

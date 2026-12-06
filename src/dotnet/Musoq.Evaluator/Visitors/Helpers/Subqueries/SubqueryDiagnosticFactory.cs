@@ -11,6 +11,13 @@ internal static class SubqueryDiagnosticFactory
 {
     private const string VisitorName = "SubqueryToCteRewriteVisitor";
 
+    internal static VisitorException InvalidHavingGroupReference(Node node) =>
+        InvalidSubquery(
+            "HAVING predicate subquery rewrite",
+            "Predicate subqueries in HAVING can be decorrelated before grouping only when they reference grouping keys. Predicates that depend on non-grouped row values require aggregate-phase APPLY lowering.",
+            node
+        );
+
     internal static bool IsInvalidSubquery(VisitorException exception) =>
         exception.Code == DiagnosticCode.MQ2024_InvalidSubquery;
 

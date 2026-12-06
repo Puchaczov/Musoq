@@ -9,6 +9,52 @@ namespace Musoq.Evaluator.Tests;
 public sealed partial class LibraryExecutionProviderQueryTests
 {
     [TestMethod]
+    [DataRow("Map['Zero']")]
+    [DataRow("Mutable['zero_key']")]
+    public void MissingDictionaryValueShouldRemainDistinctFromStoredZero(string access)
+    {
+        var stored = new Dictionary<string, int> { ["Zero"] = 0, ["zero_key"] = 0 };
+        var empty = new Dictionary<string, int>();
+        NumericMapRow[] rows = [new(1, stored, stored), new(2, empty, empty), new(2, empty, empty), new(3, null, null)];
+        var select = $"select Id,{access} as V from #schema.first()";
+        using var query = CreateAndRunVirtualMachine<NumericMapRow, LibraryBase>(select, rows);
+        using var result = query.Run(TestContext.CancellationToken);
+        TableMaterializationTestHelper.AssertColumns(result, ("Id", typeof(int)), ("V", typeof(int?)));
+        TableMaterializationTestHelper.AssertRowsUnordered(result, [1, 0], [2, null], [2, null], [3, null]);
+    }
+
+    [TestMethod]
+    public void ZeroComparisonShouldExcludeRowsWithMissingDictionaryKeys()
+    {
+        var stored = new Dictionary<string, int> { ["Zero"] = 0 };
+        var empty = new Dictionary<string, int>();
+        NumericMapRow[] rows = [new(1, stored, stored), new(2, empty, empty), new(2, empty, empty)];
+        const string sql = "select Id from #schema.first() where Map['Zero']=0";
+        using var query = CreateAndRunVirtualMachine<NumericMapRow, LibraryBase>(sql, rows);
+        using var result = query.Run(TestContext.CancellationToken);
+        TableMaterializationTestHelper.AssertRowsUnordered(result, [1]);
+    }
+
+    [TestMethod]
+    public void ReadOnlyDictionaryShouldPreservePunctuationInLiteralKeys()
+    {
+        const string sql = """
+            select ChildrenByName['key_name'].Value,ChildrenByName[r'''A'''].Value,ChildrenByName['a]b'].Value
+            from #schema.first()
+            """;
+        var keys = new Dictionary<string, IndexedChild>
+        {
+            ["key_name"] = new(7),
+            ["'A'"] = new(11),
+            ["a]b"] = new(13),
+        };
+        IndexedParent[] rows = [new(1, null, keys)];
+        using var query = CreateAndRunVirtualMachine<IndexedParent, LibraryBase>(sql, rows);
+        using var result = query.Run(TestContext.CancellationToken);
+        TableMaterializationTestHelper.AssertRowsUnordered(result, [7, 11, 13]);
+    }
+
+    [TestMethod]
     public void TypedIndexedMembers_WhenElementsAreMissing_ShouldPreserveNativeDefaults()
     {
         const string query = IndexedMembersQuery;

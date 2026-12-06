@@ -5,6 +5,23 @@ namespace Musoq.Evaluator.Tests;
 public sealed partial class JoinSemiAntiCrossJoinTests
 {
     [TestMethod]
+    [DataRow("semi")]
+    [DataRow("anti")]
+    public void MaterializedJoinShouldFindKeysFromEarlierCte(string join)
+    {
+        var sql = $$"""
+            with rb as (select r.K from values {(K:1),(K:1),(K:null)} r),
+                 m as (select l.K from values {(K:1),(K:1),(K:2),(K:null)} l {{join}} join rb r on l.K=r.K)
+            select m.K from m
+            """;
+        using var table = RunJoinQuery(sql);
+        if (join == "semi")
+            TableMaterializationTestHelper.AssertRowsUnordered(table, [1], [1]);
+        else
+            TableMaterializationTestHelper.AssertRowsUnordered(table, [2], [null]);
+    }
+
+    [TestMethod]
     public void SemiJoin_WhenRightSideHasDuplicateMatches_ShouldReturnEachLeftRowOnce()
     {
         var table = RunJoinQuery("select a.Name from #A.entities() a semi join #B.entities() b on a.Id = b.Id");

@@ -68,7 +68,9 @@ internal sealed partial class PhysicalLoweringImplementation
             FieldNullability.Unknown,
             new GeneratedFieldAccess(CreateGeneratedFieldName(field.OutputName, field.OutputIndex, usedFieldNames)),
             storageType == columnType ? null : columnType,
-            sourceReadType: columnType,
+            sourceReadType: CollectionStorageTypes.UsesCollectionInterface(columnType, storageType)
+                ? storageType
+                : columnType,
             enumType: field.Expression.EnumType
         )
         {
@@ -86,7 +88,7 @@ internal sealed partial class PhysicalLoweringImplementation
             : binding;
     }
 
-    private static string? TryResolveGeneratedTypeName(
+    private string? TryResolveGeneratedTypeName(
         ExecutionExpression expression,
         IReadOnlyDictionary<string, RowShape> sourceLookup
     )
@@ -122,6 +124,20 @@ internal sealed partial class PhysicalLoweringImplementation
                 : null;
         }
 
+        if (expression is ExecutionFieldRead { AccessStrategy: GeneratedRowNestedAccess nested })
+        {
+            var root = sourceShape.Fields.FirstOrDefault(field =>
+                field.AccessStrategy is GeneratedFieldAccess access && access.FieldName == nested.FieldName
+                || field.Name == nested.FieldName
+            );
+            if (
+                root?.GeneratedTypeName is { } rootTypeName
+                && _shapeResolver.ScriptValues.ResolveMemberStorageTypeName(rootTypeName, nested.PropertyPath)
+                    is { } memberTypeName
+            )
+                return memberTypeName;
+        }
+
         if (expression is ExecutionFieldRead { GeneratedTypeName: { Length: > 0 } expressionGeneratedTypeName })
             return CanUseGeneratedTypeName(returnType) ? expressionGeneratedTypeName : null;
 
@@ -152,17 +168,17 @@ internal sealed partial class PhysicalLoweringImplementation
 
     private static Type ResolveProjectedFieldType(ExecutionExpression expression)
     {
-        if (!ShouldLiftNullableProjection(expression))
-            return expression.ReturnType.ResolveClrType();
-
-        return typeof(Nullable<>).MakeGenericType(expression.ReturnType.ResolveClrType());
+        var type = expression.ReturnType.ResolveClrType();
+        return ShouldLiftNullableProjection(expression) ? typeof(Nullable<>).MakeGenericType(type) : type;
     }
 
     private static Type ResolveProjectedFieldStorageType(ExecutionExpression expression, Type columnType)
     {
-        return expression is ExecutionBinary binary && IsNullableTemporalSubtraction(binary)
-            ? typeof(TimeSpan?)
-            : columnType;
+        if (expression is ExecutionBinary binary && IsNullableTemporalSubtraction(binary))
+            return typeof(TimeSpan?);
+
+        var sourceType = CollectionStorageTypes.ReadType(expression).ResolveClrType();
+        return CollectionStorageTypes.UsesCollectionInterface(columnType, sourceType) ? sourceType : columnType;
     }
 
     private static bool ShouldLiftNullableProjection(ExecutionExpression expression)

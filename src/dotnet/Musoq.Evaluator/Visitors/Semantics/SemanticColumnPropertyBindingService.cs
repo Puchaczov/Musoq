@@ -104,24 +104,31 @@ internal sealed class SemanticColumnPropertyBindingService(
             var property = parentType.GetProperty(propertyName);
             if (property is not null)
                 return property;
-            foreach (var contract in parentType.GetInterfaces().Prepend(parentType))
-            {
-                if (!contract.IsGenericType)
-                    continue;
-                var definition = contract.GetGenericTypeDefinition();
-                if (definition != typeof(IReadOnlyDictionary<,>) && definition != typeof(IDictionary<,>))
-                    continue;
-                var arguments = contract.GetGenericArguments();
-                if (arguments[0] == typeof(string) && ConcreteValueShape.FindUnresolvedValueType(arguments[1]) is null)
-                    return new ExpandoObjectPropertyInfo(propertyName, arguments[1]);
-            }
-            return null;
+            return GetStringDictionaryValueType(parentType) is { } valueType
+                ? new ExpandoObjectPropertyInfo(propertyName, valueType)
+                : null;
         }
         catch (Exception ex) when (ex is AmbiguousMatchException or ArgumentException)
         {
             error = ex;
             return null;
         }
+    }
+
+    internal static Type? GetStringDictionaryValueType(Type type)
+    {
+        foreach (var contract in type.GetInterfaces().Prepend(type))
+        {
+            if (!contract.IsGenericType)
+                continue;
+            var definition = contract.GetGenericTypeDefinition();
+            if (definition != typeof(IReadOnlyDictionary<,>) && definition != typeof(IDictionary<,>))
+                continue;
+            var arguments = contract.GetGenericArguments();
+            if (arguments[0] == typeof(string) && ConcreteValueShape.FindUnresolvedValueType(arguments[1]) is null)
+                return arguments[1];
+        }
+        return null;
     }
 
     public bool HasTypedParentForArrayAccess(Node? parentNode)

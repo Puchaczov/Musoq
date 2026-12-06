@@ -6,6 +6,42 @@ namespace Musoq.Evaluator.Tests;
 [global::Musoq.Tests.Common.CultureTestClass]
 public class GroupedWindowAggregateTests : BasicEntityTestBase
 {
+    private const string GroupedKeys = " from values {(G:1),(G:1),(G:2),(G:null)} o group by o.G";
+    private const string CountForGroup = "(select Count(*) from values {(I:1),(I:1),(I:2)} i where i.I=o.G)";
+
+    [TestMethod]
+    [DataRow("qualify Rank() over (order by " + CountForGroup + " desc)=1")]
+    [DataRow("window w as (order by " + CountForGroup + " desc) qualify Rank() over w=1")]
+    public void QualifyRankingByScalarCountShouldReadTheCurrentGroup(string clause)
+    {
+        using var compiled = CreateAndRunVirtualMachine(
+            "select o.G" + GroupedKeys + " " + clause,
+            CreateSingleSource()
+        );
+        using var table = compiled.Run(TestContext.CancellationToken);
+        TableMaterializationTestHelper.AssertRowsUnordered(table, [1]);
+    }
+
+    [TestMethod]
+    [DataRow("Rank() over w", " window w as (order by " + CountForGroup + " desc)")]
+    [DataRow("Rank() over (order by " + CountForGroup + " desc)", "")]
+    public void WindowRankingByScalarCountShouldReadTheCurrentGroup(string ranking, string window)
+    {
+        var sql = "select o.G," + ranking + " as R" + GroupedKeys + window;
+        using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
+        using var table = compiled.Run(TestContext.CancellationToken);
+        TableMaterializationTestHelper.AssertRowsUnordered(table, [1, 1L], [2, 2L], [null, 3L]);
+    }
+
+    [TestMethod]
+    public void SortingGroupsByAnUnselectedScalarCountShouldUseTheGroupKey()
+    {
+        var sql = "select o.G" + GroupedKeys + " order by " + CountForGroup + " desc";
+        using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
+        using var table = compiled.Run(TestContext.CancellationToken);
+        TableMaterializationTestHelper.AssertRowsInOrder(table, [1], [2], [null]);
+    }
+
     [TestMethod]
     public void RankingDistinguishesIntegralAndDecimalDivision()
     {

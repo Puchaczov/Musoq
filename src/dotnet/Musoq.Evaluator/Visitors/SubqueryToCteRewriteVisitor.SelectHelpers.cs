@@ -39,26 +39,18 @@ public partial class SubqueryToCteRewriteVisitor
         };
     }
 
-    private static bool ShouldRenameSubqueryOutput(FieldNode field)
-    {
-        return field
+    private static bool ShouldRenameSubqueryOutput(FieldNode field) =>
+        field
             is { HasExplicitFieldName: false, Expression: DotNode or AccessColumnNode { Alias: not null and not "" } };
-    }
 
     private static QueryNode RenameSelectColumn(QueryNode query, string newAlias)
     {
-        var originalField = query.Select.Fields[0];
-        var renamedField = new FieldNode(originalField.Expression, originalField.FieldOrder, newAlias);
-        var newFields = new FieldNode[query.Select.Fields.Length];
-        newFields[0] = renamedField;
-
-        for (var i = 1; i < query.Select.Fields.Length; i++)
-            newFields[i] = query.Select.Fields[i];
-
-        var newSelect = new SelectNode(newFields, query.Select.IsDistinct);
+        FieldNode[] newFields = [.. query.Select.Fields];
+        var field = newFields[0];
+        newFields[0] = new FieldNode(field.Expression, field.FieldOrder, newAlias, field.Span);
 
         return new QueryNode(
-            newSelect,
+            new SelectNode(newFields, query.Select.IsDistinct),
             query.From,
             query.Where,
             query.GroupBy,

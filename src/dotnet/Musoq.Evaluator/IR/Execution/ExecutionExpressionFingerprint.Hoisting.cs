@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using Musoq.Evaluator.IR.Execution.Facts;
 
 namespace Musoq.Evaluator.IR.Execution;
 
@@ -21,6 +22,8 @@ internal static partial class ExecutionExpressionFingerprint
             ExecutionBinary binary =>
                 $"binary:{binary.Kind}:{ForHoist(binary.Left)}:{ForHoist(binary.Right)}:{HoistType(binary.ReturnType)}",
             ExecutionUnary unary => $"unary:{unary.Kind}:{ForHoist(unary.Operand)}:{HoistType(unary.ReturnType)}",
+            ExecutionCoalesce => HoistConditional("coalesce", expression),
+            ExecutionCaseWhen => HoistConditional("case", expression),
             ExecutionMethodCall methodCall => HoistMethodCall(methodCall),
             ExecutionStrictCast strictCast =>
                 $"cast:{ForHoist(strictCast.Expression)}:{strictCast.TargetTypeName}:{HoistType(strictCast.ReturnType)}",
@@ -102,6 +105,18 @@ internal static partial class ExecutionExpressionFingerprint
             builder.Append(ForHoist(argument)).Append(';');
         builder.Append(":result:").Append(HoistType(aggregateCall.ReturnType));
         return builder.ToString();
+    }
+
+    private static string HoistConditional(string kind, ExecutionExpression expression)
+    {
+        var key = new StringBuilder(kind).Append(':').Append(HoistType(expression.ReturnType));
+        var children = new ExecutionExpressionChildCursor(expression);
+        while (children.MoveNext())
+        {
+            var part = ForHoist(children.Current);
+            key.Append(':').Append(part.Length.ToString(CultureInfo.InvariantCulture)).Append(':').Append(part);
+        }
+        return key.ToString();
     }
 
     private static string HoistMethodCall(ExecutionMethodCall methodCall)

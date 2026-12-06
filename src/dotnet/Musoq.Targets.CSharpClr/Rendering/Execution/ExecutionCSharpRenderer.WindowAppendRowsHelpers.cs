@@ -307,7 +307,7 @@ public sealed partial class ExecutionCSharpRenderer
         foreach (var variableName in CollectDeclaredVariableNames(loop.Body))
             excludedNames.Add(variableName);
         var captures = new Dictionary<string, CapturedLocal>(StringComparer.Ordinal);
-        AddHashJoinBodyHelperCaptures(loop.Body, excludedNames, captures);
+        AddHashJoinBodyHelperCaptures(loop, excludedNames, captures);
         return captures.Values.ToArray();
     }
 

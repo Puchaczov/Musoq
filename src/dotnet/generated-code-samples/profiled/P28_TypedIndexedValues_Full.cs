@@ -35,16 +35,16 @@ ExecutionPlan [compiled]
       Last: int <- field Last
       Missing: int <- field Missing
       NullableAmount: decimal? <- field NullableAmount
-      Cost: decimal <- field Cost
-      MissingCost: decimal <- field MissingCost
+      Cost: decimal? <- field Cost
+      MissingCost: decimal? <- field MissingCost
       __ordinal: int <- field __ordinal
     Generated [ResultRow0]
       Position: int <- field Position
       Last: int <- field Last
       Missing: int <- field Missing
       NullableAmount: decimal? <- field NullableAmount
-      Cost: decimal <- field Cost
-      MissingCost: decimal <- field MissingCost
+      Cost: decimal? <- field Cost
+      MissingCost: decimal? <- field MissingCost
 
   Body
     PhaseBoundary [Begin]
@@ -55,7 +55,7 @@ ExecutionPlan [compiled]
     ChunkedForEach [ko3iko in ko3ikoRows]
       Let [numbers: int[] = ko3iko.Numbers]
       Let [costs: Dictionary<string, decimal> = ko3iko.Costs]
-      AppendRecord [resultOrderRecords <- ResultRow0WithSortKeys(Position: ko3iko.Position, Last: GetTypedReadOnlyListElement(numbers, -1), Missing: GetTypedReadOnlyListElement(numbers, 8), NullableAmount: GetTypedReadOnlyListElement(ko3iko.Amounts, 1), Cost: GetTypedDictionaryValue(costs, 'present'), MissingCost: GetTypedDictionaryValue(costs, 'missing'))]
+      AppendRecord [resultOrderRecords <- ResultRow0WithSortKeys(Position: ko3iko.Position, Last: GetTypedReadOnlyListElement(numbers, -1), Missing: GetTypedReadOnlyListElement(numbers, 8), NullableAmount: GetTypedReadOnlyListElement(ko3iko.Amounts, 1), Cost: GetOptionalReadOnlyDictionaryValue(costs, 'present'), MissingCost: GetOptionalReadOnlyDictionaryValue(costs, 'missing'))]
     OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by Position ASC]
     TransferOwnedRows [resultOrderRecords -> result: ResultRow0WithSortKeys]
     ReturnDeferredTable [result: ResultRow0WithSortKeys from owned buffer resultOrderRecords]
@@ -90,8 +90,8 @@ namespace GeneratedSample_P28_TypedIndexedValues_Full
             new Column("Last", typeof(int), 1),
             new Column("Missing", typeof(int), 2),
             new Column("NullableAmount", typeof(decimal?), 3),
-            new Column("Cost", typeof(decimal), 4),
-            new Column("MissingCost", typeof(decimal), 5)
+            new Column("Cost", typeof(decimal?), 4),
+            new Column("MissingCost", typeof(decimal?), 5)
         };
         private static readonly IReadOnlyCollection<ISchemaColumn> __schemaColumns_compiled_ko3iko_0 = Array.AsReadOnly(new ISchemaColumn[] { new Column("Position", typeof(int), 0), new Column("Numbers", typeof(int[]), 1), new Column("Amounts", typeof(decimal? []), 2), new Column("Costs", typeof(Dictionary<string, decimal>), 3) });
         public ILogger Logger { get; set; }
@@ -166,7 +166,7 @@ namespace GeneratedSample_P28_TypedIndexedValues_Full
                                 var ko3iko = ko3ikoChunkViewArray[ko3ikoChunkViewOffset + ko3ikoIndex];
                                 int[] numbers = ko3iko.Numbers;
                                 Dictionary<string, decimal> costs = ko3iko.Costs;
-                                resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, -1), (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, 8), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<decimal? [], decimal?>(ko3iko.Amounts, 1), (decimal)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedDictionaryValue<Dictionary<string, decimal>, string, decimal>(costs, "present"), (decimal)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedDictionaryValue<Dictionary<string, decimal>, string, decimal>(costs, "missing"), resultOrderRecords.Count));
+                                resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, -1), (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, 8), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<decimal? [], decimal?>(ko3iko.Amounts, 1), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetOptionalReadOnlyDictionaryValue<Dictionary<string, decimal>, decimal>(costs, "present"), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetOptionalReadOnlyDictionaryValue<Dictionary<string, decimal>, decimal>(costs, "missing"), resultOrderRecords.Count));
                             }
 
                             continue;
@@ -185,7 +185,7 @@ namespace GeneratedSample_P28_TypedIndexedValues_Full
                                 var ko3iko = ko3ikoChunkViewList[ko3ikoChunkViewOffset + ko3ikoIndex];
                                 int[] numbers = ko3iko.Numbers;
                                 Dictionary<string, decimal> costs = ko3iko.Costs;
-                                resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, -1), (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, 8), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<decimal? [], decimal?>(ko3iko.Amounts, 1), (decimal)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedDictionaryValue<Dictionary<string, decimal>, string, decimal>(costs, "present"), (decimal)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedDictionaryValue<Dictionary<string, decimal>, string, decimal>(costs, "missing"), resultOrderRecords.Count));
+                                resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, -1), (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, 8), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<decimal? [], decimal?>(ko3iko.Amounts, 1), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetOptionalReadOnlyDictionaryValue<Dictionary<string, decimal>, decimal>(costs, "present"), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetOptionalReadOnlyDictionaryValue<Dictionary<string, decimal>, decimal>(costs, "missing"), resultOrderRecords.Count));
                             }
 
                             continue;
@@ -202,7 +202,7 @@ namespace GeneratedSample_P28_TypedIndexedValues_Full
                         var ko3iko = ko3ikoChunk[ko3ikoIndex];
                         int[] numbers = ko3iko.Numbers;
                         Dictionary<string, decimal> costs = ko3iko.Costs;
-                        resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, -1), (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, 8), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<decimal? [], decimal?>(ko3iko.Amounts, 1), (decimal)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedDictionaryValue<Dictionary<string, decimal>, string, decimal>(costs, "present"), (decimal)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedDictionaryValue<Dictionary<string, decimal>, string, decimal>(costs, "missing"), resultOrderRecords.Count));
+                        resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, -1), (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, 8), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<decimal? [], decimal?>(ko3iko.Amounts, 1), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetOptionalReadOnlyDictionaryValue<Dictionary<string, decimal>, decimal>(costs, "present"), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetOptionalReadOnlyDictionaryValue<Dictionary<string, decimal>, decimal>(costs, "missing"), resultOrderRecords.Count));
                     }
                 }
 
@@ -286,7 +286,7 @@ namespace GeneratedSample_P28_TypedIndexedValues_Full
                                         __op29OutputRows++;
                                         int[] numbers = ko3iko.Numbers;
                                         Dictionary<string, decimal> costs = ko3iko.Costs;
-                                        resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, -1), (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, 8), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<decimal? [], decimal?>(ko3iko.Amounts, 1), (decimal)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedDictionaryValue<Dictionary<string, decimal>, string, decimal>(costs, "present"), (decimal)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedDictionaryValue<Dictionary<string, decimal>, string, decimal>(costs, "missing"), resultOrderRecords.Count));
+                                        resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, -1), (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, 8), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<decimal? [], decimal?>(ko3iko.Amounts, 1), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetOptionalReadOnlyDictionaryValue<Dictionary<string, decimal>, decimal>(costs, "present"), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetOptionalReadOnlyDictionaryValue<Dictionary<string, decimal>, decimal>(costs, "missing"), resultOrderRecords.Count));
                                         __op32OutputRows += 1;
                                     }
 
@@ -308,7 +308,7 @@ namespace GeneratedSample_P28_TypedIndexedValues_Full
                                         __op29OutputRows++;
                                         int[] numbers = ko3iko.Numbers;
                                         Dictionary<string, decimal> costs = ko3iko.Costs;
-                                        resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, -1), (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, 8), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<decimal? [], decimal?>(ko3iko.Amounts, 1), (decimal)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedDictionaryValue<Dictionary<string, decimal>, string, decimal>(costs, "present"), (decimal)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedDictionaryValue<Dictionary<string, decimal>, string, decimal>(costs, "missing"), resultOrderRecords.Count));
+                                        resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, -1), (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, 8), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<decimal? [], decimal?>(ko3iko.Amounts, 1), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetOptionalReadOnlyDictionaryValue<Dictionary<string, decimal>, decimal>(costs, "present"), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetOptionalReadOnlyDictionaryValue<Dictionary<string, decimal>, decimal>(costs, "missing"), resultOrderRecords.Count));
                                         __op32OutputRows += 1;
                                     }
 
@@ -328,7 +328,7 @@ namespace GeneratedSample_P28_TypedIndexedValues_Full
                                 __op29OutputRows++;
                                 int[] numbers = ko3iko.Numbers;
                                 Dictionary<string, decimal> costs = ko3iko.Costs;
-                                resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, -1), (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, 8), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<decimal? [], decimal?>(ko3iko.Amounts, 1), (decimal)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedDictionaryValue<Dictionary<string, decimal>, string, decimal>(costs, "present"), (decimal)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedDictionaryValue<Dictionary<string, decimal>, string, decimal>(costs, "missing"), resultOrderRecords.Count));
+                                resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, -1), (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, 8), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<decimal? [], decimal?>(ko3iko.Amounts, 1), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetOptionalReadOnlyDictionaryValue<Dictionary<string, decimal>, decimal>(costs, "present"), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetOptionalReadOnlyDictionaryValue<Dictionary<string, decimal>, decimal>(costs, "missing"), resultOrderRecords.Count));
                                 __op32OutputRows += 1;
                             }
                         }
@@ -386,7 +386,7 @@ namespace GeneratedSample_P28_TypedIndexedValues_Full
 
         private sealed class ResultRow0 : Row
         {
-            public ResultRow0(int __value0, int __value1, int __value2, decimal? __value3, decimal __value4, decimal __value5)
+            public ResultRow0(int __value0, int __value1, int __value2, decimal? __value3, decimal? __value4, decimal? __value5)
             {
                 Position = __value0;
                 Last = __value1;
@@ -396,11 +396,11 @@ namespace GeneratedSample_P28_TypedIndexedValues_Full
                 MissingCost = __value5;
             }
 
-            public decimal Cost { get; private set; }
+            public decimal? Cost { get; private set; }
             public override int Count => 6;
             public int Last { get; private set; }
             public int Missing { get; private set; }
-            public decimal MissingCost { get; private set; }
+            public decimal? MissingCost { get; private set; }
             public decimal? NullableAmount { get; private set; }
             public int Position { get; private set; }
 
@@ -412,8 +412,8 @@ namespace GeneratedSample_P28_TypedIndexedValues_Full
                     1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.Last = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<int, T>(value)),
                     2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.Missing = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<int, T>(value)),
                     3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.NullableAmount = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.Cost = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    5 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.MissingCost = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.Cost = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal?, T>(value)),
+                    5 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.MissingCost = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal?, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
                 });
             }
@@ -424,8 +424,8 @@ namespace GeneratedSample_P28_TypedIndexedValues_Full
                 1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.Last),
                 2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.Missing),
                 3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.NullableAmount),
-                4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.Cost),
-                5 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.MissingCost),
+                4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.Cost),
+                5 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.MissingCost),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
             public override bool HasColumn(string name) => name switch
@@ -452,7 +452,7 @@ namespace GeneratedSample_P28_TypedIndexedValues_Full
 
         private sealed class ResultRow0WithSortKeys : Row
         {
-            public ResultRow0WithSortKeys(int Position, int Last, int Missing, decimal? NullableAmount, decimal Cost, decimal MissingCost, int __ordinal)
+            public ResultRow0WithSortKeys(int Position, int Last, int Missing, decimal? NullableAmount, decimal? Cost, decimal? MissingCost, int __ordinal)
             {
                 this.Position = Position;
                 this.Last = Last;
@@ -463,11 +463,11 @@ namespace GeneratedSample_P28_TypedIndexedValues_Full
                 this.__ordinal = __ordinal;
             }
 
-            public decimal Cost { get; private set; }
+            public decimal? Cost { get; private set; }
             public override int Count => 6;
             public int Last { get; private set; }
             public int Missing { get; private set; }
-            public decimal MissingCost { get; private set; }
+            public decimal? MissingCost { get; private set; }
             public decimal? NullableAmount { get; private set; }
             public int Position { get; private set; }
             public int __ordinal { get; private set; }
@@ -480,8 +480,8 @@ namespace GeneratedSample_P28_TypedIndexedValues_Full
                     1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.Last = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<int, T>(value)),
                     2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.Missing = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<int, T>(value)),
                     3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.NullableAmount = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.Cost = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    5 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.MissingCost = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.Cost = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal?, T>(value)),
+                    5 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.MissingCost = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal?, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
                 });
             }
@@ -492,8 +492,8 @@ namespace GeneratedSample_P28_TypedIndexedValues_Full
                 1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.Last),
                 2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.Missing),
                 3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.NullableAmount),
-                4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.Cost),
-                5 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.MissingCost),
+                4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.Cost),
+                5 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.MissingCost),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
             public override bool HasColumn(string name) => name switch

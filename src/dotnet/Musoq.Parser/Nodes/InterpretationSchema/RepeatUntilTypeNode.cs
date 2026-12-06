@@ -97,7 +97,7 @@ public class RepeatUntilTypeNode : TypeAnnotationNode
     public override string ToString()
     {
         return StopKind == RepeatUntilStopKind.EndOfInput
-            ? $"{ElementType} repeat until eof"
-            : $"{ElementType} repeat until {Condition}";
+            ? $"{ElementType.ToString()} repeat until eof"
+            : $"{ElementType.ToString()} repeat until {Condition?.ToString()}";
     }
 }

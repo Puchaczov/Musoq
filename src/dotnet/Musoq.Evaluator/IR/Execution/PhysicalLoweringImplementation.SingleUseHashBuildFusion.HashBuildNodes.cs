@@ -6,7 +6,7 @@ namespace Musoq.Evaluator.IR.Execution;
 
 internal sealed partial class PhysicalLoweringImplementation
 {
-    private static ExecutionSourceLoop CreateHashBuildLoop(HashJoinBuildContext context)
+    private ExecutionSourceLoop CreateHashBuildLoop(ref HashJoinBuildContext context, ExecutionBlock matchedBody)
     {
         var hashAdd = new ExecutionHashAdd(
             context.Hash,
@@ -26,43 +26,45 @@ internal sealed partial class PhysicalLoweringImplementation
             );
         }
 
+        var buildNodes = CreateFusedHashBuildNodes(ref context, fused, hashAdd, matchedBody);
         return CreateSourceLoop(
             fused.ProducerShape,
             context.Sides.Build.Rows,
             fused.ProducerVariable,
-            new ExecutionBlock(CreateFusedHashBuildNodes(context, fused, hashAdd))
+            new ExecutionBlock(buildNodes)
         );
     }
 
-    private static List<ExecutionNode> CreateFusedHashBuildNodes(
-        HashJoinBuildContext context,
+    private List<ExecutionNode> CreateFusedHashBuildNodes(
+        ref HashJoinBuildContext context,
         FusedCteHashBuildSource fused,
-        ExecutionHashAdd hashAdd
+        ExecutionHashAdd hashAdd,
+        ExecutionBlock matchedBody
     )
     {
-        if (context.Sides.Build.FusedHashPayload is { } payload)
+        if (context.Sides.Build.FusedHashPayload is not null)
         {
             var nodes = new List<ExecutionNode>();
-            if (
-                TryCreatePrePayloadHashKeyNodes(
-                    hashAdd,
-                    context.Sides.Build.Variable.Name,
-                    fused,
-                    nodes,
-                    out var keyVariable
-                )
-            )
-            {
-                nodes.Add(new ExecutionCreateHashPayload(context.Sides.Build.Variable, payload.Shape, payload.Values));
-                nodes.Add(hashAdd with { Key = new ExecutionVariableRead(keyVariable), PrecomputedKey = keyVariable });
-                return nodes;
-            }
-
-            return
-            [
-                new ExecutionCreateHashPayload(context.Sides.Build.Variable, payload.Shape, payload.Values),
+            var precomputed = TryCreatePrePayloadHashKeyNodes(
                 hashAdd,
-            ];
+                context.Sides.Build.Variable.Name,
+                fused,
+                nodes,
+                out var keyVariable
+            );
+            context = PruneFusedHashPayload(context, matchedBody, precomputed ? null : hashAdd.Key);
+            var payload = context.Sides.Build.FusedHashPayload!;
+            nodes.Add(new ExecutionCreateHashPayload(context.Sides.Build.Variable, payload.Shape, payload.Values));
+            nodes.Add(
+                precomputed
+                    ? hashAdd with
+                    {
+                        Key = new ExecutionVariableRead(keyVariable),
+                        PrecomputedKey = keyVariable,
+                    }
+                    : hashAdd
+            );
+            return nodes;
         }
 
         return
@@ -102,20 +104,14 @@ internal sealed partial class PhysicalLoweringImplementation
             return false;
         }
 
+        var keyType = hashAdd.KeyType.ResolveClrType();
         if (producerKey is ExecutionValueTupleKey valueTupleKey)
-        {
-            return TryCreatePrePayloadValueTupleKeyNodes(
-                valueTupleKey,
-                hashAdd.KeyType.ResolveClrType(),
-                nodes,
-                out keyVariable
-            );
-        }
+            return TryCreatePrePayloadValueTupleKeyNodes(valueTupleKey, keyType, nodes, out keyVariable);
 
         keyVariable = new ExecutionVariable("key", hashAdd.KeyType);
         nodes.Add(new ExecutionLet(keyVariable, producerKey));
 
-        if (CanBeNullType(hashAdd.KeyType.ResolveClrType()))
+        if (CanBeNullType(keyType))
             nodes.Add(CreateContinueIfNull(new ExecutionVariableRead(keyVariable)));
 
         return true;

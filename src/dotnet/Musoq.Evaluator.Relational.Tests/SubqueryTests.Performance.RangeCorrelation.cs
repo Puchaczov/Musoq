@@ -10,6 +10,25 @@ namespace Musoq.Evaluator.Tests;
 public partial class SubqueryTests
 {
     [TestMethod]
+    [DataRow("Count(*)", true)]
+    [DataRow("Sum(i.K)", false)]
+    public void WhenRangeCorrelatedScalarAggregates_ShouldAggregateAllMatchingRows(string aggregate, bool count)
+    {
+        var sql =
+            "select o.K,(select "
+            + aggregate
+            + " from values {(K:2),(K:2)} i where i.K>o.K) "
+            + "from values {(K:1),(K:1),(K:2),(K:null)} o";
+        using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
+        using var table = compiled.Run(TestContext.CancellationToken);
+
+        if (count)
+            TableMaterializationTestHelper.AssertRowsUnordered(table, [1, 2L], [1, 2L], [2, 0L], [null, 0L]);
+        else
+            TableMaterializationTestHelper.AssertRowsUnordered(table, [1, 4], [1, 4], [2, null], [null, null]);
+    }
+
+    [TestMethod]
     public void WhenRangeCorrelatedExistsProducesValue_ShouldUseBoundedRangeMarkProbe()
     {
         const string query = (

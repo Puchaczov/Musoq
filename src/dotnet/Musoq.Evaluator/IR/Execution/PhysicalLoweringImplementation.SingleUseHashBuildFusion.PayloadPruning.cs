@@ -2,7 +2,11 @@ namespace Musoq.Evaluator.IR.Execution;
 
 internal sealed partial class PhysicalLoweringImplementation
 {
-    private HashJoinBuildContext PruneFusedHashPayload(HashJoinBuildContext context, ExecutionBlock matchedBody)
+    private HashJoinBuildContext PruneFusedHashPayload(
+        HashJoinBuildContext context,
+        ExecutionBlock matchedBody,
+        ExecutionExpression? payloadKey
+    )
     {
         if (context.Sides.Build.FusedHashPayload is not { } payload)
             return context;
@@ -16,7 +20,8 @@ internal sealed partial class PhysicalLoweringImplementation
                 context.Sides.Build.Shapes,
                 matchedBody,
                 context.Sides.Build.Variable.Name,
-                out var pruning
+                out var pruning,
+                payloadKey
             )
         )
         {

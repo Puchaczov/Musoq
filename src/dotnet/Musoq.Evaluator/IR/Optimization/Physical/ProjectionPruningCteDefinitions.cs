@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using Musoq.Evaluator.IR.Bindings;
+using Musoq.Evaluator.IR.Execution;
 using Musoq.Evaluator.IR.Expressions;
+using Musoq.Evaluator.IR.Optimization.Logical;
 using Musoq.Evaluator.IR.Physical;
 using Musoq.Evaluator.IR.Physical.Nodes;
 using Musoq.Evaluator.IR.Physical.Rewriting;
@@ -145,6 +147,16 @@ internal static partial class ProjectionPruningCteDefinitions
 
         private void Visit(PhysicalNode node, IReadOnlyList<string> requiredAfter)
         {
+            // Subqueries bind their own CTE row ordinals. Keep each captured schema intact.
+            foreach (var expression in CteColumnUsageCollector.EnumerateNodeExpressions(node))
+                if (expression is not (ColumnRef or Literal))
+                    foreach (
+                        var subquery in IrExpressionTraversal
+                            .SelfAndDescendants(expression)
+                            .OfType<SubqueryExpression>()
+                    )
+                        _requiresAll.UnionWith(LogicalCteUsageFacts.CollectCteReferences(subquery.Query));
+
             switch (node)
             {
                 case PhysicalCteRefNode cteRef:

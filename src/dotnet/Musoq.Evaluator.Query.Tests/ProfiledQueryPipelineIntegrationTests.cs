@@ -11,6 +11,26 @@ namespace Musoq.Evaluator.Tests;
 public sealed class ProfiledQueryPipelineIntegrationTests : BasicEntityTestBase
 {
     [TestMethod]
+    [DataRow(QueryInstrumentationMode.Full)]
+    [DataRow(QueryInstrumentationMode.SourceBoundaries)]
+    public void CorrelatedAggregateShouldRunThroughBothEntryPointsOfAProfiledQuery(QueryInstrumentationMode mode)
+    {
+        const string query =
+            "select o.K,(select Count(*) from values {(K:1),(K:2),(K:2),(K:null)} i "
+            + "where i.K<=o.K) as P from values {(K:1),(K:2),(K:2),(K:null)} o";
+        using var compiled = CreateAndRunVirtualMachine(
+            query,
+            CreateSingleSource(),
+            TestCompilationOptions.WithInstrumentationMode(mode)
+        );
+        using var regular = compiled.Run(TestContext.CancellationToken);
+        using var profiled = compiled.RunWithProfile(TestContext.CancellationToken).Result;
+
+        TableMaterializationTestHelper.AssertRowsUnordered(regular, [1, 1L], [2, 3L], [2, 3L], [null, 0L]);
+        TableMaterializationTestHelper.AssertRowsUnordered(profiled, [1, 1L], [2, 3L], [2, 3L], [null, 0L]);
+    }
+
+    [TestMethod]
     public void RunWithProfile_WhenSimpleSelectStreamsFinalShapes_ShouldMaterializeRowsAndRecordProfile()
     {
         const string query = "select Name, Population from #A.Entities() where Population > 0";

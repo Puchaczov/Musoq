@@ -52,7 +52,10 @@ public sealed partial class LogicalPlanBuilder : IExpressionVisitor
             metadata.ResolveColumnEnumType,
             BuildSubquery,
             _subqueryNameGenerator
-        );
+        )
+        {
+            ScalarEnumElementResolver = metadata.ResolveScalarEnumElement,
+        };
     }
 
     public LogicalPlanBuilder()

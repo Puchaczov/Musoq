@@ -171,6 +171,7 @@ public partial class SubqueryToCteRewriteVisitor
             SingleSetNode single => NeedsBoundApplyRows(single.Query, correlationColumns),
             SetOperatorNode set => set.ResultSkip != null
                 || set.ResultTake != null
+                || NeedsSetResultQuery(set)
                 || set is not UnionAllNode
                     && set.Keys.Length > 0
                     && correlationColumns.Except(set.Keys, StringComparer.OrdinalIgnoreCase).Any()

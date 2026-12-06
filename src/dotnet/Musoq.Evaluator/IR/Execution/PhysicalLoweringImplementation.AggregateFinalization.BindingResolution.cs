@@ -52,33 +52,39 @@ internal sealed partial class PhysicalLoweringImplementation
 
     private static int? TryGetGroupKeyExpressionIndex(IrExpression expression, AggregateFinalizationGroupKeys groupKeys)
     {
+        if (groupKeys.Names.Count == 0)
+            return null;
+
+        var identity = IrExpressionPrinter.PrintForBinding(expression);
         for (var index = 0; index < groupKeys.Names.Count; index++)
         {
-            if (IsGroupKeyExpression(expression, groupKeys.Expressions[index], groupKeys.Names[index]))
+            if (
+                string.Equals(
+                    identity,
+                    IrExpressionPrinter.PrintForBinding(groupKeys.Expressions[index]),
+                    StringComparison.Ordinal
+                )
+            )
                 return index;
         }
 
+        // Rewritten grouped projections can address an expression by its generated output name.
+        // Match those names only after checking all of the actual grouping expressions.
+        var label = IrExpressionPrinter.PrintBindingLabel(expression);
+        var column = expression as ColumnRef;
+        for (var index = 0; index < groupKeys.Names.Count; index++)
+        {
+            var name = groupKeys.Names[index];
+            if (label == name || column?.ColumnName == name)
+                return index;
+            if (
+                column != null
+                && groupKeys.Expressions[index] is not ColumnRef
+                && label == IrExpressionPrinter.PrintBindingLabel(groupKeys.Expressions[index])
+            )
+                return index;
+        }
         return null;
-    }
-
-    private static bool IsGroupKeyExpression(IrExpression expression, IrExpression groupKey, string groupKeyName)
-    {
-        var expressionText = IrExpressionPrinter.PrintForBinding(expression);
-        var groupKeyText = IrExpressionPrinter.PrintForBinding(groupKey);
-
-        if (
-            string.Equals(expressionText, groupKeyText, StringComparison.Ordinal)
-            || string.Equals(expressionText, groupKeyName, StringComparison.Ordinal)
-        )
-            return true;
-
-        if (expression is not ColumnRef columnRef)
-            return false;
-
-        if (string.Equals(columnRef.ColumnName, groupKeyName, StringComparison.Ordinal))
-            return true;
-
-        return string.Equals($"{columnRef.Alias}.{columnRef.ColumnName}", groupKeyName, StringComparison.Ordinal);
     }
 
     private static ProjectedField[]? SelectAggregateOutputFields(ProjectedField[] fields, AggregateBinding[] bindings)

@@ -7,6 +7,22 @@ namespace Musoq.Evaluator.Tests;
 public partial class QualifyTests
 {
     [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void BoundedRowNumberShouldRetainOriginalRowPositionsInsideACte(bool wrap)
+    {
+        const string ranked = """
+            select o.N,o.K from values {(N:0,K:1),(N:1,K:1),(N:2,K:1),(N:3,K:null),(N:4,K:null)} o
+            qualify RowNumber() over (partition by o.K order by o.N desc)<=2
+            order by o.N
+            """;
+        var sql = wrap ? $"with m as ({ranked}) select m.N,m.K from m" : ranked;
+        using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
+        using var table = compiled.Run(TestContext.CancellationToken);
+        TableMaterializationTestHelper.AssertRowsUnordered(table, [1, 1], [2, 1], [3, null], [4, null]);
+    }
+
+    [TestMethod]
     [DataRow(0)]
     [DataRow(1)]
     [DataRow(2)]

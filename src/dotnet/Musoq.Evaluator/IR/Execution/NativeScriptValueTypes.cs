@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Musoq.Evaluator.IR.Expressions;
 using Musoq.Schema.StructuralInputs;
@@ -54,7 +55,7 @@ internal sealed class NativeScriptValueTypes
     internal string DescribeGeneratedTypeName(string name)
     {
         if (ResolveRecordCarrier(name) is { } record)
-            return ExecutionStructuralShapeFactory.Create(record).CanonicalType;
+            return ExecutionStructuralShapeFactory.Create(record.Shape).CanonicalType;
         if (name.EndsWith("[]", StringComparison.Ordinal))
             return DescribeGeneratedTypeName(name[..^2]) + "[]";
         const string listPrefix = "System.Collections.Generic.IReadOnlyList<";
@@ -69,9 +70,38 @@ internal sealed class NativeScriptValueTypes
     internal bool IsRecordCarrier(string name) => ResolveRecordCarrier(name) is not null;
 
     internal bool IsUnmanagedRecordCarrier(string name) =>
-        ResolveRecordCarrier(name) is { } shape && IsUnmanagedShape(shape);
+        ResolveRecordCarrier(name) is { } carrier && IsUnmanagedShape(carrier.Shape);
 
-    private StructuralTypeDescriptor? ResolveRecordCarrier(string name)
+    internal string? ResolveMemberStorageTypeName(string rootName, string memberPath)
+    {
+        if (ResolveRecordCarrier(rootName) is not { } root)
+            return null;
+
+        var members = memberPath.Split('.');
+        var path = new int[root.Path.Length + members.Length];
+        root.Path.CopyTo(path, 0);
+        var shape = root.Shape;
+        for (var index = 0; index < members.Length; index++)
+        {
+            var member = members[index];
+            if (
+                shape.Kind != StructuralTypeKind.Record
+                || member.Length < 2
+                || member[0] != 'F'
+                || !int.TryParse(member.AsSpan(1), NumberStyles.None, CultureInfo.InvariantCulture, out var field)
+                || field >= shape.Fields.Count
+            )
+                return null;
+
+            path[root.Path.Length + index] = field;
+            shape = shape.Fields[field].Type;
+        }
+        return StorageTypeName(shape, root.DefinitionIndex, path);
+    }
+
+    private readonly record struct RecordCarrier(StructuralTypeDescriptor Shape, int DefinitionIndex, int[] Path);
+
+    private RecordCarrier? ResolveRecordCarrier(string name)
     {
         for (var index = 0; index < _variables.Count; index++)
             if (
@@ -91,17 +121,12 @@ internal sealed class NativeScriptValueTypes
         return null;
     }
 
-    private static StructuralTypeDescriptor? FindRecordCarrier(
-        StructuralTypeDescriptor shape,
-        int index,
-        int[] path,
-        string name
-    )
+    private static RecordCarrier? FindRecordCarrier(StructuralTypeDescriptor shape, int index, int[] path, string name)
     {
         if (shape.Kind == StructuralTypeKind.Record)
         {
             if (name == StorageTypeName(shape, index, path))
-                return shape;
+                return new RecordCarrier(shape, index, path);
             for (var field = 0; field < shape.Fields.Count; field++)
                 if (FindRecordCarrier(shape.Fields[field].Type, index, [.. path, field], name) is { } record)
                     return record;

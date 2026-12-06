@@ -179,9 +179,10 @@ public partial class BuildMetadataAndInferTypesVisitor
         refreshMethodNode.IsCompilerGenerated = true;
 
         _methodResolution.RefreshMethods.Add(refreshMethodNode);
+        var resultIdentifier = AggregateIdentifierNode.ForResult(identifier, displayName, refreshMethodNode);
         var result = func(
             node.FunctionToken,
-            new ArgsListNode(CreateAggregateDeclarationResultArguments(method, args, identifier, displayName)),
+            new ArgsListNode(CreateAggregateDeclarationResultArguments(method, args, resultIdentifier)),
             null,
             method,
             context.Alias,
@@ -194,14 +195,13 @@ public partial class BuildMetadataAndInferTypesVisitor
     private static Node[] CreateAggregateDeclarationResultArguments(
         MethodInfo method,
         ArgsListNode args,
-        string identifier,
-        string displayName
+        AggregateIdentifierNode resultIdentifier
     )
     {
         if (!TryGetAggregateDeclarationParentArgument(method, args, out var parentArgument))
-            return [new AggregateIdentifierNode(identifier, displayName)];
+            return [resultIdentifier];
 
-        return [new AggregateIdentifierNode(identifier, displayName), parentArgument];
+        return [resultIdentifier, parentArgument];
     }
 
     private static IEnumerable<Node> GetAggregateDeclarationValueArguments(MethodInfo method, ArgsListNode args)

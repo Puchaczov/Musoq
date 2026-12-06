@@ -11,6 +11,37 @@ namespace Musoq.Evaluator.Tests;
 
 public partial class CteTests
 {
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void RecursiveDefinitionSubqueryShouldReadAnEarlierCte(bool inAnchor)
+    {
+        static string ReadEarlierCte(string alias) =>
+            $"case when {alias}.K is not null then exists(select i.V from earlyRows i where i.V={alias}.K) else false end";
+        var sql = $$"""
+            with recursive earlyRows as (select v.V from values {(V:1),(V:2),(V:2),(V:null)} v),
+                 steps(D,K,S) as (
+                    select 0,o.K,{{(inAnchor ? ReadEarlierCte("o") : "false")}}
+                    from values {(K:1),(K:2),(K:2),(K:null)} o
+                    union all select p.D+1,p.K,{{(inAnchor ? "p.S" : ReadEarlierCte("p"))}}
+                    from steps p where p.D<1)
+            select p.D,p.K,p.S from steps p
+            """;
+        using var compiled = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
+        using var table = compiled.Run(TestContext.CancellationToken);
+        TableMaterializationTestHelper.AssertRowsUnordered(
+            table,
+            [0, 1, inAnchor],
+            [0, 2, inAnchor],
+            [0, 2, inAnchor],
+            [0, null, false],
+            [1, 1, true],
+            [1, 2, true],
+            [1, 2, true],
+            [1, null, false]
+        );
+    }
+
     public static IEnumerable<object[]> RecursiveUnionAllCases =>
         RecursiveCteSupportedCaseCatalog.Cases.Select(static item => new object[] { item });
 

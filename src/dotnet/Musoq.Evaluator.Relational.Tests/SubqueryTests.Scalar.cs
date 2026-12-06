@@ -6,6 +6,16 @@ namespace Musoq.Evaluator.Tests;
 public partial class SubqueryTests
 {
     [TestMethod]
+    public void ScalarSubqueryWhereAliasShouldBindInsideAnOuterAliasWithTheSameName()
+    {
+        const string sql = """
+            select (select N as Mark from values {(N:1)} s where Mark=1) as Mark
+            from values {(D:1)} o where Mark=1
+            """;
+        AssertQueryRows(sql, [1]);
+    }
+
+    [TestMethod]
     public void WhenScalarSubquery_IsInSelect_ShouldReturnSingleValueForEachOuterRow()
     {
         const string query = (

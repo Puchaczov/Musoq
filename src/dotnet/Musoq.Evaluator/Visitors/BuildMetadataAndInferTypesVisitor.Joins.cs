@@ -36,6 +36,9 @@ public partial class BuildMetadataAndInferTypesVisitor
         if (node.JoinType is JoinType.AsOf or JoinType.AsOfLeft)
             ValidateAsOfJoinCondition(expression, source, joinedTable, tieBreak);
 
+        if (node is Parser.JoinFromNode { ScalarSubqueryId: { } scalarId })
+            _semanticState.Subqueries.RecordScalarComparison(scalarId, joinedTable.Alias, expression);
+
         var joinedFrom = new Parser.JoinFromNode(
             source,
             joinedTable,
@@ -47,6 +50,8 @@ public partial class BuildMetadataAndInferTypesVisitor
         _sourceBinding.Identifier = joinedFrom.Alias;
         PushSemanticNode(joinedFrom);
     }
+
+    internal IReadOnlySet<string>? MixedKeyScalarSubqueries => _semanticState.Subqueries.MixedKeyScalarSubqueries;
 
     private void ValidateAsOfJoinCondition(
         Node expression,

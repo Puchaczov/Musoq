@@ -15,7 +15,7 @@ public sealed class SemanticAnalysisStateTests
         first.SourceBinding.Identifier = "first";
         first.ResultShape.GeneratedAliases.Add("alias");
         first.Traversal.PushMethod("method");
-        first.Diagnostics.NullSuspiciousTypes.Add(typeof(string));
+        first.Diagnostics.HasSeenNonParameterStatement = true;
         first.Query.SetOperatorFieldTypes["set"] = [typeof(int)];
 
         Assert.AreEqual("first", first.SourceBinding.Identifier);
@@ -24,8 +24,8 @@ public sealed class SemanticAnalysisStateTests
         Assert.IsEmpty(second.ResultShape.GeneratedAliases);
         Assert.AreEqual(1, first.Traversal.MethodCount);
         Assert.AreEqual(0, second.Traversal.MethodCount);
-        Assert.HasCount(1, first.Diagnostics.NullSuspiciousTypes);
-        Assert.IsEmpty(second.Diagnostics.NullSuspiciousTypes);
+        Assert.IsTrue(first.Diagnostics.HasSeenNonParameterStatement);
+        Assert.IsFalse(second.Diagnostics.HasSeenNonParameterStatement);
         Assert.IsTrue(first.Query.SetOperatorFieldTypes.ContainsKey("set"));
         Assert.IsFalse(second.Query.SetOperatorFieldTypes.ContainsKey("set"));
     }

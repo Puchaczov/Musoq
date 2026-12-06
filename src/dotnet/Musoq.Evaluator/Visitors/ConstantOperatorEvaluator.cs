@@ -1,62 +1,63 @@
 using System.Globalization;
+using System.Numerics;
 
 namespace Musoq.Evaluator.Visitors;
 
 internal static class ConstantOperatorEvaluator
 {
-    public static object EvaluatePreservingNumericType(ConstantOperatorKind operation, object left, object right)
+    internal static object EvaluateNumeric(ConstantOperatorKind operation, object left, object right, Type resultType)
     {
+        resultType = Nullable.GetUnderlyingType(resultType) ?? resultType;
+        var culture = CultureInfo.InvariantCulture;
+        if (resultType == typeof(decimal))
+            return Arithmetic(operation, Convert.ToDecimal(left, culture), Convert.ToDecimal(right, culture));
+        if (resultType == typeof(double))
+            return Arithmetic(operation, Convert.ToDouble(left, culture), Convert.ToDouble(right, culture));
+        if (resultType == typeof(float))
+            return Arithmetic(operation, Convert.ToSingle(left, culture), Convert.ToSingle(right, culture));
+        if (resultType == typeof(ulong))
+            return Integral(operation, Convert.ToUInt64(left, culture), right);
+        if (resultType == typeof(long))
+            return Integral(operation, Convert.ToInt64(left, culture), right);
+        if (resultType == typeof(uint))
+            return Integral(operation, Convert.ToUInt32(left, culture), right);
+        return Integral(operation, Convert.ToInt32(left, culture), right);
+    }
+
+    private static T Integral<T>(ConstantOperatorKind operation, T left, object right)
+        where T : struct, IBinaryInteger<T>
+    {
+        if (operation is ConstantOperatorKind.LeftShift or ConstantOperatorKind.RightShift)
+        {
+            var count = right is ulong unsigned
+                ? unchecked((int)unsigned)
+                : unchecked((int)Convert.ToInt64(right, CultureInfo.InvariantCulture));
+            return operation == ConstantOperatorKind.LeftShift ? left << count : left >> count;
+        }
+
+        var operand = (T)Convert.ChangeType(right, typeof(T), CultureInfo.InvariantCulture);
         return operation switch
         {
-            ConstantOperatorKind.Add => Add(left, right),
-            ConstantOperatorKind.Subtract => Subtract(left, right),
-            ConstantOperatorKind.Multiply => Multiply(left, right),
-            ConstantOperatorKind.Divide => Divide(left, right),
-            ConstantOperatorKind.Modulo => Modulo(left, right),
-            ConstantOperatorKind.BitwiseAnd => (long)left & (long)right,
-            ConstantOperatorKind.BitwiseOr => (long)left | (long)right,
-            ConstantOperatorKind.BitwiseXor => (long)left ^ (long)right,
-            ConstantOperatorKind.LeftShift => (long)left << (int)(long)right,
-            ConstantOperatorKind.RightShift => (long)left >> (int)(long)right,
-            _ => throw new ArgumentOutOfRangeException(nameof(operation), operation, null),
+            ConstantOperatorKind.BitwiseAnd => left & operand,
+            ConstantOperatorKind.BitwiseOr => left | operand,
+            ConstantOperatorKind.BitwiseXor => left ^ operand,
+            _ => Arithmetic(operation, left, operand),
         };
     }
 
-    public static decimal EvaluateDecimalArithmetic(ConstantOperatorKind operation, decimal left, decimal right)
-    {
-        return operation switch
+    private static T Arithmetic<T>(ConstantOperatorKind operation, T left, T right)
+        where T : INumber<T> =>
+        operation switch
         {
-            ConstantOperatorKind.Add => left + right,
-            ConstantOperatorKind.Subtract => left - right,
-            ConstantOperatorKind.Multiply => left * right,
+            ConstantOperatorKind.Add => checked(left + right),
+            ConstantOperatorKind.Subtract => checked(left - right),
+            ConstantOperatorKind.Multiply => checked(left * right),
             ConstantOperatorKind.Divide => left / right,
             ConstantOperatorKind.Modulo => left % right,
             _ => throw new ArgumentOutOfRangeException(nameof(operation), operation, null),
         };
-    }
 
-    public static long EvaluateIntegralBitwise(ConstantOperatorKind operation, long left, long right)
-    {
-        return operation switch
-        {
-            ConstantOperatorKind.BitwiseAnd => left & right,
-            ConstantOperatorKind.BitwiseOr => left | right,
-            ConstantOperatorKind.BitwiseXor => left ^ right,
-            _ => throw new ArgumentOutOfRangeException(nameof(operation), operation, null),
-        };
-    }
-
-    public static long EvaluateIntegralShift(ConstantOperatorKind operation, long left, int right)
-    {
-        return operation switch
-        {
-            ConstantOperatorKind.LeftShift => left << right,
-            ConstantOperatorKind.RightShift => left >> right,
-            _ => throw new ArgumentOutOfRangeException(nameof(operation), operation, null),
-        };
-    }
-
-    public static int CompareValues(object? left, object? right)
+    public static int? CompareValues(object? left, object? right)
     {
         if (left == null && right == null)
             return 0;
@@ -67,8 +68,25 @@ internal static class ConstantOperatorEvaluator
         if (right == null)
             return 1;
 
+        if (left is string leftText && right is string rightText)
+            return string.CompareOrdinal(leftText, rightText);
+
         if (IsNumeric(left) && IsNumeric(right))
         {
+            if (left is not decimal && right is not decimal)
+            {
+                if (left is double || right is double)
+                    return CompareFloating(
+                        Convert.ToDouble(left, CultureInfo.InvariantCulture),
+                        Convert.ToDouble(right, CultureInfo.InvariantCulture)
+                    );
+                if (left is float || right is float)
+                    return CompareFloating(
+                        Convert.ToSingle(left, CultureInfo.InvariantCulture),
+                        Convert.ToSingle(right, CultureInfo.InvariantCulture)
+                    );
+            }
+
             var leftValue = Convert.ToDecimal(left, CultureInfo.InvariantCulture);
             var rightValue = Convert.ToDecimal(right, CultureInfo.InvariantCulture);
             return leftValue.CompareTo(rightValue);
@@ -80,10 +98,15 @@ internal static class ConstantOperatorEvaluator
         return string.CompareOrdinal(left.ToString(), right.ToString());
     }
 
-    public static bool IsZero(object value)
-    {
-        return IsNumeric(value) && Convert.ToDecimal(value, CultureInfo.InvariantCulture) == 0m;
-    }
+    // An unordered pair fails equality and every ordered comparison, and satisfies inequality.
+    private static int? CompareFloating(double left, double right) =>
+        double.IsNaN(left) || double.IsNaN(right) ? null : left.CompareTo(right);
+
+    internal static bool IsNonFloatingZero(object left, object right) =>
+        left is not (float or double)
+        && right is not (float or double)
+        && IsNumeric(right)
+        && Convert.ToDecimal(right, CultureInfo.InvariantCulture) == 0m;
 
     public static bool IsNumeric(object value)
     {
@@ -93,100 +116,5 @@ internal static class ConstantOperatorEvaluator
     public static bool IsInteger(object value)
     {
         return value is byte or sbyte or short or ushort or int or uint or long or ulong;
-    }
-
-    private static object Add(object left, object right)
-    {
-        return left switch
-        {
-            decimal l => checked(l + (decimal)right),
-            double l => l + (double)right,
-            float l => l + (float)right,
-            ulong l => checked(l + (ulong)right),
-            long l => checked(l + (long)right),
-            uint l => checked(l + (uint)right),
-            int l => checked(l + (int)right),
-            ushort l => checked(l + Convert.ToInt32(right, CultureInfo.InvariantCulture)),
-            short l => checked(l + Convert.ToInt32(right, CultureInfo.InvariantCulture)),
-            byte l => checked(l + Convert.ToInt32(right, CultureInfo.InvariantCulture)),
-            sbyte l => checked(l + Convert.ToInt32(right, CultureInfo.InvariantCulture)),
-            _ => throw new InvalidCastException($"Cannot add {left.GetType().Name}"),
-        };
-    }
-
-    private static object Subtract(object left, object right)
-    {
-        return left switch
-        {
-            decimal l => checked(l - (decimal)right),
-            double l => l - (double)right,
-            float l => l - (float)right,
-            ulong l => checked(l - (ulong)right),
-            long l => checked(l - (long)right),
-            uint l => checked(l - (uint)right),
-            int l => checked(l - (int)right),
-            ushort l => checked(l - Convert.ToInt32(right, CultureInfo.InvariantCulture)),
-            short l => checked(l - Convert.ToInt32(right, CultureInfo.InvariantCulture)),
-            byte l => checked(l - Convert.ToInt32(right, CultureInfo.InvariantCulture)),
-            sbyte l => checked(l - Convert.ToInt32(right, CultureInfo.InvariantCulture)),
-            _ => throw new InvalidCastException($"Cannot subtract {left.GetType().Name}"),
-        };
-    }
-
-    private static object Multiply(object left, object right)
-    {
-        return left switch
-        {
-            decimal l => checked(l * (decimal)right),
-            double l => l * (double)right,
-            float l => l * (float)right,
-            ulong l => checked(l * (ulong)right),
-            long l => checked(l * (long)right),
-            uint l => checked(l * (uint)right),
-            int l => checked(l * (int)right),
-            ushort l => checked(l * Convert.ToInt32(right, CultureInfo.InvariantCulture)),
-            short l => checked(l * Convert.ToInt32(right, CultureInfo.InvariantCulture)),
-            byte l => checked(l * Convert.ToInt32(right, CultureInfo.InvariantCulture)),
-            sbyte l => checked(l * Convert.ToInt32(right, CultureInfo.InvariantCulture)),
-            _ => throw new InvalidCastException($"Cannot multiply {left.GetType().Name}"),
-        };
-    }
-
-    private static object Divide(object left, object right)
-    {
-        return left switch
-        {
-            decimal l => l / (decimal)right,
-            double l => l / (double)right,
-            float l => l / (float)right,
-            ulong l => l / (ulong)right,
-            long l => l / (long)right,
-            uint l => l / (uint)right,
-            int l => l / (int)right,
-            ushort l => l / Convert.ToInt32(right, CultureInfo.InvariantCulture),
-            short l => l / Convert.ToInt32(right, CultureInfo.InvariantCulture),
-            byte l => l / Convert.ToInt32(right, CultureInfo.InvariantCulture),
-            sbyte l => l / Convert.ToInt32(right, CultureInfo.InvariantCulture),
-            _ => throw new InvalidCastException($"Cannot divide {left.GetType().Name}"),
-        };
-    }
-
-    private static object Modulo(object left, object right)
-    {
-        return left switch
-        {
-            decimal l => l % (decimal)right,
-            double l => l % (double)right,
-            float l => l % (float)right,
-            ulong l => l % (ulong)right,
-            long l => l % (long)right,
-            uint l => l % (uint)right,
-            int l => l % (int)right,
-            ushort l => l % Convert.ToInt32(right, CultureInfo.InvariantCulture),
-            short l => l % Convert.ToInt32(right, CultureInfo.InvariantCulture),
-            byte l => l % Convert.ToInt32(right, CultureInfo.InvariantCulture),
-            sbyte l => l % Convert.ToInt32(right, CultureInfo.InvariantCulture),
-            _ => throw new InvalidCastException($"Cannot modulo {left.GetType().Name}"),
-        };
     }
 }

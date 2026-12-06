@@ -1,5 +1,6 @@
 using System.Linq;
 using Musoq.Evaluator.IR.Expressions;
+using Musoq.Parser;
 using Musoq.Parser.Nodes;
 using Musoq.Schema;
 using Musoq.Schema.DataSources;
@@ -15,6 +16,22 @@ internal sealed class StructuralProjectionColumn(string name, int index, Structu
 
 internal static class StructuralProjectionColumns
 {
+    internal static AccessColumnNode CreateAccess(
+        ISchemaColumn column,
+        string alias,
+        TextSpan span,
+        int? sourceIndex = null
+    ) =>
+        column is StructuralProjectionColumn structural
+            ? new StructuralAccessColumnNode(column.ColumnName, alias, structural.Shape, span)
+            {
+                SourceColumnIndex = sourceIndex,
+            }
+            : new AccessColumnNode(column.ColumnName, alias, column.ColumnType, span, column.IntendedTypeName)
+            {
+                SourceColumnIndex = sourceIndex,
+            };
+
     internal static ISchemaColumn Rename(ISchemaColumn column, string name)
     {
         ISchemaColumn renamed = column is StructuralProjectionColumn structural
@@ -55,10 +72,11 @@ internal static class StructuralProjectionColumns
         if (node is ArrayLiteralNode array)
         {
             var expression = (StructuralArrayLiteral)new ExpressionConverter().Convert(array);
+            var exemplar = array.Elements.FirstOrDefault(element => element is not NullNode);
             var element =
-                array.Elements.Count > 0
-                    ? DescribeValue(array.Elements[0])
-                    : StructuralTypeDescriptor.FromClrType(expression.ElementType);
+                exemplar is RecordLiteralNode or ArrayLiteralNode ? DescribeValue(exemplar)
+                : exemplar is not null && Describe(exemplar) is { } shape ? shape
+                : DescribeScalar(expression.ElementType);
             return StructuralTypeDescriptor.Collection(expression.ReturnType, element);
         }
         var type =
@@ -66,9 +84,12 @@ internal static class StructuralProjectionColumns
                 ? typeof(DBNull)
                 : node.ReturnType
                     ?? throw new InvalidOperationException("A structural field requires an inferred type.");
-        return StructuralTypeDescriptor.Scalar(
+        return DescribeScalar(type);
+    }
+
+    private static StructuralTypeDescriptor DescribeScalar(Type type) =>
+        StructuralTypeDescriptor.Scalar(
             Nullable.GetUnderlyingType(type) ?? type,
             !type.IsValueType || Nullable.GetUnderlyingType(type) is not null
         );
-    }
 }

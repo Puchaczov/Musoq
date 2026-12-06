@@ -111,8 +111,8 @@ public partial class Parser
                 DiagnosticCode.MQ2019_InvalidOperator,
                 Current.Span
             );
-        return IsQuantifiedSubqueryToken(Current.TokenType)
-            ? ComposeQuantifiedSubquery(left, operatorType)
+        return TryGetSubqueryQuantifier(out var quantifier)
+            ? ComposeQuantifiedSubquery(left, operatorType, quantifier)
             : CreateComparisonPredicate(left, operatorType, ComposeEqualityOperators());
     }
 

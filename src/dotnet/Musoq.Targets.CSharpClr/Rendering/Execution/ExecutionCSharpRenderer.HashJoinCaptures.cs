@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using Musoq.Evaluator.IR.Execution.Facts;
 
 namespace Musoq.Targets.CSharpClr;
 
@@ -38,7 +39,8 @@ public sealed partial class ExecutionCSharpRenderer
                 AddHashJoinBodyHelperCaptures(forEach.Body, excludedNames, captures);
                 break;
             case ExecutionForEachIndexed forEachIndexed:
-                AddHelperCaptures(new ExecutionVariableRead(forEachIndexed.Source), excludedNames, captures);
+                foreach (var input in ExecutionNodeFacts.GetDirectVariableReferences(forEachIndexed))
+                    AddHelperCapture(input, excludedNames, captures);
                 AddHashJoinBodyHelperCaptures(forEachIndexed.Body, excludedNames, captures);
                 break;
             case ExecutionIf branch:

@@ -1,4 +1,3 @@
-using System.Globalization;
 using Musoq.Evaluator.IR.Expressions;
 using Musoq.Evaluator.Visitors;
 
@@ -156,62 +155,18 @@ internal sealed partial class LogicalConstantExpressionFolder
 
         if (
             (operation == ConstantOperatorKind.Divide || operation == ConstantOperatorKind.Modulo)
-            && ConstantOperatorEvaluator.IsZero(right)
+            && ConstantOperatorEvaluator.IsNonFloatingZero(left, right)
         )
         {
             ReportDivisionByZero(node);
             return false;
         }
 
-        var normalizedLeft = NormalizeNumericLiteral(left, node.ReturnType);
-        var normalizedRight = NormalizeNumericLiteral(
-            right,
-            operation.Value is ConstantOperatorKind.LeftShift or ConstantOperatorKind.RightShift
-                ? typeof(long)
-                : node.ReturnType
-        );
-        var value = ConstantOperatorEvaluator.EvaluatePreservingNumericType(
-            operation.Value,
-            normalizedLeft,
-            normalizedRight
-        );
-
+        var value = ConstantOperatorEvaluator.EvaluateNumeric(operation.Value, left, right, node.ReturnType);
         return Succeed(CreateFoldedLiteral(value, node), out folded);
     }
 
-    private static object NormalizeNumericLiteral(object value, Type targetType)
-    {
-        targetType = Nullable.GetUnderlyingType(targetType) ?? targetType;
-        if (
-            targetType == typeof(byte)
-            || targetType == typeof(sbyte)
-            || targetType == typeof(short)
-            || targetType == typeof(ushort)
-        )
-            return Convert.ToInt32(value, CultureInfo.InvariantCulture);
-
-        if (targetType == typeof(uint))
-            return Convert.ToUInt32(value, CultureInfo.InvariantCulture);
-
-        if (targetType == typeof(ulong))
-            return Convert.ToUInt64(value, CultureInfo.InvariantCulture);
-
-        if (targetType == typeof(long))
-            return Convert.ToInt64(value, CultureInfo.InvariantCulture);
-
-        if (targetType == typeof(float))
-            return Convert.ToSingle(value, CultureInfo.InvariantCulture);
-
-        if (targetType == typeof(double))
-            return Convert.ToDouble(value, CultureInfo.InvariantCulture);
-
-        if (targetType == typeof(decimal))
-            return Convert.ToDecimal(value, CultureInfo.InvariantCulture);
-
-        return Convert.ToInt32(value, CultureInfo.InvariantCulture);
-    }
-
-    private static int CompareLiteralValues(object left, object right)
+    private static int? CompareLiteralValues(object left, object right)
     {
         return ConstantOperatorEvaluator.CompareValues(left, right);
     }

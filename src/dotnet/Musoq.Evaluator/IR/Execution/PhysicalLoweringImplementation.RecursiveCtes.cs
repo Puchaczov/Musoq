@@ -20,6 +20,7 @@ internal sealed partial class PhysicalLoweringImplementation
         LoweringScope scope
     )
     {
+        _shapeResolver.Subqueries.RegisterCteInputs(recursive, cteIndexes, cteShapesByName, scope.SubqueryCtes);
         var cteTableName = CreateCteTableName(index, cteDefinitionNames);
         var rowShapeName = $"Cte{index.ToString(CultureInfo.InvariantCulture)}Row0";
         var currentFrontier = new ExecutionVariable($"{cteTableName}CurrentFrontier", typeof(IReadOnlyList<Row>));

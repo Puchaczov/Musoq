@@ -17,6 +17,7 @@ public sealed partial class ExpressionConverter
     private readonly Func<Node, LogicalNode>? _subqueryPlanBuilder;
     private readonly Func<string> _subqueryNameGenerator;
     private int _subqueryIndex;
+    internal Func<string, string, EnumTypeDescriptor?>? ScalarEnumElementResolver { get; init; }
 
     public ExpressionConverter(
         Func<WindowFunctionNode, WindowFunctionRef>? windowFunctionConverter = null,
@@ -47,7 +48,10 @@ public sealed partial class ExpressionConverter
         var expression = node switch
         {
             SubqueryApplyNode subquery => ConvertSubquery(subquery),
-            SubqueryParameterNode parameter => new SubqueryParameterRef(parameter.Index, RequireReturnType(parameter)),
+            SubqueryParameterNode parameter => new SubqueryParameterRef(parameter.Index, RequireReturnType(parameter))
+            {
+                EnumType = parameter.EnumType,
+            },
             AccessColumnNode col => ConvertColumnAccess(col),
             ParameterReferenceNode parameter => StructuralReferenceExpressionFactory.CreateParameter(
                 parameter.Name,
@@ -149,6 +153,7 @@ public sealed partial class ExpressionConverter
         )
         {
             BindingKey = node.BindingKey,
+            EnumType = node.Kind == SubqueryApplyKind.Scalar ? query.OutputSchema.Columns[0].EnumType : null,
             Comparison = node.Comparison switch
             {
                 Musoq.Parser.Tokens.TokenType.Greater => BinaryOpKind.GreaterThan,
@@ -305,7 +310,7 @@ public sealed partial class ExpressionConverter
         return new MethodCall(node.Method, args, node.Alias, NormalizeNativeEnumReturnType(RequireReturnType(node)))
         {
             BufferSemantics = ByteBufferMethodBinding.Describe(node.Method),
-            EnumType = ResolveNativeEnumType(node),
+            EnumType = ResolveMethodEnumType(node, args),
         };
     }
 

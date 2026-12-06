@@ -1,4 +1,5 @@
 using Musoq.Evaluator.Exceptions;
+using Musoq.Evaluator.Helpers;
 using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Nodes;
 
@@ -9,7 +10,10 @@ public partial class BuildMetadataAndInferTypesVisitor
     internal bool TryBindUnsupportedIndex(ArrayIndexNode node)
     {
         var array = PeekSemanticNode("ArrayIndex.Receiver");
-        if (array.ReturnType?.IsArray == true)
+        if (
+            StructuralProjectionBinding.IndexedElementType(array.ReturnType) is not null
+            || GetLiteralKeyValueType(array.ReturnType, node.Index) is not null
+        )
             return false;
 
         var code = DiagnosticCode.MQ3018_NoIndexer;
@@ -36,8 +40,11 @@ public partial class BuildMetadataAndInferTypesVisitor
     {
         var index = PopSemanticNode("Visit(ArrayIndexNode).Index");
         var array = PopSemanticNode("Visit(ArrayIndexNode).Array");
-        var elementType = array.ReturnType?.IsArray == true ? array.ReturnType.GetElementType() : null;
-        if (elementType == null || index.ReturnType != typeof(int))
+        var elementType =
+            index.ReturnType == typeof(int)
+                ? StructuralProjectionBinding.IndexedElementType(array.ReturnType)
+                : GetLiteralKeyValueType(array.ReturnType, index);
+        if (elementType == null)
         {
             var message = $"Expression '{array}' requires a collection and an integer index.";
             if (!TryReportNoIndexer(message, node))
@@ -49,4 +56,11 @@ public partial class BuildMetadataAndInferTypesVisitor
 
         PushSemanticNode(new ArrayIndexNode(array, index, elementType).CopySpansFrom(node));
     }
+
+    private static Type? GetLiteralKeyValueType(Type? type, Node index) =>
+        type is not null
+        && index is ConstantValueNode { ObjValue: string }
+        && SemanticColumnPropertyBindingService.GetStringDictionaryValueType(type) is { } valueType
+            ? PrimitiveTypeResolver.MakeNullable(valueType)
+            : null;
 }

@@ -8,6 +8,24 @@ namespace Musoq.Evaluator.Tests;
 public partial class SubqueryTests
 {
     [TestMethod]
+    [DataRow("K", "P")]
+    [DataRow("Id", "V")]
+    [DataRow("K", "V")]
+    public void RepeatedPartitionAndRangeColumnsShouldStayInTheirRowScopes(string probeColumn, string candidateColumn)
+    {
+        var query =
+            "select s.Id from values {(Id:1,K:1),(Id:2,K:2),(Id:2,K:2),(Id:3,K:4),(Id:4,K:null)} s "
+            + "where exists(select i."
+            + candidateColumn
+            + " from values {(P:1,V:1),(P:2,V:3),(P:2,V:3),(P:4,V:2),(P:null,V:2)} i where i.P=s.Id and s."
+            + probeColumn
+            + "<=i."
+            + candidateColumn
+            + ")";
+        AssertQueryRows(query, [1], [2], [2]);
+    }
+
+    [TestMethod]
     [DataRow("b.Population < a.Population", true, false)]
     [DataRow("b.Population <= a.Population", true, true)]
     [DataRow("b.Population > a.Population", false, false)]

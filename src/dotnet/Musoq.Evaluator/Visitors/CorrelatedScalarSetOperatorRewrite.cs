@@ -124,7 +124,7 @@ public partial class SubqueryToCteRewriteVisitor
         var correlated = conjuncts
             .Where(predicate => ReferencesAnyAlias(predicate, correlation.CorrelatedAliases))
             .ToArray();
-        if (correlated.Length == 0 || correlated.Any(predicate => predicate is not EqualityNode))
+        if (!CanPartitionScalarByInnerKeys(correlated, correlation.LocalAliases))
             ThrowUnsupportedCorrelatedScalarSetBranch(scalarNode);
 
         var projections = CollectCorrelationProjections(correlated, correlation.LocalAliases, cteName);

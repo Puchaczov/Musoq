@@ -191,20 +191,16 @@ public partial class BuildMetadataAndInferTypesVisitor
             if (usedColumns.All(c => c.ColumnName != column.ColumnName))
                 usedColumns.Add(column);
 
-        var accessColumn = column is StructuralProjectionColumn structural
-            ? new StructuralAccessColumnNode(column.ColumnName, tuple.TableName, structural.Shape, node.Span)
-            : new AccessColumnNode(
-                column.ColumnName,
-                tuple.TableName,
-                column.ColumnType,
-                node.Span,
-                column.IntendedTypeName
-            );
+        var accessColumn = StructuralProjectionColumns.CreateAccess(column, tuple.TableName, node.Span);
+        if (column is ScalarEnumResultColumn wrapped)
+            _enumBinding.WrappedScalarElements[accessColumn] = wrapped.ElementType;
         if (column.EnumType != null)
             MarkEnumExpression(accessColumn, column.EnumType);
         RegisterNullableInterpretationColumn(accessColumn, column, tableSymbol.CanAliasBeMissing(tuple.TableName));
         PushSemanticNode(
-            isOuterReference ? _semanticState.Subqueries.CaptureSubqueryOuterColumn(accessColumn) : accessColumn
+            isOuterReference
+                ? _semanticState.Subqueries.CaptureOuterValue(accessColumn, accessColumn.Alias, column.EnumType)
+                : accessColumn
         );
     }
 
@@ -229,19 +225,16 @@ public partial class BuildMetadataAndInferTypesVisitor
                 inferredReplaceExpressions[i] = PopSemanticNode("Visit(AllColumnsNode).ReplaceItem");
         }
 
-        if (
-            !string.IsNullOrWhiteSpace(node.Alias)
-            || (!tableSymbol.IsCompoundTable && string.IsNullOrWhiteSpace(node.Alias))
-        )
-            ProcessSingleTable(
-                node,
-                tableSymbol,
-                ResolveSingleTableStarIdentifier(node, tableSymbol, identifier),
-                inferredReplaceExpressions
-            );
-        else if (tableSymbol.IsCompoundTable)
-            ProcessCompoundTable(node, tableSymbol, inferredReplaceExpressions);
-
+        var columns =
+            tableSymbol.IsCompoundTable && string.IsNullOrWhiteSpace(node.Alias)
+                ? ProcessCompoundTable(node, tableSymbol, inferredReplaceExpressions)
+                : ProcessSingleTable(
+                    node,
+                    tableSymbol,
+                    ResolveSingleTableStarIdentifier(node, tableSymbol, identifier),
+                    inferredReplaceExpressions
+                );
+        _resultShapeBindingService.BindStar(node, columns);
         PushSemanticNode(node);
     }
 

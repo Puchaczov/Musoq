@@ -1,26 +1,29 @@
+using System.Collections.Generic;
 using Musoq.Parser.Nodes;
 
 namespace Musoq.Evaluator.Visitors;
 
 public partial class BuildMetadataAndInferTypesTraverseVisitor
 {
+    private readonly HashSet<FieldNode> _activeSelectAliasReferences = new(ReferenceEqualityComparer.Instance);
+
     public override void Visit(IdentifierNode node)
     {
         ArgumentNullException.ThrowIfNull(node);
 
         if (
             Visitor is BuildMetadataAndInferTypesVisitor buildVisitor
-            && buildVisitor.TryGetSelectAliasExpressionForCurrentClause(node.Name, out var aliasExpression)
+            && buildVisitor.ResolveSelectAliasForCurrentClause(node.Name) is { } field
+            && _activeSelectAliasReferences.Add(field)
         )
         {
-            buildVisitor.EnterSelectAliasReference(node.Name);
             try
             {
-                aliasExpression.Accept(this);
+                BuildMetadataAndInferTypesVisitor.CloneExpression(field.Expression).Accept(this);
             }
             finally
             {
-                buildVisitor.ExitSelectAliasReference(node.Name);
+                _activeSelectAliasReferences.Remove(field);
             }
 
             return;

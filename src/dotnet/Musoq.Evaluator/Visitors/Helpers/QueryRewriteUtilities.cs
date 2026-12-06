@@ -55,6 +55,11 @@ public static class QueryRewriteUtilities
         return result;
     }
 
+    internal static string GetResultFieldName(FieldNode field) =>
+        field.HasExplicitFieldName || field.Expression is AccessColumnNode or IdentifierNode
+            ? field.FieldName
+            : RewriteFieldNameWithoutStringPrefixAndSuffix(field.FieldName);
+
     /// <summary>
     ///     Checks if a method already exists in the collection.
     /// </summary>

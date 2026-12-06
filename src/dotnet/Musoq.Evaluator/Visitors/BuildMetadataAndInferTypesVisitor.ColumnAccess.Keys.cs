@@ -56,6 +56,8 @@ public partial class BuildMetadataAndInferTypesVisitor
                 PushSemanticNode(columnAccess);
                 return;
             }
+            if (TryBindOuterLiteralIndex(node))
+                return;
         }
         if (parentNode?.ReturnType is not { } parentNodeType)
             throw VisitorException.CreateForProcessingFailure(

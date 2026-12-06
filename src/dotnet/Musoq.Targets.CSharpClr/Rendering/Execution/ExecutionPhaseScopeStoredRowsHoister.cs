@@ -13,7 +13,7 @@ internal static class ExecutionPhaseScopeStoredRowsHoister
         int endIndex,
         IReadOnlyList<ExecutionNode> bodyNodes,
         IReadOnlyDictionary<int, string> cacheNames,
-        HashSet<int> declaredCaches
+        IReadOnlyDictionary<int, string> declaredCaches
     )
     {
         if (cacheNames.Count == 0)
@@ -36,7 +36,7 @@ internal static class ExecutionPhaseScopeStoredRowsHoister
             .Where(storedRows => !builtInScope.Contains(storedRows.TableIndex))
             .Where(storedRows => usedLater.Contains(storedRows.TableIndex))
             .Where(storedRows => cacheNames.ContainsKey(storedRows.TableIndex))
-            .Where(storedRows => declaredCaches.Add(storedRows.TableIndex))
+            .Where(storedRows => !declaredCaches.ContainsKey(storedRows.TableIndex))
             .Select(storedRows => new ExecutionPhaseScopeStoredRowsCache(storedRows, cacheNames[storedRows.TableIndex]))
             .ToArray();
     }

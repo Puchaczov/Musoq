@@ -109,6 +109,10 @@ internal sealed partial class PhysicalLoweringImplementation
                 return ConvertAggregateFinalMethodCall(methodCall, context);
             case StrictCast strictCast:
                 return ConvertAggregateFinalStrictCast(strictCast, context);
+            case CaseWhen conditional:
+                return AggregateFinalConditionalConversion.Convert(conditional, context);
+            case Coalesce coalesce:
+                return AggregateFinalConditionalConversion.Convert(coalesce, context);
             case PatternMatch patternMatch:
                 return AggregateFinalPatternMatchConversion.Convert(patternMatch, context);
             case InCheck membership:
@@ -254,7 +258,12 @@ internal sealed partial class PhysicalLoweringImplementation
         }
 
         return LoweringAttempt<ExecutionExpression>.Built(
-            new ExecutionMethodCall(methodCall.Method, arguments, methodCall.Alias, methodCall.ReturnType)
+            new ExecutionMethodCall(
+                methodCall.Method,
+                arguments,
+                methodCall.Alias,
+                methodCall.ReturnType
+            ).WithSourceSemantics(methodCall)
         );
     }
 

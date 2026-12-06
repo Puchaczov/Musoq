@@ -37,26 +37,15 @@ public partial class BuildMetadataAndInferTypesVisitor
             whenThenPairs = boundWhenThenPairs;
             elseNode = boundElseNode;
             enumType = boundEnumType;
-            _diagnostics.NullSuspiciousTypes.Clear();
-            foreach (var pair in whenThenPairs)
-                _diagnostics.NullSuspiciousTypes.Add(pair.Then.ReturnType ?? typeof(object));
-            _diagnostics.NullSuspiciousTypes.Add(elseNode.ReturnType ?? typeof(object));
         }
 
-        var result = CaseExpressionBinding.Bind(
-            node,
-            whenThenPairs,
-            elseNode,
-            _diagnostics.NullSuspiciousTypes,
-            HasStableOptionalCaseSource
-        );
+        var result = CaseExpressionBinding.Bind(node, whenThenPairs, elseNode, HasStableOptionalCaseSource);
 
         if (result.ReturnType?.IsValueType == false)
             RegisterCaseInterpretationPresence(result, whenThenPairs, elseNode);
         if (enumType != null)
             MarkEnumExpression(result, enumType);
         PushSemanticNode(result);
-        _diagnostics.NullSuspiciousTypes.Clear();
     }
 
     private bool HasStableOptionalCaseSource(AccessColumnNode column)
@@ -93,20 +82,12 @@ public partial class BuildMetadataAndInferTypesVisitor
 
     public override void Visit(ThenNode node)
     {
-        var newNode = new ThenNode(PopSemanticNode()).CopySpansFrom(node);
-
-        _diagnostics.NullSuspiciousTypes.Add(newNode.ReturnType ?? typeof(object));
-
-        PushSemanticNode(newNode);
+        PushSemanticNode(new ThenNode(PopSemanticNode()).CopySpansFrom(node));
     }
 
     public override void Visit(ElseNode node)
     {
-        var newNode = new ElseNode(PopSemanticNode()).CopySpansFrom(node);
-
-        _diagnostics.NullSuspiciousTypes.Add(newNode.ReturnType ?? typeof(object));
-
-        PushSemanticNode(newNode);
+        PushSemanticNode(new ElseNode(PopSemanticNode()).CopySpansFrom(node));
     }
 
     public void SetQueryPart(QueryPart part)

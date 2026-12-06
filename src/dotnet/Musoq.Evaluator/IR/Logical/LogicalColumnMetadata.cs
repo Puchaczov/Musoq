@@ -29,6 +29,13 @@ internal sealed class LogicalColumnMetadata(IReadOnlyDictionary<string, ISchemaC
             ?? ColumnStability.Stable;
     }
 
+    internal EnumTypeDescriptor? ResolveScalarEnumElement(string alias, string columnName) =>
+        inferredColumns.TryGetValue(alias, out var columns)
+            ? ScalarEnumResultColumn.GetElementType(
+                Array.Find(columns, column => column.ColumnName.Equals(columnName, StringComparison.OrdinalIgnoreCase))
+            )
+            : null;
+
     internal EnumTypeDescriptor? ResolveColumnEnumType(string alias, string columnName)
     {
         if (!string.IsNullOrWhiteSpace(alias) && inferredColumns.TryGetValue(alias, out var aliasedColumns))

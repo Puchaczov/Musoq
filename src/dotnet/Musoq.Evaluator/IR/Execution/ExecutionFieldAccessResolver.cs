@@ -94,6 +94,14 @@ internal static class ExecutionFieldAccessResolver
                 generatedDictionary,
             TableRowShape table when TryCreateGeneratedContextNestedAccess(table, nestedRoot) is { } generatedContext =>
                 generatedContext,
+            TableRowShape { GeneratedRowTypeName: { } rowType }
+                when nestedRoot.Field.AccessStrategy is GeneratedFieldAccess fieldAccess =>
+                new GeneratedRowNestedAccess(
+                    rowType,
+                    fieldAccess.FieldName,
+                    nestedRoot.PropertyPath,
+                    IsRowCarrier: true
+                ),
             TableRowShape table => ThrowMissingGeneratedRowType(column, alias, table),
             SourceEntityShape source
                 when nestedRoot.Field.Type.ResolveClrType() is { } nestedType

@@ -22,7 +22,7 @@ internal static class PrimitiveTypeResolver
         if (typeName.EndsWith('?'))
         {
             var baseType = RemapPrimitiveTypeName(typeName[..^1]);
-            return $"System.Nullable`1[{baseType}]";
+            return ResolveType(baseType) is { IsValueType: false } ? baseType : $"System.Nullable`1[{baseType}]";
         }
 
         return (

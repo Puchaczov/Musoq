@@ -126,6 +126,8 @@ public static class NodeHelpers
             { (typeof(DateTimeOffset), typeof(TimeSpan)), typeof(DateTimeOffset) },
             { (typeof(DateTime), typeof(DateTime)), typeof(TimeSpan) },
             { (typeof(DateTime), typeof(TimeSpan)), typeof(DateTime) },
+            { (typeof(TimeSpan), typeof(DateTime)), typeof(DateTime) },
+            { (typeof(TimeSpan), typeof(DateTimeOffset)), typeof(DateTimeOffset) },
             { (typeof(TimeSpan), typeof(TimeSpan)), typeof(TimeSpan) },
         };
 

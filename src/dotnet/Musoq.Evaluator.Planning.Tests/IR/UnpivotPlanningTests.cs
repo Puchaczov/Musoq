@@ -13,6 +13,21 @@ namespace Musoq.Evaluator.Tests.IR;
 public sealed class UnpivotPlanningTests
 {
     [TestMethod]
+    public void SetBranchesShouldRetainEachUnpivotsBoundSchema()
+    {
+        var build = PlanOnlyBuildItems.Create(
+            """
+            unpivot values {(N:1)} v on L in (v.N) using X
+            union all
+            unpivot values {(M:2)} w on L in (w.M) using Y
+            """
+        );
+        var branches = Assert.IsInstanceOfType<SetOperationNode>(build.RequireLogicalPlan());
+        AssertOutputColumn(FindLogicalUnpivot(branches.Left), 1, "X", typeof(int));
+        AssertOutputColumn(FindLogicalUnpivot(branches.Right), 1, "Y", typeof(int));
+    }
+
+    [TestMethod]
     public void Build_WhenUnpivotHasKeepFields_ShouldInferOutputSchemaInOrder()
     {
         var buildItems = PlanOnlyBuildItems.Create(

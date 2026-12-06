@@ -22,6 +22,14 @@ public static partial class SafeArrayAccess
         return position >= 0 ? values[position] : default;
     }
 
+    public static TValue? GetOptionalReadOnlyDictionaryValue<TDictionary, TValue>(TDictionary? values, string key)
+        where TDictionary : IReadOnlyDictionary<string, TValue>
+        where TValue : struct => values is not null && values.TryGetValue(key, out var value) ? value : null;
+
+    public static TValue? GetOptionalMutableDictionaryValue<TDictionary, TValue>(TDictionary? values, string key)
+        where TDictionary : IDictionary<string, TValue>
+        where TValue : struct => values is not null && values.TryGetValue(key, out var value) ? value : null;
+
     public static TValue? GetTypedDictionaryValue<TDictionary, TKey, TValue>(TDictionary? values, TKey key)
         where TDictionary : IReadOnlyDictionary<TKey, TValue>
         where TKey : notnull

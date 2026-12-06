@@ -90,6 +90,7 @@ internal sealed partial class PhysicalLoweringImplementation
             UnaryOp unary => RewriteUnaryFinalJoinExpression(unary, projectedExpressions, cteRef),
             StrictCast strictCast => RewriteStrictCastFinalJoinExpression(strictCast, projectedExpressions, cteRef),
             MethodCall methodCall => RewriteMethodFinalJoinExpression(methodCall, projectedExpressions, cteRef),
+            SubqueryExpression subquery => RewriteSubqueryFinalJoinExpression(subquery, projectedExpressions, cteRef),
             IsNullCheck isNull => RewriteIsNullFinalJoinExpression(isNull, projectedExpressions, cteRef),
             InCheck inCheck => RewriteInFinalJoinExpression(inCheck, projectedExpressions, cteRef),
             PatternMatch pattern => RewritePatternFinalJoinExpression(pattern, projectedExpressions, cteRef),
@@ -163,6 +164,25 @@ internal sealed partial class PhysicalLoweringImplementation
         var expression = RewriteFinalJoinExpression(strictCast.Expression, projectedExpressions, cteRef);
 
         return expression == null ? null : strictCast with { Expression = expression };
+    }
+
+    private static IrExpression? RewriteSubqueryFinalJoinExpression(
+        SubqueryExpression subquery,
+        IReadOnlyDictionary<string, IrExpression> projectedExpressions,
+        PhysicalCteRefNode cteRef
+    )
+    {
+        var bindings = RewriteFinalJoinExpressions(subquery.Bindings, projectedExpressions, cteRef);
+        var operand = subquery.Operand is null
+            ? null
+            : RewriteFinalJoinExpression(subquery.Operand, projectedExpressions, cteRef);
+        return bindings is null || subquery.Operand is not null && operand is null
+            ? null
+            : subquery with
+            {
+                Bindings = bindings,
+                Operand = operand,
+            };
     }
 
     private static IrExpression? RewriteMethodFinalJoinExpression(

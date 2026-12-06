@@ -11,6 +11,8 @@ internal class TransitionSchema(string name, ISchemaTable table) : SchemaBase(na
 {
     private static readonly Lazy<MethodsAggregator> CachedLibrary = new(CreateLibrary);
 
+    internal bool HasExplicitProjection { get; } = table is VariableTable;
+
     public override ISchemaTable GetTableByName(
         string name,
         SourceMetadataContext metadataContext,

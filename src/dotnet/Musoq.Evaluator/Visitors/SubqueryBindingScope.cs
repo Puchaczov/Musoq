@@ -1,8 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using Musoq.Evaluator.Resources;
+using Musoq.Evaluator.Utils.Symbols;
 using Musoq.Evaluator.Visitors.Helpers.Subqueries;
 using Musoq.Parser.Nodes;
+using Musoq.Schema;
 
 namespace Musoq.Evaluator.Visitors;
 
@@ -12,6 +14,16 @@ internal sealed class SubqueryBindingScope(SemanticAnalysisState state)
     private SourceBindingState _sourceBinding => state.SourceBinding;
     private int _subqueryBindingDepth;
     private int _querySequence;
+
+    private HashSet<string>? _mixedKeyScalarSubqueries;
+
+    internal IReadOnlySet<string>? MixedKeyScalarSubqueries => _mixedKeyScalarSubqueries;
+
+    internal void RecordScalarComparison(string scalarId, string innerAlias, Node predicate)
+    {
+        if (ScalarCorrelationKeyTypes.RequiresPerBinding(predicate, innerAlias))
+            (_mixedKeyScalarSubqueries ??= new(StringComparer.Ordinal)).Add(scalarId);
+    }
 
     internal int NextQueryKey(int current) => _querySequence = Math.Max(_querySequence, current) + 1;
 
@@ -52,37 +64,44 @@ internal sealed class SubqueryBindingScope(SemanticAnalysisState state)
         }
     }
 
-    internal SubqueryParameterNode CaptureSubqueryOuterColumn(AccessColumnNode column)
+    internal SubqueryParameterNode CaptureOuterValue(Node expression, string alias, EnumTypeDescriptor? enumType = null)
     {
         var aliases = _subqueryOuterAliases.ToArray();
-        var owner = Array.FindIndex(aliases, visible => visible.Contains(column.Alias));
-        return CaptureSubqueryOuterColumn(column, _subqueryCaptureBindings.ToArray(), 0, Math.Max(0, owner));
+        var owner = Array.FindIndex(aliases, visible => visible.Contains(alias));
+        return CaptureOuterValue(expression, _subqueryCaptureBindings.ToArray(), 0, Math.Max(0, owner), enumType);
     }
 
-    private static SubqueryParameterNode CaptureSubqueryOuterColumn(
-        AccessColumnNode column,
+    private static SubqueryParameterNode CaptureOuterValue(
+        Node expression,
         List<Node>[] scopes,
         int scope,
-        int owner
+        int owner,
+        EnumTypeDescriptor? enumType
     )
     {
-        Node value = column;
-        if (scope < owner)
-            value = CaptureSubqueryOuterColumn(column, scopes, scope + 1, owner);
+        var value = scope < owner ? CaptureOuterValue(expression, scopes, scope + 1, owner, enumType) : expression;
         var bindings = scopes[scope];
         var index = bindings.FindIndex(binding =>
-            binding is AccessColumnNode candidate
-            && value is AccessColumnNode expected
-            && candidate.Alias == expected.Alias
-            && candidate.Name == expected.Name
-            && candidate.ReturnType == expected.ReturnType
+            (binding, value) switch
+            {
+                (AccessColumnNode a, AccessColumnNode b) => a.Alias == b.Alias
+                    && a.Name == b.Name
+                    && a.ReturnType == b.ReturnType,
+                (
+                    RowPresenceNode { Expression: IdentifierNode a } p,
+                    RowPresenceNode { Expression: IdentifierNode b } q
+                ) => a.Name == b.Name && p.IsPresent == q.IsPresent,
+                _ => false,
+            }
         );
         if (index < 0)
         {
             index = bindings.Count;
             bindings.Add(value);
         }
-        return new SubqueryParameterNode(index, column.ReturnType, column.Span, column.ToString());
+        var type =
+            expression.ReturnType ?? throw new InvalidOperationException("A bound outer reference requires a type.");
+        return new SubqueryParameterNode(index, type, expression.Span, expression.ToString(), enumType);
     }
 
     internal int ResolveOuterSubquerySourceKey(string alias)
@@ -116,14 +135,23 @@ internal sealed class SubqueryBindingScope(SemanticAnalysisState state)
         return null;
     }
 
-    internal Musoq.Evaluator.Utils.Symbols.TableSymbol? ResolveSubqueryOuterTable(string alias)
+    internal TableSymbol? ResolveSubqueryOuterTable(string alias)
     {
         if (_subqueryBindingDepth == 0 || string.IsNullOrEmpty(alias))
             return null;
         var scope = _sourceBinding.CurrentScope.Parent;
         while (scope is not null)
         {
-            if (scope.ScopeSymbolTable.TryGetSymbol<Musoq.Evaluator.Utils.Symbols.TableSymbol>(alias, out var table))
+            if (
+                scope.ContainsAttribute(MetaAttributes.ProcessedQueryId)
+                && scope.ScopeSymbolTable.TryGetSymbol<TableSymbol>(
+                    scope[MetaAttributes.ProcessedQueryId],
+                    out var joined
+                )
+                && joined.ContainsAlias(alias)
+            )
+                return joined;
+            if (scope.ScopeSymbolTable.TryGetSymbol<TableSymbol>(alias, out var table))
                 return table;
             scope = scope.Parent;
         }

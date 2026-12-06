@@ -72,6 +72,18 @@ internal sealed partial class PhysicalLoweringImplementation
         for (var i = 0; i < target.Fields.Count; i++)
         {
             var field = target.Fields[i];
+            var stored = left.Fields[i];
+            if (
+                CollectionStorageTypes.UsesCollectionInterface(
+                    field.Type.ResolveClrType(),
+                    stored.Type.ResolveClrType()
+                )
+            )
+            {
+                fields ??= [.. target.Fields];
+                fields[i] = field = field with { Type = stored.Type, SourceReadType = stored.SourceReadType };
+            }
+
             var shape = SelectSetInterpretationShape(
                 left.Fields[i].InterpretationShape,
                 right.Fields[i].InterpretationShape

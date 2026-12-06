@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Text;
 using Musoq.Evaluator.IR.Expressions;
+using Musoq.Evaluator.Visitors;
 using Musoq.Parser.Nodes;
 using Musoq.Plugins.Attributes;
 
@@ -89,6 +90,21 @@ internal static class AggregateCallIdentity
             case ConstantValueNode constant:
                 writer.Add(LiteralValue(constant.ObjValue));
                 break;
+            case AccessObjectArrayNode array:
+                writer.Add(array.TableAlias ?? string.Empty);
+                writer.Add(array.ObjectName);
+                writer.Add(array.Token.Index.ToString(CultureInfo.InvariantCulture));
+                break;
+            case AccessObjectKeyNode key:
+                writer.Add(key.TableAlias ?? string.Empty);
+                writer.Add(key.ObjectName);
+                writer.Add(key.DestinationKind.ToString());
+                writer.Add(key.Token.Key);
+                break;
+            case ArrayIndexNode indexed:
+                WriteNode(indexed.Array, writer);
+                WriteNode(indexed.Index, writer);
+                break;
             case IdentifierNode identifier:
                 writer.Add(identifier.Name);
                 break;
@@ -117,6 +133,8 @@ internal static class AggregateCallIdentity
                 break;
             default:
                 writer.Add(node.Id);
+                foreach (var child in ParserNodeChildTraversal.EnumerateChildren(node))
+                    WriteNode(child, writer);
                 break;
         }
     }
@@ -128,6 +146,10 @@ internal static class AggregateCallIdentity
 
         switch (expression)
         {
+            case ArrayAccess indexed:
+                WriteExpression(indexed.Array, writer);
+                WriteExpression(indexed.Index, writer);
+                break;
             case ColumnRef column:
                 writer.Add(column.Alias);
                 writer.Add(column.ColumnName);

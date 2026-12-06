@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Musoq.Evaluator.IR.Expressions;
 using Musoq.Evaluator.IR.Logical;
+using Musoq.Evaluator.IR.Logical.Nodes;
 using Musoq.Evaluator.IR.Logical.Rewriting;
 using Musoq.Evaluator.IR.Optimization.Logical;
 using Musoq.Evaluator.IR.Physical;
@@ -12,8 +13,37 @@ internal sealed class SubqueryFallbackPlanner(PlanningContext context) : IrExpre
 {
     internal List<PlanningDecision> Decisions { get; } = [];
 
-    internal LogicalNode Rewrite(LogicalNode node) =>
-        LogicalPlanRewriter.RewriteLocalExpressions(LogicalPlanRewriter.RewriteChildren(node, Rewrite), Visit);
+    internal LogicalNode Rewrite(LogicalNode node)
+    {
+        var rewritten = LogicalPlanRewriter.RewriteChildren(node, Rewrite);
+        if (
+            rewritten
+                is FilterNode
+                {
+                    Predicate: BinaryOp
+                    {
+                        Kind: BinaryOpKind.Equal,
+                        Left: SubqueryExpression query,
+                        Right: Literal { Value: true }
+                    }
+                } filter
+            && QuantifiedSourceFilter.TryCreateJoin(filter, query) is { } join
+        )
+        {
+            Decisions.Add(
+                new PlanningDecision(
+                    PlanningDecisionCategory.SubqueryStrategy,
+                    "QuantifiedSourceFilter",
+                    query.Identifier,
+                    join.Kind.ToString(),
+                    PlanningConfidence.High,
+                    "The bound filter compares independent stable columns from two source scans."
+                )
+            );
+            return join;
+        }
+        return LogicalPlanRewriter.RewriteLocalExpressions(rewritten, Visit);
+    }
 
     protected override IrExpression VisitSubquery(SubqueryExpression node)
     {

@@ -9,6 +9,26 @@ namespace Musoq.Evaluator.Tests;
 public class ArithmeticForCrossTypesTests : BasicEntityTestBase
 {
     [TestMethod]
+    [DataRow("datetime", "2024-01-01T00:00:00", "2024-01-01T00:00:00.0000001")]
+    [DataRow("datetimeoffset", "2024-01-01T00:00:00+02:00", "2024-01-01T00:00:00.0000001+02:00")]
+    public void DurationPlusTimestampShouldAddTicksAndPropagateNulls(string type, string start, string end)
+    {
+        var sql =
+            $"param(d:timespan='00:00:00.0000001',s:{type}='{start}',e:{type}='{end}') "
+            + "select (v.D+v.S)=$e,(v.S+v.D)=$e from values {(D:$d,S:$s),(D:$d,S:$s),(D:null,S:$s),(D:$d,S:null)} v";
+        using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
+        using var table = compiled.Run(TestContext.CancellationToken);
+
+        TableMaterializationTestHelper.AssertRowsUnordered(
+            table,
+            [true, true],
+            [true, true],
+            [null, null],
+            [null, null]
+        );
+    }
+
+    [TestMethod]
     public void WhenSByteAndSByteUsed_ShouldHaveColumnOfThatType()
     {
         TestMethodTemplate<int>("1ub + 1ub", 2);

@@ -307,31 +307,7 @@ public sealed partial class RewriteQueryVisitor
         Nodes.Push(ColumnAccessNodeCopy.Create(node));
     }
 
-    public void Visit(AllColumnsNode node)
-    {
-        ArgumentNullException.ThrowIfNull(node);
-        StarReplaceItemNode[]? rewrittenReplaceItems = null;
-        if (node.ReplaceItems is { Length: > 0 })
-        {
-            rewrittenReplaceItems = new StarReplaceItemNode[node.ReplaceItems.Length];
-            for (var i = node.ReplaceItems.Length - 1; i >= 0; i--)
-            {
-                var rewrittenExpr = Nodes.Pop();
-                rewrittenReplaceItems[i] = new StarReplaceItemNode(rewrittenExpr, node.ReplaceItems[i].ColumnName);
-            }
-        }
-
-        Nodes.Push(
-            new AllColumnsNode(
-                node.Alias,
-                node.LikePattern,
-                node.IsNotLike,
-                node.ExcludeColumns,
-                rewrittenReplaceItems ?? node.ReplaceItems,
-                node.RenameItems
-            ).CopySpansFrom(node)
-        );
-    }
+    public void Visit(AllColumnsNode node) => Nodes.Push(WildcardProjectionCloner.Clone(node, Nodes));
 
     public void Visit(IdentifierNode node)
     {

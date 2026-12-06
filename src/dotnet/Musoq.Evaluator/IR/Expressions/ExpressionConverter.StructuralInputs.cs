@@ -22,7 +22,13 @@ public sealed partial class ExpressionConverter
     private IrExpression ConvertArrayLiteral(ArrayLiteralNode node, Type? expectedType)
     {
         var descriptor = TryGetDescriptor(expectedType, StructuralTypeKind.Collection);
-        var elementType = descriptor?.ElementType?.ClrType ?? InferElementType(node);
+        var element = descriptor?.ElementType;
+        var elementType =
+            element?.Kind == StructuralTypeKind.Scalar
+                ? element.CoreValueType
+                : element?.ClrType
+                    ?? node.ReturnType?.GetElementType()
+                    ?? StructuralArrayTypeInference.ElementType(node.Elements);
         var returnType = expectedType ?? elementType.MakeArrayType();
         var elements = node.Elements.Select(element => Convert(element, elementType)).ToArray();
         return new StructuralArrayLiteral(returnType, elementType, elements);
@@ -49,16 +55,5 @@ public sealed partial class ExpressionConverter
             return fieldType.CoreValueType;
 
         return fieldType?.ClrType;
-    }
-
-    private static Type InferElementType(ArrayLiteralNode node)
-    {
-        var types = node
-            .Elements.Select(element => element.ReturnType)
-            .Where(static type => type != null)
-            .Cast<Type>()
-            .Distinct()
-            .ToArray();
-        return types.Length == 1 ? types[0] : typeof(object);
     }
 }
