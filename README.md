@@ -178,26 +178,30 @@ One thing I enjoy about Musoq is how quickly I can try an idea. These experiment
 <details>
 <summary>Query a SQLite table directly from its database file</summary>
 
-I asked an agent to build a Musoq query that reads SQLite rows straight from the file bytes. The query uses binary declarations to decode the database header, walk the table's B-tree, and read records from ordinary rowid and `WITHOUT ROWID` tables. It uses the filesystem datasource and Musoq SQL to read the file without calling SQLite.
-
-Pass the absolute `filePath`, `tableName`, and `columns` as query parameters. For the bundled example, use the `events` table in `docs/examples/experiments/sqlite-page/inputs/telemetry.db`. The result includes a JSON object with the requested columns and the page and cell offset for each record. `skipRows` and `takeRows` let you page through records in file order. Use a checkpointed database with record payloads that fit on their pages.
-
-I tried this on eight synthetic databases. The experiment matched SQLite's row counts across 47 tables and compared 3,004 rows field by field.
+I asked an agent to read SQLite rows straight from the file bytes. You give Musoq a database path, a table name, and the columns you want. The query follows the table's B-tree and returns those values as JSON, with the page number and cell offset of each record.
 
 ```sql
 -- Read a SQLite main file using Musoq's filesystem source and binary interpretation.
 -- SQLite file format: https://www.sqlite.org/fileformat2.html
--- Params example: {"filePath":"C:/path/to/Musoq/docs/examples/experiments/sqlite-page/inputs/telemetry.db","tableName":"events","columns":["device","state"]}
+-- Params example: {"filePath":"C:/path/to/Musoq/docs/examples/experiments/sqlite/inputs/telemetry.db","tableName":"events","columns":["device","state"]}
 -- The output is one row per stored record, with a JSON object of requested columns.
 PARAM(filePath: string, tableName: string, columns: string[], skipRows: int = 0, takeRows: int = 1000)
 
--- Split a CREATE TABLE body at top-level commas while preserving quoted text,
--- quoted identifiers, comments and nested expressions such as CHECK and DEFAULT.
-LET ddlParts: string = r'(?s)\G\s*((?>[^(),"''`\[/-]+|"(?:[^"]|"")*"|''(?:[^'']|'''')*''|`(?:[^`]|``)*`|\[[^\]]*\]|--[^
-]*|/\*.*?\*/|-(?!--)|/(?!\*)|(?<depth>\()|(?<-depth>\))|(?(depth),|(?!)))+)(?(depth)(?!))(?:,|$)';
-LET identifier: string = r'("(?:[^"]|"")*"|`(?:[^`]|``)*`|\[[^\]]*\]|[\p{L}_][\p{L}\p{M}\p{N}_$]*)';
-LET leadingTrivia: string = r'(?:\s|--[^
-]*|/\*[\s\S]*?\*/)*';
+-- Split the DDL at top-level commas and reuse the same lexical rules to
+-- inspect constraints. Quoted tokens are opaque and nested expressions
+-- reduce to () so their contents cannot be mistaken for constraints.
+LET quotedToken: string = r'"(?:[^"]|"")*"|''(?:[^'']|'''')*''|`(?:[^`]|``)*`|\[[^\]]*\]';
+LET ddlComment: string = r'--[^\r\n]*|/\*[\s\S]*?\*/';
+LET ddlAtom: string = $quotedToken + '|' + $ddlComment + r'|[^(),"''`\[/-]+|-(?!--)|/(?!\*)';
+LET groupBody: string = '(?>' + $ddlAtom + r'|,|(?<depth>\()|(?<-depth>\)))*(?(depth)(?!))';
+LET ddlParts: string = r'\G((?>' + $ddlAtom + r'|\(' + $groupBody + r'\))+)(?:,|$)';
+LET ddlSurface: string = '(' + $quotedToken + ')|' + $ddlComment + r'|(\()' + $groupBody + r'(\))';
+LET keySurface: string = '(' + $quotedToken + ')|' + $ddlComment + r'|[()]';
+LET identifier: string = '(' + $quotedToken + r'|[\p{L}_][\p{L}\p{M}\p{N}_$]*)';
+LET leadingTrivia: string = '(?:\s|' + $ddlComment + ')*';
+LET doubledDelimiter: string = r'(?s)(?<=^".*)(")"|(?<=^`.*)(`)`|(?<=^''.*)('')''';
+LET unquoteIdentifier: string = r'(?s)^(?:"(.*)"|`(.*)`|\[(.*)\]|''(.*)'')$';
+LET collation: string = r'(?i)^(?>' + $quotedToken + r'|[^"''`\[])*(?<![\w$])COLLATE\s+' + $identifier;
 
 BINARY Varint {
     B0: byte,
@@ -460,13 +464,14 @@ BINARY SerialType {
     END
 };
 
--- The query builds a temporary buffer: [encoding bytes][original type varint]
--- [original field bytes]. This descriptor makes one layout reusable for every
+-- The query builds a temporary buffer: [slot present][encoding bytes]
+-- [original type varint][original field bytes]. This makes one layout reusable for every
 -- stored field, without assuming a fixed table shape.
 -- Numeric fields use signed big-endian or IEEE-754 double decoding. Text uses
 -- exactly its declared byte length. Conditional fields consume bytes only for
 -- the active type/encoding. Empty text/blob are handled explicitly by the query.
 BINARY FieldValue {
+    MissingColumnDefaultUnsupported: byte magic 1,
     Encoding: uint be oneOf[1, 2, 3],
     Serial: Varint,
     SerialCheck: byte[
@@ -537,6 +542,7 @@ BINARY FieldValue {
 
 BINARY StoredTableExists { Present: byte magic 1 };
 BINARY RequestedColumnExists { Present: byte magic 1 };
+BINARY RequestedColumnIsStored { VirtualGeneratedColumnUnsupported: byte magic 1 };
 BINARY ReadArguments {
     NonNegativePaging: byte magic 1,
     NonEmptyColumnList: byte magic 1
@@ -632,7 +638,7 @@ tree_root AS (
 ),
 table_definition AS (
     SELECT t.Name, t.RootPage, p.Kind IN (2, 10) AS IsWithoutRowId,
-           t.RegexExtract(t.Ddl, r'(?is)^CREATE\s+TABLE\s+' + $identifier + $leadingTrivia + r'[(](.*)[)][^()]*$', 2) AS Body
+           t.RegexExtract(t.Ddl, r'(?i)^CREATE\s+TABLE\s+' + $identifier + $leadingTrivia + r'\((' + $groupBody + r')\)', 2) AS Body
     FROM requested_table t INNER JOIN pages p ON t.RootPage = p.PageNumber
 ),
 definitions AS (
@@ -642,47 +648,88 @@ definitions AS (
 ),
 column_tokens AS (
     SELECT d.ClauseIndex, d.IsWithoutRowId, d.RegexExtract(d.Clause, '^' + $leadingTrivia + $identifier, 1) AS Token,
-           d.RegexReplace(d.Clause, '^' + $leadingTrivia + $identifier, '') AS Attributes
+           d.RegexReplace(d.RegexReplace(d.Clause, '^' + $leadingTrivia + $identifier, ''), $ddlSurface, ' $1$2$3 ') AS Attributes
     FROM definitions d
-    WHERE NOT d.IsMatch(d.Clause, '(?i)^' + $leadingTrivia + r'(?:CONSTRAINT|PRIMARY|UNIQUE|CHECK|FOREIGN)\b')
+    WHERE NOT d.IsMatch(d.Clause, '(?i)^' + $leadingTrivia + r'(?:CONSTRAINT|PRIMARY|UNIQUE|CHECK|FOREIGN)(?![\w$])')
 ),
 primary_key_clauses AS (
-    SELECT d.RegexExtract(d.Clause, '(?is)^' + $leadingTrivia + r'(?:CONSTRAINT\s+' + $identifier + r'[\s]+)?PRIMARY\s+KEY\s*[(](.*)[)]', 2) AS KeyColumns
+    SELECT d.RegexExtract(d.Clause,
+        '(?i)^' + $leadingTrivia + r'(?:CONSTRAINT\b' + $leadingTrivia + $identifier + $leadingTrivia +
+        r')?PRIMARY\b' + $leadingTrivia + r'KEY\b' + $leadingTrivia + r'\((' + $groupBody + r')\)', 2) AS KeyColumns
     FROM definitions d
 ),
-primary_key_tokens AS (
-    SELECT p.Ordinal AS KeyIndex, k.RegexExtract(p.Value, '^' + $leadingTrivia + $identifier, 1) AS Token
+-- SQLite permits parentheses around a key column and its COLLATE clauses.
+primary_key_terms AS (
+    SELECT p.Ordinal AS KeyIndex, k.RegexReplace(p.Value, $keySurface, ' $1 ') AS Term
     FROM primary_key_clauses k
     CROSS APPLY k.RegexExtractAll(k.KeyColumns ?? '', $ddlParts, 1) p WITH ORDINALITY
 ),
+primary_key_tokens AS (
+    SELECT k.KeyIndex, k.RegexExtract(k.Term, r'^\s*' + $identifier, 1) AS Token,
+           k.RegexExtract(k.Term, $collation, 1) AS CollationToken
+    FROM primary_key_terms k
+),
 column_names AS (
-    SELECT c.RegexReplace(c.RegexReplace(c.Token, r'(?s)^(?:"(.*)"|`(.*)`|\[(.*)\])$', r'$1$2$3'), r'(["`])\1', r'$1') AS Name,
-           c.ClauseIndex, c.Attributes, c.IsWithoutRowId
+    SELECT c.RegexReplace(c.RegexReplace(c.Token, $doubledDelimiter, r'$1$2$3'), $unquoteIdentifier, r'$1$2$3$4') AS Name,
+           c.ClauseIndex, c.IsWithoutRowId, c.Attributes,
+           c.RegexReplace(c.Attributes, $quotedToken, ' @ ') AS UnquotedAttributes,
+           c.RegexExtract(c.Attributes, $collation, 1) AS CollationToken
     FROM column_tokens c
 ),
 primary_key_names AS (
-    SELECT k.RegexReplace(k.RegexReplace(k.Token, r'(?s)^(?:"(.*)"|`(.*)`|\[(.*)\])$', r'$1$2$3'), r'(["`])\1', r'$1') AS Name,
-           k.KeyIndex, Count(*) OVER () AS KeyCount
+    SELECT k.RegexReplace(k.RegexReplace(k.Token, $doubledDelimiter, r'$1$2$3'), $unquoteIdentifier, r'$1$2$3$4') AS Name,
+           k.KeyIndex, Count(*) OVER () AS KeyCount,
+           k.ToLowerInvariant(k.RegexReplace(k.RegexReplace(k.CollationToken, $doubledDelimiter, r'$1$2$3'),
+               $unquoteIdentifier, r'$1$2$3$4')) AS Collation
     FROM primary_key_tokens k
 ),
 column_properties AS (
-    SELECT c.Name, c.ClauseIndex, c.Attributes, c.IsWithoutRowId, k.KeyIndex, k.KeyCount,
-           c.IsMatch(c.Attributes, r'(?is)^\s*INTEGER\b\s*(?:$|CONSTRAINT\b|PRIMARY\b|NOT\b|NULL\b|UNIQUE\b|CHECK\b|DEFAULT\b|COLLATE\b|REFERENCES\b)') AS IsInteger,
-           c.IsMatch(c.Attributes, r'(?is)\bPRIMARY\s+KEY\b') AS HasInlineKey,
-           c.IsMatch(c.Attributes, r'(?is)\bPRIMARY\s+KEY\s+DESC\b') AS IsInlineDescending,
-           c.IsMatch(c.Attributes, r'(?is)^\s*(?:REAL|FLOAT|DOUBLE(?:\s+PRECISION)?)\b') AS IsReal
+    SELECT c.Name, c.ClauseIndex, c.IsWithoutRowId,
+           c.ToLowerInvariant(c.RegexReplace(c.RegexReplace(c.CollationToken, $doubledDelimiter, r'$1$2$3'),
+               $unquoteIdentifier, r'$1$2$3$4')) AS Collation,
+           c.IsMatch(c.Attributes, r'(?i)^\s*(?:INTEGER\b|"INTEGER"|`INTEGER`|\[INTEGER\]|''INTEGER'')\s*' +
+               r'(?:$|(?:CONSTRAINT|PRIMARY|NOT|NULL|UNIQUE|CHECK|DEFAULT|COLLATE|REFERENCES|GENERATED|AS)\b)') AS IsInteger,
+           c.IsMatch(c.UnquotedAttributes, r'(?i)(?<![\w$])PRIMARY\s+KEY(?![\w$])') AS HasInlineKey,
+           c.IsMatch(c.UnquotedAttributes, r'(?i)(?<![\w$])PRIMARY\s+KEY\s+DESC(?![\w$])') AS IsInlineDescending,
+           c.IsMatch(c.UnquotedAttributes, r'(?i)(?<![\w$])AS\s*\(\)(?!\s*STORED(?![\w$]))') AS IsVirtual,
+           c.IsMatch(c.UnquotedAttributes, r'(?i)^\s*(?:REAL|FLOAT|DOUBLE(?:\s+PRECISION)?)\b') AS IsReal
     FROM column_names c
-    LEFT JOIN primary_key_names k ON c.ToLowerInvariant(c.Name) = k.ToLowerInvariant(k.Name)
 ),
-ordered_columns AS (
-    SELECT c.Name, c.Attributes, c.IsReal,
-           NOT c.IsWithoutRowId AND c.IsInteger AND ((c.HasInlineKey AND NOT c.IsInlineDescending) OR c.KeyCount = 1) AS IsRowIdAlias,
+-- WITHOUT ROWID records start with the primary-key terms. Keep the first
+-- term of each (column, effective collation) pair, then add non-key columns.
+-- Ordinary rowid records have one slot per stored column in declaration order.
+key_terms AS (
+    SELECT c.ClauseIndex, k.KeyIndex, k.Collation ?? c.Collation ?? 'binary' AS EffectiveCollation
+    FROM column_properties c
+    INNER JOIN primary_key_names k ON c.ToLowerInvariant(c.Name) = k.ToLowerInvariant(k.Name)
+    WHERE c.IsWithoutRowId
+),
+key_slots AS (
+    SELECT k.ClauseIndex, Min(k.KeyIndex) AS KeyIndex
+    FROM key_terms k
+    GROUP BY k.ClauseIndex, k.EffectiveCollation
+),
+physical_slots AS (
+    SELECT c.ClauseIndex,
            RowNumber() OVER (ORDER BY
                CASE WHEN c.IsWithoutRowId AND c.HasInlineKey THEN 0
-                    WHEN c.IsWithoutRowId AND c.KeyIndex IS NOT NULL THEN c.KeyIndex + 1
-                    ELSE 1000000 END,
-               c.ClauseIndex) - 1 AS FieldIndex
+                    WHEN k.KeyIndex IS NOT NULL THEN 1 ELSE 2 END,
+               k.KeyIndex, c.ClauseIndex) - 1 AS FieldIndex
     FROM column_properties c
+    LEFT JOIN key_slots k ON c.ClauseIndex = k.ClauseIndex
+    WHERE NOT c.IsVirtual
+),
+first_slots AS (
+    SELECT s.ClauseIndex, Min(s.FieldIndex) AS FieldIndex
+    FROM physical_slots s GROUP BY s.ClauseIndex
+),
+logical_columns AS (
+    SELECT c.Name, s.FieldIndex, c.IsReal, c.IsVirtual,
+           NOT c.IsWithoutRowId AND c.IsInteger AND
+               ((c.HasInlineKey AND NOT c.IsInlineDescending) OR k.KeyIndex IS NOT NULL) AS IsRowIdAlias
+    FROM column_properties c
+    LEFT JOIN first_slots s ON c.ClauseIndex = s.ClauseIndex
+    LEFT JOIN primary_key_names k ON c.ToLowerInvariant(c.Name) = k.ToLowerInvariant(k.Name) AND k.KeyCount = 1
 ),
 requested_name_values AS (
     SELECT inputs.ToLowerInvariant(w.Value) AS Name
@@ -698,16 +745,17 @@ requested_names AS (
     SELECT DISTINCT w.Name FROM requested_name_values w
 ),
 column_matches AS (
-    SELECT c.Name, c.FieldIndex, c.IsRowIdAlias, c.IsReal,
+    SELECT c.Name, c.FieldIndex, c.IsRowIdAlias, c.IsReal, c.IsVirtual,
            CASE WHEN c.Name IS NULL THEN '00' ELSE '01' END AS Found
     FROM requested_names w
-    LEFT JOIN ordered_columns c ON w.Name = c.ToLowerInvariant(c.Name)
+    LEFT JOIN logical_columns c ON w.Name = c.ToLowerInvariant(c.Name)
 ),
 selected_columns AS (
     SELECT c.Name, c.FieldIndex, c.IsRowIdAlias, c.IsReal
     FROM column_matches c
     CROSS APPLY Interpret<RequestedColumnExists>(c.FromHexToBytes(c.Found)) checkColumn
-    WHERE checkColumn.Present = 1
+    CROSS APPLY Interpret<RequestedColumnIsStored>(c.FromHexToBytes(CASE WHEN c.IsVirtual THEN '00' ELSE '01' END)) checkStored
+    WHERE checkColumn.Present = 1 AND checkStored.VirtualGeneratedColumnUnsupported = 1
 ),
 
 -- Visit only the pages that belong to the requested table. An index-style
@@ -748,14 +796,14 @@ records AS (
 -- The substream stops the repeat at the end of the record header. The
 -- running sums locate each original serial-type varint and its field body.
 serial_types AS (
-    SELECT r.PageNumber, r.CellOffset, r.HeaderSize, r.TypeBytes, r.Payload, r.RowId, r.CellOrdinal, r.EncodingBytes,
+    SELECT r.PageNumber, r.CellOffset, r.HeaderSize,
            s.Ordinal AS FieldIndex, s.Code.Width AS TypeWidth,
            (r.ToInt32(s.Code.Value) ?? -1) AS SerialCode, (r.ToInt32(s.ByteLength) ?? -1) AS ByteLength
     FROM records r CROSS APPLY r.Types s WITH ORDINALITY
 ),
 field_positions AS (
     SELECT s.PageNumber, s.CellOffset, s.TypeWidth, s.SerialCode, s.ByteLength,
-           s.TypeBytes, s.Payload, s.RowId, s.CellOrdinal, s.EncodingBytes, s.FieldIndex,
+           s.FieldIndex,
            (s.ToInt32(Sum(s.TypeWidth) OVER (
                PARTITION BY s.PageNumber, s.CellOffset ORDER BY s.FieldIndex ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
            )) ?? 0) - s.TypeWidth AS TypeOffset,
@@ -764,11 +812,14 @@ field_positions AS (
            ) - s.ByteLength AS BodyOffset
     FROM serial_types s
 ),
+-- Every requested column is checked for each selected record, even if a
+-- pre-ALTER record has no corresponding serial type in its header.
 selected_fields AS (
-    SELECT p.PageNumber, p.CellOffset, p.TypeOffset, p.TypeWidth, p.BodyOffset, p.ByteLength, p.SerialCode,
-           p.TypeBytes, p.Payload, p.RowId, p.CellOrdinal, p.EncodingBytes,
+    SELECT r.PageNumber, r.CellOffset, p.TypeOffset, p.TypeWidth, p.BodyOffset, p.ByteLength, p.SerialCode,
+           r.TypeBytes, r.Payload, r.RowId, r.CellOrdinal, r.EncodingBytes,
            c.Name, c.IsRowIdAlias, c.IsReal
-    FROM field_positions p INNER JOIN selected_columns c ON p.FieldIndex = c.FieldIndex
+    FROM records r CROSS JOIN selected_columns c
+    LEFT JOIN field_positions p ON r.PageNumber = p.PageNumber AND r.CellOffset = p.CellOffset AND c.FieldIndex = p.FieldIndex
 ),
 decoded_fields AS (
     SELECT p.PageNumber, p.CellOffset, p.CellOrdinal, p.RowId, p.ToJson(p.Name) + ':' +
@@ -784,10 +835,12 @@ decoded_fields AS (
            END AS JsonMember
     FROM selected_fields p
     CROSS APPLY Interpret<FieldValue>(p.MergeArrays(
+        p.FromHexToBytes(CASE WHEN p.SerialCode IS NULL THEN '00' ELSE '01' END),
         p.EncodingBytes,
-        p.EnumerableToArray(p.SkipAndTake(p.TypeBytes, p.TypeOffset, p.TypeWidth)),
-        p.EnumerableToArray(p.SkipAndTake(p.Payload, p.ToInt32(p.BodyOffset) ?? 0, p.ByteLength))
+        p.EnumerableToArray(p.SkipAndTake(p.TypeBytes, p.TypeOffset ?? 0, p.TypeWidth ?? 0)),
+        p.EnumerableToArray(p.SkipAndTake(p.Payload, p.ToInt32(p.BodyOffset) ?? 0, p.ByteLength ?? 0))
     )) v
+    WHERE v.MissingColumnDefaultUnsupported = 1
 ),
 result_rows AS (
     SELECT d.PageNumber, d.CellOffset, d.CellOrdinal, d.RowId, '{' + AggregateValues(d.JsonMember, ',') + '}' AS ValuesJson
