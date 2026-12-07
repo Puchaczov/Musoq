@@ -81,7 +81,8 @@ public class AmbiguousColumnException : Exception, IDiagnosticException
             {
                 ["column"] = ColumnName,
                 ["aliases"] = $"{Alias1}, {Alias2}",
-            }
+            },
+            SemanticDiagnosticFactory.GetAmbiguousColumnActions(Alias1, Alias2)
         );
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Musoq.Converter.Exceptions;
 using Musoq.Parser;
 using Musoq.Parser.Diagnostics;
 
@@ -10,9 +11,81 @@ namespace Musoq.Evaluator.Tests;
 public sealed class DiagnosticUx063SymbolResolutionTests : Schema.NegativeTests.NegativeTestsBase
 {
     [TestMethod]
-    public void UnknownColumnTypo_ShouldExposeCanonicalCandidateAndSafeEdit()
+    [DataRow(
+        "select p.NonExistentColumn from #test.people() p",
+        "NonExistentColumn",
+        DiagnosticCode.MQ3001_UnknownColumn,
+        "Check the column name for typos."
+    )]
+    [DataRow(
+        "select missing.Name from #test.people() p",
+        "missing",
+        DiagnosticCode.MQ3015_UnknownAlias,
+        "Check that the alias is declared and visible in this query scope."
+    )]
+    [DataRow(
+        "select * from MissingCte",
+        "MissingCte",
+        DiagnosticCode.MQ3023_TableNotDefined,
+        "Check that the referenced table or CTE is defined and visible in this query scope."
+    )]
+    [DataRow(
+        "select p.NoSuchCallable(p.Name) from #test.people() p",
+        "NoSuchCallable",
+        DiagnosticCode.MQ3086_UnknownCallable,
+        "Use DESC FUNCTIONS to inspect library functions or DESC to inspect datasource methods."
+    )]
+    [DataRow(
+        "select Id as Output from #test.people() people inner join #test.nested() peers on people.Id = peers.Id",
+        "Id",
+        DiagnosticCode.MQ3002_AmbiguousColumn,
+        "Qualify the input column with the intended source alias."
+    )]
+    [DataRow(
+        "select Id from #test.people() a inner join #test.nested() A on a.Id = A.Id",
+        "Id",
+        DiagnosticCode.MQ3002_AmbiguousColumn,
+        "Qualify the input column with the intended source alias."
+    )]
+    [DataRow(
+        "with d as (select p.Name as Duplicate, p.Id as Duplicate from #test.people() p) select d.Duplicate from d",
+        "Duplicate from d",
+        DiagnosticCode.MQ3002_AmbiguousColumn,
+        "Give the matching columns distinct names in the source or its defining projection."
+    )]
+    public void NameResolutionFallback_ShouldGiveContextAppropriateGuidance(
+        string query,
+        string tokenWithContext,
+        DiagnosticCode code,
+        string expectedHint
+    )
     {
-        const string query = "select Naame from #test.people()";
+        var token = tokenWithContext.Split(' ')[0];
+        var span = new TextSpan(SpanOf(query, tokenWithContext).Start, token.Length);
+        var diagnostic = AssertSingleError(query, code);
+        Assert.AreEqual(span, diagnostic.Span);
+        Assert.AreEqual(DiagnosticPhase.Bind, diagnostic.Phase);
+        Assert.IsTrue(diagnostic.SuggestedFixes.Any(action => action.Title == expectedHint));
+        Assert.IsFalse(diagnostic.SuggestedFixes.Any(action => action.TextEdit is not null));
+
+        var envelope = Assert.Throws<MusoqQueryException>(() => CompileQuery(query)).PrimaryEnvelope;
+        Assert.AreEqual(code, envelope.Code);
+        Assert.AreEqual(span.Start, envelope.Offset);
+        Assert.AreEqual(span.Length, envelope.Length);
+        CollectionAssert.AreEqual(
+            diagnostic.SuggestedFixes.Select(action => action.Title).ToArray(),
+            envelope.SuggestedFixes.ToArray()
+        );
+        Assert.IsFalse(envelope.Actions.Any(action => action.TextEdit is not null));
+        if (code == DiagnosticCode.MQ3001_UnknownColumn)
+            Assert.HasCount(1, envelope.SuggestedFixes);
+    }
+
+    [TestMethod]
+    [DataRow("select Naame from #test.people()")]
+    [DataRow("select p.Naame from #test.people() p")]
+    public void UnknownColumnTypo_ShouldExposeCanonicalCandidateAndSafeEdit(string query)
+    {
         var diagnostic = AssertSingleError(query, DiagnosticCode.MQ3001_UnknownColumn);
         var expectedSpan = SpanOf(query, "Naame");
 
@@ -66,6 +139,10 @@ public sealed class DiagnosticUx063SymbolResolutionTests : Schema.NegativeTests.
                 action.Title.Contains("Qualify", StringComparison.OrdinalIgnoreCase)
             )
         );
+        const string correctedQuery =
+            "select people.Id as Output from #test.people() people inner join #test.nested() peers on people.Id = peers.Id";
+        using var compiled = CompileQuery(correctedQuery);
+        Assert.AreEqual(3, compiled.Run().Count);
     }
 
     [TestMethod]

@@ -49,7 +49,7 @@ internal static partial class SemanticErrorMetadataCatalog
             "No scalar, aggregate, row, library, or source callable with this name is available in the selected owner.",
             [
                 "Check the callable name for a spelling error.",
-                "Use DESC or the schema documentation to inspect available callables.",
+                "Use DESC FUNCTIONS to inspect library functions or DESC to inspect datasource methods.",
             ],
             "Core Spec - Method Resolution"
         );

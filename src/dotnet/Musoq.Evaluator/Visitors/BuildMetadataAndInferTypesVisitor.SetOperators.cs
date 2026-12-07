@@ -162,6 +162,16 @@ public partial class BuildMetadataAndInferTypesVisitor
     /// <returns>True if error was reported (continue execution), false if thrown.</returns>
     protected bool TryReportOrThrowUnknownColumn(string identifier, ISchemaColumn[] columns, Node node)
     {
+        return TryReportOrThrowUnknownColumn(identifier, columns, node, null);
+    }
+
+    private bool TryReportOrThrowUnknownColumn(
+        string identifier,
+        ISchemaColumn[] columns,
+        Node node,
+        ISchemaTable? diagnosticTable
+    )
+    {
         ArgumentNullException.ThrowIfNull(node);
         if (DiagnosticContext != null)
         {
@@ -173,6 +183,12 @@ public partial class BuildMetadataAndInferTypesVisitor
             }
 
             var availableColumns = columns.Select(c => c.ColumnName);
+            if (diagnosticTable is IColumnDiagnosticMetadata metadata)
+                availableColumns = availableColumns.Concat(
+                    metadata
+                        .GetDiagnosticColumnNames()
+                        .Where(name => !string.Equals(name, identifier, StringComparison.Ordinal))
+                );
             DiagnosticContext.ReportUnknownColumn(identifier, availableColumns, node);
             return true;
         }

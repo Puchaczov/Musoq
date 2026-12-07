@@ -417,7 +417,7 @@ public sealed class Core021ApplyAdvancedTests : GenericEntityTestBase
             "with ordinality".Length,
             "More than one column matches this name in the query.",
             "Core Spec - Column References",
-            ["Qualify the source column or give conflicting output columns distinct names."],
+            ["Give the matching columns distinct names in the source or its defining projection."],
             requireSnippet: true
         );
 

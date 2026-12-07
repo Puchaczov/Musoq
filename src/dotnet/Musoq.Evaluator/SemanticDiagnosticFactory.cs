@@ -7,6 +7,14 @@ namespace Musoq.Evaluator;
 
 internal static class SemanticDiagnosticFactory
 {
+    public static IReadOnlyList<DiagnosticAction>? GetAmbiguousColumnActions(string firstAlias, string secondAlias)
+    {
+        if (string.IsNullOrEmpty(firstAlias) || string.IsNullOrEmpty(secondAlias) || firstAlias == secondAlias)
+            return null;
+
+        return [DiagnosticAction.Suggestion("Qualify the input column with the intended source alias.")];
+    }
+
     public static Diagnostic Create(
         DiagnosticCode code,
         string message,

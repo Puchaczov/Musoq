@@ -164,7 +164,8 @@ public partial class BuildMetadataAndInferTypesVisitor
                 return;
             }
 
-            if (TryReportOrThrowUnknownColumn(node.Name, tuple.Table?.Columns ?? [], node))
+            var diagnosticTable = tuple.Table ?? (tableSymbol.IsCompoundTable ? null : tableSymbol.FullTable);
+            if (TryReportOrThrowUnknownColumn(node.Name, tuple.Table?.Columns ?? [], node, diagnosticTable))
                 PushSemanticNode(new AccessColumnNode(node.Name, node.Alias, typeof(object), node.Span));
             return;
         }
@@ -318,7 +319,8 @@ public partial class BuildMetadataAndInferTypesVisitor
                 return;
             }
 
-            if (TryReportOrThrowUnknownColumn(node.Name, binding.AvailableColumns, node))
+            var diagnosticTable = tableSymbol.IsCompoundTable ? null : tableSymbol.FullTable;
+            if (TryReportOrThrowUnknownColumn(node.Name, binding.AvailableColumns, node, diagnosticTable))
             {
                 PushSemanticNode(new IdentifierNode(node.Name, typeof(object), node.SpanOrEmpty()));
                 return;

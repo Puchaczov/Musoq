@@ -10,7 +10,7 @@ internal static partial class SemanticErrorMetadataCatalog
         yield return Entry(
             DiagnosticCode.MQ3001_UnknownColumn,
             "The column name could not be resolved in any of the available data sources.",
-            ["Check the column name for typos.", "Qualify the column with a table alias: alias.ColumnName."],
+            ["Check the column name for typos."],
             "Core Spec - Column References"
         );
 
@@ -27,7 +27,7 @@ internal static partial class SemanticErrorMetadataCatalog
         yield return Entry(
             DiagnosticCode.MQ3002_AmbiguousColumn,
             "More than one column matches this name in the query.",
-            ["Qualify the source column or give conflicting output columns distinct names."],
+            ["Give the matching columns distinct names in the source or its defining projection."],
             "Core Spec - Column References"
         );
 
@@ -88,7 +88,7 @@ internal static partial class SemanticErrorMetadataCatalog
         yield return Entry(
             DiagnosticCode.MQ3015_UnknownAlias,
             "The query references an alias that is not visible in the current scope.",
-            ["Check the alias name for typos.", "Define the alias in the FROM or APPLY clause before referencing it."],
+            ["Check the alias name for typos.", "Check that the alias is declared and visible in this query scope."],
             "Core Spec - Aliasing"
         );
 
@@ -151,7 +151,7 @@ internal static partial class SemanticErrorMetadataCatalog
         yield return Entry(
             DiagnosticCode.MQ3023_TableNotDefined,
             "The referenced table or data source is not defined in this query.",
-            ["Verify the table alias or CTE name is correct.", "Ensure the data source is defined in a FROM clause."],
+            ["Check that the referenced table or CTE is defined and visible in this query scope."],
             "Core Spec - FROM Clause"
         );
 

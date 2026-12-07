@@ -595,7 +595,14 @@ public sealed class DiagnosticContext
             ["aliases"] = FormatFactCandidates([alias1, alias2]),
         };
         _diagnostics.Add(
-            SemanticDiagnosticFactory.Create(DiagnosticCode.MQ3002_AmbiguousColumn, message, span, SourceText, facts)
+            SemanticDiagnosticFactory.Create(
+                DiagnosticCode.MQ3002_AmbiguousColumn,
+                message,
+                span,
+                SourceText,
+                facts,
+                SemanticDiagnosticFactory.GetAmbiguousColumnActions(alias1, alias2)
+            )
         );
     }
 
