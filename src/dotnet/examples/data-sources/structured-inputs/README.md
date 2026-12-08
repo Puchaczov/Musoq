@@ -51,17 +51,17 @@ from #inputs.match(
 ) m
 ```
 
-The same `--all` run compiles and executes every SQL resource listed in
-`queries/manifest.json`. The manifest is shared by the automated resource
-tests, so each example has an authored row count, schema width, and first-row
-semantic check. It covers inline records and arrays, nested values, inferred
-and annotated `let`, `param`/`params`, host dictionaries, CTE arguments,
-correlation, coupled sources, and every `DESC` family.
+The automated resource tests compile and execute every SQL example listed in
+`queries/manifest.json` and check its expected row count, column count, and
+first-row values where specified. The manifest covers inline records and arrays,
+nested values, inferred and annotated `let`, `param`/`params`, host
+dictionaries, CTE arguments, correlation, coupled sources, and every `DESC`
+family.
 
-Run all native and SQL examples with:
+Run the structured-input tests from the repository root.
 
 ```text
-dotnet run --project runner/Musoq.Examples.DataSources.StructuredInputs.Runner.csproj -c Release -- --all
+dotnet test src/dotnet/examples/data-sources/structured-inputs/tests -c Release
 ```
 
 The positive catalog is paired with `queries/invalid/`, which keeps representative old, mixed, positional, and missing-keyword spellings as diagnostic regression resources.

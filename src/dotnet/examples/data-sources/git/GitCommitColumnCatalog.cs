@@ -43,13 +43,6 @@ internal static class GitCommitColumnCatalog
         return ByName.TryGetValue(name, out column!);
     }
 
-    public static GitCommitColumn GetColumn(string name)
-    {
-        return TryGetColumn(name, out var column)
-            ? column
-            : throw new InvalidOperationException($"Git commit source has no column '{name}'.");
-    }
-
     private static GitCommitColumn Create(
         string name,
         int ordinal,

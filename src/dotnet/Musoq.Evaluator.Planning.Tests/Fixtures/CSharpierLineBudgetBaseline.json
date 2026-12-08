@@ -4957,7 +4957,6 @@
         "src/dotnet/examples/data-sources/structured-inputs/StructuredInputTable.cs": [2, 2],
         "src/dotnet/examples/data-sources/structured-inputs/StructuredInputsSchema.cs": [2, 2],
         "src/dotnet/examples/data-sources/structured-inputs/StructuredInputsSchemaProvider.cs": [2, 2],
-        "src/dotnet/examples/data-sources/structured-inputs/runner/Program.cs": [30, 29],
         "src/dotnet/examples/data-sources/structured-inputs/tests/StructuredInputCornerCasePopulationTests.cs": [83, 83],
         "src/dotnet/examples/data-sources/structured-inputs/tests/StructuredInputCteTests.cs": [15, 14],
         "src/dotnet/examples/data-sources/structured-inputs/tests/StructuredInputDescriptionTests.cs": [21, 19],
