@@ -1,0 +1,24 @@
+{
+  "caseId": "B21_CteReuse-execution-Table-Small",
+  "startedUtc": "2026-12-08T04:15:37.0995228+00:00",
+  "finishedUtc": "2026-12-08T04:18:45.9866807+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 8319.324439341628,
+  "medianNanoseconds": 8372.461700439453,
+  "standardDeviationNanoseconds": 401.53384965452915,
+  "confidenceLowerNanoseconds": 8199.27077429617,
+  "confidenceUpperNanoseconds": 8439.378104387086,
+  "sampleCount": 127,
+  "allocatedBytesPerOperation": 0,
+  "gen0Collections": 14,
+  "gen1Collections": 1,
+  "gen2Collections": 1,
+  "gcOperations": 131072,
+  "rawReports": [
+    "raw/9ecdc05cd7804e2caf7f1d7a51796328/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/9ecdc05cd7804e2caf7f1d7a51796328/measured-process-11404-9785d5c660d74002bac4bb5e04ca3cf4.json",
+    "raw/9ecdc05cd7804e2caf7f1d7a51796328/measured-process-25900-47b26c5c604740f8bd4864a9947dd754.json"
+  ],
+  "attemptId": "9ecdc05cd7804e2caf7f1d7a51796328"
+}

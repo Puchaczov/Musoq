@@ -1,0 +1,24 @@
+{
+  "caseId": "B19_Intersect-execution-Table-Medium",
+  "startedUtc": "2026-12-08T03:55:58.4846601+00:00",
+  "finishedUtc": "2026-12-08T03:58:03.4897915+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 868334.298670977,
+  "medianNanoseconds": 867275.48828125,
+  "standardDeviationNanoseconds": 44006.08424531138,
+  "confidenceLowerNanoseconds": 852258.9231672613,
+  "confidenceUpperNanoseconds": 884409.6741746927,
+  "sampleCount": 87,
+  "allocatedBytesPerOperation": 1411285,
+  "gen0Collections": 21,
+  "gen1Collections": 12,
+  "gen2Collections": 4,
+  "gcOperations": 1024,
+  "rawReports": [
+    "raw/6f61cf96f5b243038e6608cdd3baea18/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/6f61cf96f5b243038e6608cdd3baea18/measured-process-40892-3445a513ffbe4f4caadc5ce228202ae1.json",
+    "raw/6f61cf96f5b243038e6608cdd3baea18/measured-process-44780-91f6e6b2ac824b1fa70402199b56631e.json"
+  ],
+  "attemptId": "6f61cf96f5b243038e6608cdd3baea18"
+}

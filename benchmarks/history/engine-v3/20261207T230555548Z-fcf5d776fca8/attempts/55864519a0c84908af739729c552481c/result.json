@@ -1,0 +1,24 @@
+{
+  "caseId": "B26_ComputedProjection_Accepted-execution-Table-Small",
+  "startedUtc": "2026-12-08T04:52:18.8785014+00:00",
+  "finishedUtc": "2026-12-08T04:53:40.5391024+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 26595.10262625558,
+  "medianNanoseconds": 28320.2392578125,
+  "standardDeviationNanoseconds": 2447.392333804293,
+  "confidenceLowerNanoseconds": 25105.541201472563,
+  "confidenceUpperNanoseconds": 28084.664051038595,
+  "sampleCount": 35,
+  "allocatedBytesPerOperation": 64441,
+  "gen0Collections": 37,
+  "gen1Collections": 2,
+  "gen2Collections": 0,
+  "gcOperations": 32768,
+  "rawReports": [
+    "raw/55864519a0c84908af739729c552481c/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/55864519a0c84908af739729c552481c/measured-process-19544-4078c7041c654ae9bc3ab2e49b83e8ab.json",
+    "raw/55864519a0c84908af739729c552481c/measured-process-24544-34b66d70339044eeb947615cf0c2b128.json"
+  ],
+  "attemptId": "55864519a0c84908af739729c552481c"
+}

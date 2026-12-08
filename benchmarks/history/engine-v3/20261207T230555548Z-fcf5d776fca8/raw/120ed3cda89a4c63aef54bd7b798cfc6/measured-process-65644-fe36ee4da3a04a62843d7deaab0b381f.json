@@ -1,0 +1,22 @@
+{
+  "processId": 65644,
+  "capturedUtc": "2026-12-07T23:24:12.0255551+00:00",
+  "runtime": ".NET 10.0.14",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "17.0.25\u002Bfcf5d776fca8c054dfb0beb3b0c0080e908310b2",
+  "suiteInformationalVersion": "17.0.25\u002Bfcf5d776fca8c054dfb0beb3b0c0080e908310b2",
+  "source": {
+    "commit": "fcf5d776fca8c054dfb0beb3b0c0080e908310b2",
+    "branch": null,
+    "tags": [
+      "v17.0.25"
+    ],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": true
+  },
+  "scenarioId": "B01_Scan_Unordered",
+  "sql": "select r.Id as Id, r.Name as Name from bench.rows() r",
+  "inputCount": 1000
+}

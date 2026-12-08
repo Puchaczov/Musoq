@@ -1,0 +1,24 @@
+{
+  "caseId": "X04_TemporalAnalytics-execution-Table-Small",
+  "startedUtc": "2026-12-08T06:27:19.2039344+00:00",
+  "finishedUtc": "2026-12-08T06:29:21.6565714+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 154535.39673812746,
+  "medianNanoseconds": 155755.17578125,
+  "standardDeviationNanoseconds": 7992.453813274546,
+  "confidenceLowerNanoseconds": 152145.75169620707,
+  "confidenceUpperNanoseconds": 156925.04178004785,
+  "sampleCount": 127,
+  "allocatedBytesPerOperation": 282426,
+  "gen0Collections": 19,
+  "gen1Collections": 3,
+  "gen2Collections": 0,
+  "gcOperations": 4096,
+  "rawReports": [
+    "raw/6d1fdec309ca40648ebebce96d7c3899/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/6d1fdec309ca40648ebebce96d7c3899/measured-process-19216-4d7eefb1b1ef4114bc971031113f6335.json",
+    "raw/6d1fdec309ca40648ebebce96d7c3899/measured-process-42004-d24a3d843d074bae96e6e01c1b0bbbef.json"
+  ],
+  "attemptId": "6d1fdec309ca40648ebebce96d7c3899"
+}

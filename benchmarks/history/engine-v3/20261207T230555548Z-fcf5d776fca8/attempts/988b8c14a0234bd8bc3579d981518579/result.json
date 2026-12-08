@@ -1,0 +1,24 @@
+{
+  "caseId": "B03_Guards-execution-Table-Medium",
+  "startedUtc": "2026-12-08T00:00:29.5721882+00:00",
+  "finishedUtc": "2026-12-08T00:02:14.332354+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 418444.4133758545,
+  "medianNanoseconds": 419265.56396484375,
+  "standardDeviationNanoseconds": 13063.136829334266,
+  "confidenceLowerNanoseconds": 412808.04712500644,
+  "confidenceUpperNanoseconds": 424080.77962670254,
+  "sampleCount": 64,
+  "allocatedBytesPerOperation": 848508,
+  "gen0Collections": 25,
+  "gen1Collections": 21,
+  "gen2Collections": 12,
+  "gcOperations": 2048,
+  "rawReports": [
+    "raw/988b8c14a0234bd8bc3579d981518579/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/988b8c14a0234bd8bc3579d981518579/measured-process-13760-29ddf3bd7c8a4382919a325b5e5216d4.json",
+    "raw/988b8c14a0234bd8bc3579d981518579/measured-process-41096-1956eb731755452197fd2525c4a6028f.json"
+  ],
+  "attemptId": "988b8c14a0234bd8bc3579d981518579"
+}

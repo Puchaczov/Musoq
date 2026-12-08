@@ -1,0 +1,24 @@
+{
+  "caseId": "X03_Reconciliation-execution-Table-Large",
+  "startedUtc": "2026-12-08T06:19:20.5159924+00:00",
+  "finishedUtc": "2026-12-08T06:21:13.092874+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 15717815.948932927,
+  "medianNanoseconds": 15730784.375,
+  "standardDeviationNanoseconds": 679163.2288433504,
+  "confidenceLowerNanoseconds": 15461707.536056707,
+  "confidenceUpperNanoseconds": 15973924.361809148,
+  "sampleCount": 82,
+  "allocatedBytesPerOperation": 20601181,
+  "gen0Collections": 7,
+  "gen1Collections": 6,
+  "gen2Collections": 5,
+  "gcOperations": 32,
+  "rawReports": [
+    "raw/0081dd5b43a946deadcaea6420eb2219/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/0081dd5b43a946deadcaea6420eb2219/measured-process-30648-4405c8a086904174a8bccb71b5607761.json",
+    "raw/0081dd5b43a946deadcaea6420eb2219/measured-process-54780-0513fb3ac5f54167af115be25f43caed.json"
+  ],
+  "attemptId": "0081dd5b43a946deadcaea6420eb2219"
+}

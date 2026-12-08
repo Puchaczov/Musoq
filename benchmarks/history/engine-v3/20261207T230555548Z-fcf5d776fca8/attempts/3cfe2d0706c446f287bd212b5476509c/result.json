@@ -1,0 +1,24 @@
+{
+  "caseId": "B14_Skewed-execution-Table-Large",
+  "startedUtc": "2026-12-08T02:51:35.6689506+00:00",
+  "finishedUtc": "2026-12-08T02:54:48.8528066+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 670921.4939339451,
+  "medianNanoseconds": 659210.15625,
+  "standardDeviationNanoseconds": 38299.279011450155,
+  "confidenceLowerNanoseconds": 661608.2770038998,
+  "confidenceUpperNanoseconds": 680234.7108639904,
+  "sampleCount": 189,
+  "allocatedBytesPerOperation": 4344,
+  "gen0Collections": 0,
+  "gen1Collections": 0,
+  "gen2Collections": 0,
+  "gcOperations": 1024,
+  "rawReports": [
+    "raw/3cfe2d0706c446f287bd212b5476509c/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/3cfe2d0706c446f287bd212b5476509c/measured-process-31348-b37bff8242cd4af8a463994f5c503f77.json",
+    "raw/3cfe2d0706c446f287bd212b5476509c/measured-process-58244-6fe5c1ef98f44077a588bfc6443bcb8e.json"
+  ],
+  "attemptId": "3cfe2d0706c446f287bd212b5476509c"
+}

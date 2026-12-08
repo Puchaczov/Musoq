@@ -1,0 +1,24 @@
+{
+  "caseId": "B22_Recursive-compilation-warm-Table-ContractFixture",
+  "startedUtc": "2026-12-08T04:19:29.345172+00:00",
+  "finishedUtc": "2026-12-08T04:21:09.6718781+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 1037481.666015625,
+  "medianNanoseconds": 1037561.9140625,
+  "standardDeviationNanoseconds": 74273.20845007396,
+  "confidenceLowerNanoseconds": 1019939.8356316931,
+  "confidenceUpperNanoseconds": 1055023.496399557,
+  "sampleCount": 200,
+  "allocatedBytesPerOperation": 1148911,
+  "gen0Collections": 5,
+  "gen1Collections": 0,
+  "gen2Collections": 0,
+  "gcOperations": 256,
+  "rawReports": [
+    "raw/0f91598622e444ffb377f59b35ce5c26/Musoq.Benchmarks.WarmCompilationBenchmark-report-full.json",
+    "raw/0f91598622e444ffb377f59b35ce5c26/measured-process-11204-7854d4d33e964e808cff9ec3d1530078.json",
+    "raw/0f91598622e444ffb377f59b35ce5c26/measured-process-55052-33453b8de30d415fb59734abb0a4268e.json"
+  ],
+  "attemptId": "0f91598622e444ffb377f59b35ce5c26"
+}

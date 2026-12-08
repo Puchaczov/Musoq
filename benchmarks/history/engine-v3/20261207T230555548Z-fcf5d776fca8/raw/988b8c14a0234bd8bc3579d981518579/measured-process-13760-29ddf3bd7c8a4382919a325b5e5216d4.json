@@ -1,0 +1,22 @@
+{
+  "processId": 13760,
+  "capturedUtc": "2026-12-08T00:00:53.3129417+00:00",
+  "runtime": ".NET 10.0.14",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "17.0.25\u002Bfcf5d776fca8c054dfb0beb3b0c0080e908310b2",
+  "suiteInformationalVersion": "17.0.25\u002Bfcf5d776fca8c054dfb0beb3b0c0080e908310b2",
+  "source": {
+    "commit": "fcf5d776fca8c054dfb0beb3b0c0080e908310b2",
+    "branch": null,
+    "tags": [
+      "v17.0.25"
+    ],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": true
+  },
+  "scenarioId": "B03_Guards",
+  "sql": "select r.Id as Id, case when r.Id % 2 = 0 then r.Id * 2 else -1 end as Value, r.Optional ?? -2 as Fallback\r\nfrom bench.rows() r\r\norder by r.Id",
+  "inputCount": 10000
+}

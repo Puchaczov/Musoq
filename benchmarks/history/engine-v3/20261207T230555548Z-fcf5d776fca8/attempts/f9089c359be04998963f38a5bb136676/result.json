@@ -1,0 +1,24 @@
+{
+  "caseId": "B31_TextCaptures-compilation-warm-Table-ContractFixture",
+  "startedUtc": "2026-12-08T05:52:20.4057541+00:00",
+  "finishedUtc": "2026-12-08T05:53:43.7607584+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 7745705.172697368,
+  "medianNanoseconds": 7549760.15625,
+  "standardDeviationNanoseconds": 851795.2963661595,
+  "confidenceLowerNanoseconds": 7539137.738823973,
+  "confidenceUpperNanoseconds": 7952272.6065707635,
+  "sampleCount": 190,
+  "allocatedBytesPerOperation": 4412994,
+  "gen0Collections": 2,
+  "gen1Collections": 0,
+  "gen2Collections": 0,
+  "gcOperations": 32,
+  "rawReports": [
+    "raw/f9089c359be04998963f38a5bb136676/Musoq.Benchmarks.WarmCompilationBenchmark-report-full.json",
+    "raw/f9089c359be04998963f38a5bb136676/measured-process-60048-4dab8d2e0cec47c6937420e6c7c0f083.json",
+    "raw/f9089c359be04998963f38a5bb136676/measured-process-6024-d087838ffb4f4c6d8891d0b83274689f.json"
+  ],
+  "attemptId": "f9089c359be04998963f38a5bb136676"
+}

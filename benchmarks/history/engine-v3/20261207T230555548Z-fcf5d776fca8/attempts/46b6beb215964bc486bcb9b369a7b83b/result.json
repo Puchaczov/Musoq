@@ -1,0 +1,24 @@
+{
+  "caseId": "B10_CorrelatedFallback-execution-Table-Medium",
+  "startedUtc": "2026-12-08T01:45:08.5337098+00:00",
+  "finishedUtc": "2026-12-08T01:46:47.5433532+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 2748084.2439350327,
+  "medianNanoseconds": 2752301.26953125,
+  "standardDeviationNanoseconds": 93962.33801807913,
+  "confidenceLowerNanoseconds": 2711168.509387158,
+  "confidenceUpperNanoseconds": 2784999.9784829076,
+  "sampleCount": 76,
+  "allocatedBytesPerOperation": 6608779,
+  "gen0Collections": 22,
+  "gen1Collections": 10,
+  "gen2Collections": 2,
+  "gcOperations": 256,
+  "rawReports": [
+    "raw/46b6beb215964bc486bcb9b369a7b83b/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/46b6beb215964bc486bcb9b369a7b83b/measured-process-28904-9efd133b8af24a62b79e0166c42becdf.json",
+    "raw/46b6beb215964bc486bcb9b369a7b83b/measured-process-57984-2392565562894d7994989be097c765df.json"
+  ],
+  "attemptId": "46b6beb215964bc486bcb9b369a7b83b"
+}

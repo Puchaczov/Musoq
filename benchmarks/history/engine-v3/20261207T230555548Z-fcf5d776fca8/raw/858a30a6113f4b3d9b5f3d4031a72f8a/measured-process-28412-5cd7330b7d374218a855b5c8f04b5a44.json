@@ -1,0 +1,22 @@
+{
+  "processId": 28412,
+  "capturedUtc": "2026-12-08T01:08:36.9571762+00:00",
+  "runtime": ".NET 10.0.14",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "17.0.25\u002Bfcf5d776fca8c054dfb0beb3b0c0080e908310b2",
+  "suiteInformationalVersion": "17.0.25\u002Bfcf5d776fca8c054dfb0beb3b0c0080e908310b2",
+  "source": {
+    "commit": "fcf5d776fca8c054dfb0beb3b0c0080e908310b2",
+    "branch": null,
+    "tags": [
+      "v17.0.25"
+    ],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": true
+  },
+  "scenarioId": "B08_AntiJoin",
+  "sql": "select r.Id as Id from bench.rows() r anti join bench.lookup() d on r.Key = d.Key order by r.Id",
+  "inputCount": 1000
+}

@@ -1,0 +1,24 @@
+{
+  "caseId": "B17_MultipleWindows-compilation-warm-Table-ContractFixture",
+  "startedUtc": "2026-12-08T03:29:00.1368655+00:00",
+  "finishedUtc": "2026-12-08T03:30:35.4793466+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 667027.935666454,
+  "medianNanoseconds": 661977.34375,
+  "standardDeviationNanoseconds": 54052.600724984746,
+  "confidenceLowerNanoseconds": 654128.2158556662,
+  "confidenceUpperNanoseconds": 679927.6554772418,
+  "sampleCount": 196,
+  "allocatedBytesPerOperation": 632857,
+  "gen0Collections": 2,
+  "gen1Collections": 0,
+  "gen2Collections": 0,
+  "gcOperations": 256,
+  "rawReports": [
+    "raw/f8205128967e4d6988e476e4f8d28c20/Musoq.Benchmarks.WarmCompilationBenchmark-report-full.json",
+    "raw/f8205128967e4d6988e476e4f8d28c20/measured-process-62536-a73817ca266d4852a62a47cc5cf87193.json",
+    "raw/f8205128967e4d6988e476e4f8d28c20/measured-process-68912-00c75d55eb8c4f7b97ffd4e2963f012c.json"
+  ],
+  "attemptId": "f8205128967e4d6988e476e4f8d28c20"
+}

@@ -1,0 +1,24 @@
+{
+  "caseId": "B03_VolatileScalarControl-execution-Table-Small",
+  "startedUtc": "2026-12-08T00:17:40.3780465+00:00",
+  "finishedUtc": "2026-12-08T00:21:11.3488348+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 105566.80538096327,
+  "medianNanoseconds": 108279.4921875,
+  "standardDeviationNanoseconds": 11021.069788278115,
+  "confidenceLowerNanoseconds": 102879.4701250552,
+  "confidenceUpperNanoseconds": 108254.14063687134,
+  "sampleCount": 188,
+  "allocatedBytesPerOperation": 60417,
+  "gen0Collections": 8,
+  "gen1Collections": 0,
+  "gen2Collections": 0,
+  "gcOperations": 8192,
+  "rawReports": [
+    "raw/14175d11cd4d432c8422b324e043914d/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/14175d11cd4d432c8422b324e043914d/measured-process-16052-1d1fd65a9f494b1a8c840ebd7be7cc8b.json",
+    "raw/14175d11cd4d432c8422b324e043914d/measured-process-8232-52e75479bdb14eaab740a2f7b561d35a.json"
+  ],
+  "attemptId": "14175d11cd4d432c8422b324e043914d"
+}

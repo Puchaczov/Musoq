@@ -1,0 +1,24 @@
+{
+  "caseId": "B24_Enums-execution-Table-Medium",
+  "startedUtc": "2026-12-08T04:35:46.9995572+00:00",
+  "finishedUtc": "2026-12-08T04:36:54.7974003+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 153394.5860327744,
+  "medianNanoseconds": 153192.73681640625,
+  "standardDeviationNanoseconds": 3731.0514620177287,
+  "confidenceLowerNanoseconds": 151325.46547804915,
+  "confidenceUpperNanoseconds": 155463.70658749962,
+  "sampleCount": 41,
+  "allocatedBytesPerOperation": 426211,
+  "gen0Collections": 29,
+  "gen1Collections": 5,
+  "gen2Collections": 0,
+  "gcOperations": 4096,
+  "rawReports": [
+    "raw/b6458352cf794533b4e79026eab183af/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/b6458352cf794533b4e79026eab183af/measured-process-11912-00e22d31468d46ea8045c524aaa60fca.json",
+    "raw/b6458352cf794533b4e79026eab183af/measured-process-22332-575f60a5bf65401d90a23e4fef71c34f.json"
+  ],
+  "attemptId": "b6458352cf794533b4e79026eab183af"
+}
