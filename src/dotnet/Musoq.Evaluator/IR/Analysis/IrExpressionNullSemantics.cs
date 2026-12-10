@@ -38,7 +38,14 @@ internal static class IrExpressionNullSemantics
 
     internal static Type? NullableBooleanResult(BinaryOpKind kind, IrExpression left, IrExpression right) =>
         (kind is BinaryOpKind.And or BinaryOpKind.Or && (IsNullableBoolean(left) || IsNullableBoolean(right)))
-        || (IsSqlComparison(kind) && (CanBeNull(left) || CanBeNull(right)))
+        || (
+            IsSqlComparison(kind)
+            && (
+                CanBeNull(left)
+                || CanBeNull(right)
+                || ComparisonOperandBinding.DecimalFloatingType(left.ReturnType, right.ReturnType) != null
+            )
+        )
             ? typeof(bool?)
             : null;
 

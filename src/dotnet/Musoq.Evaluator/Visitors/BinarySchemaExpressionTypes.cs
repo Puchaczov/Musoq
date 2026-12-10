@@ -83,7 +83,10 @@ internal static class BinarySchemaExpressionTypes
                 var collection = Resolve(indexed.Array, fields, registry);
                 return collection == typeof(string)
                     ? typeof(char)
-                    : Lift(Unwrap(collection).GetElementType() ?? typeof(object), IsNullable(collection));
+                    : Lift(
+                        collection.GetElementType() ?? typeof(object),
+                        ArrayPathMayHaveMissingRecord(indexed.Array, fields, registry)
+                    );
             case WordNode or StringNode:
                 return typeof(string);
             case NullNode:
@@ -406,6 +409,12 @@ internal static class BinarySchemaExpressionTypes
                 Musoq.Parser.Diagnostics.DiagnosticCode.MQ3007_InvalidOperandTypes
             );
     }
+
+    internal static bool ArrayPathMayHaveMissingRecord(
+        Node array,
+        IReadOnlyList<SchemaFieldNode> fields,
+        SchemaRegistry? registry
+    ) => array is DotNode dot && MayBeNull(dot.Root, fields, registry);
 
     internal static bool MayBeNull(Node expression, IReadOnlyList<SchemaFieldNode> fields, SchemaRegistry? registry)
     {

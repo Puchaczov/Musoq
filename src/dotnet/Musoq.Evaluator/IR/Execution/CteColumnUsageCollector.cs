@@ -18,6 +18,15 @@ internal static class CteColumnUsageCollector
         IDictionary<string, HashSet<string>> required
     )
     {
+        if (node is PhysicalSchemaScanNode scan)
+        {
+            foreach (var relation in scan.Arguments.OfType<CteCollectionInput>())
+            {
+                if (required.TryGetValue(relation.CteName, out var columns))
+                    columns.UnionWith(relation.Fields.Select(static field => field.Name));
+            }
+        }
+
         var refsByAlias = CollectCteRefsByAlias(node, cteNames);
         if (refsByAlias.Count != 0)
         {
@@ -301,6 +310,9 @@ internal static class CteColumnUsageCollector
                 .. EnumerateAggregateArguments(aggregate.Bindings),
             ],
             PhysicalWindowNode window => EnumerateWindowArguments(window.Registrations),
+            PhysicalUnpivotNode unpivot => unpivot
+                .KeepFields.Select(static field => field.Expression)
+                .Concat(unpivot.Entries.Select(static entry => entry.Value)),
             PhysicalSchemaScanNode scan => scan.Arguments.Concat(scan.PushedPredicates),
             PhysicalInterpretSourceNode interpret => interpret.Arguments,
             PhysicalAccessMethodSourceNode access => [access.MethodCallExpression],

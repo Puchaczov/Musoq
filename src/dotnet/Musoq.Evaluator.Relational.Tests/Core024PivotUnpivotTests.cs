@@ -12,6 +12,27 @@ namespace Musoq.Evaluator.Tests;
 public sealed class Core024PivotUnpivotTests : BasicEntityTestBase
 {
     [TestMethod]
+    [DataRow("on Label in (s.V) using Value", "")]
+    [DataRow("on Label in (s.V) using Value", "where s.V is null or s.V = 'x'")]
+    [DataRow("on Label in (0 as Zero) using Number keep s.V as Value", "")]
+    [DataRow("on Label in (0 as Zero) using Number keep s.V as Value", "where s.V is null or s.V = 'x'")]
+    public void UnpivotShouldKeepItsInputColumnWhenCteConsumersUseDifferentFields(
+        string reshape,
+        string additionalPredicate
+    )
+    {
+        var sql = $$"""
+            with base as (select s.K, s.V from values {(K:1,V:'x'),(K:2,V:null),(K:2,V:null)} s),
+                 u as (unpivot base s {{reshape}})
+            select u.Value from u
+            union all
+            select s.K::string as Value from base s {{additionalPredicate}}
+            """;
+
+        AssertQueryRows(sql, ["x"], [null], [null], ["1"], ["2"], ["2"]);
+    }
+
+    [TestMethod]
     public void UnpivotSetBranchesShouldUseTheirOwnOutputColumns()
     {
         const string sql = """

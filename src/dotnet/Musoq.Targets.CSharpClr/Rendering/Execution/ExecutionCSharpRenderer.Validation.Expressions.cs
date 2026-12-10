@@ -206,7 +206,10 @@ public sealed partial class ExecutionCSharpRenderer
                 or ExecutionConstantKind.UnsignedInteger
                 or ExecutionConstantKind.FloatingPoint
                 or ExecutionConstantKind.Decimal
-                or ExecutionConstantKind.String;
+                or ExecutionConstantKind.String
+        || value is { Kind: ExecutionConstantKind.Enum, EnumType: { } enumType, EnumUnderlyingValue: { } underlying }
+            && CanReferenceType(enumType)
+            && CanRenderLiteral(underlying);
 
     private static bool CanRenderBinary(ExecutionBinary binary)
     {

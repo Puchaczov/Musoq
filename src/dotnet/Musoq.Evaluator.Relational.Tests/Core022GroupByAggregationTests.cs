@@ -12,6 +12,45 @@ namespace Musoq.Evaluator.Tests;
 public sealed partial class Core022GroupByAggregationTests : BasicEntityTestBase
 {
     [TestMethod]
+    [DataRow("($n ?? 1)::string like '1%'", true)]
+    [DataRow("$n in $ns", true)]
+    [DataRow("$n", true)]
+    [DataRow("v.K::string like '1%'", false)]
+    [DataRow("v.K in $ns", false)]
+    public void EmptyGroupingShouldInitializeOnlyRowIndependentPredicateKeys(string key, bool constant)
+    {
+        var sql = $$"""
+            param(n: int? = null, ns: int[] = array { 7 })
+            select Count(*) as N, Sum(v.K) as Total from values {(K:1),(K:1)} v
+            where v.K=0 group by {{key}}
+            """;
+
+        object?[][] expected = constant
+            ?
+            [
+                [0L, null],
+            ]
+            : [];
+        AssertQueryRows(sql, expected);
+    }
+
+    [TestMethod]
+    [DataRow("$n between 1 and 3")]
+    [DataRow("$n ?? 1")]
+    [DataRow("$ns[0]")]
+    [DataRow("$n")]
+    public void ConstantParameterExpressionsShouldInitializeTheirGroupOnEmptyInput(string key)
+    {
+        var sql = $$"""
+            param(n: int? = null, ns: int[] = array { 7 })
+            select Count(*) as N, Sum(v.K) as Total from values {(K:1),(K:1)} v
+            where v.K=0 group by {{key}}
+            """;
+
+        AssertQueryRows(sql, [0L, null]);
+    }
+
+    [TestMethod]
     [DataRow("", "null::int")]
     [DataRow("param(n: int = 2) ", "$n")]
     [DataRow("let n: int = 2; ", "$n")]

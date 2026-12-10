@@ -1,12 +1,11 @@
 using System.Linq;
 using Musoq.Evaluator.IR.Expressions;
+using Musoq.Evaluator.Utils.Symbols;
 
 namespace Musoq.Evaluator.IR.Execution;
 
 internal sealed partial class PhysicalLoweringImplementation
 {
-    private const string ApplyOrdinalityColumnName = "Ordinal";
-
     private static JoinSource AddApplyOrdinalityAccess(JoinSource source)
     {
         var alias = RowShapeLookup.ResolveSourceAlias(source.Shape);
@@ -28,8 +27,8 @@ internal sealed partial class PhysicalLoweringImplementation
     {
         var fields = shape.Fields.ToList();
         var ordinalIndex = fields.FindIndex(field =>
-            string.Equals(field.Name, ApplyOrdinalityColumnName, StringComparison.OrdinalIgnoreCase)
-            || string.Equals(field.QualifiedName, ApplyOrdinalityColumnName, StringComparison.OrdinalIgnoreCase)
+            string.Equals(field.Name, ApplyOrdinalityColumn.Name, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(field.QualifiedName, ApplyOrdinalityColumn.Name, StringComparison.OrdinalIgnoreCase)
         );
         if (ordinalIndex >= 0)
         {
@@ -44,8 +43,8 @@ internal sealed partial class PhysicalLoweringImplementation
             var outputIndex = fields.Count == 0 ? 0 : fields.Max(field => field.OutputIndex) + 1;
             fields.Add(
                 new FieldBinding(
-                    ApplyOrdinalityColumnName,
-                    $"{alias}.{ApplyOrdinalityColumnName}",
+                    ApplyOrdinalityColumn.Name,
+                    $"{alias}.{ApplyOrdinalityColumn.Name}",
                     outputIndex,
                     typeof(int),
                     FieldNullability.Unknown,

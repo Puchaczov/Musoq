@@ -97,24 +97,16 @@ internal static class QuantifiedFilterPredicate
         );
     }
 
-    private static OrNode CreateAllQuantifiedPredicate(Node left, Node right, QuantifiedSubqueryNode source)
+    private static IsDistinctFromNode CreateAllQuantifiedPredicate(Node left, Node right, QuantifiedSubqueryNode source)
     {
-        var lhs = CloneQuantifiedOperand(left);
-        var rhs = CloneQuantifiedOperand(right);
-        // Ordered comparisons against NaN and their opposite are both false.
-        Node counterexample = source.Comparison switch
-        {
-            TokenType.Equality => new DiffNode(lhs, rhs).CopySpansFrom(source),
-            TokenType.Diff => new EqualityNode(lhs, rhs).CopySpansFrom(source),
-            _ => new NotNode(CreateComparisonPredicate(lhs, source.Comparison, rhs).CopySpansFrom(source)),
-        };
-        return new OrNode(
-            new OrNode(
-                new IsNullNode(CloneQuantifiedOperand(left), false),
-                new IsNullNode(CloneQuantifiedOperand(right), false)
-            ),
-            counterexample
-        );
+        var comparison = CreateComparisonPredicate(
+                CloneQuantifiedOperand(left),
+                source.Comparison,
+                CloneQuantifiedOperand(right)
+            )
+            .CopySpansFrom(source);
+        // A false or unknown comparison prevents ALL from passing a WHERE filter.
+        return new IsDistinctFromNode(comparison, new BooleanNode(true), false);
     }
 
     private static Node CloneQuantifiedOperand(Node node)

@@ -79,7 +79,15 @@ internal sealed partial class PhysicalLoweringImplementation
             );
 
         var variable = CreateSourceVariable(source, shape, cteShapesByName);
-        var setup = CreateSourceSetup(source, shape, variable, schemaFromIndex, cteIndexes, sourceRowsScope);
+        var setup = CreateSourceSetup(
+            source,
+            shape,
+            variable,
+            schemaFromIndex,
+            cteIndexes,
+            sourceRowsScope,
+            cteShapesByName
+        );
         var rows = CreateSourceRowsExpression(source, shape, cteIndexes, cteShapesByName, sourceRowsScope, scope);
         var schemaSourceCount = source is PhysicalSchemaScanNode ? 1 : 0;
 

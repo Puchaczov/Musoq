@@ -4,6 +4,9 @@ namespace Musoq.Evaluator.Helpers;
 
 public static partial class SafeArrayAccess
 {
+    public static TElement? GetOptionalArrayElement<TElement>(TElement[]? values, int index)
+        where TElement : struct => values is null ? null : GetArrayElement(values, index);
+
     public static TElement? GetTypedListElement<TList, TElement>(TList? values, int? index)
         where TList : IList<TElement>
     {

@@ -6,6 +6,29 @@ namespace Musoq.Evaluator.Tests;
 public partial class BinarySpecificationRegressionTests
 {
     [TestMethod]
+    [DataRow(", Result: = H.Items[0]", "r.Result", (byte)42)]
+    [DataRow("", "r.H.Items[0]", (byte)42)]
+    [DataRow(", Result: = H.Items[2]", "r.Result", (byte)0)]
+    [DataRow("", "r.H.Items[2]", (byte)0)]
+    public void PrimitiveArrayIndexThroughAnAbsentRecordShouldReturnNull(
+        string computedField,
+        string projection,
+        byte indexedValue
+    )
+    {
+        using var table = RunBinary(
+            $"binary Child {{ Items: byte[1] }}; binary Rec {{ Flag: byte, H: Child when Flag = 1{computedField} }};",
+            projection,
+            [0],
+            [0],
+            [1, 42],
+            [1, 0]
+        );
+
+        TableMaterializationTestHelper.AssertRowsUnordered(table, [null], [null], [indexedValue], [(byte)0]);
+    }
+
+    [TestMethod]
     public void SourceArrayIndexOnAbsentInterpretedCollection_ShouldPreserveNullableMemberMetadata()
     {
         using var table = RunBinary(

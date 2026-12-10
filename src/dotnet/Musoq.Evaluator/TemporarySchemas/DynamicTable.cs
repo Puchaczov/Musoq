@@ -1,4 +1,5 @@
 ﻿using System.Linq;
+using Musoq.Evaluator.Utils.Symbols;
 using Musoq.Schema;
 using Musoq.Schema.DataSources;
 
@@ -24,7 +25,7 @@ public class DynamicTable : ISchemaTable
             .Select(group =>
             {
                 var firstColumn = group.First();
-                if (firstColumn is ScalarEnumResultColumn or StructuralProjectionColumn)
+                if (firstColumn is ScalarEnumResultColumn or StructuralProjectionColumn or ApplyOrdinalityColumn)
                     return firstColumn;
                 var merged = new SchemaColumn(
                     group.Key.ColumnName,

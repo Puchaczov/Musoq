@@ -8,6 +8,45 @@ namespace Musoq.Evaluator.Tests;
 
 public partial class SubqueryTests
 {
+    [TestMethod]
+    [DataRow(">", "", false)]
+    [DataRow(">", "distinct ", false)]
+    [DataRow("<>", "", true)]
+    [DataRow("<>", "distinct ", true)]
+    public void CorrelatedAllFilterExcludesUnknownComparisonsWithPresentOperands(
+        string comparison,
+        string distinct,
+        bool acceptsNan
+    )
+    {
+        var sql = $$"""
+            with innerRows as (
+                select v.K, v.S::double as F
+                from values {(K:1,S:'1e30'),(K:1,S:'1e30'),(K:2,S:'0.25'),(K:3,S:null),
+                             (K:3,S:null),(K:5,S:'NaN'),(K:5,S:'NaN'),(K:6,S:'0.25')} v
+            )
+            select o.K from values {(K:1,D:0.5d),(K:1,D:0.5d),(K:2,D:0.5d),(K:3,D:0.5d),
+                                    (K:4,D:0.5d),(K:5,D:0.5d),(K:6,D:null)} o
+            where o.D {{comparison}} all (select {{distinct}}i.F from innerRows i where i.K=o.K)
+            """;
+
+        using var compiled = CompileCorrelatedInline(sql);
+        using var table = compiled.Run(TestContext.CancellationToken);
+        object?[][] expected = acceptsNan
+            ?
+            [
+                [2],
+                [4],
+                [5],
+            ]
+            :
+            [
+                [2],
+                [4],
+            ];
+        TableMaterializationTestHelper.AssertRowsUnordered(table, expected);
+    }
+
     private const string CorrelatedInlineOuterValues =
         "from values { (Label: 'high', Key: 1, Value: 10), (Label: 'medium', Key: 2, Value: 5), (Label: 'low', Key: 3, Value: 3) } p";
 

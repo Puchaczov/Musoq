@@ -97,6 +97,8 @@ public partial class BuildMetadataAndInferTypesVisitor
     private void UpdateUsedColumns(string identifier, ISchemaTable table)
     {
         if (_sourceBinding.AliasToSchemaFromNodeMap.TryGetValue(identifier, out var schemaFromNode))
-            _sourceBinding.UsedColumns[schemaFromNode] = table.Columns.ToList();
+            _sourceBinding.UsedColumns[schemaFromNode] = table
+                .Columns.Where(static column => column is not ApplyOrdinalityColumn)
+                .ToList();
     }
 }

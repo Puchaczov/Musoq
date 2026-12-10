@@ -27,10 +27,21 @@ internal static class ComparisonOperandBinding
         }
         var mixedIntegralWidths =
             leftType == typeof(ulong) && IsSigned(rightType) || rightType == typeof(ulong) && IsSigned(leftType);
-        var mixedDecimalFloating = !nullSafe && DecimalFloatingType(leftType, rightType) is not null;
-        if (!mixedIntegralWidths && !mixedDecimalFloating)
+        if (!mixedIntegralWidths)
             return (left, right);
         return (ToDecimal(left, leftType), ToDecimal(right, rightType));
+    }
+
+    internal static (IrExpression Left, IrExpression Right) NormalizeMixedDecimalKeys(
+        IrExpression left,
+        IrExpression right
+    )
+    {
+        var leftType = Nullable.GetUnderlyingType(left.ReturnType) ?? left.ReturnType;
+        var rightType = Nullable.GetUnderlyingType(right.ReturnType) ?? right.ReturnType;
+        return DecimalFloatingType(leftType, rightType) is null
+            ? (left, right)
+            : (ToDecimal(left, leftType), ToDecimal(right, rightType));
     }
 
     private static (IrExpression Character, IrExpression Text) BindCharacterEquality(

@@ -52,6 +52,20 @@ public sealed class SourcePredicatePlanningUtilityTests
     }
 
     [TestMethod]
+    public void MixedDecimalAndFloatingComparisonShouldStayInTheEngine()
+    {
+        var predicate = new BinaryOp(
+            BinaryOpKind.NotEqual,
+            Column("s", "Amount", typeof(decimal)),
+            Column("s", "Reading", typeof(double?)),
+            typeof(bool?)
+        );
+
+        Assert.IsFalse(PredicateMovementPlanner.IsTransferSafe(predicate));
+        Assert.IsFalse(SourcePredicateExpressionConverter.TryConvertPredicate(predicate, "s", out _));
+    }
+
+    [TestMethod]
     public void Converter_ShouldConvertBoundaryLikeLiteralToTypedStringMatch()
     {
         var expression = new PatternMatch(

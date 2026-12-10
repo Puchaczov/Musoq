@@ -22,6 +22,9 @@ internal sealed partial class PhysicalLoweringImplementation
         if (source is PhysicalNestedLoopApplyNode apply)
             return BuildNestedApplySource(apply, cteIndexes, cteShapesByName, schemaFromIndex, sourceLookup, scope);
 
+        if (source is PhysicalNestedLoopJoinNode or PhysicalHashJoinNode or PhysicalSortMergeJoinNode)
+            return BuildNestedJoinSource(source, cteIndexes, cteShapesByName, schemaFromIndex, scope);
+
         if (
             source is PhysicalAccessMethodSourceNode
             {
@@ -57,7 +60,7 @@ internal sealed partial class PhysicalLoweringImplementation
         )
         {
             return SourceBuildResult.Unsupported(
-                $"Execution IR apply lowering currently supports flat schema-scan, CTE-ref, interpret-source, property-source, access-method-source, values, or nested apply inputs. Found {source.GetType().Name}."
+                $"Execution IR apply lowering cannot build an input source for {source.GetType().Name}."
             );
         }
 
@@ -82,7 +85,8 @@ internal sealed partial class PhysicalLoweringImplementation
             schemaFromIndex,
             sourceLookup,
             cteIndexes,
-            sourceRowsScope
+            sourceRowsScope,
+            cteShapesByName
         );
         var rows = CreateSourceRowsExpression(source, shape, cteIndexes, cteShapesByName, sourceRowsScope, scope);
         var schemaSourceCount = source is PhysicalSchemaScanNode ? 1 : 0;
@@ -147,7 +151,10 @@ internal sealed partial class PhysicalLoweringImplementation
             table.Table,
             ExecutionRowStreamKind.Rows,
             ExecutionRowStreamRowsAccess.TableRows
-        );
+        )
+        {
+            HasBaseRowElements = shouldPreserveGeneratedRows,
+        };
         var shapes = table.Shapes.Concat([transitionShape]).ToArray();
 
         return SourceBuildResult.Success(

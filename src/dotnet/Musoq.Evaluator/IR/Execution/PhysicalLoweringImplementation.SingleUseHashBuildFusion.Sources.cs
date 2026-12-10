@@ -67,7 +67,8 @@ internal sealed partial class PhysicalLoweringImplementation
                 producerVariable,
                 schemaFromIndex,
                 cteIndexes,
-                sourceRowsScope
+                sourceRowsScope,
+                cteShapesByName
             ),
             CreateSourceRowsExpression(
                 pipeline.Source,

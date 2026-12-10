@@ -7,6 +7,27 @@ namespace Musoq.Evaluator.Tests;
 public sealed class ScriptVariableNumericExpressionTests : BasicEntityTestBase
 {
     [TestMethod]
+    [DataRow("0.5d = ($z/$z)", false)]
+    [DataRow("$a = ($z/$z)", false)]
+    [DataRow("($z/$z) <> 0.5d", true)]
+    [DataRow("($z/$z) <> $a", true)]
+    [DataRow("0.5d > ($z/$z)", false)]
+    [DataRow("$a > ($z/$z)", false)]
+    [DataRow("($z/$z) between 0.0d and 1.0d", false)]
+    [DataRow("($z/$z) between 0 and 1", false)]
+    public void FloatingNanInALetComparisonShouldRemainUnordered(string expression, bool expected)
+    {
+        var sql = $$"""
+            let z: double = 0;
+            let a: double = 0.5;
+            let comparison: bool = {{expression}};
+            select $comparison from values {(I:1),(I:1)} v
+            """;
+
+        AssertQueryRows(sql, [expected], [expected]);
+    }
+
+    [TestMethod]
     [DataRow("7 / 2", "int", 3)]
     [DataRow("-7 / 2", "int", -3)]
     [DataRow("(7 / 2) * 2", "int", 6)]

@@ -232,6 +232,32 @@ public sealed class PortableSubsetConformanceTests
     }
 
     [TestMethod]
+    public void PortableSubset_ShouldRejectMixedDecimalComparisonItCannotExecute()
+    {
+        const string query = "param(a: decimal = 1, b: double = 2) select $a > $b as Value from #system.dual() d";
+        using var csharp = CompileCSharp(query);
+        Assert.AreEqual(false, csharp.Run().Single().ReadValue(0));
+        using var registration = RegisterPortableTarget();
+
+        var result = InstanceCreator.CompileTargetPackageWithDiagnostics(
+            query,
+            $"PortableMixedNumeric{Guid.NewGuid():N}",
+            new SystemSchemaProvider(),
+            new TestsLoggerResolver(),
+            PortableSubsetTarget.TargetId,
+            PortableOptions
+        );
+
+        Assert.IsFalse(result.Succeeded);
+        var diagnostics = string.Join(
+            Environment.NewLine,
+            result.Diagnostics.Select(static diagnostic => diagnostic.ToDetailedString())
+        );
+        StringAssert.Contains(diagnostics, TargetDiagnosticCodes.UnsupportedLowering);
+        StringAssert.Contains(diagnostics, nameof(Operators.SqlCompareDecimalFloating));
+    }
+
+    [TestMethod]
     public void PortableSubset_WhenCallableIsOutsideSubset_ShouldReturnStructuredLoweringDiagnostic()
     {
         var backend = new RecordingPortableBackend();

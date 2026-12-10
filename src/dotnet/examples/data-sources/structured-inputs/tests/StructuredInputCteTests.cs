@@ -9,6 +9,121 @@ namespace Musoq.Examples.DataSources.StructuredInputs.Tests;
 public sealed class StructuredInputCteTests
 {
     [TestMethod]
+    [DataRow(false, true)]
+    [DataRow(true, true)]
+    [DataRow(false, false)]
+    [DataRow(true, false)]
+    public void CorrelatedOuterApplyShouldReadTheStoredStructuralCte(bool inline, bool withOrdinality)
+    {
+        const string definitions = """
+            with patterns as (
+                select p.Id, p.Pattern from values {
+                    (Id:'todo',Pattern:'TODO'),(Id:'todo',Pattern:'TODO'),(Id:'fixme',Pattern:'FIXME')
+                } p
+            )
+            """;
+        const string records =
+            "array {(Id:'todo',Pattern:'TODO'),(Id:'todo',Pattern:'TODO'),(Id:'fixme',Pattern:'FIXME')}";
+        var source = inline ? records : "patterns";
+        var prefix = inline ? string.Empty : definitions;
+        var ordinalProjection = withOrdinality ? "m.Ordinal" : "null::int as O";
+        var ordinality = withOrdinality ? "with ordinality" : string.Empty;
+        var sql = $$"""
+            {{prefix}} select s.K, m.PatternId, {{ordinalProjection}}
+            from values {(K:1,S:'TODO'),(K:2,S:'NONE'),(K:2,S:'NONE')} s
+            outer apply #inputs.match(s.S, patterns: {{source}}) m {{ordinality}}
+            """;
+        using var compiled = Compile(sql, "structural-cte-outer-apply");
+        using var table = compiled.Run();
+
+        CollectionAssert.AreEquivalent(
+            new (int, string?, int?)[]
+            {
+                (1, "todo", withOrdinality ? 0 : null),
+                (1, "todo", withOrdinality ? 1 : null),
+                (2, null, null),
+                (2, null, null),
+            },
+            table
+                .Rows.Select(row => ((int)row.ReadValue(0)!, (string?)row.ReadValue(1), (int?)row.ReadValue(2)))
+                .ToArray()
+        );
+    }
+
+    [TestMethod]
+    [DataRow("", "direct")]
+    [DataRow("order by p.Id", "direct")]
+    [DataRow("", "wrapped")]
+    [DataRow("", "inline")]
+    public void StructuralAndHashJoinReadersShouldShareTheCompleteCte(string ordering, string form)
+    {
+        var definitions = $$"""
+            with patterns as (
+                select p.Id, p.Pattern from values {
+                    (Id:'todo',Pattern:'TODO'),(Id:'todo',Pattern:'TODO'),(Id:'fixme',Pattern:'FIXME')
+                } p {{ordering}}
+            )
+            """;
+        var argument =
+            form == "inline"
+                ? "array {(Id:'todo',Pattern:'TODO'),(Id:'todo',Pattern:'TODO'),(Id:'fixme',Pattern:'FIXME')}"
+                : "patterns";
+        var transfer = $"#inputs.match('TODO FIXME', patterns: {argument})";
+        var sql =
+            form == "wrapped"
+                ? $"""
+                    {definitions}, matches as (select m.PatternId from {transfer} m)
+                    select m.PatternId, p.Pattern from matches m inner join patterns p on m.PatternId = p.Id
+                    """
+                : $"""
+                    {definitions}
+                    select m.PatternId, p.Pattern
+                    from {transfer} m
+                    inner join patterns p on m.PatternId = p.Id
+                    """;
+        using var compiled = Compile(sql, "structural-cte-join-readers");
+        using var table = compiled.Run();
+
+        CollectionAssert.AreEquivalent(
+            new[] { ("todo", "TODO"), ("todo", "TODO"), ("todo", "TODO"), ("todo", "TODO"), ("fixme", "FIXME") },
+            table.Rows.Select(row => ((string)row.ReadValue(0)!, (string)row.ReadValue(1)!)).ToArray()
+        );
+    }
+
+    [TestMethod]
+    [DataRow("")]
+    [DataRow("where p.Pattern is not null")]
+    public void SharedCteRetainsFieldsUsedOnlyByItsStructuralConsumer(string condition)
+    {
+        var sql = $$"""
+            with patterns as (
+                select p.Id, p.Pattern from values {
+                    (Id:'todo',Pattern:'TODO'),(Id:'todo',Pattern:'TODO'),(Id:'fixme',Pattern:'FIXME')
+                } p
+            )
+            select m.PatternId as Id, m.MatchText as Payload
+            from #inputs.match('TODO FIXME', patterns: patterns) m
+            union all
+            select p.Id, null as Payload from patterns p {{condition}}
+            """;
+        using var compiled = Compile(sql, "structural-cte-fanout");
+        using var table = compiled.Run();
+
+        CollectionAssert.AreEquivalent(
+            new (string, string?)[]
+            {
+                ("todo", "TODO"),
+                ("todo", "TODO"),
+                ("fixme", "FIXME"),
+                ("todo", null),
+                ("todo", null),
+                ("fixme", null),
+            },
+            table.Rows.Select(row => ((string)row.ReadValue(0)!, (string?)row.ReadValue(1))).ToArray()
+        );
+    }
+
+    [TestMethod]
     public void Sql_CteFilterPreservesOrderDuplicatesAndConstructorDefaults()
     {
         StructuredInputSourceCounters.Reset();

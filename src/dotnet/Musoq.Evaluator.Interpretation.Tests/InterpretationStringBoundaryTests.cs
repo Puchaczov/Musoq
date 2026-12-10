@@ -7,6 +7,50 @@ namespace Musoq.Evaluator.Tests;
 public sealed class InterpretationStringBoundaryTests : BasicEntityTestBase
 {
     [TestMethod]
+    [DataRow("(?# [)a+?", "greedy", "aaa", "!")]
+    [DataRow("a+?", "greedy", "aaa", "!")]
+    [DataRow("(?# [)a+", "lazy", "a", "aa!")]
+    [DataRow("a+", "lazy", "a", "aa!")]
+    [DataRow("(?# [)a+", "", "aaa", "!")]
+    [DataRow("a+(?# note)?", "", "a", "aa!")]
+    [DataRow("a+(?# note)?", "lazy", "a", "aa!")]
+    [DataRow("a+(?# note)?", "greedy", "aaa", "!")]
+    public void TextPatternGreedinessShouldSkipRegexComments(string pattern, string mode, string captured, string tail)
+    {
+        var sql = $$"""
+            text Rec { V: pattern r'{{pattern}}' {{mode}}, Tail: rest };
+            select r.V, r.Tail from values {(S:'aaa!'),(S:'aaa!'),(S:null)} s
+            outer apply TryParse<Rec>(s.S) r
+            """;
+
+        AssertQueryRows(sql, [captured, tail], [captured, tail], [null, null]);
+    }
+
+    [TestMethod]
+    [DataRow("[]*?]+?", "??!", "??", "!")]
+    [DataRow(@"[\]*?]+?", "??!", "??", "!")]
+    [DataRow("[^]*?]+?", "a?]", "a", "?]")]
+    [DataRow(@"[^\]*?]+?", "a?]", "a", "?]")]
+    [DataRow("[a-z*?-[]*?]]+?", "a?z", "a", "?z")]
+    [DataRow(@"[a-z*?-[\]*?]]+?", "a?z", "a", "?z")]
+    [DataRow("[-[]+?", "[[a", "[[", "a")]
+    public void GreedyPatternShouldPreserveLeadingLiteralBracketAndOtherClassCharacters(
+        string pattern,
+        string input,
+        string captured,
+        string tail
+    )
+    {
+        var sql = $$"""
+            text Rec { V: pattern r'{{pattern}}' greedy, Tail: rest };
+            select r.V, r.Tail from values { (S:'{{input}}'),(S:'{{input}}'),(S:null) } s
+            outer apply TryParse<Rec>(s.S) r
+            """;
+
+        AssertQueryRows(sql, [captured, tail], [captured, tail], [null, null]);
+    }
+
+    [TestMethod]
     [DataRow(false, false)]
     [DataRow(false, true)]
     [DataRow(true, false)]
@@ -165,6 +209,30 @@ public sealed class InterpretationStringBoundaryTests : BasicEntityTestBase
             """;
 
         AssertQueryRows(sql, [expected, tail]);
+    }
+
+    [TestMethod]
+    [DataRow(@"\c[a+?", "greedy", @"\u001baa!", "\u001baa", "!")]
+    [DataRow(@"\x1ba+?", "greedy", @"\u001baa!", "\u001baa", "!")]
+    [DataRow(@"\c[a+", "lazy", @"\u001baa!", "\u001ba", "a!")]
+    [DataRow(@"\x1ba+", "lazy", @"\u001baa!", "\u001ba", "a!")]
+    [DataRow(@"[\c]*?]+?", "greedy", "??!", "??", "!")]
+    [DataRow(@"[\x1d*?]+?", "greedy", "??!", "??", "!")]
+    public void RegexControlEscapeShouldPreserveQuantifierAndCharacterClassBoundaries(
+        string pattern,
+        string modifier,
+        string input,
+        string expected,
+        string tail
+    )
+    {
+        var sql = $$"""
+            text Line { V: pattern r'{{pattern}}' {{modifier}}, Tail: rest };
+            select p.V, p.Tail from values {(S:'{{input}}'),(S:'{{input}}'),(S:null)} s
+            outer apply TryParse<Line>(s.S) p
+            """;
+
+        AssertQueryRows(sql, [expected, tail], [expected, tail], [null, null]);
     }
 
     [TestMethod]

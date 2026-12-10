@@ -15,7 +15,11 @@ internal sealed partial class LogicalConstantExpressionFolder
         if (TryFoldNullBinary(node, left.Value, right.Value, out folded))
             return true;
 
-        if (left.Value is null || right.Value is null)
+        if (
+            left.Value is null
+            || right.Value is null
+            || ComparisonOperandBinding.DecimalFloatingType(left.ReturnType, right.ReturnType) != null
+        )
             return false;
 
         try

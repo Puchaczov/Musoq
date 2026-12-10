@@ -37,13 +37,7 @@ internal sealed partial class PhysicalLoweringImplementation
             );
         }
 
-        var variable = CreateSourceVariable(source, shape, cteShapesByName);
-        var setup = CreateSourceSetup(source, shape, variable, schemaFromIndex, cteIndexes, sourceRowsScope);
-        var rows = CreateSourceRowsExpression(source, shape, cteIndexes, cteShapesByName, sourceRowsScope, scope);
-        var schemaSourceCount = source is PhysicalSchemaScanNode ? 1 : 0;
-
-        return SourceBuildResult.Success(
-            new JoinSource(source, shape, variable, setup, rows, [shape], schemaSourceCount)
-        );
+        var binding = new FlatSourceBinding(schemaFromIndex, cteIndexes, cteShapesByName, sourceRowsScope, scope);
+        return SourceBuildResult.Success(CreateFlatJoinSource(source, shape, binding));
     }
 }

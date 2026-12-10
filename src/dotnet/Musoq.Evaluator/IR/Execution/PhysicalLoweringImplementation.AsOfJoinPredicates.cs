@@ -99,16 +99,17 @@ internal sealed partial class PhysicalLoweringImplementation
         var leftUsesRight = rightAliases.Overlaps(leftReferences);
         var rightUsesLeft = leftAliases.Overlaps(rightReferences);
         var rightUsesRight = rightAliases.Overlaps(rightReferences);
+        var (leftKey, rightKey) = ComparisonOperandBinding.NormalizeMixedDecimalKeys(predicate.Left, predicate.Right);
 
         if (leftUsesLeft && !leftUsesRight && rightUsesRight && !rightUsesLeft)
             return LoweringAttempt<NormalizedAsOfJoinKey>.Built(
-                new NormalizedAsOfJoinKey(predicate.Left, predicate.Right, predicate.Kind)
+                new NormalizedAsOfJoinKey(leftKey, rightKey, predicate.Kind)
             );
 
         if (leftUsesRight && !leftUsesLeft && rightUsesLeft && !rightUsesRight)
         {
             return LoweringAttempt<NormalizedAsOfJoinKey>.Built(
-                new NormalizedAsOfJoinKey(predicate.Right, predicate.Left, SwapComparisonKind(predicate.Kind))
+                new NormalizedAsOfJoinKey(rightKey, leftKey, SwapComparisonKind(predicate.Kind))
             );
         }
 

@@ -279,6 +279,8 @@ public class TableSymbol : Symbol
     {
         if (column is StructuralProjectionColumn)
             return column;
+        if (column is ApplyOrdinalityColumn ordinal)
+            return new ApplyOrdinalityColumn(ordinal.ColumnIndex, typeof(int?));
         if (column is ScalarEnumResultColumn wrapped)
             return new ScalarEnumResultColumn(
                 column.ColumnName,

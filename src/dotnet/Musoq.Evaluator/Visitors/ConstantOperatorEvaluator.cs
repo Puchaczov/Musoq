@@ -73,18 +73,20 @@ internal static class ConstantOperatorEvaluator
 
         if (IsNumeric(left) && IsNumeric(right))
         {
+            // An unordered pair fails equality and every ordered comparison, and satisfies inequality.
+            if (IsNaN(left) || IsNaN(right))
+                return null;
+
             if (left is not decimal && right is not decimal)
             {
                 if (left is double || right is double)
-                    return CompareFloating(
-                        Convert.ToDouble(left, CultureInfo.InvariantCulture),
-                        Convert.ToDouble(right, CultureInfo.InvariantCulture)
-                    );
+                    return Convert
+                        .ToDouble(left, CultureInfo.InvariantCulture)
+                        .CompareTo(Convert.ToDouble(right, CultureInfo.InvariantCulture));
                 if (left is float || right is float)
-                    return CompareFloating(
-                        Convert.ToSingle(left, CultureInfo.InvariantCulture),
-                        Convert.ToSingle(right, CultureInfo.InvariantCulture)
-                    );
+                    return Convert
+                        .ToSingle(left, CultureInfo.InvariantCulture)
+                        .CompareTo(Convert.ToSingle(right, CultureInfo.InvariantCulture));
             }
 
             var leftValue = Convert.ToDecimal(left, CultureInfo.InvariantCulture);
@@ -98,9 +100,9 @@ internal static class ConstantOperatorEvaluator
         return string.CompareOrdinal(left.ToString(), right.ToString());
     }
 
-    // An unordered pair fails equality and every ordered comparison, and satisfies inequality.
-    private static int? CompareFloating(double left, double right) =>
-        double.IsNaN(left) || double.IsNaN(right) ? null : left.CompareTo(right);
+    private static bool IsNaN(object value) =>
+        value is double doubleValue && double.IsNaN(doubleValue)
+        || value is float singleValue && float.IsNaN(singleValue);
 
     internal static bool IsNonFloatingZero(object left, object right) =>
         left is not (float or double)

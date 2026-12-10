@@ -60,6 +60,14 @@ internal static partial class SourcePredicateExpressionConverter
 
                 break;
             case BinaryOp comparison when TryConvertComparisonOperator(comparison.Kind, out var comparisonOperator):
+                if (
+                    ComparisonOperandBinding.DecimalFloatingType(
+                        comparison.Left.ReturnType,
+                        comparison.Right.ReturnType
+                    ) != null
+                )
+                    break;
+
                 var comparisonEnum = comparison.Left.EnumType ?? comparison.Right.EnumType;
                 if (
                     comparisonEnum != null

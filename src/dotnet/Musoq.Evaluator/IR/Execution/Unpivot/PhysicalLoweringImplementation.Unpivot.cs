@@ -100,6 +100,17 @@ internal sealed partial class PhysicalLoweringImplementation
         if (source is PhysicalNestedLoopJoinNode or PhysicalHashJoinNode or PhysicalSortMergeJoinNode)
             return BuildNestedJoinSource(source, cteIndexes, cteShapesByName, schemaFromIndex, scope);
 
+        if (source is PhysicalNestedLoopApplyNode apply)
+            return BuildNestedApplySource(
+                apply,
+                cteIndexes,
+                cteShapesByName,
+                schemaFromIndex,
+                new Dictionary<string, RowShape>(StringComparer.OrdinalIgnoreCase),
+                scope,
+                NestedApplyGeneratedRowPreservation.Enabled
+            );
+
         var inputShape = ResolveSourceShape(source, cteIndexes, cteShapesByName);
         if (inputShape == null)
         {

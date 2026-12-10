@@ -44,8 +44,10 @@ internal static partial class PhysicalStrategyRules
         if (!direct && !reversed)
             return false;
 
-        var leftExpression = direct ? equality.Left : equality.Right;
-        var rightExpression = direct ? equality.Right : equality.Left;
+        var (leftExpression, rightExpression) = ComparisonOperandBinding.NormalizeMixedDecimalKeys(
+            direct ? equality.Left : equality.Right,
+            direct ? equality.Right : equality.Left
+        );
         var leftType = Nullable.GetUnderlyingType(leftExpression.ReturnType) ?? leftExpression.ReturnType;
         var rightType = Nullable.GetUnderlyingType(rightExpression.ReturnType) ?? rightExpression.ReturnType;
 

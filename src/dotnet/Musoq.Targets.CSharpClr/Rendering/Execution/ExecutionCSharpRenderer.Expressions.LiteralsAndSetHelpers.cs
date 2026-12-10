@@ -54,6 +54,14 @@ public sealed partial class ExecutionCSharpRenderer
 
     internal static ExpressionSyntax RenderLiteral(ExecutionConstantValue value)
     {
+        if (value is { Kind: ExecutionConstantKind.Enum, EnumType: { } enumType, EnumUnderlyingValue: { } underlying })
+            return SyntaxFactory.ParenthesizedExpression(
+                SyntaxFactory.CastExpression(
+                    CreateTypeSyntax(enumType),
+                    SyntaxFactory.ParenthesizedExpression(RenderLiteral(underlying))
+                )
+            );
+
         if (value.Kind == ExecutionConstantKind.FloatingPoint)
         {
             if (

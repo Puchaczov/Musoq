@@ -1,3 +1,4 @@
+using Musoq.Evaluator.IR.Analysis;
 using Musoq.Evaluator.IR.Expressions;
 
 namespace Musoq.Evaluator.IR.Execution;
@@ -8,6 +9,13 @@ internal static class ExecutionBinaryLowering
     {
         if (binary.Kind == BinaryOpKind.SqlStringConcatenate)
             return new ExecutionStringConcatenation([left, right]);
+        if (
+            IrExpressionNullSemantics.IsSqlComparison(binary.Kind)
+            && ComparisonOperandBinding.DecimalFloatingType(binary.Left.ReturnType, binary.Right.ReturnType)
+                is { } floating
+        )
+            return LowerMixedDecimalComparison(left, right, binary.Kind, floating);
+
         var kind = ComparisonKind(
             binary.Kind,
             binary.IsMaterializedMembershipEquality,
@@ -18,6 +26,37 @@ internal static class ExecutionBinaryLowering
         {
             UsesSqlNullSemantics = binary.UsesSqlNullSemantics,
         };
+    }
+
+    private static ExecutionMethodCall LowerMixedDecimalComparison(
+        ExecutionExpression left,
+        ExecutionExpression right,
+        BinaryOpKind operation,
+        Type floating
+    )
+    {
+        var leftType = left.ReturnType.ResolveClrType();
+        var decimalFirst = (Nullable.GetUnderlyingType(leftType) ?? leftType) == typeof(decimal);
+        var method = (decimalFirst, floating == typeof(float)) switch
+        {
+            (true, true) => (
+                (Func<decimal?, float?, BinaryOpKind, bool?>)Operators.SqlCompareDecimalFloating<float>
+            ).Method,
+            (true, false) => (
+                (Func<decimal?, double?, BinaryOpKind, bool?>)Operators.SqlCompareDecimalFloating<double>
+            ).Method,
+            (false, true) => (
+                (Func<float?, decimal?, BinaryOpKind, bool?>)Operators.SqlCompareDecimalFloating<float>
+            ).Method,
+            _ => ((Func<double?, decimal?, BinaryOpKind, bool?>)Operators.SqlCompareDecimalFloating<double>).Method,
+        };
+
+        return new ExecutionMethodCall(
+            method,
+            [left, right, new ExecutionLiteral(operation, typeof(BinaryOpKind))],
+            null,
+            typeof(bool?)
+        );
     }
 
     internal static BinaryOpKind ComparisonKind(

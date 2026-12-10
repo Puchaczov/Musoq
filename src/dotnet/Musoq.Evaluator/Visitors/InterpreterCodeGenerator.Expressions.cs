@@ -349,10 +349,17 @@ public partial class InterpreterCodeGenerator
 
     private string GenerateIndexedExpression(ArrayIndexNode indexed)
     {
-        var method =
-            BinarySchemaExpressionTypes.Resolve(indexed.Array, _expressionFields, _registry) == typeof(string)
-                ? nameof(SafeArrayAccess.GetStringCharacter)
-                : nameof(SafeArrayAccess.GetArrayElement);
+        var collection = BinarySchemaExpressionTypes.Resolve(indexed.Array, _expressionFields, _registry);
+        var method = nameof(SafeArrayAccess.GetArrayElement);
+        if (collection == typeof(string))
+            method = nameof(SafeArrayAccess.GetStringCharacter);
+        else if (
+            collection.GetElementType() is { IsValueType: true } element
+            && !BinarySchemaExpressionTypes.IsNullable(element)
+            && BinarySchemaExpressionTypes.ArrayPathMayHaveMissingRecord(indexed.Array, _expressionFields, _registry)
+        )
+            method = nameof(SafeArrayAccess.GetOptionalArrayElement);
+
         return $"global::Musoq.Evaluator.Helpers.SafeArrayAccess.{method}({GenerateConditionExpression(indexed.Array)}, {GenerateIndexValue(indexed.Index)})";
     }
 

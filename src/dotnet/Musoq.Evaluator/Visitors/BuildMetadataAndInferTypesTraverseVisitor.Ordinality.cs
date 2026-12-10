@@ -2,7 +2,6 @@ using Musoq.Evaluator.Exceptions;
 using Musoq.Evaluator.Utils.Symbols;
 using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Nodes.From;
-using Musoq.Schema.DataSources;
 
 namespace Musoq.Evaluator.Visitors;
 
@@ -23,8 +22,7 @@ public partial class BuildMetadataAndInferTypesTraverseVisitor
         if (!withOrdinality)
             return rightTableSymbol;
 
-        const string ordinalityColumnName = "Ordinal";
-        if (rightTableSymbol.AliasContainsColumn(rightAlias, ordinalityColumnName))
+        if (rightTableSymbol.AliasContainsColumn(rightAlias, ApplyOrdinalityColumn.Name))
         {
             throw new QuerySyntaxException(
                 $"Apply alias '{rightAlias}' already exposes an Ordinal column. Remove WITH ORDINALITY or rename the existing column.",
@@ -33,11 +31,7 @@ public partial class BuildMetadataAndInferTypesTraverseVisitor
             );
         }
 
-        var ordinalColumn = new SchemaColumn(
-            ordinalityColumnName,
-            rightTableSymbol.GetColumns(rightAlias).Length,
-            typeof(int)
-        );
+        var ordinalColumn = new ApplyOrdinalityColumn(rightTableSymbol.GetColumns(rightAlias).Length, typeof(int));
         var updatedSymbol = rightTableSymbol.WithAdditionalColumn(rightAlias, ordinalColumn);
 
         Scope.ScopeSymbolTable.UpdateSymbol(rightAlias, updatedSymbol);

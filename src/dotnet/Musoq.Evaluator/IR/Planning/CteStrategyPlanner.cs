@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Globalization;
+using Musoq.Evaluator.IR.Analysis;
 using Musoq.Evaluator.IR.Physical;
 using Musoq.Evaluator.IR.Physical.Nodes;
 
@@ -241,23 +242,10 @@ internal static partial class CteStrategyPlanner
         var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var definition in node.Definitions)
-            CountCteReferences(definition.Plan, counts);
+            PhysicalCteReferences.Count(definition.Plan, counts);
 
-        CountCteReferences(node.Query, counts);
+        PhysicalCteReferences.Count(node.Query, counts);
         return counts;
-    }
-
-    private static void CountCteReferences(PhysicalNode node, IDictionary<string, int> counts)
-    {
-        if (node is PhysicalCteRefNode cteRef)
-        {
-            counts.TryGetValue(cteRef.CteName, out var count);
-            counts[cteRef.CteName] = count + 1;
-            return;
-        }
-
-        foreach (var child in node.Children)
-            CountCteReferences(child, counts);
     }
 
     private static CteOutputCharacteristics ClassifyCteOutput(PhysicalNode node)

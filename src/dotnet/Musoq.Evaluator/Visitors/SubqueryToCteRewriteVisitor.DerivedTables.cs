@@ -8,15 +8,13 @@ namespace Musoq.Evaluator.Visitors;
 
 public partial class SubqueryToCteRewriteVisitor
 {
-    private FromNode RewriteDerivedTablesToCtes(FromNode from, List<CteInnerExpressionNode> cteInnerExpressions)
-    {
-        return RewriteDerivedTablesToCtes(from, cteInnerExpressions, CreateAliasSet(), false).From;
-    }
+    private FromNode RewriteDerivedTablesToCtes(FromNode from, List<CteInnerExpressionNode> definitions) =>
+        RewriteDerivedTablesToCtes(from, definitions, CreateAliasSet(), false).From;
 
     private DerivedTableRewriteResult RewriteDerivedTablesToCtes(
         FromNode from,
-        List<CteInnerExpressionNode> cteInnerExpressions,
-        IReadOnlySet<string> visibleOuterAliases,
+        List<CteInnerExpressionNode> definitions,
+        IReadOnlySet<string> outerAliases,
         bool allowCorrelation
     )
     {
@@ -26,38 +24,37 @@ public partial class SubqueryToCteRewriteVisitor
                 throw new InvalidOperationException("Derived table rewrite requires a FROM node.");
 
             case DerivedTableFromNode derived:
-                return RewriteDerivedTable(derived, cteInnerExpressions, visibleOuterAliases, allowCorrelation);
+                return RewriteDerivedTable(derived, definitions, outerAliases, allowCorrelation);
 
             case ExpressionFromNode expressionFrom:
             {
                 var rewritten = RewriteDerivedTablesToCtes(
                     expressionFrom.Expression,
-                    cteInnerExpressions,
-                    visibleOuterAliases,
+                    definitions,
+                    outerAliases,
                     allowCorrelation
                 );
                 return rewritten with { From = new Parser.ExpressionFromNode(rewritten.From) };
             }
 
+            case UnpivotFromNode unpivot:
+            {
+                var rewritten = RewriteDerivedTablesToCtes(unpivot.Source, definitions, outerAliases, allowCorrelation);
+                return rewritten with
+                {
+                    From = unpivot.WithInputs(rewritten.From, unpivot.Entries, unpivot.KeepFields),
+                };
+            }
+
             case JoinNode joinNode:
             {
-                var rewritten = RewriteDerivedTablesToCtes(
-                    joinNode.Join,
-                    cteInnerExpressions,
-                    visibleOuterAliases,
-                    false
-                );
+                var rewritten = RewriteDerivedTablesToCtes(joinNode.Join, definitions, outerAliases, false);
                 return rewritten with { From = new Parser.JoinNode((Parser.JoinFromNode)rewritten.From) };
             }
 
             case ApplyNode applyNode:
             {
-                var rewritten = RewriteDerivedTablesToCtes(
-                    applyNode.Apply,
-                    cteInnerExpressions,
-                    visibleOuterAliases,
-                    true
-                );
+                var rewritten = RewriteDerivedTablesToCtes(applyNode.Apply, definitions, outerAliases, true);
                 return rewritten.From switch
                 {
                     Parser.ApplyFromNode apply => rewritten with { From = new Parser.ApplyNode(apply) },
@@ -68,9 +65,9 @@ public partial class SubqueryToCteRewriteVisitor
 
             case Parser.JoinFromNode join:
             {
-                var source = RewriteDerivedTablesToCtes(join.Source, cteInnerExpressions, visibleOuterAliases, false);
-                var rightVisibleAliases = MergeAliases(visibleOuterAliases, CollectFromAliases(source.From));
-                var with = RewriteDerivedTablesToCtes(join.With, cteInnerExpressions, rightVisibleAliases, false);
+                var source = RewriteDerivedTablesToCtes(join.Source, definitions, outerAliases, false);
+                var rightVisibleAliases = MergeAliases(outerAliases, CollectFromAliases(source.From));
+                var with = RewriteDerivedTablesToCtes(join.With, definitions, rightVisibleAliases, false);
                 return new DerivedTableRewriteResult(
                     new Parser.JoinFromNode(
                         source.From,
@@ -90,9 +87,9 @@ public partial class SubqueryToCteRewriteVisitor
 
             case Parser.ApplyFromNode apply:
             {
-                var source = RewriteDerivedTablesToCtes(apply.Source, cteInnerExpressions, visibleOuterAliases, false);
-                var rightVisibleAliases = MergeAliases(visibleOuterAliases, CollectFromAliases(source.From));
-                var with = RewriteDerivedTablesToCtes(apply.With, cteInnerExpressions, rightVisibleAliases, true);
+                var source = RewriteDerivedTablesToCtes(apply.Source, definitions, outerAliases, false);
+                var rightVisibleAliases = MergeAliases(outerAliases, CollectFromAliases(source.From));
+                var with = RewriteDerivedTablesToCtes(apply.With, definitions, rightVisibleAliases, true);
 
                 if (!with.WasDerivedTable || with.JoinPredicate is null)
                     return new DerivedTableRewriteResult(

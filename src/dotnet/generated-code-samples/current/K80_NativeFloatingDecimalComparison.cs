@@ -8,7 +8,7 @@ select Position, Floating from #schema.first() where Floating > Amount order by 
 MultiStatement
   Sort [ko3iko.Position]
     Project [ko3iko.Position as Position, ko3iko.Floating as Floating]
-      Filter [(ToComparisonDecimal(ko3iko.Floating) > ko3iko.Amount)]
+      Filter [(ko3iko.Floating > ko3iko.Amount)]
         SchemaScan [#schema.first() as ko3iko]
 */
 
@@ -17,7 +17,7 @@ MultiStatement
 PhysicalMultiStatement
   PhysicalSort [ko3iko.Position]
     PhysicalProject [ko3iko.Position as Position, ko3iko.Floating as Floating]
-      PhysicalFilter [(ToComparisonDecimal(ko3iko.Floating) > ko3iko.Amount)]
+      PhysicalFilter [(ko3iko.Floating > ko3iko.Amount)]
         PhysicalSchemaScan [#schema.first() as ko3iko]
 */
 
@@ -46,7 +46,7 @@ ExecutionPlan [compiled]
     PhaseBoundary [Select]
     ChunkedForEach [ko3iko in ko3ikoRows]
       Let [floating: double? = ko3iko.Floating]
-      If [(ToComparisonDecimal(floating) > ko3iko.Amount)]
+      If [SqlCompareDecimalFloating(floating, ko3iko.Amount, GreaterThan)]
         AppendRecord [resultOrderRecords <- ResultRow0WithSortKeys(Position: ko3iko.Position, Floating: floating)]
     OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by Position ASC]
     TransferOwnedRows [resultOrderRecords -> result: ResultRow0WithSortKeys]
@@ -138,7 +138,7 @@ namespace GeneratedSample_K80_NativeFloatingDecimalComparison
 
                                 var ko3iko = ko3ikoChunkViewArray[ko3ikoChunkViewOffset + ko3ikoIndex];
                                 double? floating = ko3iko.Floating;
-                                if ((Operators.SqlCompare<decimal?, decimal?>((decimal?)Musoq.Evaluator.Operators.ToComparisonDecimal<double>(floating), ko3iko.Amount, (decimal? __sqlLeft, decimal? __sqlRight) => (__sqlLeft > __sqlRight))) == true)
+                                if (((bool?)Musoq.Evaluator.Operators.SqlCompareDecimalFloating<double>(floating, ko3iko.Amount, ((Musoq.Evaluator.IR.Expressions.BinaryOpKind)11))) == true)
                                 {
                                     resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, floating, resultOrderRecords.Count));
                                 }
@@ -159,7 +159,7 @@ namespace GeneratedSample_K80_NativeFloatingDecimalComparison
 
                                 var ko3iko = ko3ikoChunkViewList[ko3ikoChunkViewOffset + ko3ikoIndex];
                                 double? floating = ko3iko.Floating;
-                                if ((Operators.SqlCompare<decimal?, decimal?>((decimal?)Musoq.Evaluator.Operators.ToComparisonDecimal<double>(floating), ko3iko.Amount, (decimal? __sqlLeft, decimal? __sqlRight) => (__sqlLeft > __sqlRight))) == true)
+                                if (((bool?)Musoq.Evaluator.Operators.SqlCompareDecimalFloating<double>(floating, ko3iko.Amount, ((Musoq.Evaluator.IR.Expressions.BinaryOpKind)11))) == true)
                                 {
                                     resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, floating, resultOrderRecords.Count));
                                 }
@@ -178,7 +178,7 @@ namespace GeneratedSample_K80_NativeFloatingDecimalComparison
 
                         var ko3iko = ko3ikoChunk[ko3ikoIndex];
                         double? floating = ko3iko.Floating;
-                        if ((Operators.SqlCompare<decimal?, decimal?>((decimal?)Musoq.Evaluator.Operators.ToComparisonDecimal<double>(floating), ko3iko.Amount, (decimal? __sqlLeft, decimal? __sqlRight) => (__sqlLeft > __sqlRight))) == true)
+                        if (((bool?)Musoq.Evaluator.Operators.SqlCompareDecimalFloating<double>(floating, ko3iko.Amount, ((Musoq.Evaluator.IR.Expressions.BinaryOpKind)11))) == true)
                         {
                             resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, floating, resultOrderRecords.Count));
                         }

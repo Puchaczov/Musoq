@@ -1,6 +1,7 @@
 using System.Linq;
 using Musoq.Evaluator.IR.Analysis;
 using Musoq.Evaluator.IR.Expressions;
+using Musoq.Evaluator.IR.Expressions.CollectionParameters;
 
 namespace Musoq.Evaluator.IR.Planning;
 
@@ -40,8 +41,9 @@ internal static partial class PhysicalStrategyRules
             BinaryOp binary => IsConstantGroupingKey(binary.Left) && IsConstantGroupingKey(binary.Right),
             UnaryOp unary => IsConstantGroupingKey(unary.Operand),
             IsNullCheck check => IsConstantGroupingKey(check.Expression),
-            CaseWhen or InCheck or MethodCall => IrExpressionDeterminism.IsDeterministic(key)
-                && IrExpressionTraversal.Children(key).All(IsConstantGroupingKey),
+            CaseWhen or Coalesce or InCheck or CollectionInCheck or PatternMatch or ArrayAccess or MethodCall =>
+                IrExpressionDeterminism.IsDeterministic(key)
+                    && IrExpressionTraversal.Children(key).All(IsConstantGroupingKey),
             _ => false,
         };
 }

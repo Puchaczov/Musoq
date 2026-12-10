@@ -188,7 +188,7 @@ public partial class BuildMetadataAndInferTypesVisitor
             .Select(f => f.Value)
             .FirstOrDefault();
 
-        if (usedColumns is not null)
+        if (usedColumns is not null && column is not ApplyOrdinalityColumn)
             if (usedColumns.All(c => c.ColumnName != column.ColumnName))
                 usedColumns.Add(column);
 

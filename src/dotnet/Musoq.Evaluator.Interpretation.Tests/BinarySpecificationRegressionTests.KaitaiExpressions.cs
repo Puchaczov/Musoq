@@ -5,6 +5,29 @@ namespace Musoq.Evaluator.Tests;
 public partial class BinarySpecificationRegressionTests
 {
     [TestMethod]
+    [DataRow("Same: = F = 0.5, Different: = 0.5 <> F, Before: = 0.5 < F", "r.Same, r.Different, r.Before")]
+    [DataRow("Tail: = 0", "r.F::double = 0.5::double, 0.5::double <> r.F::double, 0.5::double < r.F::double")]
+    public void BinaryComparisonShouldDistinguishNanFromNull(string fields, string projection)
+    {
+        using var table = RunBinary(
+            $"binary Rec {{ Flag: byte, F: float le when Flag = 1, {fields} }};",
+            projection,
+            [1, 0, 0, 0xC0, 0x7F],
+            [1, 0, 0, 0xC0, 0x7F],
+            [1, 0, 0, 0, 0x3F],
+            [0]
+        );
+
+        TableMaterializationTestHelper.AssertRowsUnordered(
+            table,
+            [false, true, false],
+            [false, true, false],
+            [true, false, false],
+            [null, null, null]
+        );
+    }
+
+    [TestMethod]
     public void StringOrdering_ShouldUseOrdinalComparisonAndPreserveUnknown()
     {
         var table = RunBinary(

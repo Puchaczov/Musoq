@@ -5,6 +5,44 @@ namespace Musoq.Evaluator.Tests;
 public partial class BinarySpecificationRegressionTests
 {
     [TestMethod]
+    [DataRow("C = D", true, false)]
+    [DataRow("D = C", true, false)]
+    [DataRow("C <> D", false, true)]
+    [DataRow("D <> C", false, true)]
+    public void InterpretedCharacterComparedToAStringField_ShouldUseCoreEquality(
+        string expression,
+        bool equalText,
+        bool unequalText
+    )
+    {
+        using var table = RunBinary(
+            $"binary Rec {{ K: byte, S: string[1] ascii when K = 1, D: string[1] ascii, C: = S::Char, V: = {expression} }};",
+            "r.V",
+            [1, 65, 65],
+            [1, 65, 66],
+            [0, 65],
+            [0, 65]
+        );
+
+        TableMaterializationTestHelper.AssertRowsUnordered(table, [equalText], [unequalText], [null], [null]);
+    }
+
+    [TestMethod]
+    public void DecodedCharacterComparedInSql_ShouldUseCoreEquality()
+    {
+        using var table = RunBinary(
+            "binary Rec { K: byte, S: string[1] ascii when K = 1, D: string[1] ascii, C: = S::Char };",
+            "r.C = r.D",
+            [1, 65, 65],
+            [1, 65, 66],
+            [0, 65],
+            [0, 65]
+        );
+
+        TableMaterializationTestHelper.AssertRowsUnordered(table, [true], [false], [null], [null]);
+    }
+
+    [TestMethod]
     [DataRow("C = 'A'", true, false)]
     [DataRow("'A' <> C", false, true)]
     [DataRow("case C when 'A' then true else false end", true, false, false)]

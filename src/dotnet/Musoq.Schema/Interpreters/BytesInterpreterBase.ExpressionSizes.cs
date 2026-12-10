@@ -11,7 +11,7 @@ public abstract partial class BytesInterpreterBase<TOut>
         try
         {
             var value = readValue();
-            if (value.HasValue && T.IsFinite(value.Value) && T.IsInteger(value.Value) && !T.IsNegative(value.Value))
+            if (value.HasValue && IsNonnegativeInteger(value.Value))
                 return int.CreateChecked(value.Value);
         }
         catch (OverflowException)
@@ -20,6 +20,10 @@ public abstract partial class BytesInterpreterBase<TOut>
         }
         throw InvalidExpressionSize(errorCode);
     }
+
+    private static bool IsNonnegativeInteger<T>(T value)
+        where T : struct, INumberBase<T> =>
+        T.IsFinite(value) && T.IsInteger(value) && (!T.IsNegative(value) || T.IsZero(value));
 
     private ParseException InvalidExpressionSize(ParseErrorCode errorCode) =>
         ParseException.ForBytes(

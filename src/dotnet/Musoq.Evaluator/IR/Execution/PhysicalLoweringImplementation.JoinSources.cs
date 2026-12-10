@@ -101,24 +101,11 @@ internal sealed partial class PhysicalLoweringImplementation
         )
             shape = tableRow with { StoreOwnRowPresence = true };
 
-        var variable = CreateSourceVariable(source, shape, cteShapesByName);
-        var setup = CreateSourceSetup(source, shape, variable, schemaFromIndex, cteIndexes, sourceRowsScope);
-        var rows = CreateSourceRowsExpression(source, shape, cteIndexes, cteShapesByName, sourceRowsScope, scope);
-
-        return SourceBuildResult.Success(
-            new JoinSource(
-                source,
-                shape,
-                variable,
-                setup,
-                rows,
-                [shape],
-                source is PhysicalSchemaScanNode ? 1 : 0,
-                GeneratedRowShape: source is PhysicalCteRefNode cteSource
-                    ? ResolveCteGeneratedRowShape(cteSource, cteShapesByName)
-                    : SourceGeneratedRowShapeResolver.Resolve(shape)
-            )
-        );
+        var generatedRowShape = source is PhysicalCteRefNode cteSource
+            ? ResolveCteGeneratedRowShape(cteSource, cteShapesByName)
+            : SourceGeneratedRowShapeResolver.Resolve(shape);
+        var binding = new FlatSourceBinding(schemaFromIndex, cteIndexes, cteShapesByName, sourceRowsScope, scope);
+        return SourceBuildResult.Success(CreateFlatJoinSource(source, shape, binding, generatedRowShape));
     }
 
     private SourceBuildResult BuildFilteredJoinSource(

@@ -147,15 +147,20 @@ internal static partial class ProjectionPruningCteDefinitions
 
         private void Visit(PhysicalNode node, IReadOnlyList<string> requiredAfter)
         {
-            // Subqueries bind their own CTE row ordinals. Keep each captured schema intact.
             foreach (var expression in CteColumnUsageCollector.EnumerateNodeExpressions(node))
-                if (expression is not (ColumnRef or Literal))
-                    foreach (
-                        var subquery in IrExpressionTraversal
-                            .SelfAndDescendants(expression)
-                            .OfType<SubqueryExpression>()
-                    )
+            {
+                if (expression is ColumnRef or Literal)
+                    continue;
+
+                // Both consumers bind CTE row ordinals, so they require the complete schema.
+                foreach (var dependency in IrExpressionTraversal.SelfAndDescendants(expression))
+                {
+                    if (dependency is CteCollectionInput relation)
+                        _requiresAll.Add(relation.CteName);
+                    else if (dependency is SubqueryExpression subquery)
                         _requiresAll.UnionWith(LogicalCteUsageFacts.CollectCteReferences(subquery.Query));
+                }
+            }
 
             switch (node)
             {

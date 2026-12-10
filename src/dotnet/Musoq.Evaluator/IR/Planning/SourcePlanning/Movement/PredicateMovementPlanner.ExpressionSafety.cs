@@ -42,6 +42,12 @@ internal static partial class PredicateMovementPlanner
                     : ExpressionSafety.Unsafe("Predicate contains a potentially throwing conversion.");
             case BinaryOp binary:
                 if (
+                    IrExpressionNullSemantics.IsSqlComparison(binary.Kind)
+                    && ComparisonOperandBinding.DecimalFloatingType(binary.Left.ReturnType, binary.Right.ReturnType)
+                        != null
+                )
+                    return ExpressionSafety.Unsafe("The engine owns mixed decimal and floating-point comparisons.");
+                if (
                     binary.Kind is not (BinaryOpKind.And or BinaryOpKind.Or)
                     && (!IsTotalScalar(binary.Left) || !IsTotalScalar(binary.Right))
                 )

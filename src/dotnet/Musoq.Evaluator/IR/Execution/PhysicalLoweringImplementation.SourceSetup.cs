@@ -6,14 +6,59 @@ namespace Musoq.Evaluator.IR.Execution;
 
 internal sealed partial class PhysicalLoweringImplementation
 {
+    private JoinSource CreateFlatJoinSource(
+        PhysicalNode source,
+        RowShape shape,
+        FlatSourceBinding binding,
+        GeneratedRowShape? generatedRowShape = null
+    )
+    {
+        var variable = CreateSourceVariable(source, shape, binding.CteShapes);
+        var setup = CreateSourceSetup(
+            source,
+            shape,
+            variable,
+            binding.SchemaFromIndex,
+            binding.CteIndexes,
+            binding.RowsScope,
+            binding.CteShapes
+        );
+        var rows = CreateSourceRowsExpression(
+            source,
+            shape,
+            binding.CteIndexes,
+            binding.CteShapes,
+            binding.RowsScope,
+            binding.Scope
+        );
+        return new JoinSource(
+            source,
+            shape,
+            variable,
+            setup,
+            rows,
+            [shape],
+            source is PhysicalSchemaScanNode ? 1 : 0,
+            GeneratedRowShape: generatedRowShape
+        );
+    }
+
+    private readonly record struct FlatSourceBinding(
+        int SchemaFromIndex,
+        IReadOnlyDictionary<string, int> CteIndexes,
+        IReadOnlyDictionary<string, GeneratedRowShape>? CteShapes,
+        string? RowsScope,
+        LoweringScope Scope
+    );
+
     private List<ExecutionNode> CreateSourceSetup(
         PhysicalNode source,
         RowShape sourceShape,
         ExecutionVariable sourceVariable,
         int schemaFromIndex,
         IReadOnlyDictionary<string, int> cteIndexes,
-        string? sourceRowsScope = null,
-        IReadOnlyDictionary<string, GeneratedRowShape>? cteShapesByName = null
+        string? sourceRowsScope,
+        IReadOnlyDictionary<string, GeneratedRowShape>? cteShapesByName
     )
     {
         return CreateSourceSetup(
@@ -35,8 +80,8 @@ internal sealed partial class PhysicalLoweringImplementation
         int schemaFromIndex,
         IReadOnlyDictionary<string, RowShape> sourceLookup,
         IReadOnlyDictionary<string, int> cteIndexes,
-        string? sourceRowsScope = null,
-        IReadOnlyDictionary<string, GeneratedRowShape>? cteShapesByName = null
+        string? sourceRowsScope,
+        IReadOnlyDictionary<string, GeneratedRowShape>? cteShapesByName
     )
     {
         GuardSourceBoundaryStrategy(source);

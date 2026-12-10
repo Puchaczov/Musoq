@@ -21,7 +21,7 @@ public abstract partial class BytesInterpreterBase<TOut>
     private ParseAttempt<int> ResolveCheckedSizeValueStatus<T>(T? value, ParseErrorCode errorCode)
         where T : struct, INumberBase<T>
     {
-        if (!value.HasValue || !T.IsFinite(value.Value) || !T.IsInteger(value.Value) || T.IsNegative(value.Value))
+        if (!value.HasValue || !IsNonnegativeInteger(value.Value))
             return ParseAttempt<int>.Failed(default, InvalidExpressionSizeFailure(errorCode));
         // Every representable integer in the supported int range is exact in double.
         // This rejects saturation and out-of-range values before CreateChecked can throw.

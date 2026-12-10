@@ -20,21 +20,10 @@ internal static class GroupMaximumSelection
             || hash.Residual
                 is not BinaryOp
                 {
-                    Kind: BinaryOpKind.Or,
-                    Left: BinaryOp
-                    {
-                        Kind: BinaryOpKind.Or,
-                        Left: IsNullCheck { IsNegated: false, Expression: ColumnRef probe },
-                        Right: IsNullCheck { IsNegated: false, Expression: ColumnRef build }
-                    },
-                    Right: UnaryOp
-                    {
-                        Kind: UnaryOpKind.Not,
-                        Operand: BinaryOp { Kind: BinaryOpKind.GreaterThan } comparison
-                    }
+                    Kind: BinaryOpKind.IsDistinctFrom,
+                    Left: BinaryOp { Kind: BinaryOpKind.GreaterThan, Left: ColumnRef probe, Right: ColumnRef build },
+                    Right: Literal { Value: true },
                 }
-            || comparison.Left != probe
-            || comparison.Right != build
             || build.Alias != source.Alias
             || probe.Alias == source.Alias
             || !ExpressionStabilityAnalyzer.IsStable(hash.Residual)

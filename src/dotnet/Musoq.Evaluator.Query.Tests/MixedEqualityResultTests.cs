@@ -8,6 +8,32 @@ namespace Musoq.Evaluator.Tests;
 public sealed class MixedEqualityResultTests : BasicEntityTestBase
 {
     [TestMethod]
+    [DataRow("0.5d")]
+    [DataRow("0.5::double")]
+    public void ConstantComparisonsShouldTreatNanAsUnordered(string number)
+    {
+        var sql = $$"""
+            select {{number}} = 'NaN'::double, 'NaN'::double <> {{number}}, {{number}} < 'NaN'::double
+            from values {(N:0),(N:0)} v
+            """;
+
+        AssertQueryRows(sql, [false, true, false], [false, true, false]);
+    }
+
+    [TestMethod]
+    [DataRow("v.A")]
+    [DataRow("v.A::double")]
+    public void ScalarComparisonsShouldDistinguishNanFromNull(string number)
+    {
+        var sql = $$"""
+            select {{number}} = v.B::double, v.B::double <> {{number}}, {{number}} < v.B::double
+            from values {(A:0.5d,B:'NaN'),(A:0.5d,B:'NaN'),(A:0.5d,B:'0.5'),(A:0.5d,B:null)} v
+            """;
+
+        AssertQueryRows(sql, [false, true, false], [false, true, false], [true, false, false], [null, null, null]);
+    }
+
+    [TestMethod]
     public void CharacterMembership_ShouldMatchOneUnitTextInEitherPosition()
     {
         const string query = """

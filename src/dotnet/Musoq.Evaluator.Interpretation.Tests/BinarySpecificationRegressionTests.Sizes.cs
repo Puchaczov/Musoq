@@ -6,6 +6,22 @@ namespace Musoq.Evaluator.Tests;
 public partial class BinarySpecificationRegressionTests
 {
     [TestMethod]
+    [DataRow("Data: byte[N], Mark: byte", (byte)0x80, (byte)42)]
+    [DataRow("Data: byte[N], Mark: byte", (byte)0x00, (byte)42)]
+    [DataRow("Data: byte[0], Mark: byte at N", (byte)0x80, (byte)0)]
+    [DataRow("Data: byte[0], Mark: byte at N", (byte)0x00, (byte)0)]
+    public void SignedFloatingZeroShouldBeAValidSizeAndPosition(string fields, byte sign, byte marker)
+    {
+        var sql = $$"""
+            binary Rec { N: float le, {{fields}} };
+            select r.Data.Length, r.Mark from #test.files() f outer apply TryInterpret<Rec>(f.Content) r
+            """;
+        using var table = RunBinaryQuery(sql, [0, 0, 0, sign, 42], [0, 0, 0, sign, 42], []);
+
+        TableMaterializationTestHelper.AssertRowsUnordered(table, [0, marker], [0, marker], [null, null]);
+    }
+
+    [TestMethod]
     [DataRow("F.P")]
     [DataRow("(F.P)")]
     [DataRow("F.P + 0")]

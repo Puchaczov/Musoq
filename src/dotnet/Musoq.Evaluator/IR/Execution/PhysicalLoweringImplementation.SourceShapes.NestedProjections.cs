@@ -28,53 +28,46 @@ internal sealed partial class PhysicalLoweringImplementation
         PhysicalNode source,
         IReadOnlyDictionary<string, int> cteIndexes,
         IReadOnlyDictionary<string, GeneratedRowShape>? cteShapesByName,
-        List<ProjectedField> fields
+        List<ProjectedField> fields,
+        bool withOrdinality = false,
+        bool nullExtended = false
     )
     {
         if (source is PhysicalNestedLoopApplyNode apply)
         {
-            var left = CollectNestedSourceProjectionFields(apply.Left, cteIndexes, cteShapesByName, fields);
+            var left = CollectNestedSourceProjectionFields(
+                apply.Left,
+                cteIndexes,
+                cteShapesByName,
+                fields,
+                nullExtended: nullExtended
+            );
             if (!left.IsBuilt)
                 return left;
 
-            return CollectNestedSourceProjectionFields(apply.Right, cteIndexes, cteShapesByName, fields);
+            return CollectNestedSourceProjectionFields(
+                apply.Right,
+                cteIndexes,
+                cteShapesByName,
+                fields,
+                withOrdinality: apply.WithOrdinality,
+                nullExtended: nullExtended || apply.Kind == ApplyKind.Outer
+            );
         }
 
         if (source is PhysicalNestedLoopJoinNode nestedLoopJoin)
-        {
-            var left = CollectNestedSourceProjectionFields(nestedLoopJoin.Left, cteIndexes, cteShapesByName, fields);
-            if (!left.IsBuilt)
-                return left;
-
-            if (JoinKindSemantics.ProducesLeftOnly(nestedLoopJoin.Kind))
-                return ProjectionFieldCollectionResult.Success();
-
-            return CollectNestedSourceProjectionFields(nestedLoopJoin.Right, cteIndexes, cteShapesByName, fields);
-        }
+            return CollectNestedJoinProjectionFields(
+                nestedLoopJoin.Left,
+                nestedLoopJoin.Right,
+                nestedLoopJoin.Kind,
+                nestedLoopJoin.WithOrdinality
+            );
 
         if (source is PhysicalHashJoinNode hashJoin)
-        {
-            var left = CollectNestedSourceProjectionFields(hashJoin.Left, cteIndexes, cteShapesByName, fields);
-            if (!left.IsBuilt)
-                return left;
-
-            if (JoinKindSemantics.ProducesLeftOnly(hashJoin.Kind))
-                return ProjectionFieldCollectionResult.Success();
-
-            return CollectNestedSourceProjectionFields(hashJoin.Right, cteIndexes, cteShapesByName, fields);
-        }
+            return CollectNestedJoinProjectionFields(hashJoin.Left, hashJoin.Right, hashJoin.Kind);
 
         if (source is PhysicalSortMergeJoinNode sortMergeJoin)
-        {
-            var left = CollectNestedSourceProjectionFields(sortMergeJoin.Left, cteIndexes, cteShapesByName, fields);
-            if (!left.IsBuilt)
-                return left;
-
-            if (JoinKindSemantics.ProducesLeftOnly(sortMergeJoin.Kind))
-                return ProjectionFieldCollectionResult.Success();
-
-            return CollectNestedSourceProjectionFields(sortMergeJoin.Right, cteIndexes, cteShapesByName, fields);
-        }
+            return CollectNestedJoinProjectionFields(sortMergeJoin.Left, sortMergeJoin.Right, sortMergeJoin.Kind);
 
         if (source is PhysicalInterpretSourceNode interpret)
         {
@@ -91,18 +84,52 @@ internal sealed partial class PhysicalLoweringImplementation
             );
         }
 
+        if (withOrdinality)
+        {
+            var alias = RowShapeLookup.ResolveSourceAlias(shape);
+            var ordinal = new ExecutionVariable(CreateApplyOrdinalityVariableName(alias), typeof(int));
+            shape = AddApplyOrdinalityAccess(shape, ordinal);
+        }
+
         foreach (var field in shape.Fields)
         {
             fields.Add(
                 new ProjectedField(
                     CreateMaterializedSourceProjectionFieldName(field),
-                    CreateMaterializedSourceProjectionColumnRef(field),
+                    CreateMaterializedSourceProjectionColumnRef(field, nullExtended),
                     fields.Count
                 )
             );
         }
 
         return ProjectionFieldCollectionResult.Success();
+
+        ProjectionFieldCollectionResult CollectNestedJoinProjectionFields(
+            PhysicalNode left,
+            PhysicalNode right,
+            JoinKind kind,
+            bool rightWithOrdinality = false
+        )
+        {
+            var leftFields = CollectNestedSourceProjectionFields(
+                left,
+                cteIndexes,
+                cteShapesByName,
+                fields,
+                nullExtended: nullExtended || kind is JoinKind.RightOuter or JoinKind.FullOuter
+            );
+            if (!leftFields.IsBuilt || JoinKindSemantics.ProducesLeftOnly(kind))
+                return leftFields;
+
+            return CollectNestedSourceProjectionFields(
+                right,
+                cteIndexes,
+                cteShapesByName,
+                fields,
+                rightWithOrdinality,
+                nullExtended || kind is JoinKind.LeftOuter or JoinKind.FullOuter or JoinKind.AsofLeft
+            );
+        }
     }
 
     private static string CreateMaterializedSourceProjectionFieldName(FieldBinding field)
@@ -110,25 +137,25 @@ internal sealed partial class PhysicalLoweringImplementation
         return string.IsNullOrWhiteSpace(field.QualifiedName) ? field.Name : field.QualifiedName;
     }
 
-    private static ColumnRef CreateMaterializedSourceProjectionColumnRef(FieldBinding field)
+    private static ColumnRef CreateMaterializedSourceProjectionColumnRef(FieldBinding field, bool nullExtended)
     {
         var qualifiedName = CreateMaterializedSourceProjectionFieldName(field);
         var separatorIndex = qualifiedName.IndexOf('.', StringComparison.Ordinal);
+        var type = field.Type.ResolveClrType();
+        if (nullExtended)
+            type = LiftNullExtendedProjectionType(type);
 
         return separatorIndex > 0
             ? new ColumnRef(
                 qualifiedName[..separatorIndex],
                 qualifiedName[(separatorIndex + 1)..],
-                field.Type.ResolveClrType(),
+                type,
                 field.GeneratedTypeName
             )
             {
                 Stability = field.Stability,
             }
-            : new ColumnRef(string.Empty, qualifiedName, field.Type.ResolveClrType(), field.GeneratedTypeName)
-            {
-                Stability = field.Stability,
-            };
+            : new ColumnRef(string.Empty, qualifiedName, type, field.GeneratedTypeName) { Stability = field.Stability };
     }
 
     private static string CreateNestedJoinSourceAlias(PhysicalNode join, int schemaFromIndex)

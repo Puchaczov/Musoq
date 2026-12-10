@@ -10,6 +10,37 @@ namespace Musoq.Evaluator.Tests;
 public sealed class UnpivotCompositionTests : BasicEntityTestBase
 {
     [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void UnpivotOverPagedCorrelatedApplyPreservesNullPayloadAndPresence(bool materialize)
+    {
+        const string source = """
+            values {(K:1),(K:1),(K:2),(K:2)} s
+            outer apply (
+                select b.K, b.V from values {(K:1,V:3),(K:1,V:null)} b
+                where b.K=s.K order by b.V nulls first take 1
+            ) r with ordinality
+            """;
+        var sql = materialize
+            ? $"""
+                with c as (select s.K, r.Ordinal as O, r is present as Present, r.V from {source})
+                unpivot c s on Label in (s.V) using Value keep s.K, s.O, s.Present
+                """
+            : $"""
+                unpivot {source}
+                on Label in (r.V) using Value keep s.K, r.Ordinal as O, r is present as Present
+                """;
+
+        AssertQueryRows(
+            sql,
+            [1, 0, true, "V", null],
+            [1, 0, true, "V", null],
+            [2, null, false, "V", null],
+            [2, null, false, "V", null]
+        );
+    }
+
+    [TestMethod]
     public void Run_WhenUnpivotIsInCte_ShouldBeSelectable()
     {
         const string query = (

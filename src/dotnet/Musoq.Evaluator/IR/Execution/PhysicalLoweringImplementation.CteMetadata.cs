@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using Musoq.Evaluator.IR.Analysis;
 using Musoq.Evaluator.IR.Physical;
 using Musoq.Evaluator.IR.Physical.Nodes;
 
@@ -158,25 +159,12 @@ internal sealed partial class PhysicalLoweringImplementation
 
     private void CountCteReferences(PhysicalNode node, IDictionary<string, int> counts)
     {
-        CountRelationalCteReferences(node, counts);
+        PhysicalCteReferences.Count(node, counts);
         foreach (var name in _shapeResolver.Subqueries.CapturedCteNames(node))
         {
             counts.TryGetValue(name, out var count);
             counts[name] = count + 1;
         }
-    }
-
-    private static void CountRelationalCteReferences(PhysicalNode node, IDictionary<string, int> counts)
-    {
-        if (node is PhysicalCteRefNode cteRef)
-        {
-            counts.TryGetValue(cteRef.CteName, out var count);
-            counts[cteRef.CteName] = count + 1;
-            return;
-        }
-
-        foreach (var child in node.Children)
-            CountRelationalCteReferences(child, counts);
     }
 
     private static CteOutputFlags ClassifyCteOutput(PhysicalNode node)

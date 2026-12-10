@@ -100,24 +100,25 @@ internal static partial class PhysicalStrategyRules
     {
         var leftSide = ClassifyJoinSide(range.Left, leftAliases, rightAliases);
         var rightSide = ClassifyJoinSide(range.Right, leftAliases, rightAliases);
+        var (leftKey, rightKey) = ComparisonOperandBinding.NormalizeMixedDecimalKeys(range.Left, range.Right);
 
         if (
             leftSide == JoinExpressionSide.Left
             && rightSide == JoinExpressionSide.Right
-            && CanCompareSortMergeKeys(range.Left.ReturnType, range.Right.ReturnType)
+            && CanCompareSortMergeKeys(leftKey.ReturnType, rightKey.ReturnType)
         )
         {
-            key = new NormalizedSortMergeKey(range.Left, range.Right, range.Kind);
+            key = new NormalizedSortMergeKey(leftKey, rightKey, range.Kind);
             return true;
         }
 
         if (
             leftSide == JoinExpressionSide.Right
             && rightSide == JoinExpressionSide.Left
-            && CanCompareSortMergeKeys(range.Left.ReturnType, range.Right.ReturnType)
+            && CanCompareSortMergeKeys(leftKey.ReturnType, rightKey.ReturnType)
         )
         {
-            key = new NormalizedSortMergeKey(range.Right, range.Left, ReverseComparisonKind(range.Kind));
+            key = new NormalizedSortMergeKey(rightKey, leftKey, ReverseComparisonKind(range.Kind));
             return true;
         }
 
