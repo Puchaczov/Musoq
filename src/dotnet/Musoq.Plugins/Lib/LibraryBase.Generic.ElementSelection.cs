@@ -61,7 +61,7 @@ public partial class LibraryBase
         if (enumerable == null)
             return null;
 
-        return enumerable.Count();
+        return enumerable is string text ? text.Length : enumerable.Count();
     }
 
     /// <summary>

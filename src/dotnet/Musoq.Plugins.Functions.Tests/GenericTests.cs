@@ -126,6 +126,10 @@ public sealed partial class GenericTests : PluginsTestBase
 
     private static IEnumerable<object?[]> LengthCases()
     {
+        yield return ScalarCase("Length_EmptyString", library => library.Length(string.Empty), 0);
+        yield return ScalarCase("Length_Utf16CodeUnits", library => library.Length("a\U0001F600e\u0301"), 5);
+        yield return ScalarCase("Length_NullString", library => library.Length((string?)null), null);
+        yield return ScalarCase("Length_DeferredCharacters", library => library.Length("abc".Where(c => c != 'b')), 2);
         yield return ScalarCase("Length_Enumerable", library => library.Length(Enumerable.Range(1, 5)), 5);
         yield return ScalarCase(
             "Length_NullEnumerable",
