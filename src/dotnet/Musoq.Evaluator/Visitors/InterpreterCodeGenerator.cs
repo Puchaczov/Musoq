@@ -109,7 +109,8 @@ public partial class InterpreterCodeGenerator
             }
             else if (registration.Node is TextSchemaNode textSchema)
             {
-                var classCode = GenerateTextInterpreterClass(textSchema);
+                var projection = readers is [{ ProjectsCaptures: true } readerPlan] ? readerPlan : null;
+                var classCode = GenerateTextInterpreterClass(textSchema, projection);
                 _generatedCode[registration.Name] = classCode;
                 builder.AppendLine(Indent(classCode, 1));
                 builder.AppendLine();
@@ -117,6 +118,8 @@ public partial class InterpreterCodeGenerator
 
         foreach (var reader in readers)
         {
+            if (reader.ProjectsCaptures)
+                continue;
             var code = _registry.GetSchema(reader.SchemaName).Node switch
             {
                 BinarySchemaNode binary => GenerateBinaryInterpreterClass(binary, reader),

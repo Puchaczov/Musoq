@@ -22,6 +22,7 @@ internal sealed partial class ByteBufferFlowPlanner(
     private readonly Dictionary<PhysicalInterpretSourceNode, Dictionary<string, ByteBufferFlowValue>> _parsedFields =
         new(ReferenceEqualityComparer.Instance);
     private int _nextReaderId;
+    private int _interpretSources;
 
     internal PhysicalNode Plan(PhysicalNode root)
     {
@@ -117,8 +118,8 @@ internal sealed partial class ByteBufferFlowPlanner(
             }
             if (
                 expression is ColumnRef text
-                && text.ReturnType == typeof(string)
                 && input.Resolve(text) is { IsParsedField: true } parsed
+                && (text.ReturnType == typeof(string) || parsed.UnusedCaptures is not null)
             )
             {
                 fields[index] = parsed;
@@ -189,6 +190,8 @@ internal sealed partial class ByteBufferFlowPlanner(
         }
         if (expression is ColumnRef otherColumn && _parsedFields.Count > 0)
         {
+            if (input.ObserveCapture(otherColumn))
+                return;
             if (otherColumn.ReturnType == typeof(object))
                 input.RequireComplete();
             else
@@ -196,15 +199,15 @@ internal sealed partial class ByteBufferFlowPlanner(
         }
         if (expression is MethodCall call)
         {
-            if (
-                allowFieldLength
-                && IsStringLength(call)
-                && call.Arguments[0] is ColumnRef text
-                && input.Resolve(text) is { IsParsedField: true } parsed
-            )
+            if (allowFieldLength && IsStringLength(call) && call.Arguments[0] is ColumnRef text)
             {
-                parsed.ObserveLength();
-                return;
+                if (input.ObserveCapture(text))
+                    return;
+                if (input.Resolve(text) is { IsParsedField: true } parsed)
+                {
+                    parsed.ObserveLength();
+                    return;
+                }
             }
             if (call.BufferPlan?.Program is { } program && ResolveInput(program, input) is { } source)
             {

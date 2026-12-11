@@ -24,8 +24,12 @@ internal sealed record InterpretationFieldReaderPlan(
 {
     internal bool IsText { get; init; }
 
+    internal bool ProjectsCaptures { get; init; }
+
     internal string TypeName =>
-        $"{InterpretationCSharpNames.Qualified(Container)}.{InterpretationCSharpNames.Identifier(SchemaName)}";
+        ProjectsCaptures
+            ? InterpretationCSharpNames.Qualified(SchemaName)
+            : $"{InterpretationCSharpNames.Qualified(Container)}.{InterpretationCSharpNames.Identifier(SchemaName)}";
 
     internal InterpretationFieldDemand Demand(string field) =>
         Fields.GetValueOrDefault(field, InterpretationFieldDemand.Value);
@@ -57,8 +61,27 @@ internal sealed record InterpretationFieldReaderPlan(
             ? schema
             : null;
 
+    // The projected capture result has the original nominal type. Only specialize a standalone
+    // schema with no nested parsers, where every consumer is visible to the flow analysis.
+    internal static TextSchemaNode? CaptureSchema(PhysicalInterpretSourceNode source, SchemaRegistry? registry) =>
+        source.Kind is InterpretSourceKind.Parse or InterpretSourceKind.TryParse
+        && StandaloneCaptureSchema(registry) is { } capture
+        && string.Equals(capture.Name, source.SchemaName, StringComparison.OrdinalIgnoreCase)
+            ? capture
+            : null;
+
+    internal static TextSchemaNode? StandaloneCaptureSchema(SchemaRegistry? registry) =>
+        registry?.Schemas is [{ Node: TextSchemaNode schema }]
+        && string.IsNullOrEmpty(schema.Extends)
+        && schema.Fields.All(field =>
+            !field.IsDiscard && field is { FieldType: TextFieldType.Pattern, CaptureGroups.Length: > 0 }
+        )
+            ? schema
+            : null;
+
     internal static bool HasCandidates(PhysicalInterpretSourceNode source, SchemaRegistry? registry) =>
         DelimitedSchema(source, registry) is not null
+        || CaptureSchema(source, registry) is not null
         || source.Kind
             is InterpretSourceKind.Interpret
                 or InterpretSourceKind.InterpretAt

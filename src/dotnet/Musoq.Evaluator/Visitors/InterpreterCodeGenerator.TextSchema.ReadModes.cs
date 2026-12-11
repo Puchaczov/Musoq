@@ -170,7 +170,12 @@ public partial class InterpreterCodeGenerator
         };
     }
 
-    private string GeneratePatternCode(TextFieldDefinitionNode field, string localVar, bool isDiscard)
+    private string GeneratePatternCode(
+        TextFieldDefinitionNode field,
+        string localVar,
+        bool isDiscard,
+        InterpretationFieldReaderPlan? projection = null
+    )
     {
         var pattern = _textPatterns[field];
         var fieldName = InterpretationStringLiterals.EscapeCSharpString(GetTextFieldDiagnosticName(field));
@@ -180,14 +185,15 @@ public partial class InterpreterCodeGenerator
         if (pattern.Pattern.CaptureGroups.Count == 0)
             return StatusRead(localVar, $"base.ReadPreparedPatternStatus(data, {pattern.Name}, \"{fieldName}\")");
 
-        return GeneratePreparedCaptureRead(field, localVar, fieldName, pattern);
+        return GeneratePreparedCaptureRead(field, localVar, fieldName, pattern, projection);
     }
 
     private string GeneratePreparedCaptureRead(
         TextFieldDefinitionNode field,
         string localVar,
         string fieldName,
-        PreparedPatternMember pattern
+        PreparedPatternMember pattern,
+        InterpretationFieldReaderPlan? projection
     )
     {
         var builder = new StringBuilder();
@@ -204,9 +210,12 @@ public partial class InterpreterCodeGenerator
         );
         var groupInits = new List<string>(pattern.Pattern.CaptureGroups.Count);
         for (var slot = 0; slot < pattern.Pattern.CaptureGroups.Count; slot++)
-            groupInits.Add(
-                $"{EscapeCSharpIdentifier(pattern.Pattern.CaptureGroups[slot])} = GetPreparedCapture({pattern.Name}, {matchVar}, {slot})"
-            );
+        {
+            var name = pattern.Pattern.CaptureGroups[slot];
+            if (projection?.Demand($"{field.Name}.{name}") == InterpretationFieldDemand.Discard)
+                continue;
+            groupInits.Add($"{EscapeCSharpIdentifier(name)} = GetPreparedCapture({pattern.Name}, {matchVar}, {slot})");
+        }
         builder.Append(string.Join(", ", groupInits));
         builder.AppendLine(" };");
         return builder.ToString();

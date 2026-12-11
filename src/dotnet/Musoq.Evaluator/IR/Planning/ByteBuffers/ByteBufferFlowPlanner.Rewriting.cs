@@ -71,6 +71,23 @@ internal sealed partial class ByteBufferFlowPlanner
     {
         if (!_parsedFields.TryGetValue(source, out var fields))
             return null;
+        if (fields.Values.Any(field => field.UnusedCaptures is not null))
+        {
+            // Multiple parsers may use different projections of the same capture result.
+            if (_interpretSources != 1)
+                return null;
+            var unused = fields
+                .Where(pair => !pair.Value.Requirement.RequiresCompleteArray)
+                .SelectMany(pair => pair.Value.UnusedCaptures!.Select(group => $"{pair.Key}.{group}"))
+                .ToImmutableDictionary(
+                    path => path,
+                    _ => InterpretationFieldDemand.Discard,
+                    StringComparer.OrdinalIgnoreCase
+                );
+            return unused.Count == 0
+                ? null
+                : new(source.SchemaName, string.Empty, unused) { IsText = true, ProjectsCaptures = true };
+        }
         var demands = fields
             .Where(field => !field.Value.Requirement.RequiresCompleteArray)
             .ToImmutableDictionary(

@@ -27,7 +27,7 @@ PhysicalMultiStatement
   PhysicalProject [r.Id as r.Id, p.Fields as p.Fields]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#bench.rows() as r]
-      PhysicalInterpretSource [#Captured(r.Text) as p]
+      PhysicalInterpretSource [#Captured(r.Text) as p] [text fields: Fields.Level=Discard, Fields.Number=Discard]
   PhysicalSort [r.Id]
     PhysicalProject [r.Id as Id, p.Fields.Label as Label]
       PhysicalCteRef [rp as rp]
@@ -416,8 +416,6 @@ namespace Musoq.Generated.Interpreters
                 var __musoqMatch0 = __musoqReadResult1.Value!;
                 var _field6_Fields = new CaptureResult_Fields
                 {
-                    Level = GetPreparedCapture(__musoqPattern0, __musoqMatch0, 0),
-                    Number = GetPreparedCapture(__musoqPattern0, __musoqMatch0, 1),
                     Label = GetPreparedCapture(__musoqPattern0, __musoqMatch0, 2)
                 };
                 __parsedValue.Fields = _field6_Fields;

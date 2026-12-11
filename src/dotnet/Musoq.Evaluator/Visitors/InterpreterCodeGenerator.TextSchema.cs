@@ -61,8 +61,10 @@ public partial class InterpreterCodeGenerator
             );
 
             var demand = reader?.Demand(field.Name) ?? InterpretationFieldDemand.Value;
-            var readCode = plan.UsesDirectDelimitedReads
-                ? GenerateDirectDelimitedRead(field, demand)
+            var readCode =
+                reader is { ProjectsCaptures: true } && field.IsCaptureResult
+                    ? GeneratePatternCode(field.Source, field.LocalVariableName, false, reader)
+                : plan.UsesDirectDelimitedReads ? GenerateDirectDelimitedRead(field, demand)
                 : GenerateTextFieldReadCode(field.Source);
             builder.Append(Indent(readCode, 2));
 

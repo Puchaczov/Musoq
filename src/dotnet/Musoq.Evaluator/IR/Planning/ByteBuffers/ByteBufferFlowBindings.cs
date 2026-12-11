@@ -13,6 +13,8 @@ internal sealed class ByteBufferFlowValue(int identity, MethodCall? producer)
         Requirement = ByteBufferRequirement.Complete,
     };
 
+    internal HashSet<string>? UnusedCaptures { get; init; }
+
     internal int Identity { get; } = identity;
     internal MethodCall? Producer { get; } = producer;
     internal ByteBufferFlowValue? Input { get; set; }
@@ -57,6 +59,18 @@ internal sealed class ByteBufferFlowBindings
     }
 
     internal ByteBufferFlowValue? ResolveName(string name) => _names.GetValueOrDefault(name);
+
+    internal bool ObserveCapture(ColumnRef column)
+    {
+        var separator = column.ColumnName.LastIndexOf('.');
+        if (separator <= 0 || column.ReturnType != typeof(string))
+            return false;
+        var receiver = column with { ColumnName = column.ColumnName[..separator] };
+        if (Resolve(receiver)?.UnusedCaptures is not { } unused)
+            return false;
+        unused.Remove(column.ColumnName[(separator + 1)..]);
+        return true;
+    }
 
     // Some source schemas bind a complete member path as one scalar column.
     // Observing the scalar still requires the receiver from which that member is read.

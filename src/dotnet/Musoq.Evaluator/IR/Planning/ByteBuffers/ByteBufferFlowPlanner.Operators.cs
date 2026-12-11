@@ -74,15 +74,24 @@ internal sealed partial class ByteBufferFlowPlanner
             Observe(source.Arguments[0], input);
         foreach (var argument in source.Arguments.Skip(1))
             Observe(argument, input);
+        _interpretSources++;
         var output = ByteBufferFlowBindings.Source(source.OutputSchema, source.Alias);
-        var candidates = InterpretationFieldReaderPlan.EligibleFields(source, registry);
+        var captures = InterpretationFieldReaderPlan
+            .CaptureSchema(source, registry)
+            ?.Fields.ToDictionary(field => field.Name, field => field.CaptureGroups, StringComparer.OrdinalIgnoreCase);
+        System.Collections.Generic.ICollection<string> candidates = captures is null
+            ? InterpretationFieldReaderPlan.EligibleFields(source, registry)
+            : captures.Keys;
         if (candidates.Count > 0)
         {
             var fields = candidates.ToDictionary(
                 name => name,
                 name =>
                 {
-                    var value = new ByteBufferFlowValue(_values.Count, null);
+                    var value = new ByteBufferFlowValue(_values.Count, null)
+                    {
+                        UnusedCaptures = captures?[name].ToHashSet(StringComparer.OrdinalIgnoreCase),
+                    };
                     _values.Add(value);
                     return value;
                 },
