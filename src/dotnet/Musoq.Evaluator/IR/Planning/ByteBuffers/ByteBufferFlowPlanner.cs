@@ -115,6 +115,15 @@ internal sealed partial class ByteBufferFlowPlanner(
                     Observe(operand, input);
                 continue;
             }
+            if (
+                expression is ColumnRef text
+                && text.ReturnType == typeof(string)
+                && input.Resolve(text) is { IsParsedField: true } parsed
+            )
+            {
+                fields[index] = parsed;
+                continue;
+            }
             if (expression is ColumnRef { ReturnType: var type } column && type == typeof(byte[]))
             {
                 fields[index] = input.Resolve(column);
@@ -157,6 +166,14 @@ internal sealed partial class ByteBufferFlowPlanner(
         return new ByteBufferFlowBindings();
     }
 
+    // Use the bound declaration and input type. Provider methods with the same SQL name must still run.
+    private static bool IsStringLength(MethodCall call) =>
+        call.Arguments is [ColumnRef field]
+        && field.ReturnType == typeof(string)
+        && call.Method.DeclaringType == typeof(Musoq.Plugins.LibraryBase)
+        && call.Method.Name == nameof(Musoq.Plugins.LibraryBase.Length)
+        && call.ReturnType == typeof(int?);
+
     private void Observe(IrExpression expression, ByteBufferFlowBindings input, bool allowFieldLength = false)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -179,6 +196,16 @@ internal sealed partial class ByteBufferFlowPlanner(
         }
         if (expression is MethodCall call)
         {
+            if (
+                allowFieldLength
+                && IsStringLength(call)
+                && call.Arguments[0] is ColumnRef text
+                && input.Resolve(text) is { IsParsedField: true } parsed
+            )
+            {
+                parsed.ObserveLength();
+                return;
+            }
             if (call.BufferPlan?.Program is { } program && ResolveInput(program, input) is { } source)
             {
                 source.Require(ByteBufferDemandPreimage.For(program, program.Requirement));

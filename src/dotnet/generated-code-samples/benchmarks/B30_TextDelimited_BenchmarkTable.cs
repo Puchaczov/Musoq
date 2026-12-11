@@ -24,7 +24,7 @@ PhysicalMultiStatement
   PhysicalProject [r.Id as r.Id, p.Level as p.Level, p.Label as p.Label]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#bench.rows() as r]
-      PhysicalInterpretSource [#Entry(r.Text) as p]
+      PhysicalInterpretSource [#Entry(r.Text) as p] [text fields: Number=Discard]
   PhysicalSort [r.Id]
     PhysicalProject [r.Id as Id, p.Level as Level, p.Label as Label]
       PhysicalCteRef [rp as rp]
@@ -224,7 +224,7 @@ namespace GeneratedSample_B30_TextDelimited_BenchmarkTable
 
                             var r = rChunkViewArray[rChunkViewOffset + rIndex];
                             int rId = r.Id;
-                            var _interpreter_Entry = new Musoq.Generated.Interpreters.Entry();
+                            var _interpreter_Entry = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Entry();
                             var statement0_pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Entry, r.Text);
                             if (statement0_pRows != null)
                             {
@@ -249,7 +249,7 @@ namespace GeneratedSample_B30_TextDelimited_BenchmarkTable
 
                             var r = rChunkViewList[rChunkViewOffset + rIndex];
                             int rId = r.Id;
-                            var _interpreter_Entry = new Musoq.Generated.Interpreters.Entry();
+                            var _interpreter_Entry = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Entry();
                             var statement0_pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Entry, r.Text);
                             if (statement0_pRows != null)
                             {
@@ -272,7 +272,7 @@ namespace GeneratedSample_B30_TextDelimited_BenchmarkTable
 
                     var r = rChunk[rIndex];
                     int rId = r.Id;
-                    var _interpreter_Entry = new Musoq.Generated.Interpreters.Entry();
+                    var _interpreter_Entry = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Entry();
                     var statement0_pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Entry, r.Text);
                     if (statement0_pRows != null)
                     {
@@ -505,6 +505,145 @@ namespace Musoq.Generated.Interpreters
             catch (global::Musoq.Schema.Interpreters.ParseException __parseFailure)
             {
                 return global::Musoq.Schema.Interpreters.ParseAttempt<Entry>.Failed(__parsedValue, global::Musoq.Schema.Interpreters.ParseFailure.FromException(__parseFailure));
+            }
+        }
+    }
+
+    internal static class __MusoqFieldReader0
+    {
+        /// <summary>
+        /// Generated interpreter for text schema 'Entry'.
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonConverter(typeof(global::Musoq.Plugins.JsonPayloadConverterFactory))]
+        public sealed class Entry : TextInterpreterBase<Entry>, ITextInterpreterStatus<Entry>, IParserCompletionLayoutSource, global::Musoq.Plugins.IJsonPayload
+        {
+            public string? Level { get; set; }
+            public string? Number { get; set; }
+            public string? Label { get; set; }
+
+            private static readonly global::Musoq.Schema.Interpreters.ParserCompletionLayout __musoqCompletionLayout = new(new string[] { "Level", "Number", "Label" });
+            global::Musoq.Schema.Interpreters.ParserCompletionLayout global::Musoq.Schema.Interpreters.IParserCompletionLayoutSource.CompletionLayout => __musoqCompletionLayout;
+
+            private System.Collections.Generic.IReadOnlySet<string>? __completedFieldNames;
+            public bool IsFieldComplete(string name) => __completedFieldNames?.Contains(name) ?? true;
+            protected override void AttachPartialFieldNames(Entry value, System.Collections.Generic.IReadOnlySet<string> completedFields)
+            {
+                value.__completedFieldNames = completedFields;
+            }
+
+            public void WriteJson(global::System.Text.Json.Utf8JsonWriter writer, global::System.Text.Json.JsonSerializerOptions? options = null)
+            {
+                writer.WriteStartObject();
+                if (IsFieldComplete("Level"))
+                {
+                    writer.WritePropertyName("Level");
+                    var fieldValue = this.Level;
+                    global::Musoq.Plugins.JsonPayloadWriter.Write(writer, in fieldValue, options);
+                }
+
+                if (IsFieldComplete("Number"))
+                {
+                    writer.WritePropertyName("Number");
+                    var fieldValue = this.Number;
+                    global::Musoq.Plugins.JsonPayloadWriter.Write(writer, in fieldValue, options);
+                }
+
+                if (IsFieldComplete("Label"))
+                {
+                    writer.WritePropertyName("Label");
+                    var fieldValue = this.Label;
+                    global::Musoq.Plugins.JsonPayloadWriter.Write(writer, in fieldValue, options);
+                }
+
+                writer.WriteEndObject();
+            }
+
+            public override string SchemaName => "Entry";
+
+            public override Entry ParseAt(ReadOnlySpan<char> data, int offset)
+            {
+                var input = new global::Musoq.Schema.Interpreters.TextParseInput(data);
+                return ((global::Musoq.Schema.Interpreters.ITextInterpreterStatus<Entry>)this).ReadAt(ref input, offset).GetValueOrThrow();
+            }
+
+            global::Musoq.Schema.Interpreters.ParseAttempt<Entry> global::Musoq.Schema.Interpreters.ITextInterpreterStatus<Entry>.ReadAt(ref global::Musoq.Schema.Interpreters.TextParseInput __musoqTextInput, int offset)
+            {
+                var data = __musoqTextInput.Text;
+                Entry? __parsedValue = null;
+                try
+                {
+                    ParsePosition = offset;
+                    SetCurrentField(null);
+                    __parsedValue = new Entry();
+                    RecordParsedValue(__parsedValue);
+                    SetCurrentField("Level");
+                    string _field5_Level;
+                    var __musoqRemainingText2 = (uint)ParsePosition <= (uint)data.Length ? data[ParsePosition..] : default;
+                    var __musoqDelimiterIndex3 = __musoqRemainingText2.IndexOf('\u007C');
+                    if (__musoqDelimiterIndex3 >= 0)
+                    {
+                        _field5_Level = __musoqRemainingText2[..__musoqDelimiterIndex3].ToString();
+                        ParsePosition += __musoqDelimiterIndex3 + 1;
+                    }
+                    else
+                    {
+                        var __musoqReadResult1 = base.ReadUntilStatus(data, "|", fieldName: "Level");
+                        if (!__musoqReadResult1.Succeeded)
+                        {
+                            return global::Musoq.Schema.Interpreters.ParseAttempt<Entry>.Failed(__parsedValue, __musoqReadResult1.Failure!);
+                        }
+
+                        var __musoqDelimitedFallback0 = __musoqReadResult1.Value!;
+                        _field5_Level = __musoqDelimitedFallback0;
+                    }
+
+                    __parsedValue.Level = _field5_Level;
+                    base.RecordParsedFieldSlot(0);
+                    SetCurrentField("Number");
+                    var __musoqRemainingText6 = (uint)ParsePosition <= (uint)data.Length ? data[ParsePosition..] : default;
+                    var __musoqDelimiterIndex7 = __musoqRemainingText6.IndexOf('\u007C');
+                    if (__musoqDelimiterIndex7 >= 0)
+                    {
+                        ParsePosition += __musoqDelimiterIndex7 + 1;
+                    }
+                    else
+                    {
+                        var __musoqReadResult5 = base.ReadUntilStatus(data, "|", fieldName: "Number");
+                        if (!__musoqReadResult5.Succeeded)
+                        {
+                            return global::Musoq.Schema.Interpreters.ParseAttempt<Entry>.Failed(__parsedValue, __musoqReadResult5.Failure!);
+                        }
+
+                        var __musoqDelimitedFallback4 = __musoqReadResult5.Value!;
+                    }
+
+                    SetCurrentField("Label");
+                    string _field5_Label;
+                    if ((uint)ParsePosition <= (uint)data.Length)
+                    {
+                        _field5_Label = data[ParsePosition..].ToString();
+                        ParsePosition = data.Length;
+                    }
+                    else
+                    {
+                        var __musoqReadResult9 = base.ReadRestStatus(data, fieldName: "Label");
+                        if (!__musoqReadResult9.Succeeded)
+                        {
+                            return global::Musoq.Schema.Interpreters.ParseAttempt<Entry>.Failed(__parsedValue, __musoqReadResult9.Failure!);
+                        }
+
+                        var __musoqDelimitedFallback8 = __musoqReadResult9.Value!;
+                        _field5_Label = __musoqDelimitedFallback8;
+                    }
+
+                    __parsedValue.Label = _field5_Label;
+                    base.RecordParsedFieldSlot(2);
+                    return global::Musoq.Schema.Interpreters.ParseAttempt<Entry>.Success(__parsedValue);
+                }
+                catch (global::Musoq.Schema.Interpreters.ParseException __parseFailure)
+                {
+                    return global::Musoq.Schema.Interpreters.ParseAttempt<Entry>.Failed(__parsedValue, global::Musoq.Schema.Interpreters.ParseFailure.FromException(__parseFailure));
+                }
             }
         }
     }

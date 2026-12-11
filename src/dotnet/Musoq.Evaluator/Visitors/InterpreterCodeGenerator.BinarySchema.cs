@@ -8,7 +8,7 @@ namespace Musoq.Evaluator.Visitors;
 
 public partial class InterpreterCodeGenerator
 {
-    private string GenerateBinaryInterpreterClass(BinarySchemaNode schema, BinaryFieldReaderPlan? reader = null)
+    private string GenerateBinaryInterpreterClass(BinarySchemaNode schema, InterpretationFieldReaderPlan? reader = null)
     {
         var plan = BuildBinaryPlan(schema);
 
@@ -48,7 +48,7 @@ public partial class InterpreterCodeGenerator
             .Fields.Where(static field => field.EmitsProperty)
             .Select(field => new PayloadProperty(
                 field.Name,
-                reader?.Demand(field.Name) == BinaryFieldDemand.Length ? "int?" : field.PropertyClrType!
+                reader?.Demand(field.Name) == InterpretationFieldDemand.Length ? "int?" : field.PropertyClrType!
             ))
             .ToArray();
         var declaration = new InterpreterDeclaration(
@@ -86,7 +86,7 @@ public partial class InterpreterCodeGenerator
                         Indent(
                             GenerateFieldReadCodeWithModifiers(
                                 parsedField,
-                                reader?.Demand(field.Name) ?? BinaryFieldDemand.Value
+                                reader?.Demand(field.Name) ?? InterpretationFieldDemand.Value
                             ),
                             2
                         )
@@ -99,7 +99,7 @@ public partial class InterpreterCodeGenerator
 
             if (field.EmitsProperty)
             {
-                if (reader?.Demand(field.Name) != BinaryFieldDemand.Discard)
+                if (reader?.Demand(field.Name) != InterpretationFieldDemand.Discard)
                     AppendGeneratedLine(
                         builder,
                         $"        __parsedValue.{field.PropertyName} = {field.LocalVariableName};"
@@ -117,7 +117,7 @@ public partial class InterpreterCodeGenerator
 
     private string GenerateFieldReadCodeWithModifiers(
         FieldDefinitionNode field,
-        BinaryFieldDemand demand = BinaryFieldDemand.Value
+        InterpretationFieldDemand demand = InterpretationFieldDemand.Value
     )
     {
         _activeSchemaFieldName = field.Name;
@@ -126,7 +126,7 @@ public partial class InterpreterCodeGenerator
         var clrTypeName = GetClrTypeNameForFieldDefinition(field);
 
         if (field is { Name: "_", Constraint: null, ValueValidation: null, TypeAnnotation: ByteArrayTypeNode })
-            demand = BinaryFieldDemand.Discard;
+            demand = InterpretationFieldDemand.Discard;
 
         if (field.WhenCondition != null)
         {
@@ -163,9 +163,9 @@ public partial class InterpreterCodeGenerator
                 defaultValue = "null";
             }
 
-            if (demand == BinaryFieldDemand.Length)
+            if (demand == InterpretationFieldDemand.Length)
                 builder.AppendLine($"int? {localVar} = null;");
-            else if (demand == BinaryFieldDemand.Value)
+            else if (demand == InterpretationFieldDemand.Value)
                 builder.AppendLine(
                     System.Globalization.CultureInfo.InvariantCulture,
                     $"{nullableTypeName} {localVar} = {defaultValue};"
@@ -187,7 +187,7 @@ public partial class InterpreterCodeGenerator
             }
 
             var innerReadCode =
-                demand == BinaryFieldDemand.Value
+                demand == InterpretationFieldDemand.Value
                     ? GenerateFieldReadCodeInner(field, localVar)
                     : GenerateByteRegionRead(localVar, (ByteArrayTypeNode)field.TypeAnnotation, demand, declare: false);
             builder.Append(Indent(innerReadCode, 1));
@@ -227,7 +227,7 @@ public partial class InterpreterCodeGenerator
             }
 
             builder.AppendLine(
-                demand == BinaryFieldDemand.Value
+                demand == InterpretationFieldDemand.Value
                     ? GenerateBinaryValueRead(localVar, field.Name, field.TypeAnnotation)
                     : GenerateByteRegionRead(localVar, (ByteArrayTypeNode)field.TypeAnnotation, demand, declare: true)
             );

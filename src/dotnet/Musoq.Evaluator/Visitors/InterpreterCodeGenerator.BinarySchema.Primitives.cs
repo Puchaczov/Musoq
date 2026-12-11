@@ -38,20 +38,20 @@ public partial class InterpreterCodeGenerator
     }
 
     private string GenerateByteArrayReadCode(string localVar, ByteArrayTypeNode bytes) =>
-        GenerateByteRegionRead(localVar, bytes, BinaryFieldDemand.Value, declare: true);
+        GenerateByteRegionRead(localVar, bytes, InterpretationFieldDemand.Value, declare: true);
 
     private string GenerateByteRegionRead(
         string localVar,
         ByteArrayTypeNode bytes,
-        BinaryFieldDemand demand,
+        InterpretationFieldDemand demand,
         bool declare
     )
     {
         var size = NextStatusName("__musoqReadSize");
         var read = demand switch
         {
-            BinaryFieldDemand.Value => $"var {localVar} = base.ReadPreparedByteArray(data, {size});",
-            BinaryFieldDemand.Length =>
+            InterpretationFieldDemand.Value => $"var {localVar} = base.ReadPreparedByteArray(data, {size});",
+            InterpretationFieldDemand.Length =>
                 $"{(declare ? "int? " : "")}{localVar} = base.TakePreparedBytes(data, {size}).Length;",
             _ => $"base.TakePreparedBytes(data, {size});",
         };

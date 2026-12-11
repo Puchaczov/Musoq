@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using Musoq.Evaluator.IR.Planning;
 using Musoq.Parser.Nodes.InterpretationSchema;
 
 namespace Musoq.Evaluator.Visitors;
@@ -19,20 +20,28 @@ public partial class InterpreterCodeGenerator
         );
     }
 
-    private string GenerateDirectDelimitedRead(BoundTextField field)
+    private string GenerateDirectDelimitedRead(BoundTextField field, InterpretationFieldDemand demand)
     {
         var value = field.LocalVariableName;
         var fallback = NextStatusName("__musoqDelimitedFallback");
         var read = GenerateTextFieldReadCode(field.Source, fallback, false);
         var builder = new StringBuilder();
-        builder.AppendLine($"string {value};");
+        var lengthOnly = demand == InterpretationFieldDemand.Length;
+        var discard = demand == InterpretationFieldDemand.Discard;
+        if (!discard)
+            builder.AppendLine(lengthOnly ? $"int {value};" : $"string {value};");
         if (field.Source.FieldType == TextFieldType.Until)
-            AppendDirectUntilRead(builder, value, field.Source.PrimaryValue![0]);
+            AppendDirectUntilRead(builder, value, field.Source.PrimaryValue![0], demand);
         else
         {
             builder.AppendLine("if ((uint)ParsePosition <= (uint)data.Length)");
             builder.AppendLine("{");
-            builder.AppendLine($"    {value} = data[ParsePosition..].ToString();");
+            if (!discard)
+                builder.AppendLine(
+                    lengthOnly
+                        ? $"    {value} = data.Length - ParsePosition;"
+                        : $"    {value} = data[ParsePosition..].ToString();"
+                );
             builder.AppendLine("    ParsePosition = data.Length;");
             builder.AppendLine("}");
         }
@@ -40,12 +49,18 @@ public partial class InterpreterCodeGenerator
         builder.AppendLine("else");
         builder.AppendLine("{");
         builder.Append(Indent(read, 1));
-        builder.AppendLine($"    {value} = {fallback};");
+        if (!discard)
+            builder.AppendLine(lengthOnly ? $"    {value} = {fallback}.Length;" : $"    {value} = {fallback};");
         builder.AppendLine("}");
         return builder.ToString();
     }
 
-    private void AppendDirectUntilRead(StringBuilder builder, string value, char delimiter)
+    private void AppendDirectUntilRead(
+        StringBuilder builder,
+        string value,
+        char delimiter,
+        InterpretationFieldDemand demand
+    )
     {
         var remaining = NextStatusName("__musoqRemainingText");
         var index = NextStatusName("__musoqDelimiterIndex");
@@ -58,7 +73,10 @@ public partial class InterpreterCodeGenerator
         );
         builder.AppendLine($"if ({index} >= 0)");
         builder.AppendLine("{");
-        builder.AppendLine($"    {value} = {remaining}[..{index}].ToString();");
+        if (demand == InterpretationFieldDemand.Length)
+            builder.AppendLine($"    {value} = {index};");
+        else if (demand == InterpretationFieldDemand.Value)
+            builder.AppendLine($"    {value} = {remaining}[..{index}].ToString();");
         builder.AppendLine($"    ParsePosition += {index} + 1;");
         builder.AppendLine("}");
     }

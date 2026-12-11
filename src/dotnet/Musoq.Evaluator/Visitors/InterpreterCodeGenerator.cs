@@ -53,7 +53,7 @@ public partial class InterpreterCodeGenerator
     /// <returns>Complete C# source code containing all generated interpreter classes.</returns>
     public string GenerateAll(string namespaceName = "Musoq.Generated.Interpreters") => GenerateAll(namespaceName, []);
 
-    internal string GenerateAll(string namespaceName, IReadOnlyList<BinaryFieldReaderPlan> readers)
+    internal string GenerateAll(string namespaceName, IReadOnlyList<InterpretationFieldReaderPlan> readers)
     {
         var intrinsicName = "__MusoqSchemaIntrinsics";
         while (_registry.TryGetSchema(intrinsicName, out _))
@@ -117,14 +117,17 @@ public partial class InterpreterCodeGenerator
 
         foreach (var reader in readers)
         {
-            if (
-                !_registry.TryGetSchema(reader.SchemaName, out var registration)
-                || registration?.Node is not BinarySchemaNode schema
-            )
-                throw new InvalidOperationException($"Cannot generate field reader for schema '{reader.SchemaName}'.");
+            var code = _registry.GetSchema(reader.SchemaName).Node switch
+            {
+                BinarySchemaNode binary => GenerateBinaryInterpreterClass(binary, reader),
+                TextSchemaNode text => GenerateTextInterpreterClass(text, reader),
+                _ => throw new InvalidOperationException(
+                    $"Cannot generate field reader for schema '{reader.SchemaName}'."
+                ),
+            };
             builder.AppendLine($"    internal static class {reader.Container}");
             builder.AppendLine("    {");
-            builder.AppendLine(Indent(GenerateBinaryInterpreterClass(schema, reader), 2));
+            builder.AppendLine(Indent(code, 2));
             builder.AppendLine("    }");
         }
         if (_intrinsicCallCount > 0)

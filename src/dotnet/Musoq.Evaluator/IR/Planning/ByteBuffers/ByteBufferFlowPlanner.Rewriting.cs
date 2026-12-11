@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Linq;
 using Musoq.Evaluator.IR.Bindings;
 using Musoq.Evaluator.IR.Expressions;
+using Musoq.Evaluator.IR.Logical.Nodes;
 using Musoq.Evaluator.IR.Physical;
 using Musoq.Evaluator.IR.Physical.Nodes;
 using Musoq.Evaluator.IR.Physical.Rewriting;
@@ -66,7 +67,7 @@ internal sealed partial class ByteBufferFlowPlanner
         return rewritten with { OutputSchema = new OutputSchema(columns) };
     }
 
-    private BinaryFieldReaderPlan? CreateReader(PhysicalInterpretSourceNode source)
+    private InterpretationFieldReaderPlan? CreateReader(PhysicalInterpretSourceNode source)
     {
         if (!_parsedFields.TryGetValue(source, out var fields))
             return null;
@@ -74,7 +75,8 @@ internal sealed partial class ByteBufferFlowPlanner
             .Where(field => !field.Value.Requirement.RequiresCompleteArray)
             .ToImmutableDictionary(
                 field => field.Key,
-                field => field.Value.StoresLength ? BinaryFieldDemand.Length : BinaryFieldDemand.Discard,
+                field =>
+                    field.Value.StoresLength ? InterpretationFieldDemand.Length : InterpretationFieldDemand.Discard,
                 StringComparer.OrdinalIgnoreCase
             );
         if (demands.Count == 0)
@@ -84,7 +86,10 @@ internal sealed partial class ByteBufferFlowPlanner
         {
             container = $"__MusoqFieldReader{_nextReaderId++}";
         } while (registry!.ContainsSchema(container));
-        return new(source.SchemaName, container, demands);
+        return new(source.SchemaName, container, demands)
+        {
+            IsText = source.Kind is InterpretSourceKind.Parse or InterpretSourceKind.TryParse,
+        };
     }
 
     private static MethodCall Refine(ByteBufferFlowValue value)
@@ -104,7 +109,7 @@ internal sealed partial class ByteBufferFlowPlanner
         protected override IrExpression VisitMethodCall(MethodCall node)
         {
             if (
-                node.BufferSemantics?.Kind == ByteBufferCallableKind.Length
+                (node.BufferSemantics?.Kind == ByteBufferCallableKind.Length || IsStringLength(node))
                 && node.Arguments[0] is ColumnRef field
                 && input.Resolve(field) is { StoresLength: true }
             )

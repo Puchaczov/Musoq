@@ -52,7 +52,7 @@ public sealed partial class ExecutionShapeResolver
         if (interpret.FieldReader is { } reader)
             columns = columns
                 .Select(column =>
-                    reader.Demand(column.Name) == BinaryFieldDemand.Length
+                    reader.Demand(column.Name) == InterpretationFieldDemand.Length
                         ? column with
                         {
                             Type = typeof(int?),

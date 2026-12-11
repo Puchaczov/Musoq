@@ -9,28 +9,31 @@ using Musoq.Parser.Nodes.InterpretationSchema;
 
 namespace Musoq.Evaluator.IR.Planning;
 
-internal enum BinaryFieldDemand
+internal enum InterpretationFieldDemand
 {
     Value,
     Length,
     Discard,
 }
 
-internal sealed record BinaryFieldReaderPlan(
+internal sealed record InterpretationFieldReaderPlan(
     string SchemaName,
     string Container,
-    ImmutableDictionary<string, BinaryFieldDemand> Fields
+    ImmutableDictionary<string, InterpretationFieldDemand> Fields
 )
 {
+    internal bool IsText { get; init; }
+
     internal string TypeName =>
         $"{InterpretationCSharpNames.Qualified(Container)}.{InterpretationCSharpNames.Identifier(SchemaName)}";
 
-    internal BinaryFieldDemand Demand(string field) => Fields.GetValueOrDefault(field, BinaryFieldDemand.Value);
+    internal InterpretationFieldDemand Demand(string field) =>
+        Fields.GetValueOrDefault(field, InterpretationFieldDemand.Value);
 
     internal string Describe() =>
-        $" [byte fields: {string.Join(", ", Fields.OrderBy(field => field.Key, StringComparer.Ordinal).Select(field => $"{field.Key}={field.Value}"))}]";
+        $" [{(IsText ? "text" : "byte")} fields: {string.Join(", ", Fields.OrderBy(field => field.Key, StringComparer.Ordinal).Select(field => $"{field.Key}={field.Value}"))}]";
 
-    internal static IEnumerable<BinaryFieldReaderPlan> Collect(PhysicalNode node)
+    internal static IEnumerable<InterpretationFieldReaderPlan> Collect(PhysicalNode node)
     {
         if (node is PhysicalInterpretSourceNode { FieldReader: { } reader })
             yield return reader;
@@ -39,20 +42,38 @@ internal sealed record BinaryFieldReaderPlan(
             yield return plan;
     }
 
-    internal static bool HasByteFields(PhysicalInterpretSourceNode source, SchemaRegistry? registry) =>
-        source.Kind
+    internal static bool IsSimpleDelimitedField(TextFieldDefinitionNode field) =>
+        !field.IsDiscard
+        && field.Modifiers == TextFieldModifier.None
+        && field is { FieldType: TextFieldType.Until, PrimaryValue.Length: 1 } or { FieldType: TextFieldType.Rest };
+
+    private static TextSchemaNode? DelimitedSchema(PhysicalInterpretSourceNode source, SchemaRegistry? registry) =>
+        source.Kind is InterpretSourceKind.Parse or InterpretSourceKind.TryParse
+        && registry is not null
+        && registry.TryGetSchema(source.SchemaName, out var registration)
+        && registration?.Node is TextSchemaNode schema
+        && string.IsNullOrEmpty(schema.Extends)
+        && schema.Fields.All(IsSimpleDelimitedField)
+            ? schema
+            : null;
+
+    internal static bool HasCandidates(PhysicalInterpretSourceNode source, SchemaRegistry? registry) =>
+        DelimitedSchema(source, registry) is not null
+        || source.Kind
             is InterpretSourceKind.Interpret
                 or InterpretSourceKind.InterpretAt
                 or InterpretSourceKind.TryInterpret
-        && registry is not null
-        && registry.TryGetSchema(source.SchemaName, out var registration)
-        && registration?.Node is BinarySchemaNode { IsGeneric: false, Extends: null } schema
-        && schema.Fields.Any(field =>
-            field is FieldDefinitionNode { Name: not "_", TypeAnnotation: ByteArrayTypeNode }
-        );
+            && registry is not null
+            && registry.TryGetSchema(source.SchemaName, out var registration)
+            && registration?.Node is BinarySchemaNode { IsGeneric: false, Extends: null } schema
+            && schema.Fields.Any(field =>
+                field is FieldDefinitionNode { Name: not "_", TypeAnnotation: ByteArrayTypeNode }
+            );
 
     internal static HashSet<string> EligibleFields(PhysicalInterpretSourceNode source, SchemaRegistry? registry)
     {
+        if (DelimitedSchema(source, registry) is { } delimited)
+            return delimited.Fields.Select(field => field.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var eligible = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         if (
             source.Kind

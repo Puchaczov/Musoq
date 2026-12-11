@@ -75,7 +75,7 @@ internal sealed partial class ByteBufferFlowPlanner
         foreach (var argument in source.Arguments.Skip(1))
             Observe(argument, input);
         var output = ByteBufferFlowBindings.Source(source.OutputSchema, source.Alias);
-        var candidates = BinaryFieldReaderPlan.EligibleFields(source, registry);
+        var candidates = InterpretationFieldReaderPlan.EligibleFields(source, registry);
         if (candidates.Count > 0)
         {
             var fields = candidates.ToDictionary(

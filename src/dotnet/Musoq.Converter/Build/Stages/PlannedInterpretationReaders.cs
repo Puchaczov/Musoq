@@ -16,7 +16,7 @@ internal static class PlannedInterpretationReaders
     {
         if (registry is not { Count: > 0 } || physical is null)
             return null;
-        var readers = BinaryFieldReaderPlan.Collect(physical).Distinct().ToArray();
+        var readers = InterpretationFieldReaderPlan.Collect(physical).Distinct().ToArray();
         if (readers.Length == 0)
             return null;
         var generator = new InterpreterCodeGenerator(registry, limits);

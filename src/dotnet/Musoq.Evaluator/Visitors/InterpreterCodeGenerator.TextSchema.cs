@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using Musoq.Evaluator.IR.Planning;
 using Musoq.Parser.Nodes.InterpretationSchema;
 
 namespace Musoq.Evaluator.Visitors;
@@ -9,7 +10,7 @@ public partial class InterpreterCodeGenerator
 {
     private string _textInputName = string.Empty;
 
-    private string GenerateTextInterpreterClass(TextSchemaNode schema)
+    private string GenerateTextInterpreterClass(TextSchemaNode schema, InterpretationFieldReaderPlan? reader = null)
     {
         var plan = BuildTextPlan(schema);
 
@@ -25,7 +26,10 @@ public partial class InterpreterCodeGenerator
         builder.AppendLine("/// </summary>");
         var properties = plan
             .Fields.Where(static field => field.EmitsProperty)
-            .Select(static field => new PayloadProperty(field.Name, field.PropertyClrType!))
+            .Select(field => new PayloadProperty(
+                field.Name,
+                reader?.Demand(field.Name) == InterpretationFieldDemand.Length ? "int?" : field.PropertyClrType!
+            ))
             .ToArray();
         var declaration = new InterpreterDeclaration(className, "TextInterpreterBase", "ITextInterpreterStatus");
         OpenInterpreterClass(builder, declaration, properties);
@@ -56,12 +60,15 @@ public partial class InterpreterCodeGenerator
                 $"        SetCurrentField(\"{InterpretationStringLiterals.EscapeCSharpString(field.Name)}\");"
             );
 
+            var demand = reader?.Demand(field.Name) ?? InterpretationFieldDemand.Value;
             var readCode = plan.UsesDirectDelimitedReads
-                ? GenerateDirectDelimitedRead(field)
+                ? GenerateDirectDelimitedRead(field, demand)
                 : GenerateTextFieldReadCode(field.Source);
             builder.Append(Indent(readCode, 2));
 
-            if (field.EmitsProperty)
+            if (demand == InterpretationFieldDemand.Discard)
+                completionIndex++;
+            else if (field.EmitsProperty)
             {
                 AppendGeneratedLine(
                     builder,

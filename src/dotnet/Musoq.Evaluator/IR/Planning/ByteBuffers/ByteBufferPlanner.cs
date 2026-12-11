@@ -62,7 +62,7 @@ internal static class ByteBufferPlanner
 
         PhysicalNode RewriteInterpret(PhysicalInterpretSourceNode source)
         {
-            hasFieldCandidates |= planFieldReaders && BinaryFieldReaderPlan.HasByteFields(source, registry);
+            hasFieldCandidates |= planFieldReaders && InterpretationFieldReaderPlan.HasCandidates(source, registry);
             IrExpression[]? arguments = null;
             for (var index = 0; index < source.Arguments.Length; index++)
             {
