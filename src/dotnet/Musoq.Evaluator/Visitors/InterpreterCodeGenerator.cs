@@ -53,7 +53,11 @@ public partial class InterpreterCodeGenerator
     /// <returns>Complete C# source code containing all generated interpreter classes.</returns>
     public string GenerateAll(string namespaceName = "Musoq.Generated.Interpreters") => GenerateAll(namespaceName, []);
 
-    internal string GenerateAll(string namespaceName, IReadOnlyList<InterpretationFieldReaderPlan> readers)
+    internal string GenerateAll(
+        string namespaceName,
+        IReadOnlyList<InterpretationFieldReaderPlan> readers,
+        IReadOnlySet<string>? freshTypes = null
+    )
     {
         var intrinsicName = "__MusoqSchemaIntrinsics";
         while (_registry.TryGetSchema(intrinsicName, out _))
@@ -84,7 +88,10 @@ public partial class InterpreterCodeGenerator
         foreach (var registration in _registry.Schemas)
             if (registration.Node is BinarySchemaNode binarySchema)
             {
-                var classCode = GenerateBinaryInterpreterClass(binarySchema);
+                var classCode = GenerateBinaryInterpreterClass(
+                    binarySchema,
+                    supportsFresh: freshTypes?.Contains(InterpretationCSharpNames.Qualified(registration.Name)) == true
+                );
                 _generatedCode[registration.Name] = classCode;
                 builder.AppendLine(Indent(classCode, 1));
                 builder.AppendLine();
@@ -122,7 +129,11 @@ public partial class InterpreterCodeGenerator
                 continue;
             var code = _registry.GetSchema(reader.SchemaName).Node switch
             {
-                BinarySchemaNode binary => GenerateBinaryInterpreterClass(binary, reader),
+                BinarySchemaNode binary => GenerateBinaryInterpreterClass(
+                    binary,
+                    reader,
+                    freshTypes?.Contains(reader.TypeName) == true
+                ),
                 TextSchemaNode text => GenerateTextInterpreterClass(text, reader),
                 _ => throw new InvalidOperationException(
                     $"Cannot generate field reader for schema '{reader.SchemaName}'."

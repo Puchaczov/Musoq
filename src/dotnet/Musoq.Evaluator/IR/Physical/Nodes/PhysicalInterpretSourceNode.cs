@@ -16,7 +16,12 @@ public sealed record PhysicalInterpretSourceNode(
     OutputSchema OutputSchema
 ) : PhysicalNode(OutputSchema)
 {
+    internal bool UsesFreshBinaryResult { get; init; }
+
     internal InterpretationFieldReaderPlan? FieldReader { get; init; }
+
+    internal string? DescribeReader() =>
+        UsesFreshBinaryResult ? " [fresh binary result]" + FieldReader?.Describe() : FieldReader?.Describe();
 
     public override IReadOnlyList<PhysicalNode> Children { get; } = Array.Empty<PhysicalNode>();
 }

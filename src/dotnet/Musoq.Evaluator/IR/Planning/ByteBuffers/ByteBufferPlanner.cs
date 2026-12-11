@@ -89,6 +89,8 @@ internal static class ByteBufferPlanner
                 arguments ??= (IrExpression[])source.Arguments.Clone();
                 arguments[index] = argument;
             }
+            if (planFieldReaders && BinaryProjectionReader.CanReadFresh(source, registry))
+                return source with { Arguments = arguments ?? source.Arguments, UsesFreshBinaryResult = true };
             return arguments is null ? source : source with { Arguments = arguments };
         }
 

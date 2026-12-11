@@ -25,7 +25,7 @@ PhysicalMultiStatement
   PhysicalProject [h.Id as h.Id]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#test.files() as f]
-      PhysicalInterpretSource [#TinyHeader(f.Content) as h]
+      PhysicalInterpretSource [#TinyHeader(f.Content) as h] [fresh binary result]
   PhysicalProject [h.Id as Id]
     PhysicalCteRef [fh as fh]
 */
@@ -143,7 +143,7 @@ namespace GeneratedSample_Q184_BenchmarkInterpretationHighThroughputMaterialized
 
                                     var f = fChunkViewArray[fChunkViewOffset + fIndex];
                                     var _interpreter_TinyHeader = new Musoq.Generated.Interpreters.TinyHeader();
-                                    var hRows = _interpreter_TinyHeader.Interpret(f.Content);
+                                    var hRows = _interpreter_TinyHeader.__MusoqReadFresh(f.Content);
                                     if (hRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -167,7 +167,7 @@ namespace GeneratedSample_Q184_BenchmarkInterpretationHighThroughputMaterialized
 
                                     var f = fChunkViewList[fChunkViewOffset + fIndex];
                                     var _interpreter_TinyHeader = new Musoq.Generated.Interpreters.TinyHeader();
-                                    var hRows = _interpreter_TinyHeader.Interpret(f.Content);
+                                    var hRows = _interpreter_TinyHeader.__MusoqReadFresh(f.Content);
                                     if (hRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -189,7 +189,7 @@ namespace GeneratedSample_Q184_BenchmarkInterpretationHighThroughputMaterialized
 
                             var f = fChunk[fIndex];
                             var _interpreter_TinyHeader = new Musoq.Generated.Interpreters.TinyHeader();
-                            var hRows = _interpreter_TinyHeader.Interpret(f.Content);
+                            var hRows = _interpreter_TinyHeader.__MusoqReadFresh(f.Content);
                             if (hRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -312,7 +312,17 @@ namespace Musoq.Generated.Interpreters
         public override string SchemaName => "TinyHeader";
 
         public override TinyHeader InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<TinyHeader>)this).ReadAt(data, offset).GetValueOrThrow();
-        global::Musoq.Schema.Interpreters.ParseAttempt<TinyHeader> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<TinyHeader>.ReadAt(ReadOnlySpan<byte> data, int offset)
+        global::Musoq.Schema.Interpreters.ParseAttempt<TinyHeader> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<TinyHeader>.ReadAt(ReadOnlySpan<byte> data, int offset) => __MusoqReadCore(data, offset, null);
+        internal TinyHeader __MusoqReadFresh(ReadOnlySpan<byte> data, int offset = 0)
+        {
+            var value = __MusoqReadCore(data, offset, (TinyHeader)this).GetValueOrThrow();
+            ParsePosition = 0;
+            BitOffset = 0;
+            SetCurrentField(null);
+            return value;
+        }
+
+        private global::Musoq.Schema.Interpreters.ParseAttempt<TinyHeader> __MusoqReadCore(ReadOnlySpan<byte> data, int offset, TinyHeader? __destination)
         {
             TinyHeader? __parsedValue = null;
             try
@@ -323,7 +333,7 @@ namespace Musoq.Generated.Interpreters
                 }
 
                 SetCurrentField(null);
-                __parsedValue = new TinyHeader();
+                __parsedValue = __destination ?? new TinyHeader();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Id");
                 if (base.PrepareByteInputStatus(data, 4)is { } __musoqReadFailure1)

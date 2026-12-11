@@ -8,6 +8,10 @@ namespace Musoq.Converter.Build;
 
 internal static class PlannedInterpretationReaders
 {
+    internal static bool CanDeferGeneration(SchemaRegistry registry) =>
+        InterpretationFieldReaderPlan.StandaloneCaptureSchema(registry) is not null
+        || BinaryProjectionReader.CanDeferGeneration(registry);
+
     internal static string? Generate(
         SchemaRegistry? registry,
         InterpretationExecutionLimits limits,
@@ -17,9 +21,10 @@ internal static class PlannedInterpretationReaders
         if (registry is not { Count: > 0 } || physical is null)
             return null;
         var readers = InterpretationFieldReaderPlan.Collect(physical).Distinct().ToArray();
-        if (readers.Length == 0 && InterpretationFieldReaderPlan.StandaloneCaptureSchema(registry) is null)
+        var freshTypes = BinaryProjectionReader.RequiredTypes(physical).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (readers.Length == 0 && freshTypes.Count == 0 && !CanDeferGeneration(registry))
             return null;
         var generator = new InterpreterCodeGenerator(registry, limits);
-        return generator.GenerateAll(InterpretationCSharpNames.Namespace, readers);
+        return generator.GenerateAll(InterpretationCSharpNames.Namespace, readers, freshTypes);
     }
 }

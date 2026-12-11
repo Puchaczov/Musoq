@@ -28,7 +28,7 @@ PhysicalMultiStatement
   PhysicalProject [batchsample.batch.Label as batch.Label, reading.Score as reading.Score]
     PhysicalNestedLoopApply [Cross]
       PhysicalCteRef [batchsample as batchsample]
-      PhysicalInterpretSource [#SampleReading(ReadPayload()) as reading]
+      PhysicalInterpretSource [#SampleReading(ReadPayload()) as reading] [fresh binary result]
   PhysicalProject [batch.Label as Label, reading.Score as Score]
     PhysicalCteRef [batchsamplereading as batchsamplereading]
 */
@@ -165,7 +165,7 @@ namespace GeneratedSample_I03_ChainedInterpretationCarrier
                         Statement0Row0 batchsample = __storedTable0Rows[__storedTable0Index];
                         string batchsamplebatchLabel = batchsample.batch_Label;
                         var _interpreter_SampleReading = new Musoq.Generated.Interpreters.SampleReading();
-                        var readingRows = _interpreter_SampleReading.Interpret((byte[])__resultApplyCarrierLibrary0.ReadPayload((Musoq.Tests.Common.ApplyCarrierSample)(Musoq.Tests.Common.ApplyCarrierSample)batchsample.__rightContext));
+                        var readingRows = _interpreter_SampleReading.__MusoqReadFresh((byte[])__resultApplyCarrierLibrary0.ReadPayload((Musoq.Tests.Common.ApplyCarrierSample)(Musoq.Tests.Common.ApplyCarrierSample)batchsample.__rightContext));
                         if (readingRows != null)
                         {
                             token.ThrowIfCancellationRequested();
@@ -534,7 +534,17 @@ namespace Musoq.Generated.Interpreters
         public override string SchemaName => "SampleReading";
 
         public override SampleReading InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<SampleReading>)this).ReadAt(data, offset).GetValueOrThrow();
-        global::Musoq.Schema.Interpreters.ParseAttempt<SampleReading> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<SampleReading>.ReadAt(ReadOnlySpan<byte> data, int offset)
+        global::Musoq.Schema.Interpreters.ParseAttempt<SampleReading> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<SampleReading>.ReadAt(ReadOnlySpan<byte> data, int offset) => __MusoqReadCore(data, offset, null);
+        internal SampleReading __MusoqReadFresh(ReadOnlySpan<byte> data, int offset = 0)
+        {
+            var value = __MusoqReadCore(data, offset, (SampleReading)this).GetValueOrThrow();
+            ParsePosition = 0;
+            BitOffset = 0;
+            SetCurrentField(null);
+            return value;
+        }
+
+        private global::Musoq.Schema.Interpreters.ParseAttempt<SampleReading> __MusoqReadCore(ReadOnlySpan<byte> data, int offset, SampleReading? __destination)
         {
             SampleReading? __parsedValue = null;
             try
@@ -545,7 +555,7 @@ namespace Musoq.Generated.Interpreters
                 }
 
                 SetCurrentField(null);
-                __parsedValue = new SampleReading();
+                __parsedValue = __destination ?? new SampleReading();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Score");
                 if (base.PrepareByteInputStatus(data, 4)is { } __musoqReadFailure1)

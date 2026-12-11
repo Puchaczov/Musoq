@@ -26,7 +26,7 @@ PhysicalMultiStatement
   PhysicalProject [h.Id as h.Id, h.Value as h.Value]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#test.files() as f]
-      PhysicalInterpretSource [#SimpleHeader(f.Content) as h]
+      PhysicalInterpretSource [#SimpleHeader(f.Content) as h] [fresh binary result]
   PhysicalProject [h.Id as Id, h.Value as Value]
     PhysicalCteRef [fh as fh]
 */
@@ -147,7 +147,7 @@ namespace GeneratedSample_Q183_BenchmarkInterpretationMultipleFilesMaterialized
 
                                     var f = fChunkViewArray[fChunkViewOffset + fIndex];
                                     var _interpreter_SimpleHeader = new Musoq.Generated.Interpreters.SimpleHeader();
-                                    var hRows = _interpreter_SimpleHeader.Interpret(f.Content);
+                                    var hRows = _interpreter_SimpleHeader.__MusoqReadFresh(f.Content);
                                     if (hRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -171,7 +171,7 @@ namespace GeneratedSample_Q183_BenchmarkInterpretationMultipleFilesMaterialized
 
                                     var f = fChunkViewList[fChunkViewOffset + fIndex];
                                     var _interpreter_SimpleHeader = new Musoq.Generated.Interpreters.SimpleHeader();
-                                    var hRows = _interpreter_SimpleHeader.Interpret(f.Content);
+                                    var hRows = _interpreter_SimpleHeader.__MusoqReadFresh(f.Content);
                                     if (hRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -193,7 +193,7 @@ namespace GeneratedSample_Q183_BenchmarkInterpretationMultipleFilesMaterialized
 
                             var f = fChunk[fIndex];
                             var _interpreter_SimpleHeader = new Musoq.Generated.Interpreters.SimpleHeader();
-                            var hRows = _interpreter_SimpleHeader.Interpret(f.Content);
+                            var hRows = _interpreter_SimpleHeader.__MusoqReadFresh(f.Content);
                             if (hRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -330,7 +330,17 @@ namespace Musoq.Generated.Interpreters
         public override string SchemaName => "SimpleHeader";
 
         public override SimpleHeader InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<SimpleHeader>)this).ReadAt(data, offset).GetValueOrThrow();
-        global::Musoq.Schema.Interpreters.ParseAttempt<SimpleHeader> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<SimpleHeader>.ReadAt(ReadOnlySpan<byte> data, int offset)
+        global::Musoq.Schema.Interpreters.ParseAttempt<SimpleHeader> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<SimpleHeader>.ReadAt(ReadOnlySpan<byte> data, int offset) => __MusoqReadCore(data, offset, null);
+        internal SimpleHeader __MusoqReadFresh(ReadOnlySpan<byte> data, int offset = 0)
+        {
+            var value = __MusoqReadCore(data, offset, (SimpleHeader)this).GetValueOrThrow();
+            ParsePosition = 0;
+            BitOffset = 0;
+            SetCurrentField(null);
+            return value;
+        }
+
+        private global::Musoq.Schema.Interpreters.ParseAttempt<SimpleHeader> __MusoqReadCore(ReadOnlySpan<byte> data, int offset, SimpleHeader? __destination)
         {
             SimpleHeader? __parsedValue = null;
             try
@@ -341,7 +351,7 @@ namespace Musoq.Generated.Interpreters
                 }
 
                 SetCurrentField(null);
-                __parsedValue = new SimpleHeader();
+                __parsedValue = __destination ?? new SimpleHeader();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Id");
                 if (base.PrepareByteInputStatus(data, 4)is { } __musoqReadFailure1)

@@ -24,7 +24,7 @@ PhysicalMultiStatement
   PhysicalProject [r.Id as r.Id, p.Value as p.Value]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#bench.rows() as r]
-      PhysicalInterpretSource [#Scalar(r.Payload, 1) as p]
+      PhysicalInterpretSource [#Scalar(r.Payload, 1) as p] [fresh binary result]
   PhysicalSort [r.Id]
     PhysicalProject [r.Id as Id, p.Value as Value]
       PhysicalCteRef [rp as rp]
@@ -218,7 +218,7 @@ namespace GeneratedSample_B29_InterpretAt_BenchmarkTable
                             var r = rChunkViewArray[rChunkViewOffset + rIndex];
                             int rId = r.Id;
                             var _interpreter_Scalar = new Musoq.Generated.Interpreters.Scalar();
-                            var statement0_pRows = _interpreter_Scalar.InterpretAt(r.Payload, 1);
+                            var statement0_pRows = _interpreter_Scalar.__MusoqReadFresh(r.Payload, 1);
                             if (statement0_pRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -243,7 +243,7 @@ namespace GeneratedSample_B29_InterpretAt_BenchmarkTable
                             var r = rChunkViewList[rChunkViewOffset + rIndex];
                             int rId = r.Id;
                             var _interpreter_Scalar = new Musoq.Generated.Interpreters.Scalar();
-                            var statement0_pRows = _interpreter_Scalar.InterpretAt(r.Payload, 1);
+                            var statement0_pRows = _interpreter_Scalar.__MusoqReadFresh(r.Payload, 1);
                             if (statement0_pRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -266,7 +266,7 @@ namespace GeneratedSample_B29_InterpretAt_BenchmarkTable
                     var r = rChunk[rIndex];
                     int rId = r.Id;
                     var _interpreter_Scalar = new Musoq.Generated.Interpreters.Scalar();
-                    var statement0_pRows = _interpreter_Scalar.InterpretAt(r.Payload, 1);
+                    var statement0_pRows = _interpreter_Scalar.__MusoqReadFresh(r.Payload, 1);
                     if (statement0_pRows != null)
                     {
                         token.ThrowIfCancellationRequested();
@@ -387,7 +387,17 @@ namespace Musoq.Generated.Interpreters
         public override string SchemaName => "Scalar";
 
         public override Scalar InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Scalar>)this).ReadAt(data, offset).GetValueOrThrow();
-        global::Musoq.Schema.Interpreters.ParseAttempt<Scalar> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Scalar>.ReadAt(ReadOnlySpan<byte> data, int offset)
+        global::Musoq.Schema.Interpreters.ParseAttempt<Scalar> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Scalar>.ReadAt(ReadOnlySpan<byte> data, int offset) => __MusoqReadCore(data, offset, null);
+        internal Scalar __MusoqReadFresh(ReadOnlySpan<byte> data, int offset = 0)
+        {
+            var value = __MusoqReadCore(data, offset, (Scalar)this).GetValueOrThrow();
+            ParsePosition = 0;
+            BitOffset = 0;
+            SetCurrentField(null);
+            return value;
+        }
+
+        private global::Musoq.Schema.Interpreters.ParseAttempt<Scalar> __MusoqReadCore(ReadOnlySpan<byte> data, int offset, Scalar? __destination)
         {
             Scalar? __parsedValue = null;
             try
@@ -398,7 +408,7 @@ namespace Musoq.Generated.Interpreters
                 }
 
                 SetCurrentField(null);
-                __parsedValue = new Scalar();
+                __parsedValue = __destination ?? new Scalar();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Value");
                 if (base.PrepareByteInputStatus(data, 4)is { } __musoqReadFailure1)

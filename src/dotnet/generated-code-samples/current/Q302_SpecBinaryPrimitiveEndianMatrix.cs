@@ -30,7 +30,7 @@ PhysicalMultiStatement
   PhysicalProject [p.LittleInt as p.LittleInt, p.BigInt as p.BigInt, p.LittleShort as p.LittleShort, p.BigShort as p.BigShort, p.LittleFloat as p.LittleFloat, p.LittleDouble as p.LittleDouble]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#test.files() as f]
-      PhysicalInterpretSource [#PrimitiveMatrix(f.Content) as p]
+      PhysicalInterpretSource [#PrimitiveMatrix(f.Content) as p] [fresh binary result]
   PhysicalProject [p.LittleInt as LittleInt, p.BigInt as BigInt, p.LittleShort as LittleShort, p.BigShort as BigShort, p.LittleFloat as LittleFloat, p.LittleDouble as LittleDouble]
     PhysicalCteRef [fp as fp]
 */
@@ -161,7 +161,7 @@ namespace GeneratedSample_Q302_SpecBinaryPrimitiveEndianMatrix
 
                                     var f = fChunkViewArray[fChunkViewOffset + fIndex];
                                     var _interpreter_PrimitiveMatrix = new Musoq.Generated.Interpreters.PrimitiveMatrix();
-                                    var pRows = _interpreter_PrimitiveMatrix.Interpret(f.Content);
+                                    var pRows = _interpreter_PrimitiveMatrix.__MusoqReadFresh(f.Content);
                                     if (pRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -185,7 +185,7 @@ namespace GeneratedSample_Q302_SpecBinaryPrimitiveEndianMatrix
 
                                     var f = fChunkViewList[fChunkViewOffset + fIndex];
                                     var _interpreter_PrimitiveMatrix = new Musoq.Generated.Interpreters.PrimitiveMatrix();
-                                    var pRows = _interpreter_PrimitiveMatrix.Interpret(f.Content);
+                                    var pRows = _interpreter_PrimitiveMatrix.__MusoqReadFresh(f.Content);
                                     if (pRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -207,7 +207,7 @@ namespace GeneratedSample_Q302_SpecBinaryPrimitiveEndianMatrix
 
                             var f = fChunk[fIndex];
                             var _interpreter_PrimitiveMatrix = new Musoq.Generated.Interpreters.PrimitiveMatrix();
-                            var pRows = _interpreter_PrimitiveMatrix.Interpret(f.Content);
+                            var pRows = _interpreter_PrimitiveMatrix.__MusoqReadFresh(f.Content);
                             if (pRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -400,7 +400,17 @@ namespace Musoq.Generated.Interpreters
         public override string SchemaName => "PrimitiveMatrix";
 
         public override PrimitiveMatrix InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<PrimitiveMatrix>)this).ReadAt(data, offset).GetValueOrThrow();
-        global::Musoq.Schema.Interpreters.ParseAttempt<PrimitiveMatrix> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<PrimitiveMatrix>.ReadAt(ReadOnlySpan<byte> data, int offset)
+        global::Musoq.Schema.Interpreters.ParseAttempt<PrimitiveMatrix> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<PrimitiveMatrix>.ReadAt(ReadOnlySpan<byte> data, int offset) => __MusoqReadCore(data, offset, null);
+        internal PrimitiveMatrix __MusoqReadFresh(ReadOnlySpan<byte> data, int offset = 0)
+        {
+            var value = __MusoqReadCore(data, offset, (PrimitiveMatrix)this).GetValueOrThrow();
+            ParsePosition = 0;
+            BitOffset = 0;
+            SetCurrentField(null);
+            return value;
+        }
+
+        private global::Musoq.Schema.Interpreters.ParseAttempt<PrimitiveMatrix> __MusoqReadCore(ReadOnlySpan<byte> data, int offset, PrimitiveMatrix? __destination)
         {
             PrimitiveMatrix? __parsedValue = null;
             try
@@ -411,7 +421,7 @@ namespace Musoq.Generated.Interpreters
                 }
 
                 SetCurrentField(null);
-                __parsedValue = new PrimitiveMatrix();
+                __parsedValue = __destination ?? new PrimitiveMatrix();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("LittleInt");
                 if (base.PrepareByteInputStatus(data, 4)is { } __musoqReadFailure1)

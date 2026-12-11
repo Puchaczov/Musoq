@@ -47,8 +47,8 @@ PhysicalCte
               PhysicalNestedLoopApply [Cross]
                 PhysicalNestedLoopApply [Cross] [guards: PreApplyRight: ((o.Off + o.Used) < Length(o.Bytes))]
                   PhysicalCteRef [offs as o]
-                  PhysicalInterpretSource [#SampleWindow(o.Bytes, (o.Off + o.Used)) as h]
-                PhysicalInterpretSource [#SampleAdvance(h.Bytes) as p]
+                  PhysicalInterpretSource [#SampleWindow(o.Bytes, (o.Off + o.Used)) as h] [fresh binary result]
+                PhysicalInterpretSource [#SampleAdvance(h.Bytes) as p] [fresh binary result]
   Query
     PhysicalMultiStatement
       PhysicalProject [o.Off as Off, o.Used as Used]
@@ -283,13 +283,13 @@ namespace GeneratedSample_I07_RecursiveInterpretationChain
                             }
 
                             var _interpreter_SampleWindow = new Musoq.Generated.Interpreters.SampleWindow();
-                            var cte0NextFrontier_hRows = _interpreter_SampleWindow.InterpretAt(o.Bytes, (o.Off + o.Used));
+                            var cte0NextFrontier_hRows = _interpreter_SampleWindow.__MusoqReadFresh(o.Bytes, (o.Off + o.Used));
                             if (cte0NextFrontier_hRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
                                 var h = cte0NextFrontier_hRows;
                                 var _interpreter_SampleAdvance = new Musoq.Generated.Interpreters.SampleAdvance();
-                                var cte0NextFrontier_pRows = _interpreter_SampleAdvance.Interpret(h.Bytes);
+                                var cte0NextFrontier_pRows = _interpreter_SampleAdvance.__MusoqReadFresh(h.Bytes);
                                 if (cte0NextFrontier_pRows != null)
                                 {
                                     token.ThrowIfCancellationRequested();
@@ -474,7 +474,17 @@ namespace Musoq.Generated.Interpreters
         public override string SchemaName => "SampleWindow";
 
         public override SampleWindow InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<SampleWindow>)this).ReadAt(data, offset).GetValueOrThrow();
-        global::Musoq.Schema.Interpreters.ParseAttempt<SampleWindow> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<SampleWindow>.ReadAt(ReadOnlySpan<byte> data, int offset)
+        global::Musoq.Schema.Interpreters.ParseAttempt<SampleWindow> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<SampleWindow>.ReadAt(ReadOnlySpan<byte> data, int offset) => __MusoqReadCore(data, offset, null);
+        internal SampleWindow __MusoqReadFresh(ReadOnlySpan<byte> data, int offset = 0)
+        {
+            var value = __MusoqReadCore(data, offset, (SampleWindow)this).GetValueOrThrow();
+            ParsePosition = 0;
+            BitOffset = 0;
+            SetCurrentField(null);
+            return value;
+        }
+
+        private global::Musoq.Schema.Interpreters.ParseAttempt<SampleWindow> __MusoqReadCore(ReadOnlySpan<byte> data, int offset, SampleWindow? __destination)
         {
             SampleWindow? __parsedValue = null;
             try
@@ -485,7 +495,7 @@ namespace Musoq.Generated.Interpreters
                 }
 
                 SetCurrentField(null);
-                __parsedValue = new SampleWindow();
+                __parsedValue = __destination ?? new SampleWindow();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Bytes");
                 var __musoqReadSize1 = 4;
@@ -540,7 +550,17 @@ namespace Musoq.Generated.Interpreters
         public override string SchemaName => "SampleAdvance";
 
         public override SampleAdvance InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<SampleAdvance>)this).ReadAt(data, offset).GetValueOrThrow();
-        global::Musoq.Schema.Interpreters.ParseAttempt<SampleAdvance> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<SampleAdvance>.ReadAt(ReadOnlySpan<byte> data, int offset)
+        global::Musoq.Schema.Interpreters.ParseAttempt<SampleAdvance> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<SampleAdvance>.ReadAt(ReadOnlySpan<byte> data, int offset) => __MusoqReadCore(data, offset, null);
+        internal SampleAdvance __MusoqReadFresh(ReadOnlySpan<byte> data, int offset = 0)
+        {
+            var value = __MusoqReadCore(data, offset, (SampleAdvance)this).GetValueOrThrow();
+            ParsePosition = 0;
+            BitOffset = 0;
+            SetCurrentField(null);
+            return value;
+        }
+
+        private global::Musoq.Schema.Interpreters.ParseAttempt<SampleAdvance> __MusoqReadCore(ReadOnlySpan<byte> data, int offset, SampleAdvance? __destination)
         {
             SampleAdvance? __parsedValue = null;
             try
@@ -551,7 +571,7 @@ namespace Musoq.Generated.Interpreters
                 }
 
                 SetCurrentField(null);
-                __parsedValue = new SampleAdvance();
+                __parsedValue = __destination ?? new SampleAdvance();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Used");
                 if (base.PrepareByteInputStatus(data, 4)is { } __musoqReadFailure1)

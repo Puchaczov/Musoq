@@ -164,7 +164,7 @@ public static partial class PhysicalPlanPrinter
                         interpret.Arguments,
                         interpret.Alias
                     )
-                    .AppendLine(interpret.FieldReader?.Describe());
+                    .AppendLine(interpret.DescribeReader());
                 break;
             case PhysicalPropertySourceNode property:
                 sb.Append(prefix)

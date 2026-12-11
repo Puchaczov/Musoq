@@ -30,7 +30,7 @@ PhysicalMultiStatement
   PhysicalProject [r.Id as r.Id, h.Kind as h.Kind, h.Value as h.Value]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#bench.rows() as r]
-      PhysicalInterpretSource [#Header(r.Payload) as h] [byte fields: Tail=Discard]
+      PhysicalInterpretSource [#Header(r.Payload) as h] [fresh binary result] [byte fields: Tail=Discard]
   PhysicalSort [r.Id]
     PhysicalProject [r.Id as Id, h.Value as Value, h.Kind as Kind]
       PhysicalCteRef [rh as rh]
@@ -232,7 +232,7 @@ namespace GeneratedSample_B27_BinaryHeader_BenchmarkTable
                             var r = rChunkViewArray[rChunkViewOffset + rIndex];
                             int rId = r.Id;
                             var _interpreter_Header = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Header();
-                            var statement0_hRows = _interpreter_Header.Interpret(r.Payload);
+                            var statement0_hRows = _interpreter_Header.__MusoqReadFresh(r.Payload);
                             if (statement0_hRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -257,7 +257,7 @@ namespace GeneratedSample_B27_BinaryHeader_BenchmarkTable
                             var r = rChunkViewList[rChunkViewOffset + rIndex];
                             int rId = r.Id;
                             var _interpreter_Header = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Header();
-                            var statement0_hRows = _interpreter_Header.Interpret(r.Payload);
+                            var statement0_hRows = _interpreter_Header.__MusoqReadFresh(r.Payload);
                             if (statement0_hRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -280,7 +280,7 @@ namespace GeneratedSample_B27_BinaryHeader_BenchmarkTable
                     var r = rChunk[rIndex];
                     int rId = r.Id;
                     var _interpreter_Header = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Header();
-                    var statement0_hRows = _interpreter_Header.Interpret(r.Payload);
+                    var statement0_hRows = _interpreter_Header.__MusoqReadFresh(r.Payload);
                     if (statement0_hRows != null)
                     {
                         token.ThrowIfCancellationRequested();
@@ -558,7 +558,17 @@ namespace Musoq.Generated.Interpreters
             public override string SchemaName => "Header";
 
             public override Header InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Header>)this).ReadAt(data, offset).GetValueOrThrow();
-            global::Musoq.Schema.Interpreters.ParseAttempt<Header> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Header>.ReadAt(ReadOnlySpan<byte> data, int offset)
+            global::Musoq.Schema.Interpreters.ParseAttempt<Header> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Header>.ReadAt(ReadOnlySpan<byte> data, int offset) => __MusoqReadCore(data, offset, null);
+            internal Header __MusoqReadFresh(ReadOnlySpan<byte> data, int offset = 0)
+            {
+                var value = __MusoqReadCore(data, offset, (Header)this).GetValueOrThrow();
+                ParsePosition = 0;
+                BitOffset = 0;
+                SetCurrentField(null);
+                return value;
+            }
+
+            private global::Musoq.Schema.Interpreters.ParseAttempt<Header> __MusoqReadCore(ReadOnlySpan<byte> data, int offset, Header? __destination)
             {
                 Header? __parsedValue = null;
                 try
@@ -569,7 +579,7 @@ namespace Musoq.Generated.Interpreters
                     }
 
                     SetCurrentField(null);
-                    __parsedValue = new Header();
+                    __parsedValue = __destination ?? new Header();
                     RecordParsedValue(__parsedValue);
                     SetCurrentField("Kind");
                     if (base.PrepareByteInputStatus(data, 1)is { } __musoqReadFailure1)

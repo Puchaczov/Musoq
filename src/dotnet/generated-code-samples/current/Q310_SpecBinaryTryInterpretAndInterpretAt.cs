@@ -33,7 +33,7 @@ PhysicalMultiStatement
   PhysicalProject [fh.h.Magic as h.Magic, fh.h.Offset as h.Offset, p.Value as p.Value]
     PhysicalNestedLoopApply [Cross]
       PhysicalCteRef [fh as fh]
-      PhysicalInterpretSource [#Payload(fh.f.Content, fh.h.Offset) as p]
+      PhysicalInterpretSource [#Payload(fh.f.Content, fh.h.Offset) as p] [fresh binary result]
   PhysicalProject [h.Magic as Magic, h.Offset as Offset, p.Value as Value]
     PhysicalCteRef [fhp as fhp]
 */
@@ -176,7 +176,7 @@ namespace GeneratedSample_Q310_SpecBinaryTryInterpretAndInterpretAt
                         int fhhMagic = fh.h_Magic;
                         int fhhOffset = fh.h_Offset;
                         var _interpreter_Payload = new Musoq.Generated.Interpreters.Payload();
-                        var pRows = _interpreter_Payload.InterpretAt(fh.f_Content, fh.h_Offset);
+                        var pRows = _interpreter_Payload.__MusoqReadFresh(fh.f_Content, fh.h_Offset);
                         if (pRows != null)
                         {
                             token.ThrowIfCancellationRequested();
@@ -522,7 +522,17 @@ namespace Musoq.Generated.Interpreters
         public override string SchemaName => "Payload";
 
         public override Payload InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Payload>)this).ReadAt(data, offset).GetValueOrThrow();
-        global::Musoq.Schema.Interpreters.ParseAttempt<Payload> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Payload>.ReadAt(ReadOnlySpan<byte> data, int offset)
+        global::Musoq.Schema.Interpreters.ParseAttempt<Payload> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Payload>.ReadAt(ReadOnlySpan<byte> data, int offset) => __MusoqReadCore(data, offset, null);
+        internal Payload __MusoqReadFresh(ReadOnlySpan<byte> data, int offset = 0)
+        {
+            var value = __MusoqReadCore(data, offset, (Payload)this).GetValueOrThrow();
+            ParsePosition = 0;
+            BitOffset = 0;
+            SetCurrentField(null);
+            return value;
+        }
+
+        private global::Musoq.Schema.Interpreters.ParseAttempt<Payload> __MusoqReadCore(ReadOnlySpan<byte> data, int offset, Payload? __destination)
         {
             Payload? __parsedValue = null;
             try
@@ -533,7 +543,7 @@ namespace Musoq.Generated.Interpreters
                 }
 
                 SetCurrentField(null);
-                __parsedValue = new Payload();
+                __parsedValue = __destination ?? new Payload();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Value");
                 if (base.PrepareByteInputStatus(data, 2)is { } __musoqReadFailure1)

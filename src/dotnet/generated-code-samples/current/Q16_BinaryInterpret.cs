@@ -29,7 +29,7 @@ PhysicalMultiStatement
   PhysicalProject [t.Type as t.Type, t.Length as t.Length]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#test.files() as f]
-      PhysicalInterpretSource [#TlvRecord(f.Content) as t] [byte fields: Value=Discard]
+      PhysicalInterpretSource [#TlvRecord(f.Content) as t] [fresh binary result] [byte fields: Value=Discard]
   PhysicalProject [t.Type as Type, t.Length as Length]
     PhysicalCteRef [ft as ft]
 */
@@ -149,7 +149,7 @@ namespace GeneratedSample_Q16_BinaryInterpret
 
                                     var f = fChunkViewArray[fChunkViewOffset + fIndex];
                                     var _interpreter_TlvRecord = new Musoq.Generated.Interpreters.__MusoqFieldReader0.TlvRecord();
-                                    var tRows = _interpreter_TlvRecord.Interpret(f.Content);
+                                    var tRows = _interpreter_TlvRecord.__MusoqReadFresh(f.Content);
                                     if (tRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -173,7 +173,7 @@ namespace GeneratedSample_Q16_BinaryInterpret
 
                                     var f = fChunkViewList[fChunkViewOffset + fIndex];
                                     var _interpreter_TlvRecord = new Musoq.Generated.Interpreters.__MusoqFieldReader0.TlvRecord();
-                                    var tRows = _interpreter_TlvRecord.Interpret(f.Content);
+                                    var tRows = _interpreter_TlvRecord.__MusoqReadFresh(f.Content);
                                     if (tRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -195,7 +195,7 @@ namespace GeneratedSample_Q16_BinaryInterpret
 
                             var f = fChunk[fIndex];
                             var _interpreter_TlvRecord = new Musoq.Generated.Interpreters.__MusoqFieldReader0.TlvRecord();
-                            var tRows = _interpreter_TlvRecord.Interpret(f.Content);
+                            var tRows = _interpreter_TlvRecord.__MusoqReadFresh(f.Content);
                             if (tRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -448,7 +448,17 @@ namespace Musoq.Generated.Interpreters
             public override string SchemaName => "TlvRecord";
 
             public override TlvRecord InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<TlvRecord>)this).ReadAt(data, offset).GetValueOrThrow();
-            global::Musoq.Schema.Interpreters.ParseAttempt<TlvRecord> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<TlvRecord>.ReadAt(ReadOnlySpan<byte> data, int offset)
+            global::Musoq.Schema.Interpreters.ParseAttempt<TlvRecord> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<TlvRecord>.ReadAt(ReadOnlySpan<byte> data, int offset) => __MusoqReadCore(data, offset, null);
+            internal TlvRecord __MusoqReadFresh(ReadOnlySpan<byte> data, int offset = 0)
+            {
+                var value = __MusoqReadCore(data, offset, (TlvRecord)this).GetValueOrThrow();
+                ParsePosition = 0;
+                BitOffset = 0;
+                SetCurrentField(null);
+                return value;
+            }
+
+            private global::Musoq.Schema.Interpreters.ParseAttempt<TlvRecord> __MusoqReadCore(ReadOnlySpan<byte> data, int offset, TlvRecord? __destination)
             {
                 TlvRecord? __parsedValue = null;
                 try
@@ -459,7 +469,7 @@ namespace Musoq.Generated.Interpreters
                     }
 
                     SetCurrentField(null);
-                    __parsedValue = new TlvRecord();
+                    __parsedValue = __destination ?? new TlvRecord();
                     RecordParsedValue(__parsedValue);
                     SetCurrentField("Type");
                     if (base.PrepareByteInputStatus(data, 1)is { } __musoqReadFailure1)

@@ -8,7 +8,11 @@ namespace Musoq.Evaluator.Visitors;
 
 public partial class InterpreterCodeGenerator
 {
-    private string GenerateBinaryInterpreterClass(BinarySchemaNode schema, InterpretationFieldReaderPlan? reader = null)
+    private string GenerateBinaryInterpreterClass(
+        BinarySchemaNode schema,
+        InterpretationFieldReaderPlan? reader = null,
+        bool supportsFresh = false
+    )
     {
         var plan = BuildBinaryPlan(schema);
 
@@ -62,12 +66,12 @@ public partial class InterpreterCodeGenerator
         builder.Append(GenerateParentContextMembers(className, implementation));
 
         BeginStatusMethod(fullClassName);
-        builder.Append(InterpreterStatusCodeEmitter.BeginBinary(fullClassName));
+        builder.Append(InterpreterStatusCodeEmitter.BeginBinary(fullClassName, supportsFresh));
         builder.Append(StatusCheck("base.InitializeParsePositionStatus(data, offset)"));
         builder.AppendLine("        SetCurrentField(null);");
         builder.AppendLine(
             System.Globalization.CultureInfo.InvariantCulture,
-            $"        __parsedValue = new {fullClassName}();"
+            $"        __parsedValue = {(supportsFresh ? "__destination ?? " : string.Empty)}new {fullClassName}();"
         );
         builder.AppendLine("        RecordParsedValue(__parsedValue);");
         builder.AppendLine();

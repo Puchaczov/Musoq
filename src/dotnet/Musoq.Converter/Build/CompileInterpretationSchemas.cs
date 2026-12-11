@@ -1,6 +1,5 @@
 using System.Threading;
 using Musoq.Evaluator;
-using Musoq.Evaluator.IR.Planning;
 using Musoq.Evaluator.Visitors;
 using Musoq.Evaluator.Visitors.Helpers.InterpretationSchemaDependencyGraph;
 
@@ -31,13 +30,13 @@ public class CompileInterpretationSchemas(BuildChain successor) : BuildChain(suc
 
             if (usedRegistry.Count > 0)
             {
-                // The planner knows which capture slots are consumed. Register the nominal type
-                // now and emit this reader once, with its projection, after physical planning.
-                if (
-                    Successor is TransformTree
-                    && InterpretationFieldReaderPlan.StandaloneCaptureSchema(usedRegistry) is { } capture
-                )
-                    usedRegistry.Schemas[0].GeneratedTypeName = InterpretationCSharpNames.Qualified(capture.Name);
+                // Register nominal types before binding. Emit eligible readers only once,
+                // after physical planning has selected the required entry points.
+                if (Successor is TransformTree && PlannedInterpretationReaders.CanDeferGeneration(usedRegistry))
+                {
+                    foreach (var registration in usedRegistry.Schemas)
+                        registration.GeneratedTypeName = InterpretationCSharpNames.Qualified(registration.Name);
+                }
                 else
                     items.InterpreterSourceCode = GenerateInterpreterSourceCode(
                         usedRegistry,

@@ -163,7 +163,9 @@ public sealed partial class ExecutionCSharpRenderer
                 SyntaxFactory.MemberAccessExpression(
                     SyntaxKind.SimpleMemberAccessExpression,
                     SyntaxFactory.IdentifierName(interpreterVariableName),
-                    SyntaxFactory.IdentifierName(ResolveInterpretMethodName(interpret.Kind))
+                    SyntaxFactory.IdentifierName(
+                        interpret.FreshReadMethod ?? ResolveInterpretMethodName(interpret.Kind)
+                    )
                 )
             )
             .WithArgumentList(

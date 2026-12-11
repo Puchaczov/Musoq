@@ -20,7 +20,7 @@ PhysicalMultiStatement
   PhysicalProject [r.Id as r.Id, p.Value as p.Value, p.Tail as p.Tail]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#perf.rows() as r]
-      PhysicalInterpretSource [#LargePacket(r.Payload) as p] [byte fields: Tail=Length]
+      PhysicalInterpretSource [#LargePacket(r.Payload) as p] [fresh binary result] [byte fields: Tail=Length]
   PhysicalProject [r.Id as Id, p.Value as Value, p.Tail as TailLength]
     PhysicalCteRef [rp as rp]
 */
@@ -144,7 +144,7 @@ namespace GeneratedSample_B27_Binary4KiB_BenchmarkTable
                                     var r = rChunkViewArray[rChunkViewOffset + rIndex];
                                     int rId = r.Id;
                                     var _interpreter_LargePacket = new Musoq.Generated.Interpreters.__MusoqFieldReader0.LargePacket();
-                                    var pRows = _interpreter_LargePacket.Interpret(r.Payload);
+                                    var pRows = _interpreter_LargePacket.__MusoqReadFresh(r.Payload);
                                     if (pRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -169,7 +169,7 @@ namespace GeneratedSample_B27_Binary4KiB_BenchmarkTable
                                     var r = rChunkViewList[rChunkViewOffset + rIndex];
                                     int rId = r.Id;
                                     var _interpreter_LargePacket = new Musoq.Generated.Interpreters.__MusoqFieldReader0.LargePacket();
-                                    var pRows = _interpreter_LargePacket.Interpret(r.Payload);
+                                    var pRows = _interpreter_LargePacket.__MusoqReadFresh(r.Payload);
                                     if (pRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -192,7 +192,7 @@ namespace GeneratedSample_B27_Binary4KiB_BenchmarkTable
                             var r = rChunk[rIndex];
                             int rId = r.Id;
                             var _interpreter_LargePacket = new Musoq.Generated.Interpreters.__MusoqFieldReader0.LargePacket();
-                            var pRows = _interpreter_LargePacket.Interpret(r.Payload);
+                            var pRows = _interpreter_LargePacket.__MusoqReadFresh(r.Payload);
                             if (pRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -429,7 +429,17 @@ namespace Musoq.Generated.Interpreters
             public override string SchemaName => "LargePacket";
 
             public override LargePacket InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<LargePacket>)this).ReadAt(data, offset).GetValueOrThrow();
-            global::Musoq.Schema.Interpreters.ParseAttempt<LargePacket> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<LargePacket>.ReadAt(ReadOnlySpan<byte> data, int offset)
+            global::Musoq.Schema.Interpreters.ParseAttempt<LargePacket> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<LargePacket>.ReadAt(ReadOnlySpan<byte> data, int offset) => __MusoqReadCore(data, offset, null);
+            internal LargePacket __MusoqReadFresh(ReadOnlySpan<byte> data, int offset = 0)
+            {
+                var value = __MusoqReadCore(data, offset, (LargePacket)this).GetValueOrThrow();
+                ParsePosition = 0;
+                BitOffset = 0;
+                SetCurrentField(null);
+                return value;
+            }
+
+            private global::Musoq.Schema.Interpreters.ParseAttempt<LargePacket> __MusoqReadCore(ReadOnlySpan<byte> data, int offset, LargePacket? __destination)
             {
                 LargePacket? __parsedValue = null;
                 try
@@ -440,7 +450,7 @@ namespace Musoq.Generated.Interpreters
                     }
 
                     SetCurrentField(null);
-                    __parsedValue = new LargePacket();
+                    __parsedValue = __destination ?? new LargePacket();
                     RecordParsedValue(__parsedValue);
                     SetCurrentField("Value");
                     if (base.PrepareByteInputStatus(data, 4)is { } __musoqReadFailure1)

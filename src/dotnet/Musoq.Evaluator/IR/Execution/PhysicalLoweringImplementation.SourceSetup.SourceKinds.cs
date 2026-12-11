@@ -26,7 +26,10 @@ internal sealed partial class PhysicalLoweringImplementation
                 interpret.Kind,
                 CreateInterpretArguments(interpret, sourceLookup, cteIndexes),
                 interpret.ApplyKind
-            ),
+            )
+            {
+                FreshReadMethod = interpret.UsesFreshBinaryResult ? BinaryProjectionReader.MethodName : null,
+            },
         ];
     }
 

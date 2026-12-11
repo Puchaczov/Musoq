@@ -22,6 +22,8 @@ public sealed record ExecutionInterpretSource : ExecutionNode
         ApplyKind = applyKind;
     }
 
+    internal string? FreshReadMethod { get; init; }
+
     public ExecutionVariable Rows { get; init; }
     public string SchemaName { get; init; }
     public string InterpreterTypeName { get; init; }
