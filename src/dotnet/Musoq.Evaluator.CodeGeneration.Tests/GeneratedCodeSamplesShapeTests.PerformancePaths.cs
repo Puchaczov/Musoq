@@ -128,6 +128,10 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             .ToArray();
         CollectionAssert.AreEquivalent(expected.Split(','), fields);
         Assert.Contains("p_Tail", code);
-        Assert.Contains("new Musoq.Generated.Interpreters.Entry()", code);
+        Assert.Contains("Tail=Length", code);
+        Assert.Contains("Repeat [b in rp.p.Tail]", code);
+        Assert.Contains("Label=Discard, Number=Discard", code);
+        Assert.Contains(".Entry()", code);
+        Assert.DoesNotContain("Array.Empty<byte>()", code);
     }
 }

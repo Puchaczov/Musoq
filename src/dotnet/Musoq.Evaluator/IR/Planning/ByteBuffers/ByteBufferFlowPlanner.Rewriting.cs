@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using Musoq.Evaluator.IR.Bindings;
@@ -38,6 +39,11 @@ internal sealed partial class ByteBufferFlowPlanner
                 Arguments = source.Arguments.Select(expressions.Visit).ToArray(),
                 FieldReader = CreateReader((PhysicalInterpretSourceNode)node),
             };
+        if (
+            node is PhysicalPropertySourceNode property
+            && _cardinality.GetValueOrDefault(property) is { StoresLength: true }
+        )
+            rewritten = property with { UsesCardinality = true };
         if (rewritten is PhysicalFilterNode filter)
             rewritten = filter with { Predicate = expressions.Visit(filter.Predicate) };
         var columns = rewritten

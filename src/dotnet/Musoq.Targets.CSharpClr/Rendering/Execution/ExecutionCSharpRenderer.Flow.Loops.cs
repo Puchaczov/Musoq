@@ -43,7 +43,14 @@ public sealed partial class ExecutionCSharpRenderer
             yield return cacheDeclaration;
 
         var bodyStatements = new List<StatementSyntax>();
-        if (session.EmitChunkLoopCancellationChecks && !session.SkipInitialLoopCancellationCheck)
+        if (session.EmitChunkLoopCancellationChecks && forEach.UsesCardinality)
+            bodyStatements.Add(
+                CreatePeriodicCancellationCheck(
+                    CreateIdentifierCandidate($"{forEach.Item.Name}Index", 0),
+                    session.SkipInitialLoopCancellationCheck
+                )
+            );
+        else if (session.EmitChunkLoopCancellationChecks && !session.SkipInitialLoopCancellationCheck)
             bodyStatements.Add(QueryEmitter.GenerateCancellationCheck());
 
         bodyStatements.AddRange(
@@ -54,6 +61,24 @@ public sealed partial class ExecutionCSharpRenderer
             )
         );
         bodyStatements.AddRange(RenderScopedBlock(forEach.Body, context).Statements);
+
+        if (forEach.UsesCardinality)
+        {
+            var index = CreateIdentifierCandidate($"{forEach.Item.Name}Index", 0);
+            var counter = SyntaxFactory.IdentifierName(index);
+            yield return StatementEmitter.CreateForLoop(
+                index,
+                0,
+                SyntaxFactory.BinaryExpression(
+                    SyntaxKind.LessThanExpression,
+                    counter,
+                    RenderExpression(forEach.Source, context)
+                ),
+                SyntaxFactory.PrefixUnaryExpression(SyntaxKind.PreIncrementExpression, counter),
+                StatementEmitter.CreateBlock(bodyStatements)
+            );
+            yield break;
+        }
 
         var loop = StatementEmitter.CreateForeach(
             EscapeIdentifier(forEach.Item.Name),

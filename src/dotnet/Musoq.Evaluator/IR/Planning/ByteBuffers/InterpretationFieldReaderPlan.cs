@@ -93,7 +93,39 @@ internal sealed record InterpretationFieldReaderPlan(
                 field is FieldDefinitionNode { Name: not "_", TypeAnnotation: ByteArrayTypeNode }
             );
 
-    internal static HashSet<string> EligibleFields(PhysicalInterpretSourceNode source, SchemaRegistry? registry)
+    // Primitive-only exact children cannot observe or retain the parent reader.
+    private static bool IsIndependentChild(TypeAnnotationNode type, SchemaRegistry registry) =>
+        type
+            is SubstreamTypeNode
+            {
+                Mode: SubstreamMode.Exact,
+                Target: SchemaReferenceTypeNode { TypeArguments.Length: 0 } target
+            }
+        && registry.TryGetSchema(target.SchemaName, out var registration)
+        && registration?.Node is BinarySchemaNode child
+        && BinaryProjectionReader.SupportsFreshResult(child)
+        && child.Fields.All(field => field is FieldDefinitionNode { TypeAnnotation: PrimitiveTypeNode });
+
+    internal static IEnumerable<string> IndependentChildren(
+        PhysicalInterpretSourceNode source,
+        SchemaRegistry? registry
+    )
+    {
+        if (
+            registry is not null
+            && registry.TryGetSchema(source.SchemaName, out var registration)
+            && registration?.Node is BinarySchemaNode schema
+        )
+            foreach (var field in schema.Fields.OfType<FieldDefinitionNode>())
+                if (IsIndependentChild(field.TypeAnnotation, registry))
+                    yield return field.Name;
+    }
+
+    internal static HashSet<string> EligibleFields(
+        PhysicalInterpretSourceNode source,
+        SchemaRegistry? registry,
+        bool allowIndependentChildren
+    )
     {
         if (DelimitedSchema(source, registry) is { } delimited)
             return delimited.Fields.Select(field => field.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -124,6 +156,7 @@ internal sealed record InterpretationFieldReaderPlan(
                             or ByteArrayTypeNode
                             or StringTypeNode { AsTextSchemaName: null }
                         )
+                    && !(allowIndependentChildren && IsIndependentChild(field.TypeAnnotation, registry))
                 )
         )
             return eligible;

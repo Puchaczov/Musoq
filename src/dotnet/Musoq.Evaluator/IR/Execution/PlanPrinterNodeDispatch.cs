@@ -154,7 +154,7 @@ public static partial class ExecutionPlanPrinter
             case ExecutionForEach forEach:
                 builder.AppendLine(
                     CultureInfo.InvariantCulture,
-                    $"{prefix}{FormatForEachName(forEach.Source)} [{forEach.Item.Name} in {FormatExpression(forEach.Source)}]"
+                    $"{prefix}{(forEach.UsesCardinality ? "Repeat" : FormatForEachName(forEach.Source))} [{forEach.Item.Name} in {FormatExpression(forEach.Source)}]"
                 );
                 AppendBlock(builder, forEach.Body, indentation + 2);
                 break;

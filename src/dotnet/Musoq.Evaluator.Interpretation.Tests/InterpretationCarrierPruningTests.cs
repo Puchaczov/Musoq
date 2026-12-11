@@ -24,6 +24,19 @@ public sealed class InterpretationCarrierPruningTests
         """;
 
     [TestMethod]
+    public void InjectedSource_KeepsRealElementContextsForDownstreamCalls()
+    {
+        var inspection = InstanceCreator.CompileForInspection(
+            Query,
+            Guid.NewGuid().ToString(),
+            LibraryExecutionFixture.CreateProvider<PacketInput, PacketLibrary>([new PacketInput()]),
+            new TestsLoggerResolver(),
+            new CompilationOptions(usePrimitiveTypeValidation: false)
+        );
+        Assert.DoesNotContain("Items=Length", inspection.PhysicalPlanText);
+    }
+
+    [TestMethod]
     public void PrunedCarriers_UnusedArrayElement_PreservesExpansionAndInterpretationCounts()
     {
         var input = new PacketInput();

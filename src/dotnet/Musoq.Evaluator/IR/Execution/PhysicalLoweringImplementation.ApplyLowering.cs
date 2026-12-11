@@ -78,6 +78,11 @@ internal sealed partial class PhysicalLoweringImplementation
             );
 
         var variable = CreateSourceVariable(source, shape, cteShapesByName);
+        if (source is PhysicalPropertySourceNode { UsesCardinality: true } property)
+        {
+            var count = CreatePropertySourceExpression(property with { ResultType = typeof(int?) }, sourceLookup);
+            return SourceBuildResult.Success(new JoinSource(source, shape, variable, [], count, [shape], 0));
+        }
         var setup = CreateSourceSetup(
             source,
             shape,

@@ -26,6 +26,13 @@ internal sealed partial class ByteBufferFlowPlanner(
 
     internal PhysicalNode Plan(PhysicalNode root)
     {
+        if (root is PhysicalMultiStatementNode statements)
+        {
+            foreach (var project in statements.Statements.OfType<PhysicalProjectNode>())
+                RegisterUnobservedElements(project);
+            if (_cardinality.Count > 0 && !IsContextFree(root))
+                _cardinality.Clear();
+        }
         var output = Analyze(root, new FlowScope(), new ByteBufferFlowBindings());
         output.RequireComplete();
         foreach (var value in _values.AsEnumerable().Reverse())
@@ -130,6 +137,15 @@ internal sealed partial class ByteBufferFlowPlanner(
                 fields[index] = input.Resolve(column);
                 if (fields[index] is null)
                     input.RequireComplete();
+                continue;
+            }
+            if (
+                expression is ColumnRef child
+                && child.ReturnType == typeof(object)
+                && ReferenceEquals(input.Resolve(child), ByteBufferFlowValue.External)
+            )
+            {
+                fields[index] = ByteBufferFlowValue.External;
                 continue;
             }
             Observe(expression, input, allowFieldLength: true);

@@ -15,5 +15,7 @@ public sealed record PhysicalPropertySourceNode(
     OutputSchema OutputSchema
 ) : PhysicalNode(OutputSchema)
 {
+    internal bool UsesCardinality { get; init; }
+
     public override IReadOnlyList<PhysicalNode> Children { get; } = Array.Empty<PhysicalNode>();
 }

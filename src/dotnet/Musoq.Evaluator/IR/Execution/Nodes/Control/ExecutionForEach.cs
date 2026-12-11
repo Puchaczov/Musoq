@@ -5,6 +5,8 @@ namespace Musoq.Evaluator.IR.Execution;
 public sealed record ExecutionForEach(ExecutionVariable Item, ExecutionExpression Source, ExecutionBlock Body)
     : ExecutionSourceLoop(Item, Source, Body)
 {
+    internal bool UsesCardinality { get; init; }
+
     internal (ExecutionEnsureAggregateGroup Group, ExecutionAggregateSet Set)? GlobalCountAll =>
         Body.Nodes
             is [

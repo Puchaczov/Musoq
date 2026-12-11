@@ -16,6 +16,8 @@ internal sealed partial class ByteBufferFlowPlanner
     {
         if (node is PhysicalInterpretSourceNode interpret)
             return AnalyzeInterpret(interpret, correlated);
+        if (node is PhysicalPropertySourceNode property && TryObserveCardinality(property, correlated))
+            return ByteBufferFlowBindings.Source(property.OutputSchema, property.Alias);
         if (node is PhysicalSchemaScanNode scan)
         {
             foreach (var argument in scan.Arguments)
@@ -80,7 +82,7 @@ internal sealed partial class ByteBufferFlowPlanner
             .CaptureSchema(source, registry)
             ?.Fields.ToDictionary(field => field.Name, field => field.CaptureGroups, StringComparer.OrdinalIgnoreCase);
         System.Collections.Generic.ICollection<string> candidates = captures is null
-            ? InterpretationFieldReaderPlan.EligibleFields(source, registry)
+            ? InterpretationFieldReaderPlan.EligibleFields(source, registry, _cardinality.Count > 0)
             : captures.Keys;
         if (candidates.Count > 0)
         {
@@ -97,6 +99,8 @@ internal sealed partial class ByteBufferFlowPlanner
                 },
                 StringComparer.OrdinalIgnoreCase
             );
+            foreach (var child in InterpretationFieldReaderPlan.IndependentChildren(source, registry))
+                fields[child] = ByteBufferFlowValue.External;
             output.BindParsedFields(source.Alias, fields);
             _parsedFields.Add(source, fields);
         }

@@ -1,5 +1,6 @@
 using System.Linq;
 using Musoq.Evaluator.IR.Expressions;
+using Musoq.Evaluator.IR.Physical.Nodes;
 using Musoq.Evaluator.Utils.Symbols;
 
 namespace Musoq.Evaluator.IR.Execution;
@@ -74,6 +75,8 @@ internal sealed partial class PhysicalLoweringImplementation
         ExecutionExpression? ordinalityIncrementCondition = null
     )
     {
+        if (source.Node is PhysicalPropertySourceNode { UsesCardinality: true })
+            return new ExecutionForEach(source.Variable, source.Rows, loopBody) { UsesCardinality = true };
         return source.OrdinalityVariable == null
                 ? CreateSourceLoop(source.Shape, source.Rows, source.Variable, loopBody)
             : ordinalityIncrementCondition == null
