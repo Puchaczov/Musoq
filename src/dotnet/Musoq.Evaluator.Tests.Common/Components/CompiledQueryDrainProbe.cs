@@ -1,6 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Musoq.Runtime;
 using Musoq.Tests.Common;
 
 namespace Musoq.Evaluator.Tests.Components;

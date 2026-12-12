@@ -9,6 +9,7 @@ using Musoq.Evaluator.Tests.Schema.Basic;
 using Musoq.Evaluator.Tests.Schema.ReadModifiers;
 using Musoq.Parser;
 using Musoq.Parser.Diagnostics;
+using Musoq.Runtime;
 using Musoq.Schema;
 using Musoq.Schema.DataSources;
 using Musoq.Schema.Managers;

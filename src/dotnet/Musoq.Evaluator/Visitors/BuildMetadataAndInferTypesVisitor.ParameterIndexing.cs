@@ -63,7 +63,8 @@ public partial class BuildMetadataAndInferTypesVisitor
             return;
 
         var actualType = index.ReturnType ?? typeof(object);
-        var displayType = actualType is NullNode.NullType ? "null" : EvaluationHelper.GetCastableType(actualType);
+        var displayType =
+            actualType is NullNode.NullType ? "null" : Musoq.Runtime.RuntimeTypeNames.GetCastableType(actualType);
         var location = source.HasSpan ? source : index;
         if (TryReportTypeMismatch($"The index expression requires int, but received {displayType}.", location))
             return;

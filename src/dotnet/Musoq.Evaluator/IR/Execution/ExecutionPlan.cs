@@ -38,7 +38,7 @@ public sealed record ExecutionPlan
         init => _shapes = ExecutionIrCollections.Freeze(value);
     }
 
-    private TimeSpan _regexMatchTimeout = Runtime.RuntimeCacheOptions.DefaultRegexTimeout;
+    private TimeSpan _regexMatchTimeout = Musoq.Runtime.RuntimeCacheOptions.DefaultRegexTimeout;
 
     /// <summary>Gets the finite per-match pattern budget selected before target rendering.</summary>
     public TimeSpan RegexMatchTimeout

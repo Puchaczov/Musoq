@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Musoq.Converter;
 using Musoq.Evaluator;
+using Musoq.Runtime;
 using Musoq.Schema.StructuralInputs;
 using Musoq.Tests.Common;
 

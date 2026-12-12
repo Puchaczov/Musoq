@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using Microsoft.Extensions.Logging;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Musoq.Runtime;
 using Musoq.Runtime.Tables;
 using Musoq.Schema;
 

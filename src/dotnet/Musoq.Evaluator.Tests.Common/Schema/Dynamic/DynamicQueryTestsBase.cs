@@ -5,6 +5,7 @@ using System.Linq;
 using Moq;
 using Musoq.Converter;
 using Musoq.Evaluator.Tests.Components;
+using Musoq.Runtime;
 
 namespace Musoq.Evaluator.Tests.Schema.Dynamic;
 

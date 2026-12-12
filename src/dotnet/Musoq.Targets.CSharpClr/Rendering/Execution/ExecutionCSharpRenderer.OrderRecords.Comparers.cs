@@ -105,7 +105,7 @@ public sealed partial class ExecutionCSharpRenderer
             return $"Nullable.Compare({left}, {right})";
 
         if (!keyType.IsValueType)
-            return $"Comparer<{EvaluationHelper.GetCastableType(keyType)}>.Default.Compare({left}, {right})";
+            return $"Comparer<{Musoq.Runtime.RuntimeTypeNames.GetCastableType(keyType)}>.Default.Compare({left}, {right})";
 
         return $"{left}.CompareTo({right})";
     }

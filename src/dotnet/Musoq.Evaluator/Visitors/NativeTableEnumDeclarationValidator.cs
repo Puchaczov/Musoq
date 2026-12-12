@@ -27,7 +27,7 @@ internal sealed class NativeTableEnumDeclarationValidator(ISchemaProvider provid
         if (nativeEnumType is not { IsEnum: true })
             return;
 
-        var backingType = EvaluationHelper.GetCastableType(Enum.GetUnderlyingType(nativeEnumType));
+        var backingType = Musoq.Runtime.RuntimeTypeNames.GetCastableType(Enum.GetUnderlyingType(nativeEnumType));
         var span = column.Span.IsEmpty ? table.SpanOrEmpty() : column.Span;
         throw new VisitorException(
             nameof(BuildMetadataAndInferTypesVisitor),

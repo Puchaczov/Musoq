@@ -9,6 +9,7 @@ using Musoq.Evaluator.Tests.Schema.Basic;
 using Musoq.Evaluator.Tests.Schema.Multi;
 using Musoq.Evaluator.Tests.Schema.Multi.First;
 using Musoq.Evaluator.Tests.Schema.Multi.Second;
+using Musoq.Runtime;
 using Musoq.Runtime.Tables;
 using Musoq.Schema;
 

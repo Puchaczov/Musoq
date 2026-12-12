@@ -1,5 +1,4 @@
 using Musoq.Parser.Nodes.From;
-using Musoq.Runtime;
 using Musoq.Schema.Exceptions;
 
 namespace Musoq.Evaluator.Diagnostics;

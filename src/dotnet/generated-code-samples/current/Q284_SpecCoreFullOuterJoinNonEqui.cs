@@ -80,9 +80,9 @@ namespace GeneratedSample_Q284_SpecCoreFullOuterJoinNonEqui
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
+    using Musoq.Runtime;
     using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
-    using Musoq.Evaluator.Runtime;
     using Musoq.Schema.DataSources;
     using System.Linq;
 

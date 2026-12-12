@@ -9,6 +9,7 @@ using Musoq.Evaluator;
 using Musoq.Evaluator.Exceptions;
 using Musoq.Evaluator.IR.CodeGeneration;
 using Musoq.Parser.Diagnostics;
+using Musoq.Runtime;
 using Musoq.Runtime.Exceptions;
 using Musoq.Schema;
 using static Musoq.Converter.Tests.TwoModeTestFixtures;

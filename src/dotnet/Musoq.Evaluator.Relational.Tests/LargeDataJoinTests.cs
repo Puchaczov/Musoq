@@ -6,6 +6,7 @@ using Musoq.Converter;
 using Musoq.Evaluator.Tests.Schema.Multi;
 using Musoq.Evaluator.Tests.Schema.Multi.First;
 using Musoq.Evaluator.Tests.Schema.Multi.Second;
+using Musoq.Runtime;
 using Musoq.Schema;
 
 namespace Musoq.Evaluator.Tests;

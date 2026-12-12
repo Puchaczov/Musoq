@@ -8,6 +8,7 @@ using System.Threading;
 using Musoq.Converter.Build;
 using Musoq.Evaluator;
 using Musoq.Parser.Diagnostics;
+using Musoq.Runtime;
 using Musoq.Schema;
 using Musoq.Targets.CSharpClr;
 

@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Musoq.Benchmarks.Scenarios;
 using Musoq.Converter;
 using Musoq.Evaluator;
+using Musoq.Runtime;
 using Musoq.Schema;
 
 namespace Musoq.Benchmarks;

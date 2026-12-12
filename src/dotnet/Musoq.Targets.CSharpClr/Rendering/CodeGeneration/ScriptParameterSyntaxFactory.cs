@@ -94,7 +94,7 @@ internal static class ScriptParameterSyntaxFactory
 
     public static TypeSyntax CreateTypeSyntax(Type type)
     {
-        return SyntaxFactory.ParseTypeName(EvaluationHelper.GetCastableType(type));
+        return SyntaxFactory.ParseTypeName(Musoq.Runtime.RuntimeTypeNames.GetCastableType(type));
     }
 
     private static ObjectCreationExpressionSyntax CreateDefinitionCreation(ScriptParameterDefinition definition)

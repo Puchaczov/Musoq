@@ -45,7 +45,7 @@ internal sealed class RLikeSimpleMatcher(
         };
 
     public static RLikeSimpleMatcher? TryCreate(string pattern) =>
-        TryCreate(pattern, Runtime.RuntimeCacheOptions.DefaultRegexTimeout);
+        TryCreate(pattern, Musoq.Runtime.RuntimeCacheOptions.DefaultRegexTimeout);
 
     public static RLikeSimpleMatcher? TryCreate(string pattern, TimeSpan timeout)
     {

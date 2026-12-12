@@ -9,6 +9,7 @@ using Musoq.Evaluator;
 using Musoq.Evaluator.IR.CodeGeneration;
 using Musoq.Evaluator.IR.Execution.Portability;
 using Musoq.Evaluator.Utils;
+using Musoq.Runtime;
 
 namespace Musoq.Converter.Tests;
 

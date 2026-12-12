@@ -167,6 +167,6 @@ internal sealed class TypedOutputBinding
 
     private static TypeSyntax CreateTypeSyntax(Type type)
     {
-        return SyntaxFactory.ParseTypeName(EvaluationHelper.GetCastableType(type));
+        return SyntaxFactory.ParseTypeName(Musoq.Runtime.RuntimeTypeNames.GetCastableType(type));
     }
 }

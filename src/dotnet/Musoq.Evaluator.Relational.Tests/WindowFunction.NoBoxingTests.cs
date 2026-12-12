@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator.Tests.Schema.Basic;
+using Musoq.Runtime;
 using static Musoq.Evaluator.Tests.GeneratedExecutionIlInspection;
 
 namespace Musoq.Evaluator.Tests;

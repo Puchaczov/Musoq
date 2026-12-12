@@ -1,0 +1,18 @@
+using System.Threading;
+using System.Threading.Tasks;
+using Musoq.Runtime.Tables;
+
+namespace Musoq.Runtime;
+
+/// <summary>
+///     Runtime contract for generated queries that materialize a table result.
+/// </summary>
+public interface ITableRunnable : IQueryRunnable
+{
+    Table Run(CancellationToken token);
+
+    Task<Table> RunAsync(CancellationToken token)
+    {
+        return Task.Run(() => Run(token), token);
+    }
+}

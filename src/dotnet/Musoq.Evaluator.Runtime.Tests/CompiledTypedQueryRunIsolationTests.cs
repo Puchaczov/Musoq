@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Musoq.Runtime;
 using Musoq.Schema;
 using Musoq.Tests.Common;
 

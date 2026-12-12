@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator.Exceptions;
 using Musoq.Parser.Diagnostics;
+using Musoq.Runtime;
 using Musoq.Runtime.Exceptions;
 using Musoq.Schema;
 

@@ -11,6 +11,7 @@ using Musoq.Evaluator.Helpers;
 using Musoq.Evaluator.Tests.Schema.EnvironmentVariable;
 using Musoq.Evaluator.Visitors;
 using Musoq.Parser.Lexing;
+using Musoq.Runtime;
 using Musoq.Schema.DataSources;
 using Musoq.Schema.Managers;
 using Musoq.Schema.Reflection;

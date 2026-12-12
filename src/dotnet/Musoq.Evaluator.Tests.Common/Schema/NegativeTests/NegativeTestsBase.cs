@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using Musoq.Converter;
 using Musoq.Evaluator.Tests.Components;
+using Musoq.Runtime;
 using Musoq.Schema;
 
 namespace Musoq.Evaluator.Tests.Schema.NegativeTests;

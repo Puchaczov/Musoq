@@ -10,6 +10,7 @@ using Musoq.Evaluator.Exceptions;
 using Musoq.Evaluator.Helpers;
 using Musoq.Evaluator.IR.Expressions;
 using Musoq.Evaluator.Tests.Schema.Basic;
+using Musoq.Runtime;
 using Musoq.Runtime.Tables;
 using Musoq.Schema;
 using Musoq.Schema.DataSources;
@@ -266,79 +267,88 @@ public class EvaluationHelperTests
     [TestMethod]
     public void RemapPrimitiveTypesTest()
     {
-        Assert.AreEqual("System.Byte", EvaluationHelper.RemapPrimitiveTypes("byte"));
-        Assert.AreEqual("System.SByte", EvaluationHelper.RemapPrimitiveTypes("sbyte"));
+        Assert.AreEqual("System.Byte", Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypes("byte"));
+        Assert.AreEqual("System.SByte", Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypes("sbyte"));
 
-        Assert.AreEqual("System.Int16", EvaluationHelper.RemapPrimitiveTypes("short"));
-        Assert.AreEqual("System.Int32", EvaluationHelper.RemapPrimitiveTypes("int"));
-        Assert.AreEqual("System.Int64", EvaluationHelper.RemapPrimitiveTypes("long"));
+        Assert.AreEqual("System.Int16", Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypes("short"));
+        Assert.AreEqual("System.Int32", Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypes("int"));
+        Assert.AreEqual("System.Int64", Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypes("long"));
 
-        Assert.AreEqual("System.UInt16", EvaluationHelper.RemapPrimitiveTypes("ushort"));
-        Assert.AreEqual("System.UInt32", EvaluationHelper.RemapPrimitiveTypes("uint"));
-        Assert.AreEqual("System.UInt64", EvaluationHelper.RemapPrimitiveTypes("ulong"));
+        Assert.AreEqual("System.UInt16", Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypes("ushort"));
+        Assert.AreEqual("System.UInt32", Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypes("uint"));
+        Assert.AreEqual("System.UInt64", Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypes("ulong"));
 
-        Assert.AreEqual("System.String", EvaluationHelper.RemapPrimitiveTypes("string"));
+        Assert.AreEqual("System.String", Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypes("string"));
 
-        Assert.AreEqual("System.Char", EvaluationHelper.RemapPrimitiveTypes("char"));
+        Assert.AreEqual("System.Char", Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypes("char"));
 
-        Assert.AreEqual("System.Boolean", EvaluationHelper.RemapPrimitiveTypes("bool"));
-        Assert.AreEqual("System.Boolean", EvaluationHelper.RemapPrimitiveTypes("boolean"));
-        Assert.AreEqual("System.Boolean", EvaluationHelper.RemapPrimitiveTypes("bit"));
+        Assert.AreEqual("System.Boolean", Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypes("bool"));
+        Assert.AreEqual("System.Boolean", Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypes("boolean"));
+        Assert.AreEqual("System.Boolean", Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypes("bit"));
 
-        Assert.AreEqual("System.Single", EvaluationHelper.RemapPrimitiveTypes("float"));
-        Assert.AreEqual("System.Double", EvaluationHelper.RemapPrimitiveTypes("double"));
+        Assert.AreEqual("System.Single", Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypes("float"));
+        Assert.AreEqual("System.Double", Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypes("double"));
 
-        Assert.AreEqual("System.Decimal", EvaluationHelper.RemapPrimitiveTypes("decimal"));
-        Assert.AreEqual("System.Decimal", EvaluationHelper.RemapPrimitiveTypes("money"));
+        Assert.AreEqual("System.Decimal", Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypes("decimal"));
+        Assert.AreEqual("System.Decimal", Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypes("money"));
 
-        Assert.AreEqual("System.Object", EvaluationHelper.RemapPrimitiveTypes("object"));
+        Assert.AreEqual("System.Object", Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypes("object"));
 
-        Assert.AreEqual("System.DateTime", EvaluationHelper.RemapPrimitiveTypes("datetime"));
-        Assert.AreEqual("System.DateTimeOffset", EvaluationHelper.RemapPrimitiveTypes("datetimeoffset"));
-        Assert.AreEqual("System.TimeSpan", EvaluationHelper.RemapPrimitiveTypes("timespan"));
+        Assert.AreEqual("System.DateTime", Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypes("datetime"));
+        Assert.AreEqual("System.DateTimeOffset", Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypes("datetimeoffset"));
+        Assert.AreEqual("System.TimeSpan", Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypes("timespan"));
 
-        Assert.AreEqual("System.Guid", EvaluationHelper.RemapPrimitiveTypes("guid"));
+        Assert.AreEqual("System.Guid", Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypes("guid"));
 
-        Assert.AreEqual("System.SomeType", EvaluationHelper.RemapPrimitiveTypes("System.SomeType"));
+        Assert.AreEqual("System.SomeType", Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypes("System.SomeType"));
     }
 
     [TestMethod]
     public void RemapPrimitiveTypeAsNullableTest()
     {
-        Assert.AreEqual(typeof(byte?), EvaluationHelper.RemapPrimitiveTypeAsNullable("System.Byte"));
-        Assert.AreEqual(typeof(sbyte?), EvaluationHelper.RemapPrimitiveTypeAsNullable("System.SByte"));
-        Assert.AreEqual(typeof(short?), EvaluationHelper.RemapPrimitiveTypeAsNullable("System.Int16"));
-        Assert.AreEqual(typeof(int?), EvaluationHelper.RemapPrimitiveTypeAsNullable("System.Int32"));
-        Assert.AreEqual(typeof(long?), EvaluationHelper.RemapPrimitiveTypeAsNullable("System.Int64"));
-        Assert.AreEqual(typeof(ushort?), EvaluationHelper.RemapPrimitiveTypeAsNullable("System.UInt16"));
-        Assert.AreEqual(typeof(uint?), EvaluationHelper.RemapPrimitiveTypeAsNullable("System.UInt32"));
-        Assert.AreEqual(typeof(ulong?), EvaluationHelper.RemapPrimitiveTypeAsNullable("System.UInt64"));
-        Assert.AreEqual(typeof(string), EvaluationHelper.RemapPrimitiveTypeAsNullable("System.String"));
-        Assert.AreEqual(typeof(char?), EvaluationHelper.RemapPrimitiveTypeAsNullable("System.Char"));
-        Assert.AreEqual(typeof(bool?), EvaluationHelper.RemapPrimitiveTypeAsNullable("System.Boolean"));
-        Assert.AreEqual(typeof(float?), EvaluationHelper.RemapPrimitiveTypeAsNullable("System.Single"));
-        Assert.AreEqual(typeof(double?), EvaluationHelper.RemapPrimitiveTypeAsNullable("System.Double"));
-        Assert.AreEqual(typeof(decimal?), EvaluationHelper.RemapPrimitiveTypeAsNullable("System.Decimal"));
-        Assert.AreEqual(typeof(object), EvaluationHelper.RemapPrimitiveTypeAsNullable("System.Object"));
-        Assert.AreEqual(typeof(DateTime?), EvaluationHelper.RemapPrimitiveTypeAsNullable("System.DateTime"));
+        Assert.AreEqual(typeof(byte?), Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypeAsNullable("System.Byte"));
+        Assert.AreEqual(typeof(sbyte?), Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypeAsNullable("System.SByte"));
+        Assert.AreEqual(typeof(short?), Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypeAsNullable("System.Int16"));
+        Assert.AreEqual(typeof(int?), Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypeAsNullable("System.Int32"));
+        Assert.AreEqual(typeof(long?), Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypeAsNullable("System.Int64"));
+        Assert.AreEqual(typeof(ushort?), Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypeAsNullable("System.UInt16"));
+        Assert.AreEqual(typeof(uint?), Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypeAsNullable("System.UInt32"));
+        Assert.AreEqual(typeof(ulong?), Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypeAsNullable("System.UInt64"));
+        Assert.AreEqual(typeof(string), Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypeAsNullable("System.String"));
+        Assert.AreEqual(typeof(char?), Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypeAsNullable("System.Char"));
+        Assert.AreEqual(typeof(bool?), Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypeAsNullable("System.Boolean"));
+        Assert.AreEqual(typeof(float?), Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypeAsNullable("System.Single"));
+        Assert.AreEqual(typeof(double?), Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypeAsNullable("System.Double"));
+        Assert.AreEqual(
+            typeof(decimal?),
+            Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypeAsNullable("System.Decimal")
+        );
+        Assert.AreEqual(typeof(object), Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypeAsNullable("System.Object"));
+        Assert.AreEqual(
+            typeof(DateTime?),
+            Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypeAsNullable("System.DateTime")
+        );
         Assert.AreEqual(
             typeof(DateTimeOffset?),
-            EvaluationHelper.RemapPrimitiveTypeAsNullable("System.DateTimeOffset")
+            Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypeAsNullable("System.DateTimeOffset")
         );
-        Assert.AreEqual(typeof(TimeSpan?), EvaluationHelper.RemapPrimitiveTypeAsNullable("System.TimeSpan"));
-        Assert.AreEqual(typeof(Guid?), EvaluationHelper.RemapPrimitiveTypeAsNullable("System.Guid"));
+        Assert.AreEqual(
+            typeof(TimeSpan?),
+            Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypeAsNullable("System.TimeSpan")
+        );
+        Assert.AreEqual(typeof(Guid?), Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypeAsNullable("System.Guid"));
     }
 
     [TestMethod]
     public void RemapPrimitiveTypeAsNullable_WhenTypeIsUnknown_ShouldReturnNull()
     {
-        Assert.IsNull(EvaluationHelper.RemapPrimitiveTypeAsNullable("System.DoesNotExist"));
+        Assert.IsNull(Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypeAsNullable("System.DoesNotExist"));
     }
 
     [TestMethod]
     public void RemapPrimitiveTypes_WhenTypeNameIsNull_ShouldThrow()
     {
-        Assert.Throws<ArgumentNullException>(() => EvaluationHelper.RemapPrimitiveTypes(null!));
+        Assert.Throws<ArgumentNullException>(() => Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypes(null!));
     }
 
     [TestMethod]

@@ -4,6 +4,7 @@ using Musoq.Converter;
 using Musoq.Converter.Build;
 using Musoq.Evaluator.Tests.Components;
 using Musoq.Evaluator.Tests.Schema.Basic;
+using Musoq.Runtime;
 using Musoq.Schema;
 
 namespace Musoq.Evaluator.Tests.Schema.EnvironmentVariable;

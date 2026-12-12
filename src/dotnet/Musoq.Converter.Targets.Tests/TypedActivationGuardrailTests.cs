@@ -51,8 +51,8 @@ public sealed class TypedActivationGuardrailTests
     {
         var root = FindRepositoryRoot();
         var converterRoot = Path.Combine(root, "src", "dotnet", "Musoq.Converter");
-        var evaluatorRoot = Path.Combine(root, "src", "dotnet", "Musoq.Evaluator");
-        var directTypedQuery = File.ReadAllText(Path.Combine(evaluatorRoot, "CompiledTypedQuery.cs"));
+        var runtimeRoot = Path.Combine(root, "src", "dotnet", "Musoq.Runtime");
+        var directTypedQuery = File.ReadAllText(Path.Combine(runtimeRoot, "CompiledTypedQuery.cs"));
         var directProfileQuery = File.ReadAllText(Path.Combine(converterRoot, "CompiledTypedProfileQuery.cs"));
         var publicTypedQuery = File.ReadAllText(Path.Combine(converterRoot, "PublicCompiledTypedQuery.cs"));
         var publicProfileQuery = File.ReadAllText(Path.Combine(converterRoot, "PublicCompiledTypedProfileQuery.cs"));

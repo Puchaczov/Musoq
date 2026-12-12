@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator;
+using Musoq.Runtime;
 using static Musoq.Converter.Tests.TwoModeTestFixtures;
 using City = Musoq.Converter.Tests.TwoModeTestFixtures.NameRow;
 using CityCountDto = Musoq.Converter.Tests.TwoModeTestFixtures.CityCountDto;

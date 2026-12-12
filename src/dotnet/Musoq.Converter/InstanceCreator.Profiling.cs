@@ -1,6 +1,8 @@
 using System.Threading;
 using Musoq.Evaluator;
 using Musoq.Evaluator.Diagnostics;
+using Musoq.Runtime;
+using Musoq.Runtime.Diagnostics;
 using Musoq.Schema;
 
 namespace Musoq.Converter;

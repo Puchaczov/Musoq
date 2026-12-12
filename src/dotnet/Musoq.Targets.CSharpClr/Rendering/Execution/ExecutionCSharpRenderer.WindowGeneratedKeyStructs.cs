@@ -245,7 +245,7 @@ public sealed partial class ExecutionCSharpRenderer
 
     private static string CreateGeneratedKeyTypeName(Type type)
     {
-        return EvaluationHelper.GetCastableType(type);
+        return Musoq.Runtime.RuntimeTypeNames.GetCastableType(type);
     }
 
     private static string CreateGeneratedKeyTypeName(ExecutionTypeRef type) =>

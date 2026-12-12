@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Musoq.Runtime;
 
 namespace Musoq.Evaluator.Tests.Architecture;
 
@@ -40,7 +41,7 @@ public sealed class BuildConfigurationGuardrailTests
         Assert.IsTrue(sampleFiles.All(file => RepositorySourceScan.IsGeneratedCodeSample(repositoryRoot, file)));
         Assert.IsFalse(productionFiles.Any(file => RepositorySourceScan.IsGeneratedCodeSample(repositoryRoot, file)));
         Assert.Contains(
-            Path.Combine(repositoryRoot, "src", "dotnet", "Musoq.Evaluator", "CompiledQuery.cs"),
+            Path.Combine(repositoryRoot, "src", "dotnet", "Musoq.Runtime", "CompiledQuery.cs"),
             productionFiles
         );
     }

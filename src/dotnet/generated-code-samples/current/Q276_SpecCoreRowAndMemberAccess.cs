@@ -62,9 +62,9 @@ namespace GeneratedSample_Q276_SpecCoreRowAndMemberAccess
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
+    using Musoq.Runtime;
     using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
-    using Musoq.Evaluator.Runtime;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -112,7 +112,7 @@ namespace GeneratedSample_Q276_SpecCoreRowAndMemberAccess
             QueryProgressEventHandler OnQueryProgress = QueryProgress;
             var __musoqProgressContext = OnQueryProgress == null ? null : new QueryRunContext(token, queryProgress: OnQueryProgress, sender: this, queryId: "compiled");
             Action<string, QueryPhase> OnPhaseChanged = this.OnPhaseChanged;
-            var stats = new Musoq.Evaluator.AmendableQueryStats();
+            var stats = new Musoq.Runtime.AmendableQueryStats();
             try
             {
                 var __musoqExecutionState = ExecutionState.Capture(TypedParameters);

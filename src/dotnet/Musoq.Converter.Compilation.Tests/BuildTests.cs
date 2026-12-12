@@ -391,7 +391,7 @@ public class BuildTests
         );
     }
 
-    private static Evaluator.CompiledTypedQuery<DualDto> LoadDualArtifact(ICompiledTypedQueryArtifact artifact)
+    private static Runtime.CompiledTypedQuery<DualDto> LoadDualArtifact(ICompiledTypedQueryArtifact artifact)
     {
         return InstanceCreator.LoadTypedArtifact<DualDto>(
             artifact,
@@ -462,9 +462,9 @@ public class BuildTests
 
         public IReadOnlyDictionary<string, SourceExecutionPlan> SourceExecutionPlans => inner.SourceExecutionPlans;
 
-        public IReadOnlyList<Evaluator.ScriptParameterDefinition> ParameterDefinitions => inner.ParameterDefinitions;
+        public IReadOnlyList<Runtime.ScriptParameterDefinition> ParameterDefinitions => inner.ParameterDefinitions;
 
-        public IReadOnlyList<Evaluator.ScriptParameterContract> ParameterContracts => inner.ParameterContracts;
+        public IReadOnlyList<Runtime.ScriptParameterContract> ParameterContracts => inner.ParameterContracts;
 
         public IReadOnlyList<TypedArtifactSourceSlotIdentity> SourceSlotIdentities => inner.SourceSlotIdentities;
     }

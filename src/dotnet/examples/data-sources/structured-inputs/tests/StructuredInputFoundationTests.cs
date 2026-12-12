@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Musoq.Converter;
 using Musoq.Evaluator;
 using Musoq.Evaluator.Exceptions;
+using Musoq.Runtime;
 using Musoq.Runtime.Exceptions;
 using Musoq.Schema.Optimization;
 using Musoq.Tests.Common;

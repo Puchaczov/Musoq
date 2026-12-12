@@ -6,6 +6,7 @@ using Musoq.Evaluator.Exceptions;
 using Musoq.Evaluator.Tests.Components;
 using Musoq.Evaluator.Tests.Fixtures;
 using Musoq.Evaluator.Tests.Schema.LibraryExecution;
+using Musoq.Runtime;
 using Musoq.Runtime.Exceptions;
 
 namespace Musoq.Evaluator.Tests;

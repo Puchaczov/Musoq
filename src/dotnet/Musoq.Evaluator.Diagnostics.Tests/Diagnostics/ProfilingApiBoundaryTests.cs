@@ -6,6 +6,8 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator.Diagnostics;
 using Musoq.Evaluator.Runtime;
+using Musoq.Runtime;
+using Musoq.Runtime.Diagnostics;
 using Musoq.Runtime.Tables;
 using Musoq.Schema;
 

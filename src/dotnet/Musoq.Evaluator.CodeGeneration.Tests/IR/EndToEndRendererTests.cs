@@ -14,6 +14,7 @@ using Musoq.Evaluator.IR.Execution;
 using Musoq.Evaluator.Runtime;
 using Musoq.Evaluator.Tests.Components;
 using Musoq.Evaluator.Tests.Schema.Basic;
+using Musoq.Runtime;
 using Musoq.Runtime.Tables;
 using Musoq.Schema;
 using Musoq.Targets.CSharpClr.Rendering.CodeGeneration;

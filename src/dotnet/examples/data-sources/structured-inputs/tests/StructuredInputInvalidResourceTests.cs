@@ -4,6 +4,7 @@ using Musoq.Converter;
 using Musoq.Evaluator;
 using Musoq.Evaluator.Exceptions;
 using Musoq.Parser.Diagnostics;
+using Musoq.Runtime;
 using Musoq.Runtime.Exceptions;
 
 namespace Musoq.Examples.DataSources.StructuredInputs.Tests;

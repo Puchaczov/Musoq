@@ -6,6 +6,7 @@ using Musoq.Converter;
 using Musoq.Evaluator.Tests.Components;
 using Musoq.Evaluator.Tests.Schema.Basic;
 using Musoq.Evaluator.Tests.Schema.Wildcard;
+using Musoq.Runtime;
 
 namespace Musoq.Evaluator.Tests;
 

@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.Threading;
 using Musoq.Evaluator;
 using Musoq.Evaluator.Diagnostics;
+using Musoq.Runtime;
+using Musoq.Runtime.Diagnostics;
 using Musoq.Runtime.Tables;
 using Musoq.Schema;
 

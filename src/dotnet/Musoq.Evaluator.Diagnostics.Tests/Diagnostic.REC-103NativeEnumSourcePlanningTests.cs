@@ -6,6 +6,7 @@ using Musoq.Converter;
 using Musoq.Evaluator.Tests.Schema.Generic;
 using Musoq.Evaluator.Tests.Schema.QueryRows;
 using Musoq.Parser.Diagnostics;
+using Musoq.Runtime;
 using Musoq.Schema;
 using Musoq.Schema.DataSources;
 using Musoq.Schema.Managers;

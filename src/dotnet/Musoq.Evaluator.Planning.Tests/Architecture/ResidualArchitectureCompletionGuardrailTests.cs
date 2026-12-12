@@ -11,6 +11,7 @@ using Musoq.Evaluator.IR.Execution;
 using Musoq.Evaluator.Runtime;
 using Musoq.Evaluator.Utils;
 using Musoq.Evaluator.Visitors;
+using Musoq.Runtime;
 
 namespace Musoq.Evaluator.Tests.Architecture;
 

@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Musoq.Converter.Build;
 using Musoq.Evaluator;
 using Musoq.Parser.Diagnostics;
+using Musoq.Runtime;
 using Musoq.Schema;
 using EvaluatorCompilationOptions = Musoq.Evaluator.CompilationOptions;
 using ParserDiagnostic = Musoq.Parser.Diagnostics.Diagnostic;

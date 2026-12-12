@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Musoq.Converter;
 using Musoq.Evaluator.Tests.Components;
+using Musoq.Runtime;
 
 namespace Musoq.Evaluator.Tests.Schema.Unknown;
 

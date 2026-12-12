@@ -7,6 +7,7 @@ using Musoq.Converter.Tests.Components;
 using Musoq.Converter.Tests.Schema;
 using Musoq.Evaluator;
 using Musoq.Plugins;
+using Musoq.Runtime;
 using Musoq.Targets.TestPortable;
 
 namespace Musoq.Converter.Tests;

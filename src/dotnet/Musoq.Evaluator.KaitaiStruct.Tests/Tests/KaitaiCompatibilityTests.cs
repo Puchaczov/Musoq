@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Musoq.Converter;
 using Musoq.Evaluator.KaitaiStruct.Tests.Infrastructure;
+using Musoq.Runtime;
 
 [assembly: DoNotParallelize]
 

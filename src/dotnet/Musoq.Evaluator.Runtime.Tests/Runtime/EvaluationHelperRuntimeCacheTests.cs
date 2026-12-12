@@ -6,6 +6,7 @@ using Musoq.Evaluator.Helpers;
 using Musoq.Evaluator.Runtime;
 using Musoq.Evaluator.Tests.Architecture;
 using Musoq.Evaluator.Visitors;
+using Musoq.Runtime;
 
 namespace Musoq.Evaluator.Tests.Runtime;
 
@@ -44,7 +45,7 @@ public sealed class EvaluationHelperRuntimeCacheTests
     public void RemainingTypeKeyedCaches_ShouldUseWeakBoundedRuntimeCache()
     {
         var castable = CompilerContractSymbols
-            .For(typeof(EvaluationHelper))
+            .For(typeof(RuntimeTypeNames))
             .GetField("CastableTypeCache", BindingFlags.NonPublic | BindingFlags.Static);
         Assert.IsNotNull(castable);
         Assert.IsTrue(

@@ -5,6 +5,7 @@ using Musoq.Evaluator.Visitors;
 using Musoq.Parser;
 using Musoq.Parser.Nodes;
 using Musoq.Parser.Tokens;
+using Musoq.Runtime;
 
 namespace Musoq.Evaluator.Tests;
 

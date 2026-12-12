@@ -79,7 +79,7 @@ internal static class StructuralInputLimitSyntaxFactory
             ?? throw new InvalidOperationException("A structural limit helper requires binding metadata.");
         var valueType = conversion.TargetType.RequireClrType();
         var descriptor = Musoq.Schema.StructuralInputs.StructuralTypeDescriptor.FromClrType(valueType);
-        var valueTypeText = EvaluationHelper.GetCastableType(valueType);
+        var valueTypeText = Musoq.Runtime.RuntimeTypeNames.GetCastableType(valueType);
         var lines = new List<string>
         {
             "token.ThrowIfCancellationRequested();",
@@ -227,7 +227,7 @@ internal static class StructuralInputLimitSyntaxFactory
         else
         {
             state.Lines.Add(
-                $"var {collection} = (System.Collections.Generic.IReadOnlyList<{EvaluationHelper.GetCastableType(elementType)}>){expression};"
+                $"var {collection} = (System.Collections.Generic.IReadOnlyList<{Musoq.Runtime.RuntimeTypeNames.GetCastableType(elementType)}>){expression};"
             );
             state.Lines.Add($"var {count} = {collection}.Count;");
         }

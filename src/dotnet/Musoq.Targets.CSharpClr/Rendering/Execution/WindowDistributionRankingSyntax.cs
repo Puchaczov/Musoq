@@ -47,7 +47,7 @@ internal static class WindowDistributionRankingSyntax
         if (ExecutionCSharpRenderer.HasGeneratedWindowKeyType(orderKeys))
             return $"{orderKeys.Variable.Name}[{leftIndex}].PeerEquals({orderKeys.Variable.Name}[{rightIndex}])";
 
-        var elementTypeName = EvaluationHelper.GetCastableType(
+        var elementTypeName = Musoq.Runtime.RuntimeTypeNames.GetCastableType(
             ExecutionCSharpRenderer.GetArrayElementType(orderKeys.Variable)
         );
         return $"System.Collections.Generic.EqualityComparer<{elementTypeName}>.Default.Equals({orderKeys.Variable.Name}[{leftIndex}], {orderKeys.Variable.Name}[{rightIndex}])";
@@ -77,7 +77,7 @@ internal static class WindowDistributionRankingSyntax
     {
         var operation = ranking.LibraryGet ?? throw UnsupportedShape.Of("Ranking requires a library operation.");
         var method = operation.RequireClrMethod();
-        var kernelName = EvaluationHelper.GetCastableType(method.DeclaringType!);
+        var kernelName = Musoq.Runtime.RuntimeTypeNames.GetCastableType(method.DeclaringType!);
         var contextName = $"{ranking.Results.Name}Context";
         var context =
             $"                        var {contextName} = new Musoq.Plugins.WindowRankingContext({names.PeerIndex}, {names.PeerStart}, {names.PeerEnd}, {names.DenseRank}, {names.PartitionCount}, token);"

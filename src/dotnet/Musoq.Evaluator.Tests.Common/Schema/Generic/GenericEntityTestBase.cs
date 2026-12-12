@@ -7,6 +7,7 @@ using Musoq.Converter.Build;
 using Musoq.Converter.Exceptions;
 using Musoq.Evaluator.Tests.Components;
 using Musoq.Plugins;
+using Musoq.Runtime;
 using Musoq.Schema;
 
 namespace Musoq.Evaluator.Tests.Schema.Generic;

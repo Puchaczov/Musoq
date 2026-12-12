@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator.IR.Optimization;
+using Musoq.Runtime;
 using Musoq.Targets.CSharpClr.Optimization.Codegen;
 
 namespace Musoq.Evaluator.Tests.IR;
@@ -51,7 +52,7 @@ public sealed class AllocationRendererTests
 
     [TestMethod]
     [DynamicData(nameof(Cases))]
-    public void NamespaceScan_ShouldMatchPreviousMemberSearches(string source)
+    public void NamespaceScan_ShouldMatchOptionalImports(string source)
     {
         var members = SyntaxFactory
             .ParseCompilationUnit(source)
@@ -59,7 +60,7 @@ public sealed class AllocationRendererTests
             .Single()
             .Members.Cast<SyntaxNode>()
             .ToArray();
-        var expected = PreviousNamespaces(members);
+        var expected = OptionalNamespaces(members);
 
         var actual = CompiledQueryClassRenderer.DetectNamespaces(members);
 
@@ -112,17 +113,12 @@ public sealed class AllocationRendererTests
                 )
         );
 
-    private static int PreviousNamespaces(IReadOnlyList<SyntaxNode> members)
+    private static int OptionalNamespaces(IReadOnlyList<SyntaxNode> members)
     {
         var frozen = members.Any(node =>
             node.DescendantNodesAndSelf()
                 .OfType<GenericNameSyntax>()
                 .Any(name => name.Identifier.ValueText == "FrozenSet")
-        );
-        var rows = members.Any(node =>
-            node.DescendantNodesAndSelf()
-                .OfType<SimpleNameSyntax>()
-                .Any(name => name.Identifier.ValueText is "QueryRows" or "QueryTableEnumerable" or "QueryEnumerable")
         );
         var structural = members.Any(node =>
             node.DescendantNodesAndSelf()
@@ -135,6 +131,6 @@ public sealed class AllocationRendererTests
                             or "StructuralValue"
                 )
         );
-        return (frozen ? 1 : 0) | (rows ? 2 : 0) | (structural ? 4 : 0);
+        return (frozen ? 1 : 0) | (structural ? 4 : 0);
     }
 }

@@ -4,6 +4,7 @@ using System.Linq;
 using Musoq.Converter.Build;
 using Musoq.Evaluator;
 using Musoq.Parser.Diagnostics;
+using Musoq.Runtime;
 
 namespace Musoq.Converter;
 

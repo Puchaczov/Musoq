@@ -19,11 +19,11 @@ internal sealed partial class PhysicalLoweringImplementation
                 return registration.GeneratedTypeName;
 
             if (registration.GeneratedType != null)
-                return EvaluationHelper.GetCastableType(registration.GeneratedType);
+                return Musoq.Runtime.RuntimeTypeNames.GetCastableType(registration.GeneratedType);
         }
 
         if (interpret.ResultType != typeof(object) && !IsRowSourceType(interpret.ResultType))
-            return EvaluationHelper.GetCastableType(interpret.ResultType);
+            return Musoq.Runtime.RuntimeTypeNames.GetCastableType(interpret.ResultType);
 
         throw new NotSupportedException(
             $"Execution IR interpret-source lowering cannot resolve interpreter type for schema '{interpret.SchemaName}'."

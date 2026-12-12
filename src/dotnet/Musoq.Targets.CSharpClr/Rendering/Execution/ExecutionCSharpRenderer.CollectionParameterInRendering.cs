@@ -50,7 +50,7 @@ public sealed partial class ExecutionCSharpRenderer
             .InvocationExpression(
                 CreateGenericEvaluationHelperMemberAccess(
                     helperName,
-                    EvaluationHelper.GetCastableType(collectionInCheck.ElementType.RequireClrType())
+                    Musoq.Runtime.RuntimeTypeNames.GetCastableType(collectionInCheck.ElementType.RequireClrType())
                 )
             )
             .WithArgumentList(

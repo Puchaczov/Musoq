@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Musoq.Converter;
 using Musoq.Evaluator;
+using Musoq.Runtime;
 using Musoq.Tests.Common;
 
 namespace Musoq.Examples.DataSources.StructuredInputs.Tests;

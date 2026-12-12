@@ -83,10 +83,10 @@ namespace GeneratedSample_P18_PivotPredicateDispatch_Full
     using Musoq.Schema.Diagnostics;
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
-    using Musoq.Evaluator.Diagnostics;
+    using Musoq.Runtime.Diagnostics;
+    using Musoq.Runtime;
     using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
-    using Musoq.Evaluator.Runtime;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -505,7 +505,7 @@ namespace GeneratedSample_P18_PivotPredicateDispatch_Full
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private static void UpdateGroupsAggregates(List<ResultAggregateGroup> groupsToFinalize, Dictionary<string, ResultAggregateGroup> groups, ref ResultAggregateGroup nullGroup, Musoq.Evaluator.Diagnostics.QueryProfileRecorder profileRecorder, Musoq.Evaluator.Tests.Schema.Basic.BasicEntity ko3iko)
+        private static void UpdateGroupsAggregates(List<ResultAggregateGroup> groupsToFinalize, Dictionary<string, ResultAggregateGroup> groups, ref ResultAggregateGroup nullGroup, Musoq.Runtime.Diagnostics.QueryProfileRecorder profileRecorder, Musoq.Evaluator.Tests.Schema.Basic.BasicEntity ko3iko)
         {
             var __profileScopeDepth = profileRecorder?.GetCurrentOperatorScopeDepth() ?? 0;
             try

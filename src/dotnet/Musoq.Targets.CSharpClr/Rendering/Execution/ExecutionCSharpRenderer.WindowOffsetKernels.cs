@@ -107,6 +107,6 @@ public sealed partial class ExecutionCSharpRenderer
 
     private static string CreateCastSource(Type type, string expression)
     {
-        return $"({EvaluationHelper.GetCastableType(type)})({expression})";
+        return $"({Musoq.Runtime.RuntimeTypeNames.GetCastableType(type)})({expression})";
     }
 }

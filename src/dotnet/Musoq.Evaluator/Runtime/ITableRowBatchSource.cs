@@ -1,9 +1,0 @@
-using Musoq.Runtime.Tables;
-
-namespace Musoq.Evaluator.Runtime;
-
-public interface ITableRowBatchSource<TRow> : IQueryRows<TRow>
-    where TRow : Row
-{
-    void AddTo(Table table);
-}

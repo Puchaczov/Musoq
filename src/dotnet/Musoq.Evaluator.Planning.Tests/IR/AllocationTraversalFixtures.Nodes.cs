@@ -619,7 +619,7 @@ internal sealed partial class AllocationTraversalFixtures
         factories.Add(
             typeof(ExecutionPhaseBoundary),
             static fixture => new ExecutionPhaseBoundary(
-                (global::Musoq.Evaluator.QueryPhase)fixture.Create(typeof(global::Musoq.Evaluator.QueryPhase)),
+                (global::Musoq.Runtime.QueryPhase)fixture.Create(typeof(global::Musoq.Runtime.QueryPhase)),
                 (string)fixture.Create(typeof(string))
             )
         );

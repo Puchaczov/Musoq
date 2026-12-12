@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Musoq.Evaluator.IR.Execution;
+using Musoq.Runtime.Diagnostics;
 
 namespace Musoq.Evaluator.Diagnostics;
 

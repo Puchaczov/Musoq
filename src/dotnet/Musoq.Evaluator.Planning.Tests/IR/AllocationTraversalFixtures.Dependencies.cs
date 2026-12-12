@@ -614,8 +614,8 @@ internal sealed partial class AllocationTraversalFixtures
         );
         factories.Add(typeof(ExecutionOrderRecordSelection), static fixture => default(ExecutionOrderRecordSelection)!);
         factories.Add(
-            typeof(global::Musoq.Evaluator.QueryPhase),
-            static fixture => default(global::Musoq.Evaluator.QueryPhase)
+            typeof(global::Musoq.Runtime.QueryPhase),
+            static fixture => default(global::Musoq.Runtime.QueryPhase)
         );
         factories.Add(
             typeof(global::Musoq.Evaluator.IR.Logical.Nodes.SetOpKind),

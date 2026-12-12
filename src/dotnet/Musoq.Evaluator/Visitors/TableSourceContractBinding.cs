@@ -69,7 +69,7 @@ internal static class TableSourceContractBinding
 
     private static string DescribeType(Type carrierType, EnumTypeDescriptor? enumType)
     {
-        var typeName = EvaluationHelper.GetCastableType(carrierType);
+        var typeName = Musoq.Runtime.RuntimeTypeNames.GetCastableType(carrierType);
         if (enumType is null)
             return typeName;
 
@@ -82,7 +82,7 @@ internal static class TableSourceContractBinding
             return "Project the provider-native enum directly without a TABLE declaration; native CLR enum declarations in TABLE are prohibited.";
 
         if (column.EnumType is null)
-            return $"Declare '{column.ColumnName}: {EvaluationHelper.GetCastableType(column.ColumnType)}'.";
+            return $"Declare '{column.ColumnName}: {Musoq.Runtime.RuntimeTypeNames.GetCastableType(column.ColumnType)}'.";
 
         var typeName = column.EnumType.DisplayName;
         if (Nullable.GetUnderlyingType(column.ColumnType) is not null)

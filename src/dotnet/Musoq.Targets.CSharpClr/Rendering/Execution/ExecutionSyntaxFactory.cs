@@ -21,7 +21,9 @@ internal static class ExecutionSyntaxFactory
 {
     internal static TypeSyntax CreateGroupDictionaryTypeSyntax(Type keyType, TypeSyntax groupType)
     {
-        return SyntaxFactory.ParseTypeName($"Dictionary<{EvaluationHelper.GetCastableType(keyType)}, {groupType}>");
+        return SyntaxFactory.ParseTypeName(
+            $"Dictionary<{Musoq.Runtime.RuntimeTypeNames.GetCastableType(keyType)}, {groupType}>"
+        );
     }
 
     internal static TypeSyntax CreateGroupDictionaryTypeSyntax(ExecutionTypeRef keyType, TypeSyntax groupType) =>
@@ -45,9 +47,9 @@ internal static class ExecutionSyntaxFactory
     internal static string CreateValueTupleTypeName(IReadOnlyList<Type> keyTypes, int keyCount)
     {
         if (keyCount == 1)
-            return $"ValueTuple<{EvaluationHelper.GetCastableType(keyTypes[0])}>";
+            return $"ValueTuple<{Musoq.Runtime.RuntimeTypeNames.GetCastableType(keyTypes[0])}>";
 
-        return $"({string.Join(", ", keyTypes.Take(keyCount).Select(EvaluationHelper.GetCastableType))})";
+        return $"({string.Join(", ", keyTypes.Take(keyCount).Select(Musoq.Runtime.RuntimeTypeNames.GetCastableType))})";
     }
 
     internal static string CreateGroupKeyVariableName(int index)
@@ -76,7 +78,7 @@ internal static class ExecutionSyntaxFactory
 
     internal static TypeSyntax CreateListTypeSyntax(Type rowType)
     {
-        return SyntaxFactory.ParseTypeName($"List<{EvaluationHelper.GetCastableType(rowType)}>");
+        return SyntaxFactory.ParseTypeName($"List<{Musoq.Runtime.RuntimeTypeNames.GetCastableType(rowType)}>");
     }
 
     internal static TypeSyntax CreateListTypeSyntax(string rowTypeName)
@@ -543,7 +545,7 @@ internal static class ExecutionSyntaxFactory
 
     internal static TypeSyntax CreateTypeSyntax(Type type)
     {
-        return SyntaxFactory.ParseTypeName(EvaluationHelper.GetCastableType(type));
+        return SyntaxFactory.ParseTypeName(Musoq.Runtime.RuntimeTypeNames.GetCastableType(type));
     }
 
     internal static TypeSyntax CreateTypeSyntax(ExecutionTypeRef type) => CreateTypeSyntax(type.RequireClrType());

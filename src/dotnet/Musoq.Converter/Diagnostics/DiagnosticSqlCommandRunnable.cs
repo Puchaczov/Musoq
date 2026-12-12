@@ -5,6 +5,8 @@ using Microsoft.Extensions.Logging;
 using Musoq.Evaluator;
 using Musoq.Evaluator.Diagnostics;
 using Musoq.Evaluator.IR.Execution;
+using Musoq.Runtime;
+using Musoq.Runtime.Diagnostics;
 using Musoq.Runtime.Tables;
 using Musoq.Schema;
 using Musoq.Schema.Optimization;

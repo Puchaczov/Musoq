@@ -14,13 +14,13 @@ internal static class SetOperationKeySyntaxFactory
         if (fieldTypes.Count <= 7)
             return SyntaxFactory.ParseTypeName(CreateHashSetTypeName(CreateKeyType(fieldTypes)));
 
-        var typeNames = fieldTypes.Select(EvaluationHelper.GetCastableType);
+        var typeNames = fieldTypes.Select(Musoq.Runtime.RuntimeTypeNames.GetCastableType);
         return SyntaxFactory.ParseTypeName($"HashSet<({string.Join(", ", typeNames)})>");
     }
 
     private static string CreateHashSetTypeName(Type keyType)
     {
-        return $"HashSet<{EvaluationHelper.GetCastableType(keyType)}>";
+        return $"HashSet<{Musoq.Runtime.RuntimeTypeNames.GetCastableType(keyType)}>";
     }
 
     private static Type CreateKeyType(IReadOnlyList<Type> fieldTypes)

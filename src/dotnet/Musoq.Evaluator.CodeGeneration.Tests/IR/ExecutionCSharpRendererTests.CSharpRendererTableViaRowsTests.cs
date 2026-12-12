@@ -3,6 +3,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Editing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator.IR.CodeGeneration;
+using Musoq.Runtime;
 
 namespace Musoq.Evaluator.Tests.IR;
 
@@ -27,7 +28,7 @@ public sealed partial class ExecutionCSharpRendererTests
         context.AddClassMember(method.MethodDeclaration);
         var code = renderer.RenderCompilationUnit("compiled").NormalizeWhitespace().ToFullString();
 
-        StringAssert.Contains(code, "using Musoq.Evaluator.Runtime;");
+        StringAssert.Contains(code, "using Musoq.Runtime;");
         StringAssert.Contains(code, "public Table Run(CancellationToken token)");
         StringAssert.Contains(code, "return QueryRows.DeferredTable<ResultRow0>");
         StringAssert.Contains(code, "QueryRows.DeferredTable<ResultRow0>(\"result\", __columns_");
@@ -78,7 +79,7 @@ public sealed partial class ExecutionCSharpRendererTests
         context.AddClassMember(method.MethodDeclaration);
         var code = renderer.RenderCompilationUnit("compiled").NormalizeWhitespace().ToFullString();
 
-        StringAssert.Contains(code, "using Musoq.Evaluator.Runtime;");
+        StringAssert.Contains(code, "using Musoq.Runtime;");
         StringAssert.Contains(code, "public Table Run(CancellationToken token)");
         StringAssert.Contains(code, "return QueryRows.DeferredTable<ResultRow0>");
         StringAssert.Contains(code, "QueryRows.DeferredTable<ResultRow0>(\"result\", __columns_");

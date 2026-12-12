@@ -7,7 +7,6 @@ using Musoq.Evaluator.TemporarySchemas;
 using Musoq.Evaluator.Utils.Symbols;
 using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Nodes;
-using Musoq.Runtime;
 using Musoq.Runtime.Tables;
 using Musoq.Schema.Exceptions;
 using Musoq.Schema.Reflection;
@@ -90,9 +89,10 @@ public partial class BuildMetadataAndInferTypesVisitor
             var requiredType = isTextSchema ? typeof(string) : typeof(byte[]);
             if (dataType != null && dataType != typeof(object) && dataType != requiredType)
             {
-                var actualType = dataType is NullNode.NullType ? "null" : EvaluationHelper.GetCastableType(dataType);
+                var actualType =
+                    dataType is NullNode.NullType ? "null" : Musoq.Runtime.RuntimeTypeNames.GetCastableType(dataType);
                 throw new QuerySyntaxException(
-                    $"{node.Identifier}<{schemaName}> requires {EvaluationHelper.GetCastableType(requiredType)} input, but received {actualType}.",
+                    $"{node.Identifier}<{schemaName}> requires {Musoq.Runtime.RuntimeTypeNames.GetCastableType(requiredType)} input, but received {actualType}.",
                     args.Args[0].SpanOrEmpty(),
                     DiagnosticCode.MQ3005_TypeMismatch
                 );

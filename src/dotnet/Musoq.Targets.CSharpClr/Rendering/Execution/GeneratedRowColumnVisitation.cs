@@ -63,7 +63,7 @@ internal static class GeneratedRowColumnVisitation
     {
         var type = fieldType(field).ToString();
         if (type == "dynamic")
-            return Musoq.Evaluator.Helpers.EvaluationHelper.GetCastableType(field.Type.RequireClrType());
+            return Musoq.Runtime.RuntimeTypeNames.GetCastableType(field.Type.RequireClrType());
         return type;
     }
 

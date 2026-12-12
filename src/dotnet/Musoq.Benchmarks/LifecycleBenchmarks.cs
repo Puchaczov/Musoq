@@ -2,6 +2,7 @@ using BenchmarkDotNet.Attributes;
 using Musoq.Benchmarks.Scenarios;
 using Musoq.Converter;
 using Musoq.Evaluator;
+using Musoq.Runtime;
 
 namespace Musoq.Benchmarks;
 

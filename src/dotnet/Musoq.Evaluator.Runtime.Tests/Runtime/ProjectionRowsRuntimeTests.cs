@@ -6,6 +6,7 @@ using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator.Helpers;
 using Musoq.Evaluator.Runtime;
+using Musoq.Runtime;
 using Musoq.Schema.DataSources;
 using Musoq.Tests.Common;
 

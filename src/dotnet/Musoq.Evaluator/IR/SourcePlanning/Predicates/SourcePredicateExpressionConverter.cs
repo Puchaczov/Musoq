@@ -21,7 +21,7 @@ internal static partial class SourcePredicateExpressionConverter
         return TryConvertPredicateCore(
             expression,
             sourceAlias,
-            regexMatchTimeout ?? Runtime.RuntimeCacheOptions.DefaultRegexTimeout,
+            regexMatchTimeout ?? Musoq.Runtime.RuntimeCacheOptions.DefaultRegexTimeout,
             out predicate
         );
     }

@@ -7,6 +7,7 @@ using Musoq.Evaluator.Tests.Components;
 using Musoq.Evaluator.Tests.Schema.LibraryExecution;
 using Musoq.Plugins;
 using Musoq.Plugins.Attributes;
+using Musoq.Runtime;
 
 namespace Musoq.Evaluator.Tests;
 

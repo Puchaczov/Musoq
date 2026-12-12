@@ -66,7 +66,9 @@ internal static class LibraryKernelInvocationSyntax
             .InvocationExpression(
                 SyntaxFactory.MemberAccessExpression(
                     SyntaxKind.SimpleMemberAccessExpression,
-                    SyntaxFactory.ParseTypeName(EvaluationHelper.GetCastableType(operation.DeclaringType!)),
+                    SyntaxFactory.ParseTypeName(
+                        Musoq.Runtime.RuntimeTypeNames.GetCastableType(operation.DeclaringType!)
+                    ),
                     SyntaxFactory.IdentifierName(operation.Name)
                 )
             )

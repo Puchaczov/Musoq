@@ -157,7 +157,7 @@ public sealed partial class ExecutionCSharpRenderer
 
     private static string CreateHashTypeName(Type keyType, Type rowType, string? generatedRowTypeName = null)
     {
-        return $"Dictionary<{EvaluationHelper.GetCastableType(keyType)}, HashJoinBucket<{CreateCastableRowTypeName(rowType, generatedRowTypeName)}>>";
+        return $"Dictionary<{Musoq.Runtime.RuntimeTypeNames.GetCastableType(keyType)}, HashJoinBucket<{CreateCastableRowTypeName(rowType, generatedRowTypeName)}>>";
     }
 
     private static TypeSyntax CreateHashBucketTypeSyntax(Type rowType, string? generatedRowTypeName = null)
@@ -170,7 +170,7 @@ public sealed partial class ExecutionCSharpRenderer
     private static string CreateCastableRowTypeName(Type rowType, string? generatedRowTypeName)
     {
         return string.IsNullOrWhiteSpace(generatedRowTypeName)
-            ? EvaluationHelper.GetCastableType(rowType)
+            ? Musoq.Runtime.RuntimeTypeNames.GetCastableType(rowType)
             : generatedRowTypeName;
     }
 }

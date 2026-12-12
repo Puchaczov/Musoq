@@ -7,6 +7,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Converter.Tests.Components;
 using Musoq.Converter.Tests.Schema;
 using Musoq.Evaluator;
+using Musoq.Runtime;
 using NameDto = Musoq.Converter.Tests.TwoModeTestFixtures.NameDto;
 
 namespace Musoq.Converter.Tests;

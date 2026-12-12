@@ -61,7 +61,7 @@ public sealed class LifecycleTests
 
     public static IEnumerable<object[]> ArtifactCases => ScenarioCatalog.ArtifactIds.Select(id => new object[] { id });
 
-    private static Musoq.Evaluator.CompiledTypedQuery<T> Typed<T>()
+    private static Musoq.Runtime.CompiledTypedQuery<T> Typed<T>()
     {
         var scenario = ScenarioCatalog.Get(BenchmarkRegistrations.TypedScenario<T>());
         return InstanceCreator.CompileForTypedExecution<T>(

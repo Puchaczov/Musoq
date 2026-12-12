@@ -97,7 +97,7 @@ public static partial class Expectations
 
 public static class ResultAssertions
 {
-    public static void Execution(ExpectedResult expected, Musoq.Evaluator.CompiledQuery query, Scenario scenario)
+    public static void Execution(ExpectedResult expected, Musoq.Runtime.CompiledQuery query, Scenario scenario)
     {
         using var table = query.Run();
         Table(expected, table, scenario);

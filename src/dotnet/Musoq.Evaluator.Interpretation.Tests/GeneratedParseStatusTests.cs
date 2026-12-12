@@ -5,6 +5,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Converter;
 using Musoq.Evaluator.Tests.Components;
 using Musoq.Evaluator.Tests.Schema.LibraryExecution;
+using Musoq.Runtime;
 using Musoq.Schema.Interpreters;
 
 namespace Musoq.Evaluator.Tests;

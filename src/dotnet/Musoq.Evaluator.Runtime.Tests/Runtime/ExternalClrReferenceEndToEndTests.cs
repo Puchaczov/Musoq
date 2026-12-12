@@ -12,6 +12,7 @@ using Musoq.Evaluator.Tests.Components;
 using Musoq.Evaluator.Tests.External.Contracts;
 using Musoq.Evaluator.Tests.External.Rows;
 using Musoq.Evaluator.Tests.Schema.Generic;
+using Musoq.Runtime;
 using Musoq.Schema;
 using Musoq.Schema.DataSources;
 using DataSourceSchemaColumn = Musoq.Schema.DataSources.SchemaColumn;

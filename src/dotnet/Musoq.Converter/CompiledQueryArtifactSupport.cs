@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading;
 using Musoq.Converter.Build;
 using Musoq.Evaluator;
+using Musoq.Runtime;
 using Musoq.Schema;
 using Musoq.Schema.Optimization;
 

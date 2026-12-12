@@ -231,7 +231,7 @@ internal static class StructuralCarrierSyntaxFactory
         AdapterPrefix
         + definitionIndex.ToString(CultureInfo.InvariantCulture)
         + "_"
-        + StableHash(EvaluationHelper.GetCastableType(targetType)).ToString(CultureInfo.InvariantCulture);
+        + StableHash(Musoq.Runtime.RuntimeTypeNames.GetCastableType(targetType)).ToString(CultureInfo.InvariantCulture);
 
     private static bool NeedsAdapter(StructuralTypeDescriptor source, Type targetType)
     {
@@ -340,7 +340,7 @@ internal static class StructuralCarrierSyntaxFactory
     {
         var text = descriptor.Kind switch
         {
-            StructuralTypeKind.Scalar => EvaluationHelper.GetCastableType(descriptor.CoreValueType),
+            StructuralTypeKind.Scalar => Musoq.Runtime.RuntimeTypeNames.GetCastableType(descriptor.CoreValueType),
             StructuralTypeKind.Record => CreateCarrierName(definitionIndex, path),
             StructuralTypeKind.Collection =>
                 $"{CreateStorageType(descriptor.ElementType!, definitionIndex, Append(path, -1))}[]",
@@ -493,7 +493,7 @@ internal static class StructuralCarrierSyntaxFactory
                     : CreateCollectionBody(_sourceRoot, target, targetType, "source", []);
             _members.Add(
                 ParseMethod(
-                    EvaluationHelper.GetCastableType(targetType),
+                    Musoq.Runtime.RuntimeTypeNames.GetCastableType(targetType),
                     rootName,
                     CreateStorageType(_sourceRoot, _definitionIndex, []),
                     body
@@ -511,7 +511,7 @@ internal static class StructuralCarrierSyntaxFactory
         )
         {
             var nullGuard = source.IsNullable
-                ? $"if ({sourceExpression} == null) return default({EvaluationHelper.GetCastableType(targetType)});{Environment.NewLine}"
+                ? $"if ({sourceExpression} == null) return default({Musoq.Runtime.RuntimeTypeNames.GetCastableType(targetType)});{Environment.NewLine}"
                 : string.Empty;
             var actualSource = source.IsNullable ? sourceExpression + ".Value" : sourceExpression;
             return nullGuard + $"return {CreateRecordAdaptation(source, target, actualSource, path)};";
@@ -538,7 +538,7 @@ internal static class StructuralCarrierSyntaxFactory
             );
 
             var nullGuard = source.IsNullable
-                ? $"if ({sourceExpression} == null) return default({EvaluationHelper.GetCastableType(targetType)});{Environment.NewLine}"
+                ? $"if ({sourceExpression} == null) return default({Musoq.Runtime.RuntimeTypeNames.GetCastableType(targetType)});{Environment.NewLine}"
                 : string.Empty;
             var targetElementType = CreateTargetStorageType(targetElement);
             return nullGuard
@@ -596,7 +596,7 @@ internal static class StructuralCarrierSyntaxFactory
                 arguments.Add($"({present} ? {converted} : {CreateTargetDefault(parameter, targetField)})");
             }
 
-            return $"new {EvaluationHelper.GetCastableType(targetType)}({string.Join(", ", arguments)})";
+            return $"new {Musoq.Runtime.RuntimeTypeNames.GetCastableType(targetType)}({string.Join(", ", arguments)})";
         }
 
         private string CreateElementAdaptation(
@@ -689,8 +689,8 @@ internal static class StructuralCarrierSyntaxFactory
         {
             var text = descriptor.Kind switch
             {
-                StructuralTypeKind.Scalar => EvaluationHelper.GetCastableType(descriptor.CoreValueType),
-                StructuralTypeKind.Record => EvaluationHelper.GetCastableType(
+                StructuralTypeKind.Scalar => Musoq.Runtime.RuntimeTypeNames.GetCastableType(descriptor.CoreValueType),
+                StructuralTypeKind.Record => Musoq.Runtime.RuntimeTypeNames.GetCastableType(
                     ScriptParameterSyntaxFactory.ResolveStructuralClrType(descriptor)
                 ),
                 StructuralTypeKind.Collection => $"{CreateTargetStorageType(descriptor.ElementType!)}[]",
@@ -704,7 +704,7 @@ internal static class StructuralCarrierSyntaxFactory
         private static string CreateTargetDefault(ParameterInfo parameter, StructuralFieldDescriptor? field)
         {
             if (field?.HasDefault != true)
-                return $"default({EvaluationHelper.GetCastableType(parameter.ParameterType)})";
+                return $"default({Musoq.Runtime.RuntimeTypeNames.GetCastableType(parameter.ParameterType)})";
 
             return ScriptParameterSyntaxFactory
                 .CreateDefaultArgumentExpression(parameter.ParameterType, field.Default.Value, field.Type)

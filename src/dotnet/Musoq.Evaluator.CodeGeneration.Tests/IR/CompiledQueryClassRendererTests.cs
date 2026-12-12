@@ -6,6 +6,7 @@ using Microsoft.CodeAnalysis.Editing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator.Resources;
 using Musoq.Evaluator.Utils;
+using Musoq.Runtime;
 using Musoq.Targets.CSharpClr.Rendering.CodeGeneration;
 
 namespace Musoq.Evaluator.Tests.IR;

@@ -31,7 +31,7 @@ public sealed class SourceRegexPlanningUtilityTests
         var match = Assert.IsInstanceOfType<SourcePredicateRegexMatch>(converted);
         Assert.AreEqual(@"\A(ab)\1\z", match.Pattern);
         Assert.AreEqual(negated, match.IsNegated);
-        Assert.AreEqual(global::Musoq.Evaluator.Runtime.RuntimeCacheOptions.DefaultRegexTimeout, match.MatchTimeout);
+        Assert.AreEqual(global::Musoq.Runtime.RuntimeCacheOptions.DefaultRegexTimeout, match.MatchTimeout);
     }
 
     [TestMethod]

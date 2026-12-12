@@ -101,9 +101,7 @@ public sealed partial class ExecutionCSharpRenderer
     )
     {
         var operation = ranking.LibraryGet ?? throw UnsupportedShape.Of("Ranking requires a library operation.");
-        var kernelType = Musoq.Evaluator.Helpers.EvaluationHelper.GetCastableType(
-            operation.RequireClrMethod().DeclaringType!
-        );
+        var kernelType = Musoq.Runtime.RuntimeTypeNames.GetCastableType(operation.RequireClrMethod().DeclaringType!);
         var context =
             $"var {result}Context = new Musoq.Plugins.WindowRankingContext({partitionIndex}, 0, 0, 0L, {partitionCount}, token);";
         var assignment = $"{kernelType}.{operation.MethodName}(in {result}Context)";

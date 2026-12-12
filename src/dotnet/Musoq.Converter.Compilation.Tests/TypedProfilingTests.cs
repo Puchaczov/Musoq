@@ -6,6 +6,7 @@ using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator;
 using Musoq.Evaluator.IR.CodeGeneration;
+using Musoq.Runtime;
 using MusoqTypedProfileFixtures;
 using static Musoq.Converter.Tests.TwoModeTestFixtures;
 using MusoqApi = Musoq.Converter.Musoq;

@@ -3,6 +3,8 @@ using System.Threading;
 using Musoq.Evaluator;
 using Musoq.Evaluator.Diagnostics;
 using Musoq.Evaluator.IR.Execution;
+using Musoq.Runtime;
+using Musoq.Runtime.Diagnostics;
 
 namespace Musoq.Converter;
 

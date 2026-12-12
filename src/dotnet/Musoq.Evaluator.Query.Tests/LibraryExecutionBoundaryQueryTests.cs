@@ -9,6 +9,7 @@ using Musoq.Evaluator.Exceptions;
 using Musoq.Evaluator.Tests.Schema.Generic;
 using Musoq.Evaluator.Tests.Schema.LibraryExecution;
 using Musoq.Examples.DataSources.StructuredInputs;
+using Musoq.Runtime;
 using Musoq.Runtime.Exceptions;
 using Musoq.Runtime.Tables;
 using Musoq.Schema;

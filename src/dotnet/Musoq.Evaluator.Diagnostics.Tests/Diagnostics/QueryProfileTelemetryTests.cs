@@ -7,6 +7,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator.Diagnostics;
+using Musoq.Runtime;
+using Musoq.Runtime.Diagnostics;
 using Musoq.Schema.Diagnostics;
 
 namespace Musoq.Evaluator.Tests.Diagnostics;

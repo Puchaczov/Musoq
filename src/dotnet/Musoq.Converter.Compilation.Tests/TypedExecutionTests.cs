@@ -8,6 +8,7 @@ using Musoq.Converter.Tests.Schema;
 using Musoq.Evaluator;
 using Musoq.Evaluator.Exceptions;
 using Musoq.Parser.Diagnostics;
+using Musoq.Runtime;
 using Musoq.Runtime.Exceptions;
 
 namespace Musoq.Converter.Tests;

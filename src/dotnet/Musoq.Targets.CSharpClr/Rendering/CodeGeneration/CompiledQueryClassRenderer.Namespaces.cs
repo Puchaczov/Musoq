@@ -8,27 +8,23 @@ namespace Musoq.Targets.CSharpClr;
 public sealed partial class CompiledQueryClassRenderer
 {
     private const int FrozenSetNamespace = 1;
-    private const int QueryRowsNamespace = 2;
     private const int StructuralInputsNamespace = 4;
-    private const int AllOptionalNamespaces = FrozenSetNamespace | QueryRowsNamespace | StructuralInputsNamespace;
+    private const int AllOptionalNamespaces = FrozenSetNamespace | StructuralInputsNamespace;
 
     private IEnumerable<string> ResolveNamespaces(IReadOnlyList<SyntaxNode> members)
     {
         var flags = DetectNamespaces(members);
         var usesFrozenSet = (flags & FrozenSetNamespace) != 0;
-        var usesQueryRowsRuntime = (flags & QueryRowsNamespace) != 0;
         var usesStructuralInputs = (flags & StructuralInputsNamespace) != 0;
         foreach (var namespaceName in DefaultNamespaces)
         {
             yield return namespaceName;
             if (usesStructuralInputs && namespaceName == "Musoq.Schema")
                 yield return "Musoq.Schema.StructuralInputs";
-            if (usesQueryRowsRuntime && namespaceName == "Musoq.Evaluator.Helpers")
-                yield return "Musoq.Evaluator.Runtime";
             if (usesFrozenSet && namespaceName == "System.Collections.Generic")
                 yield return "System.Collections.Frozen";
             if (IsInstrumentationEnabled && namespaceName == "Musoq.Evaluator")
-                yield return "Musoq.Evaluator.Diagnostics";
+                yield return "Musoq.Runtime.Diagnostics";
             if (IsInstrumentationEnabled && namespaceName == "Musoq.Schema")
                 yield return "Musoq.Schema.Diagnostics";
         }
@@ -60,8 +56,6 @@ public sealed partial class CompiledQueryClassRenderer
 
         private void Check(SimpleNameSyntax node)
         {
-            if (node.Identifier.ValueText is "QueryRows" or "QueryTableEnumerable" or "QueryEnumerable")
-                Flags |= QueryRowsNamespace;
             if (
                 node.Identifier.ValueText
                 is "StructuralTypeDescriptor"

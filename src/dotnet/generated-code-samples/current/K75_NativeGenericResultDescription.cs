@@ -38,6 +38,7 @@ namespace GeneratedSample_K75_NativeGenericResultDescription
     using Musoq.Schema.StructuralInputs;
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
+    using Musoq.Runtime;
     using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
     using Musoq.Schema.DataSources;

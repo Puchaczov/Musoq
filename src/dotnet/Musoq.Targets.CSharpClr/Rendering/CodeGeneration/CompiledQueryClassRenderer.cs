@@ -21,6 +21,7 @@ public sealed partial class CompiledQueryClassRenderer(RenderContext context)
         "Musoq.Schema",
         "Musoq.Schema.Optimization",
         "Musoq.Evaluator",
+        "Musoq.Runtime",
         "Musoq.Runtime.Tables",
         "Musoq.Evaluator.Helpers",
         "Musoq.Schema.DataSources",

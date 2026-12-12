@@ -59,10 +59,10 @@ namespace GeneratedSample_P14_StableFilterProjectionReuse_Full
     using Musoq.Schema.Diagnostics;
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
-    using Musoq.Evaluator.Diagnostics;
+    using Musoq.Runtime.Diagnostics;
+    using Musoq.Runtime;
     using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
-    using Musoq.Evaluator.Runtime;
     using Musoq.Schema.DataSources;
     using System.Linq;
 

@@ -1,4 +1,5 @@
 using Musoq.Evaluator.Diagnostics;
+using Musoq.Runtime.Diagnostics;
 using Musoq.Schema;
 using Musoq.Schema.Diagnostics;
 using Musoq.Schema.Optimization;

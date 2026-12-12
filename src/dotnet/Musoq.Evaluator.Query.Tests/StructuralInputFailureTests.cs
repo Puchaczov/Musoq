@@ -11,6 +11,7 @@ using Musoq.Evaluator.Helpers;
 using Musoq.Evaluator.Tests.Components;
 using Musoq.Evaluator.Tests.Schema.LibraryExecution;
 using Musoq.Parser.Diagnostics;
+using Musoq.Runtime;
 using Musoq.Runtime.Exceptions;
 using Musoq.Schema;
 using Musoq.Schema.StructuralInputs;

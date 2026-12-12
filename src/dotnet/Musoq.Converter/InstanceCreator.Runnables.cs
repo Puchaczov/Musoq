@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Text;
 using Musoq.Converter.Build;
 using Musoq.Evaluator;
+using Musoq.Runtime;
 using Musoq.Schema.Optimization;
 using Musoq.Targets.CSharpClr;
 

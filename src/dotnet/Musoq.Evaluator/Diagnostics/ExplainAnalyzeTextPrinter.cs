@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using Musoq.Runtime.Diagnostics;
 
 namespace Musoq.Evaluator.Diagnostics;
 

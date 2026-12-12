@@ -7,6 +7,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Converter;
 using Musoq.Evaluator.Tests.Components;
 using Musoq.Evaluator.Tests.Schema.Basic;
+using Musoq.Runtime;
 
 namespace Musoq.Evaluator.Tests;
 
@@ -31,7 +32,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     }
 
     private static string? SampleOutputTypeName(GeneratedCodeSample sample) =>
-        sample.OutputType is { } output ? Helpers.EvaluationHelper.GetCastableType(output) : null;
+        sample.OutputType is { } output ? Musoq.Runtime.RuntimeTypeNames.GetCastableType(output) : null;
 
     private static GeneratedCodeSampleFile[] ReadNamedSamples(params string[] fileNames)
     {

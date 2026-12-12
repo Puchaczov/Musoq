@@ -12,6 +12,7 @@ using Musoq.Evaluator.IR.Execution;
 using Musoq.Evaluator.IR.Execution.Lowering.Coordinators;
 using Musoq.Evaluator.Runtime;
 using Musoq.Evaluator.Visitors;
+using Musoq.Runtime;
 using Musoq.Runtime.Tables;
 using Musoq.Schema;
 
@@ -228,7 +229,7 @@ public sealed class ResidualArchitectureCharacterizationTests
         var fields = new[]
         {
             CompilerContractSymbols
-                .For(typeof(EvaluationHelper))
+                .For(typeof(Musoq.Runtime.RuntimeTypeNames))
                 .GetField("CastableTypeCache", BindingFlags.Static | BindingFlags.NonPublic),
             CompilerContractSymbols
                 .For(typeof(BuildMetadataAndInferTypesVisitorUtilities))

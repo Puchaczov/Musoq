@@ -3,6 +3,7 @@ using System.Linq;
 using System.Reflection;
 using Musoq.Evaluator;
 using Musoq.Evaluator.Utils;
+using Musoq.Runtime;
 
 namespace Musoq.Converter.Build;
 

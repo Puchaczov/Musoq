@@ -18,7 +18,7 @@ public sealed class RLikeMatcherCacheSlot
 
     /// <summary>Initializes a bounded matcher cache, optionally partitioned by worker thread.</summary>
     public RLikeMatcherCacheSlot(bool workerLocal)
-        : this(workerLocal, Runtime.RuntimeCacheOptions.DefaultRegexTimeout) { }
+        : this(workerLocal, Musoq.Runtime.RuntimeCacheOptions.DefaultRegexTimeout) { }
 
     /// <summary>Initializes an execution-local matcher cache with a finite per-match budget.</summary>
     public RLikeMatcherCacheSlot(bool workerLocal, TimeSpan timeout)

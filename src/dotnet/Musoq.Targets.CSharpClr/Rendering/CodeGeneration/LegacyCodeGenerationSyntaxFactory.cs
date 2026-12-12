@@ -43,7 +43,7 @@ internal static class LegacyCodeGenerationSyntaxFactory
         if (DynamicEntityBoundary.IsDynamicMetaObjectProvider(type))
             return SyntaxFactory.IdentifierName("dynamic");
 
-        return SyntaxFactory.ParseTypeName(EvaluationHelper.GetCastableType(type));
+        return SyntaxFactory.ParseTypeName(Musoq.Runtime.RuntimeTypeNames.GetCastableType(type));
     }
 
     private static TypeSyntax CreateTypeOfTypeSyntax(Type type)

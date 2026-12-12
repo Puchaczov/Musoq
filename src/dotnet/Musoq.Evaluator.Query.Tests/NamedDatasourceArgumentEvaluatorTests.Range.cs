@@ -4,6 +4,7 @@ using Musoq.Converter;
 using Musoq.Converter.Exceptions;
 using Musoq.Evaluator.Tests.Components;
 using Musoq.Parser.Diagnostics;
+using Musoq.Runtime;
 
 namespace Musoq.Evaluator.Tests;
 

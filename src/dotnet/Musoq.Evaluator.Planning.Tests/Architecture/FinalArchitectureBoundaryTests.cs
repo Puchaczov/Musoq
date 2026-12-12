@@ -9,6 +9,7 @@ using Musoq.Evaluator.IR.Execution;
 using Musoq.Evaluator.IR.Execution.Lowering.Coordinators;
 using Musoq.Evaluator.Runtime;
 using Musoq.Evaluator.Visitors;
+using Musoq.Runtime;
 
 namespace Musoq.Evaluator.Tests.Architecture;
 
@@ -268,7 +269,7 @@ public sealed class FinalArchitectureBoundaryTests
                 .For(typeof(EvaluationHelper))
                 .GetField("XmlDocCache", BindingFlags.Static | BindingFlags.NonPublic),
             CompilerContractSymbols
-                .For(typeof(EvaluationHelper))
+                .For(typeof(Musoq.Runtime.RuntimeTypeNames))
                 .GetField("CastableTypeCache", BindingFlags.Static | BindingFlags.NonPublic),
             CompilerContractSymbols
                 .For(typeof(BuildMetadataAndInferTypesVisitorUtilities))

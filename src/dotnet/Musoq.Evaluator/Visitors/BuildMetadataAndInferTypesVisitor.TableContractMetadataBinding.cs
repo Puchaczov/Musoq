@@ -83,8 +83,8 @@ public partial class BuildMetadataAndInferTypesVisitor
                 continue;
             }
 
-            var remappedType = EvaluationHelper.RemapPrimitiveTypes(declaredTypeName);
-            var type = EvaluationHelper.RemapPrimitiveTypeAsNullable(remappedType);
+            var remappedType = Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypes(declaredTypeName);
+            var type = Musoq.Runtime.RuntimeTypeNames.RemapPrimitiveTypeAsNullable(remappedType);
 
             new NativeTableEnumDeclarationValidator(_provider, _methodResolution.Assemblies).Validate(
                 node,

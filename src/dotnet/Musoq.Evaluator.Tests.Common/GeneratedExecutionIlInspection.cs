@@ -8,6 +8,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Converter;
 using Musoq.Converter.Build;
 using Musoq.Converter.Exceptions;
+using Musoq.Runtime;
 using Musoq.Schema;
 using Musoq.Tests.Common;
 

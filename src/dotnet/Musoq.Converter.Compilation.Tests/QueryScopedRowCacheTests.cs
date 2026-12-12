@@ -8,6 +8,7 @@ using Musoq.Converter.Build;
 using Musoq.Converter.Tests.Components;
 using Musoq.Evaluator;
 using Musoq.Evaluator.IR.Planning;
+using Musoq.Runtime;
 using Musoq.Schema;
 using Musoq.Tests.Common;
 

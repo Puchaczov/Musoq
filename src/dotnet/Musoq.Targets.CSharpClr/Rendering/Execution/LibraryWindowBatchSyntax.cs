@@ -35,10 +35,10 @@ internal static class LibraryWindowBatchSyntax
             .NormalizeWhitespace()
             .ToFullString();
         var operation = kernel.Descriptor.LibraryBatch!.RequireClrMethod();
-        var contextType = EvaluationHelper.GetCastableType(
+        var contextType = Musoq.Runtime.RuntimeTypeNames.GetCastableType(
             operation.GetParameters()[0].ParameterType.GetElementType()!
         );
-        var batchType = EvaluationHelper.GetCastableType(operation.DeclaringType!);
+        var batchType = Musoq.Runtime.RuntimeTypeNames.GetCastableType(operation.DeclaringType!);
         var fallback = serialFallback.NormalizeWhitespace().ToFullString();
         return SyntaxFactory.ParseStatement(
             $"{{\n    var {starts} = new int[{count}];\n    var {ends} = new int[{count}];\n    for (int {position} = 0; {position} < {count}; ++{position})\n    {{\n        if (({position} & 1023) == 0)\n            token.ThrowIfCancellationRequested();\n        {starts}[{position}] = {frameStart};\n        {ends}[{position}] = {frameEnd};\n    }}\n    var {context} = new {contextType}({kernel.CapturedValuesName},\n        new System.ReadOnlySpan<int>({indices}, {start}, {count}), {starts}, {ends}, {kernel.Results.Name}, token);\n    if (!{batchType}.{operation.Name}(in {context}))\n    {{\n        {fallback}\n    }}\n}}"

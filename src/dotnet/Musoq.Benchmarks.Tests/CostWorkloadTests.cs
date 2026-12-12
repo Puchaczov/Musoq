@@ -140,7 +140,7 @@ public sealed class CostWorkloadTests
         Assert.DoesNotContain("order by", ScenarioCatalog.Get("B01_Wide_Unordered").Sql);
     }
 
-    private static Musoq.Evaluator.CompiledQuery Compile(Scenario scenario, int count) =>
+    private static Musoq.Runtime.CompiledQuery Compile(Scenario scenario, int count) =>
         InstanceCreator.CompileForExecution(
             scenario.Sql,
             "cost-contract",

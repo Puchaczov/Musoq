@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using Musoq.Evaluator;
+using Musoq.Runtime;
 
 namespace Musoq.Tests.Common;
 

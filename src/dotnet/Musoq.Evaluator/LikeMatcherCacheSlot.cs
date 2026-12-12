@@ -31,7 +31,7 @@ public sealed class LikeMatcherCacheSlot
     ///     otherwise, to use one serial state.
     /// </param>
     public LikeMatcherCacheSlot(bool workerLocal)
-        : this(workerLocal, Runtime.RuntimeCacheOptions.DefaultRegexTimeout) { }
+        : this(workerLocal, Musoq.Runtime.RuntimeCacheOptions.DefaultRegexTimeout) { }
 
     /// <summary>Initializes an execution-local matcher cache with a finite per-match budget.</summary>
     public LikeMatcherCacheSlot(bool workerLocal, TimeSpan timeout)

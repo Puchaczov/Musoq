@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Converter;
+using Musoq.Runtime;
 using Musoq.Schema.StructuralInputs;
 
 namespace Musoq.Evaluator.Tests;
@@ -219,7 +220,7 @@ public partial class ScriptParameterLanguageRegressionTests
         Assert.AreEqual("(Id: int)", contract.CanonicalTypeName);
         Assert.IsTrue(contract.IsStructured);
         Assert.IsFalse(contract.IsCollection);
-        Assert.AreEqual(Musoq.Evaluator.ScriptParameterDefaultKind.None, contract.DefaultKind);
+        Assert.AreEqual(Musoq.Runtime.ScriptParameterDefaultKind.None, contract.DefaultKind);
         Assert.AreEqual(Musoq.Schema.StructuralInputs.StructuralTypeKind.Record, contract.StructuralType!.Kind);
         Assert.AreEqual("Id", contract.StructuralType.Fields[0].Name);
         Assert.AreEqual("int", contract.StructuralType.Fields[0].Type.ToCanonicalSql());

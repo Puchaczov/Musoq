@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.Loader;
@@ -122,7 +122,7 @@ public class RunnableDebugDecorator(
         return RunAsyncCore(context);
     }
 
-    public Table RunWithProfile(CancellationToken token, Diagnostics.QueryProfileRecorder profileRecorder)
+    public Table RunWithProfile(CancellationToken token, Musoq.Runtime.Diagnostics.QueryProfileRecorder profileRecorder)
     {
         ArgumentNullException.ThrowIfNull(profileRecorder);
         try
@@ -137,7 +137,7 @@ public class RunnableDebugDecorator(
         }
     }
 
-    public Table RunWithProfile(QueryRunContext context, Diagnostics.QueryProfileRecorder profileRecorder)
+    public Table RunWithProfile(QueryRunContext context, Musoq.Runtime.Diagnostics.QueryProfileRecorder profileRecorder)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(profileRecorder);

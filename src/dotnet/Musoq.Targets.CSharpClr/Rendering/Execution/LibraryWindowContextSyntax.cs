@@ -34,8 +34,8 @@ internal static class LibraryWindowContextSyntax
         var frameStart = $"{prefix}FrameStart";
         var frameEnd = $"{prefix}FrameEnd";
         var context = $"{prefix}Context";
-        var contextType = EvaluationHelper.GetCastableType(buffers.ContextType);
-        var kernelType = EvaluationHelper.GetCastableType(buffers.KernelType);
+        var contextType = Musoq.Runtime.RuntimeTypeNames.GetCastableType(buffers.ContextType);
+        var kernelType = Musoq.Runtime.RuntimeTypeNames.GetCastableType(buffers.KernelType);
         var orderValues = buffers.OrderKeyValues is null ? string.Empty : $", {buffers.OrderKeyValues.Name}";
         var arguments = string.Concat(buffers.Arguments.Select(argument => $", {argument.Name}[{current}]"));
         return SyntaxFactory.ParseStatement(

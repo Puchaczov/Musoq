@@ -48,7 +48,7 @@ public sealed partial class ExecutionCSharpRenderer
 
     private static string CreateKeySetTypeName(Type keyType)
     {
-        return $"HashSet<{EvaluationHelper.GetCastableType(keyType)}>";
+        return $"HashSet<{Musoq.Runtime.RuntimeTypeNames.GetCastableType(keyType)}>";
     }
 
     private static string CreateKeySetTypeName(ExecutionTypeRef keyType) =>

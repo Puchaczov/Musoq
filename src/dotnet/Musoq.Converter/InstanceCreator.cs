@@ -2,6 +2,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Musoq.Converter.Build;
 using Musoq.Evaluator;
+using Musoq.Runtime;
 using Musoq.Schema;
 
 namespace Musoq.Converter;

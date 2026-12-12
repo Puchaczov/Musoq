@@ -24,7 +24,7 @@ public sealed class PreparedLikeMatcher
             classification,
             legacyMatcher,
             preparationCulture,
-            Runtime.RuntimeCacheOptions.DefaultRegexTimeout
+            Musoq.Runtime.RuntimeCacheOptions.DefaultRegexTimeout
         ) { }
 
     internal PreparedLikeMatcher(

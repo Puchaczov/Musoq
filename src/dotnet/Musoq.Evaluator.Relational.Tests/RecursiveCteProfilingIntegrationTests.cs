@@ -38,10 +38,7 @@ public sealed class RecursiveCteProfilingIntegrationTests
         Assert.AreEqual((2L, 1L), (appends[1].InputRows, appends[1].OutputRows));
     }
 
-    private static Musoq.Evaluator.Diagnostics.QueryProfileSnapshot RunProfiled(
-        string sampleName,
-        int expectedResultRows
-    )
+    private static Musoq.Runtime.Diagnostics.QueryProfileSnapshot RunProfiled(string sampleName, int expectedResultRows)
     {
         var testCase = RecursiveCteSupportedCaseCatalog.GetBySampleName(sampleName);
         var schemaProvider =

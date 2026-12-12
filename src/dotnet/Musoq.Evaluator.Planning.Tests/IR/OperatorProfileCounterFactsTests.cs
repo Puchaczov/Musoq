@@ -5,6 +5,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator.Diagnostics;
 using Musoq.Evaluator.IR.Execution;
+using Musoq.Runtime;
+using Musoq.Runtime.Diagnostics;
 using Musoq.Runtime.Tables;
 
 namespace Musoq.Evaluator.Tests.IR;

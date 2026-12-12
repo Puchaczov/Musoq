@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading;
 using Musoq.Evaluator;
 using Musoq.Evaluator.IR.CodeGeneration;
+using Musoq.Runtime;
 using Musoq.Schema;
 using Musoq.Schema.Optimization;
 using SchemaFromNode = Musoq.Parser.Nodes.From.SchemaFromNode;

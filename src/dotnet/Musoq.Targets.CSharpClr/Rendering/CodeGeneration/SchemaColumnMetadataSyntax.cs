@@ -76,7 +76,9 @@ internal static class SchemaColumnMetadataSyntax
 
     private static TypeOfExpressionSyntax CreateTypeOfExpression(Type type)
     {
-        return SyntaxFactory.TypeOfExpression(SyntaxFactory.ParseTypeName(EvaluationHelper.GetCastableType(type)));
+        return SyntaxFactory.TypeOfExpression(
+            SyntaxFactory.ParseTypeName(Musoq.Runtime.RuntimeTypeNames.GetCastableType(type))
+        );
     }
 
     private static LiteralExpressionSyntax CreateStringLiteral(string value)

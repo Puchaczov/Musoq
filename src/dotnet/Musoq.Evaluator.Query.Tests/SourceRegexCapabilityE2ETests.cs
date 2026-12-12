@@ -36,7 +36,7 @@ public sealed class SourceRegexCapabilityE2ETests : BasicEntityTestBase
         AssertRows(query, new RegexPlanningSchemaProvider(Rows()) { RejectAll = true }, expected);
         var match = Assert.IsInstanceOfType<SourcePredicateRegexMatch>(provider.Recorder.Requests.Single().Predicate);
         Assert.AreEqual(pattern, match.Pattern);
-        Assert.AreEqual(global::Musoq.Evaluator.Runtime.RuntimeCacheOptions.DefaultRegexTimeout, match.MatchTimeout);
+        Assert.AreEqual(global::Musoq.Runtime.RuntimeCacheOptions.DefaultRegexTimeout, match.MatchTimeout);
         Assert.AreEqual(expected.Length, provider.Recorder.SourceRowsProduced);
         Assert.HasCount(1, provider.Recorder.ExecutionPlans.Single().PredicateApplications);
         var inspection = Inspect(query, Provider());

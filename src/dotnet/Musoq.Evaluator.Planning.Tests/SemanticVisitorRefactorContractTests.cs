@@ -15,6 +15,7 @@ using Musoq.Evaluator.Visitors;
 using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Lexing;
 using Musoq.Parser.Nodes;
+using Musoq.Runtime;
 using static Musoq.Evaluator.Tests.MusoqExceptionAssertions;
 using IrExpressionPrinter = Musoq.Evaluator.IR.Expressions.IrExpressionPrinter;
 

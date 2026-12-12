@@ -2,6 +2,7 @@ using System.Collections;
 using Musoq.Converter;
 using Musoq.Evaluator;
 using Musoq.Evaluator.Exceptions;
+using Musoq.Runtime;
 using Musoq.Runtime.Exceptions;
 using Musoq.Tests.Common;
 

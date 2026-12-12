@@ -108,7 +108,7 @@ public sealed partial class DiagnosticREC103NativeEnumSourcePlanningTests
                 new TextSpan(query.IndexOf(columnDeclaration, StringComparison.Ordinal), columnDeclaration.Length),
                 diagnostic.Span
             );
-            var backingType = EvaluationHelper.GetCastableType(Enum.GetUnderlyingType(enumType));
+            var backingType = Musoq.Runtime.RuntimeTypeNames.GetCastableType(Enum.GetUnderlyingType(enumType));
             var columnName = columnDeclaration[..columnDeclaration.IndexOf(':')];
             Assert.Contains(
                 $"TABLE 'Jobs' column '{columnName}' cannot declare native CLR enum type '{enumType.FullName}'. "

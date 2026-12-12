@@ -5,6 +5,8 @@ using System.Text.RegularExpressions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator.IR.Execution;
 using Musoq.Evaluator.Tests.Components;
+using Musoq.Runtime;
+using Musoq.Runtime.Diagnostics;
 
 namespace Musoq.Evaluator.Tests;
 
@@ -501,10 +503,10 @@ public sealed partial class GeneratedCodeProfiledSamplesShapeTests
                 "var _cteIndexResults = new CteIndexResults();",
                 "var cteLevel0Runner_Profiled = new CteLevel0Runner_Profiled(",
                 "private sealed class CteLevel0Runner_Profiled",
-                "private readonly Musoq.Evaluator.Diagnostics.QueryProfileRecorder _profileRecorder;",
+                "private readonly Musoq.Runtime.Diagnostics.QueryProfileRecorder _profileRecorder;",
                 "private static List<Cte0Row0> BuildCteLevel0Task0_Profiled",
                 "private static object BuildCteLevel0Task1_Profiled",
-                "Musoq.Evaluator.Diagnostics.QueryProfileRecorder profileRecorder",
+                "Musoq.Runtime.Diagnostics.QueryProfileRecorder profileRecorder",
                 "CteRowResults _cteRowResults",
                 "CteIndexResults _cteIndexResults",
                 "BuildCteLevel0Task0_Profiled(_provider, _sourceRuntimeSettingsBySourceContextId, _sourceExecutionPlans, _logger, _token, _musoqProgressContext, _onDataSourceProgress, _onQueryProgress, _onPhaseChanged, _profileRecorder",

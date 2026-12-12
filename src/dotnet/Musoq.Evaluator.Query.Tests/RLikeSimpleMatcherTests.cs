@@ -28,9 +28,7 @@ public sealed class RLikeSimpleMatcherTests
     {
         PopulateCacheWithUniquePatterns();
 
-        Assert.IsTrue(
-            Operators.SimpleRLikeMatcherCacheCount <= Musoq.Evaluator.Runtime.RuntimeCacheOptions.PatternCacheSize
-        );
+        Assert.IsTrue(Operators.SimpleRLikeMatcherCacheCount <= Musoq.Runtime.RuntimeCacheOptions.PatternCacheSize);
     }
 
     [TestMethod]

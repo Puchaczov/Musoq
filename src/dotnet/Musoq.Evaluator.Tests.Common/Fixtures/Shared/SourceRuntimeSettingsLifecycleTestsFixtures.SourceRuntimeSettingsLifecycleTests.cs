@@ -9,6 +9,7 @@ using Musoq.Evaluator.Tests.Components;
 using Musoq.Evaluator.Visitors;
 using Musoq.Parser.Diagnostics;
 using Musoq.Plugins;
+using Musoq.Runtime;
 using Musoq.Runtime.Tables;
 using Musoq.Schema;
 using Musoq.Schema.Attributes;

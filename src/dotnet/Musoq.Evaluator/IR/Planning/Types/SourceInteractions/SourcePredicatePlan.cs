@@ -12,5 +12,5 @@ internal sealed record SourcePredicatePlan(
     PlanningConfidence Confidence
 )
 {
-    public TimeSpan RegexMatchTimeout { get; init; } = Runtime.RuntimeCacheOptions.DefaultRegexTimeout;
+    public TimeSpan RegexMatchTimeout { get; init; } = Musoq.Runtime.RuntimeCacheOptions.DefaultRegexTimeout;
 }
