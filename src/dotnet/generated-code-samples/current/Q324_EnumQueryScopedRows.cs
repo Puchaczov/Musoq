@@ -57,10 +57,9 @@ namespace GeneratedSample_Q324_EnumQueryScopedRows
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -115,7 +114,7 @@ namespace GeneratedSample_Q324_EnumQueryScopedRows
             return new QueryTableEnumerable<ResultRow0>((_) => TableProjectionRows.ProjectOptionalRowsSerial<QueryRow_B9994CBC6B09_S, ResultRow0>(__musoqTableSourceRows, (ko3iko) =>
             {
                 short? status = ko3iko.Field0;
-                if (Musoq.Evaluator.Operators.SqlIn(status, membershipValue => (Array.IndexOf(__inSet_compiled_0, membershipValue) >= 0), false) == true)
+                if (Musoq.Runtime.Operators.SqlIn(status, membershipValue => (Array.IndexOf(__inSet_compiled_0, membershipValue) >= 0), false) == true)
                 {
                     return new ResultRow0(status, (status switch
                     {

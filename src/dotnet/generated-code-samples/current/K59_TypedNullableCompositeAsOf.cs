@@ -84,10 +84,9 @@ namespace GeneratedSample_K59_TypedNullableCompositeAsOf
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -206,7 +205,7 @@ namespace GeneratedSample_K59_TypedNullableCompositeAsOf
                 string __asOfEqualityPart1 = bCandidate.Label;
                 var __asOfEquality = new NativeEqualityKey<ValueTuple<int, string>>(true && __asOfEqualityPart0 != null && __asOfEqualityPart1 != null, true && __asOfEqualityPart0 != null && __asOfEqualityPart1 != null ? ((int)__asOfEqualityPart0.GetValueOrDefault(), (string)__asOfEqualityPart1) : default(ValueTuple<int, string>));
                 return __asOfEquality;
-            }, (bCandidate) => bCandidate.Key, Musoq.Evaluator.IR.Expressions.BinaryOpKind.GreaterOrEqual, (bCandidate) => bCandidate.Position, true, Musoq.Evaluator.IR.Bindings.NullOrdering.Default);
+            }, (bCandidate) => bCandidate.Key, Musoq.Runtime.BinaryOpKind.GreaterOrEqual, (bCandidate) => bCandidate.Position, true, Musoq.Runtime.Ordering.NullOrdering.Default);
             foreach (var aChunk in statement0_aRows)
             {
                 if (aChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.LibraryExecutionAsOfQueryTestsFixtures.AsOfInput> aChunkView)

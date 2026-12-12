@@ -1,5 +1,6 @@
 using Musoq.Evaluator.Exceptions;
 using Musoq.Parser.Nodes;
+using Musoq.Runtime.Exceptions;
 
 namespace Musoq.Evaluator.Visitors;
 

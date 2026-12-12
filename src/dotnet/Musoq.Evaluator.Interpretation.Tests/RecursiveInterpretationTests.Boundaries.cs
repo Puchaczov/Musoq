@@ -183,7 +183,7 @@ public sealed partial class RecursiveInterpretationTests
             usePrimitiveTypeValidation: false
         ).WithRecursiveCteLimits(new(iterations, rows));
         using var query = Compile(Query(false, Slice), options: options);
-        var exception = Assert.Throws<Musoq.Evaluator.Exceptions.RecursiveCteLimitExceededException>(() =>
+        var exception = Assert.Throws<Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException>(() =>
             TableMaterializationTestHelper.Materialize(query.Run())
         );
         Assert.AreEqual(code, exception.Code);

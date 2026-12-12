@@ -55,7 +55,7 @@ public sealed record ExecutionStringMatch : ExecutionExpression
         init
         {
             if (value.HasValue)
-                Runtime.RegexMatchTimeoutPolicy.Validate(value.Value);
+                Musoq.Runtime.RegexMatchTimeoutPolicy.Validate(value.Value);
             _regexMatchTimeout = value;
         }
     }

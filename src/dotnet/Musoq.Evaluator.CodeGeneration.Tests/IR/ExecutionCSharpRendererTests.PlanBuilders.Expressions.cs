@@ -3,6 +3,7 @@ using System.Linq;
 using Musoq.Evaluator.IR.Execution;
 using Musoq.Evaluator.IR.Expressions;
 using Musoq.Evaluator.Tests.Schema.Basic;
+using Musoq.Runtime;
 
 namespace Musoq.Evaluator.Tests.IR;
 

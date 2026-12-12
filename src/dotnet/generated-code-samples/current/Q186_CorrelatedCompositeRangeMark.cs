@@ -89,10 +89,9 @@ namespace GeneratedSample_Q186_CorrelatedCompositeRangeMark
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -165,7 +164,7 @@ namespace GeneratedSample_Q186_CorrelatedCompositeRangeMark
 
                                 var a = aChunkViewArray[aChunkViewOffset + aIndex];
                                 string city = a.City;
-                                yield return new ResultRow0(city, global::Musoq.Evaluator.Runtime.SubqueryExecution.Exists<Subquery0ResultRow0>(__ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, a.Country, a.City, a.Population), token) ? (string)"Y" : (string)"N");
+                                yield return new ResultRow0(city, global::Musoq.Runtime.SubqueryExecution.Exists<Subquery0ResultRow0>(__ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, a.Country, a.City, a.Population), token) ? (string)"Y" : (string)"N");
                             }
 
                             continue;
@@ -183,7 +182,7 @@ namespace GeneratedSample_Q186_CorrelatedCompositeRangeMark
 
                                 var a = aChunkViewList[aChunkViewOffset + aIndex];
                                 string city = a.City;
-                                yield return new ResultRow0(city, global::Musoq.Evaluator.Runtime.SubqueryExecution.Exists<Subquery0ResultRow0>(__ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, a.Country, a.City, a.Population), token) ? (string)"Y" : (string)"N");
+                                yield return new ResultRow0(city, global::Musoq.Runtime.SubqueryExecution.Exists<Subquery0ResultRow0>(__ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, a.Country, a.City, a.Population), token) ? (string)"Y" : (string)"N");
                             }
 
                             continue;
@@ -199,7 +198,7 @@ namespace GeneratedSample_Q186_CorrelatedCompositeRangeMark
 
                         var a = aChunk[aIndex];
                         string city = a.City;
-                        yield return new ResultRow0(city, global::Musoq.Evaluator.Runtime.SubqueryExecution.Exists<Subquery0ResultRow0>(__ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, a.Country, a.City, a.Population), token) ? (string)"Y" : (string)"N");
+                        yield return new ResultRow0(city, global::Musoq.Runtime.SubqueryExecution.Exists<Subquery0ResultRow0>(__ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, a.Country, a.City, a.Population), token) ? (string)"Y" : (string)"N");
                     }
                 }
             }

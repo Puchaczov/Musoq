@@ -85,7 +85,7 @@ public sealed class OperatorsCacheCharacterizationTests
             RepositorySourceScan.RepositoryRoot(),
             "src",
             "dotnet",
-            "Musoq.Evaluator",
+            "Musoq.Runtime",
             "PreparedLikeMatcher.cs"
         );
         var root = CSharpSyntaxTree.ParseText(File.ReadAllText(path)).GetRoot();

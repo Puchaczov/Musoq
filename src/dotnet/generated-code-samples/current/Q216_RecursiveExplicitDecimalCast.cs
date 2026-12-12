@@ -102,10 +102,9 @@ namespace GeneratedSample_Q216_RecursiveExplicitDecimalCast
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -170,10 +169,10 @@ namespace GeneratedSample_Q216_RecursiveExplicitDecimalCast
                         token.ThrowIfCancellationRequested();
                         if (cte0.Count + cte0CurrentFrontier.Count >= 10000000)
                         {
-                            throw new global::Musoq.Evaluator.Exceptions.RecursiveCteLimitExceededException("totals", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
+                            throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("totals", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
                         }
 
-                        cte0CurrentFrontier.Add(new Cte0Row0(global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToDecimal(0), 0));
+                        cte0CurrentFrontier.Add(new Cte0Row0(global::Musoq.Runtime.Helpers.StrictCastRuntime.ToDecimal(0), 0));
                     }
 
                     cte0.AddRange(cte0CurrentFrontier);
@@ -186,7 +185,7 @@ namespace GeneratedSample_Q216_RecursiveExplicitDecimalCast
 
                         if (__cte0Iteration >= 1000)
                         {
-                            throw new global::Musoq.Evaluator.Exceptions.RecursiveCteLimitExceededException("totals", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7007_RecursiveCteIterationLimitExceeded, 1000);
+                            throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("totals", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7007_RecursiveCteIterationLimitExceeded, 1000);
                         }
 
                         __cte0Iteration++;
@@ -209,7 +208,7 @@ namespace GeneratedSample_Q216_RecursiveExplicitDecimalCast
 
                                 if (cte0.Count + cte0NextFrontier.Count >= 10000000)
                                 {
-                                    throw new global::Musoq.Evaluator.Exceptions.RecursiveCteLimitExceededException("totals", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
+                                    throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("totals", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
                                 }
 
                                 cte0NextFrontier.Add(new Cte0Row0((decimal?)(t.Total + 1), (t.Depth + 1)));

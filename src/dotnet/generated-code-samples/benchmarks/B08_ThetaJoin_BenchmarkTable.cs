@@ -82,10 +82,9 @@ namespace GeneratedSample_B08_ThetaJoin_BenchmarkTable
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -209,7 +208,7 @@ namespace GeneratedSample_B08_ThetaJoin_BenchmarkTable
             var statement0_dRowsSource = SourceInvocation<Musoq.Benchmarks.Scenarios.FixtureRow>.Open(__statement0_dSchema, "lookup", new SourceExecutionContext("d:1", sourceExecutionPlans["d:1"], token, __schemaColumns_compiled_r_0, sourceRuntimeSettingsBySourceContextId["d:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["d:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
             var statement0_dRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.FixtureRow>(statement0_dRowsSource.Chunks, __musoqProgressContext, "d:1") : statement0_dRowsSource.Chunks;
             var statement0 = new List<Statement0Row0>();
-            var statement0RangeIndex = EvaluationHelper.CreateRangeJoinIndex<Musoq.Benchmarks.Scenarios.FixtureRow, int>(statement0_dRows, (dRangeCandidate) => dRangeCandidate.Key, Musoq.Evaluator.IR.Expressions.BinaryOpKind.LessThan);
+            var statement0RangeIndex = EvaluationHelper.CreateRangeJoinIndex<Musoq.Benchmarks.Scenarios.FixtureRow, int>(statement0_dRows, (dRangeCandidate) => dRangeCandidate.Key, Musoq.Runtime.BinaryOpKind.LessThan);
             foreach (var rChunk in statement0_rRows)
             {
                 if (rChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Benchmarks.Scenarios.FixtureRow> rChunkView)

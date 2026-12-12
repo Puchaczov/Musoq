@@ -6,6 +6,7 @@ using Musoq.Evaluator.TemporarySchemas;
 using Musoq.Parser.Nodes;
 using Musoq.Parser.Nodes.InterpretationSchema;
 using Musoq.Plugins;
+using Musoq.Runtime.Exceptions;
 using Musoq.Schema;
 using Musoq.Schema.DataSources;
 using static Musoq.Evaluator.Visitors.BuildMetadataAndInferTypesVisitorUtilities;

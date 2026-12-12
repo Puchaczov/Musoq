@@ -115,11 +115,10 @@ namespace GeneratedSample_P89_NativeRecursiveFrames_Full
     using Musoq.Schema;
     using Musoq.Schema.Diagnostics;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
-    using Musoq.Runtime.Diagnostics;
     using Musoq.Runtime;
+    using Musoq.Runtime.Diagnostics;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -201,7 +200,7 @@ namespace GeneratedSample_P89_NativeRecursiveFrames_Full
                         token.ThrowIfCancellationRequested();
                         if (cte0.Count + cte0CurrentFrontier.Count >= 10000000)
                         {
-                            throw new global::Musoq.Evaluator.Exceptions.RecursiveCteLimitExceededException("counter", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
+                            throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("counter", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
                         }
 
                         cte0CurrentFrontier.Add(new Cte0Row0(0));
@@ -217,7 +216,7 @@ namespace GeneratedSample_P89_NativeRecursiveFrames_Full
 
                         if (__cte0Iteration >= 1000)
                         {
-                            throw new global::Musoq.Evaluator.Exceptions.RecursiveCteLimitExceededException("counter", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7007_RecursiveCteIterationLimitExceeded, 1000);
+                            throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("counter", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7007_RecursiveCteIterationLimitExceeded, 1000);
                         }
 
                         __cte0Iteration++;
@@ -240,7 +239,7 @@ namespace GeneratedSample_P89_NativeRecursiveFrames_Full
 
                                 if (cte0.Count + cte0NextFrontier.Count >= 10000000)
                                 {
-                                    throw new global::Musoq.Evaluator.Exceptions.RecursiveCteLimitExceededException("counter", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
+                                    throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("counter", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
                                 }
 
                                 cte0NextFrontier.Add(new Cte0Row0((c.Value + 1)));
@@ -326,7 +325,7 @@ namespace GeneratedSample_P89_NativeRecursiveFrames_Full
                     }
                 }
 
-                var resultCounts2PartitionBuilder = new Musoq.Evaluator.Helpers.WindowPartitionBuilder<int>(resultWindowRows.Count);
+                var resultCounts2PartitionBuilder = new Musoq.Runtime.Helpers.WindowPartitionBuilder<int>(resultWindowRows.Count);
                 for (int windowIndex = 0; windowIndex < resultWindowRows.Count; ++windowIndex)
                 {
                     Cte0Row0 counter = resultWindowRows[windowIndex];
@@ -479,7 +478,7 @@ namespace GeneratedSample_P89_NativeRecursiveFrames_Full
                                     __op25InputRows += 1;
                                     if (cte0.Count + cte0CurrentFrontier.Count >= 10000000)
                                     {
-                                        throw new global::Musoq.Evaluator.Exceptions.RecursiveCteLimitExceededException("counter", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
+                                        throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("counter", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
                                     }
 
                                     cte0CurrentFrontier.Add(new Cte0Row0(0));
@@ -503,7 +502,7 @@ namespace GeneratedSample_P89_NativeRecursiveFrames_Full
 
                                 if (__cte0Iteration >= 1000)
                                 {
-                                    throw new global::Musoq.Evaluator.Exceptions.RecursiveCteLimitExceededException("counter", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7007_RecursiveCteIterationLimitExceeded, 1000);
+                                    throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("counter", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7007_RecursiveCteIterationLimitExceeded, 1000);
                                 }
 
                                 __cte0Iteration++;
@@ -535,7 +534,7 @@ namespace GeneratedSample_P89_NativeRecursiveFrames_Full
 
                                             if (cte0.Count + cte0NextFrontier.Count >= 10000000)
                                             {
-                                                throw new global::Musoq.Evaluator.Exceptions.RecursiveCteLimitExceededException("counter", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
+                                                throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("counter", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
                                             }
 
                                             cte0NextFrontier.Add(new Cte0Row0((c.Value + 1)));
@@ -660,7 +659,7 @@ namespace GeneratedSample_P89_NativeRecursiveFrames_Full
 
                     __op36Scope.Dispose();
                     var __op37Scope = profileRecorder?.BeginOperatorValue(__op37Handle) ?? OperatorProfileValueScope.None;
-                    var resultCounts2PartitionBuilder = new Musoq.Evaluator.Helpers.WindowPartitionBuilder<int>(resultWindowRows.Count);
+                    var resultCounts2PartitionBuilder = new Musoq.Runtime.Helpers.WindowPartitionBuilder<int>(resultWindowRows.Count);
                     for (int windowIndex = 0; windowIndex < resultWindowRows.Count; ++windowIndex)
                     {
                         Cte0Row0 counter = resultWindowRows[windowIndex];

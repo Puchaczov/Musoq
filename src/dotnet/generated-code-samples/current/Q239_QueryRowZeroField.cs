@@ -60,10 +60,9 @@ namespace GeneratedSample_Q239_QueryRowZeroField
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -122,7 +121,7 @@ namespace GeneratedSample_Q239_QueryRowZeroField
                 foreach (var rChunkInput in rRows)
                 {
                     var rChunk = rChunkInput;
-                    if (global::Musoq.Evaluator.Helpers.ArrayChunkRows.TryGetCount(rChunk, out var rChunkLength))
+                    if (global::Musoq.Runtime.Helpers.ArrayChunkRows.TryGetCount(rChunk, out var rChunkLength))
                     {
                         if (rChunkLength > 0)
                         {

@@ -133,10 +133,9 @@ namespace GeneratedSample_Q214_RecursiveOuterWindowAndSet
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -208,7 +207,7 @@ namespace GeneratedSample_Q214_RecursiveOuterWindowAndSet
                         token.ThrowIfCancellationRequested();
                         if (cte0.Count + cte0CurrentFrontier.Count >= 10000000)
                         {
-                            throw new global::Musoq.Evaluator.Exceptions.RecursiveCteLimitExceededException("walk", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
+                            throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("walk", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
                         }
 
                         cte0CurrentFrontier.Add(new Cte0Row0(seed.Id));
@@ -224,7 +223,7 @@ namespace GeneratedSample_Q214_RecursiveOuterWindowAndSet
 
                         if (__cte0Iteration >= 1000)
                         {
-                            throw new global::Musoq.Evaluator.Exceptions.RecursiveCteLimitExceededException("walk", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7007_RecursiveCteIterationLimitExceeded, 1000);
+                            throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("walk", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7007_RecursiveCteIterationLimitExceeded, 1000);
                         }
 
                         __cte0Iteration++;
@@ -247,7 +246,7 @@ namespace GeneratedSample_Q214_RecursiveOuterWindowAndSet
 
                                 if (cte0.Count + cte0NextFrontier.Count >= 10000000)
                                 {
-                                    throw new global::Musoq.Evaluator.Exceptions.RecursiveCteLimitExceededException("walk", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
+                                    throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("walk", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
                                 }
 
                                 cte0NextFrontier.Add(new Cte0Row0((w.Id + 1)));
@@ -271,7 +270,7 @@ namespace GeneratedSample_Q214_RecursiveOuterWindowAndSet
 
                 OnPhaseChanged("compiled:left", QueryPhase.Begin);
                 var leftWindowRows = EvaluationHelper.MaterializeGeneratedRows<Cte0Row0>(_cteRowResults.Slot0);
-                var leftRowNumbersIntOrderBuilder = new Musoq.Evaluator.Helpers.WindowIntOrderBuilder(leftWindowRows.Count);
+                var leftRowNumbersIntOrderBuilder = new Musoq.Runtime.Helpers.WindowIntOrderBuilder(leftWindowRows.Count);
                 for (int windowIndex = 0; windowIndex < leftWindowRows.Count; ++windowIndex)
                 {
                     Cte0Row0 walk = leftWindowRows[windowIndex];
@@ -302,7 +301,7 @@ namespace GeneratedSample_Q214_RecursiveOuterWindowAndSet
                 OnPhaseChanged("compiled:left", QueryPhase.End);
                 OnPhaseChanged("compiled:right", QueryPhase.Begin);
                 var rightWindowRows = EvaluationHelper.MaterializeFilteredGeneratedRows<Cte0Row0>(_cteRowResults.Slot0, walk => (walk.Id == 3));
-                var rightRowNumbersIntOrderBuilder = new Musoq.Evaluator.Helpers.WindowIntOrderBuilder(rightWindowRows.Count);
+                var rightRowNumbersIntOrderBuilder = new Musoq.Runtime.Helpers.WindowIntOrderBuilder(rightWindowRows.Count);
                 for (int windowIndex = 0; windowIndex < rightWindowRows.Count; ++windowIndex)
                 {
                     Cte0Row0 walk = rightWindowRows[windowIndex];

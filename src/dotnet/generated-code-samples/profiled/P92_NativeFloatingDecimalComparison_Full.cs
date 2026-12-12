@@ -66,11 +66,10 @@ namespace GeneratedSample_P92_NativeFloatingDecimalComparison_Full
     using Musoq.Schema;
     using Musoq.Schema.Diagnostics;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
-    using Musoq.Runtime.Diagnostics;
     using Musoq.Runtime;
+    using Musoq.Runtime.Diagnostics;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -154,7 +153,7 @@ namespace GeneratedSample_P92_NativeFloatingDecimalComparison_Full
 
                                 var ko3iko = ko3ikoChunkViewArray[ko3ikoChunkViewOffset + ko3ikoIndex];
                                 double? floating = ko3iko.Floating;
-                                if (((bool?)Musoq.Evaluator.Operators.SqlCompareDecimalFloating<double>(floating, ko3iko.Amount, ((Musoq.Evaluator.IR.Expressions.BinaryOpKind)11))) == true)
+                                if (((bool?)Musoq.Runtime.Operators.SqlCompareDecimalFloating<double>(floating, ko3iko.Amount, ((Musoq.Runtime.BinaryOpKind)11))) == true)
                                 {
                                     resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, floating, resultOrderRecords.Count));
                                 }
@@ -175,7 +174,7 @@ namespace GeneratedSample_P92_NativeFloatingDecimalComparison_Full
 
                                 var ko3iko = ko3ikoChunkViewList[ko3ikoChunkViewOffset + ko3ikoIndex];
                                 double? floating = ko3iko.Floating;
-                                if (((bool?)Musoq.Evaluator.Operators.SqlCompareDecimalFloating<double>(floating, ko3iko.Amount, ((Musoq.Evaluator.IR.Expressions.BinaryOpKind)11))) == true)
+                                if (((bool?)Musoq.Runtime.Operators.SqlCompareDecimalFloating<double>(floating, ko3iko.Amount, ((Musoq.Runtime.BinaryOpKind)11))) == true)
                                 {
                                     resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, floating, resultOrderRecords.Count));
                                 }
@@ -194,7 +193,7 @@ namespace GeneratedSample_P92_NativeFloatingDecimalComparison_Full
 
                         var ko3iko = ko3ikoChunk[ko3ikoIndex];
                         double? floating = ko3iko.Floating;
-                        if (((bool?)Musoq.Evaluator.Operators.SqlCompareDecimalFloating<double>(floating, ko3iko.Amount, ((Musoq.Evaluator.IR.Expressions.BinaryOpKind)11))) == true)
+                        if (((bool?)Musoq.Runtime.Operators.SqlCompareDecimalFloating<double>(floating, ko3iko.Amount, ((Musoq.Runtime.BinaryOpKind)11))) == true)
                         {
                             resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, floating, resultOrderRecords.Count));
                         }
@@ -284,7 +283,7 @@ namespace GeneratedSample_P92_NativeFloatingDecimalComparison_Full
                                         __op21InputRows++;
                                         __op21OutputRows++;
                                         double? floating = ko3iko.Floating;
-                                        if (((bool?)Musoq.Evaluator.Operators.SqlCompareDecimalFloating<double>(floating, ko3iko.Amount, ((Musoq.Evaluator.IR.Expressions.BinaryOpKind)11))) == true)
+                                        if (((bool?)Musoq.Runtime.Operators.SqlCompareDecimalFloating<double>(floating, ko3iko.Amount, ((Musoq.Runtime.BinaryOpKind)11))) == true)
                                         {
                                             resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, floating, resultOrderRecords.Count));
                                             __op24OutputRows += 1;
@@ -308,7 +307,7 @@ namespace GeneratedSample_P92_NativeFloatingDecimalComparison_Full
                                         __op21InputRows++;
                                         __op21OutputRows++;
                                         double? floating = ko3iko.Floating;
-                                        if (((bool?)Musoq.Evaluator.Operators.SqlCompareDecimalFloating<double>(floating, ko3iko.Amount, ((Musoq.Evaluator.IR.Expressions.BinaryOpKind)11))) == true)
+                                        if (((bool?)Musoq.Runtime.Operators.SqlCompareDecimalFloating<double>(floating, ko3iko.Amount, ((Musoq.Runtime.BinaryOpKind)11))) == true)
                                         {
                                             resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, floating, resultOrderRecords.Count));
                                             __op24OutputRows += 1;
@@ -330,7 +329,7 @@ namespace GeneratedSample_P92_NativeFloatingDecimalComparison_Full
                                 __op21InputRows++;
                                 __op21OutputRows++;
                                 double? floating = ko3iko.Floating;
-                                if (((bool?)Musoq.Evaluator.Operators.SqlCompareDecimalFloating<double>(floating, ko3iko.Amount, ((Musoq.Evaluator.IR.Expressions.BinaryOpKind)11))) == true)
+                                if (((bool?)Musoq.Runtime.Operators.SqlCompareDecimalFloating<double>(floating, ko3iko.Amount, ((Musoq.Runtime.BinaryOpKind)11))) == true)
                                 {
                                     resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, floating, resultOrderRecords.Count));
                                     __op24OutputRows += 1;

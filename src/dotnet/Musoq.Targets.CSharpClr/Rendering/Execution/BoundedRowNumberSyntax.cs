@@ -10,7 +10,7 @@ internal static class BoundedRowNumberSyntax
     private static readonly LocalFunctionStatementSyntax Selection = (LocalFunctionStatementSyntax)
         SyntaxFactory.ParseStatement(
             """
-            static long[] SelectBoundedRows<TKey>(Musoq.Evaluator.Helpers.WindowPartitionSet partitions, TKey[] keys, long bound, System.Threading.CancellationToken cancellation, out int[] positions)
+            static long[] SelectBoundedRows<TKey>(Musoq.Runtime.Helpers.WindowPartitionSet partitions, TKey[] keys, long bound, System.Threading.CancellationToken cancellation, out int[] positions)
                 where TKey : struct, IComparable<TKey>
             {
                 int limit = (int)Math.Clamp(bound, 0L, (long)int.MaxValue);
@@ -50,7 +50,7 @@ internal static class BoundedRowNumberSyntax
                         }
                         continue;
                     }
-                    var best = new Musoq.Evaluator.Helpers.EvaluationHelper.BoundedTopRecordList<int>(limit, comparer);
+                    var best = new Musoq.Runtime.Helpers.EvaluationHelper.BoundedTopRecordList<int>(limit, comparer);
                     for (int i = 0; i < length; i++)
                     {
                         if ((i & 1023) == 0) cancellation.ThrowIfCancellationRequested();

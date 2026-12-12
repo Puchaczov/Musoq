@@ -73,10 +73,9 @@ namespace GeneratedSample_Q185_RuntimeV2WeatherSingleAggregate
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -223,7 +222,7 @@ namespace GeneratedSample_Q185_RuntimeV2WeatherSingleAggregate
         private static void UpdateGroupsAggregates(List<ResultAggregateGroup> groupsToFinalize, Dictionary<string, ResultAggregateGroup> groups, ref ResultAggregateGroup nullGroup, Musoq.Evaluator.Tests.Schema.RuntimeV2.WeatherMeasurementEntity ko3iko)
         {
             double temperature = ko3iko.Temperature;
-            float? temperatureSingle = global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToSingle(temperature);
+            float? temperatureSingle = global::Musoq.Runtime.Helpers.StrictCastRuntime.ToSingle(temperature);
             string groupKey = ko3iko.City;
             ResultAggregateGroup group = null;
             if (groupKey != null)

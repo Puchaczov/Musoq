@@ -436,8 +436,7 @@ internal sealed partial class AllocationTraversalFixtures
                     fixture.Create(typeof(IReadOnlyList<ExecutionAsOfEqualityKey>)),
                 (ExecutionExpression)fixture.Create(typeof(ExecutionExpression)),
                 (ExecutionExpression)fixture.Create(typeof(ExecutionExpression)),
-                (global::Musoq.Evaluator.IR.Expressions.BinaryOpKind)
-                    fixture.Create(typeof(global::Musoq.Evaluator.IR.Expressions.BinaryOpKind)),
+                (global::Musoq.Runtime.BinaryOpKind)fixture.Create(typeof(global::Musoq.Runtime.BinaryOpKind)),
                 (ExecutionBlock)fixture.Create(typeof(ExecutionBlock)),
                 fixture._includeOptional ? (ExecutionBlock)fixture.Create(typeof(ExecutionBlock)) : null,
                 fixture._includeOptional ? (ExecutionVariable)fixture.Create(typeof(ExecutionVariable)) : null,
@@ -454,8 +453,7 @@ internal sealed partial class AllocationTraversalFixtures
                 (IReadOnlyList<ExecutionAsOfEqualityKey>)
                     fixture.Create(typeof(IReadOnlyList<ExecutionAsOfEqualityKey>)),
                 (ExecutionExpression)fixture.Create(typeof(ExecutionExpression)),
-                (global::Musoq.Evaluator.IR.Expressions.BinaryOpKind)
-                    fixture.Create(typeof(global::Musoq.Evaluator.IR.Expressions.BinaryOpKind)),
+                (global::Musoq.Runtime.BinaryOpKind)fixture.Create(typeof(global::Musoq.Runtime.BinaryOpKind)),
                 (ExecutionTypeRef)fixture.Create(typeof(ExecutionTypeRef)),
                 fixture._includeOptional ? (ExecutionAsOfTieBreak)fixture.Create(typeof(ExecutionAsOfTieBreak)) : null
             )
@@ -486,8 +484,7 @@ internal sealed partial class AllocationTraversalFixtures
                 (ExecutionExpression)fixture.Create(typeof(ExecutionExpression)),
                 (ExecutionExpression)fixture.Create(typeof(ExecutionExpression)),
                 (ExecutionTypeRef)fixture.Create(typeof(ExecutionTypeRef)),
-                (global::Musoq.Evaluator.IR.Expressions.BinaryOpKind)
-                    fixture.Create(typeof(global::Musoq.Evaluator.IR.Expressions.BinaryOpKind)),
+                (global::Musoq.Runtime.BinaryOpKind)fixture.Create(typeof(global::Musoq.Runtime.BinaryOpKind)),
                 fixture._includeOptional
                     ? (IReadOnlyList<ExecutionAsOfEqualityKey>)
                         fixture.Create(typeof(IReadOnlyList<ExecutionAsOfEqualityKey>))
@@ -762,9 +759,9 @@ internal sealed partial class AllocationTraversalFixtures
                     ? (global::Musoq.Parser.TextSpan)fixture.Create(typeof(global::Musoq.Parser.TextSpan))
                     : null,
                 fixture._includeOptional
-                    ? (IReadOnlyList<global::Musoq.Evaluator.IR.Bindings.StructuralArgumentDescription>)
+                    ? (IReadOnlyList<global::Musoq.Runtime.Helpers.StructuralArgumentDescription>)
                         fixture.Create(
-                            typeof(IReadOnlyList<global::Musoq.Evaluator.IR.Bindings.StructuralArgumentDescription>)
+                            typeof(IReadOnlyList<global::Musoq.Runtime.Helpers.StructuralArgumentDescription>)
                         )
                     : null
             )

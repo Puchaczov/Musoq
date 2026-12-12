@@ -152,7 +152,7 @@ public sealed partial class ExecutionCSharpRenderer
                     ),
                 ]);
             var helperType = tolerant
-                ? "global::Musoq.Evaluator.Runtime.TolerantInterpretation"
+                ? "global::Musoq.Runtime.TolerantInterpretation"
                 : "global::Musoq.Schema.Interpreters.InterpretationStatus";
             return SyntaxFactory
                 .InvocationExpression(SyntaxFactory.ParseExpression($"{helperType}.{statusMethod}"))

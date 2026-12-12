@@ -10,7 +10,6 @@ using Musoq.Evaluator.IR.Logical.Nodes;
 using Musoq.Evaluator.IR.Planning.SourcePlanning;
 using Musoq.Evaluator.Tests.Components;
 using Musoq.Evaluator.Tests.Schema.Computed;
-using Musoq.Runtime;
 using Musoq.Runtime.Exceptions;
 using Musoq.Schema;
 using SchemaColumn = Musoq.Schema.DataSources.SchemaColumn;

@@ -5,6 +5,7 @@ using Musoq.Evaluator.Exceptions;
 using Musoq.Parser;
 using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Nodes;
+using Musoq.Runtime.Exceptions;
 
 namespace Musoq.Evaluator.Tests;
 

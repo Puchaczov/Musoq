@@ -65,47 +65,44 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             projection
         );
         Assert.DoesNotContain("CreateObject [__resultLibraryBase0: LibraryBase]", projection);
-        Assert.Contains("global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt32(ko3iko.Population)", projection);
-        Assert.Contains("global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToDecimal(ko3iko.Amount)", projection);
-        Assert.Contains("global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToGuid(ko3iko.Id)", projection);
+        Assert.Contains("global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt32(ko3iko.Population)", projection);
+        Assert.Contains("global::Musoq.Runtime.Helpers.StrictCastRuntime.ToDecimal(ko3iko.Amount)", projection);
+        Assert.Contains("global::Musoq.Runtime.Helpers.StrictCastRuntime.ToGuid(ko3iko.Id)", projection);
 
         Assert.Contains("SELECT (Quantity + 1)::Int64 as QuantityNext", expressions);
         Assert.DoesNotContain("CreateObject [__resultOrderRecordsLibraryBase0: LibraryBase]", expressions);
-        Assert.Contains(
-            "global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt64((ko3iko.Quantity + 1))",
-            expressions
-        );
+        Assert.Contains("global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt64((ko3iko.Quantity + 1))", expressions);
         Assert.Contains("Let [populationInt32: int? = population::Int32]", expressions);
         Assert.Contains(
-            "int? populationInt32 = global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt32(population);",
+            "int? populationInt32 = global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt32(population);",
             expressions
         );
-        Assert.Contains("global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToString(populationInt32)", expressions);
+        Assert.Contains("global::Musoq.Runtime.Helpers.StrictCastRuntime.ToString(populationInt32)", expressions);
         Assert.DoesNotContain(
-            "StrictCastRuntime.ToString(global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt32(",
+            "StrictCastRuntime.ToString(global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt32(",
             expressions
         );
-        Assert.AreEqual(3, CountOccurrences(expressions, "global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt32("));
+        Assert.AreEqual(3, CountOccurrences(expressions, "global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt32("));
         Assert.Contains(
-            "global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToDateTimeOffset(ko3iko.CreatedAt)",
+            "global::Musoq.Runtime.Helpers.StrictCastRuntime.ToDateTimeOffset(ko3iko.CreatedAt)",
             expressions
         );
-        Assert.Contains("global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToDecimal(ko3iko.Amount)", expressions);
+        Assert.Contains("global::Musoq.Runtime.Helpers.StrictCastRuntime.ToDecimal(ko3iko.Amount)", expressions);
 
         Assert.Contains("Sum(Amount::Decimal) as TotalAmount", aggregate);
         Assert.DoesNotContain("CreateAggregateLibrary [libraryBase0: LibraryBase]", aggregate);
         Assert.Contains("Let [amountDecimal: decimal? = amount::Decimal]", aggregate);
         Assert.Contains("TypedAggregateSet [Set(group.__agg0, amountDecimal)]", aggregate);
         Assert.Contains(
-            "decimal? amountDecimal = global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToDecimal(amount);",
+            "decimal? amountDecimal = global::Musoq.Runtime.Helpers.StrictCastRuntime.ToDecimal(amount);",
             aggregate
         );
         Assert.Contains("var __agg0Input = (decimal?)amountDecimal;", aggregate);
         Assert.AreEqual(
             1,
-            CountOccurrences(aggregate, "global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToDecimal(amount)")
+            CountOccurrences(aggregate, "global::Musoq.Runtime.Helpers.StrictCastRuntime.ToDecimal(amount)")
         );
-        Assert.Contains("global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToDecimal(\"10.00\")", aggregate);
+        Assert.Contains("global::Musoq.Runtime.Helpers.StrictCastRuntime.ToDecimal(\"10.00\")", aggregate);
     }
 
     [TestMethod]
@@ -131,7 +128,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             groupByAll
         );
         Assert.Contains(
-            "int? groupKey1 = global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt32(ko3iko.Population);",
+            "int? groupKey1 = global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt32(ko3iko.Population);",
             groupByAll
         );
 
@@ -163,13 +160,13 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("CreateValueTupleAggregateContext [groups: (string, int?) -> ResultAggregateGroup]", combined);
         Assert.Contains("Dictionary<(string, int?), ResultAggregateGroup>", combined);
         Assert.Contains(
-            "int? populationInt32 = global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt32(population);",
+            "int? populationInt32 = global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt32(population);",
             combined
         );
         Assert.Contains("int? groupKey1 = populationInt32;", combined);
         Assert.AreEqual(
             3,
-            CountOccurrences(combined, "global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt32(population)")
+            CountOccurrences(combined, "global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt32(population)")
         );
         Assert.Contains("finalGroup.__agg1.Count > 1", combined);
         Assert.Contains(

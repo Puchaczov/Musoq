@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator.Helpers;
+using Musoq.Runtime.Helpers;
 using Musoq.Schema.DataSources;
 
 namespace Musoq.Evaluator.Tests.Runtime;

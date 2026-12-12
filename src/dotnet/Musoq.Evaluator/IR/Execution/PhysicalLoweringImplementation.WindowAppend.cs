@@ -28,7 +28,8 @@ internal sealed partial class PhysicalLoweringImplementation
         // The generic operation is bound by its typed delegate. Its row type is
         // supplied by the same source binding that types the window buffer.
         var selectRows = (
-            (Func<IEnumerable<object>, bool[], IEnumerable<object>>)Helpers.WindowFunctionHelpers.QualifiedRows
+            (Func<IEnumerable<object>, bool[], IEnumerable<object>>)
+                Musoq.Runtime.Helpers.WindowFunctionHelpers.QualifiedRows
         )
             .Method.GetGenericMethodDefinition()
             .MakeGenericMethod(source.Type.ResolveClrType());
@@ -59,7 +60,9 @@ internal sealed partial class PhysicalLoweringImplementation
             new ExecutionLet(
                 positions,
                 new ExecutionMethodCall(
-                    ((Func<long[], bool[], long[]>)Helpers.WindowFunctionHelpers.NumberQualifiedRows).Method,
+                    (
+                        (Func<long[], bool[], long[]>)Musoq.Runtime.Helpers.WindowFunctionHelpers.NumberQualifiedRows
+                    ).Method,
                     [new ExecutionVariableRead(position[0].Results), new ExecutionVariableRead(mask)],
                     null,
                     typeof(long[])

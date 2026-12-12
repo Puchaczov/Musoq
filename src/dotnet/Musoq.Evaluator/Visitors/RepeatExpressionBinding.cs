@@ -10,9 +10,9 @@ internal sealed record RepeatExpressionBinding(string Name, string LastValue, st
             AccessColumnNode column when Matches(column.Name) => LastValue,
             IdentifierNode identifier when Matches(identifier.Name) => LastValue,
             ArrayIndexNode { Array: AccessColumnNode column } array when Matches(column.Name) =>
-                $"global::Musoq.Evaluator.Helpers.SafeArrayAccess.GetListElement({Values}, {generateIndex(array.Index)})",
+                $"global::Musoq.Runtime.Helpers.SafeArrayAccess.GetListElement({Values}, {generateIndex(array.Index)})",
             ArrayIndexNode { Array: IdentifierNode identifier } array when Matches(identifier.Name) =>
-                $"global::Musoq.Evaluator.Helpers.SafeArrayAccess.GetListElement({Values}, {generateIndex(array.Index)})",
+                $"global::Musoq.Runtime.Helpers.SafeArrayAccess.GetListElement({Values}, {generateIndex(array.Index)})",
             _ => null,
         };
 

@@ -96,10 +96,9 @@ namespace GeneratedSample_B08_FullJoin_BenchmarkTable
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -221,7 +220,7 @@ namespace GeneratedSample_B08_FullJoin_BenchmarkTable
             var statement0_dRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.FixtureRow>(statement0_dRowsSource.Chunks, __musoqProgressContext, "d:1") : statement0_dRowsSource.Chunks;
             var statement0 = new List<Statement0Row0>();
             var dRowsBuffer = EvaluationHelper.MaterializeChunkedRows(statement0_dRows);
-            var statement0DHash = new Dictionary<int?, HashJoinBucket<Musoq.Evaluator.Helpers.IndexedHashJoinRow<Musoq.Benchmarks.Scenarios.FixtureRow>>>(dRowsBuffer.Count);
+            var statement0DHash = new Dictionary<int?, HashJoinBucket<Musoq.Runtime.Helpers.IndexedHashJoinRow<Musoq.Benchmarks.Scenarios.FixtureRow>>>(dRowsBuffer.Count);
             bool[] statement0DHashBuildMatched = new bool[dRowsBuffer.Count];
             for (int dIndex = 0; dIndex < dRowsBuffer.Count; ++dIndex)
             {
@@ -231,7 +230,7 @@ namespace GeneratedSample_B08_FullJoin_BenchmarkTable
                 }
 
                 Musoq.Benchmarks.Scenarios.FixtureRow d = dRowsBuffer[dIndex];
-                Musoq.Evaluator.Helpers.IndexedHashJoinRow<Musoq.Benchmarks.Scenarios.FixtureRow> dIndexed = new Musoq.Evaluator.Helpers.IndexedHashJoinRow<Musoq.Benchmarks.Scenarios.FixtureRow>(d, dIndex);
+                Musoq.Runtime.Helpers.IndexedHashJoinRow<Musoq.Benchmarks.Scenarios.FixtureRow> dIndexed = new Musoq.Runtime.Helpers.IndexedHashJoinRow<Musoq.Benchmarks.Scenarios.FixtureRow>(d, dIndex);
                 int? key = d.Key;
                 if (key == null)
                     continue;
@@ -239,7 +238,7 @@ namespace GeneratedSample_B08_FullJoin_BenchmarkTable
                     ref var matches = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(statement0DHash, key, out var matchesExists);
                     if (!matchesExists)
                     {
-                        matches = new HashJoinBucket<Musoq.Evaluator.Helpers.IndexedHashJoinRow<Musoq.Benchmarks.Scenarios.FixtureRow>>(dIndexed);
+                        matches = new HashJoinBucket<Musoq.Runtime.Helpers.IndexedHashJoinRow<Musoq.Benchmarks.Scenarios.FixtureRow>>(dIndexed);
                     }
                     else
                     {

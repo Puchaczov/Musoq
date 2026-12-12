@@ -3,6 +3,7 @@ using System.Dynamic;
 using Musoq.Evaluator.IR.Execution;
 using Musoq.Evaluator.IR.Expressions;
 using Musoq.Plugins;
+using Musoq.Runtime;
 
 namespace Musoq.Evaluator.Tests.IR;
 

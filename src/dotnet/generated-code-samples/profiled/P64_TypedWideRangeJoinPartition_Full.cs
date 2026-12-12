@@ -104,11 +104,10 @@ namespace GeneratedSample_P64_TypedWideRangeJoinPartition_Full
     using Musoq.Schema;
     using Musoq.Schema.Diagnostics;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
-    using Musoq.Runtime.Diagnostics;
     using Musoq.Runtime;
+    using Musoq.Runtime.Diagnostics;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -336,7 +335,7 @@ namespace GeneratedSample_P64_TypedWideRangeJoinPartition_Full
             var statement0_bRowsSource = SourceInvocation<Musoq.Evaluator.Tests.LibraryExecutionWideRangeKeyQueryTestsFixtures.WideRangeInput>.Open(__statement0_bSchema, "first", new SourceExecutionContext("b:1", sourceExecutionPlans["b:1"], token, __schemaColumns_compiled_a_0, sourceRuntimeSettingsBySourceContextId["b:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["b:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
             var statement0_bRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.LibraryExecutionWideRangeKeyQueryTestsFixtures.WideRangeInput>(statement0_bRowsSource.Chunks, __musoqProgressContext, "b:1") : statement0_bRowsSource.Chunks;
             var statement0 = new List<Statement0Row0>();
-            var statement0RangeIndex = EvaluationHelper.CreateRangeJoinIndex<Musoq.Evaluator.Tests.LibraryExecutionWideRangeKeyQueryTestsFixtures.WideRangeInput, ValueTuple<int, int, int, int, int, int, int, ValueTuple<int, string>>?, decimal>(statement0_bRows, (bRangeCandidate) => bRangeCandidate.K9 == null ? default(ValueTuple<int, int, int, int, int, int, int, ValueTuple<int, string>>?) : (bRangeCandidate.K1, bRangeCandidate.K2, bRangeCandidate.K3, bRangeCandidate.K4, bRangeCandidate.K5, bRangeCandidate.K6, bRangeCandidate.K7, bRangeCandidate.K8, bRangeCandidate.K9), (bRangeCandidate) => bRangeCandidate.Amount, Musoq.Evaluator.IR.Expressions.BinaryOpKind.GreaterThan);
+            var statement0RangeIndex = EvaluationHelper.CreateRangeJoinIndex<Musoq.Evaluator.Tests.LibraryExecutionWideRangeKeyQueryTestsFixtures.WideRangeInput, ValueTuple<int, int, int, int, int, int, int, ValueTuple<int, string>>?, decimal>(statement0_bRows, (bRangeCandidate) => bRangeCandidate.K9 == null ? default(ValueTuple<int, int, int, int, int, int, int, ValueTuple<int, string>>?) : (bRangeCandidate.K1, bRangeCandidate.K2, bRangeCandidate.K3, bRangeCandidate.K4, bRangeCandidate.K5, bRangeCandidate.K6, bRangeCandidate.K7, bRangeCandidate.K8, bRangeCandidate.K9), (bRangeCandidate) => bRangeCandidate.Amount, Musoq.Runtime.BinaryOpKind.GreaterThan);
             foreach (var aChunk in statement0_aRows)
             {
                 if (aChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.LibraryExecutionWideRangeKeyQueryTestsFixtures.WideRangeInput> aChunkView)
@@ -475,7 +474,7 @@ namespace GeneratedSample_P64_TypedWideRangeJoinPartition_Full
                 var statement0 = new List<Statement0Row0>();
                 __op41Scope.Dispose();
                 var __op42Scope = profileRecorder?.BeginOperatorValue(__op42Handle) ?? OperatorProfileValueScope.None;
-                var statement0RangeIndex = EvaluationHelper.CreateRangeJoinIndex<Musoq.Evaluator.Tests.LibraryExecutionWideRangeKeyQueryTestsFixtures.WideRangeInput, ValueTuple<int, int, int, int, int, int, int, ValueTuple<int, string>>?, decimal>(statement0_bRows, (bRangeCandidate) => bRangeCandidate.K9 == null ? default(ValueTuple<int, int, int, int, int, int, int, ValueTuple<int, string>>?) : (bRangeCandidate.K1, bRangeCandidate.K2, bRangeCandidate.K3, bRangeCandidate.K4, bRangeCandidate.K5, bRangeCandidate.K6, bRangeCandidate.K7, bRangeCandidate.K8, bRangeCandidate.K9), (bRangeCandidate) => bRangeCandidate.Amount, Musoq.Evaluator.IR.Expressions.BinaryOpKind.GreaterThan);
+                var statement0RangeIndex = EvaluationHelper.CreateRangeJoinIndex<Musoq.Evaluator.Tests.LibraryExecutionWideRangeKeyQueryTestsFixtures.WideRangeInput, ValueTuple<int, int, int, int, int, int, int, ValueTuple<int, string>>?, decimal>(statement0_bRows, (bRangeCandidate) => bRangeCandidate.K9 == null ? default(ValueTuple<int, int, int, int, int, int, int, ValueTuple<int, string>>?) : (bRangeCandidate.K1, bRangeCandidate.K2, bRangeCandidate.K3, bRangeCandidate.K4, bRangeCandidate.K5, bRangeCandidate.K6, bRangeCandidate.K7, bRangeCandidate.K8, bRangeCandidate.K9), (bRangeCandidate) => bRangeCandidate.Amount, Musoq.Runtime.BinaryOpKind.GreaterThan);
                 __op42Scope.Dispose();
                 long __op44InputRows = 0L;
                 long __op44OutputRows = 0L;

@@ -71,10 +71,9 @@ namespace GeneratedSample_Q374_CorrelatedApplyRLike
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -148,7 +147,7 @@ namespace GeneratedSample_Q374_CorrelatedApplyRLike
                                     }
 
                                     var i = iChunkViewArray[iChunkViewOffset + iIndex];
-                                    Musoq.Evaluator.PreparedRLikeMatcher __rlikeMatcher0 = Operators.PrepareRLike(i.Name, TimeSpan.FromTicks(20000000L));
+                                    Musoq.Runtime.PreparedRLikeMatcher __rlikeMatcher0 = Operators.PrepareRLike(i.Name, TimeSpan.FromTicks(20000000L));
                                     var sRows = (IEnumerable<string>)(string[])__resultLibrary0.JustReturnArrayOfString() ?? Array.Empty<string>();
                                     var sIndexRows = sRows;
                                     if (sIndexRows is string[] sIndexArray)
@@ -212,7 +211,7 @@ namespace GeneratedSample_Q374_CorrelatedApplyRLike
                                     }
 
                                     var i = iChunkViewList[iChunkViewOffset + iIndex];
-                                    Musoq.Evaluator.PreparedRLikeMatcher __rlikeMatcher0 = Operators.PrepareRLike(i.Name, TimeSpan.FromTicks(20000000L));
+                                    Musoq.Runtime.PreparedRLikeMatcher __rlikeMatcher0 = Operators.PrepareRLike(i.Name, TimeSpan.FromTicks(20000000L));
                                     var sRows = (IEnumerable<string>)(string[])__resultLibrary0.JustReturnArrayOfString() ?? Array.Empty<string>();
                                     var sIndexRows = sRows;
                                     if (sIndexRows is string[] sIndexArray)
@@ -274,7 +273,7 @@ namespace GeneratedSample_Q374_CorrelatedApplyRLike
                             }
 
                             var i = iChunk[iIndex];
-                            Musoq.Evaluator.PreparedRLikeMatcher __rlikeMatcher0 = Operators.PrepareRLike(i.Name, TimeSpan.FromTicks(20000000L));
+                            Musoq.Runtime.PreparedRLikeMatcher __rlikeMatcher0 = Operators.PrepareRLike(i.Name, TimeSpan.FromTicks(20000000L));
                             var sRows = (IEnumerable<string>)(string[])__resultLibrary0.JustReturnArrayOfString() ?? Array.Empty<string>();
                             var sIndexRows = sRows;
                             if (sIndexRows is string[] sIndexArray)

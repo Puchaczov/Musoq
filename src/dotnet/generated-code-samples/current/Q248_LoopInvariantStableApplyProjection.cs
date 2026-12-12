@@ -97,10 +97,9 @@ namespace GeneratedSample_Q248_LoopInvariantStableApplyProjection
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -173,7 +172,7 @@ namespace GeneratedSample_Q248_LoopInvariantStableApplyProjection
                         Statement0Row0 ab = __storedTable0Rows[__storedTable0Index];
                         int abaValue = ab.a_Value;
                         int abbValue = ab.b_Value;
-                        var cRows = new global::Musoq.Evaluator.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleLeaf>(ab.b_Leaves);
+                        var cRows = new global::Musoq.Runtime.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleLeaf>(ab.b_Leaves);
                         foreach (var cChunk in cRows)
                         {
                             for (int cIndex = 0, cIndexCount = cChunk.Count; cIndex < cIndexCount; ++cIndex)
@@ -244,7 +243,7 @@ namespace GeneratedSample_Q248_LoopInvariantStableApplyProjection
 
                             var a = aChunkViewArray[aChunkViewOffset + aIndex];
                             int aValue = a.Value;
-                            var statement0_bRows = new global::Musoq.Evaluator.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.Middles);
+                            var statement0_bRows = new global::Musoq.Runtime.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.Middles);
                             foreach (var bChunk in statement0_bRows)
                             {
                                 for (int bIndex = 0, bIndexCount = bChunk.Count; bIndex < bIndexCount; ++bIndex)
@@ -275,7 +274,7 @@ namespace GeneratedSample_Q248_LoopInvariantStableApplyProjection
 
                             var a = aChunkViewList[aChunkViewOffset + aIndex];
                             int aValue = a.Value;
-                            var statement0_bRows = new global::Musoq.Evaluator.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.Middles);
+                            var statement0_bRows = new global::Musoq.Runtime.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.Middles);
                             foreach (var bChunk in statement0_bRows)
                             {
                                 for (int bIndex = 0, bIndexCount = bChunk.Count; bIndex < bIndexCount; ++bIndex)
@@ -304,7 +303,7 @@ namespace GeneratedSample_Q248_LoopInvariantStableApplyProjection
 
                     var a = aChunk[aIndex];
                     int aValue = a.Value;
-                    var statement0_bRows = new global::Musoq.Evaluator.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.Middles);
+                    var statement0_bRows = new global::Musoq.Runtime.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.Middles);
                     foreach (var bChunk in statement0_bRows)
                     {
                         for (int bIndex = 0, bIndexCount = bChunk.Count; bIndex < bIndexCount; ++bIndex)

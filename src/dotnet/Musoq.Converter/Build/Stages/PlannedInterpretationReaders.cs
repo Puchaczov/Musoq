@@ -3,6 +3,7 @@ using Musoq.Evaluator;
 using Musoq.Evaluator.IR.Physical;
 using Musoq.Evaluator.IR.Planning;
 using Musoq.Evaluator.Visitors;
+using Musoq.Runtime;
 
 namespace Musoq.Converter.Build;
 

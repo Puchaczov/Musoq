@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator.Helpers;
+using Musoq.Runtime.Helpers;
 
 namespace Musoq.Evaluator.Tests;
 
@@ -45,7 +46,7 @@ public sealed partial class RuntimeV2MaintainabilityBudgetTests
     public void OffsetRangeExecution_ShouldHaveNoErasedKeyReads()
     {
         var text = File.ReadAllText(
-            Path.Combine(FindRepositoryRoot(), "src/dotnet/Musoq.Evaluator/Helpers/RangeFrameResolver.cs")
+            Path.Combine(FindRepositoryRoot(), "src/dotnet/Musoq.Runtime/Helpers/RangeFrameResolver.cs")
         );
         Assert.DoesNotContain("Array.GetValue", text);
         Assert.DoesNotContain("object", text);

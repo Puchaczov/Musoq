@@ -1,6 +1,7 @@
 using System.Globalization;
 using Musoq.Benchmarks.Scenarios;
 using Musoq.Evaluator;
+using Musoq.Runtime;
 
 namespace Musoq.Benchmarks;
 

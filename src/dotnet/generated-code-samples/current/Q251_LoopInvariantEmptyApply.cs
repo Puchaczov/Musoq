@@ -69,10 +69,9 @@ namespace GeneratedSample_Q251_LoopInvariantEmptyApply
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -144,7 +143,7 @@ namespace GeneratedSample_Q251_LoopInvariantEmptyApply
 
                                     var a = aChunkViewArray[aChunkViewOffset + aIndex];
                                     int aValue = a.Value;
-                                    var bRows = new global::Musoq.Evaluator.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.EmptyMiddles);
+                                    var bRows = new global::Musoq.Runtime.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.EmptyMiddles);
                                     foreach (var bChunk in bRows)
                                     {
                                         for (int bIndex = 0, bIndexCount = bChunk.Count; bIndex < bIndexCount; ++bIndex)
@@ -175,7 +174,7 @@ namespace GeneratedSample_Q251_LoopInvariantEmptyApply
 
                                     var a = aChunkViewList[aChunkViewOffset + aIndex];
                                     int aValue = a.Value;
-                                    var bRows = new global::Musoq.Evaluator.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.EmptyMiddles);
+                                    var bRows = new global::Musoq.Runtime.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.EmptyMiddles);
                                     foreach (var bChunk in bRows)
                                     {
                                         for (int bIndex = 0, bIndexCount = bChunk.Count; bIndex < bIndexCount; ++bIndex)
@@ -204,7 +203,7 @@ namespace GeneratedSample_Q251_LoopInvariantEmptyApply
 
                             var a = aChunk[aIndex];
                             int aValue = a.Value;
-                            var bRows = new global::Musoq.Evaluator.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.EmptyMiddles);
+                            var bRows = new global::Musoq.Runtime.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.EmptyMiddles);
                             foreach (var bChunk in bRows)
                             {
                                 for (int bIndex = 0, bIndexCount = bChunk.Count; bIndex < bIndexCount; ++bIndex)

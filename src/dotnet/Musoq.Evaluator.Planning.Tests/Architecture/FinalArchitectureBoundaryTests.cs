@@ -9,7 +9,7 @@ using Musoq.Evaluator.IR.Execution;
 using Musoq.Evaluator.IR.Execution.Lowering.Coordinators;
 using Musoq.Evaluator.Runtime;
 using Musoq.Evaluator.Visitors;
-using Musoq.Runtime;
+using Musoq.Runtime.Helpers;
 
 namespace Musoq.Evaluator.Tests.Architecture;
 

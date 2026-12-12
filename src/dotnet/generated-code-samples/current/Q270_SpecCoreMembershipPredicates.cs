@@ -54,10 +54,9 @@ namespace GeneratedSample_Q270_SpecCoreMembershipPredicates
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -115,7 +114,7 @@ namespace GeneratedSample_Q270_SpecCoreMembershipPredicates
             return new QueryTableEnumerable<ResultRow0>((_) => TableProjectionRows.ProjectOptionalRowsSerial<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity, ResultRow0>(__musoqTableSourceRows, (ko3iko) =>
             {
                 string name = ko3iko.Name;
-                if (((((bool?)((((bool?)Musoq.Evaluator.Operators.SqlIn(name, membershipValue => (membershipValue switch
+                if (((((bool?)((((bool?)Musoq.Runtime.Operators.SqlIn(name, membershipValue => (membershipValue switch
                 {
                     "Alice" or "Bob" or "Cara" or "Dora" or "Eve" or "Fay" or "Gina" or "Hana" or "Ivy" or "Jill" or "Kara" or "Liam" or "Mona" or "Nora" or "Owen" or "Pia" or "Quin" or "Rita" or "Sara" or "Tara" => true,
                     _ => false

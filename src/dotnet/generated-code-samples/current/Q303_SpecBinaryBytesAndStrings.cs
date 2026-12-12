@@ -88,10 +88,9 @@ namespace GeneratedSample_Q303_SpecBinaryBytesAndStrings
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -174,7 +173,7 @@ namespace GeneratedSample_Q303_SpecBinaryBytesAndStrings
                                     {
                                         token.ThrowIfCancellationRequested();
                                         var r = rRows;
-                                        yield return new ResultRow0((byte)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<byte[], byte>(r.FixedBytes, 0), (byte)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<byte[], byte>(r.DynamicBytes, 0), r.AsciiValue, r.Utf8Value, r.Utf16Value, r.LatinValue, r.NullTermValue);
+                                        yield return new ResultRow0((byte)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<byte[], byte>(r.FixedBytes, 0), (byte)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<byte[], byte>(r.DynamicBytes, 0), r.AsciiValue, r.Utf8Value, r.Utf16Value, r.LatinValue, r.NullTermValue);
                                     }
                                 }
 
@@ -198,7 +197,7 @@ namespace GeneratedSample_Q303_SpecBinaryBytesAndStrings
                                     {
                                         token.ThrowIfCancellationRequested();
                                         var r = rRows;
-                                        yield return new ResultRow0((byte)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<byte[], byte>(r.FixedBytes, 0), (byte)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<byte[], byte>(r.DynamicBytes, 0), r.AsciiValue, r.Utf8Value, r.Utf16Value, r.LatinValue, r.NullTermValue);
+                                        yield return new ResultRow0((byte)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<byte[], byte>(r.FixedBytes, 0), (byte)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<byte[], byte>(r.DynamicBytes, 0), r.AsciiValue, r.Utf8Value, r.Utf16Value, r.LatinValue, r.NullTermValue);
                                     }
                                 }
 
@@ -220,7 +219,7 @@ namespace GeneratedSample_Q303_SpecBinaryBytesAndStrings
                             {
                                 token.ThrowIfCancellationRequested();
                                 var r = rRows;
-                                yield return new ResultRow0((byte)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<byte[], byte>(r.FixedBytes, 0), (byte)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<byte[], byte>(r.DynamicBytes, 0), r.AsciiValue, r.Utf8Value, r.Utf16Value, r.LatinValue, r.NullTermValue);
+                                yield return new ResultRow0((byte)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<byte[], byte>(r.FixedBytes, 0), (byte)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<byte[], byte>(r.DynamicBytes, 0), r.AsciiValue, r.Utf8Value, r.Utf16Value, r.LatinValue, r.NullTermValue);
                             }
                         }
                     }

@@ -190,10 +190,9 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -533,7 +532,7 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
 
                                     statement2Group.__agg0.Count = checked(statement2Group.__agg0.Count + 1L);
                                     int p_Body_Value = rpbt.p_Body.Value;
-                                    long? p_Body_ValueInt64 = global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt64(p_Body_Value);
+                                    long? p_Body_ValueInt64 = global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt64(p_Body_Value);
                                     {
                                         var __agg1Input = (long?)p_Body_ValueInt64;
                                         if (__agg1Input.HasValue)
@@ -593,7 +592,7 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
 
                                     statement2Group.__agg0.Count = checked(statement2Group.__agg0.Count + 1L);
                                     int p_Body_Value = rpbt.p_Body.Value;
-                                    long? p_Body_ValueInt64 = global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt64(p_Body_Value);
+                                    long? p_Body_ValueInt64 = global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt64(p_Body_Value);
                                     {
                                         var __agg1Input = (long?)p_Body_ValueInt64;
                                         if (__agg1Input.HasValue)
@@ -651,7 +650,7 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
 
                             statement2Group.__agg0.Count = checked(statement2Group.__agg0.Count + 1L);
                             int p_Body_Value = rpbt.p_Body.Value;
-                            long? p_Body_ValueInt64 = global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt64(p_Body_Value);
+                            long? p_Body_ValueInt64 = global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt64(p_Body_Value);
                             {
                                 var __agg1Input = (long?)p_Body_ValueInt64;
                                 if (__agg1Input.HasValue)

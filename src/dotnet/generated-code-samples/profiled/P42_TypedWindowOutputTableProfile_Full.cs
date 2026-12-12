@@ -63,11 +63,10 @@ namespace GeneratedSample_P42_TypedWindowOutputTableProfile_Full
     using Musoq.Schema;
     using Musoq.Schema.Diagnostics;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
-    using Musoq.Runtime.Diagnostics;
     using Musoq.Runtime;
+    using Musoq.Runtime.Diagnostics;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -133,7 +132,7 @@ namespace GeneratedSample_P42_TypedWindowOutputTableProfile_Full
                 var ko3ikoRowsSource = SourceInvocation<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity>.Open(__ko3ikoSchema, "first", new SourceExecutionContext("ko3iko:1", sourceExecutionPlans["ko3iko:1"], token, __schemaColumns_compiled_ko3iko_0, sourceRuntimeSettingsBySourceContextId["ko3iko:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["ko3iko:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
                 var ko3ikoRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity>(ko3ikoRowsSource.Chunks, __musoqProgressContext, "ko3iko:1") : ko3ikoRowsSource.Chunks;
                 var resultWindowRows = EvaluationHelper.MaterializeChunkedRowsList(ko3ikoRows);
-                var resultSumsIntOrderBuilder = new Musoq.Evaluator.Helpers.WindowIntOrderBuilder<string>(resultWindowRows.Count);
+                var resultSumsIntOrderBuilder = new Musoq.Runtime.Helpers.WindowIntOrderBuilder<string>(resultWindowRows.Count);
                 for (int windowIndex = 0; windowIndex < resultWindowRows.Count; ++windowIndex)
                 {
                     Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity ko3iko = resultWindowRows[windowIndex];
@@ -263,7 +262,7 @@ namespace GeneratedSample_P42_TypedWindowOutputTableProfile_Full
                     __op14Scope.AddOutputRows(resultWindowRows.Count);
                     __op14Scope.Dispose();
                     var __op15Scope = profileRecorder?.BeginOperatorValue(__op15Handle) ?? OperatorProfileValueScope.None;
-                    var resultSumsIntOrderBuilder = new Musoq.Evaluator.Helpers.WindowIntOrderBuilder<string>(resultWindowRows.Count);
+                    var resultSumsIntOrderBuilder = new Musoq.Runtime.Helpers.WindowIntOrderBuilder<string>(resultWindowRows.Count);
                     for (int windowIndex = 0; windowIndex < resultWindowRows.Count; ++windowIndex)
                     {
                         Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity ko3iko = resultWindowRows[windowIndex];

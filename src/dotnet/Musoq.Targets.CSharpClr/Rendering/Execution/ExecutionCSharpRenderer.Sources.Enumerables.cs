@@ -52,7 +52,7 @@ public sealed partial class ExecutionCSharpRenderer
                 : CreateArgumentList(sourceExpression);
             var batches = SyntaxFactory
                 .ObjectCreationExpression(
-                    SyntaxFactory.ParseTypeName($"global::Musoq.Evaluator.Helpers.RecordApplyRows<{recordType}>")
+                    SyntaxFactory.ParseTypeName($"global::Musoq.Runtime.Helpers.RecordApplyRows<{recordType}>")
                 )
                 .WithArgumentList(arguments);
             return CreateLocalDeclaration(SyntaxFactory.IdentifierName("var"), rowsVariableName, batches);

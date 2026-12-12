@@ -93,9 +93,7 @@ public sealed partial class ExecutionCSharpRenderer
         ExpressionSyntax rows = table;
         if (!nativeRows)
             rows = SyntaxFactory
-                .InvocationExpression(
-                    SyntaxFactory.ParseExpression("global::Musoq.Evaluator.Runtime.SubqueryExecution.Rows")
-                )
+                .InvocationExpression(SyntaxFactory.ParseExpression("global::Musoq.Runtime.SubqueryExecution.Rows"))
                 .WithArgumentList(CreateArgumentList(table));
         if (query.Kind == SubqueryResultKind.Rows)
         {
@@ -139,7 +137,7 @@ public sealed partial class ExecutionCSharpRenderer
         return SyntaxFactory
             .InvocationExpression(
                 SyntaxFactory.ParseExpression(
-                    $"global::Musoq.Evaluator.Runtime.SubqueryExecution.{query.Kind}<{string.Join(", ", typeArguments)}>"
+                    $"global::Musoq.Runtime.SubqueryExecution.{query.Kind}<{string.Join(", ", typeArguments)}>"
                 )
             )
             .WithArgumentList(CreateArgumentList(callArguments));

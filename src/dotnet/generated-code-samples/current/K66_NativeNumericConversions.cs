@@ -64,10 +64,9 @@ namespace GeneratedSample_K66_NativeNumericConversions
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -138,7 +137,7 @@ namespace GeneratedSample_K66_NativeNumericConversions
 
                                 var ko3iko = ko3ikoChunkViewArray[ko3ikoChunkViewOffset + ko3ikoIndex];
                                 decimal? amount = ko3iko.Amount;
-                                resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt32(amount), global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToDouble(amount), global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToString(amount), resultOrderRecords.Count));
+                                resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt32(amount), global::Musoq.Runtime.Helpers.StrictCastRuntime.ToDouble(amount), global::Musoq.Runtime.Helpers.StrictCastRuntime.ToString(amount), resultOrderRecords.Count));
                             }
 
                             continue;
@@ -156,7 +155,7 @@ namespace GeneratedSample_K66_NativeNumericConversions
 
                                 var ko3iko = ko3ikoChunkViewList[ko3ikoChunkViewOffset + ko3ikoIndex];
                                 decimal? amount = ko3iko.Amount;
-                                resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt32(amount), global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToDouble(amount), global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToString(amount), resultOrderRecords.Count));
+                                resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt32(amount), global::Musoq.Runtime.Helpers.StrictCastRuntime.ToDouble(amount), global::Musoq.Runtime.Helpers.StrictCastRuntime.ToString(amount), resultOrderRecords.Count));
                             }
 
                             continue;
@@ -172,7 +171,7 @@ namespace GeneratedSample_K66_NativeNumericConversions
 
                         var ko3iko = ko3ikoChunk[ko3ikoIndex];
                         decimal? amount = ko3iko.Amount;
-                        resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt32(amount), global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToDouble(amount), global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToString(amount), resultOrderRecords.Count));
+                        resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt32(amount), global::Musoq.Runtime.Helpers.StrictCastRuntime.ToDouble(amount), global::Musoq.Runtime.Helpers.StrictCastRuntime.ToString(amount), resultOrderRecords.Count));
                     }
                 }
 

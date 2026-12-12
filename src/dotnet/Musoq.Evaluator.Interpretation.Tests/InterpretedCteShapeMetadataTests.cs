@@ -4,6 +4,7 @@ using Musoq.Evaluator.Helpers;
 using Musoq.Evaluator.IR.Bindings;
 using Musoq.Evaluator.IR.Expressions;
 using Musoq.Parser.Nodes;
+using Musoq.Runtime.Helpers;
 using Musoq.Schema;
 using Musoq.Schema.DataSources;
 

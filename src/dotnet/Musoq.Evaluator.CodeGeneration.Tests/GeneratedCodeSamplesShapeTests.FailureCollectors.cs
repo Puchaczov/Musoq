@@ -304,7 +304,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         )
             failures.Add($"{AsOfTieBreakSampleFileName}: missing typed ASOF tie-break index");
 
-        if (!content.Contains("Musoq.Evaluator.IR.Bindings.NullOrdering.Last", StringComparison.Ordinal))
+        if (!content.Contains("Musoq.Runtime.Ordering.NullOrdering.Last", StringComparison.Ordinal))
             failures.Add($"{AsOfTieBreakSampleFileName}: missing explicit tie-break null ordering");
 
         if (content.Contains("EvaluationHelper.FindAsOfMatch<", StringComparison.Ordinal))

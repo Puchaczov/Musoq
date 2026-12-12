@@ -97,10 +97,9 @@ namespace GeneratedSample_Q67_DynamicCteBackedAsOfJoin
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -171,7 +170,7 @@ namespace GeneratedSample_Q67_DynamicCteBackedAsOfJoin
                         string __asOfEqualityPart0 = rCandidate.Team;
                         var __asOfEquality = new NativeEqualityKey<string>(true && __asOfEqualityPart0 != null, true && __asOfEqualityPart0 != null ? (string)__asOfEqualityPart0 : default(string));
                         return __asOfEquality;
-                    }, (rCandidate) => rCandidate.Score, Musoq.Evaluator.IR.Expressions.BinaryOpKind.GreaterOrEqual);
+                    }, (rCandidate) => rCandidate.Score, Musoq.Runtime.BinaryOpKind.GreaterOrEqual);
                     foreach (var lChunk in lRows)
                     {
                         if (lChunk is global::Musoq.Schema.DataSources.RowChunk<QueryRow_6CE20F4D259D_C> lChunkView)

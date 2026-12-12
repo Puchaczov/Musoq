@@ -142,10 +142,9 @@ namespace GeneratedSample_X09_RecursiveChunks_BenchmarkTable
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -223,7 +222,7 @@ namespace GeneratedSample_X09_RecursiveChunks_BenchmarkTable
                                     var r = rChunkViewArray[rChunkViewOffset + rIndex];
                                     if (cte0.Count + cte0CurrentFrontier.Count >= 10000000)
                                     {
-                                        throw new global::Musoq.Evaluator.Exceptions.RecursiveCteLimitExceededException("walk", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
+                                        throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("walk", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
                                     }
 
                                     cte0CurrentFrontier.Add(new Cte0Row0(r.Payload, 0, 0, null));
@@ -245,7 +244,7 @@ namespace GeneratedSample_X09_RecursiveChunks_BenchmarkTable
                                     var r = rChunkViewList[rChunkViewOffset + rIndex];
                                     if (cte0.Count + cte0CurrentFrontier.Count >= 10000000)
                                     {
-                                        throw new global::Musoq.Evaluator.Exceptions.RecursiveCteLimitExceededException("walk", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
+                                        throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("walk", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
                                     }
 
                                     cte0CurrentFrontier.Add(new Cte0Row0(r.Payload, 0, 0, null));
@@ -265,7 +264,7 @@ namespace GeneratedSample_X09_RecursiveChunks_BenchmarkTable
                             var r = rChunk[rIndex];
                             if (cte0.Count + cte0CurrentFrontier.Count >= 10000000)
                             {
-                                throw new global::Musoq.Evaluator.Exceptions.RecursiveCteLimitExceededException("walk", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
+                                throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("walk", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
                             }
 
                             cte0CurrentFrontier.Add(new Cte0Row0(r.Payload, 0, 0, null));
@@ -282,7 +281,7 @@ namespace GeneratedSample_X09_RecursiveChunks_BenchmarkTable
 
                         if (__cte0Iteration >= 100002)
                         {
-                            throw new global::Musoq.Evaluator.Exceptions.RecursiveCteLimitExceededException("walk", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7007_RecursiveCteIterationLimitExceeded, 100002);
+                            throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("walk", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7007_RecursiveCteIterationLimitExceeded, 100002);
                         }
 
                         __cte0Iteration++;
@@ -320,7 +319,7 @@ namespace GeneratedSample_X09_RecursiveChunks_BenchmarkTable
 
                                 if (cte0.Count + cte0NextFrontier.Count >= 10000000)
                                 {
-                                    throw new global::Musoq.Evaluator.Exceptions.RecursiveCteLimitExceededException("walk", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
+                                    throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("walk", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
                                 }
 
                                 cte0NextFrontier.Add(new Cte0Row0(w.Bytes, (w.Off + w.Used), p.BytesConsumed, p.ErrorField));

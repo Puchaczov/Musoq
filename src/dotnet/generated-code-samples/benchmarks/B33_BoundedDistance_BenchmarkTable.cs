@@ -70,10 +70,9 @@ namespace GeneratedSample_B33_BoundedDistance_BenchmarkTable
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -128,7 +127,7 @@ namespace GeneratedSample_B33_BoundedDistance_BenchmarkTable
                 var gRowsSource = SourceInvocation<Musoq.Benchmarks.Scenarios.IntervalObservation>.Open(__gSchema, "pauses", new SourceExecutionContext("g:1", sourceExecutionPlans["g:1"], token, __schemaColumns_compiled_q_0, sourceRuntimeSettingsBySourceContextId["g:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["g:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
                 var gRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.IntervalObservation>(gRowsSource.Chunks, __musoqProgressContext, "g:1") : gRowsSource.Chunks;
                 var result = new List<ResultShape0>();
-                var resultRangeIndex = EvaluationHelper.CreatePairedRangeIndex<Musoq.Benchmarks.Scenarios.IntervalObservation, int>(gRows, (gRangeCandidate) => (gRangeCandidate.StartTime + 5), Musoq.Evaluator.IR.Expressions.BinaryOpKind.LessOrEqual, (gRangeCandidate) => (gRangeCandidate.StartTime - 5), Musoq.Evaluator.IR.Expressions.BinaryOpKind.GreaterOrEqual, token);
+                var resultRangeIndex = EvaluationHelper.CreatePairedRangeIndex<Musoq.Benchmarks.Scenarios.IntervalObservation, int>(gRows, (gRangeCandidate) => (gRangeCandidate.StartTime + 5), Musoq.Runtime.BinaryOpKind.LessOrEqual, (gRangeCandidate) => (gRangeCandidate.StartTime - 5), Musoq.Runtime.BinaryOpKind.GreaterOrEqual, token);
                 OnPhaseChanged("compiled", QueryPhase.Select);
                 foreach (var qChunk in qRows)
                 {

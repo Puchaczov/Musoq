@@ -69,10 +69,9 @@ namespace GeneratedSample_Q103_RuntimeV2SkipTakeNoOrder
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -130,7 +129,7 @@ namespace GeneratedSample_Q103_RuntimeV2SkipTakeNoOrder
                 {
                     foreach (var ko3ikoChunkInput in ko3ikoRows)
                     {
-                        var ko3ikoChunk = global::Musoq.Evaluator.Helpers.ArrayChunkRows.SkipPrefix(ko3ikoChunkInput, ref __resultSkipRemaining, token);
+                        var ko3ikoChunk = global::Musoq.Runtime.Helpers.ArrayChunkRows.SkipPrefix(ko3ikoChunkInput, ref __resultSkipRemaining, token);
                         {
                             if (ko3ikoChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.RuntimeV2.RuntimeV2RegressionEntity> ko3ikoChunkView)
                             {

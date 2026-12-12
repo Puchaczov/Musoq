@@ -38,10 +38,9 @@ namespace GeneratedSample_Q357_StructuredExplicitNullDescription
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -83,7 +82,7 @@ namespace GeneratedSample_Q357_StructuredExplicitNullDescription
                 OnPhaseChanged("compiled", QueryPhase.End);
             }
 
-            return EvaluationHelper.GetStructuralArgumentDescriptions(descSchema, "defaultconflict", new global::Musoq.Evaluator.IR.Bindings.StructuralArgumentDescription[] { new global::Musoq.Evaluator.IR.Bindings.StructuralArgumentDescription(0, "input", "Record", "(Id: string, Pattern: string, Mode: string = 'literal')", true, false, false, null, 32, 100000, 67108864L), new global::Musoq.Evaluator.IR.Bindings.StructuralArgumentDescription(0, "input.Id", "Scalar", "string", true, true, false, null, null, null, null), new global::Musoq.Evaluator.IR.Bindings.StructuralArgumentDescription(0, "input.Pattern", "Scalar", "string", true, true, false, null, null, null, null), new global::Musoq.Evaluator.IR.Bindings.StructuralArgumentDescription(0, "input.Mode", "Scalar", "string", false, true, true, "'literal'", null, null, null) }, descRuntimeCtx);
+            return EvaluationHelper.GetStructuralArgumentDescriptions(descSchema, "defaultconflict", new global::Musoq.Runtime.Helpers.StructuralArgumentDescription[] { new global::Musoq.Runtime.Helpers.StructuralArgumentDescription(0, "input", "Record", "(Id: string, Pattern: string, Mode: string = 'literal')", true, false, false, null, 32, 100000, 67108864L), new global::Musoq.Runtime.Helpers.StructuralArgumentDescription(0, "input.Id", "Scalar", "string", true, true, false, null, null, null, null), new global::Musoq.Runtime.Helpers.StructuralArgumentDescription(0, "input.Pattern", "Scalar", "string", true, true, false, null, null, null, null), new global::Musoq.Runtime.Helpers.StructuralArgumentDescription(0, "input.Mode", "Scalar", "string", false, true, true, "'literal'", null, null, null) }, descRuntimeCtx);
             OnPhaseChanged("compiled", QueryPhase.Select);
         }
 

@@ -58,10 +58,7 @@ public sealed partial class ExecutionCSharpRenderer
         if (rankingPartitions == null)
         {
             rankingPartitions = new ExecutionWindowPartitionSet(
-                new ExecutionVariable(
-                    $"{ranking.Results.Name}Partitions",
-                    typeof(Evaluator.Helpers.WindowPartitionSet)
-                ),
+                new ExecutionVariable($"{ranking.Results.Name}Partitions", typeof(Runtime.Helpers.WindowPartitionSet)),
                 true
             );
             statements.Add(

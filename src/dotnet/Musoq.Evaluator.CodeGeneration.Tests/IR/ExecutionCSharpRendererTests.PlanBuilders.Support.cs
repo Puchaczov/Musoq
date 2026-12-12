@@ -6,6 +6,7 @@ using Musoq.Evaluator.Helpers;
 using Musoq.Evaluator.IR.Execution;
 using Musoq.Plugins;
 using Musoq.Plugins.Attributes;
+using Musoq.Runtime.Helpers;
 using ExecutionCSharpRenderer = Musoq.Targets.CSharpClr.ExecutionCSharpRenderer;
 
 namespace Musoq.Evaluator.Tests.IR;

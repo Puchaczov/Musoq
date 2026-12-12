@@ -4,6 +4,7 @@ using System.Linq;
 using Musoq.Evaluator.IR.Execution;
 using Musoq.Evaluator.IR.Execution.Facts;
 using Musoq.Evaluator.IR.Expressions;
+using Musoq.Runtime;
 
 namespace Musoq.Targets.Execution.Analysis;
 

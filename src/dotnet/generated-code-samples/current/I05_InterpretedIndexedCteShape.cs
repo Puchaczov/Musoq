@@ -88,10 +88,9 @@ namespace GeneratedSample_I05_InterpretedIndexedCteShape
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -217,7 +216,7 @@ namespace GeneratedSample_I05_InterpretedIndexedCteShape
                                 {
                                     token.ThrowIfCancellationRequested();
                                     var s = cte0_sRows;
-                                    cte0.Add(new Cte0Row0(Musoq.Evaluator.Helpers.SafeArrayAccess.GetArrayElement<Musoq.Generated.Interpreters.Inner>(s.Items, 1)));
+                                    cte0.Add(new Cte0Row0(Musoq.Runtime.Helpers.SafeArrayAccess.GetArrayElement<Musoq.Generated.Interpreters.Inner>(s.Items, 1)));
                                 }
                             }
 
@@ -241,7 +240,7 @@ namespace GeneratedSample_I05_InterpretedIndexedCteShape
                                 {
                                     token.ThrowIfCancellationRequested();
                                     var s = cte0_sRows;
-                                    cte0.Add(new Cte0Row0(Musoq.Evaluator.Helpers.SafeArrayAccess.GetArrayElement<Musoq.Generated.Interpreters.Inner>(s.Items, 1)));
+                                    cte0.Add(new Cte0Row0(Musoq.Runtime.Helpers.SafeArrayAccess.GetArrayElement<Musoq.Generated.Interpreters.Inner>(s.Items, 1)));
                                 }
                             }
 
@@ -263,7 +262,7 @@ namespace GeneratedSample_I05_InterpretedIndexedCteShape
                         {
                             token.ThrowIfCancellationRequested();
                             var s = cte0_sRows;
-                            cte0.Add(new Cte0Row0(Musoq.Evaluator.Helpers.SafeArrayAccess.GetArrayElement<Musoq.Generated.Interpreters.Inner>(s.Items, 1)));
+                            cte0.Add(new Cte0Row0(Musoq.Runtime.Helpers.SafeArrayAccess.GetArrayElement<Musoq.Generated.Interpreters.Inner>(s.Items, 1)));
                         }
                     }
                 }

@@ -61,10 +61,9 @@ namespace GeneratedSample_Q276_SpecCoreRowAndMemberAccess
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -141,7 +140,7 @@ namespace GeneratedSample_Q276_SpecCoreRowAndMemberAccess
                                 var ko3iko = ko3ikoChunkViewArray[ko3ikoChunkViewOffset + ko3ikoIndex];
                                 int[] array = ko3iko.Array;
                                 Musoq.Evaluator.Tests.Schema.Basic.BasicEntity self = ko3iko.Self;
-                                yield return new ResultRow0((int)__resultLibraryBase0.RowNumber(stats.IncrementRowNumber()), (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(array, 0), (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(array, -1), (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(array, 10), (char)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedStringCharacter(ko3iko.Name, 0), (string)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedDictionaryValue<Dictionary<string, string>, string, string>(self?.Dictionary, "A"), (self?.Self)?.Name, (string)__resultLibraryBase0.ToString<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>(self));
+                                yield return new ResultRow0((int)__resultLibraryBase0.RowNumber(stats.IncrementRowNumber()), (int)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(array, 0), (int)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(array, -1), (int)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(array, 10), (char)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedStringCharacter(ko3iko.Name, 0), (string)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedDictionaryValue<Dictionary<string, string>, string, string>(self?.Dictionary, "A"), (self?.Self)?.Name, (string)__resultLibraryBase0.ToString<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>(self));
                             }
 
                             continue;
@@ -160,7 +159,7 @@ namespace GeneratedSample_Q276_SpecCoreRowAndMemberAccess
                                 var ko3iko = ko3ikoChunkViewList[ko3ikoChunkViewOffset + ko3ikoIndex];
                                 int[] array = ko3iko.Array;
                                 Musoq.Evaluator.Tests.Schema.Basic.BasicEntity self = ko3iko.Self;
-                                yield return new ResultRow0((int)__resultLibraryBase0.RowNumber(stats.IncrementRowNumber()), (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(array, 0), (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(array, -1), (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(array, 10), (char)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedStringCharacter(ko3iko.Name, 0), (string)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedDictionaryValue<Dictionary<string, string>, string, string>(self?.Dictionary, "A"), (self?.Self)?.Name, (string)__resultLibraryBase0.ToString<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>(self));
+                                yield return new ResultRow0((int)__resultLibraryBase0.RowNumber(stats.IncrementRowNumber()), (int)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(array, 0), (int)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(array, -1), (int)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(array, 10), (char)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedStringCharacter(ko3iko.Name, 0), (string)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedDictionaryValue<Dictionary<string, string>, string, string>(self?.Dictionary, "A"), (self?.Self)?.Name, (string)__resultLibraryBase0.ToString<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>(self));
                             }
 
                             continue;
@@ -177,7 +176,7 @@ namespace GeneratedSample_Q276_SpecCoreRowAndMemberAccess
                         var ko3iko = ko3ikoChunk[ko3ikoIndex];
                         int[] array = ko3iko.Array;
                         Musoq.Evaluator.Tests.Schema.Basic.BasicEntity self = ko3iko.Self;
-                        yield return new ResultRow0((int)__resultLibraryBase0.RowNumber(stats.IncrementRowNumber()), (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(array, 0), (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(array, -1), (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(array, 10), (char)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedStringCharacter(ko3iko.Name, 0), (string)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedDictionaryValue<Dictionary<string, string>, string, string>(self?.Dictionary, "A"), (self?.Self)?.Name, (string)__resultLibraryBase0.ToString<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>(self));
+                        yield return new ResultRow0((int)__resultLibraryBase0.RowNumber(stats.IncrementRowNumber()), (int)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(array, 0), (int)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(array, -1), (int)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(array, 10), (char)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedStringCharacter(ko3iko.Name, 0), (string)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedDictionaryValue<Dictionary<string, string>, string, string>(self?.Dictionary, "A"), (self?.Self)?.Name, (string)__resultLibraryBase0.ToString<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>(self));
                     }
                 }
             }

@@ -571,21 +571,21 @@ internal sealed partial class AllocationTraversalFixtures
             )
         );
         factories.Add(
-            typeof(global::Musoq.Evaluator.IR.Expressions.BinaryOpKind),
-            static fixture => default(global::Musoq.Evaluator.IR.Expressions.BinaryOpKind)
+            typeof(global::Musoq.Runtime.BinaryOpKind),
+            static fixture => default(global::Musoq.Runtime.BinaryOpKind)
         );
         factories.Add(
             typeof(ExecutionAsOfTieBreak),
             static fixture => new ExecutionAsOfTieBreak(
                 (ExecutionExpression)fixture.Create(typeof(ExecutionExpression)),
                 (bool)fixture.Create(typeof(bool)),
-                (global::Musoq.Evaluator.IR.Bindings.NullOrdering)
-                    fixture.Create(typeof(global::Musoq.Evaluator.IR.Bindings.NullOrdering))
+                (global::Musoq.Runtime.Ordering.NullOrdering)
+                    fixture.Create(typeof(global::Musoq.Runtime.Ordering.NullOrdering))
             )
         );
         factories.Add(
-            typeof(global::Musoq.Evaluator.IR.Bindings.NullOrdering),
-            static fixture => default(global::Musoq.Evaluator.IR.Bindings.NullOrdering)
+            typeof(global::Musoq.Runtime.Ordering.NullOrdering),
+            static fixture => default(global::Musoq.Runtime.Ordering.NullOrdering)
         );
         factories.Add(typeof(ExecutionKeyBuildNullHandling), static fixture => default(ExecutionKeyBuildNullHandling));
         factories.Add(
@@ -608,8 +608,8 @@ internal sealed partial class AllocationTraversalFixtures
                 (int)fixture.Create(typeof(int)),
                 (ExecutionTypeRef)fixture.Create(typeof(ExecutionTypeRef)),
                 (bool)fixture.Create(typeof(bool)),
-                (global::Musoq.Evaluator.IR.Bindings.NullOrdering)
-                    fixture.Create(typeof(global::Musoq.Evaluator.IR.Bindings.NullOrdering))
+                (global::Musoq.Runtime.Ordering.NullOrdering)
+                    fixture.Create(typeof(global::Musoq.Runtime.Ordering.NullOrdering))
             )
         );
         factories.Add(typeof(ExecutionOrderRecordSelection), static fixture => default(ExecutionOrderRecordSelection)!);
@@ -668,19 +668,19 @@ internal sealed partial class AllocationTraversalFixtures
         );
         factories.Add(typeof(global::Musoq.Parser.TextSpan), static fixture => default(global::Musoq.Parser.TextSpan));
         factories.Add(
-            typeof(IReadOnlyList<global::Musoq.Evaluator.IR.Bindings.StructuralArgumentDescription>),
+            typeof(IReadOnlyList<global::Musoq.Runtime.Helpers.StructuralArgumentDescription>),
             static fixture =>
-                new global::Musoq.Evaluator.IR.Bindings.StructuralArgumentDescription[]
+                new global::Musoq.Runtime.Helpers.StructuralArgumentDescription[]
                 {
-                    (global::Musoq.Evaluator.IR.Bindings.StructuralArgumentDescription)
-                        fixture.Create(typeof(global::Musoq.Evaluator.IR.Bindings.StructuralArgumentDescription)),
-                    (global::Musoq.Evaluator.IR.Bindings.StructuralArgumentDescription)
-                        fixture.Create(typeof(global::Musoq.Evaluator.IR.Bindings.StructuralArgumentDescription)),
+                    (global::Musoq.Runtime.Helpers.StructuralArgumentDescription)
+                        fixture.Create(typeof(global::Musoq.Runtime.Helpers.StructuralArgumentDescription)),
+                    (global::Musoq.Runtime.Helpers.StructuralArgumentDescription)
+                        fixture.Create(typeof(global::Musoq.Runtime.Helpers.StructuralArgumentDescription)),
                 }
         );
         factories.Add(
-            typeof(global::Musoq.Evaluator.IR.Bindings.StructuralArgumentDescription),
-            static fixture => new global::Musoq.Evaluator.IR.Bindings.StructuralArgumentDescription(
+            typeof(global::Musoq.Runtime.Helpers.StructuralArgumentDescription),
+            static fixture => new global::Musoq.Runtime.Helpers.StructuralArgumentDescription(
                 (int)fixture.Create(typeof(int)),
                 (string)fixture.Create(typeof(string)),
                 (string)fixture.Create(typeof(string)),
@@ -799,8 +799,8 @@ internal sealed partial class AllocationTraversalFixtures
             static fixture => new ExecutionWindowOrderKey(
                 (ExecutionExpression)fixture.Create(typeof(ExecutionExpression)),
                 (bool)fixture.Create(typeof(bool)),
-                (global::Musoq.Evaluator.IR.Bindings.NullOrdering)
-                    fixture.Create(typeof(global::Musoq.Evaluator.IR.Bindings.NullOrdering))
+                (global::Musoq.Runtime.Ordering.NullOrdering)
+                    fixture.Create(typeof(global::Musoq.Runtime.Ordering.NullOrdering))
             )
         );
         factories.Add(typeof(ExecutionOffsetWindowFunction), static fixture => default(ExecutionOffsetWindowFunction));
@@ -842,8 +842,8 @@ internal sealed partial class AllocationTraversalFixtures
             static fixture => new ExecutionWindowGeneratedKeyPart(
                 (ExecutionTypeRef)fixture.Create(typeof(ExecutionTypeRef)),
                 (bool)fixture.Create(typeof(bool)),
-                (global::Musoq.Evaluator.IR.Bindings.NullOrdering)
-                    fixture.Create(typeof(global::Musoq.Evaluator.IR.Bindings.NullOrdering))
+                (global::Musoq.Runtime.Ordering.NullOrdering)
+                    fixture.Create(typeof(global::Musoq.Runtime.Ordering.NullOrdering))
             )
         );
         factories.Add(

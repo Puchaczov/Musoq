@@ -84,10 +84,9 @@ namespace GeneratedSample_Q370_CorrelatedApplyDynamicLike
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -139,7 +138,7 @@ namespace GeneratedSample_Q370_CorrelatedApplyDynamicLike
                 var _cteRowResults = new CteRowResults();
                 var __musoqExecutionState = ExecutionState.Capture(TypedParameters);
                 ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
-                Musoq.Evaluator.LikeMatcherCacheSlot __likeCache0 = new Musoq.Evaluator.LikeMatcherCacheSlot(false, TimeSpan.FromTicks(20000000L));
+                Musoq.Runtime.LikeMatcherCacheSlot __likeCache0 = new Musoq.Runtime.LikeMatcherCacheSlot(false, TimeSpan.FromTicks(20000000L));
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 OnPhaseChanged("compiled", QueryPhase.Where);

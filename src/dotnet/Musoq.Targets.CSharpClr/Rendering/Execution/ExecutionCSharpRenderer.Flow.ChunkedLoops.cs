@@ -188,7 +188,7 @@ public sealed partial class ExecutionCSharpRenderer
             return (input, chunk, body) =>
                 SyntaxFactory.Block(
                     SyntaxFactory.ParseStatement(
-                        $"var {chunk} = global::Musoq.Evaluator.Helpers.ArrayChunkRows.SkipPrefix({input}, ref {EscapeIdentifier(skip.Name)}, {token});"
+                        $"var {chunk} = global::Musoq.Runtime.Helpers.ArrayChunkRows.SkipPrefix({input}, ref {EscapeIdentifier(skip.Name)}, {token});"
                     ),
                     body
                 );

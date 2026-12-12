@@ -57,11 +57,10 @@ namespace GeneratedSample_P24_TypedNestedJson_Full
     using Musoq.Schema.StructuralInputs;
     using Musoq.Schema.Diagnostics;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
-    using Musoq.Runtime.Diagnostics;
     using Musoq.Runtime;
+    using Musoq.Runtime.Diagnostics;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -448,7 +447,7 @@ namespace GeneratedSample_P24_TypedNestedJson_Full
             __musoqStructuralNodes = checked(__musoqStructuralNodes + 1L);
             if (3 > __musoqStructuralMaxDepth)
                 __musoqStructuralMaxDepth = 3;
-            global::Musoq.Evaluator.Helpers.StructuralInputLimitRuntime.ThrowIfExceeded("parameter", "$options", new global::Musoq.Schema.StructuralInputs.StructuralInputMetrics(__musoqStructuralMaxDepth, __musoqStructuralNodes, __musoqStructuralStrings), 32, 100000L, 67108864L, token, "ko3iko:1");
+            global::Musoq.Runtime.Helpers.StructuralInputLimitRuntime.ThrowIfExceeded("parameter", "$options", new global::Musoq.Schema.StructuralInputs.StructuralInputMetrics(__musoqStructuralMaxDepth, __musoqStructuralNodes, __musoqStructuralStrings), 32, 100000L, 67108864L, token, "ko3iko:1");
             return value;
         }
 

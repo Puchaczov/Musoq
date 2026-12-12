@@ -69,7 +69,7 @@ public sealed class StructuralInputRuntimeRemovalTests
             root,
             "src",
             "dotnet",
-            "Musoq.Evaluator",
+            "Musoq.Runtime",
             "Helpers",
             "StructuralParameterCaptureState.cs"
         );

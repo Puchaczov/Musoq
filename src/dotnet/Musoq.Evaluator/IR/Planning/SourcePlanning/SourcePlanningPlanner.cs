@@ -8,6 +8,7 @@ using Musoq.Evaluator.IR.Logical;
 using Musoq.Evaluator.IR.Logical.Nodes;
 using Musoq.Evaluator.IR.SourcePlanning;
 using Musoq.Parser.Nodes.From;
+using Musoq.Runtime.Ordering;
 using Musoq.Schema;
 
 namespace Musoq.Evaluator.IR.Planning.SourcePlanning;

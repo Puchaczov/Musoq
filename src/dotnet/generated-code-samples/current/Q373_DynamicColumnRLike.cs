@@ -66,10 +66,9 @@ namespace GeneratedSample_Q373_DynamicColumnRLike
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -115,7 +114,7 @@ namespace GeneratedSample_Q373_DynamicColumnRLike
             {
                 var __musoqExecutionState = ExecutionState.Capture(TypedParameters);
                 ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
-                Musoq.Evaluator.RLikeMatcherCacheSlot __rlikeCache0 = new Musoq.Evaluator.RLikeMatcherCacheSlot(false, TimeSpan.FromTicks(20000000L));
+                Musoq.Runtime.RLikeMatcherCacheSlot __rlikeCache0 = new Musoq.Runtime.RLikeMatcherCacheSlot(false, TimeSpan.FromTicks(20000000L));
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 var __ko3ikoSchema = provider.GetSchema("#A");

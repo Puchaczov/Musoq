@@ -78,8 +78,7 @@ internal sealed partial class AllocationTraversalFixtures
         factories.Add(
             typeof(ExecutionBinary),
             static fixture => new ExecutionBinary(
-                (global::Musoq.Evaluator.IR.Expressions.BinaryOpKind)
-                    fixture.Create(typeof(global::Musoq.Evaluator.IR.Expressions.BinaryOpKind)),
+                (global::Musoq.Runtime.BinaryOpKind)fixture.Create(typeof(global::Musoq.Runtime.BinaryOpKind)),
                 (ExecutionExpression)fixture.Create(typeof(ExecutionExpression)),
                 (ExecutionExpression)fixture.Create(typeof(ExecutionExpression)),
                 (ExecutionTypeRef)fixture.Create(typeof(ExecutionTypeRef))

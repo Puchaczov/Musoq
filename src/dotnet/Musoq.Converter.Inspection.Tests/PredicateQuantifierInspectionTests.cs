@@ -60,7 +60,7 @@ public class PredicateQuantifierInspectionTests
         AssertNoResidualQuantifier(result);
         Assert.AreEqual(1, CountOccurrences(result.GeneratedCSharpCode, "Operators.PrepareRLike("));
         Assert.AreEqual(6, CountOccurrences(result.GeneratedCSharpCode, "Operators.RLikePrepared("));
-        Assert.DoesNotContain("new Musoq.Evaluator.Operators().RLike", result.GeneratedCSharpCode);
+        Assert.DoesNotContain("new Musoq.Runtime.Operators().RLike", result.GeneratedCSharpCode);
     }
 
     private QueryInspectionResult CreateInspection(string query)

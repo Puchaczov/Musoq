@@ -21,7 +21,7 @@ public sealed class NamedDatasourceArgumentFoundationTests
             ("optional", typeof(int))
         );
 
-        var signature = SchemaSourceSignature.Create(new SchemaMethodInfo("items", metadata));
+        var signature = Musoq.Runtime.Helpers.SchemaSourceSignature.Create(new SchemaMethodInfo("items", metadata));
 
         Assert.HasCount(2, signature.Parameters);
         Assert.IsTrue(signature.Parameters[0].IsRequired);
@@ -35,7 +35,7 @@ public sealed class NamedDatasourceArgumentFoundationTests
         var constructor = typeof(ContextSource).GetConstructors(BindingFlags.Public | BindingFlags.Instance).Single();
         var metadata = new SchemaConstructorInfo(constructor, true, ("value", typeof(string)));
 
-        var signature = SchemaSourceSignature.Create(new SchemaMethodInfo("items", metadata));
+        var signature = Musoq.Runtime.Helpers.SchemaSourceSignature.Create(new SchemaMethodInfo("items", metadata));
 
         Assert.HasCount(1, signature.Parameters);
         Assert.AreEqual("value", signature.Parameters[0].Name);
@@ -46,7 +46,7 @@ public sealed class NamedDatasourceArgumentFoundationTests
     [TestMethod]
     public void SchemaSourceSignature_WithoutOriginConstructor_TreatsArgumentsAsRequired()
     {
-        var signature = SchemaSourceSignature.Create(
+        var signature = Musoq.Runtime.Helpers.SchemaSourceSignature.Create(
             new SchemaMethodInfo("items", new SchemaConstructorInfo(null, false, ("value", typeof(string))))
         );
 

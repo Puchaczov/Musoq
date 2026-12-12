@@ -83,10 +83,9 @@ namespace GeneratedSample_Q258_GuardedStableApplyPredicate
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -215,7 +214,7 @@ namespace GeneratedSample_Q258_GuardedStableApplyPredicate
                                 continue;
                             }
 
-                            var statement0_bRows = new global::Musoq.Evaluator.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.Middles);
+                            var statement0_bRows = new global::Musoq.Runtime.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.Middles);
                             foreach (var bChunk in statement0_bRows)
                             {
                                 for (int bIndex = 0, bIndexCount = bChunk.Count; bIndex < bIndexCount; ++bIndex)
@@ -251,7 +250,7 @@ namespace GeneratedSample_Q258_GuardedStableApplyPredicate
                                 continue;
                             }
 
-                            var statement0_bRows = new global::Musoq.Evaluator.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.Middles);
+                            var statement0_bRows = new global::Musoq.Runtime.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.Middles);
                             foreach (var bChunk in statement0_bRows)
                             {
                                 for (int bIndex = 0, bIndexCount = bChunk.Count; bIndex < bIndexCount; ++bIndex)
@@ -285,7 +284,7 @@ namespace GeneratedSample_Q258_GuardedStableApplyPredicate
                         continue;
                     }
 
-                    var statement0_bRows = new global::Musoq.Evaluator.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.Middles);
+                    var statement0_bRows = new global::Musoq.Runtime.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.Middles);
                     foreach (var bChunk in statement0_bRows)
                     {
                         for (int bIndex = 0, bIndexCount = bChunk.Count; bIndex < bIndexCount; ++bIndex)

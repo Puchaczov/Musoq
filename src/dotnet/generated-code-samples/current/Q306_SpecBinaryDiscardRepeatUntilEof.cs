@@ -93,10 +93,9 @@ namespace GeneratedSample_Q306_SpecBinaryDiscardRepeatUntilEof
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -163,7 +162,7 @@ namespace GeneratedSample_Q306_SpecBinaryDiscardRepeatUntilEof
                         }
 
                         Statement0Row0 fs = __storedTable0Rows[__storedTable0Index];
-                        var iRows = new global::Musoq.Evaluator.Helpers.RecordApplyRows<Musoq.Generated.Interpreters.Item>(fs.s_Items);
+                        var iRows = new global::Musoq.Runtime.Helpers.RecordApplyRows<Musoq.Generated.Interpreters.Item>(fs.s_Items);
                         foreach (var iChunk in iRows)
                         {
                             for (int iIndex = 0, iIndexCount = iChunk.Count; iIndex < iIndexCount; ++iIndex)

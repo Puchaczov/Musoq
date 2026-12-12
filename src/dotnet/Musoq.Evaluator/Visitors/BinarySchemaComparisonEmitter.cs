@@ -26,7 +26,7 @@ internal static class BinarySchemaComparisonEmitter
         )
         {
             var negation = comparison.Operation == "!=" ? "!" : string.Empty;
-            return $"({negation}global::Musoq.Evaluator.Operators.SqlTextEquals({left}, {right}))";
+            return $"({negation}global::Musoq.Runtime.Operators.SqlTextEquals({left}, {right}))";
         }
         if (
             comparison.LeftType == typeof(string)
@@ -47,7 +47,7 @@ internal static class BinarySchemaComparisonEmitter
                 _ => throw new InvalidOperationException("Expected numeric comparison."),
             };
             var typeName = BinarySchemaClrTypeNames.Map(floating);
-            return $"(global::Musoq.Evaluator.Operators.SqlCompareDecimalFloating<{typeName}>({left}, {right}, global::Musoq.Evaluator.IR.Expressions.BinaryOpKind.{operation}) ?? throw new global::System.OverflowException(\"Floating-point comparison value is outside the decimal range.\"))";
+            return $"(global::Musoq.Runtime.Operators.SqlCompareDecimalFloating<{typeName}>({left}, {right}, global::Musoq.Runtime.BinaryOpKind.{operation}) ?? throw new global::System.OverflowException(\"Floating-point comparison value is outside the decimal range.\"))";
         }
         if (
             comparison.LeftType != comparison.RightType

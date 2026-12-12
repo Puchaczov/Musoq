@@ -80,7 +80,7 @@ public sealed partial class ExecutionCSharpRendererTests
             code
         );
         Assert.Contains(
-            "var resultWindowSumsIntOrderBuilder = new Musoq.Evaluator.Helpers.WindowIntOrderBuilder<string>(resultWindowRows.Count);",
+            "var resultWindowSumsIntOrderBuilder = new Musoq.Runtime.Helpers.WindowIntOrderBuilder<string>(resultWindowRows.Count);",
             code
         );
         Assert.Contains("resultSharedOrderKeys[windowIndex] = new WindowResultSharedOrderKeysKey(p.Age);", memberCode);

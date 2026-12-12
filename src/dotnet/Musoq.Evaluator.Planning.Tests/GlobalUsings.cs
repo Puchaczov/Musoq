@@ -7,6 +7,7 @@ global using Musoq.Evaluator.IR.Execution.Lowering.SetOperations;
 global using Musoq.Evaluator.IR.Execution.Lowering.Sources;
 global using Musoq.Evaluator.IR.Execution.Lowering.Tables;
 global using Musoq.Evaluator.IR.Execution.Lowering.Windows;
+global using Musoq.Runtime;
 global using Musoq.Schema.Optimization;
 global using Musoq.Targets.CSharpClr;
 global using Musoq.Tests.Common;

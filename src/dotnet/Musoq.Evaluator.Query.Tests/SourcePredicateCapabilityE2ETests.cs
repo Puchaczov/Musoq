@@ -6,6 +6,7 @@ using Musoq.Converter;
 using Musoq.Converter.Exceptions;
 using Musoq.Evaluator.Tests.Schema.Basic;
 using Musoq.Evaluator.Tests.Schema.SourcePlanning;
+using Musoq.Runtime;
 using Musoq.Runtime.Tables;
 
 namespace Musoq.Evaluator.Tests;
@@ -85,7 +86,7 @@ public sealed class SourcePredicateCapabilityE2ETests : BasicEntityTestBase
         Assert.Contains("Operators.PrepareLike", inspection.GeneratedCSharpCode);
         Assert.Contains("Operators.LikePrepared", inspection.GeneratedCSharpCode);
         Assert.IsFalse(
-            inspection.GeneratedCSharpCode.Contains("new Musoq.Evaluator.Operators().Like", StringComparison.Ordinal)
+            inspection.GeneratedCSharpCode.Contains("new Musoq.Runtime.Operators().Like", StringComparison.Ordinal)
         );
     }
 

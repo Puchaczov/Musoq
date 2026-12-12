@@ -1,4 +1,5 @@
 using Musoq.Evaluator.IR.Bindings;
+using Musoq.Runtime.Ordering;
 
 namespace Musoq.Evaluator.IR.Execution;
 

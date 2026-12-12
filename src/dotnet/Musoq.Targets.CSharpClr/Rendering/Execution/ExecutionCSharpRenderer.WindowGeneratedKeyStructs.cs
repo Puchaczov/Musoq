@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Musoq.Evaluator.Helpers;
 using Musoq.Evaluator.IR.Bindings;
+using Musoq.Runtime.Ordering;
 
 namespace Musoq.Targets.CSharpClr;
 

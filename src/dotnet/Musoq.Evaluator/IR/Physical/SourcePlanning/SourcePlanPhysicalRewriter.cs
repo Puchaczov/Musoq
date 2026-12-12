@@ -5,6 +5,7 @@ using Musoq.Evaluator.IR.Bindings;
 using Musoq.Evaluator.IR.Expressions;
 using Musoq.Evaluator.IR.Physical.Nodes;
 using Musoq.Evaluator.IR.Physical.Rewriting;
+using Musoq.Runtime.Ordering;
 
 namespace Musoq.Evaluator.IR.Physical.SourcePlanning;
 

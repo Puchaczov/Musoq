@@ -71,7 +71,7 @@ public class SchemaArgumentBinderTests
             "source",
             new SchemaConstructorInfo(constructor, false, ("first", typeof(string)), ("second", typeof(int)))
         );
-        var signature = SchemaSourceSignature.Create(method);
+        var signature = Musoq.Runtime.Helpers.SchemaSourceSignature.Create(method);
         var invocation = new BoundSchemaInvocation(
             signature,
             [new BoundSchemaArgument(0, 0, null), new BoundSchemaArgument(1, 1, null)],

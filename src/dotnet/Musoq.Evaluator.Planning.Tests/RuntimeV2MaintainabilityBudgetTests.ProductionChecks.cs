@@ -53,7 +53,7 @@ public sealed partial class RuntimeV2MaintainabilityBudgetTests
     [TestMethod]
     public void EvaluationHelperDomainFiles_ShouldStayUnderRuntimeV2LineBudget()
     {
-        var helperDirectory = Path.Combine(FindRepositoryRoot(), "src", "dotnet", "Musoq.Evaluator", "Helpers");
+        var helperDirectory = Path.Combine(FindRepositoryRoot(), "src", "dotnet", "Musoq.Runtime", "Helpers");
         var offenders = global::Musoq
             .Tests.Common.RequiredSourceInventory.Files(helperDirectory, "EvaluationHelper*.cs")
             .Select(file => new SourceFileBudget(Path.GetFileName(file), CountBudgetedLines(file)))

@@ -96,10 +96,9 @@ namespace GeneratedSample_Q249_LoopInvariantVolatileApplyProjection
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -172,7 +171,7 @@ namespace GeneratedSample_Q249_LoopInvariantVolatileApplyProjection
                         Statement0Row0 ab = __storedTable0Rows[__storedTable0Index];
                         int abaVolatileValue = ab.a_VolatileValue;
                         int abbValue = ab.b_Value;
-                        var cRows = new global::Musoq.Evaluator.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleLeaf>(ab.b_Leaves);
+                        var cRows = new global::Musoq.Runtime.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleLeaf>(ab.b_Leaves);
                         foreach (var cChunk in cRows)
                         {
                             for (int cIndex = 0, cIndexCount = cChunk.Count; cIndex < cIndexCount; ++cIndex)
@@ -242,7 +241,7 @@ namespace GeneratedSample_Q249_LoopInvariantVolatileApplyProjection
                             }
 
                             var a = aChunkViewArray[aChunkViewOffset + aIndex];
-                            var statement0_bRows = new global::Musoq.Evaluator.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.Middles);
+                            var statement0_bRows = new global::Musoq.Runtime.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.Middles);
                             foreach (var bChunk in statement0_bRows)
                             {
                                 for (int bIndex = 0, bIndexCount = bChunk.Count; bIndex < bIndexCount; ++bIndex)
@@ -272,7 +271,7 @@ namespace GeneratedSample_Q249_LoopInvariantVolatileApplyProjection
                             }
 
                             var a = aChunkViewList[aChunkViewOffset + aIndex];
-                            var statement0_bRows = new global::Musoq.Evaluator.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.Middles);
+                            var statement0_bRows = new global::Musoq.Runtime.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.Middles);
                             foreach (var bChunk in statement0_bRows)
                             {
                                 for (int bIndex = 0, bIndexCount = bChunk.Count; bIndex < bIndexCount; ++bIndex)
@@ -300,7 +299,7 @@ namespace GeneratedSample_Q249_LoopInvariantVolatileApplyProjection
                     }
 
                     var a = aChunk[aIndex];
-                    var statement0_bRows = new global::Musoq.Evaluator.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.Middles);
+                    var statement0_bRows = new global::Musoq.Runtime.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.Middles);
                     foreach (var bChunk in statement0_bRows)
                     {
                         for (int bIndex = 0, bIndexCount = bChunk.Count; bIndex < bIndexCount; ++bIndex)

@@ -8,6 +8,7 @@ using Musoq.Evaluator.Helpers;
 using Musoq.Parser.Diagnostics;
 using Musoq.Runtime;
 using Musoq.Runtime.Exceptions;
+using Musoq.Runtime.Helpers;
 
 namespace Musoq.Evaluator.Tests;
 

@@ -91,10 +91,9 @@ namespace GeneratedSample_B10_PartitionedRangeExists_BenchmarkTable
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -153,7 +152,7 @@ namespace GeneratedSample_B10_PartitionedRangeExists_BenchmarkTable
                 var __rSchema = provider.GetSchema("#perf");
                 var rRowsSource = SourceInvocation<Musoq.Benchmarks.Scenarios.PerformanceRow>.Open(__rSchema, "rows", new SourceExecutionContext("r:1", sourceExecutionPlans["r:1"], token, __schemaColumns_compiled_d_0, sourceRuntimeSettingsBySourceContextId["r:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["r:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
                 var rRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.PerformanceRow>(rRowsSource.Chunks, __musoqProgressContext, "r:1") : rRowsSource.Chunks;
-                var resultRangeIndex = EvaluationHelper.CreateRangeJoinIndex<Cte0Row0, int, int>(_cteRowResults.Slot0, (_sq_1RangeCandidate) => _sq_1RangeCandidate._sq_1_corr_0, (_sq_1RangeCandidate) => _sq_1RangeCandidate._sq_1_corr_1, Musoq.Evaluator.IR.Expressions.BinaryOpKind.LessThan);
+                var resultRangeIndex = EvaluationHelper.CreateRangeJoinIndex<Cte0Row0, int, int>(_cteRowResults.Slot0, (_sq_1RangeCandidate) => _sq_1RangeCandidate._sq_1_corr_0, (_sq_1RangeCandidate) => _sq_1RangeCandidate._sq_1_corr_1, Musoq.Runtime.BinaryOpKind.LessThan);
                 OnPhaseChanged("compiled", QueryPhase.Select);
                 foreach (var rChunk in rRows)
                 {

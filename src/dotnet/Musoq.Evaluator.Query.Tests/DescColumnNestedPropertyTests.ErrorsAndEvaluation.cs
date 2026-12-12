@@ -5,6 +5,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator.Exceptions;
 using Musoq.Evaluator.Helpers;
 using Musoq.Evaluator.Tests.Schema.Basic;
+using Musoq.Runtime.Exceptions;
+using Musoq.Runtime.Helpers;
 
 namespace Musoq.Evaluator.Tests;
 

@@ -71,7 +71,7 @@ internal sealed partial class ExecutionMembershipSyntaxFactory(
             )
         );
         var result = SyntaxFactory
-            .InvocationExpression(SyntaxFactory.ParseExpression("Musoq.Evaluator.Operators.SqlIn"))
+            .InvocationExpression(SyntaxFactory.ParseExpression("Musoq.Runtime.Operators.SqlIn"))
             .WithArgumentList(arguments);
         return ApplyInNegation(result, inCheck.IsNegated);
     }

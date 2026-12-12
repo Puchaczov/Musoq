@@ -70,10 +70,9 @@ namespace GeneratedSample_B30_Text1KiB_BenchmarkTable
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -152,7 +151,7 @@ namespace GeneratedSample_B30_Text1KiB_BenchmarkTable
                                     {
                                         token.ThrowIfCancellationRequested();
                                         var p = pRows;
-                                        yield return new ResultRow0(rId, p.Level, global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt32(p.Number), p.Label);
+                                        yield return new ResultRow0(rId, p.Level, global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt32(p.Number), p.Label);
                                     }
                                 }
 
@@ -177,7 +176,7 @@ namespace GeneratedSample_B30_Text1KiB_BenchmarkTable
                                     {
                                         token.ThrowIfCancellationRequested();
                                         var p = pRows;
-                                        yield return new ResultRow0(rId, p.Level, global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt32(p.Number), p.Label);
+                                        yield return new ResultRow0(rId, p.Level, global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt32(p.Number), p.Label);
                                     }
                                 }
 
@@ -200,7 +199,7 @@ namespace GeneratedSample_B30_Text1KiB_BenchmarkTable
                             {
                                 token.ThrowIfCancellationRequested();
                                 var p = pRows;
-                                yield return new ResultRow0(rId, p.Level, global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt32(p.Number), p.Label);
+                                yield return new ResultRow0(rId, p.Level, global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt32(p.Number), p.Label);
                             }
                         }
                     }

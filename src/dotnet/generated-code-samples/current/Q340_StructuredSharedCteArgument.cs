@@ -106,10 +106,9 @@ namespace GeneratedSample_Q340_StructuredSharedCteArgument
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -354,7 +353,7 @@ namespace GeneratedSample_Q340_StructuredSharedCteArgument
                 __musoqStructuralMaxDepth = 1;
             if (value != null)
                 __musoqStructuralStrings = checked(__musoqStructuralStrings + checked((long)value.Length * 2L));
-            global::Musoq.Evaluator.Helpers.StructuralInputLimitRuntime.ThrowIfExceeded("inline", "leftMatch.argument[0]", new global::Musoq.Schema.StructuralInputs.StructuralInputMetrics(__musoqStructuralMaxDepth, __musoqStructuralNodes, __musoqStructuralStrings), 32, 100000L, 67108864L, token, "leftMatch:2");
+            global::Musoq.Runtime.Helpers.StructuralInputLimitRuntime.ThrowIfExceeded("inline", "leftMatch.argument[0]", new global::Musoq.Schema.StructuralInputs.StructuralInputMetrics(__musoqStructuralMaxDepth, __musoqStructuralNodes, __musoqStructuralStrings), 32, 100000L, 67108864L, token, "leftMatch:2");
             return value;
         }
 
@@ -369,7 +368,7 @@ namespace GeneratedSample_Q340_StructuredSharedCteArgument
                 __musoqStructuralMaxDepth = 1;
             if (value != null)
                 __musoqStructuralStrings = checked(__musoqStructuralStrings + checked((long)value.Length * 2L));
-            global::Musoq.Evaluator.Helpers.StructuralInputLimitRuntime.ThrowIfExceeded("inline", "rightMatch.argument[0]", new global::Musoq.Schema.StructuralInputs.StructuralInputMetrics(__musoqStructuralMaxDepth, __musoqStructuralNodes, __musoqStructuralStrings), 32, 100000L, 67108864L, token, "rightMatch:2");
+            global::Musoq.Runtime.Helpers.StructuralInputLimitRuntime.ThrowIfExceeded("inline", "rightMatch.argument[0]", new global::Musoq.Schema.StructuralInputs.StructuralInputMetrics(__musoqStructuralMaxDepth, __musoqStructuralNodes, __musoqStructuralStrings), 32, 100000L, 67108864L, token, "rightMatch:2");
             return value;
         }
 
@@ -411,7 +410,7 @@ namespace GeneratedSample_Q340_StructuredSharedCteArgument
                     }
                 }
 
-                global::Musoq.Evaluator.Helpers.StructuralInputLimitRuntime.ThrowIfExceeded("cte", "leftMatch.argument[1]", new global::Musoq.Schema.StructuralInputs.StructuralInputMetrics(__musoqStructuralMaxDepth, __musoqStructuralNodes, __musoqStructuralStrings), 32, 100000L, 67108864L, token, "leftMatch:2");
+                global::Musoq.Runtime.Helpers.StructuralInputLimitRuntime.ThrowIfExceeded("cte", "leftMatch.argument[1]", new global::Musoq.Schema.StructuralInputs.StructuralInputMetrics(__musoqStructuralMaxDepth, __musoqStructuralNodes, __musoqStructuralStrings), 32, 100000L, 67108864L, token, "leftMatch:2");
             }
 
             if (rows is null || rows.Count == 0)
@@ -466,7 +465,7 @@ namespace GeneratedSample_Q340_StructuredSharedCteArgument
                     }
                 }
 
-                global::Musoq.Evaluator.Helpers.StructuralInputLimitRuntime.ThrowIfExceeded("cte", "rightMatch.argument[1]", new global::Musoq.Schema.StructuralInputs.StructuralInputMetrics(__musoqStructuralMaxDepth, __musoqStructuralNodes, __musoqStructuralStrings), 32, 100000L, 67108864L, token, "rightMatch:2");
+                global::Musoq.Runtime.Helpers.StructuralInputLimitRuntime.ThrowIfExceeded("cte", "rightMatch.argument[1]", new global::Musoq.Schema.StructuralInputs.StructuralInputMetrics(__musoqStructuralMaxDepth, __musoqStructuralNodes, __musoqStructuralStrings), 32, 100000L, 67108864L, token, "rightMatch:2");
             }
 
             if (rows is null || rows.Count == 0)

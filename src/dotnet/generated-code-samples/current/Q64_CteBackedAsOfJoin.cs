@@ -95,10 +95,9 @@ namespace GeneratedSample_Q64_CteBackedAsOfJoin
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -163,7 +162,7 @@ namespace GeneratedSample_Q64_CteBackedAsOfJoin
                     var __aSchema = provider.GetSchema("#A");
                     var aRowsSource = SourceInvocation<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>.Open(__aSchema, "entities", new SourceExecutionContext("a:2", sourceExecutionPlans["a:2"], token, __schemaColumns_compiled_e_0, sourceRuntimeSettingsBySourceContextId["a:2"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["a:2"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
                     var aRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>(aRowsSource.Chunks, __musoqProgressContext, "a:2") : aRowsSource.Chunks;
-                    var resultAsOfIndex = EvaluationHelper.CreateAsOfIndex<Cte0Row0, decimal, bool>(_cteRowResults.Slot0, null, (rCandidate) => rCandidate.Population, Musoq.Evaluator.IR.Expressions.BinaryOpKind.GreaterOrEqual);
+                    var resultAsOfIndex = EvaluationHelper.CreateAsOfIndex<Cte0Row0, decimal, bool>(_cteRowResults.Slot0, null, (rCandidate) => rCandidate.Population, Musoq.Runtime.BinaryOpKind.GreaterOrEqual);
                     foreach (var aChunk in aRows)
                     {
                         if (aChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> aChunkView)

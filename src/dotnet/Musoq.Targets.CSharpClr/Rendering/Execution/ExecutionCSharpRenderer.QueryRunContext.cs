@@ -23,7 +23,7 @@ public sealed partial class ExecutionCSharpRenderer
                 SyntaxFactory.ParseStatement("var token = queryContext.CancellationToken;"),
                 SyntaxFactory.ParseStatement(
                     usesTolerantInterpretation
-                        ? "var __musoqProgressContext = global::Musoq.Evaluator.Runtime.TolerantInterpretation.Bind(queryContext);"
+                        ? "var __musoqProgressContext = global::Musoq.Runtime.TolerantInterpretation.Bind(queryContext);"
                         : "var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;"
                 ),
                 SyntaxFactory.ParseStatement(
@@ -48,7 +48,7 @@ public sealed partial class ExecutionCSharpRenderer
             statements.Add(
                 SyntaxFactory.ParseStatement(
                     usesTolerantInterpretation
-                        ? $"var __musoqProgressContext = global::Musoq.Evaluator.Runtime.TolerantInterpretation.Bind(token, OnQueryProgress, {sender}, \"{escapedQueryIdentifier}\");"
+                        ? $"var __musoqProgressContext = global::Musoq.Runtime.TolerantInterpretation.Bind(token, OnQueryProgress, {sender}, \"{escapedQueryIdentifier}\");"
                         : $"var __musoqProgressContext = OnQueryProgress == null ? null : new QueryRunContext(token, queryProgress: OnQueryProgress, sender: {sender}, queryId: \"{escapedQueryIdentifier}\");"
                 )
             );

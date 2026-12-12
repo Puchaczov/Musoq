@@ -68,10 +68,9 @@ namespace GeneratedSample_Q76_NonEquiJoinSortMergeEnabled
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -130,7 +129,7 @@ namespace GeneratedSample_Q76_NonEquiJoinSortMergeEnabled
                     var __bSchema = provider.GetSchema("#A");
                     var bRowsSource = SourceInvocation<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>.Open(__bSchema, "entities", new SourceExecutionContext("b:1", sourceExecutionPlans["b:1"], token, __schemaColumns_compiled_a_0, sourceRuntimeSettingsBySourceContextId["b:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["b:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
                     var bRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>(bRowsSource.Chunks, __musoqProgressContext, "b:1") : bRowsSource.Chunks;
-                    var resultRangeIndex = EvaluationHelper.CreateRangeJoinIndex<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity, decimal>(bRows, (bRangeCandidate) => (bRangeCandidate.Population + 950), Musoq.Evaluator.IR.Expressions.BinaryOpKind.GreaterThan);
+                    var resultRangeIndex = EvaluationHelper.CreateRangeJoinIndex<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity, decimal>(bRows, (bRangeCandidate) => (bRangeCandidate.Population + 950), Musoq.Runtime.BinaryOpKind.GreaterThan);
                     foreach (var aChunk in aRows)
                     {
                         if (aChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> aChunkView)

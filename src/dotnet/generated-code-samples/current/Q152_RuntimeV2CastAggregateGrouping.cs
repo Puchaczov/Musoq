@@ -78,10 +78,9 @@ namespace GeneratedSample_Q152_RuntimeV2CastAggregateGrouping
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -153,7 +152,7 @@ namespace GeneratedSample_Q152_RuntimeV2CastAggregateGrouping
                                 }
 
                                 var ko3iko = ko3ikoChunkViewArray[ko3ikoChunkViewOffset + ko3ikoIndex];
-                                if ((Operators.SqlCompare<int?, int>(global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt32(ko3iko.Population), 0, (int? __sqlLeft, int __sqlRight) => (__sqlLeft > __sqlRight))) == true)
+                                if ((Operators.SqlCompare<int?, int>(global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt32(ko3iko.Population), 0, (int? __sqlLeft, int __sqlRight) => (__sqlLeft > __sqlRight))) == true)
                                 {
                                     UpdateGroupsAggregates(groupsToFinalize, groups, ref nullGroup, ko3iko);
                                 }
@@ -173,7 +172,7 @@ namespace GeneratedSample_Q152_RuntimeV2CastAggregateGrouping
                                 }
 
                                 var ko3iko = ko3ikoChunkViewList[ko3ikoChunkViewOffset + ko3ikoIndex];
-                                if ((Operators.SqlCompare<int?, int>(global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt32(ko3iko.Population), 0, (int? __sqlLeft, int __sqlRight) => (__sqlLeft > __sqlRight))) == true)
+                                if ((Operators.SqlCompare<int?, int>(global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt32(ko3iko.Population), 0, (int? __sqlLeft, int __sqlRight) => (__sqlLeft > __sqlRight))) == true)
                                 {
                                     UpdateGroupsAggregates(groupsToFinalize, groups, ref nullGroup, ko3iko);
                                 }
@@ -191,7 +190,7 @@ namespace GeneratedSample_Q152_RuntimeV2CastAggregateGrouping
                         }
 
                         var ko3iko = ko3ikoChunk[ko3ikoIndex];
-                        if ((Operators.SqlCompare<int?, int>(global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt32(ko3iko.Population), 0, (int? __sqlLeft, int __sqlRight) => (__sqlLeft > __sqlRight))) == true)
+                        if ((Operators.SqlCompare<int?, int>(global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt32(ko3iko.Population), 0, (int? __sqlLeft, int __sqlRight) => (__sqlLeft > __sqlRight))) == true)
                         {
                             UpdateGroupsAggregates(groupsToFinalize, groups, ref nullGroup, ko3iko);
                         }
@@ -203,7 +202,7 @@ namespace GeneratedSample_Q152_RuntimeV2CastAggregateGrouping
                 foreach (var finalGroup in groupsToFinalize)
                 {
                     token.ThrowIfCancellationRequested();
-                    if (((Operators.SqlCompare<decimal?, decimal?>(finalGroup.__agg0.HasValue ? (decimal?)finalGroup.__agg0.Value : null, global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToDecimal("10.00"), (decimal? __sqlLeft, decimal? __sqlRight) => (__sqlLeft > __sqlRight)))) == true)
+                    if (((Operators.SqlCompare<decimal?, decimal?>(finalGroup.__agg0.HasValue ? (decimal?)finalGroup.__agg0.Value : null, global::Musoq.Runtime.Helpers.StrictCastRuntime.ToDecimal("10.00"), (decimal? __sqlLeft, decimal? __sqlRight) => (__sqlLeft > __sqlRight)))) == true)
                     {
                         __musoqFinalShapeRows.Add(new ResultRow0(finalGroup.__key0, finalGroup.__agg0.HasValue ? (decimal?)finalGroup.__agg0.Value : null));
                     }
@@ -240,7 +239,7 @@ namespace GeneratedSample_Q152_RuntimeV2CastAggregateGrouping
         private static void UpdateGroupsAggregates(List<ResultAggregateGroup> groupsToFinalize, Dictionary<string, ResultAggregateGroup> groups, ref ResultAggregateGroup nullGroup, Musoq.Evaluator.Tests.Schema.RuntimeV2.RuntimeV2CastGroupingFeatureEntity ko3iko)
         {
             string amount = ko3iko.Amount;
-            decimal? amountDecimal = global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToDecimal(amount);
+            decimal? amountDecimal = global::Musoq.Runtime.Helpers.StrictCastRuntime.ToDecimal(amount);
             string groupKey = ko3iko.City;
             ResultAggregateGroup group = null;
             if (groupKey != null)

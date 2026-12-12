@@ -13,7 +13,7 @@ public partial class BranchCoverageImprovementTests
     [TestMethod]
     public void SafeArrayAccess_GetArrayElement_NullArray_ShouldReturnDefault()
     {
-        var result = Helpers.SafeArrayAccess.GetArrayElement<int>(null, 0);
+        var result = Musoq.Runtime.Helpers.SafeArrayAccess.GetArrayElement<int>(null, 0);
 
         Assert.AreEqual(0, result);
     }
@@ -21,7 +21,7 @@ public partial class BranchCoverageImprovementTests
     [TestMethod]
     public void SafeArrayAccess_GetArrayElement_EmptyArray_ShouldReturnDefault()
     {
-        var result = Helpers.SafeArrayAccess.GetArrayElement(Array.Empty<int>(), 0);
+        var result = Musoq.Runtime.Helpers.SafeArrayAccess.GetArrayElement(Array.Empty<int>(), 0);
 
         Assert.AreEqual(0, result);
     }
@@ -31,9 +31,9 @@ public partial class BranchCoverageImprovementTests
     {
         var arr = new[] { 10, 20, 30 };
 
-        Assert.AreEqual(30, Helpers.SafeArrayAccess.GetArrayElement(arr, -1));
-        Assert.AreEqual(20, Helpers.SafeArrayAccess.GetArrayElement(arr, -2));
-        Assert.AreEqual(10, Helpers.SafeArrayAccess.GetArrayElement(arr, -3));
+        Assert.AreEqual(30, Musoq.Runtime.Helpers.SafeArrayAccess.GetArrayElement(arr, -1));
+        Assert.AreEqual(20, Musoq.Runtime.Helpers.SafeArrayAccess.GetArrayElement(arr, -2));
+        Assert.AreEqual(10, Musoq.Runtime.Helpers.SafeArrayAccess.GetArrayElement(arr, -3));
     }
 
     [TestMethod]
@@ -41,7 +41,7 @@ public partial class BranchCoverageImprovementTests
     {
         var arr = new[] { 10, 20 };
 
-        Assert.AreEqual(0, Helpers.SafeArrayAccess.GetArrayElement(arr, 5));
+        Assert.AreEqual(0, Musoq.Runtime.Helpers.SafeArrayAccess.GetArrayElement(arr, 5));
     }
 
     [TestMethod]
@@ -49,43 +49,43 @@ public partial class BranchCoverageImprovementTests
     {
         var arr = new[] { 10, 20, 30 };
 
-        Assert.AreEqual(20, Helpers.SafeArrayAccess.GetArrayElement(arr, 1));
+        Assert.AreEqual(20, Musoq.Runtime.Helpers.SafeArrayAccess.GetArrayElement(arr, 1));
     }
 
     [TestMethod]
     public void SafeArrayAccess_GetStringCharacter_NullString_ShouldReturnNullChar()
     {
-        Assert.AreEqual('\0', Helpers.SafeArrayAccess.GetStringCharacter(null, 0));
+        Assert.AreEqual('\0', Musoq.Runtime.Helpers.SafeArrayAccess.GetStringCharacter(null, 0));
     }
 
     [TestMethod]
     public void SafeArrayAccess_GetStringCharacter_EmptyString_ShouldReturnNullChar()
     {
-        Assert.AreEqual('\0', Helpers.SafeArrayAccess.GetStringCharacter(string.Empty, 0));
+        Assert.AreEqual('\0', Musoq.Runtime.Helpers.SafeArrayAccess.GetStringCharacter(string.Empty, 0));
     }
 
     [TestMethod]
     public void SafeArrayAccess_GetStringCharacter_NegativeIndex_ShouldWrapAround()
     {
-        Assert.AreEqual('c', Helpers.SafeArrayAccess.GetStringCharacter("abc", -1));
+        Assert.AreEqual('c', Musoq.Runtime.Helpers.SafeArrayAccess.GetStringCharacter("abc", -1));
     }
 
     [TestMethod]
     public void SafeArrayAccess_GetStringCharacter_IndexBeyondLength_ShouldReturnNullChar()
     {
-        Assert.AreEqual('\0', Helpers.SafeArrayAccess.GetStringCharacter("abc", 10));
+        Assert.AreEqual('\0', Musoq.Runtime.Helpers.SafeArrayAccess.GetStringCharacter("abc", 10));
     }
 
     [TestMethod]
     public void SafeArrayAccess_GetStringCharacter_ValidIndex_ShouldReturnChar()
     {
-        Assert.AreEqual('b', Helpers.SafeArrayAccess.GetStringCharacter("abc", 1));
+        Assert.AreEqual('b', Musoq.Runtime.Helpers.SafeArrayAccess.GetStringCharacter("abc", 1));
     }
 
     [TestMethod]
     public void SafeArrayAccess_GetDictionaryValue_NullDictionary_ShouldReturnDefault()
     {
-        var result = Helpers.SafeArrayAccess.GetDictionaryValue<string, int>(null, "key");
+        var result = Musoq.Runtime.Helpers.SafeArrayAccess.GetDictionaryValue<string, int>(null, "key");
 
         Assert.AreEqual(0, result);
     }
@@ -95,7 +95,7 @@ public partial class BranchCoverageImprovementTests
     {
         var dict = new Dictionary<string, int> { ["a"] = 1 };
 
-        var result = Helpers.SafeArrayAccess.GetDictionaryValue<string, int>(dict, null!);
+        var result = Musoq.Runtime.Helpers.SafeArrayAccess.GetDictionaryValue<string, int>(dict, null!);
 
         Assert.AreEqual(0, result);
     }
@@ -105,7 +105,7 @@ public partial class BranchCoverageImprovementTests
     {
         var dict = new Dictionary<string, int> { ["a"] = 1 };
 
-        var result = Helpers.SafeArrayAccess.GetDictionaryValue(dict, "missing");
+        var result = Musoq.Runtime.Helpers.SafeArrayAccess.GetDictionaryValue(dict, "missing");
 
         Assert.AreEqual(0, result);
     }
@@ -115,7 +115,7 @@ public partial class BranchCoverageImprovementTests
     {
         var dict = new Dictionary<string, int> { ["a"] = 42 };
 
-        var result = Helpers.SafeArrayAccess.GetDictionaryValue(dict, "a");
+        var result = Musoq.Runtime.Helpers.SafeArrayAccess.GetDictionaryValue(dict, "a");
 
         Assert.AreEqual(42, result);
     }
@@ -123,7 +123,7 @@ public partial class BranchCoverageImprovementTests
     [TestMethod]
     public void SafeArrayAccess_GetListElement_NullList_ShouldReturnDefault()
     {
-        var result = Helpers.SafeArrayAccess.GetListElement<int>(null, 0);
+        var result = Musoq.Runtime.Helpers.SafeArrayAccess.GetListElement<int>(null, 0);
 
         Assert.AreEqual(0, result);
     }
@@ -131,7 +131,7 @@ public partial class BranchCoverageImprovementTests
     [TestMethod]
     public void SafeArrayAccess_GetListElement_EmptyList_ShouldReturnDefault()
     {
-        var result = Helpers.SafeArrayAccess.GetListElement(new List<int>(), 0);
+        var result = Musoq.Runtime.Helpers.SafeArrayAccess.GetListElement(new List<int>(), 0);
 
         Assert.AreEqual(0, result);
     }
@@ -141,7 +141,7 @@ public partial class BranchCoverageImprovementTests
     {
         var list = new List<int> { 10, 20, 30 };
 
-        Assert.AreEqual(30, Helpers.SafeArrayAccess.GetListElement(list, -1));
+        Assert.AreEqual(30, Musoq.Runtime.Helpers.SafeArrayAccess.GetListElement(list, -1));
     }
 
     [TestMethod]
@@ -149,7 +149,7 @@ public partial class BranchCoverageImprovementTests
     {
         var list = new List<int> { 10, 20 };
 
-        Assert.AreEqual(0, Helpers.SafeArrayAccess.GetListElement(list, 5));
+        Assert.AreEqual(0, Musoq.Runtime.Helpers.SafeArrayAccess.GetListElement(list, 5));
     }
 
     [TestMethod]
@@ -157,13 +157,13 @@ public partial class BranchCoverageImprovementTests
     {
         var list = new List<int> { 10, 20, 30 };
 
-        Assert.AreEqual(20, Helpers.SafeArrayAccess.GetListElement(list, 1));
+        Assert.AreEqual(20, Musoq.Runtime.Helpers.SafeArrayAccess.GetListElement(list, 1));
     }
 
     [TestMethod]
     public void SafeArrayAccess_TypedIndexedAccess_NullObject_ShouldReturnDefault()
     {
-        var result = Helpers.SafeArrayAccess.GetTypedListElement<int[], int>(null, 0);
+        var result = Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedListElement<int[], int>(null, 0);
 
         Assert.AreEqual(0, result);
     }
@@ -171,7 +171,7 @@ public partial class BranchCoverageImprovementTests
     [TestMethod]
     public void SafeArrayAccess_TypedIndexedAccess_NullIndex_ShouldReturnDefault()
     {
-        var result = Helpers.SafeArrayAccess.GetTypedListElement<int[], int>(new[] { 1, 2 }, null);
+        var result = Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedListElement<int[], int>(new[] { 1, 2 }, null);
 
         Assert.AreEqual(0, result);
     }
@@ -179,7 +179,7 @@ public partial class BranchCoverageImprovementTests
     [TestMethod]
     public void SafeArrayAccess_TypedIndexedAccess_String_ShouldReturnChar()
     {
-        var result = Helpers.SafeArrayAccess.GetTypedStringCharacter("abc", 1);
+        var result = Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedStringCharacter("abc", 1);
 
         Assert.AreEqual('b', result);
     }
@@ -187,7 +187,7 @@ public partial class BranchCoverageImprovementTests
     [TestMethod]
     public void SafeArrayAccess_TypedIndexedAccess_Array_ShouldReturnElement()
     {
-        var result = Helpers.SafeArrayAccess.GetTypedListElement<int[], int>(new[] { 10, 20, 30 }, 1);
+        var result = Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedListElement<int[], int>(new[] { 10, 20, 30 }, 1);
 
         Assert.AreEqual(20, result);
     }
@@ -195,7 +195,7 @@ public partial class BranchCoverageImprovementTests
     [TestMethod]
     public void SafeArrayAccess_TypedIndexedAccess_Array_NegativeIndex_ShouldWrapAround()
     {
-        var result = Helpers.SafeArrayAccess.GetTypedListElement<int[], int>(new[] { 10, 20, 30 }, -1);
+        var result = Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedListElement<int[], int>(new[] { 10, 20, 30 }, -1);
 
         Assert.AreEqual(30, result);
     }
@@ -203,7 +203,7 @@ public partial class BranchCoverageImprovementTests
     [TestMethod]
     public void SafeArrayAccess_TypedIndexedAccess_Array_OutOfBounds_ShouldReturnDefault()
     {
-        var result = Helpers.SafeArrayAccess.GetTypedListElement<int[], int>(new[] { 10 }, 5);
+        var result = Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedListElement<int[], int>(new[] { 10 }, 5);
 
         Assert.AreEqual(0, result);
     }
@@ -211,7 +211,7 @@ public partial class BranchCoverageImprovementTests
     [TestMethod]
     public void SafeArrayAccess_TypedIndexedAccess_EmptyArray_ShouldReturnDefault()
     {
-        var result = Helpers.SafeArrayAccess.GetTypedListElement<int[], int>(Array.Empty<int>(), 0);
+        var result = Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedListElement<int[], int>(Array.Empty<int>(), 0);
 
         Assert.AreEqual(0, result);
     }
@@ -221,10 +221,11 @@ public partial class BranchCoverageImprovementTests
     {
         var dict = new Dictionary<string, int> { ["hello"] = 42 };
 
-        var result = Helpers.SafeArrayAccess.GetTypedDictionaryValue<Dictionary<string, int>, string, int>(
-            dict,
-            "hello"
-        );
+        var result = Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedDictionaryValue<
+            Dictionary<string, int>,
+            string,
+            int
+        >(dict, "hello");
 
         Assert.AreEqual(42, result);
     }
@@ -234,10 +235,11 @@ public partial class BranchCoverageImprovementTests
     {
         var dict = new Dictionary<string, int> { ["hello"] = 42 };
 
-        var result = Helpers.SafeArrayAccess.GetTypedDictionaryValue<Dictionary<string, int>, string, int>(
-            dict,
-            "missing"
-        );
+        var result = Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedDictionaryValue<
+            Dictionary<string, int>,
+            string,
+            int
+        >(dict, "missing");
 
         Assert.AreEqual(0, result);
     }
@@ -245,7 +247,7 @@ public partial class BranchCoverageImprovementTests
     [TestMethod]
     public void SafeArrayAccess_TypedIndexedAccess_NullableType_ShouldReturnNull()
     {
-        var result = Helpers.SafeArrayAccess.GetTypedListElement<int?[], int?>(null, 0);
+        var result = Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedListElement<int?[], int?>(null, 0);
 
         Assert.IsNull(result);
     }
@@ -253,7 +255,7 @@ public partial class BranchCoverageImprovementTests
     [TestMethod]
     public void SafeArrayAccess_TypedIndexedAccess_ReferenceType_ShouldReturnNull()
     {
-        var result = Helpers.SafeArrayAccess.GetTypedListElement<string[], string>(null, 0);
+        var result = Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedListElement<string[], string>(null, 0);
 
         Assert.IsNull(result);
     }
@@ -261,7 +263,7 @@ public partial class BranchCoverageImprovementTests
     [TestMethod]
     public void SafeArrayAccess_TypedIndexedAccess_NullElementType_ShouldReturnNull()
     {
-        var result = Helpers.SafeArrayAccess.GetTypedListElement<string?[], string?>([null], 0);
+        var result = Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedListElement<string?[], string?>([null], 0);
 
         Assert.IsNull(result);
     }
@@ -271,7 +273,7 @@ public partial class BranchCoverageImprovementTests
     {
         var list = new List<string> { "a", "b", "c" };
 
-        var result = Helpers.SafeArrayAccess.GetTypedListElement<List<string>, string>(list, 1);
+        var result = Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedListElement<List<string>, string>(list, 1);
 
         Assert.AreEqual("b", result);
     }
@@ -281,7 +283,7 @@ public partial class BranchCoverageImprovementTests
     {
         var list = new List<string> { "a" };
 
-        var result = Helpers.SafeArrayAccess.GetTypedListElement<List<string>, string>(list, 99);
+        var result = Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedListElement<List<string>, string>(list, 99);
 
         Assert.IsNull(result);
     }

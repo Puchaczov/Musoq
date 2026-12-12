@@ -170,10 +170,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         );
         Assert.IsTrue(
             samples.Any(static sample =>
-                sample.Content.Contains(
-                    "new global::Musoq.Evaluator.Helpers.RecordApplyRows<",
-                    StringComparison.Ordinal
-                )
+                sample.Content.Contains("new global::Musoq.Runtime.Helpers.RecordApplyRows<", StringComparison.Ordinal)
             )
         );
     }

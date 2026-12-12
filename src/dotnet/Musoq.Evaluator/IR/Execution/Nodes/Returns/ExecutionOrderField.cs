@@ -5,7 +5,7 @@ public sealed record ExecutionOrderField(
     int OutputIndex,
     ExecutionTypeRef Type,
     bool Descending,
-    Bindings.NullOrdering NullOrdering = Bindings.NullOrdering.Default
+    Musoq.Runtime.Ordering.NullOrdering NullOrdering = Musoq.Runtime.Ordering.NullOrdering.Default
 )
 {
     internal ExecutionOrderField(
@@ -13,7 +13,7 @@ public sealed record ExecutionOrderField(
         int outputIndex,
         Type type,
         bool descending,
-        Bindings.NullOrdering nullOrdering = Bindings.NullOrdering.Default
+        Musoq.Runtime.Ordering.NullOrdering nullOrdering = Musoq.Runtime.Ordering.NullOrdering.Default
     )
         : this(fieldName, outputIndex, ExecutionClrBindingFactory.FromClr(type), descending, nullOrdering) { }
 }

@@ -12,7 +12,7 @@ public partial class InterpreterCodeGenerator
     {
         var target = BinarySchemaStrictCasts.Resolve(cast);
         _intrinsicCallCount++;
-        var operation = $"global::Musoq.Evaluator.Helpers.StrictCastRuntime.To{target.CanonicalName}({operand})";
+        var operation = $"global::Musoq.Runtime.Helpers.StrictCastRuntime.To{target.CanonicalName}({operand})";
         var factory =
             _registry.TryGetSchema(_currentSchemaName, out var registration) && registration?.Node is TextSchemaNode
                 ? "ForText"

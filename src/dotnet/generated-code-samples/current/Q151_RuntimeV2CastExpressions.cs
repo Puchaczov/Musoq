@@ -75,10 +75,9 @@ namespace GeneratedSample_Q151_RuntimeV2CastExpressions
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -149,10 +148,10 @@ namespace GeneratedSample_Q151_RuntimeV2CastExpressions
 
                                 var ko3iko = ko3ikoChunkViewArray[ko3ikoChunkViewOffset + ko3ikoIndex];
                                 string population = ko3iko.Population;
-                                int? populationInt32 = global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt32(population);
+                                int? populationInt32 = global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt32(population);
                                 if ((Operators.SqlCompare<int?, int>(populationInt32, 1000, (int? __sqlLeft, int __sqlRight) => (__sqlLeft > __sqlRight))) == true)
                                 {
-                                    resultOrderRecords.Add(new ResultRow0WithSortKeys(global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt64((ko3iko.Quantity + 1)), global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToString(populationInt32), global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToDateTimeOffset(ko3iko.CreatedAt), global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToDecimal(ko3iko.Amount), resultOrderRecords.Count));
+                                    resultOrderRecords.Add(new ResultRow0WithSortKeys(global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt64((ko3iko.Quantity + 1)), global::Musoq.Runtime.Helpers.StrictCastRuntime.ToString(populationInt32), global::Musoq.Runtime.Helpers.StrictCastRuntime.ToDateTimeOffset(ko3iko.CreatedAt), global::Musoq.Runtime.Helpers.StrictCastRuntime.ToDecimal(ko3iko.Amount), resultOrderRecords.Count));
                                 }
                             }
 
@@ -171,10 +170,10 @@ namespace GeneratedSample_Q151_RuntimeV2CastExpressions
 
                                 var ko3iko = ko3ikoChunkViewList[ko3ikoChunkViewOffset + ko3ikoIndex];
                                 string population = ko3iko.Population;
-                                int? populationInt32 = global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt32(population);
+                                int? populationInt32 = global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt32(population);
                                 if ((Operators.SqlCompare<int?, int>(populationInt32, 1000, (int? __sqlLeft, int __sqlRight) => (__sqlLeft > __sqlRight))) == true)
                                 {
-                                    resultOrderRecords.Add(new ResultRow0WithSortKeys(global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt64((ko3iko.Quantity + 1)), global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToString(populationInt32), global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToDateTimeOffset(ko3iko.CreatedAt), global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToDecimal(ko3iko.Amount), resultOrderRecords.Count));
+                                    resultOrderRecords.Add(new ResultRow0WithSortKeys(global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt64((ko3iko.Quantity + 1)), global::Musoq.Runtime.Helpers.StrictCastRuntime.ToString(populationInt32), global::Musoq.Runtime.Helpers.StrictCastRuntime.ToDateTimeOffset(ko3iko.CreatedAt), global::Musoq.Runtime.Helpers.StrictCastRuntime.ToDecimal(ko3iko.Amount), resultOrderRecords.Count));
                                 }
                             }
 
@@ -191,10 +190,10 @@ namespace GeneratedSample_Q151_RuntimeV2CastExpressions
 
                         var ko3iko = ko3ikoChunk[ko3ikoIndex];
                         string population = ko3iko.Population;
-                        int? populationInt32 = global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt32(population);
+                        int? populationInt32 = global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt32(population);
                         if ((Operators.SqlCompare<int?, int>(populationInt32, 1000, (int? __sqlLeft, int __sqlRight) => (__sqlLeft > __sqlRight))) == true)
                         {
-                            resultOrderRecords.Add(new ResultRow0WithSortKeys(global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt64((ko3iko.Quantity + 1)), global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToString(populationInt32), global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToDateTimeOffset(ko3iko.CreatedAt), global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToDecimal(ko3iko.Amount), resultOrderRecords.Count));
+                            resultOrderRecords.Add(new ResultRow0WithSortKeys(global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt64((ko3iko.Quantity + 1)), global::Musoq.Runtime.Helpers.StrictCastRuntime.ToString(populationInt32), global::Musoq.Runtime.Helpers.StrictCastRuntime.ToDateTimeOffset(ko3iko.CreatedAt), global::Musoq.Runtime.Helpers.StrictCastRuntime.ToDecimal(ko3iko.Amount), resultOrderRecords.Count));
                         }
                     }
                 }

@@ -93,7 +93,7 @@ internal static class StructuralInputLimitSyntaxFactory
 
         var sourceContext = binding.SourceContextId == null ? "null" : Quote(binding.SourceContextId);
         lines.Add(
-            $"global::Musoq.Evaluator.Helpers.StructuralInputLimitRuntime.ThrowIfExceeded("
+            $"global::Musoq.Runtime.Helpers.StructuralInputLimitRuntime.ThrowIfExceeded("
                 + $"{Quote(OriginText(binding.Origin))}, {Quote(binding.Path)}, "
                 + "new global::Musoq.Schema.StructuralInputs.StructuralInputMetrics("
                 + "__musoqStructuralMaxDepth, __musoqStructuralNodes, __musoqStructuralStrings), "

@@ -60,10 +60,9 @@ namespace GeneratedSample_Q356_StructuredDeclarationDefaultConflict
     using Musoq.Schema;
     using Musoq.Schema.StructuralInputs;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -278,7 +277,7 @@ namespace GeneratedSample_Q356_StructuredDeclarationDefaultConflict
                 __musoqStructuralMaxDepth = 2;
             if (value.Mode != null)
                 __musoqStructuralStrings = checked(__musoqStructuralStrings + checked((long)value.Mode.Length * 2L));
-            global::Musoq.Evaluator.Helpers.StructuralInputLimitRuntime.ThrowIfExceeded("parameter", "$input", new global::Musoq.Schema.StructuralInputs.StructuralInputMetrics(__musoqStructuralMaxDepth, __musoqStructuralNodes, __musoqStructuralStrings), 32, 100000L, 67108864L, token, "d:1");
+            global::Musoq.Runtime.Helpers.StructuralInputLimitRuntime.ThrowIfExceeded("parameter", "$input", new global::Musoq.Schema.StructuralInputs.StructuralInputMetrics(__musoqStructuralMaxDepth, __musoqStructuralNodes, __musoqStructuralStrings), 32, 100000L, 67108864L, token, "d:1");
             return value;
         }
 

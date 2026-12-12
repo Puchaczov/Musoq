@@ -73,10 +73,9 @@ namespace GeneratedSample_K16_TypedIndexedValues
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -150,7 +149,7 @@ namespace GeneratedSample_K16_TypedIndexedValues
                                 var ko3iko = ko3ikoChunkViewArray[ko3ikoChunkViewOffset + ko3ikoIndex];
                                 int[] numbers = ko3iko.Numbers;
                                 Dictionary<string, decimal> costs = ko3iko.Costs;
-                                resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, -1), (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, 8), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<decimal? [], decimal?>(ko3iko.Amounts, 1), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetOptionalReadOnlyDictionaryValue<Dictionary<string, decimal>, decimal>(costs, "present"), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetOptionalReadOnlyDictionaryValue<Dictionary<string, decimal>, decimal>(costs, "missing"), resultOrderRecords.Count));
+                                resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, (int)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, -1), (int)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, 8), (decimal?)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<decimal? [], decimal?>(ko3iko.Amounts, 1), (decimal?)Musoq.Runtime.Helpers.SafeArrayAccess.GetOptionalReadOnlyDictionaryValue<Dictionary<string, decimal>, decimal>(costs, "present"), (decimal?)Musoq.Runtime.Helpers.SafeArrayAccess.GetOptionalReadOnlyDictionaryValue<Dictionary<string, decimal>, decimal>(costs, "missing"), resultOrderRecords.Count));
                             }
 
                             continue;
@@ -169,7 +168,7 @@ namespace GeneratedSample_K16_TypedIndexedValues
                                 var ko3iko = ko3ikoChunkViewList[ko3ikoChunkViewOffset + ko3ikoIndex];
                                 int[] numbers = ko3iko.Numbers;
                                 Dictionary<string, decimal> costs = ko3iko.Costs;
-                                resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, -1), (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, 8), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<decimal? [], decimal?>(ko3iko.Amounts, 1), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetOptionalReadOnlyDictionaryValue<Dictionary<string, decimal>, decimal>(costs, "present"), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetOptionalReadOnlyDictionaryValue<Dictionary<string, decimal>, decimal>(costs, "missing"), resultOrderRecords.Count));
+                                resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, (int)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, -1), (int)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, 8), (decimal?)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<decimal? [], decimal?>(ko3iko.Amounts, 1), (decimal?)Musoq.Runtime.Helpers.SafeArrayAccess.GetOptionalReadOnlyDictionaryValue<Dictionary<string, decimal>, decimal>(costs, "present"), (decimal?)Musoq.Runtime.Helpers.SafeArrayAccess.GetOptionalReadOnlyDictionaryValue<Dictionary<string, decimal>, decimal>(costs, "missing"), resultOrderRecords.Count));
                             }
 
                             continue;
@@ -186,7 +185,7 @@ namespace GeneratedSample_K16_TypedIndexedValues
                         var ko3iko = ko3ikoChunk[ko3ikoIndex];
                         int[] numbers = ko3iko.Numbers;
                         Dictionary<string, decimal> costs = ko3iko.Costs;
-                        resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, -1), (int)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, 8), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<decimal? [], decimal?>(ko3iko.Amounts, 1), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetOptionalReadOnlyDictionaryValue<Dictionary<string, decimal>, decimal>(costs, "present"), (decimal?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetOptionalReadOnlyDictionaryValue<Dictionary<string, decimal>, decimal>(costs, "missing"), resultOrderRecords.Count));
+                        resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Position, (int)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, -1), (int)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<int[], int>(numbers, 8), (decimal?)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedReadOnlyListElement<decimal? [], decimal?>(ko3iko.Amounts, 1), (decimal?)Musoq.Runtime.Helpers.SafeArrayAccess.GetOptionalReadOnlyDictionaryValue<Dictionary<string, decimal>, decimal>(costs, "present"), (decimal?)Musoq.Runtime.Helpers.SafeArrayAccess.GetOptionalReadOnlyDictionaryValue<Dictionary<string, decimal>, decimal>(costs, "missing"), resultOrderRecords.Count));
                     }
                 }
 

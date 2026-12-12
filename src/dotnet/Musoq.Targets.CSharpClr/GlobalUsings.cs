@@ -5,6 +5,7 @@ global using Musoq.Evaluator.IR.CodeGeneration;
 global using Musoq.Evaluator.IR.Execution;
 global using Musoq.Runtime;
 global using Musoq.Runtime.Diagnostics;
+global using Musoq.Runtime.Helpers;
 global using Musoq.Schema.Optimization;
 global using Musoq.Targets.Abstractions;
 global using static Musoq.Targets.CSharpClr.ExecutionSyntaxFactory;

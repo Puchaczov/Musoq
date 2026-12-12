@@ -110,10 +110,9 @@ namespace GeneratedSample_I02_ConfiguredTextRepeatLimit
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -312,7 +311,7 @@ namespace GeneratedSample_I02_ConfiguredTextRepeatLimit
                 }
 
                 Statement0Row0 fp = __storedTable0Rows[__storedTable0Index];
-                var statement1_rRows = new global::Musoq.Evaluator.Helpers.RecordApplyRows<Musoq.Generated.Interpreters.Item>(fp.p_Records);
+                var statement1_rRows = new global::Musoq.Runtime.Helpers.RecordApplyRows<Musoq.Generated.Interpreters.Item>(fp.p_Records);
                 foreach (var rChunk in statement1_rRows)
                 {
                     for (int rIndex = 0, rIndexCount = rChunk.Count; rIndex < rIndexCount; ++rIndex)

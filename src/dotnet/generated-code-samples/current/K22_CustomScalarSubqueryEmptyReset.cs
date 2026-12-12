@@ -94,10 +94,9 @@ namespace GeneratedSample_K22_CustomScalarSubqueryEmptyReset
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -145,7 +144,7 @@ namespace GeneratedSample_K22_CustomScalarSubqueryEmptyReset
             var __musoqTableSourceRows = ko3ikoRows;
             this.OnPhaseChanged("compiled", QueryPhase.Where);
             this.OnPhaseChanged("compiled", QueryPhase.Select);
-            return new QueryTableEnumerable<ResultRow0>((_) => TableProjectionRows.ProjectRowsSerial<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity, ResultRow0>(__musoqTableSourceRows, (ko3iko) => (ko3iko.Position == 1), (ko3iko) => new ResultRow0(global::Musoq.Evaluator.Runtime.SubqueryExecution.Scalar<Subquery0ResultRow0, decimal?>(__ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged), static row => (decimal?)row.SeededTotal_Amount_, token)), token), token, onCompleted: () =>
+            return new QueryTableEnumerable<ResultRow0>((_) => TableProjectionRows.ProjectRowsSerial<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity, ResultRow0>(__musoqTableSourceRows, (ko3iko) => (ko3iko.Position == 1), (ko3iko) => new ResultRow0(global::Musoq.Runtime.SubqueryExecution.Scalar<Subquery0ResultRow0, decimal?>(__ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged), static row => (decimal?)row.SeededTotal_Amount_, token)), token), token, onCompleted: () =>
             {
                 try
                 {

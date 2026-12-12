@@ -11,7 +11,6 @@ using Musoq.Evaluator.IR.Execution;
 using Musoq.Evaluator.Runtime;
 using Musoq.Evaluator.Utils;
 using Musoq.Evaluator.Visitors;
-using Musoq.Runtime;
 
 namespace Musoq.Evaluator.Tests.Architecture;
 
@@ -224,7 +223,7 @@ public sealed class ResidualArchitectureCompletionGuardrailTests
 
         var cacheTypes = new[]
         {
-            CompilerContractSymbols.For(typeof(Helpers.EvaluationHelper)),
+            CompilerContractSymbols.For(typeof(Musoq.Runtime.Helpers.EvaluationHelper)),
             CompilerContractSymbols.For(typeof(BuildMetadataAndInferTypesVisitorUtilities)),
         };
         var cacheFields = cacheTypes

@@ -2,6 +2,7 @@ using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator;
 using Musoq.Evaluator.IR.Execution;
+using Musoq.Runtime;
 using Musoq.Targets.Execution.Analysis;
 using Musoq.Targets.TestPortable;
 

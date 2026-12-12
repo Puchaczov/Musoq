@@ -7,6 +7,7 @@ using Musoq.Evaluator.Helpers;
 using Musoq.Evaluator.Tests.Schema.Generic;
 using Musoq.Parser.Diagnostics;
 using Musoq.Plugins;
+using Musoq.Runtime.Helpers;
 
 namespace Musoq.Evaluator.Tests;
 

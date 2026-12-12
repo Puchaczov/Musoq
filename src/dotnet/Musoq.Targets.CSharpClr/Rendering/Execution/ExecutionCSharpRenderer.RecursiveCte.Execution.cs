@@ -259,7 +259,7 @@ public sealed partial class ExecutionCSharpRenderer
         );
         var exception = SyntaxFactory
             .ObjectCreationExpression(
-                SyntaxFactory.ParseTypeName("global::Musoq.Evaluator.Exceptions.RecursiveCteLimitExceededException")
+                SyntaxFactory.ParseTypeName("global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException")
             )
             .WithArgumentList(
                 CreateArgumentList(CreateStringLiteral(cteName), diagnosticCode, CreateIntLiteral(limit))

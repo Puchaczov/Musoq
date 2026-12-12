@@ -39,7 +39,7 @@ internal static class NullSafeIndexedPathSyntax
             {
                 var index = segment.Groups["index"].Value;
                 var indexedValue = SyntaxFactory.ParseExpression(
-                    $"global::Musoq.Evaluator.Helpers.SafeArrayAccess.GetArrayElement({current}, {index})"
+                    $"global::Musoq.Runtime.Helpers.SafeArrayAccess.GetArrayElement({current}, {index})"
                 );
                 current =
                     isNullSafe && !sawIndex

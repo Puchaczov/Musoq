@@ -7,6 +7,7 @@ using Musoq.Evaluator.Runtime;
 using Musoq.Evaluator.Tests.Architecture;
 using Musoq.Evaluator.Visitors;
 using Musoq.Runtime;
+using Musoq.Runtime.Helpers;
 
 namespace Musoq.Evaluator.Tests.Runtime;
 

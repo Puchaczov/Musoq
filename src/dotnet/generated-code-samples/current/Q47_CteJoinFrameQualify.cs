@@ -125,10 +125,9 @@ namespace GeneratedSample_Q47_CteJoinFrameQualify
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -189,7 +188,7 @@ namespace GeneratedSample_Q47_CteJoinFrameQualify
                 OnPhaseChanged("compiled", QueryPhase.From);
                 _cteRowResults.Slot1 = BuildCte1(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, _cteRowResults, _cteIndexResults);
                 var resultWindowRows = _cteRowResults.Slot1;
-                var resultSumsPartitionBuilder = new Musoq.Evaluator.Helpers.WindowPartitionBuilder<string>(resultWindowRows.Count);
+                var resultSumsPartitionBuilder = new Musoq.Runtime.Helpers.WindowPartitionBuilder<string>(resultWindowRows.Count);
                 var resultSumsOrderKeys = new WindowResultSumsOrderKeysKey[resultWindowRows.Count];
                 for (int windowIndex = 0; windowIndex < resultWindowRows.Count; ++windowIndex)
                 {

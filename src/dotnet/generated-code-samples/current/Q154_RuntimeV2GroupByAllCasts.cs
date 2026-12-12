@@ -67,10 +67,9 @@ namespace GeneratedSample_Q154_RuntimeV2GroupByAllCasts
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -142,7 +141,7 @@ namespace GeneratedSample_Q154_RuntimeV2GroupByAllCasts
 
                                 var ko3iko = ko3ikoChunkViewArray[ko3ikoChunkViewOffset + ko3ikoIndex];
                                 string groupKey0 = ko3iko.City;
-                                int? groupKey1 = global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt32(ko3iko.Population);
+                                int? groupKey1 = global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt32(ko3iko.Population);
                                 ref var groupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(groups, (groupKey0, groupKey1), out var groupExists);
                                 if (!groupExists)
                                 {
@@ -169,7 +168,7 @@ namespace GeneratedSample_Q154_RuntimeV2GroupByAllCasts
 
                                 var ko3iko = ko3ikoChunkViewList[ko3ikoChunkViewOffset + ko3ikoIndex];
                                 string groupKey0 = ko3iko.City;
-                                int? groupKey1 = global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt32(ko3iko.Population);
+                                int? groupKey1 = global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt32(ko3iko.Population);
                                 ref var groupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(groups, (groupKey0, groupKey1), out var groupExists);
                                 if (!groupExists)
                                 {
@@ -194,7 +193,7 @@ namespace GeneratedSample_Q154_RuntimeV2GroupByAllCasts
 
                         var ko3iko = ko3ikoChunk[ko3ikoIndex];
                         string groupKey0 = ko3iko.City;
-                        int? groupKey1 = global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt32(ko3iko.Population);
+                        int? groupKey1 = global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt32(ko3iko.Population);
                         ref var groupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(groups, (groupKey0, groupKey1), out var groupExists);
                         if (!groupExists)
                         {

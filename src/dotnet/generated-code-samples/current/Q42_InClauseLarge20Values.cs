@@ -58,10 +58,9 @@ namespace GeneratedSample_Q42_InClauseLarge20Values
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -109,7 +108,7 @@ namespace GeneratedSample_Q42_InClauseLarge20Values
             return new QueryTableEnumerable<ResultRow0>((_) => TableProjectionRows.ProjectOptionalRowsSerial<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity, ResultRow0>(__musoqTableSourceRows, (ko3iko) =>
             {
                 string name = ko3iko.Name;
-                if (Musoq.Evaluator.Operators.SqlIn(name, membershipValue => (membershipValue switch
+                if (Musoq.Runtime.Operators.SqlIn(name, membershipValue => (membershipValue switch
                 {
                     "A" or "B" or "C" or "D" or "E" or "F" or "G" or "H" or "I" or "J" or "K" or "L" or "M" or "N" or "O" or "P" or "Q" or "R" or "S" or "T" => true,
                     _ => false

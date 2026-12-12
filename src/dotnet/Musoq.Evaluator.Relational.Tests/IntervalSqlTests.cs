@@ -196,7 +196,7 @@ public sealed class IntervalSqlTests : BasicEntityTestBase
     public void Duration_ShouldRejectUnrepresentableElapsedTime()
     {
         var error = Assert.Throws<OverflowException>(() =>
-            Musoq.Evaluator.Helpers.IntervalOperations.OverlapDuration(
+            Musoq.Runtime.Helpers.IntervalOperations.OverlapDuration(
                 TimeSpan.MinValue,
                 TimeSpan.MaxValue,
                 TimeSpan.MinValue,

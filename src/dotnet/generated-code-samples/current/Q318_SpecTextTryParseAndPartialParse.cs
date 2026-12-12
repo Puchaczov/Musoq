@@ -112,10 +112,9 @@ namespace GeneratedSample_Q318_SpecTextTryParseAndPartialParse
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -166,7 +165,7 @@ namespace GeneratedSample_Q318_SpecTextTryParseAndPartialParse
         private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, CancellationToken token)
         {
             QueryProgressEventHandler OnQueryProgress = QueryProgress;
-            var __musoqProgressContext = global::Musoq.Evaluator.Runtime.TolerantInterpretation.Bind(token, OnQueryProgress, this, "compiled");
+            var __musoqProgressContext = global::Musoq.Runtime.TolerantInterpretation.Bind(token, OnQueryProgress, this, "compiled");
             Action<string, QueryPhase> OnPhaseChanged = this.OnPhaseChanged;
             try
             {
@@ -261,7 +260,7 @@ namespace GeneratedSample_Q318_SpecTextTryParseAndPartialParse
                             Musoq.Generated.Interpreters.KeyValue? statement0_tRows = null;
                             try
                             {
-                                statement0_tRows = global::Musoq.Evaluator.Runtime.TolerantInterpretation.TryParse(_interpreter_KeyValue, f.Line, __musoqProgressContext, "KeyValue");
+                                statement0_tRows = global::Musoq.Runtime.TolerantInterpretation.TryParse(_interpreter_KeyValue, f.Line, __musoqProgressContext, "KeyValue");
                             }
                             catch (global::Musoq.Schema.Interpreters.ParseException)
                             {
@@ -302,7 +301,7 @@ namespace GeneratedSample_Q318_SpecTextTryParseAndPartialParse
                             Musoq.Generated.Interpreters.KeyValue? statement0_tRows = null;
                             try
                             {
-                                statement0_tRows = global::Musoq.Evaluator.Runtime.TolerantInterpretation.TryParse(_interpreter_KeyValue, f.Line, __musoqProgressContext, "KeyValue");
+                                statement0_tRows = global::Musoq.Runtime.TolerantInterpretation.TryParse(_interpreter_KeyValue, f.Line, __musoqProgressContext, "KeyValue");
                             }
                             catch (global::Musoq.Schema.Interpreters.ParseException)
                             {
@@ -341,7 +340,7 @@ namespace GeneratedSample_Q318_SpecTextTryParseAndPartialParse
                     Musoq.Generated.Interpreters.KeyValue? statement0_tRows = null;
                     try
                     {
-                        statement0_tRows = global::Musoq.Evaluator.Runtime.TolerantInterpretation.TryParse(_interpreter_KeyValue, f.Line, __musoqProgressContext, "KeyValue");
+                        statement0_tRows = global::Musoq.Runtime.TolerantInterpretation.TryParse(_interpreter_KeyValue, f.Line, __musoqProgressContext, "KeyValue");
                     }
                     catch (global::Musoq.Schema.Interpreters.ParseException)
                     {

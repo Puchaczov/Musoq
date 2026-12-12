@@ -23,7 +23,7 @@ public sealed partial class CompiledQueryClassRenderer
                 yield return "Musoq.Schema.StructuralInputs";
             if (usesFrozenSet && namespaceName == "System.Collections.Generic")
                 yield return "System.Collections.Frozen";
-            if (IsInstrumentationEnabled && namespaceName == "Musoq.Evaluator")
+            if (IsInstrumentationEnabled && namespaceName == "Musoq.Runtime")
                 yield return "Musoq.Runtime.Diagnostics";
             if (IsInstrumentationEnabled && namespaceName == "Musoq.Schema")
                 yield return "Musoq.Schema.Diagnostics";

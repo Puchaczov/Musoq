@@ -85,10 +85,9 @@ namespace GeneratedSample_B32_TryParse_BenchmarkTable
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -131,7 +130,7 @@ namespace GeneratedSample_B32_TryParse_BenchmarkTable
         private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
         {
             var token = queryContext.CancellationToken;
-            var __musoqProgressContext = global::Musoq.Evaluator.Runtime.TolerantInterpretation.Bind(queryContext);
+            var __musoqProgressContext = global::Musoq.Runtime.TolerantInterpretation.Bind(queryContext);
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
             DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
@@ -226,7 +225,7 @@ namespace GeneratedSample_B32_TryParse_BenchmarkTable
                             Musoq.Generated.Interpreters.Valid? statement0_pRows = null;
                             try
                             {
-                                statement0_pRows = global::Musoq.Evaluator.Runtime.TolerantInterpretation.TryParse(_interpreter_Valid, (((r.Id % ((int?)2).GetValueOrDefault()) == 0) ? (string)r.Text : (string)"bad"), __musoqProgressContext, "Valid");
+                                statement0_pRows = global::Musoq.Runtime.TolerantInterpretation.TryParse(_interpreter_Valid, (((r.Id % ((int?)2).GetValueOrDefault()) == 0) ? (string)r.Text : (string)"bad"), __musoqProgressContext, "Valid");
                             }
                             catch (global::Musoq.Schema.Interpreters.ParseException)
                             {
@@ -267,7 +266,7 @@ namespace GeneratedSample_B32_TryParse_BenchmarkTable
                             Musoq.Generated.Interpreters.Valid? statement0_pRows = null;
                             try
                             {
-                                statement0_pRows = global::Musoq.Evaluator.Runtime.TolerantInterpretation.TryParse(_interpreter_Valid, (((r.Id % ((int?)2).GetValueOrDefault()) == 0) ? (string)r.Text : (string)"bad"), __musoqProgressContext, "Valid");
+                                statement0_pRows = global::Musoq.Runtime.TolerantInterpretation.TryParse(_interpreter_Valid, (((r.Id % ((int?)2).GetValueOrDefault()) == 0) ? (string)r.Text : (string)"bad"), __musoqProgressContext, "Valid");
                             }
                             catch (global::Musoq.Schema.Interpreters.ParseException)
                             {
@@ -306,7 +305,7 @@ namespace GeneratedSample_B32_TryParse_BenchmarkTable
                     Musoq.Generated.Interpreters.Valid? statement0_pRows = null;
                     try
                     {
-                        statement0_pRows = global::Musoq.Evaluator.Runtime.TolerantInterpretation.TryParse(_interpreter_Valid, (((r.Id % ((int?)2).GetValueOrDefault()) == 0) ? (string)r.Text : (string)"bad"), __musoqProgressContext, "Valid");
+                        statement0_pRows = global::Musoq.Runtime.TolerantInterpretation.TryParse(_interpreter_Valid, (((r.Id % ((int?)2).GetValueOrDefault()) == 0) ? (string)r.Text : (string)"bad"), __musoqProgressContext, "Valid");
                     }
                     catch (global::Musoq.Schema.Interpreters.ParseException)
                     {

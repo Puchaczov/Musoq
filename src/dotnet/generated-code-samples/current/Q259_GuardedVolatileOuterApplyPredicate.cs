@@ -85,10 +85,9 @@ namespace GeneratedSample_Q259_GuardedVolatileOuterApplyPredicate
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -211,7 +210,7 @@ namespace GeneratedSample_Q259_GuardedVolatileOuterApplyPredicate
                             }
 
                             var a = aChunkViewArray[aChunkViewOffset + aIndex];
-                            var statement0_bRows = new global::Musoq.Evaluator.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.Middles);
+                            var statement0_bRows = new global::Musoq.Runtime.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.Middles);
                             bool bHasMatch = false;
                             foreach (var bChunk in statement0_bRows)
                             {
@@ -248,7 +247,7 @@ namespace GeneratedSample_Q259_GuardedVolatileOuterApplyPredicate
                             }
 
                             var a = aChunkViewList[aChunkViewOffset + aIndex];
-                            var statement0_bRows = new global::Musoq.Evaluator.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.Middles);
+                            var statement0_bRows = new global::Musoq.Runtime.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.Middles);
                             bool bHasMatch = false;
                             foreach (var bChunk in statement0_bRows)
                             {
@@ -283,7 +282,7 @@ namespace GeneratedSample_Q259_GuardedVolatileOuterApplyPredicate
                     }
 
                     var a = aChunk[aIndex];
-                    var statement0_bRows = new global::Musoq.Evaluator.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.Middles);
+                    var statement0_bRows = new global::Musoq.Runtime.Helpers.RecordApplyRows<Musoq.Evaluator.Tests.Schema.Generated.LoopInvariantSampleMiddle>(a.Middles);
                     bool bHasMatch = false;
                     foreach (var bChunk in statement0_bRows)
                     {

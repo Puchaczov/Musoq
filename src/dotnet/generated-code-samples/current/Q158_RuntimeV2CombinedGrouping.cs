@@ -90,10 +90,9 @@ namespace GeneratedSample_Q158_RuntimeV2CombinedGrouping
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -168,7 +167,7 @@ namespace GeneratedSample_Q158_RuntimeV2CombinedGrouping
 
                                 var ko3iko = ko3ikoChunkViewArray[ko3ikoChunkViewOffset + ko3ikoIndex];
                                 string population = ko3iko.Population;
-                                int? populationInt32 = global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt32(population);
+                                int? populationInt32 = global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt32(population);
                                 if ((Operators.SqlCompare<int?, int>(populationInt32, 0, (int? __sqlLeft, int __sqlRight) => (__sqlLeft > __sqlRight))) == true)
                                 {
                                     string groupKey0 = ko3iko.City;
@@ -182,7 +181,7 @@ namespace GeneratedSample_Q158_RuntimeV2CombinedGrouping
 
                                     ResultAggregateGroup group = groupRef;
                                     string amount = ko3iko.Amount;
-                                    decimal? amountDecimal = global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToDecimal(amount);
+                                    decimal? amountDecimal = global::Musoq.Runtime.Helpers.StrictCastRuntime.ToDecimal(amount);
                                     {
                                         var __agg0Input = (decimal?)amountDecimal;
                                         if (__agg0Input.HasValue)
@@ -212,7 +211,7 @@ namespace GeneratedSample_Q158_RuntimeV2CombinedGrouping
 
                                 var ko3iko = ko3ikoChunkViewList[ko3ikoChunkViewOffset + ko3ikoIndex];
                                 string population = ko3iko.Population;
-                                int? populationInt32 = global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt32(population);
+                                int? populationInt32 = global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt32(population);
                                 if ((Operators.SqlCompare<int?, int>(populationInt32, 0, (int? __sqlLeft, int __sqlRight) => (__sqlLeft > __sqlRight))) == true)
                                 {
                                     string groupKey0 = ko3iko.City;
@@ -226,7 +225,7 @@ namespace GeneratedSample_Q158_RuntimeV2CombinedGrouping
 
                                     ResultAggregateGroup group = groupRef;
                                     string amount = ko3iko.Amount;
-                                    decimal? amountDecimal = global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToDecimal(amount);
+                                    decimal? amountDecimal = global::Musoq.Runtime.Helpers.StrictCastRuntime.ToDecimal(amount);
                                     {
                                         var __agg0Input = (decimal?)amountDecimal;
                                         if (__agg0Input.HasValue)
@@ -254,7 +253,7 @@ namespace GeneratedSample_Q158_RuntimeV2CombinedGrouping
 
                         var ko3iko = ko3ikoChunk[ko3ikoIndex];
                         string population = ko3iko.Population;
-                        int? populationInt32 = global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt32(population);
+                        int? populationInt32 = global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt32(population);
                         if ((Operators.SqlCompare<int?, int>(populationInt32, 0, (int? __sqlLeft, int __sqlRight) => (__sqlLeft > __sqlRight))) == true)
                         {
                             string groupKey0 = ko3iko.City;
@@ -268,7 +267,7 @@ namespace GeneratedSample_Q158_RuntimeV2CombinedGrouping
 
                             ResultAggregateGroup group = groupRef;
                             string amount = ko3iko.Amount;
-                            decimal? amountDecimal = global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToDecimal(amount);
+                            decimal? amountDecimal = global::Musoq.Runtime.Helpers.StrictCastRuntime.ToDecimal(amount);
                             {
                                 var __agg0Input = (decimal?)amountDecimal;
                                 if (__agg0Input.HasValue)
@@ -291,8 +290,8 @@ namespace GeneratedSample_Q158_RuntimeV2CombinedGrouping
                     if (((((bool?)(finalGroup.__agg1.Count > 1)) switch
                     {
                         false => (bool?)false,
-                        true => (bool?)(Operators.SqlCompare<decimal?, decimal?>(finalGroup.__agg0.HasValue ? (decimal?)finalGroup.__agg0.Value : null, global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToDecimal("10.00"), (decimal? __sqlLeft, decimal? __sqlRight) => (__sqlLeft > __sqlRight))),
-                        _ => (bool?)(Operators.SqlCompare<decimal?, decimal?>(finalGroup.__agg0.HasValue ? (decimal?)finalGroup.__agg0.Value : null, global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToDecimal("10.00"), (decimal? __sqlLeft, decimal? __sqlRight) => (__sqlLeft > __sqlRight))) & (bool?)null
+                        true => (bool?)(Operators.SqlCompare<decimal?, decimal?>(finalGroup.__agg0.HasValue ? (decimal?)finalGroup.__agg0.Value : null, global::Musoq.Runtime.Helpers.StrictCastRuntime.ToDecimal("10.00"), (decimal? __sqlLeft, decimal? __sqlRight) => (__sqlLeft > __sqlRight))),
+                        _ => (bool?)(Operators.SqlCompare<decimal?, decimal?>(finalGroup.__agg0.HasValue ? (decimal?)finalGroup.__agg0.Value : null, global::Musoq.Runtime.Helpers.StrictCastRuntime.ToDecimal("10.00"), (decimal? __sqlLeft, decimal? __sqlRight) => (__sqlLeft > __sqlRight))) & (bool?)null
 
                     })) == true)
                     {

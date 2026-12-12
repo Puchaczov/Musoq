@@ -6,6 +6,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator.Helpers;
 using Musoq.Evaluator.Tests.Schema.Generic;
 using Musoq.Plugins.Attributes;
+using Musoq.Runtime.Helpers;
 using Musoq.Schema.DataSources;
 
 namespace Musoq.Evaluator.Tests;

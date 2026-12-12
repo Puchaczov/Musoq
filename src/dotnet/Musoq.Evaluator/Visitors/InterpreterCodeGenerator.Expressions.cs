@@ -208,7 +208,7 @@ public partial class InterpreterCodeGenerator
             _ => throw new InvalidOperationException("Expected comparison."),
         };
         var comparison = GenerateComparisonCode(node, "__left", "__right", operation);
-        return $"global::Musoq.Evaluator.Operators.SqlCompare({ComparisonOperand(node.Left, node.Right)}, {ComparisonOperand(node.Right, node.Left)}, static (__left, __right) => {comparison[1..^1]})";
+        return $"global::Musoq.Runtime.Operators.SqlCompare({ComparisonOperand(node.Left, node.Right)}, {ComparisonOperand(node.Right, node.Left)}, static (__left, __right) => {comparison[1..^1]})";
     }
 
     private string GenerateComparisonExpression(BinaryNode node, string operation) =>
@@ -360,7 +360,7 @@ public partial class InterpreterCodeGenerator
         )
             method = nameof(SafeArrayAccess.GetOptionalArrayElement);
 
-        return $"global::Musoq.Evaluator.Helpers.SafeArrayAccess.{method}({GenerateConditionExpression(indexed.Array)}, {GenerateIndexValue(indexed.Index)})";
+        return $"global::Musoq.Runtime.Helpers.SafeArrayAccess.{method}({GenerateConditionExpression(indexed.Array)}, {GenerateIndexValue(indexed.Index)})";
     }
 
     private string GenerateIndexValue(Node index)

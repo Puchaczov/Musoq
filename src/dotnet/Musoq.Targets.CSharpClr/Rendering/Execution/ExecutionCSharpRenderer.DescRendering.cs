@@ -325,9 +325,7 @@ public sealed partial class ExecutionCSharpRenderer
         if (desc.ArgumentDescriptions == null)
             return SyntaxFactory.LiteralExpression(SyntaxKind.NullLiteralExpression);
 
-        var elementType = SyntaxFactory.ParseTypeName(
-            "global::Musoq.Evaluator.IR.Bindings.StructuralArgumentDescription"
-        );
+        var elementType = SyntaxFactory.ParseTypeName("global::Musoq.Runtime.Helpers.StructuralArgumentDescription");
         var values = desc.ArgumentDescriptions.Select(description =>
             (ExpressionSyntax)
                 SyntaxFactory

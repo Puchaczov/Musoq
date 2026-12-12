@@ -20,10 +20,9 @@ public sealed partial class CompiledQueryClassRenderer(RenderContext context)
         "Microsoft.Extensions.Logging",
         "Musoq.Schema",
         "Musoq.Schema.Optimization",
-        "Musoq.Evaluator",
         "Musoq.Runtime",
         "Musoq.Runtime.Tables",
-        "Musoq.Evaluator.Helpers",
+        "Musoq.Runtime.Helpers",
         "Musoq.Schema.DataSources",
         "System.Linq",
     ];

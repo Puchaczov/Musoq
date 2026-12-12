@@ -11,6 +11,39 @@
         <ProjectReference Include="..\Musoq.Plugins\Musoq.Plugins.csproj" />
         <ProjectReference Include="..\Musoq.Parser\Musoq.Parser.csproj" />
         <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+        <Compile Update="Helpers\EvaluationHelper.Descriptions.Constructors.cs">
+            <DependentUpon>EvaluationHelper.Descriptions.cs</DependentUpon>
+        </Compile>
+        <Compile Update="Helpers\EvaluationHelper.Descriptions.RuntimeSettings.cs">
+            <DependentUpon>EvaluationHelper.Descriptions.cs</DependentUpon>
+        </Compile>
+        <Compile Update="Helpers\EvaluationHelper.Descriptions.SchemaMethods.cs">
+            <DependentUpon>EvaluationHelper.Descriptions.cs</DependentUpon>
+        </Compile>
+        <Compile Update="Helpers\EvaluationHelper.Descriptions.TypeComplexity.cs">
+            <DependentUpon>EvaluationHelper.Descriptions.cs</DependentUpon>
+        </Compile>
+        <Compile Update="Helpers\EvaluationHelper.Descriptions.XmlDocs.cs">
+            <DependentUpon>EvaluationHelper.Descriptions.cs</DependentUpon>
+        </Compile>
+        <Compile Update="Helpers\EvaluationHelper.TableRows.TopOffset.cs">
+            <DependentUpon>EvaluationHelper.TableRows.cs</DependentUpon>
+        </Compile>
+        <Compile Update="Helpers\EvaluationHelper.TableRows.TopOffsetTypes.cs">
+            <DependentUpon>EvaluationHelper.TableRows.cs</DependentUpon>
+        </Compile>
+        <Compile Update="Helpers\WindowFunctionHelpers.Partitioning.cs">
+            <DependentUpon>WindowFunctionHelpers.cs</DependentUpon>
+        </Compile>
+        <Compile Update="Helpers\WindowFunctionHelpers.Sorting.StructKeys.cs">
+            <DependentUpon>WindowFunctionHelpers.cs</DependentUpon>
+        </Compile>
+        <Compile Update="Helpers\WindowPartitionCountBuilder.ReferenceCache.cs">
+            <DependentUpon>WindowPartitionCountBuilder.cs</DependentUpon>
+        </Compile>
+        <Compile Update="Helpers\WindowPartitionCountBuilder.StructuralStorage.cs">
+            <DependentUpon>WindowPartitionCountBuilder.cs</DependentUpon>
+        </Compile>
         <Compile Update="Tables\Table.PendingRows.cs">
             <DependentUpon>Table.cs</DependentUpon>
         </Compile>

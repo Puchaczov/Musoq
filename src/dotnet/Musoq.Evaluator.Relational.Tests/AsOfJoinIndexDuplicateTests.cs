@@ -3,6 +3,8 @@ using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator.Helpers;
 using Musoq.Evaluator.IR.Expressions;
+using Musoq.Runtime;
+using Musoq.Runtime.Helpers;
 
 namespace Musoq.Evaluator.Tests;
 

@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Musoq.Runtime;
 
 namespace Musoq.Evaluator.Tests;
 
@@ -23,14 +24,14 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         foreach (var sample in samples)
         {
             Assert.IsFalse(
-                sample.Content.Contains("new Musoq.Evaluator.Operators().Like", StringComparison.Ordinal),
+                sample.Content.Contains("new Musoq.Runtime.Operators().Like", StringComparison.Ordinal),
                 sample.FileName
             );
         }
 
         Assert.Contains("Operators.LikeDynamic", samples[1].Content);
         Assert.Contains(
-            "new Musoq.Evaluator.LikeMatcherCacheSlot(false, TimeSpan.FromTicks(20000000L))",
+            "new Musoq.Runtime.LikeMatcherCacheSlot(false, TimeSpan.FromTicks(20000000L))",
             samples[1].Content
         );
         Assert.Contains("Operators.LikeDynamic", samples[2].Content);
@@ -40,7 +41,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("Operators.RLikePrepared", samples[4].Content);
         Assert.Contains("Operators.RLikeDynamic", samples[5].Content);
         Assert.Contains(
-            "new Musoq.Evaluator.RLikeMatcherCacheSlot(false, TimeSpan.FromTicks(20000000L))",
+            "new Musoq.Runtime.RLikeMatcherCacheSlot(false, TimeSpan.FromTicks(20000000L))",
             samples[5].Content
         );
         Assert.Contains("Operators.PrepareRLike", samples[6].Content);
@@ -54,7 +55,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             samples
                 .Skip(4)
                 .Any(static sample =>
-                    sample.Content.Contains("new Musoq.Evaluator.Operators().RLike", StringComparison.Ordinal)
+                    sample.Content.Contains("new Musoq.Runtime.Operators().RLike", StringComparison.Ordinal)
                 )
         );
     }

@@ -62,10 +62,9 @@ namespace GeneratedSample_K86_NativeAggregateMembershipInput
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -145,7 +144,7 @@ namespace GeneratedSample_K86_NativeAggregateMembershipInput
                                 }
 
                                 string label = ko3iko.Label;
-                                if (((bool?)Musoq.Evaluator.Operators.SqlIn(label, membershipValue => (Array.IndexOf(__inSet_compiled_0, membershipValue) >= 0), false)).HasValue)
+                                if (((bool?)Musoq.Runtime.Operators.SqlIn(label, membershipValue => (Array.IndexOf(__inSet_compiled_0, membershipValue) >= 0), false)).HasValue)
                                 {
                                     group.__agg0.Count = checked(group.__agg0.Count + 1L);
                                 }
@@ -172,7 +171,7 @@ namespace GeneratedSample_K86_NativeAggregateMembershipInput
                                 }
 
                                 string label = ko3iko.Label;
-                                if (((bool?)Musoq.Evaluator.Operators.SqlIn(label, membershipValue => (Array.IndexOf(__inSet_compiled_0, membershipValue) >= 0), false)).HasValue)
+                                if (((bool?)Musoq.Runtime.Operators.SqlIn(label, membershipValue => (Array.IndexOf(__inSet_compiled_0, membershipValue) >= 0), false)).HasValue)
                                 {
                                     group.__agg0.Count = checked(group.__agg0.Count + 1L);
                                 }
@@ -197,7 +196,7 @@ namespace GeneratedSample_K86_NativeAggregateMembershipInput
                         }
 
                         string label = ko3iko.Label;
-                        if (((bool?)Musoq.Evaluator.Operators.SqlIn(label, membershipValue => (Array.IndexOf(__inSet_compiled_0, membershipValue) >= 0), false)).HasValue)
+                        if (((bool?)Musoq.Runtime.Operators.SqlIn(label, membershipValue => (Array.IndexOf(__inSet_compiled_0, membershipValue) >= 0), false)).HasValue)
                         {
                             group.__agg0.Count = checked(group.__agg0.Count + 1L);
                         }

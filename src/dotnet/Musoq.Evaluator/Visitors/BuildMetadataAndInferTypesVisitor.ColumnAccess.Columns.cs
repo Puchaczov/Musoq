@@ -6,6 +6,7 @@ using Musoq.Evaluator.Utils.Symbols;
 using Musoq.Parser;
 using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Nodes;
+using Musoq.Runtime.Exceptions;
 using Musoq.Schema;
 
 namespace Musoq.Evaluator.Visitors;

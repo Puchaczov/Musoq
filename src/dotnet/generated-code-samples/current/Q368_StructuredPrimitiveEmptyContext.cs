@@ -36,10 +36,9 @@ namespace GeneratedSample_Q368_StructuredPrimitiveEmptyContext
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -81,7 +80,7 @@ namespace GeneratedSample_Q368_StructuredPrimitiveEmptyContext
                 OnPhaseChanged("compiled", QueryPhase.End);
             }
 
-            return EvaluationHelper.GetStructuralArgumentDescriptions(descSchema, "numbers", new global::Musoq.Evaluator.IR.Bindings.StructuralArgumentDescription[] { new global::Musoq.Evaluator.IR.Bindings.StructuralArgumentDescription(0, "values", "Collection", "int[]?", true, true, false, null, 32, 100000, 67108864L), new global::Musoq.Evaluator.IR.Bindings.StructuralArgumentDescription(0, "values[]", "Scalar", "int", null, false, false, null, null, null, null) }, descRuntimeCtx);
+            return EvaluationHelper.GetStructuralArgumentDescriptions(descSchema, "numbers", new global::Musoq.Runtime.Helpers.StructuralArgumentDescription[] { new global::Musoq.Runtime.Helpers.StructuralArgumentDescription(0, "values", "Collection", "int[]?", true, true, false, null, 32, 100000, 67108864L), new global::Musoq.Runtime.Helpers.StructuralArgumentDescription(0, "values[]", "Scalar", "int", null, false, false, null, null, null, null) }, descRuntimeCtx);
             OnPhaseChanged("compiled", QueryPhase.Select);
         }
 

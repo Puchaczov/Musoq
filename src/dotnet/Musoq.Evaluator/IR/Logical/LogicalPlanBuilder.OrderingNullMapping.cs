@@ -1,4 +1,5 @@
 using Musoq.Evaluator.IR.Bindings;
+using Musoq.Runtime.Ordering;
 using ParserNullOrdering = Musoq.Parser.Nodes.NullOrdering;
 
 namespace Musoq.Evaluator.IR.Logical;

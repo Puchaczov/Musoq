@@ -132,7 +132,7 @@ public sealed partial class ExecutionCSharpRenderer
         if (offsetPartitions == null)
         {
             offsetPartitions = new ExecutionWindowPartitionSet(
-                new ExecutionVariable($"{offset.Results.Name}Partitions", typeof(Evaluator.Helpers.WindowPartitionSet)),
+                new ExecutionVariable($"{offset.Results.Name}Partitions", typeof(Runtime.Helpers.WindowPartitionSet)),
                 true
             );
             statements.Add(

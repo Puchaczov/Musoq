@@ -79,10 +79,9 @@ namespace GeneratedSample_Q284_SpecCoreFullOuterJoinNonEqui
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -148,7 +147,7 @@ namespace GeneratedSample_Q284_SpecCoreFullOuterJoinNonEqui
                     {
                         var bRangeCandidate = bRowsBuffer[resultRangeIndexPosition.Item1];
                         return bRangeCandidate.Id;
-                    }, Musoq.Evaluator.IR.Expressions.BinaryOpKind.LessThan);
+                    }, Musoq.Runtime.BinaryOpKind.LessThan);
                     int? resultRangeIndexPreviousKey = default(int?);
                     bool resultRangeIndexHasPreviousKey = false;
                     var resultRangeIndexPositions = new List<int>();

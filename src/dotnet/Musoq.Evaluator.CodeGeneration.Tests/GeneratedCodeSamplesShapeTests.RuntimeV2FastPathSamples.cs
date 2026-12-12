@@ -70,7 +70,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("token.ThrowIfCancellationRequested();", sample);
         Assert.DoesNotContain("EvaluationHelper.GetParallelAggregationRowsOrEmpty", sample);
         Assert.Contains(
-            "float? temperatureSingle = global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToSingle(temperature);",
+            "float? temperatureSingle = global::Musoq.Runtime.Helpers.StrictCastRuntime.ToSingle(temperature);",
             sample
         );
         Assert.Contains("var __agg0Input = (float?)temperatureSingle;", sample);
@@ -93,7 +93,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("Sum(ToDecimal(Salary)) over (partition by Department order by Salary)", sample);
         Assert.Contains("ComputeSumWindowKernel[BoundedRows]", sample);
         Assert.Contains(
-            "var resultSumsPartitionBuilder = new Musoq.Evaluator.Helpers.WindowPartitionBuilder<string>(resultWindowRows.Count);",
+            "var resultSumsPartitionBuilder = new Musoq.Runtime.Helpers.WindowPartitionBuilder<string>(resultWindowRows.Count);",
             sample
         );
         Assert.Contains("var resultSumsOrderKeys = new WindowResultSumsOrderKeysKey[resultWindowRows.Count];", sample);
@@ -135,7 +135,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("ComputeRankWindow [resultRanks", sample);
         Assert.Contains("qualify <= 3", sample);
         Assert.Contains(
-            "var resultRanksIntOrderBuilder = new Musoq.Evaluator.Helpers.WindowIntOrderBuilder<string>(resultWindowRows.Count);",
+            "var resultRanksIntOrderBuilder = new Musoq.Runtime.Helpers.WindowIntOrderBuilder<string>(resultWindowRows.Count);",
             sample
         );
         Assert.Contains(
@@ -210,7 +210,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("Rank() over (partition by Department order by Salary desc)", rankPartitioned);
         Assert.Contains("ComputeRankWindow [", rankPartitioned);
         Assert.Contains(
-            "var resultRanksIntOrderBuilder = new Musoq.Evaluator.Helpers.WindowIntOrderBuilder<string>(resultWindowRows.Count);",
+            "var resultRanksIntOrderBuilder = new Musoq.Runtime.Helpers.WindowIntOrderBuilder<string>(resultWindowRows.Count);",
             rankPartitioned
         );
         Assert.Contains(
@@ -230,7 +230,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("DenseRank() over (partition by Department order by Salary desc)", denseRankPartitioned);
         Assert.Contains("ComputeDenseRankWindow [", denseRankPartitioned);
         Assert.Contains(
-            "var resultDenseRanksIntOrderBuilder = new Musoq.Evaluator.Helpers.WindowIntOrderBuilder<string>(resultWindowRows.Count);",
+            "var resultDenseRanksIntOrderBuilder = new Musoq.Runtime.Helpers.WindowIntOrderBuilder<string>(resultWindowRows.Count);",
             denseRankPartitioned
         );
         Assert.Contains(

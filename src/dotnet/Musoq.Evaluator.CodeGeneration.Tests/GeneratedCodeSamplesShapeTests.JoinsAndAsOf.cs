@@ -205,7 +205,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             "EvaluationHelper.CreateAsOfIndex<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity, decimal, bool, decimal>",
             result.GeneratedCSharpCode
         );
-        Assert.Contains("Musoq.Evaluator.IR.Bindings.NullOrdering.Last", result.GeneratedCSharpCode);
+        Assert.Contains("Musoq.Runtime.Ordering.NullOrdering.Last", result.GeneratedCSharpCode);
         Assert.IsFalse(
             result.GeneratedCSharpCode.Contains("EvaluationHelper.FindAsOfMatch<", StringComparison.Ordinal)
         );

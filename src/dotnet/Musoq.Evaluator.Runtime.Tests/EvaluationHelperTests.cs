@@ -11,6 +11,8 @@ using Musoq.Evaluator.Helpers;
 using Musoq.Evaluator.IR.Expressions;
 using Musoq.Evaluator.Tests.Schema.Basic;
 using Musoq.Runtime;
+using Musoq.Runtime.Exceptions;
+using Musoq.Runtime.Helpers;
 using Musoq.Runtime.Tables;
 using Musoq.Schema;
 using Musoq.Schema.DataSources;

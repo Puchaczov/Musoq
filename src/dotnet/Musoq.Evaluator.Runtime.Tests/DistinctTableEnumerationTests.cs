@@ -1,6 +1,7 @@
 using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator.Helpers;
+using Musoq.Runtime.Helpers;
 using Musoq.Runtime.Tables;
 
 namespace Musoq.Evaluator.Tests;

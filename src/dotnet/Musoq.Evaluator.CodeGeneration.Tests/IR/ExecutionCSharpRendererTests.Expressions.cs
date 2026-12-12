@@ -5,6 +5,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator.IR.Execution;
 using Musoq.Evaluator.IR.Expressions;
 using Musoq.Plugins;
+using Musoq.Runtime;
 using ExecutionCSharpRenderer = Musoq.Targets.CSharpClr.ExecutionCSharpRenderer;
 
 namespace Musoq.Evaluator.Tests.IR;
@@ -439,11 +440,11 @@ public sealed partial class ExecutionCSharpRendererTests
         Assert.AreEqual("Operators.LikePrepared(\"alpha\", matcher)", Render(prepared));
         Assert.AreEqual("Operators.LikeDynamic(\"alpha\", \"a%\", likeCache)", Render(dynamic));
         Assert.AreEqual(
-            "new Musoq.Evaluator.LikeMatcherCacheSlot(false, TimeSpan.FromTicks(20000000L))",
+            "new Musoq.Runtime.LikeMatcherCacheSlot(false, TimeSpan.FromTicks(20000000L))",
             Render(cacheSlot)
         );
         Assert.AreEqual(
-            "new Musoq.Evaluator.LikeMatcherCacheSlot(true, TimeSpan.FromTicks(20000000L))",
+            "new Musoq.Runtime.LikeMatcherCacheSlot(true, TimeSpan.FromTicks(20000000L))",
             Render(new ExecutionLikeMatcherCacheSlot(true, cacheSlotType))
         );
         Assert.IsTrue(ExecutionCSharpRenderer.CanRenderExpression(prepare));
@@ -507,11 +508,11 @@ public sealed partial class ExecutionCSharpRendererTests
         Assert.AreEqual("Operators.RLikePrepared(\"alpha\", matcher)", Render(prepared));
         Assert.AreEqual("Operators.RLikeDynamic(\"alpha\", \"^a\", rlikeCache)", Render(dynamic));
         Assert.AreEqual(
-            "new Musoq.Evaluator.RLikeMatcherCacheSlot(false, TimeSpan.FromTicks(20000000L))",
+            "new Musoq.Runtime.RLikeMatcherCacheSlot(false, TimeSpan.FromTicks(20000000L))",
             Render(cacheSlot)
         );
         Assert.AreEqual(
-            "new Musoq.Evaluator.RLikeMatcherCacheSlot(true, TimeSpan.FromTicks(20000000L))",
+            "new Musoq.Runtime.RLikeMatcherCacheSlot(true, TimeSpan.FromTicks(20000000L))",
             Render(new ExecutionRLikeMatcherCacheSlot(true, cacheSlotType))
         );
         Assert.IsTrue(ExecutionCSharpRenderer.CanRenderExpression(prepare));

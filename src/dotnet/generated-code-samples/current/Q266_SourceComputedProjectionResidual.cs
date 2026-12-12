@@ -51,10 +51,9 @@ namespace GeneratedSample_Q266_SourceComputedProjectionResidual
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -124,7 +123,7 @@ namespace GeneratedSample_Q266_SourceComputedProjectionResidual
 
                                 var r = rChunkViewArray[rChunkViewOffset + rIndex];
                                 int id = r.Field0;
-                                yield return new ResultRow0(id, (long?)(global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt64(id) * 2));
+                                yield return new ResultRow0(id, (long?)(global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt64(id) * 2));
                             }
 
                             continue;
@@ -142,7 +141,7 @@ namespace GeneratedSample_Q266_SourceComputedProjectionResidual
 
                                 var r = rChunkViewList[rChunkViewOffset + rIndex];
                                 int id = r.Field0;
-                                yield return new ResultRow0(id, (long?)(global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt64(id) * 2));
+                                yield return new ResultRow0(id, (long?)(global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt64(id) * 2));
                             }
 
                             continue;
@@ -158,7 +157,7 @@ namespace GeneratedSample_Q266_SourceComputedProjectionResidual
 
                         var r = rChunk[rIndex];
                         int id = r.Field0;
-                        yield return new ResultRow0(id, (long?)(global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt64(id) * 2));
+                        yield return new ResultRow0(id, (long?)(global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt64(id) * 2));
                     }
                 }
             }

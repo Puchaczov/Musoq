@@ -44,7 +44,7 @@ public sealed record ExecutionPlan
     public TimeSpan RegexMatchTimeout
     {
         get => _regexMatchTimeout;
-        init => _regexMatchTimeout = Runtime.RegexMatchTimeoutPolicy.Validate(value);
+        init => _regexMatchTimeout = Musoq.Runtime.RegexMatchTimeoutPolicy.Validate(value);
     }
 
     public ExecutionBlock Body { get; init; }

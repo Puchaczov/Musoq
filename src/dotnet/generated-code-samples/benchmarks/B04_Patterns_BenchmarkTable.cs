@@ -67,10 +67,9 @@ namespace GeneratedSample_B04_Patterns_BenchmarkTable
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -115,8 +114,8 @@ namespace GeneratedSample_B04_Patterns_BenchmarkTable
             {
                 var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
                 ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
-                Musoq.Evaluator.PreparedLikeMatcher __likeMatcher0 = Operators.PrepareLike("%em-_", TimeSpan.FromTicks(20000000L));
-                Musoq.Evaluator.PreparedRLikeMatcher __rlikeMatcher0 = Operators.PrepareRLike("item-[02]$", TimeSpan.FromTicks(20000000L));
+                Musoq.Runtime.PreparedLikeMatcher __likeMatcher0 = Operators.PrepareLike("%em-_", TimeSpan.FromTicks(20000000L));
+                Musoq.Runtime.PreparedRLikeMatcher __rlikeMatcher0 = Operators.PrepareRLike("item-[02]$", TimeSpan.FromTicks(20000000L));
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 var __rSchema = provider.GetSchema("#bench");

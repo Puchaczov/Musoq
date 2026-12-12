@@ -146,10 +146,9 @@ namespace GeneratedSample_Q205_RecursivePriorMaterializedCte
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -241,7 +240,7 @@ namespace GeneratedSample_Q205_RecursivePriorMaterializedCte
                                     {
                                         if (cte1.Count + cte1CurrentFrontier.Count >= 10000000)
                                         {
-                                            throw new global::Musoq.Evaluator.Exceptions.RecursiveCteLimitExceededException("reachable", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
+                                            throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("reachable", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
                                         }
 
                                         cte1CurrentFrontier.Add(new Cte1Row0(__cte1CurrentFrontierCandidate0, __cte1CurrentFrontierCandidate1));
@@ -268,7 +267,7 @@ namespace GeneratedSample_Q205_RecursivePriorMaterializedCte
                                     {
                                         if (cte1.Count + cte1CurrentFrontier.Count >= 10000000)
                                         {
-                                            throw new global::Musoq.Evaluator.Exceptions.RecursiveCteLimitExceededException("reachable", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
+                                            throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("reachable", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
                                         }
 
                                         cte1CurrentFrontier.Add(new Cte1Row0(__cte1CurrentFrontierCandidate0, __cte1CurrentFrontierCandidate1));
@@ -293,7 +292,7 @@ namespace GeneratedSample_Q205_RecursivePriorMaterializedCte
                             {
                                 if (cte1.Count + cte1CurrentFrontier.Count >= 10000000)
                                 {
-                                    throw new global::Musoq.Evaluator.Exceptions.RecursiveCteLimitExceededException("reachable", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
+                                    throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("reachable", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
                                 }
 
                                 cte1CurrentFrontier.Add(new Cte1Row0(__cte1CurrentFrontierCandidate0, __cte1CurrentFrontierCandidate1));
@@ -314,7 +313,7 @@ namespace GeneratedSample_Q205_RecursivePriorMaterializedCte
 
                             if (__cte1Iteration >= 1000)
                             {
-                                throw new global::Musoq.Evaluator.Exceptions.RecursiveCteLimitExceededException("reachable", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7007_RecursiveCteIterationLimitExceeded, 1000);
+                                throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("reachable", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7007_RecursiveCteIterationLimitExceeded, 1000);
                             }
 
                             __cte1Iteration++;
@@ -344,7 +343,7 @@ namespace GeneratedSample_Q205_RecursivePriorMaterializedCte
                                         {
                                             if (cte1.Count + cte1NextFrontier.Count >= 10000000)
                                             {
-                                                throw new global::Musoq.Evaluator.Exceptions.RecursiveCteLimitExceededException("reachable", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
+                                                throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("reachable", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
                                             }
 
                                             cte1NextFrontier.Add(new Cte1Row0(__cte1NextFrontierCandidate0, __cte1NextFrontierCandidate1));

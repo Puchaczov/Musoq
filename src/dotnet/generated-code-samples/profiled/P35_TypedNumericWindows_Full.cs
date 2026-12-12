@@ -73,11 +73,10 @@ namespace GeneratedSample_P35_TypedNumericWindows_Full
     using Musoq.Schema;
     using Musoq.Schema.Diagnostics;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
-    using Musoq.Runtime.Diagnostics;
     using Musoq.Runtime;
+    using Musoq.Runtime.Diagnostics;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -242,7 +241,7 @@ namespace GeneratedSample_P35_TypedNumericWindows_Full
                     }
                 }
 
-                var resultCounts3PartitionBuilder = new Musoq.Evaluator.Helpers.WindowPartitionBuilder<string>(resultWindowRows.Count);
+                var resultCounts3PartitionBuilder = new Musoq.Runtime.Helpers.WindowPartitionBuilder<string>(resultWindowRows.Count);
                 for (int windowIndex = 0; windowIndex < resultWindowRows.Count; ++windowIndex)
                 {
                     Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity ko3iko = resultWindowRows[windowIndex];
@@ -454,7 +453,7 @@ namespace GeneratedSample_P35_TypedNumericWindows_Full
 
                     __op22Scope.Dispose();
                     var __op23Scope = profileRecorder?.BeginOperatorValue(__op23Handle) ?? OperatorProfileValueScope.None;
-                    var resultCounts3PartitionBuilder = new Musoq.Evaluator.Helpers.WindowPartitionBuilder<string>(resultWindowRows.Count);
+                    var resultCounts3PartitionBuilder = new Musoq.Runtime.Helpers.WindowPartitionBuilder<string>(resultWindowRows.Count);
                     for (int windowIndex = 0; windowIndex < resultWindowRows.Count; ++windowIndex)
                     {
                         Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity ko3iko = resultWindowRows[windowIndex];

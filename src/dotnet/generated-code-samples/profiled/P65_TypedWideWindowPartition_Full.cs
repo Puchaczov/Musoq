@@ -69,11 +69,10 @@ namespace GeneratedSample_P65_TypedWideWindowPartition_Full
     using Musoq.Schema;
     using Musoq.Schema.Diagnostics;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
-    using Musoq.Runtime.Diagnostics;
     using Musoq.Runtime;
+    using Musoq.Runtime.Diagnostics;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -139,7 +138,7 @@ namespace GeneratedSample_P65_TypedWideWindowPartition_Full
                 var ko3ikoRowsSource = SourceInvocation<Musoq.Evaluator.Tests.LibraryExecutionWideRangeKeyQueryTestsFixtures.WideRangeInput>.Open(__ko3ikoSchema, "first", new SourceExecutionContext("ko3iko:1", sourceExecutionPlans["ko3iko:1"], token, __schemaColumns_compiled_ko3iko_0, sourceRuntimeSettingsBySourceContextId["ko3iko:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["ko3iko:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
                 var ko3ikoRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.LibraryExecutionWideRangeKeyQueryTestsFixtures.WideRangeInput>(ko3ikoRowsSource.Chunks, __musoqProgressContext, "ko3iko:1") : ko3ikoRowsSource.Chunks;
                 var resultWindowRows = EvaluationHelper.MaterializeChunkedRowsList(ko3ikoRows);
-                var resultSumsPartitionBuilder = new Musoq.Evaluator.Helpers.WindowPartitionBuilder<ValueTuple<int, int, int, int, int, int, int, ValueTuple<int, string>>>(resultWindowRows.Count);
+                var resultSumsPartitionBuilder = new Musoq.Runtime.Helpers.WindowPartitionBuilder<ValueTuple<int, int, int, int, int, int, int, ValueTuple<int, string>>>(resultWindowRows.Count);
                 for (int windowIndex = 0; windowIndex < resultWindowRows.Count; ++windowIndex)
                 {
                     Musoq.Evaluator.Tests.LibraryExecutionWideRangeKeyQueryTestsFixtures.WideRangeInput ko3iko = resultWindowRows[windowIndex];
@@ -246,7 +245,7 @@ namespace GeneratedSample_P65_TypedWideWindowPartition_Full
                     __op22Scope.AddOutputRows(resultWindowRows.Count);
                     __op22Scope.Dispose();
                     var __op23Scope = profileRecorder?.BeginOperatorValue(__op23Handle) ?? OperatorProfileValueScope.None;
-                    var resultSumsPartitionBuilder = new Musoq.Evaluator.Helpers.WindowPartitionBuilder<ValueTuple<int, int, int, int, int, int, int, ValueTuple<int, string>>>(resultWindowRows.Count);
+                    var resultSumsPartitionBuilder = new Musoq.Runtime.Helpers.WindowPartitionBuilder<ValueTuple<int, int, int, int, int, int, int, ValueTuple<int, string>>>(resultWindowRows.Count);
                     for (int windowIndex = 0; windowIndex < resultWindowRows.Count; ++windowIndex)
                     {
                         Musoq.Evaluator.Tests.LibraryExecutionWideRangeKeyQueryTestsFixtures.WideRangeInput ko3iko = resultWindowRows[windowIndex];

@@ -10,6 +10,7 @@ using Musoq.Evaluator.Runtime;
 using Musoq.Parser.Diagnostics;
 using Musoq.Runtime;
 using Musoq.Runtime.Exceptions;
+using Musoq.Runtime.Helpers;
 using Musoq.Runtime.Tables;
 
 namespace Musoq.Evaluator.Tests.Runtime;

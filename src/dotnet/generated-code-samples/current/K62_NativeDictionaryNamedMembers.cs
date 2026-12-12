@@ -59,10 +59,9 @@ namespace GeneratedSample_K62_NativeDictionaryNamedMembers
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -130,7 +129,7 @@ namespace GeneratedSample_K62_NativeDictionaryNamedMembers
                                 }
 
                                 var p = pChunkViewArray[pChunkViewOffset + pIndex];
-                                resultOrderRecords.Add(new ResultRow0WithSortKeys(p.Position, (double?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedDictionaryValue<IReadOnlyDictionary<string, double?>, string, double?>(p.Signals, "Temperature"), resultOrderRecords.Count));
+                                resultOrderRecords.Add(new ResultRow0WithSortKeys(p.Position, (double?)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedDictionaryValue<IReadOnlyDictionary<string, double?>, string, double?>(p.Signals, "Temperature"), resultOrderRecords.Count));
                             }
 
                             continue;
@@ -147,7 +146,7 @@ namespace GeneratedSample_K62_NativeDictionaryNamedMembers
                                 }
 
                                 var p = pChunkViewList[pChunkViewOffset + pIndex];
-                                resultOrderRecords.Add(new ResultRow0WithSortKeys(p.Position, (double?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedDictionaryValue<IReadOnlyDictionary<string, double?>, string, double?>(p.Signals, "Temperature"), resultOrderRecords.Count));
+                                resultOrderRecords.Add(new ResultRow0WithSortKeys(p.Position, (double?)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedDictionaryValue<IReadOnlyDictionary<string, double?>, string, double?>(p.Signals, "Temperature"), resultOrderRecords.Count));
                             }
 
                             continue;
@@ -162,7 +161,7 @@ namespace GeneratedSample_K62_NativeDictionaryNamedMembers
                         }
 
                         var p = pChunk[pIndex];
-                        resultOrderRecords.Add(new ResultRow0WithSortKeys(p.Position, (double?)Musoq.Evaluator.Helpers.SafeArrayAccess.GetTypedDictionaryValue<IReadOnlyDictionary<string, double?>, string, double?>(p.Signals, "Temperature"), resultOrderRecords.Count));
+                        resultOrderRecords.Add(new ResultRow0WithSortKeys(p.Position, (double?)Musoq.Runtime.Helpers.SafeArrayAccess.GetTypedDictionaryValue<IReadOnlyDictionary<string, double?>, string, double?>(p.Signals, "Temperature"), resultOrderRecords.Count));
                     }
                 }
 

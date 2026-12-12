@@ -65,10 +65,9 @@ namespace GeneratedSample_B33_OverlapsFilter_BenchmarkTable
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -136,7 +135,7 @@ namespace GeneratedSample_B33_OverlapsFilter_BenchmarkTable
                                 }
 
                                 var q = qChunkViewArray[qChunkViewOffset + qIndex];
-                                if (((Operators.SqlCompare<bool?, bool>((bool?)Musoq.Evaluator.Helpers.IntervalOperations.Overlaps<int>(q.StartTime, q.EndTime, 5, 10, 244813135913L), true, (bool? __sqlLeft, bool __sqlRight) => (__sqlLeft == __sqlRight)))) == true)
+                                if (((Operators.SqlCompare<bool?, bool>((bool?)Musoq.Runtime.Helpers.IntervalOperations.Overlaps<int>(q.StartTime, q.EndTime, 5, 10, 244813135913L), true, (bool? __sqlLeft, bool __sqlRight) => (__sqlLeft == __sqlRight)))) == true)
                                 {
                                     resultOrderRecords.Add(new ResultRow0WithSortKeys(q.Id, resultOrderRecords.Count));
                                 }
@@ -156,7 +155,7 @@ namespace GeneratedSample_B33_OverlapsFilter_BenchmarkTable
                                 }
 
                                 var q = qChunkViewList[qChunkViewOffset + qIndex];
-                                if (((Operators.SqlCompare<bool?, bool>((bool?)Musoq.Evaluator.Helpers.IntervalOperations.Overlaps<int>(q.StartTime, q.EndTime, 5, 10, 244813135913L), true, (bool? __sqlLeft, bool __sqlRight) => (__sqlLeft == __sqlRight)))) == true)
+                                if (((Operators.SqlCompare<bool?, bool>((bool?)Musoq.Runtime.Helpers.IntervalOperations.Overlaps<int>(q.StartTime, q.EndTime, 5, 10, 244813135913L), true, (bool? __sqlLeft, bool __sqlRight) => (__sqlLeft == __sqlRight)))) == true)
                                 {
                                     resultOrderRecords.Add(new ResultRow0WithSortKeys(q.Id, resultOrderRecords.Count));
                                 }
@@ -174,7 +173,7 @@ namespace GeneratedSample_B33_OverlapsFilter_BenchmarkTable
                         }
 
                         var q = qChunk[qIndex];
-                        if (((Operators.SqlCompare<bool?, bool>((bool?)Musoq.Evaluator.Helpers.IntervalOperations.Overlaps<int>(q.StartTime, q.EndTime, 5, 10, 244813135913L), true, (bool? __sqlLeft, bool __sqlRight) => (__sqlLeft == __sqlRight)))) == true)
+                        if (((Operators.SqlCompare<bool?, bool>((bool?)Musoq.Runtime.Helpers.IntervalOperations.Overlaps<int>(q.StartTime, q.EndTime, 5, 10, 244813135913L), true, (bool? __sqlLeft, bool __sqlRight) => (__sqlLeft == __sqlRight)))) == true)
                         {
                             resultOrderRecords.Add(new ResultRow0WithSortKeys(q.Id, resultOrderRecords.Count));
                         }

@@ -2,6 +2,7 @@ using System.Threading;
 using Musoq.Evaluator;
 using Musoq.Evaluator.Visitors;
 using Musoq.Evaluator.Visitors.Helpers.InterpretationSchemaDependencyGraph;
+using Musoq.Runtime;
 
 namespace Musoq.Converter.Build;
 

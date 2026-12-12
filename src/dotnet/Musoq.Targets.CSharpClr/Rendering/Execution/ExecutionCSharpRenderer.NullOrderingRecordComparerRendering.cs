@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Musoq.Evaluator.IR.Bindings;
+using Musoq.Runtime.Ordering;
 
 namespace Musoq.Targets.CSharpClr;
 

@@ -1,0 +1,262 @@
+using System.Collections.Generic;
+using System.Linq;
+using Musoq.Plugins;
+using Musoq.Runtime.Tables;
+using Musoq.Schema;
+using Musoq.Schema.DataSources;
+
+namespace Musoq.Runtime.Helpers;
+
+public static partial class EvaluationHelper
+{
+    public static Type GetRequiredType(string assemblyQualifiedName)
+    {
+        if (string.IsNullOrWhiteSpace(assemblyQualifiedName))
+            throw new ArgumentException(@"Type name must be provided.", nameof(assemblyQualifiedName));
+
+        return Type.GetType(assemblyQualifiedName, throwOnError: false)
+            ?? throw new InvalidOperationException($"Type '{assemblyQualifiedName}' could not be resolved.");
+    }
+
+    public static IEnumerable<IReadOnlyList<TRow>> GetRowSourceChunks<TRow, TArguments>(
+        ISchema schema,
+        string name,
+        SourceExecutionContext executionContext,
+        TArguments arguments
+    )
+        where TArguments : struct, ISourceArguments
+    {
+        ArgumentNullException.ThrowIfNull(schema);
+        ArgumentNullException.ThrowIfNull(executionContext);
+        var source =
+            schema.GetRowSource<TRow, TArguments>(name, executionContext, arguments)
+            ?? throw new InvalidOperationException($"Schema '{schema.Name}' returned null row source for '{name}'.");
+        return source.Chunks;
+    }
+
+    public static IEnumerable<IReadOnlyList<T>> ConvertEnumerableOutputToChunks<T>(IEnumerable<T>? enumerable)
+    {
+        return RowChunking.FromEnumerableOutput(enumerable);
+    }
+
+    public static IReadOnlyList<T> MaterializeRows<T>(IEnumerable<T>? enumerable)
+    {
+        if (enumerable is null)
+            return Array.Empty<T>();
+
+        if (enumerable is IReadOnlyList<T> readOnlyList)
+            return readOnlyList;
+
+        if (enumerable is ICollection<T> collection)
+        {
+            var list = new List<T>(collection.Count);
+            list.AddRange(collection);
+            return list;
+        }
+
+        return enumerable.ToList();
+    }
+
+    public static List<T> MaterializeRowsList<T>(IEnumerable<T>? enumerable)
+    {
+        if (enumerable is null)
+            return [];
+
+        if (enumerable is List<T> existingList)
+            return existingList;
+
+        if (enumerable is ICollection<T> collection)
+        {
+            var materializedList = new List<T>(collection.Count);
+            materializedList.AddRange(collection);
+            return materializedList;
+        }
+
+        return enumerable.ToList();
+    }
+
+    public static IReadOnlyList<T> MaterializeChunkedRows<T>(IEnumerable<IReadOnlyList<T>>? chunks)
+    {
+        return MaterializeChunkedRowsList(chunks);
+    }
+
+    public static List<T> MaterializeChunkedRowsList<T>(IEnumerable<IReadOnlyList<T>>? chunks)
+    {
+        if (chunks is null)
+            return [];
+
+        var stored = chunks is StoredSourceChunks<T> lifecycle ? lifecycle.Storage : chunks as IReadOnlyList<T>[];
+        var result = stored is null ? new List<T>() : new List<T>(CountStoredArrayRows(stored));
+        foreach (var chunk in chunks)
+        {
+            if (chunk is null || chunk.Count == 0)
+                continue;
+
+            result.EnsureCapacity(checked(result.Count + chunk.Count));
+            if (ArrayChunkRows.TryGetSegment(chunk, out var segment))
+            {
+                result.AddRange(new ReadOnlySpan<T>(segment.Array, segment.Offset, segment.Count));
+                continue;
+            }
+
+            if (chunk is ICollection<T> collection)
+            {
+                result.AddRange(collection);
+                continue;
+            }
+
+            for (var index = 0; index < chunk.Count; index++)
+                result.Add(chunk[index]);
+        }
+
+        return result;
+    }
+
+    private static int CountStoredArrayRows<T>(IReadOnlyList<T>[] chunks)
+    {
+        long count = 0;
+        foreach (var chunk in chunks)
+        {
+            if (!ArrayChunkRows.TryGetCount(chunk, out var length))
+                return 0;
+
+            count += length;
+        }
+
+        return count <= Array.MaxLength ? (int)count : 0;
+    }
+
+    public static IReadOnlyList<T> MaterializeGeneratedRows<T>(IEnumerable<Row>? rows)
+        where T : Row
+    {
+        if (rows is null)
+            return Array.Empty<T>();
+
+        if (rows is IReadOnlyList<T> readOnlyList)
+            return readOnlyList;
+
+        var result = CreateGeneratedRowList<T>(rows);
+
+        foreach (var row in rows)
+            result.Add((T)row);
+
+        return result;
+    }
+
+    public static IReadOnlyList<T> MaterializeGeneratedRows<T>(IEnumerable<T>? rows)
+    {
+        return MaterializeRows(rows);
+    }
+
+    public static IReadOnlyList<T> MaterializeGeneratedChunkedRows<T>(IEnumerable<IReadOnlyList<T>>? chunks)
+    {
+        return MaterializeChunkedRows(chunks);
+    }
+
+    public static IReadOnlyList<T> CastGeneratedRows<T>(IEnumerable<Row>? rows)
+        where T : Row
+    {
+        if (rows is null)
+            return Array.Empty<T>();
+
+        if (rows is IReadOnlyList<T> typedRows)
+            return typedRows;
+
+        var result = CreateGeneratedRowList<T>(rows);
+        foreach (var row in rows)
+            result.Add((T)row);
+
+        return result;
+    }
+
+    public static IReadOnlyList<T> MaterializeFilteredGeneratedRows<T>(IEnumerable<Row>? rows, Func<T, bool> predicate)
+        where T : Row
+    {
+        ArgumentNullException.ThrowIfNull(predicate);
+        if (rows is null)
+            return Array.Empty<T>();
+
+        var result = CreateGeneratedRowList<T>(rows);
+
+        foreach (var row in rows)
+        {
+            var generatedRow = (T)row;
+            if (predicate(generatedRow))
+                result.Add(generatedRow);
+        }
+
+        return result;
+    }
+
+    public static IReadOnlyList<T> MaterializeFilteredGeneratedRows<T>(IEnumerable<T>? rows, Func<T, bool> predicate)
+    {
+        ArgumentNullException.ThrowIfNull(predicate);
+        if (rows is null)
+            return Array.Empty<T>();
+
+        var result = rows is ICollection<T> collection ? new List<T>(collection.Count) : new List<T>();
+
+        foreach (var row in rows)
+        {
+            if (predicate(row))
+                result.Add(row);
+        }
+
+        return result;
+    }
+
+    public static IReadOnlyList<T> MaterializeFilteredGeneratedChunkedRows<T>(
+        IEnumerable<IReadOnlyList<T>>? chunks,
+        Func<T, bool> predicate
+    )
+    {
+        ArgumentNullException.ThrowIfNull(predicate);
+        if (chunks is null)
+            return Array.Empty<T>();
+
+        var result = new List<T>();
+
+        foreach (var chunk in chunks)
+        {
+            if (chunk is null)
+                continue;
+
+            result.EnsureCapacity(checked(result.Count + chunk.Count));
+            for (var index = 0; index < chunk.Count; index++)
+            {
+                var row = chunk[index];
+                if (predicate(row))
+                    result.Add(row);
+            }
+        }
+
+        return result;
+    }
+
+    private static List<T> CreateGeneratedRowList<T>(IEnumerable<Row> rows)
+        where T : Row
+    {
+        return rows is ICollection<Row> collection ? new List<T>(collection.Count) : new List<T>();
+    }
+
+    public static IEnumerable<IReadOnlyList<PrimitiveTypeEntity<T>>> ConvertScalarEnumerableToTypedChunks<T>(
+        IEnumerable<T>? enumerable
+    )
+    {
+        return enumerable is null ? [] : CreateScalarBufferedChunks(enumerable);
+    }
+
+    public const int DefaultSourceChunkSize = RowChunking.DefaultChunkSize;
+
+    private static IEnumerable<IReadOnlyList<PrimitiveTypeEntity<T>>> CreateScalarBufferedChunks<T>(IEnumerable<T> rows)
+    {
+        var chunkSize = DefaultSourceChunkSize;
+        if (rows.TryGetNonEnumeratedCount(out var count))
+        {
+            if (count == 0)
+                return [];
+            chunkSize = Math.Min(chunkSize, count);
+        }
+        return RowChunking.FromEnumerableOutput(rows.Select(static row => new PrimitiveTypeEntity<T>(row)), chunkSize);
+    }
+}

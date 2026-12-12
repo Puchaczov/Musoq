@@ -8,6 +8,7 @@ using Musoq.Evaluator.Helpers;
 using Musoq.Evaluator.IR.Execution;
 using Musoq.Evaluator.Tests.Components;
 using Musoq.Evaluator.Tests.Schema.Basic;
+using Musoq.Runtime.Helpers;
 
 namespace Musoq.Evaluator.Tests;
 
@@ -139,13 +140,13 @@ public sealed partial class RuntimeV2MaintainabilityBudgetTests
         foreach (var fileName in sampleFileNames)
         {
             var code = CompileGeneratedSampleForInspection(fileName).GeneratedCSharpCode;
-            Assert.Contains("global::Musoq.Evaluator.Helpers.StrictCastRuntime.", code);
+            Assert.Contains("global::Musoq.Runtime.Helpers.StrictCastRuntime.", code);
         }
 
         var weatherCode = CompileGeneratedSampleForInspection(
             "Q185_RuntimeV2WeatherSingleAggregate.cs"
         ).GeneratedCSharpCode;
-        Assert.Contains("global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToSingle(temperature)", weatherCode);
+        Assert.Contains("global::Musoq.Runtime.Helpers.StrictCastRuntime.ToSingle(temperature)", weatherCode);
         Assert.IsFalse(weatherCode.Contains("RuntimeExpressionBoundary", StringComparison.Ordinal));
     }
 
@@ -170,7 +171,7 @@ public sealed partial class RuntimeV2MaintainabilityBudgetTests
             "src/dotnet/Musoq.Evaluator/IR/CastExpressionConverter.cs",
             "src/dotnet/Musoq.Evaluator/IR/Execution/ExecutionExpressionConverter.cs",
             "src/dotnet/Musoq.Targets.CSharpClr/Rendering/Execution/ExecutionCSharpRenderer.StrictCastExpressionRendering.cs",
-            "src/dotnet/Musoq.Evaluator/Helpers/StrictCastRuntime.cs",
+            "src/dotnet/Musoq.Runtime/Helpers/StrictCastRuntime.cs",
         ];
         string[] forbiddenPatterns =
         [

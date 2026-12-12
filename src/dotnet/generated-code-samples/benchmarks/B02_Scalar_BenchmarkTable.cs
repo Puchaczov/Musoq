@@ -60,10 +60,9 @@ namespace GeneratedSample_B02_Scalar_BenchmarkTable
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -132,7 +131,7 @@ namespace GeneratedSample_B02_Scalar_BenchmarkTable
 
                                 var r = rChunkViewArray[rChunkViewOffset + rIndex];
                                 int id = r.Id;
-                                resultOrderRecords.Add(new ResultRow0WithSortKeys(id, global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt64(((r.Amount * 2) + id)), resultOrderRecords.Count));
+                                resultOrderRecords.Add(new ResultRow0WithSortKeys(id, global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt64(((r.Amount * 2) + id)), resultOrderRecords.Count));
                             }
 
                             continue;
@@ -150,7 +149,7 @@ namespace GeneratedSample_B02_Scalar_BenchmarkTable
 
                                 var r = rChunkViewList[rChunkViewOffset + rIndex];
                                 int id = r.Id;
-                                resultOrderRecords.Add(new ResultRow0WithSortKeys(id, global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt64(((r.Amount * 2) + id)), resultOrderRecords.Count));
+                                resultOrderRecords.Add(new ResultRow0WithSortKeys(id, global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt64(((r.Amount * 2) + id)), resultOrderRecords.Count));
                             }
 
                             continue;
@@ -166,7 +165,7 @@ namespace GeneratedSample_B02_Scalar_BenchmarkTable
 
                         var r = rChunk[rIndex];
                         int id = r.Id;
-                        resultOrderRecords.Add(new ResultRow0WithSortKeys(id, global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt64(((r.Amount * 2) + id)), resultOrderRecords.Count));
+                        resultOrderRecords.Add(new ResultRow0WithSortKeys(id, global::Musoq.Runtime.Helpers.StrictCastRuntime.ToInt64(((r.Amount * 2) + id)), resultOrderRecords.Count));
                     }
                 }
 

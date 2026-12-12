@@ -27,7 +27,7 @@ public sealed partial class ExecutionCSharpRenderer
             CreateLocalDeclaration(SyntaxFactory.IdentifierName("var"), chunk, SyntaxFactory.IdentifierName(input)),
             StatementEmitter.CreateIf(
                 SyntaxFactory.ParseExpression(
-                    $"global::Musoq.Evaluator.Helpers.ArrayChunkRows.TryGetCount({chunk}, out var {length})"
+                    $"global::Musoq.Runtime.Helpers.ArrayChunkRows.TryGetCount({chunk}, out var {length})"
                 ),
                 SyntaxFactory.Block(
                     StatementEmitter.CreateIf(SyntaxFactory.ParseExpression($"{length} > 0"), update),

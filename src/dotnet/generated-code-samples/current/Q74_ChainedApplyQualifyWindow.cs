@@ -94,10 +94,9 @@ namespace GeneratedSample_Q74_ChainedApplyQualifyWindow
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -214,7 +213,7 @@ namespace GeneratedSample_Q74_ChainedApplyQualifyWindow
                 var resultRowNumbersOrderKeys = new WindowResultRowNumbersOrderKeysKey[resultWindowRows.Count];
                 ExtractResultRowNumbersWindowKeys(resultWindowRows, resultRowNumbersPartitionKeys, resultRowNumbersOrderKeys);
                 var resultRowNumbersPartitions = WindowFunctionHelpers.ResolvePartitionSet(resultWindowRows.Count, resultRowNumbersPartitionKeys);
-                static long[] resultRowNumbersWinnerPositionsSelect<TKey>(Musoq.Evaluator.Helpers.WindowPartitionSet partitions, TKey[] keys, long bound, System.Threading.CancellationToken cancellation, out int[] positions)
+                static long[] resultRowNumbersWinnerPositionsSelect<TKey>(Musoq.Runtime.Helpers.WindowPartitionSet partitions, TKey[] keys, long bound, System.Threading.CancellationToken cancellation, out int[] positions)
                     where TKey : struct, IComparable<TKey>
                 {
                     int limit = (int)Math.Clamp(bound, 0L, (long)int.MaxValue);
@@ -257,7 +256,7 @@ namespace GeneratedSample_Q74_ChainedApplyQualifyWindow
                             continue;
                         }
 
-                        var best = new Musoq.Evaluator.Helpers.EvaluationHelper.BoundedTopRecordList<int>(limit, comparer);
+                        var best = new Musoq.Runtime.Helpers.EvaluationHelper.BoundedTopRecordList<int>(limit, comparer);
                         for (int i = 0; i < length; i++)
                         {
                             if ((i & 1023) == 0)

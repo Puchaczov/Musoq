@@ -80,10 +80,9 @@ namespace GeneratedSample_Q283_SpecCoreFullOuterJoinRowPresence
     using Microsoft.Extensions.Logging;
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
-    using Musoq.Evaluator;
     using Musoq.Runtime;
     using Musoq.Runtime.Tables;
-    using Musoq.Evaluator.Helpers;
+    using Musoq.Runtime.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
 
@@ -143,7 +142,7 @@ namespace GeneratedSample_Q283_SpecCoreFullOuterJoinRowPresence
                     var bRowsSource = SourceInvocation<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>.Open(__bSchema, "entities", new SourceExecutionContext("b:1", sourceExecutionPlans["b:1"], token, __schemaColumns_compiled_a_0, sourceRuntimeSettingsBySourceContextId["b:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["b:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
                     var bRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>(bRowsSource.Chunks, __musoqProgressContext, "b:1") : bRowsSource.Chunks;
                     var bRowsBuffer = EvaluationHelper.MaterializeChunkedRows(bRows);
-                    var bHash = new Dictionary<int?, HashJoinBucket<Musoq.Evaluator.Helpers.IndexedHashJoinRow<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>>>(bRowsBuffer.Count);
+                    var bHash = new Dictionary<int?, HashJoinBucket<Musoq.Runtime.Helpers.IndexedHashJoinRow<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>>>(bRowsBuffer.Count);
                     bool[] bHashBuildMatched = new bool[bRowsBuffer.Count];
                     for (int bIndex = 0; bIndex < bRowsBuffer.Count; ++bIndex)
                     {
@@ -153,7 +152,7 @@ namespace GeneratedSample_Q283_SpecCoreFullOuterJoinRowPresence
                         }
 
                         Musoq.Evaluator.Tests.Schema.Basic.BasicEntity b = bRowsBuffer[bIndex];
-                        Musoq.Evaluator.Helpers.IndexedHashJoinRow<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> bIndexed = new Musoq.Evaluator.Helpers.IndexedHashJoinRow<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>(b, bIndex);
+                        Musoq.Runtime.Helpers.IndexedHashJoinRow<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> bIndexed = new Musoq.Runtime.Helpers.IndexedHashJoinRow<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>(b, bIndex);
                         int? key = b.Id;
                         if (key == null)
                             continue;
@@ -161,7 +160,7 @@ namespace GeneratedSample_Q283_SpecCoreFullOuterJoinRowPresence
                             ref var matches = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(bHash, key, out var matchesExists);
                             if (!matchesExists)
                             {
-                                matches = new HashJoinBucket<Musoq.Evaluator.Helpers.IndexedHashJoinRow<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>>(bIndexed);
+                                matches = new HashJoinBucket<Musoq.Runtime.Helpers.IndexedHashJoinRow<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>>(bIndexed);
                             }
                             else
                             {
