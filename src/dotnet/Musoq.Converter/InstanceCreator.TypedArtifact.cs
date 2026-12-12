@@ -159,19 +159,19 @@ public static partial class InstanceCreator
         ArgumentNullException.ThrowIfNull(artifact);
         ArgumentNullException.ThrowIfNull(loggerResolver);
 
+        if (artifact.ArtifactVersion != CompiledTypedQueryArtifact.CurrentArtifactVersion)
+        {
+            throw new InvalidOperationException(
+                $"Typed query artifact version '{artifact.ArtifactVersion}' is not supported. Expected '{CompiledTypedQueryArtifact.CurrentArtifactVersion}'. Recompile the query with the current engine."
+            );
+        }
+
         var dllFile = artifact is CompiledTypedQueryArtifact ownedArtifact
             ? ownedArtifact.DllFileUnsafe
             : artifact.DllFile;
         var pdbFile = artifact is CompiledTypedQueryArtifact ownedPdbArtifact
             ? ownedPdbArtifact.PdbFileUnsafe
             : artifact.PdbFile;
-
-        if (artifact.ArtifactVersion != CompiledTypedQueryArtifact.CurrentArtifactVersion)
-        {
-            throw new InvalidOperationException(
-                $"Typed query artifact version '{artifact.ArtifactVersion}' is not supported. Expected '{CompiledTypedQueryArtifact.CurrentArtifactVersion}'."
-            );
-        }
 
         if (dllFile.Length == 0)
             throw new InvalidOperationException("Cannot load typed query artifact because the DLL file is empty.");

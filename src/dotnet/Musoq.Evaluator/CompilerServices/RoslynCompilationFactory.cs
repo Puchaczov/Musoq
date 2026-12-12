@@ -126,7 +126,6 @@ internal sealed class RoslynCompilationFactory : ICSharpCompilationFactory, IDis
             typeof(ISchema),
             typeof(LibraryBase),
             typeof(Table),
-            typeof(RoslynCompilationFactory),
             typeof(SyntaxFactory),
             typeof(ExpandoObject),
             typeof(SchemaFromNode),

@@ -51,6 +51,9 @@ public class BuildTests
     {
         var artifact = CompileDualArtifact();
 
+        GeneratedQueryReferences.AssertStandalone(artifact.DllFile);
+        Assert.AreEqual(4, artifact.ArtifactVersion);
+        StringAssert.StartsWith(artifact.RuntimeVersion, "Musoq.Runtime/");
         var row = LoadDualArtifact(artifact).Run().Single();
 
         Assert.AreEqual("single", row.Dummy);
@@ -60,12 +63,14 @@ public class BuildTests
     [DataRow(0)]
     [DataRow(1)]
     [DataRow(2)]
+    [DataRow(3)]
     public void LoadTypedArtifact_WhenArtifactVersionIsUnsupported_ShouldReject(int version)
     {
         var artifact = new VersionedArtifact(CompileDualArtifact(), version);
 
         var exception = Assert.Throws<InvalidOperationException>(() => LoadDualArtifact(artifact));
 
+        StringAssert.Contains(exception.Message, "Recompile");
         StringAssert.Contains(exception.Message, $"Typed query artifact version '{version}' is not supported");
     }
 

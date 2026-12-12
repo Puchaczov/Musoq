@@ -330,7 +330,7 @@ internal static class CSharpClrCompiledArtifactLoader
         if (!string.Equals(expected, actual, StringComparison.Ordinal))
             diagnostics.Add(
                 CreateArtifactDiagnostic(
-                    $"Compiled artifact {label} is incompatible. Expected '{expected}', got '{actual}'."
+                    $"Compiled artifact {label} is incompatible. Expected '{expected}', got '{actual}'. Recompile the query with the current engine."
                 )
             );
     }
