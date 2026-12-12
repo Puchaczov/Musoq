@@ -8,21 +8,23 @@ public partial class Table : IReadOnlyCollection<Row>, IReadOnlyTable, IDisposab
 {
     private readonly List<Row> _rows = [];
     private readonly Dictionary<int, Column> _columnsByIndex;
-    private readonly Dictionary<string, List<Column>> _columnsByName;
 
     public Table(string name, Column[] columns)
     {
         ArgumentNullException.ThrowIfNull(columns);
         Name = name;
 
-        _columnsByIndex = new Dictionary<int, Column>();
-        _columnsByName = new Dictionary<string, List<Column>>();
+        _columnsByIndex = new Dictionary<int, Column>(columns.Length);
         _guard = new object();
         _pendingDirectRowShards = null;
         _pendingDirectRowCount = 0;
         _hasPendingRows = false;
 
-        AddColumns(columns);
+        foreach (var column in columns)
+        {
+            _columnsByIndex.Add(column.ColumnIndex, column);
+            ArgumentNullException.ThrowIfNull(column.ColumnName);
+        }
     }
 
     public string Name { get; }
@@ -92,21 +94,5 @@ public partial class Table : IReadOnlyCollection<Row>, IReadOnlyTable, IDisposab
             if (comparer(row, value))
                 return true;
         return false;
-    }
-
-    private void AddColumns(params Column[] columns)
-    {
-        foreach (var column in columns)
-        {
-            _columnsByIndex.Add(column.ColumnIndex, column);
-
-            if (_columnsByName.TryGetValue(column.ColumnName, out var value))
-            {
-                value.Add(column);
-                continue;
-            }
-
-            _columnsByName.Add(column.ColumnName, [column]);
-        }
     }
 }

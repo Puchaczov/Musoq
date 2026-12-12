@@ -217,6 +217,26 @@ public class TablesTests
     }
 
     [TestMethod]
+    public void Table_PreservesDuplicateNamesAndSparseColumnOrderAfterCallerChangesArray()
+    {
+        var first = new Column("same", typeof(int), 8);
+        var second = new Column("same", typeof(string), 1);
+        Column[] columns = [first, second];
+        using var table = new Table("result", columns);
+        columns[0] = second;
+        CollectionAssert.AreEqual(new[] { first, second }, new List<Column>(table.Columns));
+    }
+
+    [TestMethod]
+    public void Table_RejectsRepeatedIndicesAndNullNames()
+    {
+        Assert.ThrowsExactly<ArgumentException>(() =>
+            new Table("result", [new("a", typeof(int), 0), new("b", typeof(int), 0)])
+        );
+        Assert.ThrowsExactly<ArgumentNullException>(() => new Table("result", [new(null!, typeof(int), 0)]));
+    }
+
+    [TestMethod]
     public void Table_Add_ShouldAddRow()
     {
         // Arrange
