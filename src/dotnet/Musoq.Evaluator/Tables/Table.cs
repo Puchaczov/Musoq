@@ -47,7 +47,9 @@ public partial class Table : IReadOnlyCollection<Row>, IReadOnlyTable, IDisposab
         }
     }
 
-    public IEnumerator<Row> GetEnumerator()
+    public IEnumerator<Row> GetEnumerator() => GetRowEnumerator();
+
+    internal List<Row>.Enumerator GetRowEnumerator()
     {
         FlushPendingRows();
         return _rows.GetEnumerator();

@@ -12,9 +12,10 @@ public static partial class EvaluationHelper
         ArgumentNullException.ThrowIfNull(key);
         var result = new Table(table.Name, table.Columns.ToArray());
         var seen = new HashSet<TKey>();
-        foreach (var row in table)
-            if (seen.Add(key(row)))
-                result.AddUnchecked(row);
+        using var rows = table.GetRowEnumerator();
+        while (rows.MoveNext())
+            if (seen.Add(key(rows.Current)))
+                result.AddUnchecked(rows.Current);
         return result;
     }
 
@@ -24,9 +25,10 @@ public static partial class EvaluationHelper
         var distinctTable = new Table(table.Name, table.Columns.ToArray());
         var seenRows = new HashSet<Row>(table.Count);
 
-        foreach (var row in table)
-            if (seenRows.Add(row))
-                distinctTable.AddUnchecked(row);
+        using var rows = table.GetRowEnumerator();
+        while (rows.MoveNext())
+            if (seenRows.Add(rows.Current))
+                distinctTable.AddUnchecked(rows.Current);
 
         return distinctTable;
     }
