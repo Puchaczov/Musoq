@@ -1,6 +1,6 @@
 using System.Linq;
 using System.Reflection;
-using Musoq.Evaluator.Runtime;
+using Musoq.Evaluator.CompilerServices;
 using Musoq.Plugins.Attributes;
 
 namespace Musoq.Evaluator.Visitors;
@@ -22,7 +22,7 @@ public static partial class BuildMetadataAndInferTypesVisitorUtilities
     }
 
     internal static readonly WeakTypeRuntimeCache<DynamicObjectPropertyTypeHintAttribute[]> TypeHintAttributeCache =
-        new(RuntimeCacheOptions.TypeHintAttributeCacheSize);
+        new(CompilationCacheOptions.TypeHintAttributeCacheSize);
 
     internal static DynamicObjectPropertyTypeHintAttribute[] GetCachedTypeHintAttributes(Type type)
     {

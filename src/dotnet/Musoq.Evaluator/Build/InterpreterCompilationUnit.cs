@@ -5,7 +5,7 @@ using System.Reflection;
 using System.Threading;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Musoq.Evaluator.Runtime;
+using Musoq.Evaluator.CompilerServices;
 
 namespace Musoq.Evaluator.Build;
 

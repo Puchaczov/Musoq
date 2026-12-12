@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using Microsoft.CodeAnalysis;
-using Musoq.Evaluator.Runtime;
+using Musoq.Evaluator.CompilerServices;
 using Musoq.Schema.Interpreters;
 
 namespace Musoq.Evaluator.Build;

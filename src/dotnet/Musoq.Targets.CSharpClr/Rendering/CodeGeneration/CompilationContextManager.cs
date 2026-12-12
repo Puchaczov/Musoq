@@ -6,7 +6,7 @@ using System.Reflection.PortableExecutable;
 using System.Threading;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Musoq.Evaluator.Runtime;
+using Musoq.Evaluator.CompilerServices;
 
 namespace Musoq.Targets.CSharpClr.Rendering.CodeGeneration;
 

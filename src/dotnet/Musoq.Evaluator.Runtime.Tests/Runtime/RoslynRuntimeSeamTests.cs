@@ -6,7 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Musoq.Evaluator.Runtime;
+using Musoq.Evaluator.CompilerServices;
 using Musoq.Runtime;
 
 namespace Musoq.Evaluator.Tests.Runtime;

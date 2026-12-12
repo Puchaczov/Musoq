@@ -3,7 +3,7 @@ using System.Linq;
 using System.Text;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Musoq.Evaluator.Runtime;
+using Musoq.Evaluator.CompilerServices;
 
 namespace Musoq.Targets.CSharpClr;
 

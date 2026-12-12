@@ -89,9 +89,9 @@ public sealed class CompletionArchitectureGuardrailTests
         CollectionAssert.AreEqual(
             new[]
             {
-                "src/dotnet/Musoq.Evaluator/Runtime/MetadataReferenceCache.cs",
-                "src/dotnet/Musoq.Evaluator/Runtime/RoslynSharedFactory.cs",
-                "src/dotnet/Musoq.Evaluator/Runtime/RuntimeLibraries.cs",
+                "src/dotnet/Musoq.Evaluator/CompilerServices/MetadataReferenceCache.cs",
+                "src/dotnet/Musoq.Evaluator/CompilerServices/RoslynSharedFactory.cs",
+                "src/dotnet/Musoq.Evaluator/CompilerServices/RuntimeLibraries.cs",
             },
             actual
         );

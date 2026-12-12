@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Musoq.Evaluator.CompilerServices;
 using Musoq.Evaluator.Helpers;
-using Musoq.Evaluator.Runtime;
 
 namespace Musoq.Evaluator.Visitors;
 
@@ -11,8 +11,8 @@ namespace Musoq.Evaluator.Visitors;
 /// </summary>
 public static partial class BuildMetadataAndInferTypesVisitorUtilities
 {
-    private static readonly WeakTypeRuntimeCache<bool> HasIndexerCache = new(RuntimeCacheOptions.HasIndexerCacheSize);
-    private static readonly WeakTypeRuntimeCache<bool> IsIndexableCache = new(RuntimeCacheOptions.IsIndexableCacheSize);
+    private static readonly WeakTypeRuntimeCache<bool> HasIndexerCache = new(CompilationCacheOptions.HasIndexerLimit);
+    private static readonly WeakTypeRuntimeCache<bool> IsIndexableCache = new(CompilationCacheOptions.IsIndexableLimit);
 
     internal static void ClearTypeInspectionCaches()
     {

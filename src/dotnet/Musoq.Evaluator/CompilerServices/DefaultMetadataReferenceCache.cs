@@ -1,13 +1,13 @@
 using System.IO;
 using Microsoft.CodeAnalysis;
 
-namespace Musoq.Evaluator.Runtime;
+namespace Musoq.Evaluator.CompilerServices;
 
 internal sealed class DefaultMetadataReferenceCache : IMetadataReferenceCache
 {
     private readonly BoundedRuntimeCache<string, MetadataReferenceEntry> _cache;
 
-    public DefaultMetadataReferenceCache(int maxSize = RuntimeCacheOptions.MetadataReferenceCacheSize)
+    public DefaultMetadataReferenceCache(int maxSize = CompilationCacheOptions.MetadataReferenceCacheSize)
     {
         _cache = new BoundedRuntimeCache<string, MetadataReferenceEntry>(maxSize, StringComparer.OrdinalIgnoreCase);
     }

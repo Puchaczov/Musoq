@@ -12,7 +12,7 @@ using Musoq.Plugins;
 using Musoq.Runtime.Tables;
 using Musoq.Schema;
 
-namespace Musoq.Evaluator.Runtime;
+namespace Musoq.Evaluator.CompilerServices;
 
 internal sealed class RoslynCompilationFactory : ICSharpCompilationFactory, IDisposable
 {

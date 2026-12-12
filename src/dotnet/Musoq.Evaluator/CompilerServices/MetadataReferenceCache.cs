@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis;
 
-namespace Musoq.Evaluator.Runtime;
+namespace Musoq.Evaluator.CompilerServices;
 
 /// <summary>
 ///     Legacy static compatibility facade for a bounded metadata-reference cache.

@@ -55,7 +55,7 @@ public sealed class CSharpClrReferenceArchitectureGuardrailTests
     {
         var root = RepositorySourceScan.RepositoryRoot();
         var provider = File.ReadAllText(
-            Path.Combine(root, "src", "dotnet", "Musoq.Evaluator", "Runtime", "RuntimeReferenceProvider.cs")
+            Path.Combine(root, "src", "dotnet", "Musoq.Evaluator", "CompilerServices", "RuntimeReferenceProvider.cs")
         );
 
         AssertForbidden(provider, "System.Diagnostics.Process.dll");

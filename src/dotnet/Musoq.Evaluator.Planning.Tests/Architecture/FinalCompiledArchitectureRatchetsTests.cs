@@ -3,9 +3,9 @@ using System.Linq;
 using System.Reflection;
 using Microsoft.CodeAnalysis;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Musoq.Evaluator.CompilerServices;
 using Musoq.Evaluator.Helpers;
 using Musoq.Evaluator.IR.Execution;
-using Musoq.Evaluator.Runtime;
 using Musoq.Runtime.Helpers;
 using Musoq.Runtime.Tables;
 

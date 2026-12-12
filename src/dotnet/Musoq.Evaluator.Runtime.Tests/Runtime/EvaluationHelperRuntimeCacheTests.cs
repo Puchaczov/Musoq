@@ -3,7 +3,6 @@ using System.Reflection;
 using Microsoft.CodeAnalysis;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator.Helpers;
-using Musoq.Evaluator.Runtime;
 using Musoq.Evaluator.Tests.Architecture;
 using Musoq.Evaluator.Visitors;
 using Musoq.Runtime;

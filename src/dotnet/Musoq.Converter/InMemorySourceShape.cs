@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using Musoq.Evaluator.Runtime;
+using Musoq.Evaluator.CompilerServices;
 using Musoq.Runtime;
 using Musoq.Schema;
 using Musoq.Schema.DataSources;
@@ -11,7 +11,7 @@ namespace Musoq.Converter;
 internal sealed class InMemorySourceShape
 {
     private static readonly WeakTypeRuntimeCache<InMemorySourceShape> Shapes = new(
-        RuntimeCacheOptions.InMemorySourceShapeCacheSize
+        CompilationCacheOptions.InMemorySourceShapeCacheSize
     );
 
     private readonly ISchemaColumn[] _columns;

@@ -1,5 +1,5 @@
 using System.Threading;
-using Musoq.Evaluator.Runtime;
+using Musoq.Evaluator.CompilerServices;
 using Musoq.Targets.CSharpClr;
 
 namespace Musoq.Converter.Build;

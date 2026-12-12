@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Musoq.Evaluator.Build;
-using Musoq.Evaluator.Runtime;
+using Musoq.Evaluator.CompilerServices;
 
 namespace Musoq.Evaluator.Tests;
 

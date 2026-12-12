@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Editing;
 
-namespace Musoq.Evaluator.Runtime;
+namespace Musoq.Evaluator.CompilerServices;
 
 /// <summary>
 ///     Owns the Roslyn and runtime-reference lifetime for one evaluator environment.

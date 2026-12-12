@@ -7,7 +7,6 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Editing;
 using Microsoft.Extensions.Logging;
-using Musoq.Evaluator.Runtime;
 using Musoq.Runtime.Tables;
 using Musoq.Schema;
 

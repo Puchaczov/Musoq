@@ -9,15 +9,6 @@ namespace Musoq.Runtime.Helpers;
 
 public static partial class EvaluationHelper
 {
-    public static Type GetRequiredType(string assemblyQualifiedName)
-    {
-        if (string.IsNullOrWhiteSpace(assemblyQualifiedName))
-            throw new ArgumentException(@"Type name must be provided.", nameof(assemblyQualifiedName));
-
-        return Type.GetType(assemblyQualifiedName, throwOnError: false)
-            ?? throw new InvalidOperationException($"Type '{assemblyQualifiedName}' could not be resolved.");
-    }
-
     public static IEnumerable<IReadOnlyList<TRow>> GetRowSourceChunks<TRow, TArguments>(
         ISchema schema,
         string name,

@@ -7,7 +7,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Converter.Build;
 using Musoq.Evaluator;
 using Musoq.Evaluator.Build;
-using Musoq.Evaluator.Runtime;
+using Musoq.Evaluator.CompilerServices;
 using Musoq.Targets.CSharpClr.Rendering.CodeGeneration;
 
 namespace Musoq.Converter.Tests;

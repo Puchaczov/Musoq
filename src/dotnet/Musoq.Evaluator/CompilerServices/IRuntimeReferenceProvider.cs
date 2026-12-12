@@ -1,6 +1,6 @@
 using Microsoft.CodeAnalysis;
 
-namespace Musoq.Evaluator.Runtime;
+namespace Musoq.Evaluator.CompilerServices;
 
 internal interface IRuntimeReferenceProvider
 {
