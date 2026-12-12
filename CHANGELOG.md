@@ -4,6 +4,14 @@ All notable Musoq package releases are documented here. Release entries are grou
 
 ## Unreleased
 
+## 17.1.0
+
+See the curated release notes for [Musoq Core Engine 17.1.0](release-notes/v17.1.0.md).
+
+- Match half-open intervals with `OVERLAPS` and calculate the shared bounds and duration.
+- Preserve duplicate rows, NULLs, and ordinals through nested APPLY, JOIN, and UNPIVOT operations. Improve column spelling suggestions using datasource metadata.
+- Reduce repeated parsing, unnecessary field reads, and intermediate allocations in interpretation, projections, and joins.
+
 ## 17.0.25
 
 See the curated release notes for [Musoq Core Engine 17.0.25](release-notes/v17.0.25.md).
