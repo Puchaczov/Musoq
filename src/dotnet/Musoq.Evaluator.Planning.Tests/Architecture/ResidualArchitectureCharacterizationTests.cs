@@ -11,8 +11,8 @@ using Musoq.Evaluator.Helpers;
 using Musoq.Evaluator.IR.Execution;
 using Musoq.Evaluator.IR.Execution.Lowering.Coordinators;
 using Musoq.Evaluator.Runtime;
-using Musoq.Evaluator.Tables;
 using Musoq.Evaluator.Visitors;
+using Musoq.Runtime.Tables;
 using Musoq.Schema;
 
 namespace Musoq.Evaluator.Tests.Architecture;

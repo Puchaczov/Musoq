@@ -4,8 +4,8 @@ using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Converter;
 using Musoq.Converter.Exceptions;
-using Musoq.Evaluator.Tables;
 using Musoq.Parser.Diagnostics;
+using Musoq.Runtime.Tables;
 
 namespace Musoq.Evaluator.Tests;
 

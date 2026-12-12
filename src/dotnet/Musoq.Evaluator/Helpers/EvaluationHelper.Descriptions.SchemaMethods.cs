@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
-using Musoq.Evaluator.Tables;
 using Musoq.Plugins;
+using Musoq.Runtime.Tables;
 using Musoq.Schema;
 using Musoq.Schema.Helpers;
 

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using Musoq.Converter;
-using Musoq.Evaluator.Tables;
 using Musoq.Evaluator.Tests.Components;
+using Musoq.Runtime.Tables;
 using Musoq.Schema;
 
 namespace Musoq.Evaluator.Tests.Schema.PathValue;

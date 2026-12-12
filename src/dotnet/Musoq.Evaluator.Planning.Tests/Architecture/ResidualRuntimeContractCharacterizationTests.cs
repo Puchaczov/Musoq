@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator.Runtime;
-using Musoq.Evaluator.Tables;
+using Musoq.Runtime.Tables;
 using Musoq.Schema;
 
 namespace Musoq.Evaluator.Tests.Architecture;

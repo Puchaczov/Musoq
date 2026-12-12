@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Converter;
-using Musoq.Evaluator.Tables;
 using Musoq.Evaluator.Tests.Schema.Basic;
 using Musoq.Evaluator.Tests.Schema.Generic;
+using Musoq.Runtime.Tables;
 using Musoq.Schema;
 using Musoq.Schema.DataSources;
 

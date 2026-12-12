@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Threading;
 using Musoq.Evaluator.Runtime;
-using Musoq.Evaluator.Tables;
+using Musoq.Runtime.Tables;
 using Musoq.Schema.DataSources;
 
 namespace Musoq.Evaluator.Helpers;

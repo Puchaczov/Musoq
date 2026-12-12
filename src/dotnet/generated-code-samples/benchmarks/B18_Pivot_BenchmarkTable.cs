@@ -70,7 +70,7 @@ namespace GeneratedSample_B18_Pivot_BenchmarkTable
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
-    using Musoq.Evaluator.Tables;
+    using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
     using Musoq.Evaluator.Runtime;
     using Musoq.Schema.DataSources;
@@ -436,18 +436,18 @@ namespace GeneratedSample_B18_Pivot_BenchmarkTable
 
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.K0, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this.K1, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(2, this.K2, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(3, this.K3, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.K0, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.K1, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.K2, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(3, this.K3, ref visitor);
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.K0),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.K1),
-                2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.K2),
-                3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.K3),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.K0),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.K1),
+                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.K2),
+                3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.K3),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
             public override bool HasColumn(string name) => name switch
             {
@@ -459,12 +459,12 @@ namespace GeneratedSample_B18_Pivot_BenchmarkTable
             };
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.K0 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.K1 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.K2 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.K3 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal?, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.K0 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.K1 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
+                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.K2 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
+                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.K3 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))});
             }
         }

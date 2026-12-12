@@ -21,7 +21,7 @@ internal sealed class TypedStructuredJsonSyntax(int definitionIndex)
         var type = StructuralCarrierSyntaxFactory.CreateStorageType(descriptor, definitionIndex, []);
         _members.Add(
             SyntaxFactory.ParseMemberDeclaration(
-                $"private static {type} __musoqBindTypedJson_{definitionIndex}(ExecutionState executionState, string name, StructuralParameterCaptureState state)\n{{\n    try\n    {{\n        {DefaultBinding(descriptor, definition)}\n        return {MethodName(definitionIndex, [])}(executionState.TypedParameters.GetRequired<System.Text.Json.JsonElement>(name), state, 1, \"$\" + name);\n    }}\n    catch (OperationCanceledException) {{ throw; }}\n    catch (global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException) {{ throw; }}\n    catch (Exception exception)\n    {{\n        throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.TypeMismatch(name, typeof({type.Replace("[]?", "[]", StringComparison.Ordinal)}), typeof(System.Text.Json.JsonElement), exception);\n    }}\n}}"
+                $"private static {type} __musoqBindTypedJson_{definitionIndex}(ExecutionState executionState, string name, StructuralParameterCaptureState state)\n{{\n    try\n    {{\n        {DefaultBinding(descriptor, definition)}\n        return {MethodName(definitionIndex, [])}(executionState.TypedParameters.GetRequired<System.Text.Json.JsonElement>(name), state, 1, \"$\" + name);\n    }}\n    catch (OperationCanceledException) {{ throw; }}\n    catch (global::Musoq.Runtime.Exceptions.ScriptParameterBindingException) {{ throw; }}\n    catch (Exception exception)\n    {{\n        throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.TypeMismatch(name, typeof({type.Replace("[]?", "[]", StringComparison.Ordinal)}), typeof(System.Text.Json.JsonElement), exception);\n    }}\n}}"
             )!
         );
         return _members;
@@ -85,7 +85,7 @@ internal sealed class TypedStructuredJsonSyntax(int definitionIndex)
             read = $"({storageType})({read})";
         var nullRead = descriptor.IsNullable
             ? $"return default({storageType});"
-            : $"throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.NullNotAllowed(path, typeof({storageType}));";
+            : $"throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.NullNotAllowed(path, typeof({storageType}));";
         return $"state.ReserveNode(depth); if (value.ValueKind == System.Text.Json.JsonValueKind.Null) {{ {nullRead} }} "
             + $"var result = {read}; "
             + (scalarType == typeof(string) ? "state.ReserveString(result); " : "")
@@ -160,7 +160,7 @@ internal sealed class TypedStructuredJsonSyntax(int definitionIndex)
         var memberPath = SyntaxFactory.Literal("." + field.Name).Text;
         yield return $"var (present{index}, input{index}) = TypedParameterJsonReader.FindField(value, {name});";
         if (field.Required && !field.HasDefault)
-            yield return $"if (!present{index}) throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.MissingRequired(path + {memberPath});";
+            yield return $"if (!present{index}) throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.MissingRequired(path + {memberPath});";
 
         var fallback = $"default({type})";
         if (field.HasDefault)
@@ -184,6 +184,6 @@ internal sealed class TypedStructuredJsonSyntax(int definitionIndex)
             elementPath
         );
         var allocation = StructuralCarrierSyntaxFactory.CreateArrayAllocation(elementType, "count");
-        return $"state.ReserveNode(depth);\nif (value.ValueKind != System.Text.Json.JsonValueKind.Array)\n    throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.TypeMismatch(path, typeof({elementType}[]), typeof(System.Text.Json.JsonElement));\nvar count = value.GetArrayLength();\nstate.EnsureCollectionLowerBound(count);\nvar result = {allocation};\nfor (var index = 0; index < count; index++)\n    result[index] = {MethodName(definitionIndex, elementPath)}(value[index], state, depth + 1, path + \"[\" + index + \"]\");\nreturn result;";
+        return $"state.ReserveNode(depth);\nif (value.ValueKind != System.Text.Json.JsonValueKind.Array)\n    throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.TypeMismatch(path, typeof({elementType}[]), typeof(System.Text.Json.JsonElement));\nvar count = value.GetArrayLength();\nstate.EnsureCollectionLowerBound(count);\nvar result = {allocation};\nfor (var index = 0; index < count; index++)\n    result[index] = {MethodName(definitionIndex, elementPath)}(value[index], state, depth + 1, path + \"[\" + index + \"]\");\nreturn result;";
     }
 }

@@ -102,7 +102,7 @@ public sealed class PortableExecutionSemanticsBaselineTests
         Assert.AreEqual(false, nan.ReadValue(0));
     }
 
-    private static Evaluator.Tables.Row ExecuteSingleRow(string query)
+    private static Runtime.Tables.Row ExecuteSingleRow(string query)
     {
         var compiled = InstanceCreator.CompileForExecution(
             query,
@@ -114,7 +114,7 @@ public sealed class PortableExecutionSemanticsBaselineTests
         return compiled.Run().Rows.Single();
     }
 
-    private static Evaluator.Tables.Row ExecuteSingleRow(string query, Action<CompiledQuery> configure)
+    private static Runtime.Tables.Row ExecuteSingleRow(string query, Action<CompiledQuery> configure)
     {
         var compiled = InstanceCreator.CompileForExecution(
             query,

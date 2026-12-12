@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using Musoq.Evaluator.IR.Bindings;
-using Musoq.Evaluator.Tables;
 using Musoq.Evaluator.Visitors;
+using Musoq.Runtime.Tables;
 using Musoq.Schema;
 using Musoq.Schema.DataSources;
 

@@ -11,6 +11,7 @@ using Musoq.Evaluator.Exceptions;
 using Musoq.Parser;
 using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Exceptions;
+using Musoq.Runtime.Exceptions;
 using Musoq.Schema.Exceptions;
 
 namespace Musoq.Converter.Tests;

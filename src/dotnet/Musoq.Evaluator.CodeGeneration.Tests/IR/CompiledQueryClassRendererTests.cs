@@ -51,7 +51,7 @@ public sealed class CompiledQueryClassRendererTests : IDisposable
 
         StringAssert.Contains(code, "namespace Query.Compiled_Test");
         StringAssert.Contains(code, "using System.Threading;");
-        StringAssert.Contains(code, "using Musoq.Evaluator.Tables;");
+        StringAssert.Contains(code, "using Musoq.Runtime.Tables;");
         StringAssert.Contains(
             code,
             "public sealed class CompiledQuery : BaseOperations, ITableRunnable, IQueryProgressSource, IParameterizedRunnable"

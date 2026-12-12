@@ -120,7 +120,7 @@ public sealed class NullOrderingTests : BasicEntityTestBase
         TableMaterializationTestHelper.AssertRowsUnordered(result, ["One", 30m], ["Two", 50m], ["Null", 60m]);
     }
 
-    private Tables.Table Run(string query, params BasicEntity[] rows)
+    private Musoq.Runtime.Tables.Table Run(string query, params BasicEntity[] rows)
     {
         var vm = CreateAndRunVirtualMachine(query, CreateSingleSource(rows));
         return TableMaterializationTestHelper.Materialize(vm.Run(TestContext.CancellationToken));

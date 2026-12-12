@@ -19,6 +19,7 @@
     </ItemGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\..\..\..\Musoq.Runtime\Musoq.Runtime.csproj" />
         <ProjectReference Include="..\Musoq.Examples.DataSources.StructuredInputs.csproj" />
         <ProjectReference Include="..\..\..\..\Musoq.Converter\Musoq.Converter.csproj" />
         <ProjectReference Include="..\..\..\..\Musoq.Evaluator\Musoq.Evaluator.csproj" />

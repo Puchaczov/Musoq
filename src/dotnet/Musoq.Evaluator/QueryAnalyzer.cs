@@ -11,6 +11,7 @@ using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Lexing;
 using Musoq.Parser.Nodes;
 using Musoq.Parser.Nodes.InterpretationSchema;
+using Musoq.Runtime;
 using Musoq.Schema;
 using Musoq.Schema.Exceptions;
 

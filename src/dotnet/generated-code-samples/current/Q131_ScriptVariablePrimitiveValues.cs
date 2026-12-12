@@ -75,7 +75,7 @@ namespace GeneratedSample_Q131_ScriptVariablePrimitiveValues
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
-    using Musoq.Evaluator.Tables;
+    using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
     using Musoq.Evaluator.Runtime;
     using Musoq.Schema.DataSources;
@@ -197,26 +197,26 @@ namespace GeneratedSample_Q131_ScriptVariablePrimitiveValues
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, bool>(this._flag = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<bool, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, char>(this._code = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<char, T>(value)),
-                    2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int?>(this._limit = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<int?, T>(value)),
-                    3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, Guid>(this._id = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<Guid, T>(value)),
-                    4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, DateTime>(this._created = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<DateTime, T>(value)),
-                    5 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, TimeSpan>(this._elapsed = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<TimeSpan, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this._flag = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, char>(this._code = global::Musoq.Runtime.Tables.TypedColumnRead.Read<char, T>(value)),
+                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this._limit = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int?, T>(value)),
+                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, Guid>(this._id = global::Musoq.Runtime.Tables.TypedColumnRead.Read<Guid, T>(value)),
+                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, DateTime>(this._created = global::Musoq.Runtime.Tables.TypedColumnRead.Read<DateTime, T>(value)),
+                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, TimeSpan>(this._elapsed = global::Musoq.Runtime.Tables.TypedColumnRead.Read<TimeSpan, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
                 });
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, bool>(this._flag),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, char>(this._code),
-                2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int?>(this._limit),
-                3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, Guid>(this._id),
-                4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, DateTime>(this._created),
-                5 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, TimeSpan>(this._elapsed),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this._flag),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, char>(this._code),
+                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this._limit),
+                3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, Guid>(this._id),
+                4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, DateTime>(this._created),
+                5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, TimeSpan>(this._elapsed),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
             public override bool HasColumn(string name) => name switch
@@ -238,12 +238,12 @@ namespace GeneratedSample_Q131_ScriptVariablePrimitiveValues
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this._flag, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this._code, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(2, this._limit, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(3, this._id, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(4, this._created, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(5, this._elapsed, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this._flag, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this._code, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this._limit, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(3, this._id, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(4, this._created, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(5, this._elapsed, ref visitor);
             }
         }
     }

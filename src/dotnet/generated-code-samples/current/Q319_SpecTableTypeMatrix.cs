@@ -125,7 +125,7 @@ namespace GeneratedSample_Q319_SpecTableTypeMatrix
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
-    using Musoq.Evaluator.Tables;
+    using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
     using Musoq.Evaluator.Runtime;
     using Musoq.Schema.DataSources;
@@ -294,88 +294,88 @@ namespace GeneratedSample_Q319_SpecTableTypeMatrix
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, byte>(this.ByteCol = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<byte, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, sbyte>(this.SByteCol = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<sbyte, T>(value)),
-                    2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, short>(this.ShortCol = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<short, T>(value)),
-                    3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.IntCol = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<int, T>(value)),
-                    4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, long>(this.LongCol = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<long, T>(value)),
-                    5 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, ushort>(this.UShortCol = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<ushort, T>(value)),
-                    6 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, uint>(this.UIntCol = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<uint, T>(value)),
-                    7 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, ulong>(this.ULongCol = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<ulong, T>(value)),
-                    8 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, float>(this.FloatCol = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<float, T>(value)),
-                    9 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, double>(this.DoubleCol = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<double, T>(value)),
-                    10 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.DecimalCol = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    11 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.MoneyCol = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    12 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, bool>(this.BoolCol = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<bool, T>(value)),
-                    13 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, bool>(this.BitCol = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<bool, T>(value)),
-                    14 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, char>(this.CharCol = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<char, T>(value)),
-                    15 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.StringCol = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
-                    16 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, DateTime>(this.DateTimeCol = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<DateTime, T>(value)),
-                    17 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, DateTimeOffset?>(this.DateTimeOffsetCol = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<DateTimeOffset?, T>(value)),
-                    18 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, TimeSpan>(this.TimeSpanCol = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<TimeSpan, T>(value)),
-                    19 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, Guid>(this.GuidCol = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<Guid, T>(value)),
-                    20 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.ConcreteCol = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
-                    21 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.FullyQualified = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<int, T>(value)),
-                    22 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int?>(this.NullableInt = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<int?, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.ByteCol = global::Musoq.Runtime.Tables.TypedColumnRead.Read<byte, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, sbyte>(this.SByteCol = global::Musoq.Runtime.Tables.TypedColumnRead.Read<sbyte, T>(value)),
+                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, short>(this.ShortCol = global::Musoq.Runtime.Tables.TypedColumnRead.Read<short, T>(value)),
+                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.IntCol = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
+                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.LongCol = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
+                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, ushort>(this.UShortCol = global::Musoq.Runtime.Tables.TypedColumnRead.Read<ushort, T>(value)),
+                    6 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, uint>(this.UIntCol = global::Musoq.Runtime.Tables.TypedColumnRead.Read<uint, T>(value)),
+                    7 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, ulong>(this.ULongCol = global::Musoq.Runtime.Tables.TypedColumnRead.Read<ulong, T>(value)),
+                    8 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, float>(this.FloatCol = global::Musoq.Runtime.Tables.TypedColumnRead.Read<float, T>(value)),
+                    9 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double>(this.DoubleCol = global::Musoq.Runtime.Tables.TypedColumnRead.Read<double, T>(value)),
+                    10 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.DecimalCol = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    11 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.MoneyCol = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    12 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.BoolCol = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool, T>(value)),
+                    13 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.BitCol = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool, T>(value)),
+                    14 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, char>(this.CharCol = global::Musoq.Runtime.Tables.TypedColumnRead.Read<char, T>(value)),
+                    15 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.StringCol = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
+                    16 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, DateTime>(this.DateTimeCol = global::Musoq.Runtime.Tables.TypedColumnRead.Read<DateTime, T>(value)),
+                    17 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, DateTimeOffset?>(this.DateTimeOffsetCol = global::Musoq.Runtime.Tables.TypedColumnRead.Read<DateTimeOffset?, T>(value)),
+                    18 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, TimeSpan>(this.TimeSpanCol = global::Musoq.Runtime.Tables.TypedColumnRead.Read<TimeSpan, T>(value)),
+                    19 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, Guid>(this.GuidCol = global::Musoq.Runtime.Tables.TypedColumnRead.Read<Guid, T>(value)),
+                    20 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.ConcreteCol = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
+                    21 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.FullyQualified = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
+                    22 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.NullableInt = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int?, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
                 });
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, byte>(this.ByteCol),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, sbyte>(this.SByteCol),
-                2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, short>(this.ShortCol),
-                3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.IntCol),
-                4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, long>(this.LongCol),
-                5 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, ushort>(this.UShortCol),
-                6 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, uint>(this.UIntCol),
-                7 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, ulong>(this.ULongCol),
-                8 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, float>(this.FloatCol),
-                9 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, double>(this.DoubleCol),
-                10 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.DecimalCol),
-                11 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.MoneyCol),
-                12 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, bool>(this.BoolCol),
-                13 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, bool>(this.BitCol),
-                14 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, char>(this.CharCol),
-                15 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.StringCol),
-                16 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, DateTime>(this.DateTimeCol),
-                17 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, DateTimeOffset?>(this.DateTimeOffsetCol),
-                18 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, TimeSpan>(this.TimeSpanCol),
-                19 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, Guid>(this.GuidCol),
-                20 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.ConcreteCol),
-                21 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.FullyQualified),
-                22 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int?>(this.NullableInt),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.ByteCol),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, sbyte>(this.SByteCol),
+                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, short>(this.ShortCol),
+                3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.IntCol),
+                4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.LongCol),
+                5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, ushort>(this.UShortCol),
+                6 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, uint>(this.UIntCol),
+                7 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, ulong>(this.ULongCol),
+                8 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, float>(this.FloatCol),
+                9 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double>(this.DoubleCol),
+                10 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.DecimalCol),
+                11 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.MoneyCol),
+                12 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.BoolCol),
+                13 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.BitCol),
+                14 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, char>(this.CharCol),
+                15 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.StringCol),
+                16 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, DateTime>(this.DateTimeCol),
+                17 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, DateTimeOffset?>(this.DateTimeOffsetCol),
+                18 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, TimeSpan>(this.TimeSpanCol),
+                19 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, Guid>(this.GuidCol),
+                20 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.ConcreteCol),
+                21 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.FullyQualified),
+                22 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.NullableInt),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
             public override bool HasColumn(string name) => __columnIndexes.ContainsKey(name);
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.ByteCol, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this.SByteCol, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(2, this.ShortCol, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(3, this.IntCol, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(4, this.LongCol, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(5, this.UShortCol, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(6, this.UIntCol, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(7, this.ULongCol, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(8, this.FloatCol, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(9, this.DoubleCol, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(10, this.DecimalCol, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(11, this.MoneyCol, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(12, this.BoolCol, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(13, this.BitCol, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(14, this.CharCol, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(15, this.StringCol, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(16, this.DateTimeCol, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(17, this.DateTimeOffsetCol, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(18, this.TimeSpanCol, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(19, this.GuidCol, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(20, this.ConcreteCol, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(21, this.FullyQualified, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(22, this.NullableInt, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.ByteCol, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.SByteCol, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.ShortCol, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(3, this.IntCol, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(4, this.LongCol, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(5, this.UShortCol, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(6, this.UIntCol, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(7, this.ULongCol, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(8, this.FloatCol, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(9, this.DoubleCol, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(10, this.DecimalCol, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(11, this.MoneyCol, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(12, this.BoolCol, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(13, this.BitCol, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(14, this.CharCol, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(15, this.StringCol, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(16, this.DateTimeCol, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(17, this.DateTimeOffsetCol, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(18, this.TimeSpanCol, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(19, this.GuidCol, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(20, this.ConcreteCol, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(21, this.FullyQualified, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(22, this.NullableInt, ref visitor);
             }
 
             private static Dictionary<string, int> CreateColumnIndexes()

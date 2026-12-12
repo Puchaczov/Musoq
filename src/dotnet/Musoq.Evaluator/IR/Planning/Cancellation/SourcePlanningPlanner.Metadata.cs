@@ -6,6 +6,7 @@ using Musoq.Evaluator.IR.Planning.OptimizationDiagnostics;
 using Musoq.Evaluator.IR.SourcePlanning;
 using Musoq.Evaluator.Visitors;
 using Musoq.Parser.Nodes.From;
+using Musoq.Runtime;
 using Musoq.Schema;
 using Musoq.Schema.Diagnostics;
 using Musoq.Schema.Exceptions;

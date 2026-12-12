@@ -65,7 +65,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             AssertSampleUsesTypedCteIndexResults(sample.Content);
             AssertSampleDoesNotUseCteRowResults(sample.Content);
             Assert.IsFalse(
-                generatedCode.Contains("Musoq.Evaluator.Tables.Table BuildCte", StringComparison.Ordinal),
+                generatedCode.Contains("Musoq.Runtime.Tables.Table BuildCte", StringComparison.Ordinal),
                 sample.FileName
             );
             Assert.IsFalse(

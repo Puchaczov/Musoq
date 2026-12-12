@@ -40,7 +40,7 @@ namespace GeneratedSample_P87_NativeGenericResultDescription_Full
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
     using Musoq.Evaluator.Diagnostics;
-    using Musoq.Evaluator.Tables;
+    using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;
@@ -157,13 +157,13 @@ namespace GeneratedSample_P87_NativeGenericResultDescription_Full
             {
                 throw;
             }
-            catch (global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException)
+            catch (global::Musoq.Runtime.Exceptions.ScriptParameterBindingException)
             {
                 throw;
             }
             catch (Exception exception)
             {
-                throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.TypeMismatch(name, typeof(__musoqStructuralCarrier_0_a[]), typeof(System.Text.Json.JsonElement), exception);
+                throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.TypeMismatch(name, typeof(__musoqStructuralCarrier_0_a[]), typeof(System.Text.Json.JsonElement), exception);
             }
         }
 
@@ -171,7 +171,7 @@ namespace GeneratedSample_P87_NativeGenericResultDescription_Full
         {
             state.ReserveNode(depth);
             if (value.ValueKind != System.Text.Json.JsonValueKind.Array)
-                throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.TypeMismatch(path, typeof(__musoqStructuralCarrier_0_a[]), typeof(System.Text.Json.JsonElement));
+                throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.TypeMismatch(path, typeof(__musoqStructuralCarrier_0_a[]), typeof(System.Text.Json.JsonElement));
             var count = value.GetArrayLength();
             state.EnsureCollectionLowerBound(count);
             var result = new __musoqStructuralCarrier_0_a[count];
@@ -186,7 +186,7 @@ namespace GeneratedSample_P87_NativeGenericResultDescription_Full
             TypedParameterJsonReader.ValidateFields(value, __musoqDecodeTypedJson_0_element_fields, path);
             var(present0, input0) = TypedParameterJsonReader.FindField(value, "Value");
             if (!present0)
-                throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.MissingRequired(path + ".Value");
+                throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.MissingRequired(path + ".Value");
             int field0 = present0 ? __musoqDecodeTypedJson_0_element_0(input0, state, depth + 1, path + ".Value") : default(int);
             return new __musoqStructuralCarrier_0_a(field0, present0 ? 1UL : 0UL);
         }
@@ -196,7 +196,7 @@ namespace GeneratedSample_P87_NativeGenericResultDescription_Full
             state.ReserveNode(depth);
             if (value.ValueKind == System.Text.Json.JsonValueKind.Null)
             {
-                throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.NullNotAllowed(path, typeof(int));
+                throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.NullNotAllowed(path, typeof(int));
             }
 
             var result = value.GetInt32();

@@ -1,5 +1,5 @@
 using Musoq.Evaluator.IR.Execution;
-using Musoq.Evaluator.Tables;
+using Musoq.Runtime.Tables;
 
 namespace Musoq.Evaluator.Tests.IR;
 

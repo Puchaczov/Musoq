@@ -1,6 +1,7 @@
 using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator.Exceptions;
+using Musoq.Runtime.Exceptions;
 
 namespace Musoq.Evaluator.Tests;
 

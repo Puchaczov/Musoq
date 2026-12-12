@@ -11,6 +11,16 @@
         <ProjectReference Include="..\Musoq.Plugins\Musoq.Plugins.csproj" />
         <ProjectReference Include="..\Musoq.Parser\Musoq.Parser.csproj" />
         <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+        <Compile Update="Tables\Table.PendingRows.cs">
+            <DependentUpon>Table.cs</DependentUpon>
+        </Compile>
+        <InternalsVisibleTo Include="Musoq.Evaluator" />
+        <InternalsVisibleTo Include="Musoq.Evaluator.Planning.Tests" />
+        <InternalsVisibleTo Include="Musoq.Evaluator.Diagnostics.Tests" />
+        <InternalsVisibleTo Include="Musoq.Evaluator.Relational.Tests" />
+        <InternalsVisibleTo Include="Musoq.Evaluator.Runtime.Tests" />
+        <InternalsVisibleTo Include="Musoq.Evaluator.Query.Tests" />
+        <InternalsVisibleTo Include="Musoq.Converter" />
     </ItemGroup>
     <Target Name="CheckRuntimeDependencies" AfterTargets="ResolveReferences">
         <ItemGroup>

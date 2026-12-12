@@ -190,7 +190,7 @@ public sealed partial class ExecutionCSharpRenderer
         {
             var type = TryGetTypedRowBufferShape(appendRow.Table.Name, context, out var rowShape)
                 ? CreateListTypeSyntax(rowShape.TypeName)
-                : CreateTypeSyntax(typeof(Evaluator.Tables.Table));
+                : CreateTypeSyntax(typeof(Runtime.Tables.Table));
             result.TryAdd(appendRow.Table.Name, type);
         }
 

@@ -243,7 +243,7 @@ public partial class SetsOperatorsTests
         };
     }
 
-    private static void AssertNameCityRows(Tables.Table table, params object?[][] rows)
+    private static void AssertNameCityRows(Musoq.Runtime.Tables.Table table, params object?[][] rows)
     {
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, rows);

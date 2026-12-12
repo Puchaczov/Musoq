@@ -2,6 +2,7 @@ using Musoq.Evaluator.Exceptions;
 using Musoq.Evaluator.IR.Logical.Nodes;
 using Musoq.Parser;
 using Musoq.Parser.Nodes.From;
+using Musoq.Runtime.Exceptions;
 
 namespace Musoq.Evaluator.IR.Planning.SourcePlanning;
 

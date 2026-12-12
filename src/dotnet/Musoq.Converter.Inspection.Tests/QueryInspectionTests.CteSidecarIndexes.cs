@@ -433,8 +433,8 @@ public partial class QueryInspectionTests
         );
         AssertGeneratedCSharpDoesNotContain("_cteIndexResults = new object[", generatedCSharpCode);
         AssertGeneratedCSharpDoesNotContain("object[] _cteIndexResults", generatedCSharpCode);
-        AssertGeneratedCSharpDoesNotContain("Musoq.Evaluator.Tables.Table BuildCte", generatedCSharpCode);
-        AssertGeneratedCSharpDoesNotContain("Musoq.Evaluator.Tables.Table[] _tableResults", generatedCSharpCode);
+        AssertGeneratedCSharpDoesNotContain("Musoq.Runtime.Tables.Table BuildCte", generatedCSharpCode);
+        AssertGeneratedCSharpDoesNotContain("Musoq.Runtime.Tables.Table[] _tableResults", generatedCSharpCode);
         AssertGeneratedCSharpDoesNotContain("_tableResults[", generatedCSharpCode);
     }
 

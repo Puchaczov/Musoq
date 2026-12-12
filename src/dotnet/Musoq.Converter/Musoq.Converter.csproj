@@ -10,6 +10,7 @@
         <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="All" />
     </ItemGroup>
     <ItemGroup>
+        <ProjectReference Include="..\Musoq.Runtime\Musoq.Runtime.csproj" PrivateAssets="All" />
         <ProjectReference
             Include="..\Musoq.Targets.Abstractions\Musoq.Targets.Abstractions.csproj"
             PrivateAssets="All"

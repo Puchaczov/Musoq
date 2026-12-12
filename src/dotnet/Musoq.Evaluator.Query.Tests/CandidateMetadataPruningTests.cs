@@ -8,10 +8,11 @@ using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Converter.Exceptions;
 using Musoq.Evaluator.Exceptions;
-using Musoq.Evaluator.Tables;
 using Musoq.Evaluator.Tests.Schema.Basic;
 using Musoq.Evaluator.Tests.Schema.CandidatePayload;
 using Musoq.Parser.Diagnostics;
+using Musoq.Runtime.Exceptions;
+using Musoq.Runtime.Tables;
 
 namespace Musoq.Evaluator.Tests;
 

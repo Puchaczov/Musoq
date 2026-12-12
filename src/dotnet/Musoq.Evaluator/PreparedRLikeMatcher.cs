@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using Musoq.Evaluator.Exceptions;
 using Musoq.Evaluator.Runtime;
+using Musoq.Runtime.Exceptions;
 
 namespace Musoq.Evaluator;
 

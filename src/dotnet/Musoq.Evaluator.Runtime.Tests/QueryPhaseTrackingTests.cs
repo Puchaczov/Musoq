@@ -143,7 +143,7 @@ public class QueryPhaseTrackingTests : BasicEntityTestBase
         var vm = CreateAndRunVirtualMachine(query, sources);
         vm.PhaseChanged += (_, args) => phases.Add(args.Phase);
 
-        var exception = Assert.Throws<global::Musoq.Evaluator.Exceptions.QueryExecutionException>(() =>
+        var exception = Assert.Throws<global::Musoq.Runtime.Exceptions.QueryExecutionException>(() =>
             _ = vm.Run().Count
         );
         Assert.IsInstanceOfType<global::Musoq.Evaluator.Tests.Exceptions.MethodCallThrownException>(

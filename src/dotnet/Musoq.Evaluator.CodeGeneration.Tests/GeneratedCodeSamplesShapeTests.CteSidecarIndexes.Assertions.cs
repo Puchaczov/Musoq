@@ -38,11 +38,11 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             generatedCSharpCode
         );
         Assert.IsFalse(
-            generatedCSharpCode.Contains("Musoq.Evaluator.Tables.Table BuildCte", StringComparison.Ordinal),
+            generatedCSharpCode.Contains("Musoq.Runtime.Tables.Table BuildCte", StringComparison.Ordinal),
             generatedCSharpCode
         );
         Assert.IsFalse(
-            generatedCSharpCode.Contains("Musoq.Evaluator.Tables.Table[] _tableResults", StringComparison.Ordinal),
+            generatedCSharpCode.Contains("Musoq.Runtime.Tables.Table[] _tableResults", StringComparison.Ordinal),
             generatedCSharpCode
         );
         Assert.IsFalse(generatedCSharpCode.Contains("_tableResults[", StringComparison.Ordinal), generatedCSharpCode);
@@ -64,11 +64,11 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         );
         Assert.IsFalse(generatedCSharpCode.Contains("_cteRowResults.", StringComparison.Ordinal), generatedCSharpCode);
         Assert.IsFalse(
-            generatedCSharpCode.Contains("Musoq.Evaluator.Tables.Table BuildCte", StringComparison.Ordinal),
+            generatedCSharpCode.Contains("Musoq.Runtime.Tables.Table BuildCte", StringComparison.Ordinal),
             generatedCSharpCode
         );
         Assert.IsFalse(
-            generatedCSharpCode.Contains("Musoq.Evaluator.Tables.Table[] _tableResults", StringComparison.Ordinal),
+            generatedCSharpCode.Contains("Musoq.Runtime.Tables.Table[] _tableResults", StringComparison.Ordinal),
             generatedCSharpCode
         );
         Assert.IsFalse(generatedCSharpCode.Contains("_tableResults[", StringComparison.Ordinal), generatedCSharpCode);

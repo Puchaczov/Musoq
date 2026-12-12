@@ -2,3 +2,4 @@
 
 [assembly: InternalsVisibleTo("Musoq.Schema")]
 [assembly: InternalsVisibleTo("Musoq.Evaluator")]
+[assembly: InternalsVisibleTo("Musoq.Runtime")]

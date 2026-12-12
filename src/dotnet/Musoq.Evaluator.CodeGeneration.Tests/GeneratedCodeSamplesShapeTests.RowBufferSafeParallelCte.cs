@@ -23,7 +23,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         {
             Assert.IsFalse(
                 sample.Content.Contains(
-                    "private static Musoq.Evaluator.Tables.Table BuildCteLevel",
+                    "private static Musoq.Runtime.Tables.Table BuildCteLevel",
                     StringComparison.Ordinal
                 ),
                 sample.FileName

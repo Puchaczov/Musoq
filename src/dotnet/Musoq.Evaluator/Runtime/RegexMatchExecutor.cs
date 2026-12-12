@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Musoq.Evaluator.Exceptions;
+using Musoq.Runtime.Exceptions;
 
 namespace Musoq.Evaluator.Runtime;
 

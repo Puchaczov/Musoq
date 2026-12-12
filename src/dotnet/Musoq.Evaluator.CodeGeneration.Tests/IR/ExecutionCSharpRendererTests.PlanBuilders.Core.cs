@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Musoq.Evaluator.IR.Execution;
 using Musoq.Evaluator.IR.Expressions;
-using Musoq.Evaluator.Tables;
 using Musoq.Evaluator.Tests.Schema.Basic;
+using Musoq.Runtime.Tables;
 using Musoq.Schema;
 
 namespace Musoq.Evaluator.Tests.IR;

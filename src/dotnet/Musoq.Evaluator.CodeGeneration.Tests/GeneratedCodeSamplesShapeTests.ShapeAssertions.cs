@@ -28,7 +28,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         );
         Assert.IsFalse(
             sample.Contains(
-                "Musoq.Evaluator.Tables.Row windowSource = resultWindowRows[windowIndex];",
+                "Musoq.Runtime.Tables.Row windowSource = resultWindowRows[windowIndex];",
                 StringComparison.Ordinal
             ),
             fileName
@@ -66,7 +66,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         );
         Assert.IsFalse(
             sample.Content.Contains(
-                "IReadOnlyList<Musoq.Evaluator.Tables.Row> resultWindowRows",
+                "IReadOnlyList<Musoq.Runtime.Tables.Row> resultWindowRows",
                 StringComparison.Ordinal
             ),
             sample.FileName
@@ -114,7 +114,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         );
         Assert.IsFalse(
             sample.Content.Contains(
-                "private static Musoq.Evaluator.Tables.Table BuildResultSorted",
+                "private static Musoq.Runtime.Tables.Table BuildResultSorted",
                 StringComparison.Ordinal
             ),
             sample.FileName
@@ -181,7 +181,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         }
 
         Assert.IsFalse(
-            sample.Content.Contains("Musoq.Evaluator.Tables.Table windowSourceTable", StringComparison.Ordinal),
+            sample.Content.Contains("Musoq.Runtime.Tables.Table windowSourceTable", StringComparison.Ordinal),
             sample.FileName
         );
     }
@@ -219,7 +219,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         );
         Assert.IsFalse(
             sample.Content.Contains(
-                "EvaluationHelper.CreateAsOfIndex<Musoq.Evaluator.Tables.Row>",
+                "EvaluationHelper.CreateAsOfIndex<Musoq.Runtime.Tables.Row>",
                 StringComparison.Ordinal
             ),
             sample.FileName

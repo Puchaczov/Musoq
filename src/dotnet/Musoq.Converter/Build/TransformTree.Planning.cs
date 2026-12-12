@@ -9,6 +9,7 @@ using Musoq.Evaluator.IR.Planning.Printing;
 using Musoq.Evaluator.Visitors.Helpers.CteDependencyGraph;
 using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Nodes;
+using Musoq.Runtime;
 using Musoq.Schema;
 using Musoq.Schema.Optimization;
 using PlanningContext = Musoq.Evaluator.IR.Planning.PlanningContext;

@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator.Exceptions;
+using Musoq.Runtime.Exceptions;
 using static Musoq.Evaluator.Tests.LibraryExecutionAggregateQueryTestsFixtures;
 
 namespace Musoq.Evaluator.Tests;

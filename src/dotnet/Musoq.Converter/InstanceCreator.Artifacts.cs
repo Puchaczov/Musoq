@@ -9,6 +9,7 @@ using Musoq.Evaluator;
 using Musoq.Evaluator.IR.CodeGeneration;
 using Musoq.Parser;
 using Musoq.Parser.Diagnostics;
+using Musoq.Runtime;
 using Musoq.Schema;
 using Musoq.Targets.CSharpClr;
 

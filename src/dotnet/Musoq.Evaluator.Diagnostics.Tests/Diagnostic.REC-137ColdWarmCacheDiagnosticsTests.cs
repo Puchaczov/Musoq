@@ -140,7 +140,7 @@ public sealed class DiagnosticRec137ColdWarmCacheDiagnosticsTests
 
             provider.EnumVersion = 2;
             provider.DriftAtExecution = true;
-            var staleException = Assert.Throws<global::Musoq.Evaluator.Exceptions.QueryExecutionException>(() =>
+            var staleException = Assert.Throws<global::Musoq.Runtime.Exceptions.QueryExecutionException>(() =>
             {
                 using var table = first.CompiledQuery!.Run();
                 _ = table[0];

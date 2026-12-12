@@ -39,7 +39,7 @@ namespace GeneratedSample_Q357_StructuredExplicitNullDescription
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
-    using Musoq.Evaluator.Tables;
+    using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
     using Musoq.Schema.DataSources;
     using System.Linq;

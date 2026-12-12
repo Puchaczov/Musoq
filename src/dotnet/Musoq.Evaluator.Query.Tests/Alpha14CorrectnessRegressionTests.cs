@@ -11,6 +11,7 @@ using Musoq.Evaluator.IR.Execution;
 using Musoq.Evaluator.Tests.Schema.Basic;
 using Musoq.Evaluator.Tests.Schema.SourcePlanning;
 using Musoq.Parser.Diagnostics;
+using Musoq.Runtime.Exceptions;
 using Musoq.Schema;
 using Musoq.Schema.Exceptions;
 using Musoq.Tests.Common;

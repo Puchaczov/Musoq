@@ -1,5 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
     <ItemGroup>
+        <ProjectReference Include="..\Musoq.Runtime\Musoq.Runtime.csproj" />
         <ProjectReference Include="..\Musoq.Converter\Musoq.Converter.csproj" />
         <ProjectReference Include="..\Musoq.Evaluator\Musoq.Evaluator.csproj" />
         <ProjectReference Include="..\Musoq.Schema\Musoq.Schema.csproj" />

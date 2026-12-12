@@ -9,9 +9,9 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Converter;
-using Musoq.Evaluator.Tables;
 using Musoq.Evaluator.Tests.Architecture;
 using Musoq.Evaluator.Tests.Schema.Basic;
+using Musoq.Runtime.Tables;
 using Musoq.Schema;
 using Musoq.Tests.Common;
 

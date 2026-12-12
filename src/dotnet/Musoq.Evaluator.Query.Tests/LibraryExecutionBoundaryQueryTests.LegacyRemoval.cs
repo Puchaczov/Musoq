@@ -98,7 +98,7 @@ public sealed partial class LibraryExecutionBoundaryQueryTests
     [TestMethod]
     public void RowContract_ShouldRequireConcreteVisitationWithoutAValuesBridge()
     {
-        Assert.IsNull(typeof(Musoq.Evaluator.Tables.Row).GetProperty("Values"));
-        Assert.IsTrue(typeof(Musoq.Evaluator.Tables.Row).GetMethod("VisitColumns")!.IsAbstract);
+        Assert.IsNull(typeof(Musoq.Runtime.Tables.Row).GetProperty("Values"));
+        Assert.IsTrue(typeof(Musoq.Runtime.Tables.Row).GetMethod("VisitColumns")!.IsAbstract);
     }
 }

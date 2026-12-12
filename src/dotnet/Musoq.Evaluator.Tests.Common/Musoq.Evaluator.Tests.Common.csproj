@@ -13,6 +13,7 @@
     </ItemGroup>
     <ItemGroup>
         <Compile Remove="Fixtures\ExternalContracts\**;Fixtures\ExternalRows\**" />
+        <ProjectReference Include="..\Musoq.Runtime\Musoq.Runtime.csproj" />
         <ProjectReference Include="..\Musoq.Converter\Musoq.Converter.csproj" />
         <ProjectReference Include="..\Musoq.Evaluator\Musoq.Evaluator.csproj" />
         <ProjectReference Include="..\Musoq.Parser\Musoq.Parser.csproj" />

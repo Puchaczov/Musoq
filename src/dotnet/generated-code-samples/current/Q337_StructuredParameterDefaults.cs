@@ -67,7 +67,7 @@ namespace GeneratedSample_Q337_StructuredParameterDefaults
     using Musoq.Schema.StructuralInputs;
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
-    using Musoq.Evaluator.Tables;
+    using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
     using Musoq.Evaluator.Runtime;
     using Musoq.Schema.DataSources;
@@ -259,13 +259,13 @@ namespace GeneratedSample_Q337_StructuredParameterDefaults
             {
                 throw;
             }
-            catch (global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException)
+            catch (global::Musoq.Runtime.Exceptions.ScriptParameterBindingException)
             {
                 throw;
             }
             catch (Exception exception)
             {
-                throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.TypeMismatch(name, typeof(__musoqStructuralCarrier_0_a[]), typeof(System.Text.Json.JsonElement), exception);
+                throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.TypeMismatch(name, typeof(__musoqStructuralCarrier_0_a[]), typeof(System.Text.Json.JsonElement), exception);
             }
         }
 
@@ -287,13 +287,13 @@ namespace GeneratedSample_Q337_StructuredParameterDefaults
             {
                 throw;
             }
-            catch (global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException)
+            catch (global::Musoq.Runtime.Exceptions.ScriptParameterBindingException)
             {
                 throw;
             }
             catch (Exception exception)
             {
-                throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.TypeMismatch(name, typeof(int[]), typeof(System.Text.Json.JsonElement), exception);
+                throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.TypeMismatch(name, typeof(int[]), typeof(System.Text.Json.JsonElement), exception);
             }
         }
 
@@ -317,13 +317,13 @@ namespace GeneratedSample_Q337_StructuredParameterDefaults
             {
                 throw;
             }
-            catch (global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException)
+            catch (global::Musoq.Runtime.Exceptions.ScriptParameterBindingException)
             {
                 throw;
             }
             catch (Exception exception)
             {
-                throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.TypeMismatch(name, typeof(int? []), typeof(System.Text.Json.JsonElement), exception);
+                throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.TypeMismatch(name, typeof(int? []), typeof(System.Text.Json.JsonElement), exception);
             }
         }
 
@@ -388,7 +388,7 @@ namespace GeneratedSample_Q337_StructuredParameterDefaults
         {
             state.ReserveNode(depth);
             if (value.ValueKind != System.Text.Json.JsonValueKind.Array)
-                throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.TypeMismatch(path, typeof(__musoqStructuralCarrier_0_a[]), typeof(System.Text.Json.JsonElement));
+                throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.TypeMismatch(path, typeof(__musoqStructuralCarrier_0_a[]), typeof(System.Text.Json.JsonElement));
             var count = value.GetArrayLength();
             state.EnsureCollectionLowerBound(count);
             var result = new __musoqStructuralCarrier_0_a[count];
@@ -403,11 +403,11 @@ namespace GeneratedSample_Q337_StructuredParameterDefaults
             TypedParameterJsonReader.ValidateFields(value, __musoqDecodeTypedJson_0_element_fields, path);
             var(present0, input0) = TypedParameterJsonReader.FindField(value, "Id");
             if (!present0)
-                throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.MissingRequired(path + ".Id");
+                throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.MissingRequired(path + ".Id");
             string field0 = present0 ? __musoqDecodeTypedJson_0_element_0(input0, state, depth + 1, path + ".Id") : default(string);
             var(present1, input1) = TypedParameterJsonReader.FindField(value, "Pattern");
             if (!present1)
-                throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.MissingRequired(path + ".Pattern");
+                throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.MissingRequired(path + ".Pattern");
             string field1 = present1 ? __musoqDecodeTypedJson_0_element_1(input1, state, depth + 1, path + ".Pattern") : default(string);
             var(present2, input2) = TypedParameterJsonReader.FindField(value, "Mode");
             if (!present2)
@@ -459,7 +459,7 @@ namespace GeneratedSample_Q337_StructuredParameterDefaults
         {
             state.ReserveNode(depth);
             if (value.ValueKind != System.Text.Json.JsonValueKind.Array)
-                throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.TypeMismatch(path, typeof(int[]), typeof(System.Text.Json.JsonElement));
+                throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.TypeMismatch(path, typeof(int[]), typeof(System.Text.Json.JsonElement));
             var count = value.GetArrayLength();
             state.EnsureCollectionLowerBound(count);
             var result = new int[count];
@@ -473,7 +473,7 @@ namespace GeneratedSample_Q337_StructuredParameterDefaults
             state.ReserveNode(depth);
             if (value.ValueKind == System.Text.Json.JsonValueKind.Null)
             {
-                throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.NullNotAllowed(path, typeof(int));
+                throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.NullNotAllowed(path, typeof(int));
             }
 
             var result = value.GetInt32();
@@ -484,7 +484,7 @@ namespace GeneratedSample_Q337_StructuredParameterDefaults
         {
             state.ReserveNode(depth);
             if (value.ValueKind != System.Text.Json.JsonValueKind.Array)
-                throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.TypeMismatch(path, typeof(int? []), typeof(System.Text.Json.JsonElement));
+                throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.TypeMismatch(path, typeof(int? []), typeof(System.Text.Json.JsonElement));
             var count = value.GetArrayLength();
             state.EnsureCollectionLowerBound(count);
             var result = new int? [count];
@@ -530,18 +530,18 @@ namespace GeneratedSample_Q337_StructuredParameterDefaults
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.PatternId = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.MatchText = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.PatternId = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.MatchText = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
                 });
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.PatternId),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.MatchText),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.PatternId),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.MatchText),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
             public override bool HasColumn(string name) => name switch
@@ -553,8 +553,8 @@ namespace GeneratedSample_Q337_StructuredParameterDefaults
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.PatternId, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this.MatchText, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.PatternId, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.MatchText, ref visitor);
             }
         }
 

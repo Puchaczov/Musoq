@@ -84,7 +84,7 @@ namespace GeneratedSample_Q302_SpecBinaryPrimitiveEndianMatrix
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
-    using Musoq.Evaluator.Tables;
+    using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
     using Musoq.Evaluator.Runtime;
     using Musoq.Schema.DataSources;
@@ -269,25 +269,25 @@ namespace GeneratedSample_Q302_SpecBinaryPrimitiveEndianMatrix
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.LittleInt = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.BigInt = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<int, T>(value)),
-                    2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, short>(this.LittleShort = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<short, T>(value)),
-                    3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, short>(this.BigShort = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<short, T>(value)),
-                    4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, float>(this.LittleFloat = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<float, T>(value)),
-                    5 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, double>(this.LittleDouble = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<double, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.LittleInt = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.BigInt = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
+                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, short>(this.LittleShort = global::Musoq.Runtime.Tables.TypedColumnRead.Read<short, T>(value)),
+                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, short>(this.BigShort = global::Musoq.Runtime.Tables.TypedColumnRead.Read<short, T>(value)),
+                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, float>(this.LittleFloat = global::Musoq.Runtime.Tables.TypedColumnRead.Read<float, T>(value)),
+                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double>(this.LittleDouble = global::Musoq.Runtime.Tables.TypedColumnRead.Read<double, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))});
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.LittleInt),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.BigInt),
-                2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, short>(this.LittleShort),
-                3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, short>(this.BigShort),
-                4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, float>(this.LittleFloat),
-                5 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, double>(this.LittleDouble),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.LittleInt),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.BigInt),
+                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, short>(this.LittleShort),
+                3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, short>(this.BigShort),
+                4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, float>(this.LittleFloat),
+                5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double>(this.LittleDouble),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
             public override bool HasColumn(string name) => name switch
             {
@@ -301,12 +301,12 @@ namespace GeneratedSample_Q302_SpecBinaryPrimitiveEndianMatrix
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.LittleInt, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this.BigInt, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(2, this.LittleShort, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(3, this.BigShort, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(4, this.LittleFloat, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(5, this.LittleDouble, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.LittleInt, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.BigInt, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.LittleShort, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(3, this.BigShort, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(4, this.LittleFloat, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(5, this.LittleDouble, ref visitor);
             }
         }
     }

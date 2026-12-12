@@ -258,7 +258,7 @@ public sealed class EnumQueryScopedRowTests
         provider.Schema.DriftAtExecution = true;
 
         using var table = build.CompiledQuery!.Run();
-        var exception = Assert.Throws<global::Musoq.Evaluator.Exceptions.QueryExecutionException>(() => _ = table[0]);
+        var exception = Assert.Throws<global::Musoq.Runtime.Exceptions.QueryExecutionException>(() => _ = table[0]);
         Assert.AreEqual(
             global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7010_DataSourceOpenFailed,
             exception.Envelope!.Code

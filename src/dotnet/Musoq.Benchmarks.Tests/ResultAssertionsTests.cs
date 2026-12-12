@@ -1,6 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Benchmarks.Scenarios;
-using Musoq.Evaluator.Tables;
+using Musoq.Runtime.Tables;
 using Musoq.Schema;
 
 namespace Musoq.Benchmarks.Tests;

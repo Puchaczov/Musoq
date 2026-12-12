@@ -427,7 +427,7 @@ public sealed class TableColumnReadModifierDatasourceTests : BasicEntityTestBase
         Assert.IsFalse(sourceColumnRef.ReadModifiers.ContainsKey(ColumnReadModifiers.Trim));
     }
 
-    private Tables.Table Run(string query, IReadOnlyList<IReadOnlyDictionary<string, object?>> rows)
+    private Musoq.Runtime.Tables.Table Run(string query, IReadOnlyList<IReadOnlyDictionary<string, object?>> rows)
     {
         return CreateAndRunVirtualMachine(query, schemaProvider: new ReadModifiersSchemaProvider(rows)).Run();
     }

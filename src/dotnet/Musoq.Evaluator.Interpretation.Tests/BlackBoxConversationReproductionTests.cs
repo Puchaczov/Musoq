@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text.Json;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Converter;
-using Musoq.Evaluator.Tables;
+using Musoq.Runtime.Tables;
 
 namespace Musoq.Evaluator.Tests;
 

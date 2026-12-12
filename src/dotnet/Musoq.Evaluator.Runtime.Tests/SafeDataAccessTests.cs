@@ -1,6 +1,6 @@
 using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Musoq.Evaluator.Tables;
+using Musoq.Runtime.Tables;
 using Musoq.Schema;
 
 namespace Musoq.Evaluator.Tests;
@@ -16,7 +16,7 @@ public partial class SafeDataAccessTests : Musoq.Evaluator.Tests.Schema.Generic.
     private static ISchemaTable CreateVariableTable(ISchemaColumn[] columns, Type? metadata = null)
     {
         var type =
-            typeof(Table).Assembly.GetType("Musoq.Evaluator.Tables.VariableTable")
+            typeof(Table).Assembly.GetType("Musoq.Runtime.Tables.VariableTable")
             ?? throw new InvalidOperationException("VariableTable type was not found.");
         return (ISchemaTable)(
             Activator.CreateInstance(type, columns, metadata)

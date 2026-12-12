@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Musoq.Evaluator.Tables;
+using Musoq.Runtime.Tables;
 
 namespace Musoq.Evaluator.Tests;
 
 /// <summary>
-///     Comprehensive tests for Musoq.Evaluator.Tables classes
+///     Comprehensive tests for Musoq.Runtime.Tables classes
 /// </summary>
 [TestClass]
 public class TablesTests

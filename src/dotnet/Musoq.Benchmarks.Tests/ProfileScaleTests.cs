@@ -39,7 +39,7 @@ public sealed class ProfileScaleTests
         Assert.AreEqual(expectedSum, result.Sum, id);
     }
 
-    private static (long Rows, long Sum) Consume(Musoq.Evaluator.Tables.Table table)
+    private static (long Rows, long Sum) Consume(Musoq.Runtime.Tables.Table table)
     {
         var visitor = new IdSumVisitor();
         long count = 0;

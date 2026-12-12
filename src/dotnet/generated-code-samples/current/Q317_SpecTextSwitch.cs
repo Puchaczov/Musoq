@@ -76,7 +76,7 @@ namespace GeneratedSample_Q317_SpecTextSwitch
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
-    using Musoq.Evaluator.Tables;
+    using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
     using Musoq.Evaluator.Runtime;
     using Musoq.Schema.DataSources;
@@ -278,17 +278,17 @@ namespace GeneratedSample_Q317_SpecTextSwitch
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, object>(this.c_Content_Key = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<object, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, object>(this.c_Content_Text = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<object, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, object>(this.c_Content_Key = global::Musoq.Runtime.Tables.TypedColumnRead.Read<object, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, object>(this.c_Content_Text = global::Musoq.Runtime.Tables.TypedColumnRead.Read<object, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))});
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, object>(this.c_Content_Key),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, object>(this.c_Content_Text),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, object>(this.c_Content_Key),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, object>(this.c_Content_Text),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
             public override bool HasColumn(string name) => name switch
             {
@@ -302,8 +302,8 @@ namespace GeneratedSample_Q317_SpecTextSwitch
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.c_Content_Key, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this.c_Content_Text, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.c_Content_Key, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.c_Content_Text, ref visitor);
             }
         }
     }

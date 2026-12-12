@@ -73,7 +73,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.DoesNotContain("__columnIndexes.TryGetValue(name, out var columnIndex)", sample);
         Assert.DoesNotContain("public override object this[string name]", sample);
         Assert.Contains("public override void AssignValue<T>(int columnNumber, T value)", sample);
-        Assert.Contains("this.C01 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<int, T>(value)", sample);
+        Assert.Contains("this.C01 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)", sample);
         Assert.DoesNotContain("Action<ResultRow0, object>[]", sample);
         Assert.IsFalse(
             sample.Contains("private static int GetColumnIndex(string name) => name switch", StringComparison.Ordinal)
@@ -341,7 +341,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
 
                 if (
                     generatedCode.Contains("CreateAsOfIndex<Row", StringComparison.Ordinal)
-                    || generatedCode.Contains("CreateAsOfIndex<Musoq.Evaluator.Tables.Row", StringComparison.Ordinal)
+                    || generatedCode.Contains("CreateAsOfIndex<Musoq.Runtime.Tables.Row", StringComparison.Ordinal)
                 )
                 {
                     reasons.Add("row-backed ASOF CTE index");

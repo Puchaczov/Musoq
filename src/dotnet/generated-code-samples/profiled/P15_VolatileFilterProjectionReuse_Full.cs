@@ -58,7 +58,7 @@ namespace GeneratedSample_P15_VolatileFilterProjectionReuse_Full
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
     using Musoq.Evaluator.Diagnostics;
-    using Musoq.Evaluator.Tables;
+    using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
     using Musoq.Evaluator.Runtime;
     using Musoq.Schema.DataSources;
@@ -358,18 +358,18 @@ namespace GeneratedSample_P15_VolatileFilterProjectionReuse_Full
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.VolatileValue = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.Value = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<int, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.VolatileValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Value = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
                 });
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.VolatileValue),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.Value),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.VolatileValue),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Value),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
             public override bool HasColumn(string name) => name switch
@@ -381,8 +381,8 @@ namespace GeneratedSample_P15_VolatileFilterProjectionReuse_Full
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.VolatileValue, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this.Value, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.VolatileValue, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.Value, ref visitor);
             }
         }
     }

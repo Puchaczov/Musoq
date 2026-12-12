@@ -7,7 +7,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Converter.Tests.Components;
 using Musoq.Converter.Tests.Schema;
 using Musoq.Evaluator;
-using Musoq.Evaluator.Tables;
+using Musoq.Runtime.Tables;
 using static Musoq.Converter.Tests.TwoModeTestFixtures;
 using NameDto = Musoq.Converter.Tests.TwoModeTestFixtures.NameDto;
 using Person = Musoq.Converter.Tests.TwoModeTestFixtures.Person;

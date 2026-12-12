@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Musoq.Evaluator.Helpers;
 using Musoq.Evaluator.IR.Logical.Nodes;
-using Musoq.Evaluator.Tables;
+using Musoq.Runtime.Tables;
 
 namespace Musoq.Targets.CSharpClr;
 

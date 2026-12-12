@@ -64,7 +64,7 @@ namespace GeneratedSample_Q168_IsDistinctFromNullSafeComparison
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
-    using Musoq.Evaluator.Tables;
+    using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
     using Musoq.Evaluator.Runtime;
     using Musoq.Schema.DataSources;
@@ -171,20 +171,20 @@ namespace GeneratedSample_Q168_IsDistinctFromNullSafeComparison
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.Label = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, bool>(this.IsDifferent = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<bool, T>(value)),
-                    2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, bool>(this.IsSame = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<bool, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Label = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.IsDifferent = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool, T>(value)),
+                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.IsSame = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
                 });
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.Label),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, bool>(this.IsDifferent),
-                2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, bool>(this.IsSame),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Label),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.IsDifferent),
+                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.IsSame),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
             public override bool HasColumn(string name) => name switch
@@ -197,9 +197,9 @@ namespace GeneratedSample_Q168_IsDistinctFromNullSafeComparison
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.Label, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this.IsDifferent, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(2, this.IsSame, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Label, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.IsDifferent, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.IsSame, ref visitor);
             }
         }
 
@@ -219,20 +219,20 @@ namespace GeneratedSample_Q168_IsDistinctFromNullSafeComparison
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.Label = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int?>(this.LeftValue = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<int?, T>(value)),
-                    2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int?>(this.RightValue = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<int?, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Label = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.LeftValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int?, T>(value)),
+                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.RightValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int?, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
                 });
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.Label),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int?>(this.LeftValue),
-                2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int?>(this.RightValue),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Label),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.LeftValue),
+                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.RightValue),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
             public override bool HasColumn(string name) => name switch
@@ -245,9 +245,9 @@ namespace GeneratedSample_Q168_IsDistinctFromNullSafeComparison
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.Label, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this.LeftValue, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(2, this.RightValue, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Label, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.LeftValue, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.RightValue, ref visitor);
             }
         }
     }

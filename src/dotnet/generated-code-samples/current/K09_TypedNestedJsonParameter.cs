@@ -57,7 +57,7 @@ namespace GeneratedSample_K09_TypedNestedJsonParameter
     using Musoq.Schema.StructuralInputs;
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
-    using Musoq.Evaluator.Tables;
+    using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
     using Musoq.Evaluator.Runtime;
     using Musoq.Schema.DataSources;
@@ -240,13 +240,13 @@ namespace GeneratedSample_K09_TypedNestedJsonParameter
             {
                 throw;
             }
-            catch (global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException)
+            catch (global::Musoq.Runtime.Exceptions.ScriptParameterBindingException)
             {
                 throw;
             }
             catch (Exception exception)
             {
-                throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.TypeMismatch(name, typeof(__musoqStructuralCarrier_0_root), typeof(System.Text.Json.JsonElement), exception);
+                throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.TypeMismatch(name, typeof(__musoqStructuralCarrier_0_root), typeof(System.Text.Json.JsonElement), exception);
             }
         }
 
@@ -298,15 +298,15 @@ namespace GeneratedSample_K09_TypedNestedJsonParameter
             TypedParameterJsonReader.ValidateFields(value, __musoqDecodeTypedJson_0__fields, path);
             var(present0, input0) = TypedParameterJsonReader.FindField(value, "Enabled");
             if (!present0)
-                throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.MissingRequired(path + ".Enabled");
+                throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.MissingRequired(path + ".Enabled");
             bool field0 = present0 ? __musoqDecodeTypedJson_0_0(input0, state, depth + 1, path + ".Enabled") : default(bool);
             var(present1, input1) = TypedParameterJsonReader.FindField(value, "Codes");
             if (!present1)
-                throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.MissingRequired(path + ".Codes");
+                throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.MissingRequired(path + ".Codes");
             int[] field1 = present1 ? __musoqDecodeTypedJson_0_1(input1, state, depth + 1, path + ".Codes") : default(int[]);
             var(present2, input2) = TypedParameterJsonReader.FindField(value, "window");
             if (!present2)
-                throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.MissingRequired(path + ".window");
+                throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.MissingRequired(path + ".window");
             __musoqStructuralCarrier_0_2 field2 = present2 ? __musoqDecodeTypedJson_0_2(input2, state, depth + 1, path + ".window") : default(__musoqStructuralCarrier_0_2);
             return new __musoqStructuralCarrier_0_root(field0, field1, field2, (present0 ? 1UL : 0UL) | (present1 ? 2UL : 0UL) | (present2 ? 4UL : 0UL));
         }
@@ -316,7 +316,7 @@ namespace GeneratedSample_K09_TypedNestedJsonParameter
             state.ReserveNode(depth);
             if (value.ValueKind == System.Text.Json.JsonValueKind.Null)
             {
-                throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.NullNotAllowed(path, typeof(bool));
+                throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.NullNotAllowed(path, typeof(bool));
             }
 
             var result = value.GetBoolean();
@@ -327,7 +327,7 @@ namespace GeneratedSample_K09_TypedNestedJsonParameter
         {
             state.ReserveNode(depth);
             if (value.ValueKind != System.Text.Json.JsonValueKind.Array)
-                throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.TypeMismatch(path, typeof(int[]), typeof(System.Text.Json.JsonElement));
+                throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.TypeMismatch(path, typeof(int[]), typeof(System.Text.Json.JsonElement));
             var count = value.GetArrayLength();
             state.EnsureCollectionLowerBound(count);
             var result = new int[count];
@@ -341,7 +341,7 @@ namespace GeneratedSample_K09_TypedNestedJsonParameter
             state.ReserveNode(depth);
             if (value.ValueKind == System.Text.Json.JsonValueKind.Null)
             {
-                throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.NullNotAllowed(path, typeof(int));
+                throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.NullNotAllowed(path, typeof(int));
             }
 
             var result = value.GetInt32();
@@ -354,7 +354,7 @@ namespace GeneratedSample_K09_TypedNestedJsonParameter
             TypedParameterJsonReader.ValidateFields(value, __musoqDecodeTypedJson_0_2_fields, path);
             var(present0, input0) = TypedParameterJsonReader.FindField(value, "Before");
             if (!present0)
-                throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.MissingRequired(path + ".Before");
+                throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.MissingRequired(path + ".Before");
             int field0 = present0 ? __musoqDecodeTypedJson_0_2_0(input0, state, depth + 1, path + ".Before") : default(int);
             var(present1, input1) = TypedParameterJsonReader.FindField(value, "After");
             if (!present1)
@@ -368,7 +368,7 @@ namespace GeneratedSample_K09_TypedNestedJsonParameter
             state.ReserveNode(depth);
             if (value.ValueKind == System.Text.Json.JsonValueKind.Null)
             {
-                throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.NullNotAllowed(path, typeof(int));
+                throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.NullNotAllowed(path, typeof(int));
             }
 
             var result = value.GetInt32();
@@ -380,7 +380,7 @@ namespace GeneratedSample_K09_TypedNestedJsonParameter
             state.ReserveNode(depth);
             if (value.ValueKind == System.Text.Json.JsonValueKind.Null)
             {
-                throw global::Musoq.Evaluator.Exceptions.ScriptParameterBindingException.NullNotAllowed(path, typeof(int));
+                throw global::Musoq.Runtime.Exceptions.ScriptParameterBindingException.NullNotAllowed(path, typeof(int));
             }
 
             var result = value.GetInt32();
@@ -408,20 +408,20 @@ namespace GeneratedSample_K09_TypedNestedJsonParameter
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, bool>(this.Enabled = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<bool, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.Before = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<int, T>(value)),
-                    2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.After = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<int, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.Enabled = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Before = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
+                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.After = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
                 });
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, bool>(this.Enabled),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.Before),
-                2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.After),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.Enabled),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Before),
+                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.After),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
             public override bool HasColumn(string name) => name switch
@@ -434,9 +434,9 @@ namespace GeneratedSample_K09_TypedNestedJsonParameter
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.Enabled, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this.Before, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(2, this.After, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Enabled, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.Before, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.After, ref visitor);
             }
         }
 

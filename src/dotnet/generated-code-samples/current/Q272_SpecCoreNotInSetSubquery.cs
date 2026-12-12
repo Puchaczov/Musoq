@@ -201,7 +201,7 @@ namespace GeneratedSample_Q272_SpecCoreNotInSetSubquery
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
-    using Musoq.Evaluator.Tables;
+    using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
     using Musoq.Evaluator.Runtime;
     using Musoq.Schema.DataSources;
@@ -359,7 +359,7 @@ namespace GeneratedSample_Q272_SpecCoreNotInSetSubquery
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private static void AppendLeftJoinRows(IEnumerable<IReadOnlyList<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>> rows, HashSet<string> join_0_a__sq_1Table_sq_1Keys, Musoq.Evaluator.Tables.Table join_0_a__sq_1Table, CancellationToken token)
+        private static void AppendLeftJoinRows(IEnumerable<IReadOnlyList<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>> rows, HashSet<string> join_0_a__sq_1Table_sq_1Keys, Musoq.Runtime.Tables.Table join_0_a__sq_1Table, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
             foreach (var aChunk in rows)
@@ -445,7 +445,7 @@ namespace GeneratedSample_Q272_SpecCoreNotInSetSubquery
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private static void AppendLeftJoinRows1(IEnumerable<Musoq.Evaluator.Tables.Row> rows, HashSet<int> join_0_a__sq_1__sq_2Table_sq_2Keys, Musoq.Evaluator.Tables.Table join_0_a__sq_1__sq_2Table, CancellationToken token)
+        private static void AppendLeftJoinRows1(IEnumerable<Musoq.Runtime.Tables.Row> rows, HashSet<int> join_0_a__sq_1__sq_2Table_sq_2Keys, Musoq.Runtime.Tables.Table join_0_a__sq_1__sq_2Table, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
             foreach (join_0_a__sq_1Row0 join_0_a__sq_1 in rows)
@@ -466,7 +466,7 @@ namespace GeneratedSample_Q272_SpecCoreNotInSetSubquery
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private static void AppendLeftJoinRows2(IEnumerable<Musoq.Evaluator.Tables.Row> rows, HashSet<int?> join_0_a__sq_1__sq_2__sq_3Table_sq_3Keys, Musoq.Evaluator.Tables.Table join_0_a__sq_1__sq_2__sq_3Table, CancellationToken token)
+        private static void AppendLeftJoinRows2(IEnumerable<Musoq.Runtime.Tables.Row> rows, HashSet<int?> join_0_a__sq_1__sq_2__sq_3Table_sq_3Keys, Musoq.Runtime.Tables.Table join_0_a__sq_1__sq_2__sq_3Table, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
             foreach (join_0_a__sq_1__sq_2Row0 join_0_a__sq_1__sq_2 in rows)
@@ -785,16 +785,16 @@ namespace GeneratedSample_Q272_SpecCoreNotInSetSubquery
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, long>(this.NotMemberCount = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<long, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.NotMemberCount = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
                 });
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, long>(this.NotMemberCount),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.NotMemberCount),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
             public override bool HasColumn(string name) => name switch
@@ -805,7 +805,7 @@ namespace GeneratedSample_Q272_SpecCoreNotInSetSubquery
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.NotMemberCount, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.NotMemberCount, ref visitor);
             }
         }
 
@@ -821,16 +821,16 @@ namespace GeneratedSample_Q272_SpecCoreNotInSetSubquery
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.a_City = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.a_City = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
                 });
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.a_City),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.a_City),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
             public override bool HasColumn(string name) => name switch
@@ -843,7 +843,7 @@ namespace GeneratedSample_Q272_SpecCoreNotInSetSubquery
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.a_City, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.a_City, ref visitor);
             }
         }
 
@@ -859,16 +859,16 @@ namespace GeneratedSample_Q272_SpecCoreNotInSetSubquery
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.a_City = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.a_City = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
                 });
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.a_City),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.a_City),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
             public override bool HasColumn(string name) => name switch
@@ -881,7 +881,7 @@ namespace GeneratedSample_Q272_SpecCoreNotInSetSubquery
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.a_City, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.a_City, ref visitor);
             }
         }
 
@@ -899,18 +899,18 @@ namespace GeneratedSample_Q272_SpecCoreNotInSetSubquery
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.a_City = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int?>(this._sq_3__sq_3_key = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<int?, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.a_City = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this._sq_3__sq_3_key = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int?, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
                 });
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.a_City),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int?>(this._sq_3__sq_3_key),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.a_City),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this._sq_3__sq_3_key),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
             public override bool HasColumn(string name) => name switch
@@ -926,8 +926,8 @@ namespace GeneratedSample_Q272_SpecCoreNotInSetSubquery
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.a_City, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this._sq_3__sq_3_key, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.a_City, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this._sq_3__sq_3_key, ref visitor);
             }
         }
     }

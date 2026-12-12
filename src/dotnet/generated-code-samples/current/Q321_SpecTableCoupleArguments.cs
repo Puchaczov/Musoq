@@ -145,7 +145,7 @@ namespace GeneratedSample_Q321_SpecTableCoupleArguments
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
-    using Musoq.Evaluator.Tables;
+    using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
     using Musoq.Evaluator.Runtime;
     using Musoq.Schema.DataSources;
@@ -215,7 +215,7 @@ namespace GeneratedSample_Q321_SpecTableCoupleArguments
             Action<string, QueryPhase> OnPhaseChanged = this.OnPhaseChanged;
             try
             {
-                var _tableResults = new Musoq.Evaluator.Tables.Table[2];
+                var _tableResults = new Musoq.Runtime.Tables.Table[2];
                 var _cteRowResults = new CteRowResults();
                 var __musoqExecutionState = ExecutionState.Capture(TypedParameters);
                 var paramLabel = ScriptParameterBinder.GetOptional<string>(__musoqExecutionState, "label", "parameter");
@@ -292,7 +292,7 @@ namespace GeneratedSample_Q321_SpecTableCoupleArguments
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private static List<Cte0Row0> BuildCte0(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Evaluator.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged, Musoq.Evaluator.Tables.Table[] _tableResults, CteRowResults _cteRowResults)
+        private static List<Cte0Row0> BuildCte0(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Evaluator.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged, Musoq.Runtime.Tables.Table[] _tableResults, CteRowResults _cteRowResults)
         {
             OnPhaseChanged("compiled:cte0", QueryPhase.Begin);
             try
@@ -362,7 +362,7 @@ namespace GeneratedSample_Q321_SpecTableCoupleArguments
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private static List<Statement0Row0> BuildCte1(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Evaluator.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged, Musoq.Evaluator.Tables.Table[] _tableResults, CteRowResults _cteRowResults, string paramLabel)
+        private static List<Statement0Row0> BuildCte1(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Evaluator.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged, Musoq.Runtime.Tables.Table[] _tableResults, CteRowResults _cteRowResults, string paramLabel)
         {
             OnPhaseChanged("compiled:cte1", QueryPhase.Begin);
             try
@@ -517,24 +517,24 @@ namespace GeneratedSample_Q321_SpecTableCoupleArguments
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.First = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.Second = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<int, T>(value)),
-                    2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.First_1 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
-                    3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.Second_1 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<int, T>(value)),
-                    4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.Text = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.First = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Second = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
+                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.First_1 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
+                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Second_1 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
+                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Text = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
                 });
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.First),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.Second),
-                2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.First_1),
-                3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.Second_1),
-                4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.Text),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.First),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Second),
+                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.First_1),
+                3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Second_1),
+                4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Text),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
             public override bool HasColumn(string name) => name switch
@@ -549,11 +549,11 @@ namespace GeneratedSample_Q321_SpecTableCoupleArguments
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.First, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this.Second, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(2, this.First_1, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(3, this.Second_1, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(4, this.Text, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.First, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.Second, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.First_1, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(3, this.Second_1, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(4, this.Text, ref visitor);
             }
         }
 

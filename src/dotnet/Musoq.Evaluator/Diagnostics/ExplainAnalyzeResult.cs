@@ -1,4 +1,4 @@
-using Musoq.Evaluator.Tables;
+using Musoq.Runtime.Tables;
 
 namespace Musoq.Evaluator.Diagnostics;
 

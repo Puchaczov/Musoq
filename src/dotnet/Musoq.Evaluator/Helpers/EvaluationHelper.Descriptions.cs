@@ -5,8 +5,8 @@ using System.Text.RegularExpressions;
 using System.Xml;
 using Musoq.Evaluator.Exceptions;
 using Musoq.Evaluator.Runtime;
-using Musoq.Evaluator.Tables;
 using Musoq.Parser;
+using Musoq.Runtime.Tables;
 using Musoq.Schema;
 
 namespace Musoq.Evaluator.Helpers;

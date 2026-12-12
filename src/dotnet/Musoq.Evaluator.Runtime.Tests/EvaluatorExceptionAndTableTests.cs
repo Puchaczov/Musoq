@@ -1,7 +1,7 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator.Exceptions;
-using Musoq.Evaluator.Tables;
 using Musoq.Parser.Nodes;
+using Musoq.Runtime.Tables;
 
 namespace Musoq.Evaluator.Tests;
 

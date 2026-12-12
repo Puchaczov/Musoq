@@ -1,10 +1,10 @@
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Musoq.Evaluator.Tables;
 using Musoq.Evaluator.Tests.Schema.Generic;
 using Musoq.Evaluator.Tests.Schema.LibraryExecution;
 using Musoq.Plugins;
 using Musoq.Plugins.Attributes;
+using Musoq.Runtime.Tables;
 
 namespace Musoq.Evaluator.Tests;
 
@@ -66,7 +66,7 @@ public sealed class LibraryExecutionNativeContextQueryTests : GenericEntityTestB
         var rows = table.Select(row => (row.GetValue<int>(0), row.GetValue<bool>(1))).ToArray();
         CollectionAssert.AreEqual(new[] { (0, true), (1, true) }, rows);
         Assert.IsNull(typeof(Row).GetProperty("Contexts"));
-        Assert.IsNull(typeof(Row).Assembly.GetType("Musoq.Evaluator.Tables.ContextMaterializer"));
+        Assert.IsNull(typeof(Row).Assembly.GetType("Musoq.Runtime.Tables.ContextMaterializer"));
     }
 
     public sealed record ContextEntity(int Id)

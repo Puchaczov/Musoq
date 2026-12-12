@@ -72,7 +72,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
     {
         var sql = $$"""select case when o.K=1 then {{expression}} else null end as M from values {(K:1)} o""";
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        var failure = Assert.Throws<Musoq.Evaluator.Exceptions.QueryExecutionException>(() =>
+        var failure = Assert.Throws<Musoq.Runtime.Exceptions.QueryExecutionException>(() =>
             _ = query.Run(TestContext.CancellationToken).Count
         );
         MusoqExceptionAssertions.AssertRuntimeError(
@@ -206,7 +206,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
     {
         var sql = $$"""select {{expression}} as V from values {(K:1)} o""";
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        var failure = Assert.Throws<Musoq.Evaluator.Exceptions.QueryExecutionException>(() =>
+        var failure = Assert.Throws<Musoq.Runtime.Exceptions.QueryExecutionException>(() =>
             _ = query.Run(TestContext.CancellationToken).Count
         );
         MusoqExceptionAssertions.AssertRuntimeError(

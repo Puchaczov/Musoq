@@ -204,7 +204,7 @@ public class PairedInequalityJoinTests : BasicEntityTestBase
             using var result = compiled.Run();
             _ = result.Count;
         });
-        Assert.IsInstanceOfType<Musoq.Evaluator.Exceptions.ReversedIntervalException>(error.GetBaseException());
+        Assert.IsInstanceOfType<Musoq.Runtime.Exceptions.ReversedIntervalException>(error.GetBaseException());
     }
 
     [TestMethod]

@@ -7,6 +7,7 @@ using Musoq.Evaluator.Exceptions;
 using Musoq.Evaluator.IR.Execution;
 using Musoq.Evaluator.IR.Physical;
 using Musoq.Evaluator.Tests.Schema.Basic;
+using Musoq.Runtime.Exceptions;
 
 namespace Musoq.Evaluator.Tests;
 

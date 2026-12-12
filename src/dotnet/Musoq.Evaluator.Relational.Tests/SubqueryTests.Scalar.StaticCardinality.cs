@@ -15,7 +15,7 @@ public partial class SubqueryTests
     public void Current_P2_0106_MultirowScalarSubqueryFailsDuringExecution()
     {
         using var compiled = CompileStaticScalarCardinality();
-        var failure = Assert.Throws<Musoq.Evaluator.Exceptions.QueryExecutionException>(() =>
+        var failure = Assert.Throws<Musoq.Runtime.Exceptions.QueryExecutionException>(() =>
             _ = compiled.Run(TestContext.CancellationToken).Count
         );
         MusoqExceptionAssertions.AssertRuntimeError(failure, DiagnosticCode.MQ7016_ScalarSubqueryCardinalityViolation);

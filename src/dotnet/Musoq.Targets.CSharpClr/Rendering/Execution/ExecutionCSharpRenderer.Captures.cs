@@ -51,7 +51,7 @@ public sealed partial class ExecutionCSharpRenderer
     {
         if (
             !string.IsNullOrWhiteSpace(capture.GeneratedRowTypeName)
-            && capture.Type.RequireClrType() == typeof(IReadOnlyList<Evaluator.Tables.Row>)
+            && capture.Type.RequireClrType() == typeof(IReadOnlyList<Runtime.Tables.Row>)
         )
             return CreateReadOnlyListTypeSyntax(SyntaxFactory.ParseTypeName(capture.GeneratedRowTypeName));
 

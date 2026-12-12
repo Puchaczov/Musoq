@@ -116,7 +116,7 @@ namespace GeneratedSample_B01_Wide_Unordered_BenchmarkTable
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
-    using Musoq.Evaluator.Tables;
+    using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
     using Musoq.Evaluator.Runtime;
     using Musoq.Schema.DataSources;
@@ -422,140 +422,140 @@ namespace GeneratedSample_B01_Wide_Unordered_BenchmarkTable
 
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.Id, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this.C0, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(2, this.C1, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(3, this.C2, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(4, this.C3, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(5, this.C4, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(6, this.C5, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(7, this.C6, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(8, this.C7, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(9, this.C8, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(10, this.C9, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(11, this.C10, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(12, this.C11, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(13, this.C12, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(14, this.C13, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(15, this.C14, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(16, this.C15, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(17, this.C16, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(18, this.C17, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(19, this.C18, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(20, this.C19, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(21, this.C20, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(22, this.C21, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(23, this.C22, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(24, this.C23, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(25, this.C24, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(26, this.C25, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(27, this.C26, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(28, this.C27, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(29, this.C28, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(30, this.C29, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(31, this.C30, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(32, this.C31, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(33, this.C32, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(34, this.C33, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(35, this.C34, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(36, this.C35, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(37, this.C36, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(38, this.C37, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(39, this.C38, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(40, this.C39, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(41, this.C40, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(42, this.C41, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(43, this.C42, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(44, this.C43, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(45, this.C44, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(46, this.C45, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(47, this.C46, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(48, this.C47, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(49, this.C48, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(50, this.C49, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(51, this.C50, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(52, this.C51, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(53, this.C52, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(54, this.C53, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(55, this.C54, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(56, this.C55, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(57, this.C56, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(58, this.C57, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(59, this.C58, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(60, this.C59, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(61, this.C60, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(62, this.C61, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(63, this.C62, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(64, this.C63, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Id, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.C0, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.C1, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(3, this.C2, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(4, this.C3, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(5, this.C4, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(6, this.C5, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(7, this.C6, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(8, this.C7, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(9, this.C8, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(10, this.C9, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(11, this.C10, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(12, this.C11, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(13, this.C12, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(14, this.C13, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(15, this.C14, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(16, this.C15, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(17, this.C16, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(18, this.C17, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(19, this.C18, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(20, this.C19, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(21, this.C20, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(22, this.C21, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(23, this.C22, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(24, this.C23, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(25, this.C24, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(26, this.C25, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(27, this.C26, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(28, this.C27, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(29, this.C28, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(30, this.C29, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(31, this.C30, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(32, this.C31, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(33, this.C32, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(34, this.C33, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(35, this.C34, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(36, this.C35, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(37, this.C36, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(38, this.C37, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(39, this.C38, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(40, this.C39, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(41, this.C40, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(42, this.C41, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(43, this.C42, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(44, this.C43, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(45, this.C44, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(46, this.C45, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(47, this.C46, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(48, this.C47, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(49, this.C48, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(50, this.C49, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(51, this.C50, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(52, this.C51, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(53, this.C52, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(54, this.C53, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(55, this.C54, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(56, this.C55, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(57, this.C56, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(58, this.C57, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(59, this.C58, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(60, this.C59, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(61, this.C60, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(62, this.C61, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(63, this.C62, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(64, this.C63, ref visitor);
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.Id),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C0),
-                2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C1),
-                3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C2),
-                4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C3),
-                5 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C4),
-                6 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C5),
-                7 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C6),
-                8 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C7),
-                9 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C8),
-                10 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C9),
-                11 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C10),
-                12 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C11),
-                13 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C12),
-                14 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C13),
-                15 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C14),
-                16 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C15),
-                17 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C16),
-                18 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C17),
-                19 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C18),
-                20 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C19),
-                21 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C20),
-                22 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C21),
-                23 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C22),
-                24 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C23),
-                25 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C24),
-                26 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C25),
-                27 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C26),
-                28 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C27),
-                29 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C28),
-                30 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C29),
-                31 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C30),
-                32 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C31),
-                33 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C32),
-                34 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C33),
-                35 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C34),
-                36 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C35),
-                37 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C36),
-                38 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C37),
-                39 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C38),
-                40 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C39),
-                41 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C40),
-                42 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C41),
-                43 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C42),
-                44 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C43),
-                45 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C44),
-                46 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C45),
-                47 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C46),
-                48 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C47),
-                49 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C48),
-                50 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C49),
-                51 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C50),
-                52 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C51),
-                53 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C52),
-                54 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C53),
-                55 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C54),
-                56 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C55),
-                57 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C56),
-                58 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C57),
-                59 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C58),
-                60 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C59),
-                61 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C60),
-                62 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C61),
-                63 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C62),
-                64 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C63),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Id),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C0),
+                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C1),
+                3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C2),
+                4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C3),
+                5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C4),
+                6 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C5),
+                7 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C6),
+                8 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C7),
+                9 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C8),
+                10 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C9),
+                11 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C10),
+                12 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C11),
+                13 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C12),
+                14 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C13),
+                15 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C14),
+                16 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C15),
+                17 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C16),
+                18 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C17),
+                19 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C18),
+                20 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C19),
+                21 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C20),
+                22 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C21),
+                23 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C22),
+                24 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C23),
+                25 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C24),
+                26 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C25),
+                27 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C26),
+                28 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C27),
+                29 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C28),
+                30 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C29),
+                31 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C30),
+                32 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C31),
+                33 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C32),
+                34 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C33),
+                35 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C34),
+                36 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C35),
+                37 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C36),
+                38 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C37),
+                39 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C38),
+                40 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C39),
+                41 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C40),
+                42 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C41),
+                43 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C42),
+                44 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C43),
+                45 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C44),
+                46 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C45),
+                47 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C46),
+                48 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C47),
+                49 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C48),
+                50 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C49),
+                51 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C50),
+                52 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C51),
+                53 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C52),
+                54 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C53),
+                55 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C54),
+                56 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C55),
+                57 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C56),
+                58 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C57),
+                59 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C58),
+                60 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C59),
+                61 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C60),
+                62 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C61),
+                63 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C62),
+                64 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C63),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
             private const string __columnIndexPairs = "Id\n0\nC0\n1\nC1\n2\nC2\n3\nC3\n4\nC4\n5\nC5\n6\nC6\n7\nC7\n8\nC8\n9\nC9\n10\nC10\n11\nC11\n12\nC12\n13\nC13\n14\nC14\n15\nC15\n16\nC16\n17\nC17\n18\nC18\n19\nC19\n20\nC20\n21\nC21\n22\nC22\n23\nC23\n24\nC24\n25\nC25\n26\nC26\n27\nC27\n28\nC28\n29\nC29\n30\nC30\n31\nC31\n32\nC32\n33\nC33\n34\nC34\n35\nC35\n36\nC36\n37\nC37\n38\nC38\n39\nC39\n40\nC40\n41\nC41\n42\nC42\n43\nC43\n44\nC44\n45\nC45\n46\nC46\n47\nC47\n48\nC48\n49\nC49\n50\nC50\n51\nC51\n52\nC52\n53\nC53\n54\nC54\n55\nC55\n56\nC56\n57\nC57\n58\nC58\n59\nC59\n60\nC60\n61\nC61\n62\nC62\n63\nC63\n64";
             private static readonly Dictionary<string, int> __columnIndexes = CreateColumnIndexes();
@@ -571,73 +571,73 @@ namespace GeneratedSample_B01_Wide_Unordered_BenchmarkTable
             public override bool HasColumn(string name) => __columnIndexes.ContainsKey(name);
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.Id = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C0 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C1 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C2 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C3 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    5 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C4 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    6 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C5 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    7 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C6 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    8 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C7 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    9 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C8 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    10 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C9 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    11 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C10 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    12 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C11 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    13 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C12 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    14 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C13 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    15 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C14 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    16 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C15 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    17 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C16 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    18 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C17 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    19 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C18 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    20 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C19 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    21 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C20 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    22 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C21 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    23 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C22 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    24 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C23 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    25 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C24 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    26 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C25 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    27 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C26 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    28 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C27 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    29 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C28 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    30 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C29 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    31 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C30 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    32 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C31 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    33 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C32 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    34 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C33 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    35 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C34 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    36 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C35 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    37 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C36 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    38 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C37 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    39 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C38 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    40 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C39 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    41 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C40 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    42 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C41 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    43 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C42 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    44 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C43 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    45 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C44 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    46 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C45 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    47 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C46 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    48 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C47 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    49 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C48 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    50 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C49 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    51 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C50 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    52 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C51 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    53 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C52 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    54 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C53 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    55 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C54 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    56 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C55 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    57 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C56 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    58 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C57 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    59 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C58 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    60 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C59 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    61 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C60 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    62 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C61 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    63 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C62 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    64 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal>(this.C63 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Id = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C0 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C1 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C2 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C3 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C4 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    6 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C5 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    7 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C6 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    8 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C7 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    9 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C8 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    10 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C9 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    11 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C10 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    12 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C11 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    13 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C12 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    14 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C13 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    15 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C14 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    16 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C15 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    17 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C16 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    18 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C17 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    19 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C18 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    20 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C19 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    21 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C20 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    22 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C21 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    23 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C22 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    24 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C23 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    25 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C24 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    26 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C25 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    27 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C26 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    28 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C27 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    29 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C28 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    30 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C29 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    31 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C30 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    32 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C31 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    33 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C32 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    34 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C33 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    35 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C34 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    36 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C35 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    37 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C36 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    38 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C37 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    39 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C38 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    40 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C39 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    41 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C40 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    42 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C41 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    43 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C42 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    44 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C43 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    45 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C44 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    46 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C45 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    47 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C46 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    48 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C47 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    49 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C48 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    50 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C49 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    51 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C50 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    52 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C51 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    53 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C52 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    54 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C53 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    55 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C54 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    56 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C55 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    57 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C56 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    58 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C57 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    59 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C58 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    60 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C59 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    61 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C60 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    62 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C61 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    63 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C62 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
+                    64 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.C63 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))});
             }
         }

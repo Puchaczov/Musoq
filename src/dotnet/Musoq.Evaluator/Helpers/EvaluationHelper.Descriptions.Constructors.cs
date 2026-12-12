@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
-using Musoq.Evaluator.Tables;
 using Musoq.Evaluator.Visitors;
+using Musoq.Runtime.Tables;
 using Musoq.Schema.Reflection;
 using Musoq.Schema.StructuralInputs;
 

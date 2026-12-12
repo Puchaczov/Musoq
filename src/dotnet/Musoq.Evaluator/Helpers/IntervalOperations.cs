@@ -1,4 +1,5 @@
 using Musoq.Evaluator.Exceptions;
+using Musoq.Runtime.Exceptions;
 
 namespace Musoq.Evaluator.Helpers;
 

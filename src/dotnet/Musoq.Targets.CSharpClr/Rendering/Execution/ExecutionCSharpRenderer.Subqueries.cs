@@ -82,7 +82,7 @@ public sealed partial class ExecutionCSharpRenderer
         var rowType =
             query.StreamsScalar ? CreateTypeSyntax(final.Shape.Fields[0].Type).ToString()
             : nativeRows ? output.FinalSinkPlans.TableOutput.RowTypeName
-            : "global::Musoq.Evaluator.Tables.Row";
+            : "global::Musoq.Runtime.Tables.Row";
         var arguments = new List<ExpressionSyntax>(CreateRuntimeHelperArguments(SubqueryRuntimeContext()));
         arguments.AddRange(SubqueryScriptCaptures(query.Plan).Select(CreateCapturedLocalArgument));
         arguments.AddRange(query.Bindings.Select(binding => RenderExpression(binding, context)));

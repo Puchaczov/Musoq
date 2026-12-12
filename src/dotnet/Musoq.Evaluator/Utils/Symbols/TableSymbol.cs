@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Musoq.Evaluator.Exceptions;
-using Musoq.Evaluator.Tables;
 using Musoq.Evaluator.TemporarySchemas;
 using Musoq.Parser;
+using Musoq.Runtime.Tables;
 using Musoq.Schema;
 using Musoq.Schema.DataSources;
 

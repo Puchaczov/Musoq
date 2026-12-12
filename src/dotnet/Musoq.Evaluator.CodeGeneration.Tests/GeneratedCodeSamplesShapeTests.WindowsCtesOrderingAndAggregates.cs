@@ -344,10 +344,10 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             )
         );
         Assert.IsFalse(
-            sample.Contains("private static Musoq.Evaluator.Tables.Table BuildCteLevel0Task0", StringComparison.Ordinal)
+            sample.Contains("private static Musoq.Runtime.Tables.Table BuildCteLevel0Task0", StringComparison.Ordinal)
         );
         Assert.IsFalse(
-            sample.Contains("private static Musoq.Evaluator.Tables.Table BuildCteLevel0Task1", StringComparison.Ordinal)
+            sample.Contains("private static Musoq.Runtime.Tables.Table BuildCteLevel0Task1", StringComparison.Ordinal)
         );
         Assert.IsFalse(sample.Contains("new Table(\"cte0\"", StringComparison.Ordinal));
         Assert.IsFalse(sample.Contains("new Table(\"cte1\"", StringComparison.Ordinal));
@@ -395,7 +395,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         );
         Assert.IsFalse(sample.Contains("foreach (var l in _tableResults[0].Rows)", StringComparison.Ordinal));
         Assert.IsFalse(sample.Contains("foreach (var r in _tableResults[0].Rows)", StringComparison.Ordinal));
-        Assert.IsFalse(sample.Contains("Musoq.Evaluator.Tables.Table BuildCte0()\r\n", StringComparison.Ordinal));
+        Assert.IsFalse(sample.Contains("Musoq.Runtime.Tables.Table BuildCte0()\r\n", StringComparison.Ordinal));
     }
 
     [TestMethod]

@@ -6,6 +6,7 @@
         <IsPackable>false</IsPackable>
     </PropertyGroup>
     <ItemGroup>
+        <ProjectReference Include="..\..\..\src\dotnet\Musoq.Runtime\Musoq.Runtime.csproj" />
         <ProjectReference Include="../../../src/dotnet/Musoq.Converter/Musoq.Converter.csproj" />
         <ProjectReference Include="../../../src/dotnet/Musoq.Benchmarks.Scenarios/Musoq.Benchmarks.Scenarios.csproj" />
     </ItemGroup>

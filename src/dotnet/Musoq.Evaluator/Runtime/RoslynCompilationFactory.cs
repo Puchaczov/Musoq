@@ -7,9 +7,9 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Editing;
 using Microsoft.Extensions.Logging;
-using Musoq.Evaluator.Tables;
 using Musoq.Parser.Nodes.From;
 using Musoq.Plugins;
+using Musoq.Runtime.Tables;
 using Musoq.Schema;
 
 namespace Musoq.Evaluator.Runtime;
@@ -126,6 +126,7 @@ internal sealed class RoslynCompilationFactory : ICSharpCompilationFactory, IDis
             typeof(ISchema),
             typeof(LibraryBase),
             typeof(Table),
+            typeof(RoslynCompilationFactory),
             typeof(SyntaxFactory),
             typeof(ExpandoObject),
             typeof(SchemaFromNode),

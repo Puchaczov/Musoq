@@ -6,10 +6,11 @@ using System.Text.Json;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Converter;
 using Musoq.Evaluator.Exceptions;
-using Musoq.Evaluator.Tables;
 using Musoq.Evaluator.Tests.Schema.Generic;
 using Musoq.Evaluator.Tests.Schema.LibraryExecution;
 using Musoq.Examples.DataSources.StructuredInputs;
+using Musoq.Runtime.Exceptions;
+using Musoq.Runtime.Tables;
 using Musoq.Schema;
 using static Musoq.Evaluator.Tests.LibraryExecutionBoundaryQueryTestsFixtures;
 

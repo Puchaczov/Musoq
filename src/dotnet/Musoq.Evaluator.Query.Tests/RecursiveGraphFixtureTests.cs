@@ -36,7 +36,7 @@ public sealed class RecursiveGraphFixtureTests
         Assert.AreEqual(1, provider.Recorder.NeighborInvocations);
     }
 
-    private Tables.Table Execute(string query, RecursiveGraphSchemaProvider provider)
+    private Musoq.Runtime.Tables.Table Execute(string query, RecursiveGraphSchemaProvider provider)
     {
         using var queryInstance = InstanceCreator.CompileForExecution(
             query,

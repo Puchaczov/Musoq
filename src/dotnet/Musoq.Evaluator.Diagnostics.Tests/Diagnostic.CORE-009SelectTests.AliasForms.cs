@@ -55,7 +55,7 @@ public sealed partial class DiagnosticCore009SelectTests
         Assert.AreEqual(0, result.Count);
     }
 
-    private static void AssertAliasFormsResult(Musoq.Evaluator.Tables.Table result)
+    private static void AssertAliasFormsResult(Musoq.Runtime.Tables.Table result)
     {
         TableMaterializationTestHelper.AssertColumns(
             result,

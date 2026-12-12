@@ -70,7 +70,7 @@ namespace GeneratedSample_P32_FilteredDecimalAverage_Full
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
     using Musoq.Evaluator.Diagnostics;
-    using Musoq.Evaluator.Tables;
+    using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
     using Musoq.Evaluator.Runtime;
     using Musoq.Schema.DataSources;
@@ -534,18 +534,18 @@ namespace GeneratedSample_P32_FilteredDecimalAverage_Full
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.Average = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, long>(this.Rows = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<long, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Average = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Rows = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
                 });
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.Average),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, long>(this.Rows),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Average),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Rows),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
             public override bool HasColumn(string name) => name switch
@@ -557,8 +557,8 @@ namespace GeneratedSample_P32_FilteredDecimalAverage_Full
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.Average, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this.Rows, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Average, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.Rows, ref visitor);
             }
         }
     }

@@ -14,6 +14,7 @@ using Musoq.Evaluator.Tests.Schema.RuntimeDynamic;
 using Musoq.Parser.Diagnostics;
 using Musoq.Plugins;
 using Musoq.Plugins.Attributes;
+using Musoq.Runtime.Exceptions;
 using Musoq.Schema;
 using Musoq.Schema.DataSources;
 using Musoq.Schema.Managers;

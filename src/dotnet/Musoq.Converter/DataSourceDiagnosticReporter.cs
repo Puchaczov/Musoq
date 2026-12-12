@@ -1,6 +1,7 @@
 using System.Runtime.ExceptionServices;
 using Musoq.Evaluator;
 using Musoq.Parser.Diagnostics;
+using Musoq.Runtime;
 using Musoq.Schema.Exceptions;
 
 namespace Musoq.Converter;

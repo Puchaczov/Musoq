@@ -829,9 +829,6 @@
         <Compile Update="IR\SourcePlanning\SourcePredicateConjunctMatcher.WholePredicate.cs">
             <DependentUpon>SourcePredicateConjunctMatcher.cs</DependentUpon>
         </Compile>
-        <Compile Update="Tables\Table.PendingRows.cs">
-            <DependentUpon>Table.cs</DependentUpon>
-        </Compile>
         <Compile Update="Visitors\BuildMetadataAndInferTypesVisitor.Methods.Context.cs">
             <DependentUpon>BuildMetadataAndInferTypesVisitor.cs</DependentUpon>
         </Compile>

@@ -81,7 +81,7 @@ public sealed class EvaluationHelperNestedValueTests : GenericEntityTestBase
     public void ThrowingGetters_ShouldPropagateTheGetterException()
     {
         using var compiled = CreateAndRunVirtualMachine<ThrowingEntity>("select Value from #schema.first()", [new()]);
-        var error = Assert.Throws<Musoq.Evaluator.Exceptions.QueryExecutionException>(() =>
+        var error = Assert.Throws<Musoq.Runtime.Exceptions.QueryExecutionException>(() =>
         {
             using var table = compiled.Run(TestContext.CancellationToken);
             _ = table.ToArray();

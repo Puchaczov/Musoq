@@ -10,8 +10,8 @@ using Musoq.Converter.Diagnostics;
 using Musoq.Converter.Tests.Schema;
 using Musoq.Evaluator;
 using Musoq.Evaluator.Diagnostics;
-using Musoq.Evaluator.Tables;
 using Musoq.Parser.Diagnostics;
+using Musoq.Runtime.Tables;
 using Musoq.Schema;
 using Musoq.Schema.DataSources;
 

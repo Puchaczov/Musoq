@@ -3,6 +3,7 @@ using Musoq.Benchmarks.Scenarios;
 using Musoq.Converter;
 using Musoq.Evaluator;
 using Musoq.Evaluator.Exceptions;
+using Musoq.Runtime.Exceptions;
 
 namespace Musoq.Benchmarks;
 

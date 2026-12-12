@@ -7,7 +7,14 @@ namespace Musoq.Evaluator.Tests;
 
 public partial class LibraryExecutionWindowQueryTestsFixtures
 {
-    internal static void AssertValueAccessRow<T>(Tables.Row row, T? first, T? last, T? second, T? previous, T? next)
+    internal static void AssertValueAccessRow<T>(
+        Musoq.Runtime.Tables.Row row,
+        T? first,
+        T? last,
+        T? second,
+        T? previous,
+        T? next
+    )
         where T : struct, INumber<T>
     {
         Assert.AreEqual(first, row.GetValue<T?>(8));
@@ -19,7 +26,7 @@ public partial class LibraryExecutionWindowQueryTestsFixtures
     }
 
     internal static void AssertNumericRow<T, TResult>(
-        Tables.Row row,
+        Musoq.Runtime.Tables.Row row,
         int position,
         T total,
         TResult average,

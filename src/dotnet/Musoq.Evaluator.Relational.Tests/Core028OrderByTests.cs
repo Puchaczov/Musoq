@@ -171,7 +171,7 @@ public sealed class Core028OrderByTests : BasicEntityTestBase
         Assert.IsNotEmpty(envelope.SuggestedFixes);
     }
 
-    private Tables.Table Run(string query, IDictionary<string, IEnumerable<BasicEntity>> sources)
+    private Musoq.Runtime.Tables.Table Run(string query, IDictionary<string, IEnumerable<BasicEntity>> sources)
     {
         var vm = CreateAndRunVirtualMachine(query, sources);
         return TableMaterializationTestHelper.Materialize(vm.Run());

@@ -67,7 +67,7 @@ namespace GeneratedSample_Q290_SpecCoreNamedWindowAnalytics
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
-    using Musoq.Evaluator.Tables;
+    using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
     using Musoq.Evaluator.Runtime;
     using Musoq.Schema.DataSources;
@@ -346,28 +346,28 @@ namespace GeneratedSample_Q290_SpecCoreNamedWindowAnalytics
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.Name = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, long>(this.Bucket = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<long, T>(value)),
-                    2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.FirstName = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
-                    3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.LastName = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
-                    4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.NthName = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
-                    5 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.MinPopulation = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    6 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.MaxPopulation = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal?, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Bucket = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
+                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.FirstName = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
+                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.LastName = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
+                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.NthName = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
+                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.MinPopulation = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
+                    6 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.MaxPopulation = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
                 });
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.Name),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, long>(this.Bucket),
-                2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.FirstName),
-                3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.LastName),
-                4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.NthName),
-                5 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.MinPopulation),
-                6 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.MaxPopulation),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Bucket),
+                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.FirstName),
+                3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.LastName),
+                4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.NthName),
+                5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.MinPopulation),
+                6 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.MaxPopulation),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
             public override bool HasColumn(string name) => name switch
@@ -384,13 +384,13 @@ namespace GeneratedSample_Q290_SpecCoreNamedWindowAnalytics
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.Name, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this.Bucket, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(2, this.FirstName, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(3, this.LastName, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(4, this.NthName, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(5, this.MinPopulation, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(6, this.MaxPopulation, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Name, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.Bucket, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.FirstName, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(3, this.LastName, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(4, this.NthName, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(5, this.MinPopulation, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(6, this.MaxPopulation, ref visitor);
             }
         }
 

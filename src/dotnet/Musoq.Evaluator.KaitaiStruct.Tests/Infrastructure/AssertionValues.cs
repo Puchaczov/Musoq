@@ -1,6 +1,6 @@
 using System.Numerics;
 using System.Text.Json;
-using Musoq.Evaluator.Tables;
+using Musoq.Runtime.Tables;
 using Musoq.Tests.Common;
 
 namespace Musoq.Evaluator.KaitaiStruct.Tests.Infrastructure;

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
-using Musoq.Evaluator.Tables;
 using Musoq.Evaluator.TypedOutput;
+using Musoq.Runtime.Tables;
 
 namespace Musoq.Converter;
 

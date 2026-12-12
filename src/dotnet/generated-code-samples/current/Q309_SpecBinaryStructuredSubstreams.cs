@@ -89,7 +89,7 @@ namespace GeneratedSample_Q309_SpecBinaryStructuredSubstreams
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
-    using Musoq.Evaluator.Tables;
+    using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
     using Musoq.Evaluator.Runtime;
     using Musoq.Schema.DataSources;
@@ -276,25 +276,25 @@ namespace GeneratedSample_Q309_SpecBinaryStructuredSubstreams
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, byte>(this.f_Exact_A = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<byte, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, byte>(this.f_Exact_B = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<byte, T>(value)),
-                    2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, byte>(this.f_Lax_A = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<byte, T>(value)),
-                    3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, byte>(this.f_Lax_B = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<byte, T>(value)),
-                    4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, byte>(this.f_Inline_A = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<byte, T>(value)),
-                    5 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, byte>(this.f_Inline_B = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<byte, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.f_Exact_A = global::Musoq.Runtime.Tables.TypedColumnRead.Read<byte, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.f_Exact_B = global::Musoq.Runtime.Tables.TypedColumnRead.Read<byte, T>(value)),
+                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.f_Lax_A = global::Musoq.Runtime.Tables.TypedColumnRead.Read<byte, T>(value)),
+                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.f_Lax_B = global::Musoq.Runtime.Tables.TypedColumnRead.Read<byte, T>(value)),
+                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.f_Inline_A = global::Musoq.Runtime.Tables.TypedColumnRead.Read<byte, T>(value)),
+                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.f_Inline_B = global::Musoq.Runtime.Tables.TypedColumnRead.Read<byte, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))});
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, byte>(this.f_Exact_A),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, byte>(this.f_Exact_B),
-                2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, byte>(this.f_Lax_A),
-                3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, byte>(this.f_Lax_B),
-                4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, byte>(this.f_Inline_A),
-                5 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, byte>(this.f_Inline_B),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.f_Exact_A),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.f_Exact_B),
+                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.f_Lax_A),
+                3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.f_Lax_B),
+                4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.f_Inline_A),
+                5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.f_Inline_B),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
             public override bool HasColumn(string name) => name switch
             {
@@ -314,12 +314,12 @@ namespace GeneratedSample_Q309_SpecBinaryStructuredSubstreams
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.f_Exact_A, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this.f_Exact_B, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(2, this.f_Lax_A, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(3, this.f_Lax_B, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(4, this.f_Inline_A, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(5, this.f_Inline_B, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.f_Exact_A, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.f_Exact_B, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.f_Lax_A, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(3, this.f_Lax_B, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(4, this.f_Inline_A, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(5, this.f_Inline_B, ref visitor);
             }
         }
     }

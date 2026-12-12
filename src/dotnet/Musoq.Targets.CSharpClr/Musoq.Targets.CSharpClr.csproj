@@ -11,6 +11,7 @@
         <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     </ItemGroup>
     <ItemGroup>
+        <ProjectReference Include="..\Musoq.Runtime\Musoq.Runtime.csproj" />
         <ProjectReference Include="..\Musoq.Evaluator\Musoq.Evaluator.csproj" />
         <ProjectReference Include="..\Musoq.Targets.Abstractions\Musoq.Targets.Abstractions.csproj" />
         <ProjectReference Include="..\Musoq.Targets.Execution\Musoq.Targets.Execution.csproj" />

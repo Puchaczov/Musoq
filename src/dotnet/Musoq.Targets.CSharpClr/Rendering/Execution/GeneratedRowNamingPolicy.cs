@@ -1,7 +1,7 @@
 using System.Collections.Frozen;
 using System.Globalization;
 using Microsoft.CodeAnalysis.CSharp;
-using Musoq.Evaluator.Tables;
+using Musoq.Runtime.Tables;
 
 namespace Musoq.Targets.CSharpClr;
 

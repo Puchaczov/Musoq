@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using Musoq.Evaluator.Exceptions;
-using Musoq.Evaluator.Tables;
 using Musoq.Parser;
 using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Exceptions;
 using Musoq.Parser.Nodes;
+using Musoq.Runtime.Tables;
 
 namespace Musoq.Evaluator.Visitors;
 

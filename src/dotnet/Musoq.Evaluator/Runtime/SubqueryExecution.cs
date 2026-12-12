@@ -6,7 +6,7 @@ namespace Musoq.Evaluator.Runtime;
 
 public static class SubqueryExecution
 {
-    public static IEnumerable<Musoq.Evaluator.Tables.Row> Rows(Musoq.Evaluator.Tables.Table table)
+    public static IEnumerable<Musoq.Runtime.Tables.Row> Rows(Musoq.Runtime.Tables.Table table)
     {
         using (table)
             foreach (var row in table.Rows)

@@ -8,7 +8,10 @@ namespace Musoq.Evaluator.Tests;
 
 public partial class LibraryExecutionAggregateQueryTestsFixtures
 {
-    internal static void AssertReferenceGroup(Tables.Row row, IGrouping<int, GroupedNumericValue> expected)
+    internal static void AssertReferenceGroup(
+        Musoq.Runtime.Tables.Row row,
+        IGrouping<int, GroupedNumericValue> expected
+    )
     {
         var values = expected
             .Where(static item => item.Value.HasValue)

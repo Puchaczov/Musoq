@@ -39,7 +39,7 @@ public sealed class PredicateTransferEvaluationBoundaryTests : BasicEntityTestBa
             "select l.Id,r.Id from #left.items() l join #right.items() r on l.JoinKey=r.JoinKey AND r.Name::int=1 where l.Id<0",
             schemaProvider: provider
         );
-        Assert.Throws<Musoq.Evaluator.Exceptions.QueryExecutionException>(() => query.Run().Count());
+        Assert.Throws<Musoq.Runtime.Exceptions.QueryExecutionException>(() => query.Run().Count());
     }
 
     [TestMethod]
@@ -173,7 +173,7 @@ public sealed class PredicateTransferEvaluationBoundaryTests : BasicEntityTestBa
             "select l.Id,r.Id from #left.items() l join #right.items() r on l.JoinKey=r.JoinKey where r.Name::int = 1 AND l.Id < 0",
             schemaProvider: provider
         );
-        Assert.Throws<Musoq.Evaluator.Exceptions.QueryExecutionException>(() => query.Run().Count());
+        Assert.Throws<Musoq.Runtime.Exceptions.QueryExecutionException>(() => query.Run().Count());
     }
 
     [TestMethod]

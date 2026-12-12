@@ -1,6 +1,6 @@
 using Musoq.Evaluator.IR.Bindings;
 
-namespace Musoq.Evaluator.Tables;
+namespace Musoq.Runtime.Tables;
 
 internal sealed class DescriptionArgumentRow(StructuralArgumentDescription description) : Row
 {

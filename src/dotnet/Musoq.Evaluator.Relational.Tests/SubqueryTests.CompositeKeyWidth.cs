@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Musoq.Evaluator.Tables;
 using Musoq.Evaluator.Tests.Schema.Basic;
+using Musoq.Runtime.Tables;
 
 namespace Musoq.Evaluator.Tests;
 

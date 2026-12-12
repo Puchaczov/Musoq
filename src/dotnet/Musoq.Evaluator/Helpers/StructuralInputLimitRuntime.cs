@@ -1,5 +1,6 @@
 using System.Threading;
 using Musoq.Evaluator.Exceptions;
+using Musoq.Runtime.Exceptions;
 using Musoq.Schema.StructuralInputs;
 
 namespace Musoq.Evaluator.Helpers;

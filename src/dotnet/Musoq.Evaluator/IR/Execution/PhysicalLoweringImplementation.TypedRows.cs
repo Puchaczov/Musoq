@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Musoq.Evaluator.Tables;
+using Musoq.Runtime.Tables;
 
 namespace Musoq.Evaluator.IR.Execution;
 

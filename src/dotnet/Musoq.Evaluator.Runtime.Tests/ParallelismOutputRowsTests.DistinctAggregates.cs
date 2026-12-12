@@ -52,7 +52,7 @@ public partial class ParallelismOutputRowsTests
 
     private static void AssertDistinctCounts(
         IReadOnlyDictionary<string, long> expected,
-        Tables.Table table,
+        Musoq.Runtime.Tables.Table table,
         string nullKey
     )
     {

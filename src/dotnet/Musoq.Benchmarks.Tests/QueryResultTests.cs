@@ -103,7 +103,7 @@ public static class ResultAssertions
         Table(expected, table, scenario);
     }
 
-    public static void Table(ExpectedResult expected, Musoq.Evaluator.Tables.Table table, Scenario scenario)
+    public static void Table(ExpectedResult expected, Musoq.Runtime.Tables.Table table, Scenario scenario)
     {
         var columns = table.Columns.OrderBy(column => column.ColumnIndex).ToArray();
         Assert.HasCount(expected.Columns.Length, columns, scenario.Id);
@@ -116,7 +116,7 @@ public static class ResultAssertions
         Rows(expected.Rows, table.Select(Values).ToArray(), scenario.Ordered, scenario.Id);
     }
 
-    public static object?[] Values(Musoq.Evaluator.Tables.Row row)
+    public static object?[] Values(Musoq.Runtime.Tables.Row row)
     {
         var values = new object?[row.Count];
         var visitor = new AssertionVisitor(values);

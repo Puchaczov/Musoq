@@ -511,7 +511,7 @@ public sealed class IntervalCompositionTests : BasicEntityTestBase
                 using var table = compiled!.Run();
                 _ = table.Count;
             });
-            var reversal = Assert.IsInstanceOfType<Musoq.Evaluator.Exceptions.ReversedIntervalException>(
+            var reversal = Assert.IsInstanceOfType<Musoq.Runtime.Exceptions.ReversedIntervalException>(
                 error.GetBaseException()
             );
             Assert.AreEqual(7, reversal.Span?.Start);

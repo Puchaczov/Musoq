@@ -522,8 +522,8 @@ public sealed partial class GeneratedCodeProfiledSamplesShapeTests
         AssertDoesNotContainAny(
             sample,
             [
-                "private static Musoq.Evaluator.Tables.Table BuildCteLevel0Task0",
-                "private static Musoq.Evaluator.Tables.Table BuildCteLevel0Task1",
+                "private static Musoq.Runtime.Tables.Table BuildCteLevel0Task0",
+                "private static Musoq.Runtime.Tables.Table BuildCteLevel0Task1",
                 "new Table(\"cte0\"",
                 "new Table(\"cte1\"",
                 "_tableResults[0]",

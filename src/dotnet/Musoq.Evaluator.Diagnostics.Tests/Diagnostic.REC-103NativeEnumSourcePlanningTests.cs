@@ -686,7 +686,7 @@ public sealed partial class DiagnosticREC103NativeEnumSourcePlanningTests : Gene
     }
 
     private static void AssertNativeOutputColumn(
-        Tables.Table table,
+        Musoq.Runtime.Tables.Table table,
         string columnName,
         Type carrierType,
         Type sourceEnumType
@@ -699,7 +699,7 @@ public sealed partial class DiagnosticREC103NativeEnumSourcePlanningTests : Gene
     }
 
     private static void AssertQueryLocalOutputColumn(
-        Tables.Table table,
+        Musoq.Runtime.Tables.Table table,
         string columnName,
         Type carrierType,
         string displayName

@@ -7,8 +7,8 @@ namespace Musoq.Targets.CSharpClr;
 
 internal static class GeneratedRowColumnVisitation
 {
-    private const string ColumnRead = "global::Musoq.Evaluator.Tables.TypedColumnRead";
-    private const string ColumnVisit = "global::Musoq.Evaluator.Tables.TypedColumnVisit";
+    private const string ColumnRead = "global::Musoq.Runtime.Tables.TypedColumnRead";
+    private const string ColumnVisit = "global::Musoq.Runtime.Tables.TypedColumnVisit";
 
     public static MethodDeclarationSyntax CreateWrite(
         IReadOnlyList<FieldBinding> fields,

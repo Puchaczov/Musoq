@@ -1,8 +1,8 @@
 using System;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Musoq.Evaluator.Tables;
 using Musoq.Evaluator.Tests.Schema.Generic;
+using Musoq.Runtime.Tables;
 using Musoq.Schema;
 using static Musoq.Evaluator.Tests.LibraryExecutionNativeRowQueryTestsFixtures;
 
@@ -161,7 +161,7 @@ public sealed partial class LibraryExecutionNativeRowQueryTests : GenericEntityT
             typeof(IReadOnlyRow).GetProperties().Where(property => property.GetIndexParameters().Length != 0).ToArray()
         );
         foreach (var name in new[] { "Key", "IndexedList`2", "IValue`1" })
-            Assert.IsNull(typeof(Row).Assembly.GetType("Musoq.Evaluator.Tables." + name));
+            Assert.IsNull(typeof(Row).Assembly.GetType("Musoq.Runtime.Tables." + name));
         Assert.AreEqual(typeof(object), typeof(Table).BaseType);
     }
 

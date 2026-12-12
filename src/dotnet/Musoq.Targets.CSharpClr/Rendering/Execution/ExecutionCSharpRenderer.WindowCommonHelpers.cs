@@ -42,7 +42,7 @@ public sealed partial class ExecutionCSharpRenderer
     private static TypeSyntax CreateIndexedItemTypeSyntax(ExecutionVariable item, ExecutionVariable source)
     {
         if (
-            item.Type.RequireClrType() == typeof(Evaluator.Tables.Row)
+            item.Type.RequireClrType() == typeof(Runtime.Tables.Row)
             && !string.IsNullOrWhiteSpace(source.GeneratedRowTypeName)
         )
         {

@@ -100,7 +100,7 @@ namespace GeneratedSample_Q73_ChainedApplyMixedDistinctAvgAggregateWindow
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
-    using Musoq.Evaluator.Tables;
+    using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
     using Musoq.Evaluator.Runtime;
     using Musoq.Schema.DataSources;
@@ -431,22 +431,22 @@ namespace GeneratedSample_Q73_ChainedApplyMixedDistinctAvgAggregateWindow
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.Name = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.RepeatedAvg = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.DistinctAvg = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, long>(this.MixedAvgRowNo = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<long, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.RepeatedAvg = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
+                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.DistinctAvg = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
+                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.MixedAvgRowNo = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
                 });
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.Name),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.RepeatedAvg),
-                2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.DistinctAvg),
-                3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, long>(this.MixedAvgRowNo),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.RepeatedAvg),
+                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.DistinctAvg),
+                3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.MixedAvgRowNo),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
             public override bool HasColumn(string name) => name switch
@@ -460,10 +460,10 @@ namespace GeneratedSample_Q73_ChainedApplyMixedDistinctAvgAggregateWindow
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.Name, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this.RepeatedAvg, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(2, this.DistinctAvg, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(3, this.MixedAvgRowNo, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Name, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.RepeatedAvg, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.DistinctAvg, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(3, this.MixedAvgRowNo, ref visitor);
             }
         }
 
@@ -486,22 +486,22 @@ namespace GeneratedSample_Q73_ChainedApplyMixedDistinctAvgAggregateWindow
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.Name = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.RepeatedAvg = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.DistinctAvg = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, long>(this.MixedAvgRowNo = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<long, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.RepeatedAvg = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
+                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.DistinctAvg = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
+                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.MixedAvgRowNo = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
                 });
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.Name),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.RepeatedAvg),
-                2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.DistinctAvg),
-                3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, long>(this.MixedAvgRowNo),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.RepeatedAvg),
+                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.DistinctAvg),
+                3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.MixedAvgRowNo),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
             public override bool HasColumn(string name) => name switch
@@ -515,10 +515,10 @@ namespace GeneratedSample_Q73_ChainedApplyMixedDistinctAvgAggregateWindow
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.Name, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this.RepeatedAvg, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(2, this.DistinctAvg, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(3, this.MixedAvgRowNo, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Name, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.RepeatedAvg, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.DistinctAvg, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(3, this.MixedAvgRowNo, ref visitor);
             }
         }
 
@@ -616,20 +616,20 @@ namespace GeneratedSample_Q73_ChainedApplyMixedDistinctAvgAggregateWindow
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.i_Name = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.RepeatedAvg = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.DistinctAvg = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<decimal?, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.i_Name = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.RepeatedAvg = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
+                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.DistinctAvg = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
                 });
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.i_Name),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.RepeatedAvg),
-                2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, decimal?>(this.DistinctAvg),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.i_Name),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.RepeatedAvg),
+                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.DistinctAvg),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
             public override bool HasColumn(string name) => name switch
@@ -644,9 +644,9 @@ namespace GeneratedSample_Q73_ChainedApplyMixedDistinctAvgAggregateWindow
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.i_Name, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this.RepeatedAvg, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(2, this.DistinctAvg, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.i_Name, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.RepeatedAvg, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.DistinctAvg, ref visitor);
             }
         }
 

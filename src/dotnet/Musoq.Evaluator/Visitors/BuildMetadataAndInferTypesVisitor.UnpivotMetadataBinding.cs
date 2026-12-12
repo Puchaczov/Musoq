@@ -2,12 +2,12 @@ using System.Collections.Generic;
 using System.Linq;
 using Musoq.Evaluator.Exceptions;
 using Musoq.Evaluator.Resources;
-using Musoq.Evaluator.Tables;
 using Musoq.Evaluator.TemporarySchemas;
 using Musoq.Evaluator.Utils.Symbols;
 using Musoq.Parser;
 using Musoq.Parser.Nodes;
 using Musoq.Parser.Nodes.From;
+using Musoq.Runtime.Tables;
 using Musoq.Schema;
 using Musoq.Schema.DataSources;
 

@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
 using Musoq.Evaluator.Exceptions;
+using Musoq.Runtime;
+using Musoq.Runtime.Exceptions;
 using Musoq.Schema;
 using Musoq.Schema.Exceptions;
 

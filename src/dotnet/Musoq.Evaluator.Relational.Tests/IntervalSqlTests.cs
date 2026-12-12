@@ -126,7 +126,7 @@ public sealed class IntervalSqlTests : BasicEntityTestBase
             using var result = compiled.Run();
             _ = result.Count;
         });
-        var reversal = Assert.IsInstanceOfType<Musoq.Evaluator.Exceptions.ReversedIntervalException>(
+        var reversal = Assert.IsInstanceOfType<Musoq.Runtime.Exceptions.ReversedIntervalException>(
             error.GetBaseException()
         );
         Assert.IsNotNull(reversal.Span);
@@ -204,7 +204,7 @@ public sealed class IntervalSqlTests : BasicEntityTestBase
         );
         Assert.AreEqual(
             "MQ7018",
-            Musoq.Evaluator.Exceptions.RuntimeExpressionFailureDiagnostic.Create(error)?.CodeString
+            Musoq.Runtime.Exceptions.RuntimeExpressionFailureDiagnostic.Create(error)?.CodeString
         );
     }
 

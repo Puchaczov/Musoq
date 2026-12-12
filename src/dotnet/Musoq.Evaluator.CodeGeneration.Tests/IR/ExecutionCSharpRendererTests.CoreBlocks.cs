@@ -336,7 +336,7 @@ public sealed partial class ExecutionCSharpRendererTests
         var method = renderer.RenderMethod(CreateHashCapacityHintPlan(), "ExecutePlan");
         var code = method.NormalizeWhitespace().ToFullString();
 
-        Assert.Contains("var hash = new Dictionary<int, HashJoinBucket<Musoq.Evaluator.Tables.Row>>(32);", code);
+        Assert.Contains("var hash = new Dictionary<int, HashJoinBucket<Musoq.Runtime.Tables.Row>>(32);", code);
     }
 
     [TestMethod]
@@ -347,7 +347,7 @@ public sealed partial class ExecutionCSharpRendererTests
         var code = method.NormalizeWhitespace().ToFullString();
 
         Assert.Contains(
-            "var hash = new Dictionary<int, HashJoinBucket<Musoq.Evaluator.Tables.Row>>(rows.TryGetNonEnumeratedCount(out var hashCapacity) ? hashCapacity : 0);",
+            "var hash = new Dictionary<int, HashJoinBucket<Musoq.Runtime.Tables.Row>>(rows.TryGetNonEnumeratedCount(out var hashCapacity) ? hashCapacity : 0);",
             code
         );
     }
@@ -360,7 +360,7 @@ public sealed partial class ExecutionCSharpRendererTests
         var code = method.NormalizeWhitespace().ToFullString();
 
         Assert.Contains(
-            "var hash = new Dictionary<ValueTuple<int, int>, HashJoinBucket<Musoq.Evaluator.Tables.Row>>();",
+            "var hash = new Dictionary<ValueTuple<int, int>, HashJoinBucket<Musoq.Runtime.Tables.Row>>();",
             code
         );
         Assert.Contains("var key = (1, 2);", code);

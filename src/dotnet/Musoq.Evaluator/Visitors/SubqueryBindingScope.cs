@@ -199,7 +199,7 @@ internal sealed class SubqueryBindingScope(SemanticAnalysisState state)
         var type = apply.Kind switch
         {
             SubqueryApplyKind.Exists => typeof(bool),
-            SubqueryApplyKind.Rows => typeof(IEnumerable<Tables.Row>),
+            SubqueryApplyKind.Rows => typeof(IEnumerable<Musoq.Runtime.Tables.Row>),
             SubqueryApplyKind.In or SubqueryApplyKind.Any or SubqueryApplyKind.All => typeof(bool?),
             _ => LiftScalarSubqueryType(fields[0].ReturnType ?? typeof(object)),
         };

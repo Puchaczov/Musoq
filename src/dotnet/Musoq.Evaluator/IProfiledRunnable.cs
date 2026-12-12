@@ -1,6 +1,6 @@
 using System.Threading;
 using Musoq.Evaluator.Diagnostics;
-using Musoq.Evaluator.Tables;
+using Musoq.Runtime.Tables;
 
 namespace Musoq.Evaluator;
 

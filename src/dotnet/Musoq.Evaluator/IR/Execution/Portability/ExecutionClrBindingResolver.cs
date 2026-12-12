@@ -53,7 +53,7 @@ internal static class ExecutionClrBindingResolver
                 descriptor,
                 semanticAssemblies
             ),
-            ExecutionPortableTypeKind.GeneratedRow => typeof(Tables.Row),
+            ExecutionPortableTypeKind.GeneratedRow => typeof(Musoq.Runtime.Tables.Row),
             ExecutionPortableTypeKind.GenericParameter => typeof(object),
             _ => throw Unsupported($"Execution type descriptor '{descriptor.StableName}' has no CLR binding."),
         };

@@ -26,7 +26,7 @@ public partial class SpecExplorationCoreLanguageTests
         TableMaterializationTestHelper.AssertRowsInOrder(table, new object?[] { "A2" });
     }
 
-    private Tables.Table RunDirectJoinSpecQuery(string query)
+    private Musoq.Runtime.Tables.Table RunDirectJoinSpecQuery(string query)
     {
         var sources = new Dictionary<string, IEnumerable<BasicEntity>>
         {

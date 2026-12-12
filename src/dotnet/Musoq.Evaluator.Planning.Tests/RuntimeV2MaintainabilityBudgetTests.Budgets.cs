@@ -187,8 +187,8 @@ public sealed partial class RuntimeV2MaintainabilityBudgetTests
         ] = 107,
         ["src/dotnet/Musoq.Targets.CSharpClr/Rendering/Execution/ExecutionCSharpRenderer.Syntax.Hashing.cs"] = 126,
         ["src/dotnet/Musoq.Evaluator/IR/Execution/PhysicalLoweringImplementation.RawAggregatePipelines.cs"] = 152,
-        ["src/dotnet/Musoq.Evaluator/Tables/Table.cs"] = 141,
-        ["src/dotnet/Musoq.Evaluator/Tables/Table.PendingRows.cs"] = 213,
+        ["src/dotnet/Musoq.Runtime/Tables/Table.cs"] = 141,
+        ["src/dotnet/Musoq.Runtime/Tables/Table.PendingRows.cs"] = 213,
         ["src/dotnet/Musoq.Evaluator/IR/Execution/PhysicalLoweringImplementation.WindowRegistrationKeys.cs"] = 76,
     };
     private static readonly SourceFamilyBudget[] ProductionFamilyBudgets =
@@ -256,7 +256,7 @@ public sealed partial class RuntimeV2MaintainabilityBudgetTests
         new("src/dotnet/Musoq.Evaluator/Helpers", "WindowIntOrderBuilder*.cs", 321),
         new("src/dotnet/Musoq.Evaluator/Helpers", "EvaluationHelper*.cs", 559),
         new("src/dotnet/Musoq.Evaluator/Helpers", "AsOfJoinIndex*.cs", 380),
-        new("src/dotnet/Musoq.Evaluator/Tables", "*.cs", 213),
+        new("src/dotnet/Musoq.Runtime/Tables", "*.cs", 213),
         new("src/dotnet/Musoq.Evaluator/IR/Physical", "*.cs", 240),
         // Stability metadata is carried by the expression converter and column references.
         new("src/dotnet/Musoq.Evaluator/IR/Expressions", "*.cs", 310),
@@ -323,7 +323,7 @@ public sealed partial class RuntimeV2MaintainabilityBudgetTests
         new("src/dotnet/Musoq.Evaluator/Helpers", "WindowIntOrderBuilder*.cs", 532),
         new("src/dotnet/Musoq.Evaluator/Helpers", "EvaluationHelper*.cs", 3104),
         new("src/dotnet/Musoq.Evaluator/Helpers", "AsOfJoinIndex*.cs", 850),
-        new("src/dotnet/Musoq.Evaluator/Tables", "*.cs", 1221),
+        new("src/dotnet/Musoq.Runtime/Tables", "*.cs", 1221),
         new("src/dotnet/Musoq.Evaluator/Visitors", "InterpreterCodeGenerator*.cs", 2658),
         new("src/dotnet/Musoq.Evaluator/Visitors", "RewriteQueryVisitor*.cs", 2275),
         new("src/dotnet/Musoq.Evaluator/Visitors", "SubqueryToCteRewriteVisitor*.cs", 2480),

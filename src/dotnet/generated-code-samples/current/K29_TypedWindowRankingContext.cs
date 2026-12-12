@@ -75,7 +75,7 @@ namespace GeneratedSample_K29_TypedWindowRankingContext
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
-    using Musoq.Evaluator.Tables;
+    using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
     using Musoq.Evaluator.Runtime;
     using Musoq.Schema.DataSources;
@@ -261,26 +261,26 @@ namespace GeneratedSample_K29_TypedWindowRankingContext
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.Position = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, long>(this.PositionRank = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<long, T>(value)),
-                    2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, long>(this.Rank = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<long, T>(value)),
-                    3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, long>(this.Dense = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<long, T>(value)),
-                    4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, double>(this.Percent = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<double, T>(value)),
-                    5 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, double>(this.Distribution = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<double, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Position = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.PositionRank = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
+                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Rank = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
+                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Dense = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
+                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double>(this.Percent = global::Musoq.Runtime.Tables.TypedColumnRead.Read<double, T>(value)),
+                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double>(this.Distribution = global::Musoq.Runtime.Tables.TypedColumnRead.Read<double, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
                 });
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.Position),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, long>(this.PositionRank),
-                2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, long>(this.Rank),
-                3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, long>(this.Dense),
-                4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, double>(this.Percent),
-                5 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, double>(this.Distribution),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Position),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.PositionRank),
+                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Rank),
+                3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Dense),
+                4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double>(this.Percent),
+                5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double>(this.Distribution),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
             public override bool HasColumn(string name) => name switch
@@ -296,12 +296,12 @@ namespace GeneratedSample_K29_TypedWindowRankingContext
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.Position, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this.PositionRank, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(2, this.Rank, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(3, this.Dense, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(4, this.Percent, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(5, this.Distribution, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Position, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.PositionRank, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.Rank, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(3, this.Dense, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(4, this.Percent, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(5, this.Distribution, ref visitor);
             }
         }
 
@@ -328,26 +328,26 @@ namespace GeneratedSample_K29_TypedWindowRankingContext
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.Position = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, long>(this.PositionRank = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<long, T>(value)),
-                    2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, long>(this.Rank = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<long, T>(value)),
-                    3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, long>(this.Dense = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<long, T>(value)),
-                    4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, double>(this.Percent = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<double, T>(value)),
-                    5 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, double>(this.Distribution = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<double, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Position = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.PositionRank = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
+                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Rank = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
+                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Dense = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
+                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double>(this.Percent = global::Musoq.Runtime.Tables.TypedColumnRead.Read<double, T>(value)),
+                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double>(this.Distribution = global::Musoq.Runtime.Tables.TypedColumnRead.Read<double, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
                 });
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.Position),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, long>(this.PositionRank),
-                2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, long>(this.Rank),
-                3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, long>(this.Dense),
-                4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, double>(this.Percent),
-                5 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, double>(this.Distribution),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Position),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.PositionRank),
+                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Rank),
+                3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Dense),
+                4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double>(this.Percent),
+                5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double>(this.Distribution),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
             public override bool HasColumn(string name) => name switch
@@ -363,12 +363,12 @@ namespace GeneratedSample_K29_TypedWindowRankingContext
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.Position, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this.PositionRank, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(2, this.Rank, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(3, this.Dense, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(4, this.Percent, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(5, this.Distribution, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Position, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.PositionRank, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.Rank, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(3, this.Dense, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(4, this.Percent, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(5, this.Distribution, ref visitor);
             }
         }
 

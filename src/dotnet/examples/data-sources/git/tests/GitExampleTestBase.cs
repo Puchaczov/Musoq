@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Musoq.Converter;
 using Musoq.Evaluator;
 using Musoq.Evaluator.Diagnostics;
-using Musoq.Evaluator.Tables;
+using Musoq.Runtime.Tables;
 using Musoq.Schema;
 using Musoq.Schema.Diagnostics;
 using Musoq.Schema.Optimization;

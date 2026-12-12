@@ -559,7 +559,7 @@ public partial class QueryInspectionTests
         Assert.IsFalse(result.GeneratedCSharpCode.Contains("_tableResults[", StringComparison.Ordinal));
         Assert.IsFalse(
             result.GeneratedCSharpCode.Contains(
-                "private static Musoq.Evaluator.Tables.Table BuildCteLevel0Task",
+                "private static Musoq.Runtime.Tables.Table BuildCteLevel0Task",
                 StringComparison.Ordinal
             )
         );

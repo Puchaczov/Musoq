@@ -171,7 +171,7 @@ namespace GeneratedSample_Q273_SpecCoreCorrelatedScalarSetOperation
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
-    using Musoq.Evaluator.Tables;
+    using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
     using Musoq.Evaluator.Runtime;
     using Musoq.Schema.DataSources;
@@ -227,16 +227,16 @@ namespace GeneratedSample_Q273_SpecCoreCorrelatedScalarSetOperation
             Action<string, QueryPhase> OnPhaseChanged = this.OnPhaseChanged;
             try
             {
-                var _tableResults = new Musoq.Evaluator.Tables.Table[2];
+                var _tableResults = new Musoq.Runtime.Tables.Table[2];
                 var __musoqExecutionState = ExecutionState.Capture(TypedParameters);
                 ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
                 var __musoqFinalShapeRows = new List<ResultRow0>();
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 OnPhaseChanged("compiled:cte0", QueryPhase.Begin);
-                Musoq.Evaluator.Tables.Table cte0Left = null!;
-                Musoq.Evaluator.Tables.Table cte0Right = null!;
-                Musoq.Evaluator.Tables.Table cte0 = null!;
+                Musoq.Runtime.Tables.Table cte0Left = null!;
+                Musoq.Runtime.Tables.Table cte0Right = null!;
+                Musoq.Runtime.Tables.Table cte0 = null!;
                 try
                 {
                     OnPhaseChanged("compiled:left", QueryPhase.Begin);
@@ -417,7 +417,7 @@ namespace GeneratedSample_Q273_SpecCoreCorrelatedScalarSetOperation
                 }
 
                 OnPhaseChanged("compiled:cte1", QueryPhase.Begin);
-                Musoq.Evaluator.Tables.Table cte1 = null!;
+                Musoq.Runtime.Tables.Table cte1 = null!;
                 try
                 {
                     cte1 = new Table("cte1", __columns_compiled_cte1_2);
@@ -650,18 +650,18 @@ namespace GeneratedSample_Q273_SpecCoreCorrelatedScalarSetOperation
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this._sq_1_corr_0 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this._sm_1_value = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this._sq_1_corr_0 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this._sm_1_value = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
                 });
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this._sq_1_corr_0),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this._sm_1_value),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this._sq_1_corr_0),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this._sm_1_value),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
             public override bool HasColumn(string name) => name switch
@@ -673,8 +673,8 @@ namespace GeneratedSample_Q273_SpecCoreCorrelatedScalarSetOperation
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this._sq_1_corr_0, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this._sm_1_value, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this._sq_1_corr_0, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this._sm_1_value, ref visitor);
             }
         }
 
@@ -692,18 +692,18 @@ namespace GeneratedSample_Q273_SpecCoreCorrelatedScalarSetOperation
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this._sq_1_corr_0 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this._sm_1_value = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this._sq_1_corr_0 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this._sm_1_value = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
                 });
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this._sq_1_corr_0),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this._sm_1_value),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this._sq_1_corr_0),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this._sm_1_value),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
             public override bool HasColumn(string name) => name switch
@@ -715,8 +715,8 @@ namespace GeneratedSample_Q273_SpecCoreCorrelatedScalarSetOperation
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this._sq_1_corr_0, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this._sm_1_value, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this._sq_1_corr_0, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this._sm_1_value, ref visitor);
             }
         }
 
@@ -750,18 +750,18 @@ namespace GeneratedSample_Q273_SpecCoreCorrelatedScalarSetOperation
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this._sq_1_corr_0 = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, Musoq.Plugins.CorrelatedScalarSubqueryResult<string>>(this._sq_1_value = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<Musoq.Plugins.CorrelatedScalarSubqueryResult<string>, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this._sq_1_corr_0 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, Musoq.Plugins.CorrelatedScalarSubqueryResult<string>>(this._sq_1_value = global::Musoq.Runtime.Tables.TypedColumnRead.Read<Musoq.Plugins.CorrelatedScalarSubqueryResult<string>, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
                 });
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this._sq_1_corr_0),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, Musoq.Plugins.CorrelatedScalarSubqueryResult<string>>(this._sq_1_value),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this._sq_1_corr_0),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, Musoq.Plugins.CorrelatedScalarSubqueryResult<string>>(this._sq_1_value),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
             public override bool HasColumn(string name) => name switch
@@ -773,8 +773,8 @@ namespace GeneratedSample_Q273_SpecCoreCorrelatedScalarSetOperation
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this._sq_1_corr_0, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this._sq_1_value, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this._sq_1_corr_0, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this._sq_1_value, ref visitor);
             }
         }
 
@@ -792,18 +792,18 @@ namespace GeneratedSample_Q273_SpecCoreCorrelatedScalarSetOperation
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.City = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.MatchCity = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.City = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.MatchCity = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
                 });
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.City),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.MatchCity),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.City),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.MatchCity),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
             public override bool HasColumn(string name) => name switch
@@ -815,8 +815,8 @@ namespace GeneratedSample_Q273_SpecCoreCorrelatedScalarSetOperation
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.City, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this.MatchCity, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.City, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.MatchCity, ref visitor);
             }
         }
     }

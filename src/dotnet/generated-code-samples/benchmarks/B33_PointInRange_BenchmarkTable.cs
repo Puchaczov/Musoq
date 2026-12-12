@@ -72,7 +72,7 @@ namespace GeneratedSample_B33_PointInRange_BenchmarkTable
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
-    using Musoq.Evaluator.Tables;
+    using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
     using Musoq.Evaluator.Runtime;
     using Musoq.Schema.DataSources;
@@ -260,14 +260,14 @@ namespace GeneratedSample_B33_PointInRange_BenchmarkTable
 
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.EventId, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this.QueryId, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.EventId, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.QueryId, ref visitor);
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.EventId),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.QueryId),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.EventId),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.QueryId),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
             public override bool HasColumn(string name) => name switch
             {
@@ -277,10 +277,10 @@ namespace GeneratedSample_B33_PointInRange_BenchmarkTable
             };
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.EventId = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int>(this.QueryId = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<int, T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.EventId = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.QueryId = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))});
             }
 

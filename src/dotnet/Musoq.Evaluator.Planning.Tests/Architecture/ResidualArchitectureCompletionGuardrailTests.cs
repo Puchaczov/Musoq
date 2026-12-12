@@ -173,7 +173,7 @@ public sealed class ResidualArchitectureCompletionGuardrailTests
             SymbolEqualityComparer.Default.Equals(
                 CompilerContractSymbols
                     .For(typeof(System.Threading.Tasks.ValueTask<>))
-                    .Construct(CompilerContractSymbols.For(typeof(Tables.Table))),
+                    .Construct(CompilerContractSymbols.For(typeof(Musoq.Runtime.Tables.Table))),
                 asyncRun!.ReturnType
             )
         );

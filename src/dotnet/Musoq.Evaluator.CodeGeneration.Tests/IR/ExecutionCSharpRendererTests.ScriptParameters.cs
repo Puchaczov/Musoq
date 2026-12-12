@@ -251,7 +251,7 @@ public sealed partial class ExecutionCSharpRendererTests
         Assert.AreEqual(1, CountOccurrences(methodCode, "ScriptParameterBinder.Get"));
         Assert.Contains("BuildHash(leftRows, hash, token, paramCountry);", methodCode);
         Assert.Contains(
-            "private static void BuildHash(IEnumerable<Musoq.Evaluator.Tables.Row> leftRows, Dictionary<string, HashJoinBucket<Musoq.Evaluator.Tables.Row>> hash, CancellationToken token, string paramCountry)",
+            "private static void BuildHash(IEnumerable<Musoq.Runtime.Tables.Row> leftRows, Dictionary<string, HashJoinBucket<Musoq.Runtime.Tables.Row>> hash, CancellationToken token, string paramCountry)",
             helperCode
         );
         Assert.Contains("token.ThrowIfCancellationRequested();", helperCode);
@@ -298,7 +298,7 @@ public sealed partial class ExecutionCSharpRendererTests
         Assert.AreEqual(0, CountOccurrences(methodCode, "ScriptParameterBinder.Get"));
         Assert.Contains("BuildHash(leftRows, hash, token, letCountry);", methodCode);
         Assert.Contains(
-            "private static void BuildHash(IEnumerable<Musoq.Evaluator.Tables.Row> leftRows, Dictionary<string, HashJoinBucket<Musoq.Evaluator.Tables.Row>> hash, CancellationToken token, string letCountry)",
+            "private static void BuildHash(IEnumerable<Musoq.Runtime.Tables.Row> leftRows, Dictionary<string, HashJoinBucket<Musoq.Runtime.Tables.Row>> hash, CancellationToken token, string letCountry)",
             helperCode
         );
         Assert.Contains("token.ThrowIfCancellationRequested();", helperCode);
@@ -323,7 +323,7 @@ public sealed partial class ExecutionCSharpRendererTests
         Assert.AreEqual(1, CountOccurrences(methodCode, "ScriptParameterBinder.Get"));
         Assert.Contains("AppendLeftJoinRows(rightRows, hash, result, token, paramLabel);", methodCode);
         Assert.Contains(
-            "private static void AppendLeftJoinRows(IEnumerable<Musoq.Evaluator.Tables.Row> rightRows, Dictionary<int, HashJoinBucket<Musoq.Evaluator.Tables.Row>> hash, Musoq.Evaluator.Tables.Table result, CancellationToken token, string paramLabel)",
+            "private static void AppendLeftJoinRows(IEnumerable<Musoq.Runtime.Tables.Row> rightRows, Dictionary<int, HashJoinBucket<Musoq.Runtime.Tables.Row>> hash, Musoq.Runtime.Tables.Table result, CancellationToken token, string paramLabel)",
             helperCode
         );
         Assert.Contains("token.ThrowIfCancellationRequested();", helperCode);
@@ -356,7 +356,7 @@ public sealed partial class ExecutionCSharpRendererTests
             methodCode
         );
         Assert.Contains("FinalizeResultSingleKeyGroups(result, groupsToFinalize, token, paramInclude);", methodCode);
-        Assert.Contains("IEnumerable<Musoq.Evaluator.Tables.Row> rows", helperCode);
+        Assert.Contains("IEnumerable<Musoq.Runtime.Tables.Row> rows", helperCode);
         Assert.Contains("string paramCountry", helperCode);
         Assert.Contains("bool paramInclude", helperCode);
         Assert.Contains("string groupKey = paramCountry;", helperCode);
@@ -384,12 +384,12 @@ public sealed partial class ExecutionCSharpRendererTests
             methodCode
         );
         Assert.Contains(
-            "private static List<ResultAggregateGroup> ParallelSingleKeyAggregate_0(IReadOnlyList<Musoq.Evaluator.Tables.Row> rows, int maxDegreeOfParallelism, CancellationToken cancellationToken, string paramCountry)",
+            "private static List<ResultAggregateGroup> ParallelSingleKeyAggregate_0(IReadOnlyList<Musoq.Runtime.Tables.Row> rows, int maxDegreeOfParallelism, CancellationToken cancellationToken, string paramCountry)",
             helperCode
         );
         Assert.Contains("private readonly string _paramCountry;", helperCode);
         Assert.Contains(
-            "public ParallelSingleKeyAggregateWorker_0(IReadOnlyList<Musoq.Evaluator.Tables.Row> rows, int workerCount, List<ResultAggregateGroup>[] shards, CancellationToken cancellationToken, string paramCountry)",
+            "public ParallelSingleKeyAggregateWorker_0(IReadOnlyList<Musoq.Runtime.Tables.Row> rows, int workerCount, List<ResultAggregateGroup>[] shards, CancellationToken cancellationToken, string paramCountry)",
             helperCode
         );
         Assert.Contains(
@@ -422,7 +422,7 @@ public sealed partial class ExecutionCSharpRendererTests
         Assert.AreEqual(2, CountOccurrences(methodCode, "ScriptParameterBinder.Get"));
         Assert.Contains("PopulateResult(result, rows, token, paramInclude, paramLabel);", methodCode);
         Assert.Contains(
-            "private static void PopulateResult(Musoq.Evaluator.Tables.Table result, IEnumerable<Musoq.Evaluator.Tables.Row> rowRows, CancellationToken token, bool paramInclude, string paramLabel)",
+            "private static void PopulateResult(Musoq.Runtime.Tables.Table result, IEnumerable<Musoq.Runtime.Tables.Row> rowRows, CancellationToken token, bool paramInclude, string paramLabel)",
             helperCode
         );
         Assert.Contains("if (paramInclude)", helperCode);

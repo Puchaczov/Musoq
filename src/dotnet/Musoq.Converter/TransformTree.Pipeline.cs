@@ -4,6 +4,7 @@ using Musoq.Evaluator.Visitors;
 using Musoq.Evaluator.Visitors.Helpers.CteDependencyGraph;
 using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Nodes;
+using Musoq.Runtime;
 
 namespace Musoq.Converter.Build;
 

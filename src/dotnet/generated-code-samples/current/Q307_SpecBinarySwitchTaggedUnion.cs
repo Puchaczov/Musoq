@@ -83,7 +83,7 @@ namespace GeneratedSample_Q307_SpecBinarySwitchTaggedUnion
     using Musoq.Schema;
     using Musoq.Schema.Optimization;
     using Musoq.Evaluator;
-    using Musoq.Evaluator.Tables;
+    using Musoq.Runtime.Tables;
     using Musoq.Evaluator.Helpers;
     using Musoq.Evaluator.Runtime;
     using Musoq.Schema.DataSources;
@@ -267,23 +267,23 @@ namespace GeneratedSample_Q307_SpecBinarySwitchTaggedUnion
 
             public override void AssignValue<T>(int columnNumber, T value)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnRead.Discard<T>(columnNumber switch
+                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
                 {
-                    0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, byte>(this.Type = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<byte, T>(value)),
-                    1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.p_Payload_Case = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<string, T>(value)),
-                    2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int?>(this.p_Payload_Login_UserId = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<int?, T>(value)),
-                    3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, short?>(this.p_Payload_Data_Size = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<short?, T>(value)),
-                    4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, byte[]>(this.p_Payload_Raw = global::Musoq.Evaluator.Tables.TypedColumnRead.Read<byte[], T>(value)),
+                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.Type = global::Musoq.Runtime.Tables.TypedColumnRead.Read<byte, T>(value)),
+                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.p_Payload_Case = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
+                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.p_Payload_Login_UserId = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int?, T>(value)),
+                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, short?>(this.p_Payload_Data_Size = global::Musoq.Runtime.Tables.TypedColumnRead.Read<short?, T>(value)),
+                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte[]>(this.p_Payload_Raw = global::Musoq.Runtime.Tables.TypedColumnRead.Read<byte[], T>(value)),
                     _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))});
             }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
-                0 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, byte>(this.Type),
-                1 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, string>(this.p_Payload_Case),
-                2 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, int?>(this.p_Payload_Login_UserId),
-                3 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, short?>(this.p_Payload_Data_Size),
-                4 => global::Musoq.Evaluator.Tables.TypedColumnRead.Read<T, byte[]>(this.p_Payload_Raw),
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.Type),
+                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.p_Payload_Case),
+                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.p_Payload_Login_UserId),
+                3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, short?>(this.p_Payload_Data_Size),
+                4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte[]>(this.p_Payload_Raw),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
             public override bool HasColumn(string name) => name switch
             {
@@ -304,11 +304,11 @@ namespace GeneratedSample_Q307_SpecBinarySwitchTaggedUnion
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.Type, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this.p_Payload_Case, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(2, this.p_Payload_Login_UserId, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(3, this.p_Payload_Data_Size, ref visitor);
-                global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(4, this.p_Payload_Raw, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Type, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.p_Payload_Case, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.p_Payload_Login_UserId, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(3, this.p_Payload_Data_Size, ref visitor);
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(4, this.p_Payload_Raw, ref visitor);
             }
         }
     }

@@ -83,7 +83,7 @@ public sealed class DiagnosticExceptionTaxonomyTests : Schema.Generic.GenericEnt
             "select Value from #schema.first()",
             [new()]
         );
-        var exception = Assert.Throws<Musoq.Evaluator.Exceptions.QueryExecutionException>(() =>
+        var exception = Assert.Throws<Musoq.Runtime.Exceptions.QueryExecutionException>(() =>
         {
             using var table = compiled.Run(TestContext.CancellationToken);
             foreach (var row in table)
