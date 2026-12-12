@@ -61,8 +61,10 @@ internal sealed partial class PhysicalLoweringImplementation
                 sources.Source,
                 scope
             ),
-            JoinKind.LeftOuter or JoinKind.RightOuter or JoinKind.LeftMark => BuildOuterNestedLoopJoinTable(
-                join,
+            JoinKind.LeftOuter or JoinKind.RightOuter or JoinKind.LeftMark => BuildOuterJoinTable(
+                join.Kind,
+                join.OnPredicate,
+                join.WithOrdinality,
                 pipeline,
                 resultTableName,
                 resultShapeName,
@@ -159,17 +161,20 @@ internal sealed partial class PhysicalLoweringImplementation
         };
     }
 
-    private TableBuildResult BuildOuterNestedLoopJoinTable(
-        PhysicalNestedLoopJoinNode join,
+    private TableBuildResult BuildOuterJoinTable(
+        JoinKind kind,
+        IrExpression predicate,
+        bool withOrdinality,
         CteSupportedPipeline pipeline,
         string resultTableName,
         string resultShapeName,
-        JoinSources joinSources
+        JoinSources joinSources,
+        PhysicalSortMergeJoinNode? range = null
     )
     {
         var sourceLookup = RowShapeLookup.CreateSourceShapeLookup(joinSources.Left.Shape, joinSources.Right.Shape);
         var resultTable = new ExecutionVariable(resultTableName, typeof(object));
-        var sides = ResolveOuterNestedLoopSides(join.Kind, joinSources);
+        var sides = ResolveOuterNestedLoopSides(kind, joinSources);
         var nullAlias = RowShapeLookup.ResolveSourceAlias(sides.Inner.Shape);
         var projection = CreateNullExtendedProjection(
             new NullExtendedProjectionContext(
@@ -195,38 +200,55 @@ internal sealed partial class PhysicalLoweringImplementation
 
         var hasMatch = new ExecutionVariable($"{resultTableName}HasMatch", typeof(bool));
         var matchedBody =
-            join.Kind == JoinKind.LeftMark
+            kind == JoinKind.LeftMark
                 ? CreateMarkJoinMatchedBody(
-                    join.OnPredicate,
+                    predicate,
                     pipeline.Filter,
                     hasMatch,
                     projection.MatchedAppendRow,
                     sourceLookup
                 )
                 : CreateOuterHashJoinMatchedBody(
-                    join.OnPredicate,
+                    predicate,
                     pipeline.Filter,
                     hasMatch,
                     projection.MatchedAppendRow,
                     sourceLookup
                 );
         var ordinalityIncrementCondition =
-            join.WithOrdinality && join.OnPredicate != null
-                ? ExecutionExpressionConverter.Convert(join.OnPredicate, sourceLookup)
-                : null;
+            withOrdinality && predicate != null ? ExecutionExpressionConverter.Convert(predicate, sourceLookup) : null;
         var nodes = CreateJoinPrelude(joinSources, resultTable, projection.ResultShape);
-        var innerRows = CreateNestedLoopInnerRows(sides.Inner, nodes);
-        var innerLoop =
-            join.WithOrdinality && ReferenceEquals(sides.Inner, joinSources.Right)
-                ? CreateApplySourceLoop(
-                    sides.Inner with
-                    {
-                        Rows = innerRows,
-                    },
-                    matchedBody,
-                    ordinalityIncrementCondition
-                )
-                : CreateSourceLoop(sides.Inner.Shape, innerRows, sides.Inner.Variable, matchedBody);
+        ExecutionNode innerLoop;
+        if (range is not null)
+        {
+            var (index, probe) = CreateRangeIndexAndProbe(
+                OrientOuterRange(range),
+                resultTableName,
+                new JoinSources(sides.Outer, sides.Inner),
+                sourceLookup,
+                sides.Inner.Rows,
+                matchedBody,
+                null,
+                null
+            );
+            nodes.Add(index);
+            innerLoop = probe;
+        }
+        else
+        {
+            var innerRows = CreateNestedLoopInnerRows(sides.Inner, nodes);
+            innerLoop =
+                withOrdinality && ReferenceEquals(sides.Inner, joinSources.Right)
+                    ? CreateApplySourceLoop(
+                        sides.Inner with
+                        {
+                            Rows = innerRows,
+                        },
+                        matchedBody,
+                        ordinalityIncrementCondition
+                    )
+                    : CreateSourceLoop(sides.Inner.Shape, innerRows, sides.Inner.Variable, matchedBody);
+        }
         var unmatchedBody = new ExecutionIf(
             new ExecutionUnary(UnaryOpKind.Not, new ExecutionVariableRead(hasMatch), typeof(bool)),
             appendBlocks.UnmatchedAppendBlock
@@ -237,7 +259,7 @@ internal sealed partial class PhysicalLoweringImplementation
             unmatchedBody,
         ]);
         var outerLoop =
-            join.WithOrdinality && ReferenceEquals(sides.Outer, joinSources.Right)
+            withOrdinality && ReferenceEquals(sides.Outer, joinSources.Right)
                 ? CreateApplySourceLoop(sides.Outer, outerBody, ordinalityIncrementCondition)
                 : CreateSourceLoop(sides.Outer.Shape, sides.Outer.Rows, sides.Outer.Variable, outerBody);
         nodes.Add(outerLoop);

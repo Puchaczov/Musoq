@@ -9,6 +9,7 @@ public static class FixtureCatalog
         FixtureDefinition
     >(StringComparer.Ordinal)
     {
+        ["intervals"] = new(IntervalFixture.Prepare, StandardFixture.Requirements, IntervalFixture.Distribution),
         ["standard"] = new(StandardFixture.Prepare, StandardFixture.Requirements, StandardDataProfiles.Distribution),
         ["execution-plans"] = new(
             ExecutionPlanScenarios.Prepare,

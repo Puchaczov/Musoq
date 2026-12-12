@@ -14,6 +14,8 @@ public sealed record PhysicalSortMergeJoinNode(
     PhysicalNode Right
 ) : PhysicalNode(JoinKindSemantics.SelectOutputSchema(Kind, Left.OutputSchema, Right.OutputSchema))
 {
+    internal bool ValidateIntervals { get; init; }
+    internal NormalizedSortMergeKey? SecondaryRange { get; init; }
     public IrExpression[] LeftPartitionKeys { get; init; } = [];
 
     public IrExpression[] RightPartitionKeys { get; init; } = [];

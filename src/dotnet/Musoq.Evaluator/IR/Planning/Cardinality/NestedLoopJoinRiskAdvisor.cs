@@ -67,7 +67,7 @@ internal static class NestedLoopJoinRiskAdvisor
         return left > HighRiskComparisonThreshold / right;
     }
 
-    private static long? TryResolveSourceRows(PhysicalNode node, IReadOnlyList<CardinalityFact>? cardinalityFacts)
+    internal static long? TryResolveSourceRows(PhysicalNode node, IReadOnlyList<CardinalityFact>? cardinalityFacts)
     {
         var scan = ResolveSourceScan(node);
         if (scan == null || string.IsNullOrWhiteSpace(scan.SourceContextId))

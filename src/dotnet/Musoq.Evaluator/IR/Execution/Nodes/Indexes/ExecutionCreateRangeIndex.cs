@@ -26,6 +26,9 @@ public sealed record ExecutionCreateRangeIndex : ExecutionNode
         this.PartitionKeyType = PartitionKeyType;
     }
 
+    internal ExecutionExpression? SecondaryKey { get; init; }
+    internal bool ValidateIntervals { get; init; }
+    internal BinaryOpKind SecondaryComparison { get; init; }
     internal bool UsesInputOrdinals { get; init; }
 
     public ExecutionVariable Index { get; init; }

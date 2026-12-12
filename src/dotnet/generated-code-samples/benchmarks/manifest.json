@@ -6357,6 +6357,654 @@
     },
     {
       "definition": {
+        "id": "B33_BoundedDistance-execution-Table-Large",
+        "scenarioId": "B33_BoundedDistance",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "core/8.9",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "300001",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B33_BoundedDistance_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B33_BoundedDistance-execution-Table-Medium",
+        "scenarioId": "B33_BoundedDistance",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "core/8.9",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B33_BoundedDistance_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B33_BoundedDistance-execution-Table-Small",
+        "scenarioId": "B33_BoundedDistance",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "core/8.9",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B33_BoundedDistance_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B33_InequalityOverlap-execution-Table-Large",
+        "scenarioId": "B33_InequalityOverlap",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "core/8.9",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "300001",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B33_InequalityOverlap_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B33_InequalityOverlap-execution-Table-Medium",
+        "scenarioId": "B33_InequalityOverlap",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "core/8.9",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B33_InequalityOverlap_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B33_InequalityOverlap-execution-Table-Small",
+        "scenarioId": "B33_InequalityOverlap",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "core/8.9",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B33_InequalityOverlap_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B33_IntervalContainment-execution-Table-Large",
+        "scenarioId": "B33_IntervalContainment",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "core/8.9",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "300001",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B33_IntervalContainment_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B33_IntervalContainment-execution-Table-Medium",
+        "scenarioId": "B33_IntervalContainment",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "core/8.9",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B33_IntervalContainment_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B33_IntervalContainment-execution-Table-Small",
+        "scenarioId": "B33_IntervalContainment",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "core/8.9",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B33_IntervalContainment_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B33_OverlapProjection-execution-Table-Large",
+        "scenarioId": "B33_OverlapProjection",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "core/8.9",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "300001",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B33_OverlapProjection_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B33_OverlapProjection-execution-Table-Medium",
+        "scenarioId": "B33_OverlapProjection",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "core/8.9",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B33_OverlapProjection_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B33_OverlapProjection-execution-Table-Small",
+        "scenarioId": "B33_OverlapProjection",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "core/8.9",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B33_OverlapProjection_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B33_OverlapsFilter-execution-Table-Large",
+        "scenarioId": "B33_OverlapsFilter",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "core/8.9",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "300001",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B33_OverlapsFilter_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B33_OverlapsFilter-execution-Table-Medium",
+        "scenarioId": "B33_OverlapsFilter",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "core/8.9",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B33_OverlapsFilter_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B33_OverlapsFilter-execution-Table-Small",
+        "scenarioId": "B33_OverlapsFilter",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "core/8.9",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B33_OverlapsFilter_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B33_OverlapsJoin-execution-Table-Large",
+        "scenarioId": "B33_OverlapsJoin",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "core/8.9",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "300001",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B33_OverlapsJoin_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B33_OverlapsJoin-execution-Table-Medium",
+        "scenarioId": "B33_OverlapsJoin",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "core/8.9",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B33_OverlapsJoin_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B33_OverlapsJoin-execution-Table-Small",
+        "scenarioId": "B33_OverlapsJoin",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "core/8.9",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B33_OverlapsJoin_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B33_PartitionedOverlap-execution-Table-Large",
+        "scenarioId": "B33_PartitionedOverlap",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "core/8.9",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "300001",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B33_PartitionedOverlap_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B33_PartitionedOverlap-execution-Table-Medium",
+        "scenarioId": "B33_PartitionedOverlap",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "core/8.9",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B33_PartitionedOverlap_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B33_PartitionedOverlap-execution-Table-Small",
+        "scenarioId": "B33_PartitionedOverlap",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "core/8.9",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B33_PartitionedOverlap_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B33_PointInRange-execution-Table-Large",
+        "scenarioId": "B33_PointInRange",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "core/8.9",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "300001",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B33_PointInRange_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B33_PointInRange-execution-Table-Medium",
+        "scenarioId": "B33_PointInRange",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "core/8.9",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B33_PointInRange_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B33_PointInRange-execution-Table-Small",
+        "scenarioId": "B33_PointInRange",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "core/8.9",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B33_PointInRange_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
         "id": "X01_SalesReporting-execution-Table-Large",
         "scenarioId": "X01_SalesReporting",
         "category": "Composed",

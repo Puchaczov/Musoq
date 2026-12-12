@@ -18,7 +18,7 @@ MultiStatement
 /*
 PhysicalMultiStatement
   PhysicalProject [a.Name as a.Name, b.Name as b.Name]
-    PhysicalSortMergeJoin [Inner] [left: a.Population] [right: b.Population] [op: >=] [residual: ((a.Population >= b.Population) AND (a.Population <= b.Money))]
+    PhysicalSortMergeJoin [Inner] [left: a.Population] [right: b.Money] [op: <=] [paired: a.Population >= b.Population] [residual: TRUE]
       PhysicalSchemaScan [#A.entities() as a]
       PhysicalSchemaScan [#B.entities() as b]
   PhysicalProject [a.Name as Name, b.Name as Name]
@@ -48,11 +48,10 @@ ExecutionPlan [compiled]
     SourceScan [a: BasicEntity] -> aRows
     SourceScan [b: BasicEntity] -> bRows
     CreateShapeRows [result: ResultRow0 from ResultRow0]
-    CreateRangeIndex [resultRangeIndex <- bRows by bRangeCandidate.Population >=]
+    CreateRangeIndex [resultRangeIndex <- bRows by bRangeCandidate.Money <=, bRangeCandidate.Population >=]
     ChunkedForEach [a in aRows]
-      RangeProbe [b <- resultRangeIndex where a.Population]
-        Let [population: decimal = a.Population]
-        If [((population >= b.Population) AND (population <= b.Money))]
+      RangeProbe [b <- resultRangeIndex where (a.Population, a.Population)]
+        If [TRUE]
           AppendShape [result <- ResultRow0(Name: a.Name, Name: b.Name)]
     PhaseBoundary [End:cte0]
     ReturnDeferredTable [result: ResultRow0 <- ResultRow0]
@@ -133,7 +132,7 @@ namespace GeneratedSample_Q261_StableRangeJoinKeys
                     var __bSchema = provider.GetSchema("#B");
                     var bRowsSource = SourceInvocation<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>.Open(__bSchema, "entities", new SourceExecutionContext("b:1", sourceExecutionPlans["b:1"], token, __schemaColumns_compiled_b_1, sourceRuntimeSettingsBySourceContextId["b:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["b:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
                     var bRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>(bRowsSource.Chunks, __musoqProgressContext, "b:1") : bRowsSource.Chunks;
-                    var resultRangeIndex = EvaluationHelper.CreateRangeJoinIndex<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity, decimal>(bRows, (bRangeCandidate) => bRangeCandidate.Population, Musoq.Evaluator.IR.Expressions.BinaryOpKind.GreaterOrEqual);
+                    var resultRangeIndex = EvaluationHelper.CreatePairedRangeIndex<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity, decimal>(bRows, (bRangeCandidate) => bRangeCandidate.Money, Musoq.Evaluator.IR.Expressions.BinaryOpKind.LessOrEqual, (bRangeCandidate) => bRangeCandidate.Population, Musoq.Evaluator.IR.Expressions.BinaryOpKind.GreaterOrEqual, token);
                     foreach (var aChunk in aRows)
                     {
                         if (aChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> aChunkView)
@@ -149,10 +148,9 @@ namespace GeneratedSample_Q261_StableRangeJoinKeys
                                     }
 
                                     var a = aChunkViewArray[aChunkViewOffset + aIndex];
-                                    foreach (var b in resultRangeIndex.Find(a.Population))
+                                    foreach (var b in resultRangeIndex.Find(a.Population, a.Population))
                                     {
-                                        decimal population = a.Population;
-                                        if (((population >= b.Population) && (population <= b.Money)))
+                                        if (true)
                                         {
                                             __musoqFinalShapeRows.Add(new ResultRow0(a.Name, b.Name));
                                         }
@@ -173,10 +171,9 @@ namespace GeneratedSample_Q261_StableRangeJoinKeys
                                     }
 
                                     var a = aChunkViewList[aChunkViewOffset + aIndex];
-                                    foreach (var b in resultRangeIndex.Find(a.Population))
+                                    foreach (var b in resultRangeIndex.Find(a.Population, a.Population))
                                     {
-                                        decimal population = a.Population;
-                                        if (((population >= b.Population) && (population <= b.Money)))
+                                        if (true)
                                         {
                                             __musoqFinalShapeRows.Add(new ResultRow0(a.Name, b.Name));
                                         }
@@ -195,10 +192,9 @@ namespace GeneratedSample_Q261_StableRangeJoinKeys
                             }
 
                             var a = aChunk[aIndex];
-                            foreach (var b in resultRangeIndex.Find(a.Population))
+                            foreach (var b in resultRangeIndex.Find(a.Population, a.Population))
                             {
-                                decimal population = a.Population;
-                                if (((population >= b.Population) && (population <= b.Money)))
+                                if (true)
                                 {
                                     __musoqFinalShapeRows.Add(new ResultRow0(a.Name, b.Name));
                                 }

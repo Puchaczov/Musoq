@@ -48,7 +48,10 @@ public partial class BuildMetadataAndInferTypesVisitor
         PushSemanticNode(result);
     }
 
-    private bool HasStableOptionalCaseSource(AccessColumnNode column)
+    private bool HasStableOptionalCaseSource(AccessColumnNode column) =>
+        HasStableSourceColumn(column, requireOptional: true);
+
+    private bool HasStableSourceColumn(AccessColumnNode column, bool requireOptional)
     {
         var identifier = _semanticState.Subqueries.HasCurrentProcessedQueryId()
             ? _sourceBinding.CurrentScope[MetaAttributes.ProcessedQueryId]
@@ -62,7 +65,8 @@ public partial class BuildMetadataAndInferTypesVisitor
             )
             {
                 var source = table.GetColumnByAliasAndName(column.Alias, column.Name);
-                return source?.Stability == ColumnStability.Stable && table.CanAliasBeMissing(column.Alias);
+                return source?.Stability == ColumnStability.Stable
+                    && (!requireOptional || table.CanAliasBeMissing(column.Alias));
             }
             scope = scope.Parent;
         }

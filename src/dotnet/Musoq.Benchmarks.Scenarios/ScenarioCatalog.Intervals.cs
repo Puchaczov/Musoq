@@ -1,0 +1,123 @@
+namespace Musoq.Benchmarks.Scenarios;
+
+public static partial class ScenarioCatalog
+{
+    private static IEnumerable<Scenario> Intervals()
+    {
+        yield return new(
+            "B33_InequalityOverlap",
+            "Relational",
+            "Match executions with overlapping pauses using ordinary comparisons.",
+            """
+            select q.Id as QueryId, g.Id as PauseId
+            from bench.executions() q
+            inner join bench.pauses() g
+                on q.StartTime < g.EndTime and g.StartTime < q.EndTime
+            order by q.Id, g.Id
+            """,
+            "core/8.9",
+            FixtureId: "intervals"
+        );
+        yield return new(
+            "B33_PartitionedOverlap",
+            "Relational",
+            "Restrict overlapping pauses to the same process.",
+            """
+            select q.Id as QueryId, g.Id as PauseId
+            from bench.executions() q
+            inner join bench.pauses() g
+                on q.ProcessId = g.ProcessId
+                and q.StartTime < g.EndTime and g.StartTime < q.EndTime
+            order by q.Id, g.Id
+            """,
+            "core/8.9",
+            FixtureId: "intervals"
+        );
+        yield return new(
+            "B33_PointInRange",
+            "Relational",
+            "Find executions active when each pause ends.",
+            """
+            select g.Id as EventId, q.Id as QueryId
+            from bench.pauses() g
+            inner join bench.executions() q
+                on g.EndTime >= q.StartTime and g.EndTime < q.EndTime
+            order by g.Id, q.Id
+            """,
+            "core/8.9",
+            FixtureId: "intervals"
+        );
+        yield return new(
+            "B33_OverlapsFilter",
+            "Relational",
+            "Find executions overlapping a fixed observation window.",
+            """
+            select q.Id as QueryId
+            from bench.executions() q
+            where (q.StartTime, q.EndTime) overlaps (5, 10)
+            order by q.Id
+            """,
+            "core/8.9",
+            FixtureId: "intervals"
+        );
+        yield return new(
+            "B33_OverlapsJoin",
+            "Relational",
+            "Match executions with pauses using half-open intervals.",
+            """
+            select q.Id as QueryId, g.Id as PauseId
+            from bench.executions() q
+            inner join bench.pauses() g
+                on (q.StartTime, q.EndTime) overlaps (g.StartTime, g.EndTime)
+            order by q.Id, g.Id
+            """,
+            "core/8.9",
+            FixtureId: "intervals"
+        );
+        yield return new(
+            "B33_OverlapProjection",
+            "Relational",
+            "Project the shared start, end and duration of each overlapping pair.",
+            """
+            select q.Id as QueryId, g.Id as PauseId,
+                   OverlapStart(q.StartTime,q.EndTime,g.StartTime,g.EndTime) as SharedStart,
+                   OverlapEnd(q.StartTime,q.EndTime,g.StartTime,g.EndTime) as SharedEnd,
+                   OverlapDuration(q.StartTime,q.EndTime,g.StartTime,g.EndTime) as SharedDuration
+            from bench.executions() q
+            inner join bench.pauses() g
+                on (q.StartTime, q.EndTime) overlaps (g.StartTime, g.EndTime)
+            order by q.Id, g.Id
+            """,
+            "core/8.9",
+            FixtureId: "intervals"
+        );
+        yield return new(
+            "B33_IntervalContainment",
+            "Relational",
+            "Find pauses completely contained within executions.",
+            """
+            select q.Id as QueryId, g.Id as PauseId
+            from bench.executions() q
+            inner join bench.pauses() g
+                on q.StartTime <= g.StartTime and q.EndTime >= g.EndTime
+            order by q.Id, g.Id
+            """,
+            "core/8.9",
+            FixtureId: "intervals"
+        );
+        yield return new(
+            "B33_BoundedDistance",
+            "Relational",
+            "Match start times at most five ticks apart.",
+            """
+            select q.Id as QueryId, g.Id as PauseId
+            from bench.executions() q
+            inner join bench.pauses() g
+                on q.StartTime >= g.StartTime - 5 and q.StartTime <= g.StartTime + 5
+            order by q.Id, g.Id
+            """,
+            "core/8.9",
+            FixtureId: "intervals"
+        );
+    }
+}

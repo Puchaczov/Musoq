@@ -4,6 +4,113 @@ public static partial class Expectations
 {
     private static void AddRelational(Dictionary<string, ExpectedResult> results)
     {
+        var pair = new[] { ("QueryId", typeof(int)), ("PauseId", typeof(int)) };
+        results.Add(
+            "B33_InequalityOverlap",
+            new(
+                pair,
+                [
+                    [0, 0],
+                    [0, 1],
+                    [1, 1],
+                    [1, 2],
+                    [2, 2],
+                    [2, 3],
+                    [3, 3],
+                ]
+            )
+        );
+        results.Add("B33_OverlapsJoin", results["B33_InequalityOverlap"]);
+        results.Add(
+            "B33_OverlapsFilter",
+            new(
+                [("QueryId", typeof(int))],
+                [
+                    [0],
+                    [1],
+                    [2],
+                ]
+            )
+        );
+        results.Add(
+            "B33_OverlapProjection",
+            new(
+                [
+                    .. pair,
+                    ("SharedStart", typeof(int?)),
+                    ("SharedEnd", typeof(int?)),
+                    ("SharedDuration", typeof(long?)),
+                ],
+                [
+                    [0, 0, 1, 4, 3L],
+                    [0, 1, 5, 6, 1L],
+                    [1, 1, 5, 8, 3L],
+                    [1, 2, 9, 10, 1L],
+                    [2, 2, 9, 12, 3L],
+                    [2, 3, 13, 14, 1L],
+                    [3, 3, 13, 16, 3L],
+                ]
+            )
+        );
+        results.Add(
+            "B33_IntervalContainment",
+            new(
+                pair,
+                [
+                    [0, 0],
+                    [1, 1],
+                    [2, 2],
+                    [3, 3],
+                ]
+            )
+        );
+        results.Add(
+            "B33_BoundedDistance",
+            new(
+                pair,
+                [
+                    [0, 0],
+                    [0, 1],
+                    [1, 0],
+                    [1, 1],
+                    [1, 2],
+                    [2, 1],
+                    [2, 2],
+                    [2, 3],
+                    [3, 2],
+                    [3, 3],
+                ]
+            )
+        );
+        results.Add(
+            "B33_PartitionedOverlap",
+            new(
+                pair,
+                [
+                    [0, 0],
+                    [0, 1],
+                    [1, 1],
+                    [1, 2],
+                    [2, 2],
+                    [3, 3],
+                ]
+            )
+        );
+        results.Add(
+            "B33_PointInRange",
+            new(
+                [("EventId", typeof(int)), ("QueryId", typeof(int))],
+                [
+                    [0, 0],
+                    [0, 1],
+                    [1, 1],
+                    [1, 2],
+                    [2, 2],
+                    [2, 3],
+                    [3, 3],
+                ]
+            )
+        );
         var id = ("Id", typeof(int));
         var match = ("Match", typeof(int));
         var nullableMatch = ("Match", typeof(int?));

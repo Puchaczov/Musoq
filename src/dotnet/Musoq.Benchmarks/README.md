@@ -1,8 +1,8 @@
 # Musoq.Benchmarks
 
-The complete catalog has **84 SQL scenarios / 279 canonical cases**, initially all active.
+The complete catalog has **92 SQL scenarios / 303 canonical cases**, initially all active.
 
-The suite measures 32 feature families and ten composed pipelines. Results are individual elapsed times
+The suite measures 33 feature families and ten composed pipelines. Results are individual elapsed times
 and allocations, with separate execution, first-compilation, warmed-compilation, artifact-load and typed-output
 cases. There is no overall score. All projects are non-packable and independent of existing engine test projects.
 
@@ -76,6 +76,16 @@ The Local filter `EP_*` selects paired distributions for correlated ALL, full ou
 joins, bounded RANGE frames, and partitioned top-two queries. Use 1,000, 2,000 and 4,000
 rows for the first three families, and `EP_Rank*` at 100,000 rows for ranking.
 The dense join applies eight fixed thresholds to every observation.
+
+Use `B33_*` to measure the eight interval workloads at all canonical sizes.
+Compare `B33_InequalityOverlap` with `B33_OverlapsJoin` for the same nonempty
+pairs. The remaining cases cover a process partition, point lookup, a fixed
+filter window, intersection projections, containment and bounded distance.
+The fixture repeats every eighth pause to expose lost duplicate matches.
+
+Use the Local filter `EP_Interval*` at 1,000 rows for paired inequalities, including
+nullable endpoints, partition skew, computed bounds, semi and anti joins. Use
+`EP_IntervalSparse*` at 16 rows to check overhead on small inputs.
 
 - Execution prepares data and compilation in setup, then consumes every row/column through typed visitors
   and disposes table results. Typed counterparts enumerate their typed results.

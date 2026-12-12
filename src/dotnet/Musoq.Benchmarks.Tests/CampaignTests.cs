@@ -24,7 +24,7 @@ public sealed class CampaignTests
     {
         var options = CampaignOptions.Parse(["--size", "1_007"]);
         var cases = CampaignCases.Create(options, Path.GetTempPath());
-        Assert.AreEqual(87, cases.Count(item => item.Definition.Phase == "execution"));
+        Assert.AreEqual(95, cases.Count(item => item.Definition.Phase == "execution"));
         Assert.IsTrue(
             cases.Where(item => item.Definition.Phase == "execution").All(item => item.Definition.InputCount == 1007)
         );
@@ -93,7 +93,7 @@ public sealed class CampaignTests
             .Distinct()
             .Order()
             .ToArray();
-        CollectionAssert.AreEqual(Enumerable.Range(1, 32).ToArray(), families);
+        CollectionAssert.AreEqual(Enumerable.Range(1, 33).ToArray(), families);
         Assert.AreEqual(10, ScenarioCatalog.All.Count(item => item.Id.StartsWith('X')));
         Type[] actual =
         [

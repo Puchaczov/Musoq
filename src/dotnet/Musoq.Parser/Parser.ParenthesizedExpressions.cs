@@ -27,11 +27,17 @@ public partial class Parser
             return new ScalarSubqueryNode(subquery);
         }
 
+        if (Current.TokenType == TokenType.Comma)
+            throw IntervalError("The first interval needs a start before the comma.");
         var expression = ComposeOperations();
+        if (Current.TokenType == TokenType.Comma)
+            return ComposeIntervalPredicate(opening, expression);
         var closing = ConsumeClosingParenthesis(
             DiagnosticCode.MQ2010_MissingClosingParenthesis,
             "A grouped expression is missing its closing parenthesis."
         );
+        if (IsIntervalOperator() && _lexer.Peek().TokenType == TokenType.LeftParenthesis)
+            throw IntervalError("The first interval needs both a start and an end.");
         if (Current.TokenType == TokenType.LeftSquareBracket)
             expression.WithSpan(opening.Span.Through(closing.Span));
         return expression;

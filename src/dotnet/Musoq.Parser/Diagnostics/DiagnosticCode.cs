@@ -60,6 +60,7 @@ public enum DiagnosticCode
     MQ2046_EnumMemberValueOutOfRange = 2046,
     MQ2047_EmptyEnumDeclaration = 2047,
     MQ2048_UnsupportedEnumSyntax = 2048,
+    MQ2049_InvalidIntervalPredicate = 2049,
 
     MQ3001_UnknownColumn = 3001,
     MQ3002_AmbiguousColumn = 3002,
@@ -173,7 +174,7 @@ public enum DiagnosticCode
     MQ3120_AsOfJoinTieBreakNotOrderable = 3120,
     MQ3121_AsOfJoinUnsupportedOnCondition = 3121,
     MQ3122_AsOfJoinComparisonRequiresOppositeSides = 3122,
-
+    MQ3123_ReversedInterval = 3123,
     MQ4001_InvalidBinarySchemaField = 4001,
     MQ4002_InvalidTextSchemaField = 4002,
     MQ4003_UndefinedSchemaReference = 4003,
@@ -214,7 +215,6 @@ public enum DiagnosticCode
     MQ5029_AmbiguousRowSelection = 5029,
     MQ5101_QueryIntentHint = 5101,
 
-    // Runtime Errors (MQ7xxx)
     MQ7003_RequiredScriptParameterMissing = 7003,
     MQ7004_ScriptParameterTypeMismatch = 7004,
     MQ7005_ScriptParameterNullNotAllowed = 7005,
@@ -248,7 +248,7 @@ public enum DiagnosticCode
     MQ7114_InterpretationFieldReferenceError = 7114,
     MQ7115_InterpretationGeneralError = 7115,
     MQ7020_ReportedDataSourceFailure = 7020,
-
+    MQ7021_ReversedInterval = 7021,
     MQ8001_CodeGenerationFailed = 8001,
     MQ8002_CompiledArtifactIncompatible = 8002,
     MQ8003_GeneratedSourceWarning = 8003,

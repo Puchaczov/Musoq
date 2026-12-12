@@ -22,8 +22,56 @@ public sealed class ExecutionPlanWorkloadTests
             BenchmarkLogger.Instance,
             ExecutionSettings.Create(scenario, 4)
         );
-        ResultAssertions.Execution(Expected(scenario.DataProfileId), query, scenario);
+        ExpectedResult expected;
+        if (id.StartsWith("EP_Interval", StringComparison.Ordinal))
+            expected = IntervalExpected(id);
+        else
+            expected = Expected(scenario.DataProfileId);
+        ResultAssertions.Execution(expected, query, scenario);
     }
+
+    private static ExpectedResult IntervalExpected(string id)
+    {
+        var ids = Enumerable.Range(0, 4);
+        var pairs = from l in ids from r in ids where Matches(id, l, r) select new object?[] { l, r };
+        return id switch
+        {
+            "EP_IntervalSemi" => new(
+                [("LeftId", typeof(int))],
+                [
+                    [0],
+                    [1],
+                    [2],
+                    [3],
+                ]
+            ),
+            "EP_IntervalAnti" => new(
+                [("LeftId", typeof(int))],
+                [
+                    [0],
+                ]
+            ),
+            _ => new([("LeftId", typeof(int)), ("RightId", typeof(int))], pairs.ToArray()),
+        };
+    }
+
+    private static bool Matches(string id, int l, int r) =>
+        id switch
+        {
+            "EP_IntervalSparse" => l == r,
+            "EP_IntervalDisjoint" => false,
+            "EP_IntervalDense" => Math.Abs(l - r) <= 8,
+            "EP_IntervalNested" => r <= l && r < 3,
+            "EP_IntervalTouching" => Math.Abs(l - r) <= 1,
+            "EP_IntervalPartition" => l % 4 == r % 4 && Math.Abs(l - r) < 5,
+            "EP_IntervalSkew" => Math.Abs(l - r) < 2,
+            "EP_IntervalPoint" => l >= r && l < r + 2,
+            "EP_IntervalContains" => l >= r && l + 2 <= r + 4,
+            "EP_IntervalDistance" => Math.Abs(l - r) <= 2,
+            "EP_IntervalComputed" => Math.Abs(l - r) <= 1,
+            "EP_IntervalNullable" => l % 3 != 0 && Math.Abs(l - r) < 2,
+            _ => throw new ArgumentOutOfRangeException(nameof(id)),
+        };
 
     private static ExpectedResult Expected(string profile) =>
         profile switch

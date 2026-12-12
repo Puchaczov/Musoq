@@ -472,45 +472,6 @@ internal abstract partial class ExecutionIrRewriter
             };
     }
 
-    protected virtual ExecutionNode RewriteCreateRangeIndex(ExecutionCreateRangeIndex node)
-    {
-        var candidates = RewriteExpression(node.Candidates);
-        var partitionKeys = node.PartitionKeys == null ? null : RewriteAsOfEqualityKeys(node.PartitionKeys);
-        var candidateKey = RewriteExpression(node.CandidateKey);
-        return
-            ReferenceEquals(candidates, node.Candidates)
-            && ReferenceEquals(partitionKeys, node.PartitionKeys)
-            && ReferenceEquals(candidateKey, node.CandidateKey)
-            ? node
-            : node with
-            {
-                Candidates = candidates,
-                PartitionKeys = partitionKeys,
-                CandidateKey = candidateKey,
-            };
-    }
-
-    protected virtual ExecutionNode RewriteRangeProbe(ExecutionRangeProbe node)
-    {
-        var partitionKeys = node.PartitionKeys == null ? null : RewriteAsOfEqualityKeys(node.PartitionKeys);
-        var probeKey = RewriteExpression(node.ProbeKey);
-        var body = RewriteBlock(node.Body);
-        var noMatchBody = RewriteOptionalBlock(node.NoMatchBody);
-        return
-            ReferenceEquals(partitionKeys, node.PartitionKeys)
-            && ReferenceEquals(probeKey, node.ProbeKey)
-            && ReferenceEquals(body, node.Body)
-            && ReferenceEquals(noMatchBody, node.NoMatchBody)
-            ? node
-            : node with
-            {
-                PartitionKeys = partitionKeys,
-                ProbeKey = probeKey,
-                Body = body,
-                NoMatchBody = noMatchBody,
-            };
-    }
-
     protected virtual ExecutionNode RewriteCreateAggregateLibrary(ExecutionCreateAggregateLibrary node) => node;
 
     protected virtual ExecutionNode RewriteCreateAggregateContext(ExecutionCreateAggregateContext node) => node;

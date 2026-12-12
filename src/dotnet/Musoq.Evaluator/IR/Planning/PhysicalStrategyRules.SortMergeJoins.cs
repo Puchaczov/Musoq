@@ -78,11 +78,7 @@ internal static partial class PhysicalStrategyRules
             return TryFindSortMergeCondition(and.Right, leftAliases, rightAliases, out key);
         }
 
-        if (
-            expression is BinaryOp range
-            && IsSortMergeRangeKind(range.Kind)
-            && TryNormalizeSortMergeRange(range, leftAliases, rightAliases, out key)
-        )
+        if (expression is BinaryOp range && TryNormalizeSortMergeRange(range, leftAliases, rightAliases, out key))
         {
             return true;
         }
@@ -98,6 +94,12 @@ internal static partial class PhysicalStrategyRules
         out NormalizedSortMergeKey key
     )
     {
+        if (!IsSortMergeRangeKind(range.Kind))
+        {
+            key = default;
+            return false;
+        }
+
         var leftSide = ClassifyJoinSide(range.Left, leftAliases, rightAliases);
         var rightSide = ClassifyJoinSide(range.Right, leftAliases, rightAliases);
         var (leftKey, rightKey) = ComparisonOperandBinding.NormalizeMixedDecimalKeys(range.Left, range.Right);

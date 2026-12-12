@@ -232,6 +232,14 @@ public static partial class PhysicalPlanPrinter
                 sb.Append(IrExpressionPrinter.Print(sortMergeJoin.RightKey));
                 sb.Append("] [op: ").Append(FormatBinaryOperator(sortMergeJoin.ComparisonKind));
                 sb.Append(']');
+                if (sortMergeJoin.SecondaryRange is { } second)
+                    sb.Append(" [paired: ")
+                        .Append(IrExpressionPrinter.Print(second.LeftKey))
+                        .Append(' ')
+                        .Append(FormatBinaryOperator(second.ComparisonKind))
+                        .Append(' ')
+                        .Append(IrExpressionPrinter.Print(second.RightKey))
+                        .Append(']');
                 AppendSortMergePartitions(sb, sortMergeJoin);
                 if (sortMergeJoin.Residual is not null)
                 {

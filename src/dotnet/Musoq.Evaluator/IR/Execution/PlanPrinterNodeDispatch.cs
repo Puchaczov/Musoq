@@ -501,7 +501,7 @@ public static partial class ExecutionPlanPrinter
             case ExecutionCreateRangeIndex createIndex:
                 builder.AppendLine(
                     CultureInfo.InvariantCulture,
-                    $"{prefix}CreateRangeIndex [{createIndex.Index.Name} <- {FormatExpression(createIndex.Candidates)} by {FormatRangeIndexKey(createIndex)} {FormatBinaryOperator(createIndex.ComparisonKind)}]{(createIndex.UsesInputOrdinals ? " [original input positions]" : string.Empty)}"
+                    $"{prefix}CreateRangeIndex [{createIndex.Index.Name} <- {FormatExpression(createIndex.Candidates)} by {FormatRangeIndexKey(createIndex)}]{(createIndex.UsesInputOrdinals ? " [original input positions]" : string.Empty)}"
                 );
                 break;
             case ExecutionRangeProbe rangeProbe:

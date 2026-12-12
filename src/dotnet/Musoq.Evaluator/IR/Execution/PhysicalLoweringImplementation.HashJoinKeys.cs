@@ -58,7 +58,11 @@ internal sealed partial class PhysicalLoweringImplementation
 
     private static Type ResolveRangeJoinKeyType(PhysicalSortMergeJoinNode join)
     {
-        return ResolveCommonKeyType(join.RightKey.ReturnType, join.LeftKey.ReturnType);
+        var primary = ResolveCommonKeyType(join.RightKey.ReturnType, join.LeftKey.ReturnType);
+        if (join.SecondaryRange is not { } second)
+            return primary;
+        var secondary = ResolveCommonKeyType(second.RightKey.ReturnType, second.LeftKey.ReturnType);
+        return ResolveCommonKeyType(primary, secondary);
     }
 
     private static Type? ResolveRangeJoinPartitionKeyType(PhysicalSortMergeJoinNode join)

@@ -1,3 +1,4 @@
+using Musoq.Evaluator.IR.Logical.Nodes;
 using Musoq.Evaluator.IR.Physical;
 using Musoq.Evaluator.IR.Physical.Nodes;
 using Musoq.Evaluator.IR.Physical.Rewriting;
@@ -63,6 +64,39 @@ internal sealed class JoinStrategySelectionPass : IPhysicalOptimizationPass
                 "Physical planning selected nested-loop because the range probe source does not support indexed access.";
         }
 
+        PairedRangeCandidate? indexed = null;
+        if (
+            !join.WithOrdinality
+            && PhysicalStrategyRules.SelectPairedRange(
+                join.OnPredicate,
+                left,
+                right,
+                state.Facts.CardinalityFacts,
+                state.CompilationOptions.UseSortMergeJoin,
+                strategyKind,
+                join.Kind
+                    is JoinKind.Inner
+                        or JoinKind.LeftSemi
+                        or JoinKind.LeftAntiSemi
+                        or JoinKind.LeftOuter
+                        or JoinKind.RightOuter
+                        or JoinKind.FullOuter
+                    && !RequiresNestedLoopForSortMergeProbe(join.Kind == JoinKind.RightOuter ? left : right, state),
+                join.Kind == JoinKind.FullOuter,
+                out indexed
+            )
+                is { } paired
+        )
+            state.AddDecision(paired);
+
+        if (indexed is not null)
+        {
+            strategyKind = JoinStrategyKind.SortMergeJoin;
+            reason =
+                indexed.LeftPartitions.Length == 0
+                    ? "Paired range index enforces both comparison bounds."
+                    : "Partitioned range index enforces both bounds within each equality partition.";
+        }
         state.AddDecision(
             new PlanningDecision(
                 PlanningDecisionCategory.JoinStrategy,
@@ -94,16 +128,18 @@ internal sealed class JoinStrategySelectionPass : IPhysicalOptimizationPass
             },
             JoinStrategyKind.SortMergeJoin => new PhysicalSortMergeJoinNode(
                 join.Kind,
-                strategy.SortMergeJoin!.LeftKey,
-                strategy.SortMergeJoin.RightKey,
-                strategy.SortMergeJoin.ComparisonKind,
-                strategy.SortMergeJoin.Residual,
+                indexed?.Keys.Upper.LeftKey ?? strategy.SortMergeJoin!.LeftKey,
+                indexed?.Keys.Upper.RightKey ?? strategy.SortMergeJoin!.RightKey,
+                indexed?.Keys.Upper.ComparisonKind ?? strategy.SortMergeJoin!.ComparisonKind,
+                indexed?.IndexedResidual ?? strategy.SortMergeJoin!.Residual,
                 left,
                 right
             )
             {
-                LeftPartitionKeys = strategy.SortMergeJoin.LeftPartitionKeys,
-                RightPartitionKeys = strategy.SortMergeJoin.RightPartitionKeys,
+                SecondaryRange = indexed?.Keys.Lower,
+                ValidateIntervals = indexed?.ValidateIntervals == true,
+                LeftPartitionKeys = indexed?.LeftPartitions ?? strategy.SortMergeJoin!.LeftPartitionKeys,
+                RightPartitionKeys = indexed?.RightPartitions ?? strategy.SortMergeJoin!.RightPartitionKeys,
             },
             JoinStrategyKind.NestedLoop => new PhysicalNestedLoopJoinNode(
                 join.Kind,

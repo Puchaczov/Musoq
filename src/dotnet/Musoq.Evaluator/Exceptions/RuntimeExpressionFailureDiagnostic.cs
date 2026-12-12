@@ -23,6 +23,9 @@ internal static class RuntimeExpressionFailureDiagnostic
             return diagnostics.All(diagnostic => diagnostic!.Code == first.Code) ? first : null;
         }
 
+        if (exception is ReversedIntervalException reversed)
+            return reversed.ToDiagnostic();
+
         if (exception is RegexExecutionTimeoutException timeout)
             return CreateRegexTimeout(timeout.PatternOperator, timeout.Engine, timeout.MatchTimeout);
 

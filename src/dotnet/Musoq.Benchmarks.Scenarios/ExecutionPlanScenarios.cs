@@ -16,29 +16,22 @@ public static class ExecutionPlanScenarios
         "select r.Id as Id, RowNumber() over (partition by r.Bucket order by r.Amount desc) as Ordinal from perf.rows() r qualify Ordinal <= 2";
 
     public static IReadOnlyList<Scenario> All { get; } =
-        Array.AsReadOnly(
-            new[]
-            {
-                Case("AllPass", Quantified, "All outer amounts exceed every inner amount in one group.", "core/7"),
-                Case("AllFirstFails", Quantified, "The first amount in the group disproves each comparison.", "core/7"),
-                Case(
-                    "JoinSparse",
-                    RangeJoin,
-                    "Two disjoint ranges yield only unmatched rows, N on either side.",
-                    "core/8"
-                ),
-                Case("JoinDense", RangeJoin, "Each of N observations matches eight fixed upper thresholds.", "core/8"),
-                Case("FramePeers", Frame, "All observations share the same ordering value.", "core/11"),
-                Case(
-                    "FrameSpaced",
-                    Frame,
-                    "Ordering values are four apart and each frame contains one observation.",
-                    "core/11"
-                ),
-                Case("RankOne", Rank, "Two highest amounts in one shuffled group.", "core/11"),
-                Case("RankMany", Rank, "Two highest amounts per group of two shuffled observations.", "core/11"),
-            }
-        );
+        Array.AsReadOnly<Scenario>([
+            .. IntervalPlanScenarios.Cases(),
+            Case("AllPass", Quantified, "All outer amounts exceed every inner amount in one group.", "core/7"),
+            Case("AllFirstFails", Quantified, "The first amount in the group disproves each comparison.", "core/7"),
+            Case("JoinSparse", RangeJoin, "Two disjoint ranges yield only unmatched rows, N on either side.", "core/8"),
+            Case("JoinDense", RangeJoin, "Each of N observations matches eight fixed upper thresholds.", "core/8"),
+            Case("FramePeers", Frame, "All observations share the same ordering value.", "core/11"),
+            Case(
+                "FrameSpaced",
+                Frame,
+                "Ordering values are four apart and each frame contains one observation.",
+                "core/11"
+            ),
+            Case("RankOne", Rank, "Two highest amounts in one shuffled group.", "core/11"),
+            Case("RankMany", Rank, "Two highest amounts per group of two shuffled observations.", "core/11"),
+        ]);
 
     private static Scenario Case(string profile, string sql, string description, string specification) =>
         new(

@@ -75,6 +75,7 @@ public static class ErrorCatalog
         [DiagnosticCode.MQ2046_EnumMemberValueOutOfRange] = "Enum member value '{0}' is outside backing type '{1}'",
         [DiagnosticCode.MQ2047_EmptyEnumDeclaration] = "Enum '{0}' must declare at least one member",
         [DiagnosticCode.MQ2048_UnsupportedEnumSyntax] = "Unsupported enum declaration syntax",
+        [DiagnosticCode.MQ2049_InvalidIntervalPredicate] = "Invalid interval predicate",
 
         // Semantic Errors (MQ3xxx)
         [DiagnosticCode.MQ3001_UnknownColumn] = "Unknown column '{0}'",
@@ -288,6 +289,8 @@ public static class ErrorCatalog
             "Paging count must be an integral value between 0 and 2147483647; null is not allowed.",
         [DiagnosticCode.MQ7018_NumericOverflow] =
             "Numeric execution exceeded the range of its result or accumulator type.",
+        [DiagnosticCode.MQ3123_ReversedInterval] = "Interval start exceeds its end.",
+        [DiagnosticCode.MQ7021_ReversedInterval] = "Interval start exceeds its end.",
         [DiagnosticCode.MQ7020_ReportedDataSourceFailure] = "The datasource reported a failure.",
         [DiagnosticCode.MQ5027_ReportedDataSourceWarning] = "The datasource reported a warning.",
         [DiagnosticCode.MQ5028_UnrestrictedJoinSide] = "The join condition leaves one input unrestricted.",

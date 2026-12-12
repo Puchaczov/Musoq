@@ -1,4 +1,5 @@
 using System.Linq;
+using Musoq.Evaluator.Helpers;
 using Musoq.Evaluator.IR.Bindings;
 using Musoq.Evaluator.IR.Expressions;
 using Musoq.Evaluator.IR.Logical.Nodes;
@@ -9,7 +10,8 @@ using Musoq.Schema;
 namespace Musoq.Evaluator.IR.Planning;
 
 // Let the final stable sort consume matched scalar values directly. A projection
-// that evaluates expressions or drops hidden sort keys still needs its boundary.
+// with hidden sort keys still needs its boundary. Only inline interval
+// operations over stable scalar columns of validated inner matches.
 internal static class OrderedJoinProjection
 {
     internal static PhysicalNode Plan(PhysicalNode root)
@@ -19,17 +21,7 @@ internal static class OrderedJoinProjection
                 is not PhysicalMultiStatementNode
                 {
                     Statements: [
-                        PhysicalProjectNode
-                        {
-                            IsDistinct: false,
-                            Input: PhysicalHashJoinNode
-                            {
-                                Kind: JoinKind.Inner,
-                                Left: PhysicalSchemaScanNode,
-                                Right: PhysicalSchemaScanNode,
-                                GroupMaximum: null
-                            } join
-                        } producer,
+                        PhysicalProjectNode { IsDistinct: false, Input: { } join } producer,
                         PhysicalSortNode
                         {
                             Input: PhysicalProjectNode
@@ -41,17 +33,52 @@ internal static class OrderedJoinProjection
                     ],
                     IntermediateProducers: [{ StatementIndex: 0 } binding]
                 }
+            || join
+                is not (
+                    PhysicalHashJoinNode
+                    {
+                        Kind: JoinKind.Inner,
+                        Left: PhysicalSchemaScanNode,
+                        Right: PhysicalSchemaScanNode,
+                        GroupMaximum: null
+                    }
+                    or PhysicalSortMergeJoinNode
+                    {
+                        Kind: JoinKind.Inner,
+                        Left: PhysicalSchemaScanNode,
+                        Right: PhysicalSchemaScanNode,
+                        SecondaryRange: not null
+                    }
+                )
             || id != binding.Source.ProducerId
-            || producer.Fields.Length != final.Fields.Length
             || producer.Fields.Any(field => field.Expression is not ColumnRef { Stability: ColumnStability.Stable })
         )
             return root;
 
         var fields = new ProjectedField[final.Fields.Length];
-        var used = new bool[fields.Length];
+        var intervals = join is PhysicalSortMergeJoinNode { ValidateIntervals: true };
+        if (!intervals && producer.Fields.Length != fields.Length)
+            return root;
+        var used = new bool[producer.Fields.Length];
         for (var index = 0; index < fields.Length; index++)
         {
             var field = final.Fields[index];
+            if (
+                intervals
+                && field.Expression is MethodCall call
+                && call.Method.DeclaringType == typeof(IntervalOperations)
+            )
+            {
+                var args = new IrExpression[call.Arguments.Count];
+                for (int arg = 0; arg < args.Length; arg++)
+                {
+                    if (call.Arguments[arg] is not ColumnRef input || Resolve(input) is not { } position)
+                        return root;
+                    args[arg] = producer.Fields[position].Expression;
+                }
+                fields[index] = field with { Expression = call with { Arguments = args } };
+                continue;
+            }
             if (field.Expression is not ColumnRef target || Resolve(target) is not { } source || used[source])
                 return root;
             used[source] = true;
@@ -62,7 +89,7 @@ internal static class OrderedJoinProjection
         for (var index = 0; index < keys.Length; index++)
         {
             var key = sort.Keys[index];
-            if (key.Expression is not ColumnRef column || Resolve(column) is not { } source)
+            if (key.Expression is not ColumnRef column || Resolve(column) is not { } source || !used[source])
                 return root;
             keys[index] = key with { Expression = producer.Fields[source].Expression };
         }

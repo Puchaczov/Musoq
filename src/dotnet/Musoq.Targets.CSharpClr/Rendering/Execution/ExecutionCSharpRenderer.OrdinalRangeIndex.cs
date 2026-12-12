@@ -12,6 +12,8 @@ public sealed partial class ExecutionCSharpRenderer
         ExecutionRenderContext context
     )
     {
+        if (index.SecondaryKey is not null)
+            return [RenderCreateRangeIndex(index, context)];
         var rows = RenderExpression(index.Candidates, context);
         var ordinal = SyntaxFactory.IdentifierName(index.Index.Name + "Position");
         var count = SyntaxFactory.MemberAccessExpression(
@@ -101,8 +103,30 @@ public sealed partial class ExecutionCSharpRenderer
         ];
     }
 
+    private StatementSyntax RenderPairedOrdinalMatches(ExecutionRangeProbe probe, ExecutionRenderContext context)
+    {
+        var positions = SyntaxFactory.MemberAccessExpression(
+            SyntaxKind.SimpleMemberAccessExpression,
+            CreateRangeIndexFindInvocation(probe, context),
+            SyntaxFactory.IdentifierName("Positions")
+        );
+        var ordinal = probe.InputOrdinal!.Name;
+        var body = RenderBlock(probe.Body, context);
+        var row = CreateLocalDeclaration(
+            SyntaxFactory.IdentifierName("var"),
+            probe.Match.Name,
+            CreateElementAccess(
+                SyntaxFactory.IdentifierName(probe.BufferedRows!.Name),
+                SyntaxFactory.IdentifierName(ordinal)
+            )
+        );
+        return StatementEmitter.CreateForeach(ordinal, positions, body.WithStatements(body.Statements.Insert(0, row)));
+    }
+
     private StatementSyntax RenderOrderedRangeMatches(ExecutionRangeProbe probe, ExecutionRenderContext context)
     {
+        if (probe.SecondaryKey is not null)
+            return RenderPairedOrdinalMatches(probe, context);
         var scratch = probe.Index.Name + "Positions";
         var item = probe.Index.Name + "Position";
         var ordinal = probe.InputOrdinal!.Name;

@@ -13,7 +13,7 @@ public sealed class GeneratedCodeSamplesScalarReuseShapeTests
     [DataRow("Q256_ParallelAggregateSharedArguments.cs", "TypedAggregateSet")]
     [DataRow("Q257_PivotPredicateDispatch.cs", "ResultAggregateGroup")]
     [DataRow("Q260_StableAsOfProbeKeys.cs", "CreateAsOfIndex")]
-    [DataRow("Q261_StableRangeJoinKeys.cs", "CreateRangeJoinIndex")]
+    [DataRow("Q261_StableRangeJoinKeys.cs", "CreatePairedRangeIndex")]
     [DataRow("Q262_CorrelatedCteProbeReuse.cs", "bHash")]
     [DataRow("Q263_StableUnpivotExpansion.cs", "__unpivot")]
     [DataRow("Q264_BoundaryRowShapeNarrowing.cs", "BoundedTopRecordList")]

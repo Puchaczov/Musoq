@@ -246,7 +246,11 @@ public sealed partial class ExecutionCSharpRenderer
             typeArguments.Add(CreateTypeSyntax(createIndex.PartitionKeyType!.RequireClrType()));
         typeArguments.Add(CreateTypeSyntax(createIndex.KeyType));
         var method = SyntaxFactory
-            .GenericName(nameof(EvaluationHelper.CreateRangeJoinIndex))
+            .GenericName(
+                createIndex.SecondaryKey is null
+                    ? nameof(EvaluationHelper.CreateRangeJoinIndex)
+                    : nameof(EvaluationHelper.CreatePairedRangeIndex)
+            )
             .WithTypeArgumentList(SyntaxFactory.TypeArgumentList(SyntaxFactory.SeparatedList(typeArguments)));
         var arguments = new List<ExpressionSyntax> { RenderExpression(createIndex.Candidates, context) };
         if (createIndex.PartitionKeys is { Count: > 0 } partitionKeys)
@@ -264,6 +268,14 @@ public sealed partial class ExecutionCSharpRenderer
 
         arguments.Add(CreateRangeKeySelector(createIndex.CandidateKey, candidateName, context));
         arguments.Add(CreateBinaryOpKindExpression(createIndex.ComparisonKind));
+        if (createIndex.SecondaryKey is { } second)
+        {
+            arguments.Add(CreateRangeKeySelector(second, candidateName, context));
+            arguments.Add(CreateBinaryOpKindExpression(createIndex.SecondaryComparison));
+            arguments.Add(SyntaxFactory.IdentifierName("token"));
+            if (createIndex.ValidateIntervals)
+                arguments.Add(SyntaxFactory.LiteralExpression(SyntaxKind.TrueLiteralExpression));
+        }
         var invocation = SyntaxFactory
             .InvocationExpression(
                 SyntaxFactory.MemberAccessExpression(
@@ -296,15 +308,18 @@ public sealed partial class ExecutionCSharpRenderer
         }
 
         arguments.Add(RenderExpression(rangeProbe.ProbeKey, context));
-        SimpleNameSyntax findMethod = rangeProbe.PartitionKeys is { Count: > 0 }
-            ? SyntaxFactory
-                .GenericName(nameof(RangeJoinIndex<object, object>.Find))
-                .WithTypeArgumentList(
-                    SyntaxFactory.TypeArgumentList(
-                        SyntaxFactory.SingletonSeparatedList(CreateTypeSyntax(rangeProbe.PartitionKeyType!))
+        if (rangeProbe.SecondaryKey is { } second)
+            arguments.Add(RenderExpression(second, context));
+        SimpleNameSyntax findMethod =
+            rangeProbe.SecondaryKey is null && rangeProbe.PartitionKeys is { Count: > 0 }
+                ? SyntaxFactory
+                    .GenericName(nameof(RangeJoinIndex<object, object>.Find))
+                    .WithTypeArgumentList(
+                        SyntaxFactory.TypeArgumentList(
+                            SyntaxFactory.SingletonSeparatedList(CreateTypeSyntax(rangeProbe.PartitionKeyType!))
+                        )
                     )
-                )
-            : SyntaxFactory.IdentifierName(nameof(RangeJoinIndex<object, object>.Find));
+                : SyntaxFactory.IdentifierName(nameof(RangeJoinIndex<object, object>.Find));
         return SyntaxFactory
             .InvocationExpression(
                 SyntaxFactory.MemberAccessExpression(

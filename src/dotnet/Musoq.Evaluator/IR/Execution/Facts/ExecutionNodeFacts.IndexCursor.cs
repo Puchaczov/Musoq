@@ -43,7 +43,12 @@ internal static partial class ExecutionNodeFacts
         var count = node.PartitionKeys?.Count ?? 0;
         if (index < count)
             return node.PartitionKeys![index].Right;
-        return index == count ? node.CandidateKey : null;
+        return (index - count) switch
+        {
+            0 => node.CandidateKey,
+            1 => node.SecondaryKey,
+            _ => null,
+        };
     }
 
     private static ExecutionExpression? RangeProbeAt(ExecutionRangeProbe node, int index)
@@ -51,6 +56,11 @@ internal static partial class ExecutionNodeFacts
         var count = node.PartitionKeys?.Count ?? 0;
         if (index / 2 < count)
             return index % 2 == 0 ? node.PartitionKeys![index / 2].Left : node.PartitionKeys![index / 2].Right;
-        return index == count * 2 ? node.ProbeKey : null;
+        return (index - count * 2) switch
+        {
+            0 => node.ProbeKey,
+            1 => node.SecondaryKey,
+            _ => null,
+        };
     }
 }

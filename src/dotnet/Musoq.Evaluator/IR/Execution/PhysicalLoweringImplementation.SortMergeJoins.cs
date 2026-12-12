@@ -28,6 +28,8 @@ internal sealed partial class PhysicalLoweringImplementation
             join.Kind
             is not (
                 JoinKind.Inner
+                or JoinKind.LeftOuter
+                or JoinKind.RightOuter
                 or JoinKind.FullOuter
                 or JoinKind.LeftSemi
                 or JoinKind.LeftAntiSemi
@@ -50,6 +52,17 @@ internal sealed partial class PhysicalLoweringImplementation
             return TableBuildResult.Unsupported(sources.UnsupportedReason);
 
         var joinSources = sources.Source;
+        if (join.Kind is JoinKind.LeftOuter or JoinKind.RightOuter)
+            return BuildOuterJoinTable(
+                join.Kind,
+                join.Residual,
+                false,
+                pipeline,
+                resultTableName,
+                resultShapeName,
+                joinSources,
+                join
+            );
         if (!CanUseAsOfProbeSource(joinSources.Right.Shape, joinSources.Right.Variable))
         {
             return TableBuildResult.Unsupported(
@@ -196,69 +209,6 @@ internal sealed partial class PhysicalLoweringImplementation
             pipeline.PostOperations,
             pipeline.Project.IsDistinct
         );
-    }
-
-    private static (ExecutionCreateRangeIndex Index, ExecutionRangeProbe Probe) CreateRangeIndexAndProbe(
-        PhysicalSortMergeJoinNode join,
-        string resultTableName,
-        JoinSources joinSources,
-        IReadOnlyDictionary<string, RowShape> sourceLookup,
-        ExecutionExpression candidateRows,
-        ExecutionBlock matchedBody,
-        ExecutionBlock? noMatchBody,
-        ExecutionVariable? matchFound
-    )
-    {
-        var rightAlias = RowShapeLookup.ResolveSourceAlias(joinSources.Right.Shape);
-        var candidate = new ExecutionVariable(
-            $"{joinSources.Right.Variable.Name}RangeCandidate",
-            joinSources.Right.Variable.Type,
-            joinSources.Right.Variable.GeneratedRowTypeName
-        );
-        var rangeIndex = new ExecutionVariable($"{resultTableName}RangeIndex", typeof(object));
-        var keyType = ResolveRangeJoinKeyType(join);
-        var partitionKeyType = ResolveRangeJoinPartitionKeyType(join);
-        var candidateKey = ReplaceExecutionAlias(
-            ExecutionExpressionConverter.Convert(join.RightKey, sourceLookup),
-            rightAlias,
-            candidate
-        );
-        var partitionKeys = join
-            .LeftPartitionKeys.Zip(
-                join.RightPartitionKeys,
-                (leftKey, rightKey) =>
-                    new ExecutionAsOfEqualityKey(
-                        ExecutionExpressionConverter.Convert(leftKey, sourceLookup),
-                        ReplaceExecutionAlias(
-                            ExecutionExpressionConverter.Convert(rightKey, sourceLookup),
-                            rightAlias,
-                            candidate
-                        )
-                    )
-            )
-            .ToArray();
-        var createIndex = new ExecutionCreateRangeIndex(
-            rangeIndex,
-            candidate,
-            candidateRows,
-            candidateKey,
-            keyType,
-            join.ComparisonKind,
-            partitionKeys,
-            partitionKeyType
-        );
-        var rangeProbe = new ExecutionRangeProbe(
-            joinSources.Right.Variable,
-            rangeIndex,
-            ExecutionExpressionConverter.Convert(join.LeftKey, sourceLookup),
-            keyType,
-            matchedBody,
-            noMatchBody,
-            matchFound,
-            partitionKeys,
-            partitionKeyType
-        );
-        return (createIndex, rangeProbe);
     }
 
     private ExecutionBlock CreateSingleRangeJoinMatchedBody(

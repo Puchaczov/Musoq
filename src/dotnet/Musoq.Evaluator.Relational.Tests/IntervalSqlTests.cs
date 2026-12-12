@@ -1,0 +1,156 @@
+using System;
+using System.Linq;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Musoq.Converter;
+using Musoq.Evaluator.Tests.Schema.Basic;
+
+namespace Musoq.Evaluator.Tests;
+
+[global::Musoq.Tests.Common.CultureTestClass]
+public sealed class IntervalSqlTests : BasicEntityTestBase
+{
+    [TestMethod]
+    [DataRow("(1,4) overlaps (2,3)", true)]
+    [DataRow("(a.Id,a.Id+3) overlaps (3,4)", true)]
+    [DataRow("(a.Id+1,a.Id) overlaps (null,4)", null)]
+    [DataRow("(1L,4L) overlaps (2,3)", true)]
+    [DataRow(
+        "(ToDateTime('2020-01-01'),ToDateTime('2020-01-03')) overlaps (ToDateTime('2020-01-02'),ToDateTime('2020-01-03'))",
+        true
+    )]
+    [DataRow("(1,2) overlaps (2,3)", false)]
+    [DataRow("(1,4) overlaps (2,2)", false)]
+    [DataRow("(1,3.5d) overlaps (3,4)", true)]
+    [DataRow("(null,2) overlaps (1,3)", null)]
+    [DataRow("OverlapStart(a.Id,5,2,4)", 2)]
+    [DataRow("overlapend(1,5,2,4)", 4)]
+    [DataRow("OverlapStart(1L,5,2,4)", 2L)]
+    [DataRow("OverlapEnd(1,2,2,3)", null)]
+    [DataRow("OverlapStart(1,4,2,2)", null)]
+    [DataRow("OverlapStart(1,null,2,3)", null)]
+    [DataRow("OverlapDuration(a.Id,6,3,4)", 1L)]
+    [DataRow("OverlapDuration(1,2,2,5)", 0L)]
+    [DataRow("OverlapDuration(1,2,4,5)", 0L)]
+    [DataRow("OverlapDuration(1,5,2,2)", 0L)]
+    [DataRow("OverlapDuration(1,null,2,5)", null)]
+    public void Predicate_ShouldUseHalfOpenEndpoints(string expression, object? expected)
+    {
+        using var compiled = Compile(expression);
+        using var result = compiled.Run();
+        TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { expected });
+    }
+
+    [TestMethod]
+    [DataRow("(3,2) overlaps (1,4)", "MQ3123")]
+    [DataRow("(1,2) overlaps (4,3)", "MQ3123")]
+    [DataRow("(1,'x') overlaps (1,4)", "MQ3007")]
+    [DataRow("(null,null) overlaps (null,null)", "MQ3007")]
+    [DataRow("OverlapEnd(2,1,2,3)", "MQ3123")]
+    [DataRow("OverlapStart(1,2,3)", "MQ3087")]
+    public void InvalidEndpoints_ShouldFailDuringBinding(string expression, string code)
+    {
+        var build = InstanceCreator.CompileWithDiagnostics(
+            Query(expression),
+            Guid.NewGuid().ToString(),
+            new SpecStressAliasedCoupledSchemaProvider(),
+            LoggerResolver,
+            TestCompilationOptions
+        );
+        using var compiled = build.CompiledQuery;
+        Assert.IsFalse(build.Succeeded);
+        var error = build.Errors.First();
+        Assert.AreEqual(code, error.CodeString, error.Message);
+        Assert.IsNotEmpty(error.SuggestedFixes);
+        Assert.IsTrue(error.Span.Start >= 7);
+    }
+
+    [TestMethod]
+    public void EvaluatedReversal_ShouldFailAtRuntime()
+    {
+        using var compiled = Compile("(a.Id+1,a.Id) overlaps (3,4)");
+        var error = Assert.Throws<Exception>(() =>
+        {
+            using var result = compiled.Run();
+            _ = result.Count;
+        });
+        Assert.IsInstanceOfType<Musoq.Evaluator.Exceptions.ReversedIntervalException>(error.GetBaseException());
+    }
+
+    [TestMethod]
+    [DataRow("(2,2) overlaps (1,3)", "MQ5011")]
+    [DataRow("(1,2) overlaps (2,3)", "MQ5011")]
+    [DataRow("(a.Id,a.Id) overlaps (1,3)", "MQ5011")]
+    [DataRow("(1,2) overlaps (null,3)", "MQ5017")]
+    [DataRow("(a.Id,a.Id+1) overlaps (2,3)", null)]
+    [DataRow("(1,3) overlaps (2,4)", null)]
+    public void Advisory_ShouldOnlyWarnOnProvenCases(string expression, string? code)
+    {
+        var build = InstanceCreator.CompileWithDiagnostics(
+            Query(expression),
+            Guid.NewGuid().ToString(),
+            new SpecStressAliasedCoupledSchemaProvider(),
+            LoggerResolver,
+            TestCompilationOptions
+        );
+        using var compiled = build.CompiledQuery;
+        Assert.IsTrue(build.Succeeded);
+        var warnings = build.Warnings.Where(w => w.CodeString is "MQ5011" or "MQ5017").ToArray();
+        if (code == null)
+        {
+            Assert.IsEmpty(warnings);
+            return;
+        }
+        var warning = warnings.Single();
+        Assert.AreEqual(code, warning.CodeString);
+        Assert.IsNotEmpty(warning.SuggestedFixes);
+        Assert.AreEqual(7, warning.Span.Start);
+    }
+
+    [TestMethod]
+    public void Duration_ShouldWidenBeforeSubtraction()
+    {
+        using var compiled = Compile(
+            "OverlapDuration(-2147483647,2147483647,-2147483647,2147483647),OverlapDuration(1L,5L,2L,4L),OverlapDuration(1,4.5d,2,6)"
+        );
+        using var result = compiled.Run();
+        TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { 4294967294L, 2m, 2.5m });
+    }
+
+    [TestMethod]
+    public void Duration_ShouldUseElapsedTime()
+    {
+        using var compiled = Compile(
+            "OverlapDuration(ToDateTime('2020-01-01'),ToDateTime('2020-01-04'),ToDateTime('2020-01-02'),ToDateTime('2020-01-03'))"
+        );
+        using var result = compiled.Run();
+        TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { TimeSpan.FromDays(1) });
+    }
+
+    [TestMethod]
+    public void Duration_ShouldRejectUnrepresentableElapsedTime()
+    {
+        var error = Assert.Throws<OverflowException>(() =>
+            Musoq.Evaluator.Helpers.IntervalOperations.OverlapDuration(
+                TimeSpan.MinValue,
+                TimeSpan.MaxValue,
+                TimeSpan.MinValue,
+                TimeSpan.MaxValue
+            )
+        );
+        Assert.AreEqual(
+            "MQ7018",
+            Musoq.Evaluator.Exceptions.RuntimeExpressionFailureDiagnostic.Create(error)?.CodeString
+        );
+    }
+
+    private static string Query(string expression) => $"select {expression} as Found from values {{ (Id:1) }} a";
+
+    private CompiledQuery Compile(string expression) =>
+        InstanceCreator.CompileForExecution(
+            Query(expression),
+            Guid.NewGuid().ToString(),
+            new SpecStressAliasedCoupledSchemaProvider(),
+            LoggerResolver,
+            TestCompilationOptions
+        );
+}

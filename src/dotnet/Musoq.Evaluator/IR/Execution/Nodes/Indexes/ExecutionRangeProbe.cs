@@ -27,6 +27,7 @@ public sealed record ExecutionRangeProbe : ExecutionNode
         this.PartitionKeyType = PartitionKeyType;
     }
 
+    internal ExecutionExpression? SecondaryKey { get; init; }
     internal ExecutionVariable? InputOrdinal { get; init; }
     internal ExecutionVariable? BufferedRows { get; init; }
 

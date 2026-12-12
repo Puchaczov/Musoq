@@ -83,6 +83,7 @@ Musoq implements a subset of SQL with several extensions:
 | SEMI JOIN / ANTI JOIN | Common relational algebra extension | Supported as left-sided existence and non-existence joins |
 | Recursive CTEs | Supported in many dialects | Supported with `WITH RECURSIVE`; recursive members have documented operator restrictions (see §14.9) |
 | Subqueries in FROM | Supported | Supported as derived tables; plain derived tables are independent and correlation requires `CROSS APPLY` / `OUTER APPLY` |
+| `OVERLAPS` | Temporal intervals | Half-open numeric and temporal intervals (§7.2.1) |
 | `BETWEEN` operator | Supported | Supported — `x BETWEEN a AND b` is equivalent to `x >= a AND x <= b` |
 | `ORDER BY` position | `ORDER BY 1` | **Not supported** — use column names or expressions |
 | ASOF JOIN | Not standard | Supported — nearest-match join on an ordered column |
@@ -455,7 +456,7 @@ The following warnings are active in the core language:
 | `MQ5014_SuspiciousOrdinaryStringEscape` | Parse or Bind | A recognized ordinary-string escape changes high-confidence rooted path text during parsing, or relative path-like text bound to a path-sensitive string destination. | Raw literals, doubled backslashes, unknown escapes, deliberate standalone escapes, and bare relative projections remain quiet. One warning is emitted per literal at its first hazard. | Use `r'...'` or double each intended backslash. |
 | `MQ5015_SuspiciousRegexEscape` | Bind | Ordinary source `\b` becomes a backspace before regex evaluation in `RLIKE` or a bound regex-pattern parameter. | Raw `r'\b'`, ordinary `'\\b'`, `[\b]`, and preserved `\d`, `\s`, and `\w` remain quiet. | Use a raw regex literal or double the backslash. |
 | `MQ5016_GlobWildcardInLike` | Bind | A constant `LIKE` pattern uses glob `*`, or path-like `?`, without SQL `%` or `_`. | Dynamic patterns, ordinary prose, SQL wildcards, and patterns with whitespace remain quiet. | Use `%` / `_` for `LIKE`, or `RLIKE` for regex patterns. |
-| `MQ5017_NullComparison` | Bind | `=`, `<>`, `!=`, `<`, `<=`, `>`, or `>=` compares an operand with literal or proven-NULL value in a predicate context. | Projection/order expressions, `IS NULL`, `IS NOT NULL`, and `IS [NOT] DISTINCT FROM` remain quiet. | Use an explicit NULL predicate or null-safe distinctness operator. |
+| `MQ5017_NullComparison` | Bind | `=`, `<>`, `!=`, `<`, `<=`, `>`, or `>=` compares an operand with literal or proven-NULL value in a predicate context. | Ordinary comparison projections and order expressions, `IS NULL`, `IS NOT NULL`, and `IS [NOT] DISTINCT FROM` remain quiet. | Use an explicit NULL predicate or null-safe distinctness operator. |
 | `MQ5018_AmbiguousOuterJoinNullCheck` | Bind | `optional_alias.column IS NULL` can mean either a missing outer-join row or a present row whose original nullable column is NULL. | Suppressed for non-nullable columns, required equality keys of a `LEFT` or `RIGHT JOIN`, required keys of an `ASOF LEFT JOIN`, unknown derived/CTE nullability, and explicit `alias IS PRESENT` / `IS MISSING` checks. | Test row presence or choose a non-nullable presence column. |
 | `MQ5019_NullRejectingOuterJoinFilter` | Bind | A `WHERE` predicate is provably false or UNKNOWN for the NULL-extended row of an outer join/apply. | `ON` restrictions, inner joins, preserving `OR` branches, and uncertain method semantics remain quiet. | Move an intended match restriction into `ON`, or state row-presence intent explicitly. |
 | `MQ5020_SetOperationOrderByScope` | Bind | Compatibility identifier for the completed set-ordering migration. | Never emitted by the current language version. | No action is required; trailing ordering is result-level. |
@@ -2169,6 +2170,57 @@ where Population >= 100 and Population <= 500
 where Name <> 'Unknown'
 ```
 
+#### 7.2.1 Interval predicates
+
+Use `(start1, end1) OVERLAPS (start2, end2)` in a projection, filter or join
+condition. Each interval includes its start and excludes its end. Two intervals
+overlap when their intersection has positive length. Equal endpoints describe
+an empty interval. Touching intervals do not overlap. To negate the predicate,
+write `NOT ((start1, end1) OVERLAPS (start2, end2))`.
+
+```sql
+select a.Id as EventId, b.Id as WindowId,
+       OverlapStart(a.Lo, a.Hi, b.Lo, b.Hi) as SharedStart,
+       OverlapEnd(a.Lo, a.Hi, b.Lo, b.Hi) as SharedEnd,
+       OverlapDuration(a.Lo, a.Hi, b.Lo, b.Hi) as SharedDuration
+from values { (Id:1, Lo:2, Hi:6), (Id:2, Lo:7, Hi:9) } a
+inner join values { (Id:3, Lo:4, Hi:7) } b
+    on (a.Lo, a.Hi) overlaps (b.Lo, b.Hi)
+```
+
+Only event 1 matches window 3. The shared range is `[4, 6)` and its duration
+is 2. Event 2 starts exactly when the window ends.
+
+The three unqualified scalar functions take four positional arguments in the
+order `start1, end1, start2, end2`.
+
+| Expression | Positive intersection | Empty or disjoint |
+|---|---|---|
+| `OVERLAPS` | `true` | `false` |
+| `OverlapStart` | Later start | `NULL` |
+| `OverlapEnd` | Earlier end | `NULL` |
+| `OverlapDuration` | Earlier end minus later start | Zero |
+
+If any endpoint is `NULL`, all four operations return `NULL`. A filter keeps
+only true results. Use one temporal type throughout (`DateTime`, `DateTimeOffset`
+or `TimeSpan`) or exact numbers. Temporal durations are `TimeSpan` values.
+`DateTimeOffset` compares instants. Integral endpoints up to 32 bits produce
+an `Int64` duration. Including a 64-bit integer or a decimal produces a decimal
+duration. Numeric boundaries use a common type of `Int32`, `Int64` (including
+`UInt32` inputs) or decimal (including `UInt64` inputs). Results are nullable.
+Use explicit conversion for text, floating-point inputs or mixed temporal types.
+
+- `MQ2049` locates a malformed interval pair. Supply two endpoints on each side.
+- `MQ3007` indicates incompatible endpoints or four untyped NULLs. Supply a
+  typed value and use consistent units. `MQ3087` identifies an invalid helper call.
+- `MQ3123` rejects a reversed constant interval during binding. For data-dependent
+  bounds, evaluating a reversed interval with all four endpoints present raises
+  `MQ7021`. Check the input order or guard the expression with `CASE`.
+  Unrepresentable durations raise `MQ7018`.
+- Diagnostic-aware compilation can warn about a provably empty or disjoint
+  intersection (`MQ5011`) or a NULL endpoint (`MQ5017`). These warnings
+  permit execution.
+
 ### 7.3 Logical Operators
 
 Logical values are `true`, `false`, and `NULL` (unknown). `AND`, `OR`, and `NOT`
@@ -3052,6 +3104,30 @@ inner join values {
     (Id: 4, Population: 400d)
 } b on a.Population > b.Population + 100
 ```
+
+#### 8.9.1 Range joins
+
+Upgrading the Musoq engine lets you use interval predicates and range-join
+optimizations with compatible existing datasources. You can keep the same
+datasource binaries without upgrading, modifying or recompiling them. Compile
+the SQL with the upgraded engine to use the new syntax and planning choices.
+
+Use `OVERLAPS` for validated half-open intervals (§7.2.1). For a point, use
+`p >= r.Lo AND p < r.Hi` to exclude the upper edge, or `p BETWEEN r.Lo AND r.Hi`
+to include both edges. To find ranges contained within another, use
+`a.Lo <= b.Lo AND a.Hi >= b.Hi`. For bounded distance, compare against explicit
+lower and upper bounds in the same units. Choose a type wide enough to
+represent both bounds.
+
+Ordinary inequalities retain their written meaning even for reversed or empty
+ranges. For instance, `a.Lo < b.Hi AND b.Lo < a.Hi` can match an empty interval.
+Use `OVERLAPS` when an empty interval must never match.
+
+The engine can use both bounds to narrow candidates for stable, compatible
+keys across join inputs. An equality such as `a.AccountId = b.AccountId`
+can further restrict matches. Unstable expressions, guarded calculations,
+unsupported key types and small inputs can use other strategies. Check
+`PairedRange` in the planning output. Specify `ORDER BY` when row order matters.
 
 ### 8.10 Function Calls in Multi-Source Queries
 
@@ -7654,6 +7730,7 @@ or_expr        ::= and_expr {OR and_expr}
 and_expr       ::= not_expr {AND not_expr}
 not_expr       ::= [NOT] comparison
 comparison     ::= coalesce_expr [comp_op coalesce_expr]
+                 | '(' expression ',' expression ')' OVERLAPS '(' expression ',' expression ')'
                  | coalesce_expr IS [NOT] NULL
                  | coalesce_expr IS [NOT] DISTINCT FROM coalesce_expr
                  | identifier IS PRESENT

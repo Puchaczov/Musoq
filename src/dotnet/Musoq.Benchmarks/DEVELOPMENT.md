@@ -36,6 +36,22 @@ Follow the repository-wide guide and the measurement contract in README.md.
 - Artifact paths must fit the 180-character repository-relative and 240-character absolute budgets, including temporary writes.
 - Keep artifacts free of fingerprints and checksums. Verify checks structure and readable evidence; Latest selects by engine version only.
 
+## Checking interval support with an existing datasource binary
+
+Keep a pre-upgrade copy of `Musoq.Benchmarks.Scenarios.dll` with the
+`FixtureProvider(int)` call supported by the benchmark fixture. Record
+its SHA-256 before switching engines. From the repository root, run
+[`Test-IntervalProvider.ps1`](../../../scripts/compatibility/Test-IntervalProvider.ps1)
+with `-ProviderAssembly` pointing to that copy and `-ExpectedSha256`
+set to the recorded hash. Supply a trusted assembly because the check
+executes provider code.
+
+The script builds an isolated host against the current engine under
+`.artifacts/interval-provider/`. It verifies both copies of the provider,
+checks paired index selection for four joins, and checks results for
+ordinary comparisons, `OVERLAPS`, partitioning and intersection functions.
+The provider project is outside the host build graph.
+
 ## Verifying performance changes
 
 Pin the clean baseline SHA before editing. Record the intended case IDs, matching SDK/runtime and machine,

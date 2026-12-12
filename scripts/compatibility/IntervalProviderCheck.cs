@@ -1,0 +1,47 @@
+using System;
+using System.Threading;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using Musoq.Benchmarks.Scenarios;
+using Musoq.Converter;
+using Musoq.Evaluator.IR.Physical;
+
+var provider = new FixtureProvider(1000);
+void Verify(string sql, int expected)
+{
+    if (sql.Contains("inner join", StringComparison.Ordinal))
+    {
+        var analysis = InstanceCreator.CreateForAnalyze(sql, Guid.NewGuid().ToString("N"), provider, new Logger());
+        var plan = PhysicalPlanPrinter.Print(analysis.PhysicalPlan!);
+        if (!plan.Contains("[paired:", StringComparison.Ordinal))
+            throw new InvalidOperationException(plan);
+    }
+    using var compiled = InstanceCreator.CompileForExecution(
+        sql,
+        Guid.NewGuid().ToString("N"),
+        provider,
+        new Logger(),
+        CancellationToken.None
+    );
+    using var table = compiled.Run();
+    if (table.Count != expected)
+        throw new InvalidOperationException($"Expected {expected}, got {table.Count}");
+    Console.WriteLine($"{expected} rows | {sql}");
+}
+const string join = "select a.Id,b.Id from bench.rows() a inner join bench.rows() b on ";
+Verify(join + "a.Id < b.Id + 2 and b.Id < a.Id + 2", 2998);
+Verify(join + "a.Key = b.Key and a.Id < b.Id + 2 and b.Id < a.Id + 2", 1000);
+Verify(join + "a.Key = b.Key and (a.Id,a.Id+2) overlaps (b.Id,b.Id+2)", 1000);
+Verify(join + "(a.Id,a.Id+2) overlaps (b.Id,b.Id+2)", 2998);
+Verify("select a.Id from bench.rows() a where (a.Id,a.Id+2) overlaps (6,8)", 3);
+Verify(
+    "select a.Id from bench.rows() a where OverlapStart(a.Id,a.Id+2,6,8) = 6 and OverlapEnd(a.Id,a.Id+2,6,8) = 8 and OverlapDuration(a.Id,a.Id+2,6,8) = 2L",
+    1
+);
+
+sealed class Logger : ILoggerResolver
+{
+    public ILogger ResolveLogger() => NullLogger.Instance;
+
+    public ILogger<T> ResolveLogger<T>() => NullLogger<T>.Instance;
+}
