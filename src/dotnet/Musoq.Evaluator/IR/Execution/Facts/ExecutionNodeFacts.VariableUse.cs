@@ -311,6 +311,7 @@ internal static partial class ExecutionNodeFacts
     private static ExecutionVariable? CapacityVariable(ExecutionCapacityHint? hint) =>
         hint switch
         {
+            ExecutionVariableCapacityHint variable => variable.Capacity,
             ExecutionCollectionCountCapacityHint collection => collection.Collection,
             ExecutionTryGetNonEnumeratedCountCapacityHint tryCount => tryCount.Collection,
             ExecutionTakeCapacityHint take => take.Collection,

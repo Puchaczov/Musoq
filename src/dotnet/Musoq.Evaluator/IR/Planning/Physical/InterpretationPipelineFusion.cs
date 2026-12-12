@@ -116,7 +116,17 @@ internal static class InterpretationPipelineFusion
                         }
                     )
                     .ToArray(),
-                join
+                join with
+                {
+                    // The single consumer can index projected rows during expansion. Only built-in
+                    // keys may be hashed before the probe provider is opened.
+                    BuildFromProducer =
+                        join.BuildKeys is [ColumnRef key]
+                        && key.Alias == left.Alias
+                        && (key.ReturnType == typeof(string) || key.ReturnType.IsPrimitive)
+                        && join.ProbeKeys is [ColumnRef probe]
+                        && probe.ReturnType == key.ReturnType,
+                }
             )
             {
                 InitializeConstantGroup = aggregate.InitializeConstantGroup,

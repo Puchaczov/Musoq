@@ -9,6 +9,7 @@ public static partial class ExecutionPlanPrinter
         return capacityHint switch
         {
             ExecutionConstantCapacityHint constant => constant.Capacity.ToString(CultureInfo.InvariantCulture),
+            ExecutionVariableCapacityHint variable => variable.Capacity.Name,
             ExecutionCollectionCountCapacityHint collection => $"{collection.Collection.Name}.Count",
             ExecutionTryGetNonEnumeratedCountCapacityHint enumerable => $"TryCount({enumerable.Collection.Name})",
             ExecutionStoredTableCountCapacityHint storedTable => FormatStoredTableCountCapacityHint(

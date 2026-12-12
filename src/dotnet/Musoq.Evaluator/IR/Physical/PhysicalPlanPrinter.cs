@@ -202,26 +202,7 @@ public static partial class PhysicalPlanPrinter
                 PrintJoinCandidate(joinCandidate, sb, prefix, indent);
                 break;
             case PhysicalHashJoinNode hashJoin:
-                sb.Append(prefix)
-                    .Append(
-                        System.Globalization.CultureInfo.InvariantCulture,
-                        $"PhysicalHashJoin [{hashJoin.Kind}] [build: "
-                    );
-                PlanPrinterHelpers.AppendExpressions(sb, hashJoin.BuildKeys);
-                sb.Append("] [probe: ");
-                PlanPrinterHelpers.AppendExpressions(sb, hashJoin.ProbeKeys);
-                sb.Append(']');
-                if (hashJoin.GroupMaximum != null)
-                    sb.Append(" [group maximum]");
-                if (hashJoin.Residual is not null)
-                {
-                    sb.Append(" [residual: ");
-                    sb.Append(IrExpressionPrinter.Print(hashJoin.Residual));
-                    sb.Append(']');
-                }
-                sb.AppendLine();
-                PrintNode(hashJoin.Left, sb, indent + 2);
-                PrintNode(hashJoin.Right, sb, indent + 2);
+                PrintHashJoin(hashJoin, sb, prefix, indent);
                 break;
 
             case PhysicalNestedLoopJoinNode nlJoin:

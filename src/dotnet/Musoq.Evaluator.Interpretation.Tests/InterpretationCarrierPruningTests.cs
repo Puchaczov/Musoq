@@ -86,6 +86,10 @@ public sealed class InterpretationCarrierPruningTests
             options
         );
         Assert.DoesNotContain("Slot3", inspection.ExecutionPlanText);
+        Assert.Contains("producer hash candidate", inspection.PhysicalPlanText);
+        Assert.DoesNotContain("StoreTable [statement1 ", inspection.ExecutionPlanText);
+        Assert.Contains("HashAdd", inspection.ExecutionPlanText);
+        Assert.Contains("HashCapacity", inspection.ExecutionPlanText);
     }
 
     [TestMethod]

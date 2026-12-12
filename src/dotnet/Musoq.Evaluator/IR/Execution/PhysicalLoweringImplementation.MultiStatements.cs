@@ -190,7 +190,18 @@ internal sealed partial class PhysicalLoweringImplementation
             result = result with { LoweredApplyPredicateMovementPlans = inheritedPlans };
 
             shapes.AddRange(result.Shapes);
-            nodes.AddRange(result.Nodes);
+            if (
+                statement
+                    is not PhysicalProjectNode
+                    {
+                        Input: PhysicalSingleKeyAggregateNode
+                        {
+                            Input: PhysicalHashJoinNode { BuildFromProducer: true }
+                        }
+                    }
+                || !ProducerHashBuild.TryFuse(nodes, result.Nodes)
+            )
+                nodes.AddRange(result.Nodes);
 
             if (isFinalStatement)
             {

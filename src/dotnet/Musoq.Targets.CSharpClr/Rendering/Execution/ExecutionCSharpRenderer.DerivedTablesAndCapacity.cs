@@ -155,6 +155,7 @@ public sealed partial class ExecutionCSharpRenderer
                 SyntaxKind.NumericLiteralExpression,
                 SyntaxFactory.Literal(constant.Capacity)
             ),
+            ExecutionVariableCapacityHint variable => SyntaxFactory.IdentifierName(variable.Capacity.Name),
             ExecutionCollectionCountCapacityHint collection => CreateBufferCountExpression(collection.Collection),
             ExecutionTryGetNonEnumeratedCountCapacityHint enumerable => CreateTryGetNonEnumeratedCountCapacityRead(
                 enumerable.Collection.Name,
