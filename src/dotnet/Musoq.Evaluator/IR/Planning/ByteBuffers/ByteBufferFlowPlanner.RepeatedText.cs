@@ -49,7 +49,13 @@ internal sealed partial class ByteBufferFlowPlanner
             )
                 continue;
             updated ??= (PhysicalNode[])plan.Statements.Clone();
-            updated[i] = project with { Input = apply with { Right = source with { ReuseRepeatedText = true } } };
+            updated[i] = new PhysicalProjectNode(
+                project.Fields,
+                new PhysicalNestedLoopApplyNode(apply.Kind, left, source with { ReuseRepeatedText = true })
+            )
+            {
+                IsDistinct = project.IsDistinct,
+            };
         }
         return updated is null ? plan : plan with { Statements = updated };
     }

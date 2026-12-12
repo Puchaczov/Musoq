@@ -24,6 +24,71 @@ public sealed class InterpretationCarrierPruningTests
         """;
 
     [TestMethod]
+    public void RepeatedParseAndJoin_DuplicateMatchesContributeToEveryGroup()
+    {
+        const string sql = """
+            binary Envelope { N: byte, DataBytes: byte[N] };
+            text EventLine { Tag: until '|', Description: rest };
+            select t.Tag, Count(*) as Matches, Sum(e.N::long) as Total
+            from #schema.first() r cross apply Interpret<Envelope>(r.Payload) e
+            cross apply e.DataBytes b cross apply Parse<EventLine>(r.Text) t
+            inner join #schema.first() d on r.Text = d.Text
+            group by t.Tag order by t.Tag
+            """;
+        var provider = LibraryExecutionFixture.CreateProvider<PacketInput, PacketLibrary>([
+            new() { Payload = [0], Text = "malformed" },
+            new() { Payload = [2, 1, 2], Text = "A|one" },
+            new() { Payload = [1, 7], Text = "A|one" },
+            new() { Payload = [2, 3, 5], Text = "B|three" },
+        ]);
+        VerifyJoinedGroups(sql, provider);
+    }
+
+    [TestMethod]
+    public void NestedParseAndJoin_DuplicateMatchesContributeToEveryGroup()
+    {
+        const string sql = """
+            binary Header { Num: byte };
+            binary Envelope { H: substream[1] as Header exact, N: byte, DataBytes: byte[N] };
+            text EventLine { Tag: until '|', Description: rest };
+            select t.Tag, Count(*) as Matches, Sum(e.H.Num::long) as Total
+            from #schema.first() r cross apply Interpret<Envelope>(r.Payload) e
+            cross apply e.DataBytes b cross apply Parse<EventLine>(r.Text) t
+            inner join #schema.first() d on r.Text = d.Text
+            group by t.Tag order by t.Tag
+            """;
+        var provider = LibraryExecutionFixture.CreateProvider<PacketInput, PacketLibrary>([
+            new() { Payload = [7, 0], Text = "malformed" },
+            new() { Payload = [2, 2, 1, 2], Text = "A|one" },
+            new() { Payload = [1, 1, 7], Text = "A|one" },
+            new() { Payload = [2, 2, 3, 5], Text = "B|three" },
+        ]);
+        VerifyJoinedGroups(sql, provider);
+    }
+
+    private static void VerifyJoinedGroups(string sql, Musoq.Schema.ISchemaProvider provider)
+    {
+        var options = new CompilationOptions(usePrimitiveTypeValidation: false);
+        using var query = InstanceCreator.CompileForExecution(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        using var table = query.Run();
+        TableMaterializationTestHelper.AssertRowsInOrder(table, ["A", 6L, 10L], ["B", 2L, 4L]);
+        var inspection = InstanceCreator.CompileForInspection(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        Assert.DoesNotContain("Slot3", inspection.ExecutionPlanText);
+    }
+
+    [TestMethod]
     public void RepeatedText_ParsesOnlyNonemptyExpansionsAndTracksInputChanges()
     {
         const string sql = """

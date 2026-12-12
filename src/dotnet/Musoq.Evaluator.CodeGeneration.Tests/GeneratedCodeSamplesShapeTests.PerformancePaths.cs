@@ -105,9 +105,8 @@ public sealed partial class GeneratedCodeSamplesShapeTests
 
     [TestMethod]
     [DataRow("Statement0Row0", "r_Key,r_Text,p_Body,p_Tail")]
-    [DataRow("Statement1Row0", "r_Key,r_Text,p_Body")]
-    [DataRow("Statement2Row0", "r_Key,p_Body,t_Level")]
-    [DataRow("Statement3Row0", "p_Body,t_Level")]
+    [DataRow("Statement1Row0", "r_Key,p_Body,t_Level")]
+    [DataRow("Statement2Row0", "t_Level,r_Count___,r_Sum_p_Body_Value__Int64_")]
     public void PacketBenchmarkSample_CarriesOnlyLivePassthroughFields(string carrier, string expected)
     {
         var code = ReadBenchmarkSample("X08_PacketAnalytics_BenchmarkTable.cs").Content;
@@ -127,6 +126,9 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             )
             .ToArray();
         CollectionAssert.AreEquivalent(expected.Split(','), fields);
+        Assert.DoesNotContain("Statement3Row0", code);
+        Assert.Contains("HashProbe [", code);
+        Assert.Contains("GetOrAddSingleKeyAggregateGroup [", code);
         Assert.Contains("p_Tail", code);
         Assert.Contains("Tail=Length", code);
         Assert.Contains("Repeat [b in rp.p.Tail]", code);

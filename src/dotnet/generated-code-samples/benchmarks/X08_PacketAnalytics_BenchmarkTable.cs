@@ -51,21 +51,17 @@ PhysicalMultiStatement
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#bench.rows() as r]
       PhysicalInterpretSource [#Packet(r.Payload) as p] [fresh binary result] [byte fields: Tail=Length]
-  PhysicalProject [rp.r.Key as r.Key, rp.r.Text as r.Text, rp.p.Body as p.Body]
+  PhysicalProject [rp.r.Key as r.Key, rp.p.Body as p.Body, t.Level as t.Level]
     PhysicalNestedLoopApply [Cross]
-      PhysicalCteRef [rp as rp]
-      PhysicalPropertySource [rp.p.Tail as b] [apply: Cross] [type: Byte[]]
-  PhysicalProject [rpb.r.Key as r.Key, rpb.p.Body as p.Body, t.Level as t.Level]
-    PhysicalNestedLoopApply [Cross]
-      PhysicalCteRef [rpb as rpb]
-      PhysicalInterpretSource [#Entry(rpb.r.Text) as t] [reuse repeated text] [text fields: Label=Discard, Number=Discard]
-  PhysicalProject [rpbt.p.Body as p.Body, rpbt.t.Level as t.Level]
-    PhysicalHashJoin [Inner] [build: rpbt.r.Key] [probe: d.Key]
-      PhysicalCteRef [rpbt as rpbt]
-      PhysicalSchemaScan [#bench.lookup() as d]
-  PhysicalProject [t.Level as t.Level, AggRef(r.Count(*)) as r.Count(*), AggRef(r.Sum(p.Body.Value::Int64)) as r.Sum(p.Body.Value::Int64)]
+      PhysicalNestedLoopApply [Cross]
+        PhysicalCteRef [rp as rp]
+        PhysicalPropertySource [rp.p.Tail as b] [apply: Cross] [type: Byte[]]
+      PhysicalInterpretSource [#Entry(rp.r.Text) as t] [reuse repeated text] [text fields: Label=Discard, Number=Discard]
+  PhysicalProject [rpbt.t.Level as t.Level, AggRef(r.Count(*)) as r.Count(*), AggRef(r.Sum(p.Body.Value::Int64)) as r.Sum(p.Body.Value::Int64)]
     PhysicalSingleKeyAggregate [key: t.Level (String)] [aggs: Count(*), Sum(Value::Int64)]
-      PhysicalCteRef [rpbtd as rpbtd]
+      PhysicalHashJoin [Inner] [build: rpbt.r.Key] [probe: d.Key]
+        PhysicalCteRef [rpbt as rpbt]
+        PhysicalSchemaScan [#bench.lookup() as d]
   PhysicalSort [t.Level]
     PhysicalProject [t.Level as Level, r.Sum(p.Body.Value::Int64) as Total, r.Count(*) as Count]
       PhysicalCteRef [rpbtdScore as rpbtdScore]
@@ -97,19 +93,11 @@ ExecutionPlan [compiled]
       p.Tail: int? <- field p_Tail
     SourceEntity [b: byte]
       Value: byte <- direct scalar value
-    Generated [Statement1Row0]
-      r.Key: int <- field r_Key
-      r.Text: string <- field r_Text
-      p.Body: object <- field p_Body
-    TableRow [rpb]
-      r.Key: int <- field r_Key
-      r.Text: string <- field r_Text
-      p.Body: object <- field p_Body
     SourceEntity [t: object]
       Level: string <- property Level
       Number: string <- property Number
       Label: string <- property Label
-    Generated [Statement2Row0]
+    Generated [Statement1Row0]
       r.Key: int <- field r_Key
       p.Body: object <- field p_Body
       t.Level: string <- field t_Level
@@ -119,14 +107,8 @@ ExecutionPlan [compiled]
       t.Level: string <- field t_Level
     SourceEntity [d: FixtureRow]
       Key: int <- property Key
-    Generated [Statement3Row0]
-      p.Body: object <- field p_Body
-      t.Level: string <- field t_Level
-    TableRow [rpbtd]
-      p.Body: object <- field p_Body
-      t.Level: string <- field t_Level
-    AggregateGroup [Statement4AggregateGroup; keys: 1; typed aggs: 2]
-    Generated [Statement4Row0]
+    AggregateGroup [Statement2AggregateGroup; keys: 1; typed aggs: 2]
+    Generated [Statement2Row0]
       t.Level: string <- field t_Level
       r.Count(*): long <- field r_Count___
       r.Sum(p.Body.Value::Int64): long? <- field r_Sum_p_Body_Value__Int64_
@@ -152,51 +134,42 @@ ExecutionPlan [compiled]
       ScalarForEach [p in statement0_pRows]
         AppendRow [statement0 <- Statement0Row0(r.Key: rKey, r.Text: rText, p.Body: p.Body, p.Tail: p.Tail)]
     StoreTable [statement0 -> _cteRowResults.Slot0: List<Statement0Row0>]
+    Let [statement1_tRowsTextKey: object = NULL]
+    Let [statement1_tRowsPreviousText: object = NULL]
+    Let [statement1_tRows: object = NULL]
     CreateTable [statement1: Statement1Row0]
     ForEach [rp in _cteRowResults.Slot0]
       Let [rprKey: int = rp.r.Key]
-      Let [rprText: string = rp.r.Text]
       Repeat [b in rp.p.Tail]
-        AppendRow [statement1 <- Statement1Row0(r.Key: rprKey, r.Text: rprText, p.Body: rp.p.Body)]
+        Assign [statement1_tRowsTextKey = rp.r.Text]
+        If [(statement1_tRows IS NULL OR (statement1_tRowsPreviousText <> statement1_tRowsTextKey))]
+          InterpretSource [Entry.Parse(rp.r.Text) -> statement1_tRowsCurrent]
+          Assign [statement1_tRows = statement1_tRowsCurrent]
+          Assign [statement1_tRowsPreviousText = statement1_tRowsTextKey]
+        ScalarForEach [t in statement1_tRows]
+          AppendRow [statement1 <- Statement1Row0(r.Key: rprKey, p.Body: rp.p.Body, t.Level: t.Level)]
     StoreTable [statement1 -> _cteRowResults.Slot1: List<Statement1Row0>]
-    Let [statement2_tRowsPreviousText: object = NULL]
-    Let [statement2_tRows: object = NULL]
+    SourceScan [d: FixtureRow] -> statement2_dRows
+    CreateHash [statement2RpbtHash: int -> Row; capacity: _cteRowResults.Slot1.Count]
+    ForEach [rpbt in _cteRowResults.Slot1]
+      HashAdd [statement2RpbtHash[rpbt.r.Key] += rpbt]
     CreateTable [statement2: Statement2Row0]
-    ForEach [rpb in _cteRowResults.Slot1]
-      Let [statement2_tRowsTextKey: object = rpb.r.Text]
-      Let [rpbrKey: int = rpb.r.Key]
-      If [(statement2_tRows IS NULL OR (statement2_tRowsPreviousText <> statement2_tRowsTextKey))]
-        InterpretSource [Entry.Parse(rpb.r.Text) -> statement2_tRowsCurrent]
-        Assign [statement2_tRows = statement2_tRowsCurrent]
-        Assign [statement2_tRowsPreviousText = statement2_tRowsTextKey]
-      ScalarForEach [t in statement2_tRows]
-        AppendRow [statement2 <- Statement2Row0(r.Key: rpbrKey, p.Body: rpb.p.Body, t.Level: t.Level)]
-    StoreTable [statement2 -> _cteRowResults.Slot2: List<Statement2Row0>]
-    SourceScan [d: FixtureRow] -> statement3_dRows
-    CreateTable [statement3: Statement3Row0]
-    CreateHash [statement3RpbtHash: int -> Row; capacity: _cteRowResults.Slot2.Count]
-    ForEach [rpbt in _cteRowResults.Slot2]
-      HashAdd [statement3RpbtHash[rpbt.r.Key] += rpbt]
-    ChunkedForEach [d in statement3_dRows]
-      HashProbe [statement3RpbtHash[d.Key] -> statement3RpbtHashMatches]
-        ForEach [rpbt in statement3RpbtHashMatches]
-          AppendRow [statement3 <- Statement3Row0(p.Body: rpbt.p.Body, t.Level: rpbt.t.Level)]
-    StoreTable [statement3 -> _cteRowResults.Slot3: List<Statement3Row0>]
-    CreateTable [statement4: Statement4Row0]
     PhaseBoundary [GroupBy]
-    CreateSingleKeyAggregateContext [statement4Groups: string -> Statement4AggregateGroup]
-    ForEach [rpbtd in _cteRowResults.Slot3]
-      GetOrAddSingleKeyAggregateGroup [statement4Group = statement4Groups[rpbtd.t.Level] by t.Level; typed: Statement4AggregateGroup]
-      TypedAggregateSet [Set(statement4Group.__agg0)]
-      Let [p_Body_Value: int = rpbtd.p.Body.Value]
-      Let [p_Body_ValueInt64: long? = p_Body_Value::Int64]
-      TypedAggregateSet [Set(statement4Group.__agg1, p_Body_ValueInt64)]
-    EnsureCapacity [statement4 <- statement4GroupsToFinalize.Count]
-    ForEach [statement4FinalGroup in statement4GroupsToFinalize]
-      AppendRow [statement4 <- Statement4Row0(t.Level: statement4FinalGroup.t.Level, r.Count(*): r.Count(*), r.Sum(p.Body.Value::Int64): r.Sum(p.Body.Value::Int64))]
-    StoreTable [statement4 -> _cteRowResults.Slot4: List<Statement4Row0>]
+    CreateSingleKeyAggregateContext [statement2Groups: string -> Statement2AggregateGroup]
+    ChunkedForEach [d in statement2_dRows]
+      HashProbe [statement2RpbtHash[d.Key] -> statement2RpbtHashMatches]
+        ForEach [rpbt in statement2RpbtHashMatches]
+          GetOrAddSingleKeyAggregateGroup [statement2Group = statement2Groups[rpbt.t.Level] by t.Level; typed: Statement2AggregateGroup]
+          TypedAggregateSet [Set(statement2Group.__agg0)]
+          Let [p_Body_Value: int = rpbt.p.Body.Value]
+          Let [p_Body_ValueInt64: long? = p_Body_Value::Int64]
+          TypedAggregateSet [Set(statement2Group.__agg1, p_Body_ValueInt64)]
+    EnsureCapacity [statement2 <- statement2GroupsToFinalize.Count]
+    ForEach [statement2FinalGroup in statement2GroupsToFinalize]
+      AppendRow [statement2 <- Statement2Row0(t.Level: statement2FinalGroup.t.Level, r.Count(*): r.Count(*), r.Sum(p.Body.Value::Int64): r.Sum(p.Body.Value::Int64))]
+    StoreTable [statement2 -> _cteRowResults.Slot2: List<Statement2Row0>]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
-    ForEach [rpbtdScore in _cteRowResults.Slot4]
+    ForEach [rpbtdScore in _cteRowResults.Slot2]
       AppendShape [result <- ResultShape0(Level: rpbtdScore.t.Level, Total: rpbtdScore.r.Sum(p.Body.Value::Int64), Count: rpbtdScore.r.Count(*))]
     SortOwnedBuffer [result by Level ASC, stable sequence __musoqSequence]
     ReturnDeferredTable [resultSorted: ResultShape0 from owned buffer result]
@@ -234,28 +207,17 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
         private static readonly Column[] __columns_compiled_statement1_2 = new Column[]
         {
             new Column("r.Key", typeof(int), 0),
-            new Column("r.Text", typeof(string), 1),
-            new Column("p.Body", typeof(Musoq.Generated.Interpreters.Body), 2)
-        };
-        private static readonly Column[] __columns_compiled_statement2_3 = new Column[]
-        {
-            new Column("r.Key", typeof(int), 0),
             new Column("p.Body", typeof(Musoq.Generated.Interpreters.Body), 1),
             new Column("t.Level", typeof(string), 2)
         };
-        private static readonly IReadOnlyCollection<ISchemaColumn> __schemaColumns_compiled_d_4 = Array.AsReadOnly(new ISchemaColumn[] { new Column("Key", typeof(int), 0) });
-        private static readonly Column[] __columns_compiled_statement3_5 = new Column[]
-        {
-            new Column("p.Body", typeof(Musoq.Generated.Interpreters.Body), 0),
-            new Column("t.Level", typeof(string), 1)
-        };
-        private static readonly Column[] __columns_compiled_statement4_6 = new Column[]
+        private static readonly IReadOnlyCollection<ISchemaColumn> __schemaColumns_compiled_d_3 = Array.AsReadOnly(new ISchemaColumn[] { new Column("Key", typeof(int), 0) });
+        private static readonly Column[] __columns_compiled_statement2_4 = new Column[]
         {
             new Column("t.Level", typeof(string), 0),
             new Column("r.Count(*)", typeof(long), 1),
             new Column("r.Sum(p.Body.Value::Int64)", typeof(long?), 2)
         };
-        private static readonly Column[] __columns_compiled_result_7 = new Column[]
+        private static readonly Column[] __columns_compiled_result_5 = new Column[]
         {
             new Column("Level", typeof(string), 0),
             new Column("Total", typeof(long?), 1),
@@ -276,12 +238,12 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
         public Table Run(CancellationToken token)
         {
             var queryContext = new QueryRunContext(token, TypedParameters, PhaseChanged, DataSourceProgress, this, queryId: "compiled", provider: Provider, sourceRuntimeSettingsBySourceContextId: SourceRuntimeSettingsBySourceContextId, sourceRuntimeSettingDescriptionsBySourceContextId: SourceRuntimeSettingDescriptionsBySourceContextId, sourceExecutionPlans: SourceExecutionPlans, logger: Logger, queryProgress: QueryProgress);
-            return QueryRows.DeferredTable<ResultShape0>("resultSorted", __columns_compiled_result_7, (queryToken) => ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext), queryContext.CancellationToken);
+            return QueryRows.DeferredTable<ResultShape0>("resultSorted", __columns_compiled_result_5, (queryToken) => ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext), queryContext.CancellationToken);
         }
 
         public Table Run(QueryRunContext queryContext)
         {
-            return QueryRows.DeferredTable<ResultShape0>("resultSorted", __columns_compiled_result_7, (queryToken) => ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext), queryContext.CancellationToken);
+            return QueryRows.DeferredTable<ResultShape0>("resultSorted", __columns_compiled_result_5, (queryToken) => ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext), queryContext.CancellationToken);
         }
 
         private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
@@ -301,20 +263,18 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
                 OnPhaseChanged("compiled", QueryPhase.Select);
                 _cteRowResults.Slot0 = BuildCte0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, _cteRowResults);
                 _cteRowResults.Slot1 = BuildCte1(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, _cteRowResults);
-                _cteRowResults.Slot2 = BuildCte2(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, _cteRowResults);
-                _cteRowResults.Slot3 = BuildCte3(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, _cteRowResults);
                 OnPhaseChanged("compiled", QueryPhase.GroupBy);
-                _cteRowResults.Slot4 = BuildCte4(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, _cteRowResults);
+                _cteRowResults.Slot2 = BuildCte2(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, _cteRowResults);
                 var result = new List<ResultShape0>();
-                var __storedTable4Rows = _cteRowResults.Slot4;
-                for (int __storedTable4Index = 0; __storedTable4Index < __storedTable4Rows.Count; ++__storedTable4Index)
+                var __storedTable2Rows = _cteRowResults.Slot2;
+                for (int __storedTable2Index = 0; __storedTable2Index < __storedTable2Rows.Count; ++__storedTable2Index)
                 {
-                    if ((__storedTable4Index & 1023) == 0)
+                    if ((__storedTable2Index & 1023) == 0)
                     {
                         token.ThrowIfCancellationRequested();
                     }
 
-                    Statement4Row0 rpbtdScore = __storedTable4Rows[__storedTable4Index];
+                    Statement2Row0 rpbtdScore = __storedTable2Rows[__storedTable2Index];
                     result.Add(new ResultShape0(rpbtdScore.t_Level, rpbtdScore.r_Sum_p_Body_Value__Int64_, rpbtdScore.r_Count___) { __musoqSequence = result.Count });
                 }
 
@@ -451,6 +411,9 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
         private static List<Statement1Row0> BuildCte1(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Evaluator.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged, CteRowResults _cteRowResults)
         {
+            object statement1_tRowsTextKey = null;
+            object statement1_tRowsPreviousText = null;
+            Musoq.Generated.Interpreters.__MusoqFieldReader1.Entry statement1_tRows = null;
             var statement1 = new List<Statement1Row0>();
             var __storedTable0Rows = _cteRowResults.Slot0;
             for (int __storedTable0Index = 0; __storedTable0Index < __storedTable0Rows.Count; ++__storedTable0Index)
@@ -462,7 +425,6 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
 
                 Statement0Row0 rp = __storedTable0Rows[__storedTable0Index];
                 int rprKey = rp.r_Key;
-                string rprText = rp.r_Text;
                 for (int bIndex = 0; bIndex < rp.p_Tail; ++bIndex)
                 {
                     if ((bIndex & 1023) == 0)
@@ -470,7 +432,21 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
                         token.ThrowIfCancellationRequested();
                     }
 
-                    statement1.Add(new Statement1Row0(rprKey, rprText, rp.p_Body));
+                    statement1_tRowsTextKey = rp.r_Text;
+                    if (((statement1_tRows == null) || (statement1_tRowsPreviousText != statement1_tRowsTextKey)))
+                    {
+                        var _interpreter_Entry = new Musoq.Generated.Interpreters.__MusoqFieldReader1.Entry();
+                        var statement1_tRowsCurrent = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Entry, rp.r_Text);
+                        statement1_tRows = statement1_tRowsCurrent;
+                        statement1_tRowsPreviousText = statement1_tRowsTextKey;
+                    }
+
+                    if (statement1_tRows != null)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        var t = statement1_tRows;
+                        statement1.Add(new Statement1Row0(rprKey, rp.p_Body, t.Level));
+                    }
                 }
             }
 
@@ -480,9 +456,10 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
         private static List<Statement2Row0> BuildCte2(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Evaluator.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged, CteRowResults _cteRowResults)
         {
-            object statement2_tRowsPreviousText = null;
-            Musoq.Generated.Interpreters.__MusoqFieldReader1.Entry statement2_tRows = null;
-            var statement2 = new List<Statement2Row0>();
+            var __statement2_dSchema = provider.GetSchema("#bench");
+            var statement2_dRowsSource = SourceInvocation<Musoq.Benchmarks.Scenarios.FixtureRow>.Open(__statement2_dSchema, "lookup", new SourceExecutionContext("d:1", sourceExecutionPlans["d:1"], token, __schemaColumns_compiled_d_3, sourceRuntimeSettingsBySourceContextId["d:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["d:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
+            var statement2_dRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.FixtureRow>(statement2_dRowsSource.Chunks, __musoqProgressContext, "d:1") : statement2_dRowsSource.Chunks;
+            var statement2RpbtHash = new Dictionary<int, HashJoinBucket<Statement1Row0>>(_cteRowResults.Slot1.Count);
             var __storedTable1Rows = _cteRowResults.Slot1;
             for (int __storedTable1Index = 0; __storedTable1Index < __storedTable1Rows.Count; ++__storedTable1Index)
             {
@@ -491,51 +468,13 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
                     token.ThrowIfCancellationRequested();
                 }
 
-                Statement1Row0 rpb = __storedTable1Rows[__storedTable1Index];
-                object statement2_tRowsTextKey = rpb.r_Text;
-                int rpbrKey = rpb.r_Key;
-                if (((statement2_tRows == null) || (statement2_tRowsPreviousText != statement2_tRowsTextKey)))
-                {
-                    var _interpreter_Entry = new Musoq.Generated.Interpreters.__MusoqFieldReader1.Entry();
-                    var statement2_tRowsCurrent = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Entry, rpb.r_Text);
-                    statement2_tRows = statement2_tRowsCurrent;
-                    statement2_tRowsPreviousText = statement2_tRowsTextKey;
-                }
-
-                if (statement2_tRows != null)
-                {
-                    token.ThrowIfCancellationRequested();
-                    var t = statement2_tRows;
-                    statement2.Add(new Statement2Row0(rpbrKey, rpb.p_Body, t.Level));
-                }
-            }
-
-            return statement2;
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private static List<Statement3Row0> BuildCte3(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Evaluator.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged, CteRowResults _cteRowResults)
-        {
-            var __statement3_dSchema = provider.GetSchema("#bench");
-            var statement3_dRowsSource = SourceInvocation<Musoq.Benchmarks.Scenarios.FixtureRow>.Open(__statement3_dSchema, "lookup", new SourceExecutionContext("d:1", sourceExecutionPlans["d:1"], token, __schemaColumns_compiled_d_4, sourceRuntimeSettingsBySourceContextId["d:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["d:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
-            var statement3_dRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.FixtureRow>(statement3_dRowsSource.Chunks, __musoqProgressContext, "d:1") : statement3_dRowsSource.Chunks;
-            var statement3 = new List<Statement3Row0>();
-            var statement3RpbtHash = new Dictionary<int, HashJoinBucket<Statement2Row0>>(_cteRowResults.Slot2.Count);
-            var __storedTable2Rows = _cteRowResults.Slot2;
-            for (int __storedTable2Index = 0; __storedTable2Index < __storedTable2Rows.Count; ++__storedTable2Index)
-            {
-                if ((__storedTable2Index & 1023) == 0)
-                {
-                    token.ThrowIfCancellationRequested();
-                }
-
-                Statement2Row0 rpbt = __storedTable2Rows[__storedTable2Index];
+                Statement1Row0 rpbt = __storedTable1Rows[__storedTable1Index];
                 int key = rpbt.r_Key;
                 {
-                    ref var matches = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(statement3RpbtHash, key, out var matchesExists);
+                    ref var matches = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(statement2RpbtHash, key, out var matchesExists);
                     if (!matchesExists)
                     {
-                        matches = new HashJoinBucket<Statement2Row0>(rpbt);
+                        matches = new HashJoinBucket<Statement1Row0>(rpbt);
                     }
                     else
                     {
@@ -544,7 +483,11 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
                 }
             }
 
-            foreach (var dChunk in statement3_dRows)
+            var statement2 = new List<Statement2Row0>();
+            var statement2GroupsToFinalize = new List<Statement2AggregateGroup>();
+            var statement2Groups = new Dictionary<string, Statement2AggregateGroup>();
+            Statement2AggregateGroup statement2NullGroup = null;
+            foreach (var dChunk in statement2_dRows)
             {
                 if (dChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Benchmarks.Scenarios.FixtureRow> dChunkView)
                 {
@@ -560,12 +503,47 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
 
                             var d = dChunkViewArray[dChunkViewOffset + dIndex];
                             int key = d.Key;
-                            if (statement3RpbtHash.TryGetValue(key, out var statement3RpbtHashMatches))
+                            if (statement2RpbtHash.TryGetValue(key, out var statement2RpbtHashMatches))
                             {
-                                foreach (var rpbt in statement3RpbtHashMatches)
+                                foreach (var rpbt in statement2RpbtHashMatches)
                                 {
                                     token.ThrowIfCancellationRequested();
-                                    statement3.Add(new Statement3Row0(rpbt.p_Body, rpbt.t_Level));
+                                    string groupKey = rpbt.t_Level;
+                                    Statement2AggregateGroup statement2Group = null;
+                                    if (groupKey != null)
+                                    {
+                                        ref var statement2GroupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(statement2Groups, groupKey, out var statement2GroupExists);
+                                        if (!statement2GroupExists)
+                                        {
+                                            statement2GroupRef = new Statement2AggregateGroup(groupKey);
+                                            statement2GroupsToFinalize.Add(statement2GroupRef);
+                                        }
+
+                                        statement2Group = statement2GroupRef;
+                                    }
+                                    else
+                                    {
+                                        if (statement2NullGroup == null)
+                                        {
+                                            statement2NullGroup = new Statement2AggregateGroup(null);
+                                            statement2GroupsToFinalize.Add(statement2NullGroup);
+                                        }
+
+                                        statement2Group = statement2NullGroup;
+                                    }
+
+                                    statement2Group.__agg0.Count = checked(statement2Group.__agg0.Count + 1L);
+                                    int p_Body_Value = rpbt.p_Body.Value;
+                                    long? p_Body_ValueInt64 = global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt64(p_Body_Value);
+                                    {
+                                        var __agg1Input = (long?)p_Body_ValueInt64;
+                                        if (__agg1Input.HasValue)
+                                        {
+                                            var __agg1Current = __agg1Input.GetValueOrDefault();
+                                            statement2Group.__agg1.Value = statement2Group.__agg1.HasValue ? checked(statement2Group.__agg1.Value + __agg1Current) : __agg1Current;
+                                            statement2Group.__agg1.HasValue = true;
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -585,12 +563,47 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
 
                             var d = dChunkViewList[dChunkViewOffset + dIndex];
                             int key = d.Key;
-                            if (statement3RpbtHash.TryGetValue(key, out var statement3RpbtHashMatches))
+                            if (statement2RpbtHash.TryGetValue(key, out var statement2RpbtHashMatches))
                             {
-                                foreach (var rpbt in statement3RpbtHashMatches)
+                                foreach (var rpbt in statement2RpbtHashMatches)
                                 {
                                     token.ThrowIfCancellationRequested();
-                                    statement3.Add(new Statement3Row0(rpbt.p_Body, rpbt.t_Level));
+                                    string groupKey = rpbt.t_Level;
+                                    Statement2AggregateGroup statement2Group = null;
+                                    if (groupKey != null)
+                                    {
+                                        ref var statement2GroupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(statement2Groups, groupKey, out var statement2GroupExists);
+                                        if (!statement2GroupExists)
+                                        {
+                                            statement2GroupRef = new Statement2AggregateGroup(groupKey);
+                                            statement2GroupsToFinalize.Add(statement2GroupRef);
+                                        }
+
+                                        statement2Group = statement2GroupRef;
+                                    }
+                                    else
+                                    {
+                                        if (statement2NullGroup == null)
+                                        {
+                                            statement2NullGroup = new Statement2AggregateGroup(null);
+                                            statement2GroupsToFinalize.Add(statement2NullGroup);
+                                        }
+
+                                        statement2Group = statement2NullGroup;
+                                    }
+
+                                    statement2Group.__agg0.Count = checked(statement2Group.__agg0.Count + 1L);
+                                    int p_Body_Value = rpbt.p_Body.Value;
+                                    long? p_Body_ValueInt64 = global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt64(p_Body_Value);
+                                    {
+                                        var __agg1Input = (long?)p_Body_ValueInt64;
+                                        if (__agg1Input.HasValue)
+                                        {
+                                            var __agg1Current = __agg1Input.GetValueOrDefault();
+                                            statement2Group.__agg1.Value = statement2Group.__agg1.HasValue ? checked(statement2Group.__agg1.Value + __agg1Current) : __agg1Current;
+                                            statement2Group.__agg1.HasValue = true;
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -608,82 +621,60 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
 
                     var d = dChunk[dIndex];
                     int key = d.Key;
-                    if (statement3RpbtHash.TryGetValue(key, out var statement3RpbtHashMatches))
+                    if (statement2RpbtHash.TryGetValue(key, out var statement2RpbtHashMatches))
                     {
-                        foreach (var rpbt in statement3RpbtHashMatches)
+                        foreach (var rpbt in statement2RpbtHashMatches)
                         {
                             token.ThrowIfCancellationRequested();
-                            statement3.Add(new Statement3Row0(rpbt.p_Body, rpbt.t_Level));
+                            string groupKey = rpbt.t_Level;
+                            Statement2AggregateGroup statement2Group = null;
+                            if (groupKey != null)
+                            {
+                                ref var statement2GroupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(statement2Groups, groupKey, out var statement2GroupExists);
+                                if (!statement2GroupExists)
+                                {
+                                    statement2GroupRef = new Statement2AggregateGroup(groupKey);
+                                    statement2GroupsToFinalize.Add(statement2GroupRef);
+                                }
+
+                                statement2Group = statement2GroupRef;
+                            }
+                            else
+                            {
+                                if (statement2NullGroup == null)
+                                {
+                                    statement2NullGroup = new Statement2AggregateGroup(null);
+                                    statement2GroupsToFinalize.Add(statement2NullGroup);
+                                }
+
+                                statement2Group = statement2NullGroup;
+                            }
+
+                            statement2Group.__agg0.Count = checked(statement2Group.__agg0.Count + 1L);
+                            int p_Body_Value = rpbt.p_Body.Value;
+                            long? p_Body_ValueInt64 = global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt64(p_Body_Value);
+                            {
+                                var __agg1Input = (long?)p_Body_ValueInt64;
+                                if (__agg1Input.HasValue)
+                                {
+                                    var __agg1Current = __agg1Input.GetValueOrDefault();
+                                    statement2Group.__agg1.Value = statement2Group.__agg1.HasValue ? checked(statement2Group.__agg1.Value + __agg1Current) : __agg1Current;
+                                    statement2Group.__agg1.HasValue = true;
+                                }
+                            }
                         }
                     }
                 }
             }
 
-            return statement3;
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private static List<Statement4Row0> BuildCte4(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Evaluator.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged, CteRowResults _cteRowResults)
-        {
-            var statement4 = new List<Statement4Row0>();
-            var statement4GroupsToFinalize = new List<Statement4AggregateGroup>();
-            var statement4Groups = new Dictionary<string, Statement4AggregateGroup>();
-            Statement4AggregateGroup statement4NullGroup = null;
-            var __storedTable3Rows = _cteRowResults.Slot3;
-            for (int __storedTable3Index = 0; __storedTable3Index < __storedTable3Rows.Count; ++__storedTable3Index)
-            {
-                if ((__storedTable3Index & 1023) == 0)
-                {
-                    token.ThrowIfCancellationRequested();
-                }
-
-                Statement3Row0 rpbtd = __storedTable3Rows[__storedTable3Index];
-                string groupKey = rpbtd.t_Level;
-                Statement4AggregateGroup statement4Group = null;
-                if (groupKey != null)
-                {
-                    ref var statement4GroupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(statement4Groups, groupKey, out var statement4GroupExists);
-                    if (!statement4GroupExists)
-                    {
-                        statement4GroupRef = new Statement4AggregateGroup(groupKey);
-                        statement4GroupsToFinalize.Add(statement4GroupRef);
-                    }
-
-                    statement4Group = statement4GroupRef;
-                }
-                else
-                {
-                    if (statement4NullGroup == null)
-                    {
-                        statement4NullGroup = new Statement4AggregateGroup(null);
-                        statement4GroupsToFinalize.Add(statement4NullGroup);
-                    }
-
-                    statement4Group = statement4NullGroup;
-                }
-
-                statement4Group.__agg0.Count = checked(statement4Group.__agg0.Count + 1L);
-                int p_Body_Value = rpbtd.p_Body.Value;
-                long? p_Body_ValueInt64 = global::Musoq.Evaluator.Helpers.StrictCastRuntime.ToInt64(p_Body_Value);
-                {
-                    var __agg1Input = (long?)p_Body_ValueInt64;
-                    if (__agg1Input.HasValue)
-                    {
-                        var __agg1Current = __agg1Input.GetValueOrDefault();
-                        statement4Group.__agg1.Value = statement4Group.__agg1.HasValue ? checked(statement4Group.__agg1.Value + __agg1Current) : __agg1Current;
-                        statement4Group.__agg1.HasValue = true;
-                    }
-                }
-            }
-
-            statement4.EnsureCapacity(statement4GroupsToFinalize.Count);
-            foreach (var statement4FinalGroup in statement4GroupsToFinalize)
+            statement2.EnsureCapacity(statement2GroupsToFinalize.Count);
+            foreach (var statement2FinalGroup in statement2GroupsToFinalize)
             {
                 token.ThrowIfCancellationRequested();
-                statement4.Add(new Statement4Row0(statement4FinalGroup.__key0, statement4FinalGroup.__agg0.Count, (statement4FinalGroup.__agg1.HasValue ? (long?)statement4FinalGroup.__agg1.Value : null)));
+                statement2.Add(new Statement2Row0(statement2FinalGroup.__key0, statement2FinalGroup.__agg0.Count, (statement2FinalGroup.__agg1.HasValue ? (long?)statement2FinalGroup.__agg1.Value : null)));
             }
 
-            return statement4;
+            return statement2;
         }
 
         private sealed class Statement0Row0
@@ -705,24 +696,10 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
         private sealed class Statement1Row0
         {
             public int r_Key { get; }
-            public string r_Text { get; }
-            public Musoq.Generated.Interpreters.Body p_Body { get; }
-
-            public Statement1Row0(int __value0, string __value1, Musoq.Generated.Interpreters.Body __value2)
-            {
-                r_Key = __value0;
-                r_Text = __value1;
-                p_Body = __value2;
-            }
-        }
-
-        private sealed class Statement2Row0
-        {
-            public int r_Key { get; }
             public Musoq.Generated.Interpreters.Body p_Body { get; }
             public string t_Level { get; }
 
-            public Statement2Row0(int __value0, Musoq.Generated.Interpreters.Body __value1, string __value2)
+            public Statement1Row0(int __value0, Musoq.Generated.Interpreters.Body __value1, string __value2)
             {
                 r_Key = __value0;
                 p_Body = __value1;
@@ -730,44 +707,32 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
             }
         }
 
-        private sealed class Statement3Row0
-        {
-            public Musoq.Generated.Interpreters.Body p_Body { get; }
-            public string t_Level { get; }
-
-            public Statement3Row0(Musoq.Generated.Interpreters.Body __value0, string __value1)
-            {
-                p_Body = __value0;
-                t_Level = __value1;
-            }
-        }
-
-        private sealed class Statement4AggregateGroup
+        private sealed class Statement2AggregateGroup
         {
             public readonly string __key0;
             public Musoq.Plugins.CountAllAggregateKernel.State __agg0;
             public Musoq.Plugins.SumAggregateKernel<long>.State __agg1;
-            public Statement4AggregateGroup(string __key0)
+            public Statement2AggregateGroup(string __key0)
             {
                 this.__key0 = __key0;
                 Musoq.Plugins.CountAllAggregateKernel.Reset(ref this.__agg0);
                 Musoq.Plugins.SumAggregateKernel<long>.Reset(ref this.__agg1);
             }
 
-            public void MergeFrom(Statement4AggregateGroup source)
+            public void MergeFrom(Statement2AggregateGroup source)
             {
                 Musoq.Plugins.CountAllAggregateKernel.Merge(ref this.__agg0, in source.__agg0);
                 Musoq.Plugins.SumAggregateKernel<long>.Merge(ref this.__agg1, in source.__agg1);
             }
         }
 
-        private sealed class Statement4Row0
+        private sealed class Statement2Row0
         {
             public string t_Level { get; }
             public long r_Count___ { get; }
             public long? r_Sum_p_Body_Value__Int64_ { get; }
 
-            public Statement4Row0(string __value0, long __value1, long? __value2)
+            public Statement2Row0(string __value0, long __value1, long? __value2)
             {
                 t_Level = __value0;
                 r_Count___ = __value1;
@@ -828,8 +793,6 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
             public List<Statement0Row0> Slot0;
             public List<Statement1Row0> Slot1;
             public List<Statement2Row0> Slot2;
-            public List<Statement3Row0> Slot3;
-            public List<Statement4Row0> Slot4;
         }
     }
 }

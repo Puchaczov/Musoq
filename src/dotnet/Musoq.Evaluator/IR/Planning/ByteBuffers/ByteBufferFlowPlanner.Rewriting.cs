@@ -17,7 +17,7 @@ internal sealed partial class ByteBufferFlowPlanner
         cancellationToken.ThrowIfCancellationRequested();
         var rewritten = PhysicalPlanRewriter.RewriteChildren(node, Rewrite);
         if (rewritten is PhysicalMultiStatementNode statements && _cardinality.Count > 0)
-            rewritten = PlanRepeatedText(statements);
+            rewritten = InterpretationPipelineFusion.Plan(PlanRepeatedText(statements));
         var boundary = _boundaries[node];
         var expressions = new ViewFieldRewriter(boundary.Input);
         if (rewritten is PhysicalProjectNode project)

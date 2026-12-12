@@ -13,6 +13,7 @@ internal static class RepeatedParseLowering
             sources
             is [
                 var rows,
+                ..,
                 {
                     Node: PhysicalInterpretSourceNode { ReuseRepeatedText: true },
                     Setup: [ExecutionInterpretSource parse]
@@ -22,7 +23,7 @@ internal static class RepeatedParseLowering
         {
             var (state, setup) = CreateRepeatedParse(parse);
             sources[0] = rows with { Setup = [.. rows.Setup, .. state] };
-            sources[1] = reader with { Setup = setup };
+            sources[^1] = reader with { Setup = setup };
         }
     }
 
@@ -50,11 +51,12 @@ internal static class RepeatedParseLowering
         );
         return (
             [
+                new ExecutionLet(key, new ExecutionLiteral(null, typeof(object))),
                 new ExecutionLet(previous, new ExecutionLiteral(null, typeof(object))),
                 new ExecutionLet(result, new ExecutionLiteral(null, typeof(object))),
             ],
             [
-                new ExecutionLet(key, input),
+                new ExecutionAssign(key, input),
                 new ExecutionIf(
                     miss,
                     new ExecutionBlock([
