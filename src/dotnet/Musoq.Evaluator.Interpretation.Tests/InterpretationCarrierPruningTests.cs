@@ -146,6 +146,7 @@ public sealed class InterpretationCarrierPruningTests
         var provider = LibraryExecutionFixture.CreateProvider<PacketInput, PacketLibrary>([
             new() { Payload = [0], Text = "malformed" },
             new() { Payload = [2, 1, 2], Text = "A|one" },
+            new() { Payload = [0], Text = "also malformed" },
             new() { Payload = [1, 7], Text = "a|two" },
             new() { Payload = [2, 3, 5], Text = "B|three" },
         ]);
@@ -171,6 +172,10 @@ public sealed class InterpretationCarrierPruningTests
         );
         Assert.Contains("reuse repeated text", inspection.PhysicalPlanText);
         Assert.Contains("PreviousText", inspection.ExecutionPlanText);
+        var plan = inspection.ExecutionPlanText;
+        var parse = plan.IndexOf("InterpretSource [EventLine.Parse", StringComparison.Ordinal);
+        var repeat = plan.IndexOf("Repeat [", StringComparison.Ordinal);
+        Assert.IsTrue(parse >= 0 && parse < repeat, plan);
     }
 
     [TestMethod]

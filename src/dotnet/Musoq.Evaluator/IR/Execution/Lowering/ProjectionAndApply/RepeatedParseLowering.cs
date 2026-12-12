@@ -23,7 +23,43 @@ internal static class RepeatedParseLowering
         {
             var (state, setup) = CreateRepeatedParse(parse);
             sources[0] = rows with { Setup = [.. rows.Setup, .. state] };
-            sources[^1] = reader with { Setup = setup };
+            // Only a stored count and a stored text column can be read before the
+            // repeat loop. Empty expansions must never parse even malformed text.
+            if (
+                sources
+                    is [
+                        { Node: PhysicalCteRefNode },
+                        {
+                            Node: PhysicalPropertySourceNode { UsesCardinality: true },
+                            Rows: ExecutionFieldRead count,
+                            Setup.Count: 0,
+                            ApplyGuardNodes.Count: 0,
+                            CanReuseSetupAcrossApplyRows: false
+                        } expansion,
+                        {
+                            ApplyGuardNodes.Count: 0,
+                            Rows: ExecutionScalarRowStream,
+                            CanReuseSetupAcrossApplyRows: false
+                        },
+                    ]
+                && parse.Arguments is [ExecutionFieldRead text]
+                && text.Alias == count.Alias
+            )
+            {
+                var nonempty = new ExecutionBinary(
+                    BinaryOpKind.GreaterThan,
+                    count,
+                    new ExecutionLiteral(0, typeof(int)),
+                    typeof(bool)
+                );
+                sources[1] = reader with
+                {
+                    Setup = [new ExecutionIf(nonempty, new ExecutionBlock(setup)) { CheckCancellation = true }],
+                };
+                sources[^1] = expansion;
+            }
+            else
+                sources[^1] = reader with { Setup = setup };
         }
     }
 

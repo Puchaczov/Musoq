@@ -86,10 +86,14 @@ public sealed partial class ExecutionCSharpRenderer
 
     private IfStatementSyntax RenderIf(ExecutionIf branch, ExecutionRenderContext context)
     {
-        return StatementEmitter.CreateIf(
-            this.RenderBooleanCondition(branch.Condition, context),
-            RenderScopedBlock(branch.Body, context)
-        );
+        var condition = this.RenderBooleanCondition(branch.Condition, context);
+        var body = RenderScopedBlock(branch.Body, context);
+        if (
+            branch.CheckCancellation
+            && context.Session is { EmitChunkLoopCancellationChecks: true, SkipInitialLoopCancellationCheck: false }
+        )
+            body = body.WithStatements(body.Statements.Insert(0, QueryEmitter.GenerateCancellationCheck()));
+        return StatementEmitter.CreateIf(condition, body);
     }
 
     private IfStatementSyntax RenderContinueIf(ExecutionContinueIf continueIf, ExecutionRenderContext context)

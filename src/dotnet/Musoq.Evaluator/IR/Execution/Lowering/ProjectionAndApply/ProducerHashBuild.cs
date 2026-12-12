@@ -20,7 +20,7 @@ internal static class ProducerHashBuild
                     ExecutionForEach
                     {
                         Source: ExecutionStoredTableRows,
-                        Body.Nodes: [.., ExecutionForEach { UsesCardinality: true, Source: ExecutionFieldRead count }]
+                        Body.Nodes: [.., ExecutionForEach loop]
                     } outer,
                     ExecutionStoreTable store,
                 ]
@@ -31,6 +31,7 @@ internal static class ProducerHashBuild
                     ExecutionForEach { Source: ExecutionStoredTableRows rows, Body.Nodes: [ExecutionHashAdd add] },
                     ..,
                 ]
+            || FindRepeatCount(loop) is not { } count
             || rows.TableIndex != store.TableIndex
             || create.Table != store.Table
             || hash.Hash != add.Hash
@@ -73,6 +74,13 @@ internal static class ProducerHashBuild
         nodes.Add(scan);
         nodes.AddRange(consumer.Skip(3));
         return true;
+    }
+
+    private static ExecutionFieldRead? FindRepeatCount(ExecutionForEach loop)
+    {
+        if (loop is { Source: ExecutionScalarRowStream, Body.Nodes: [ExecutionForEach repeat] })
+            loop = repeat;
+        return loop.UsesCardinality ? loop.Source as ExecutionFieldRead : null;
     }
 
     // Hash buckets store their first value inline and additional values in growing

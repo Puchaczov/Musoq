@@ -91,12 +91,12 @@ ExecutionPlan [compiled]
       r.Text: string <- field r_Text
       p.Body: object <- field p_Body
       p.Tail: int? <- field p_Tail
-    SourceEntity [b: byte]
-      Value: byte <- direct scalar value
     SourceEntity [t: object]
       Level: string <- property Level
       Number: string <- property Number
       Label: string <- property Label
+    SourceEntity [b: byte]
+      Value: byte <- direct scalar value
     Generated [Statement1Row0]
       r.Key: int <- field r_Key
       p.Body: object <- field p_Body
@@ -144,14 +144,16 @@ ExecutionPlan [compiled]
     CreateHash [statement2RpbtHash: int -> Row; capacity: statement2RpbtHashCapacity]
     ForEach [rp in _cteRowResults.Slot0]
       Let [rprKey: int = rp.r.Key]
-      Repeat [b in rp.p.Tail]
+      If [(rp.p.Tail > 0)]
         Assign [statement1_tRowsTextKey = rp.r.Text]
         If [(statement1_tRows IS NULL OR (statement1_tRowsPreviousText <> statement1_tRowsTextKey))]
           InterpretSource [Entry.Parse(rp.r.Text) -> statement1_tRowsCurrent]
           Assign [statement1_tRows = statement1_tRowsCurrent]
           Assign [statement1_tRowsPreviousText = statement1_tRowsTextKey]
-        ScalarForEach [t in statement1_tRows]
-          CreateGeneratedRow [rpbt <- Statement1Row0(r.Key: rprKey, p.Body: rp.p.Body, t.Level: t.Level)]
+      ScalarForEach [t in statement1_tRows]
+        Let [tLevel: string = t.Level]
+        Repeat [b in rp.p.Tail]
+          CreateGeneratedRow [rpbt <- Statement1Row0(r.Key: rprKey, p.Body: rp.p.Body, t.Level: tLevel)]
           HashAdd [statement2RpbtHash[rpbt.r.Key] += rpbt]
     SourceScan [d: FixtureRow] -> statement2_dRows
     CreateTable [statement2: Statement2Row0]
@@ -435,13 +437,9 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
 
                 Statement0Row0 rp = __storedTable0Rows1[__storedTable0Rows1Index];
                 int rprKey = rp.r_Key;
-                for (int bIndex = 0; bIndex < rp.p_Tail; ++bIndex)
+                if ((rp.p_Tail > 0))
                 {
-                    if ((bIndex & 1023) == 0)
-                    {
-                        token.ThrowIfCancellationRequested();
-                    }
-
+                    token.ThrowIfCancellationRequested();
                     statement1_tRowsTextKey = rp.r_Text;
                     if (((statement1_tRows == null) || (statement1_tRowsPreviousText != statement1_tRowsTextKey)))
                     {
@@ -450,12 +448,21 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
                         statement1_tRows = statement1_tRowsCurrent;
                         statement1_tRowsPreviousText = statement1_tRowsTextKey;
                     }
+                }
 
-                    if (statement1_tRows != null)
+                if (statement1_tRows != null)
+                {
+                    token.ThrowIfCancellationRequested();
+                    var t = statement1_tRows;
+                    string tLevel = t.Level;
+                    for (int bIndex = 0; bIndex < rp.p_Tail; ++bIndex)
                     {
-                        token.ThrowIfCancellationRequested();
-                        var t = statement1_tRows;
-                        Statement1Row0 rpbt = new Statement1Row0(rprKey, rp.p_Body, t.Level);
+                        if ((bIndex & 1023) == 0)
+                        {
+                            token.ThrowIfCancellationRequested();
+                        }
+
+                        Statement1Row0 rpbt = new Statement1Row0(rprKey, rp.p_Body, tLevel);
                         int key = rpbt.r_Key;
                         {
                             ref var matches = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(statement2RpbtHash, key, out var matchesExists);
