@@ -66,6 +66,47 @@ public sealed class InterpretationCarrierPruningTests
         VerifyJoinedGroups(sql, provider);
     }
 
+    [TestMethod]
+    public void NarrowJoinedProjection_StoresTypedValuesAndPreservesDuplicateKeys()
+    {
+        const string sql = """
+            binary Envelope { N: byte, DataBytes: byte[N] };
+            text EventLine { Tag: until '|', Description: rest };
+            select t.Tag, Count(*) as Matches
+            from #schema.first() r cross apply Interpret<Envelope>(r.Payload) e
+            cross apply e.DataBytes b cross apply Parse<EventLine>(r.Text) t
+            inner join #schema.first() d on t.Tag = d.Text
+            group by t.Tag order by t.Tag
+            """;
+        var provider = LibraryExecutionFixture.CreateProvider<PacketInput, PacketLibrary>([
+            new() { Payload = [0], Text = "A" },
+            new() { Payload = [0], Text = "A" },
+            new() { Payload = [0], Text = "B" },
+            new() { Payload = [2, 1, 2], Text = "A|one" },
+            new() { Payload = [1, 7], Text = "A|one" },
+            new() { Payload = [2, 3, 5], Text = "B|three" },
+        ]);
+        var options = new CompilationOptions(usePrimitiveTypeValidation: false);
+        using var query = InstanceCreator.CompileForExecution(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        using var table = query.Run();
+        TableMaterializationTestHelper.AssertRowsInOrder(table, ["A", 6L], ["B", 2L]);
+        var inspection = InstanceCreator.CompileForInspection(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        Assert.Contains("readonly struct Statement1Row0", inspection.GeneratedCSharpCode);
+        Assert.Contains("HashJoinBucket<Statement1Row0>", inspection.GeneratedCSharpCode);
+    }
+
     private static void VerifyJoinedGroups(string sql, Musoq.Schema.ISchemaProvider provider)
     {
         var options = new CompilationOptions(usePrimitiveTypeValidation: false);
@@ -90,6 +131,7 @@ public sealed class InterpretationCarrierPruningTests
         Assert.DoesNotContain("StoreTable [statement1 ", inspection.ExecutionPlanText);
         Assert.Contains("HashAdd", inspection.ExecutionPlanText);
         Assert.Contains("HashCapacity", inspection.ExecutionPlanText);
+        Assert.DoesNotContain("readonly struct Statement1Row0", inspection.GeneratedCSharpCode);
     }
 
     [TestMethod]

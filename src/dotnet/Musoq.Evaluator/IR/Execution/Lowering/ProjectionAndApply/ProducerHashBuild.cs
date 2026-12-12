@@ -6,7 +6,11 @@ namespace Musoq.Evaluator.IR.Execution;
 
 internal static class ProducerHashBuild
 {
-    internal static bool TryFuse(List<ExecutionNode> nodes, IReadOnlyList<ExecutionNode> consumer)
+    internal static bool TryFuse(
+        List<ExecutionNode> nodes,
+        IReadOnlyList<ExecutionNode> consumer,
+        List<RowShape> shapes
+    )
     {
         if (
             nodes
@@ -31,9 +35,18 @@ internal static class ProducerHashBuild
             || create.Table != store.Table
             || hash.Hash != add.Hash
             || hash.GeneratedRowTypeName != create.RowShape.TypeName
-            || !TryReplaceAppend(outer, create.Table, add, out var producer)
         )
             return false;
+        var shape = SelectCarrier(create.RowShape);
+        if (!TryReplaceAppend(outer, create.Table, add, shape, out var producer))
+            return false;
+        if (shape.EmitAsValueType)
+        {
+            for (var index = 0; index < shapes.Count; index++)
+                if (shapes[index] is GeneratedRowShape generated && generated.TypeName == shape.TypeName)
+                    shapes[index] = shape;
+        }
+
         // A repeated projection has at most one distinct key per input row.
         // Leave the probe scan after all potentially throwing producer work.
         nodes.RemoveRange(nodes.Count - 3, 3);
@@ -62,10 +75,24 @@ internal static class ProducerHashBuild
         return true;
     }
 
+    // Hash buckets store their first value inline and additional values in growing
+    // arrays. Wider structs can cost more to copy and store than row references.
+    private static GeneratedRowShape SelectCarrier(GeneratedRowShape shape)
+    {
+        if (!shape.SupportsGeneratedFieldAccess || shape.Fields is not [var field])
+            return shape;
+
+        var type = field.Type.ResolveClrType();
+        if (type != typeof(string) && !type.IsPrimitive)
+            return shape;
+        return shape with { EmitAsValueType = true, RequiresRowBase = false };
+    }
+
     private static bool TryReplaceAppend(
         ExecutionForEach loop,
         ExecutionVariable table,
         ExecutionHashAdd add,
+        GeneratedRowShape shape,
         out ExecutionForEach producer
     )
     {
@@ -76,14 +103,14 @@ internal static class ProducerHashBuild
         var rewritten = body.Take(body.Count - 1).ToList();
         switch (body[^1])
         {
-            case ExecutionForEach nested when TryReplaceAppend(nested, table, add, out var child):
+            case ExecutionForEach nested when TryReplaceAppend(nested, table, add, shape, out var child):
                 rewritten.Add(child);
                 break;
             case ExecutionAppendRow append when append.Table == table:
                 rewritten.Add(
                     new ExecutionCreateGeneratedRow(
                         add.Row,
-                        append.RowShape,
+                        shape,
                         append.Values,
                         append.Contexts,
                         append.ContextLayout

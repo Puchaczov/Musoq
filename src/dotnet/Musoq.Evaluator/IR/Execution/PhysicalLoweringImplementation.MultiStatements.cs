@@ -199,7 +199,7 @@ internal sealed partial class PhysicalLoweringImplementation
                             Input: PhysicalHashJoinNode { BuildFromProducer: true }
                         }
                     }
-                || !ProducerHashBuild.TryFuse(nodes, result.Nodes)
+                || !ProducerHashBuild.TryFuse(nodes, result.Nodes, shapes)
             )
                 nodes.AddRange(result.Nodes);
 
