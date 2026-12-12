@@ -75,6 +75,9 @@ public sealed partial class CSharpRenderer
         ExecutionRenderContext? renderContext = null
     )
     {
+        if (projectionLoop.SerialProjectionBody is { } body)
+            return executionRenderer.RenderSerialTableProjector(body, projectionLoop.Source, renderContext);
+
         return CreateSourceLambda(
             projectionLoop.Source,
             renderContext == null

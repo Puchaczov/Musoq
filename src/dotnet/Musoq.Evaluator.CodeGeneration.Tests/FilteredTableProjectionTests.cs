@@ -81,6 +81,23 @@ public sealed class FilteredTableProjectionTests
 
     [TestMethod]
     [DoNotParallelize]
+    public void UnconditionalProjection_BatchesSharedFieldWithoutRepeatedReads()
+    {
+        const string sql =
+            "select a.Value as Amount, a.Value + 1 as Higher, a.Value - 1 as Lower from #licm.outers() a";
+        var provider = EvaluatorSampleFixtures.CreateLoopInvariantSampleSchemaProvider();
+        var logger = new TestsLoggerResolver();
+        using var query = InstanceCreator.CompileForExecution(sql, "shared", provider, logger, Options);
+        LoopInvariantSampleCounters.Reset();
+        using var table = query.Run();
+        TableMaterializationTestHelper.AssertRowsInOrder(table, [10, 11, 9], [20, 21, 19]);
+        Assert.AreEqual(2, LoopInvariantSampleCounters.OuterStableValueReads);
+        var inspection = InstanceCreator.CompileForInspection(sql, "inspect", provider, logger, Options);
+        Assert.Contains("TableProjectionRows.ProjectRowsSerial", inspection.GeneratedCSharpCode);
+    }
+
+    [TestMethod]
+    [DoNotParallelize]
     public void FilteredProjection_EvaluatesSharedFieldOncePerInput()
     {
         var provider = EvaluatorSampleFixtures.CreateLoopInvariantSampleSchemaProvider();

@@ -197,6 +197,8 @@ public static class TableProjectionRows
 
                 for (var index = 0; index < chunk.Count; index++)
                 {
+                    if ((index & 1023) == 0)
+                        cancellationToken.ThrowIfCancellationRequested();
                     var row = chunk[index];
                     if (predicate == null || predicate(row))
                         table.AddDirect(project(row));
@@ -244,6 +246,8 @@ public static class TableProjectionRows
                 cancellationToken.ThrowIfCancellationRequested();
                 for (var index = 0; index < chunk.Count; index++)
                 {
+                    if ((index & 1023) == 0)
+                        cancellationToken.ThrowIfCancellationRequested();
                     var row = chunk[index];
                     if (predicate == null || predicate(row))
                         yield return project(row);

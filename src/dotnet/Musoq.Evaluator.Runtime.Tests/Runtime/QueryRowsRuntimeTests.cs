@@ -538,6 +538,35 @@ public sealed class QueryRowsRuntimeTests
     }
 
     [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void OneToOneTableProjection_CancelsWithinLargeListChunk(bool materialize)
+    {
+        using var cancellation = new CancellationTokenSource();
+        var reads = 0;
+        IReadOnlyList<int>[] chunks = [Enumerable.Range(0, 4096).ToList()];
+        var rows = TableProjectionRows.ProjectRowsSerial<int, TestRow>(
+            chunks,
+            value =>
+            {
+                if (++reads == 1)
+                    cancellation.Cancel();
+                return new TestRow(value);
+            },
+            cancellation.Token
+        );
+        using var table = new Table("result", [new Column("Value", typeof(int), 0)]);
+        Assert.Throws<OperationCanceledException>(() =>
+        {
+            if (materialize)
+                ((ITableRowBatchSource<TestRow>)rows).AddTo(table);
+            else
+                _ = rows.ToArray();
+        });
+        Assert.IsTrue(reads is > 0 and <= 1024);
+    }
+
+    [TestMethod]
     public void OneToOneTableProjection_ConsumesLazyChunksInOrder()
     {
         var table = new Table("result", [new Column("Value", typeof(int), 0)]);

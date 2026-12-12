@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Musoq.Targets.CSharpClr;
@@ -137,6 +138,24 @@ public sealed partial class ExecutionCSharpRenderer
     )
     {
         return CreateGeneratedRowCreation(appendRow, context);
+    }
+
+    internal ParenthesizedLambdaExpressionSyntax RenderSerialTableProjector(
+        ExecutionBlock body,
+        ExecutionVariable source,
+        ExecutionRenderContext? context
+    )
+    {
+        context ??= CreateIsolatedRenderContext();
+        var statements = RenderProjectionBody(
+            body,
+            row => SyntaxFactory.ReturnStatement(RenderFinalSinkGeneratedRowCreation(row, context)),
+            context
+        );
+        return SyntaxFactory
+            .ParenthesizedLambdaExpression()
+            .WithParameterList(CreateParallelSourceParameterList(source))
+            .WithBlock(StatementEmitter.CreateBlock(statements));
     }
 
     internal ParenthesizedLambdaExpressionSyntax RenderFinalSinkOptionalGeneratedRowProjection(

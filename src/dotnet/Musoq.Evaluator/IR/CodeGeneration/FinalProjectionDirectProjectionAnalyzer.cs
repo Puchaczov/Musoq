@@ -48,7 +48,8 @@ internal static class FinalProjectionDirectProjectionAnalyzer
                 loopNodes[0],
                 table,
                 resultInfo,
-                out var projectionLoop
+                out var projectionLoop,
+                allowSerialFieldReads: target == FinalProjectionSinkTarget.TableRows
             )
         )
             return FinalProjectionSinkPlan.Rejected(

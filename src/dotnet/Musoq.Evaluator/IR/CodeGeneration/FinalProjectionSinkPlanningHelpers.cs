@@ -10,7 +10,8 @@ internal static class FinalProjectionSinkPlanningHelpers
         ExecutionNode loopNode,
         ExecutionVariable table,
         TableViaRowsResultInfo resultInfo,
-        out TypedProjectionLoop projectionLoop
+        out TypedProjectionLoop projectionLoop,
+        bool allowSerialFieldReads = false
     )
     {
         projectionLoop = null!;
@@ -29,6 +30,36 @@ internal static class FinalProjectionSinkPlanningHelpers
                     false,
                     0,
                     1
+                );
+                return true;
+
+            // Keep the row-local reads inside the projector. The batch writer can then
+            // consume each chunk directly without changing read order or multiplicity.
+            case ExecutionSourceLoop sourceLoop
+                when allowSerialFieldReads
+                    && ExecutionRowStreams.IsChunked(sourceLoop.Source)
+                    && sourceLoop.Body.Nodes is [ExecutionLet, .., ExecutionAppendRow append]
+                    && sourceLoop.Body.Nodes.SkipLast(1).All(node => node is ExecutionLet { Value: ExecutionFieldRead })
+                    && ExecutionIrAnalysis
+                        .FlattenExpressions(append.Values.Select(value => value.Value))
+                        .All(expression =>
+                            expression
+                                is ExecutionFieldRead
+                                    or ExecutionVariableRead
+                                    or ExecutionLiteral
+                                    or ExecutionBinary
+                                    or ExecutionUnary
+                        )
+                    && IsProjectionAppend(table, resultInfo, append):
+                projectionLoop = new TypedProjectionLoop(
+                    sourceLoop.Source,
+                    sourceLoop.Item,
+                    null,
+                    append,
+                    false,
+                    0,
+                    1,
+                    SerialProjectionBody: sourceLoop.Body
                 );
                 return true;
 
