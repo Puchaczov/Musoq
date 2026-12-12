@@ -115,6 +115,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Musoq.Plugins.Conversions.T
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Musoq.Plugins.Functions.Tests", "Musoq.Plugins.Functions.Tests\Musoq.Plugins.Functions.Tests.csproj", "{F6FE8FC3-75EE-495A-AA1F-14CC4CD548EB}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Musoq.Runtime", "Musoq.Runtime\Musoq.Runtime.csproj", "{4929551F-11DA-40D8-9FCE-14C64AD335E7}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -641,6 +643,18 @@ Global
 		{F6FE8FC3-75EE-495A-AA1F-14CC4CD548EB}.Release|x64.Build.0 = Release|Any CPU
 		{F6FE8FC3-75EE-495A-AA1F-14CC4CD548EB}.Release|x86.ActiveCfg = Release|Any CPU
 		{F6FE8FC3-75EE-495A-AA1F-14CC4CD548EB}.Release|x86.Build.0 = Release|Any CPU
+		{4929551F-11DA-40D8-9FCE-14C64AD335E7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4929551F-11DA-40D8-9FCE-14C64AD335E7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4929551F-11DA-40D8-9FCE-14C64AD335E7}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{4929551F-11DA-40D8-9FCE-14C64AD335E7}.Debug|x64.Build.0 = Debug|Any CPU
+		{4929551F-11DA-40D8-9FCE-14C64AD335E7}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{4929551F-11DA-40D8-9FCE-14C64AD335E7}.Debug|x86.Build.0 = Debug|Any CPU
+		{4929551F-11DA-40D8-9FCE-14C64AD335E7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4929551F-11DA-40D8-9FCE-14C64AD335E7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4929551F-11DA-40D8-9FCE-14C64AD335E7}.Release|x64.ActiveCfg = Release|Any CPU
+		{4929551F-11DA-40D8-9FCE-14C64AD335E7}.Release|x64.Build.0 = Release|Any CPU
+		{4929551F-11DA-40D8-9FCE-14C64AD335E7}.Release|x86.ActiveCfg = Release|Any CPU
+		{4929551F-11DA-40D8-9FCE-14C64AD335E7}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

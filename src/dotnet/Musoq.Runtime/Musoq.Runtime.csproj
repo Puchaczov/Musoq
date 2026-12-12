@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Version>$(MusoqEvaluatorVersion)</Version>
+        <IsPackable>false</IsPackable>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <NoWarn>$(NoWarn);1591</NoWarn>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\Musoq.Schema\Musoq.Schema.csproj" />
+        <ProjectReference Include="..\Musoq.Plugins\Musoq.Plugins.csproj" />
+        <ProjectReference Include="..\Musoq.Parser\Musoq.Parser.csproj" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    </ItemGroup>
+    <Target Name="CheckRuntimeDependencies" AfterTargets="ResolveReferences">
+        <ItemGroup>
+            <RuntimeDependency Include="@(ProjectReference);@(ReferencePath);@(ReferenceCopyLocalPaths)" />
+        </ItemGroup>
+        <Error
+            Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(RuntimeDependency.Filename)', '(?i)^(Musoq\.(Evaluator|Converter|Targets)|Microsoft\.CodeAnalysis)(\.|$)'))"
+            Text="Execution must be independent of compiler assembly %(RuntimeDependency.Filename)."
+        />
+    </Target>
+</Project>
