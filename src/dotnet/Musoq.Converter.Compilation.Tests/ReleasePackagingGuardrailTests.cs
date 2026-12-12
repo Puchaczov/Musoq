@@ -15,7 +15,7 @@ public sealed class ReleasePackagingGuardrailTests
     [TestMethod]
     public void InternalTargetProjects_ShouldNotBePackableAndShouldGenerateDocumentation()
     {
-        foreach (var project in InternalTargetProjects)
+        foreach (var project in InternalTargetProjects.Append("Musoq.Runtime"))
         {
             var text = File.ReadAllText(Path.Combine(RepositoryRoot, "src", "dotnet", project, $"{project}.csproj"));
 
@@ -54,17 +54,22 @@ public sealed class ReleasePackagingGuardrailTests
         foreach (var targetProject in InternalTargetProjects)
             StringAssert.Contains(converterProject, $"<BundledTargetAssemblyName Include=\"{targetProject}\"");
         StringAssert.Contains(converterProject, "Microsoft.CodeAnalysis.CSharp");
+        Assert.IsFalse(
+            converterProject.Contains("<BundledTargetAssemblyName Include=\"Musoq.Runtime\"", StringComparison.Ordinal)
+        );
         Assert.IsFalse(converterProject.Contains("Musoq.Targets.TestPortable", StringComparison.Ordinal));
     }
 
     [TestMethod]
-    public void EvaluatorPackage_ShouldBundleTargetAbstractionsForStandaloneEvaluatorConsumers()
+    public void EvaluatorPackage_ShouldBundleRuntimeAndTargetAbstractions()
     {
         var evaluatorProject = File.ReadAllText(
             Path.Combine(RepositoryRoot, "src", "dotnet", "Musoq.Evaluator", "Musoq.Evaluator.csproj")
         );
 
         AssertPrivateProjectReference(evaluatorProject, "Musoq.Targets.Abstractions");
+        AssertPrivateProjectReference(evaluatorProject, "Musoq.Runtime");
+        StringAssert.Contains(evaluatorProject, "<BundledTargetAssemblyName Include=\"Musoq.Runtime\"");
         StringAssert.Contains(
             evaluatorProject,
             "<Import Project=\"..\\..\\..\\scripts\\release\\BundledTargets.targets\""

@@ -23,6 +23,7 @@
     </ItemGroup>
     <ItemGroup>
         <BundledTargetAssemblyName Include="Musoq.Targets.Abstractions" />
+        <BundledTargetAssemblyName Include="Musoq.Runtime" />
     </ItemGroup>
     <Import Project="..\..\..\scripts\release\BundledTargets.targets" />
     <ItemGroup>
