@@ -26,6 +26,7 @@ $constants = if ($LegacyFixture) { 'LEGACY_FIXTURE' } else { '' }
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../../src/dotnet/Musoq.Converter/Musoq.Converter.csproj" />
+    <ProjectReference Include="../../../src/dotnet/Musoq.Runtime/Musoq.Runtime.csproj" />
     <Reference Include="Musoq.Benchmarks.Scenarios">
       <HintPath>Musoq.Benchmarks.Scenarios.dll</HintPath>
     </Reference>
