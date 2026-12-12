@@ -1,0 +1,100 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using Musoq.Benchmarks.Scenarios;
+using Musoq.Runtime;
+using Musoq.Runtime.Tables;
+using Musoq.Schema;
+
+internal static class Results
+{
+    internal static ISchemaProvider Provider(string id) =>
+        id.StartsWith("B", StringComparison.Ordinal)
+            ? FixtureCatalog.Prepare(ScenarioCatalog.Get(id), 32).CreateSchemaProvider()
+            : new FixtureProvider(32);
+
+    internal static string Read(string id, CompiledQuery query)
+    {
+        if (id == "B23_Parameters")
+            query.TypedParameters.Set("minimum", 7);
+        if (id == "Structural")
+            query.TypedParameters.SetJson("items", JsonElement.Parse("""[{"Id":7,"Amount":2}]"""));
+
+        if (id == "MissingParameter")
+        {
+            try
+            {
+                using var unexpected = query.Run();
+                _ = unexpected.Count;
+                throw new InvalidOperationException("Missing parameter was accepted.");
+            }
+            catch (Musoq.Runtime.Exceptions.QueryExecutionException failure)
+                when (failure.InnerException is Musoq.Runtime.Exceptions.ScriptParameterBindingException binding)
+            {
+                return binding.Code.ToString();
+            }
+        }
+        using var table = query.Run();
+        var result = Describe(table);
+        if (id == "B01_Scan")
+            VerifyLifecycle(query, result);
+        if (id == "Profile")
+        {
+            var profile = query.RunWithProfile();
+            using var profiled = profile.Result;
+            if (Describe(profiled) != result || profile.Profile.Sources.Count == 0)
+                throw new InvalidOperationException("Profiling changed the result or omitted the source.");
+        }
+        return result;
+    }
+
+    private static void VerifyLifecycle(CompiledQuery query, string expected)
+    {
+        var updates = 0;
+        query.QueryProgress += (_, _) => Interlocked.Increment(ref updates);
+        using var asyncResult = query
+            .RunAsync(new QueryProgressOptions { RowsPerUpdate = 1, MinimumInterval = TimeSpan.Zero })
+            .AsTask()
+            .GetAwaiter()
+            .GetResult();
+        if (Describe(asyncResult) != expected || updates == 0)
+            throw new InvalidOperationException("Async results or progress differ.");
+        try
+        {
+            using var unexpected = query.Run(new CancellationToken(true));
+            throw new InvalidOperationException("Pre-cancelled query succeeded.");
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    private static string Describe(Table table)
+    {
+        var text = new StringBuilder();
+        foreach (var column in table.Columns)
+            text.Append(column.ColumnName).Append('/').Append(column.ColumnType).Append(';');
+        text.AppendLine();
+        var values = new Values(text);
+        foreach (var row in table)
+        {
+            row.VisitColumns(ref values);
+            text.AppendLine();
+        }
+        return text.ToString();
+    }
+
+    private readonly struct Values(StringBuilder text) : IColumnValueVisitor
+    {
+        public void Visit<T>(int columnIndex, in T value)
+        {
+            var formatted = value is null ? null : Convert.ToString(value, CultureInfo.InvariantCulture);
+            text.Append(columnIndex)
+                .Append('/')
+                .Append(typeof(T))
+                .Append('/')
+                .Append(formatted?.Length ?? -1)
+                .Append(':')
+                .Append(formatted)
+                .Append(';');
+        }
+    }
+}
