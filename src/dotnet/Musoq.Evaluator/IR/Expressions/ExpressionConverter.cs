@@ -309,6 +309,10 @@ public sealed partial class ExpressionConverter
 
         return new MethodCall(node.Method, args, node.Alias, NormalizeNativeEnumReturnType(RequireReturnType(node)))
         {
+            IntervalLocation =
+                node.Method.DeclaringType == typeof(Musoq.Evaluator.Helpers.IntervalOperations) && node.HasSpan
+                    ? ((long)node.Span.Start << 32) | (uint)node.Span.Length
+                    : 0,
             BufferSemantics = ByteBufferMethodBinding.Describe(node.Method),
             EnumType = ResolveMethodEnumType(node, args),
         };

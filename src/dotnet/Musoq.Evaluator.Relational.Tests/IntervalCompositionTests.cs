@@ -149,6 +149,59 @@ public sealed class IntervalCompositionTests : BasicEntityTestBase
     }
 
     [TestMethod]
+    [DataRow(true, true)]
+    [DataRow(true, false)]
+    [DataRow(false, true)]
+    [DataRow(false, false)]
+    public void IndexedParity_ShouldProvePlanAndMatchOracle(bool optimized, bool parallel)
+    {
+        var ranges = IntervalOracle.Sample(75);
+        var rows = ranges
+            .Select(r => new BasicEntity
+            {
+                Money = r.Id,
+                NullableValue = r.Start,
+                Id = r.End!.Value,
+            })
+            .ToArray();
+        var provider = new BasicSchemaProvider<BasicEntity>(
+            new Dictionary<string, IEnumerable<BasicEntity>> { ["#A"] = rows, ["#B"] = rows }
+        );
+        var options = new CompilationOptions(
+            useSortMergeJoin: optimized,
+            parallelizationMode: parallel ? ParallelizationMode.Full : ParallelizationMode.None
+        );
+        const string sql =
+            "select a.Money as L,b.Money as R from #A.Entities() a inner join #B.Entities() b on (a.NullableValue,a.Id) overlaps (b.NullableValue,b.Id) order by a.Money,b.Money";
+        var analysis = InstanceCreator.CreateForAnalyze(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            LoggerResolver,
+            options
+        );
+        var plan = Musoq.Evaluator.IR.Physical.PhysicalPlanPrinter.Print(analysis.PhysicalPlan!);
+        Assert.AreEqual(optimized, plan.Contains("[paired:", StringComparison.Ordinal), plan);
+        using var compiled = InstanceCreator.CompileForExecution(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            LoggerResolver,
+            options
+        );
+        using var table = compiled.Run(TestContext.CancellationToken);
+        CollectionAssert.AreEqual(
+            new[] { typeof(decimal), typeof(decimal) },
+            table.Columns.Select(c => c.ColumnType).ToArray()
+        );
+        var expected = IntervalOracle
+            .Matches(ranges, ranges)
+            .Select(m => new object?[] { (decimal)m.Left, (decimal)m.Right })
+            .ToArray();
+        TableMaterializationTestHelper.AssertRowsInOrder(table, expected);
+    }
+
+    [TestMethod]
     [DataRow(true)]
     [DataRow(false)]
     public void ExecutionOptions_ShouldPreserveAllMatches(bool optimized)
@@ -270,6 +323,219 @@ public sealed class IntervalCompositionTests : BasicEntityTestBase
             [1, 1],
             [2, null],
             [5, null]
+        );
+    }
+
+    [TestMethod]
+    public void MaintenanceWindows_ShouldPreserveEveryJoinKind()
+    {
+        const string left = "select a.Id,b.Id from #A.Entities() a ";
+        const string right = " join #B.Entities() b on (a.Id,a.Id+1) overlaps (b.Id,b.Id+1) order by a.Id,b.Id";
+        Check(left + "inner" + right, new object?[] { 1, 1 });
+        Check(left + "left outer" + right, [1, 1], [2, null], [5, null]);
+        Check(left + "right outer" + right, [null, 3], [1, 1]);
+        Check(left + "full outer" + right, [null, 3], [1, 1], [2, null], [5, null]);
+        const string side = "select a.Id from #A.Entities() a ";
+        const string tail = " join #B.Entities() b on (a.Id,a.Id+1) overlaps (b.Id,b.Id+1) order by a.Id";
+        Check(side + "semi" + tail, new object?[] { 1 });
+        Check(side + "anti" + tail, [2], [5]);
+    }
+
+    [TestMethod]
+    public void SelfJoin_ShouldMatchDistinctReservations()
+    {
+        Check(
+            "select a.Id,b.Id from #A.Entities() a inner join #A.Entities() b on (a.Id,a.Id+2) overlaps (b.Id,b.Id+2) and a.Id<b.Id",
+            new object?[] { 1, 2 }
+        );
+    }
+
+    [TestMethod]
+    public void IntervalThenAsOf_ShouldPreserveEveryMatch()
+    {
+        Check(
+            "select a.Id,b.Id,c.Id from #A.Entities() a inner join #B.Entities() b on (a.Id,a.Id+2) overlaps (b.Id,b.Id+2) asof join #A.Entities() c on b.Id >= c.Id order by a.Id,b.Id",
+            [1, 1, 1],
+            [2, 1, 1],
+            [2, 3, 2]
+        );
+    }
+
+    [TestMethod]
+    public void AsOfThenInterval_ShouldJoinActiveRows()
+    {
+        Check(
+            "select a.Id,b.Id,c.Id from #A.Entities() a asof join #B.Entities() b on a.Id >= b.Id inner join #B.Entities() c on (b.Id,b.Id+1) overlaps (c.Id,c.Id+1) order by a.Id",
+            [1, 1, 1],
+            [2, 1, 1],
+            [5, 3, 3]
+        );
+    }
+
+    [TestMethod]
+    public void OuterApply_ShouldExposeActiveElements()
+    {
+        Check(
+            "select a.Id,x.Value from #A.Entities() a outer apply a.Array x where (a.Id,a.Id+1) overlaps (x.Value,x.Value+1) order by a.Id",
+            [1, 1],
+            [2, 2]
+        );
+    }
+
+    [TestMethod]
+    public void ReusedCte_ShouldKeepParameterBoundsAcrossConsumers()
+    {
+        Check(
+            "param (lo:int=1); let hi:int=4; with Ranges as (select a.Id as Lo,a.Id+1 as Hi from #A.Entities() a), Hits as (select r.Lo as Id from Ranges r where (r.Lo,r.Hi) overlaps ($lo,$hi)) select x.Id,y.Id from Hits x inner join Hits y on (x.Id,x.Id+2) overlaps (y.Id,y.Id+2) order by x.Id,y.Id",
+            [1, 1],
+            [1, 2],
+            [2, 1],
+            [2, 2]
+        );
+    }
+
+    [TestMethod]
+    public void ScalarSubquery_ShouldFindFirstMatchingWindow()
+    {
+        Check(
+            "select a.Id,(select b.Id from #B.Entities() b where (b.Id,b.Id+2) overlaps (a.Id,a.Id+2) order by b.Id take 1) as WindowId from #A.Entities() a order by a.Id",
+            [1, 1],
+            [2, 1],
+            [5, null]
+        );
+    }
+
+    [TestMethod]
+    public void IndependentSubqueries_ShouldPreserveWindowBounds()
+    {
+        Check(
+            "select a.Id,(select b.Id from #B.Entities() b where (b.Id,b.Id+1) overlaps (3,4)) as WindowId from #A.Entities() a where exists (select x.Id from #B.Entities() x where (x.Id,x.Id+1) overlaps (1,2)) order by a.Id",
+            [1, 3],
+            [2, 3],
+            [5, 3]
+        );
+    }
+
+    [TestMethod]
+    public void SetOperations_ShouldRespectIntervalMembership()
+    {
+        const string left = "select a.Id as Id from #A.Entities() a where (a.Id,a.Id+1) overlaps (1,4) ";
+        const string right =
+            " (Id) select b.Id as Id from #B.Entities() b where (b.Id,b.Id+1) overlaps (1,4) order by Id";
+        Check(left + "union" + right, [1], [2], [3]);
+        Check(left + "intersect" + right, new object?[] { 1 });
+        Check(left + "except" + right, new object?[] { 2 });
+    }
+
+    [TestMethod]
+    public void PauseAttribution_ShouldAggregateConditionalDurations()
+    {
+        Check(
+            "select a.Id,Sum(case when b.Id>1 then OverlapDuration(a.Id,a.Id+2,b.Id,b.Id+2) else 0L end) as D from #A.Entities() a inner join #B.Entities() b on (a.Id,a.Id+2) overlaps (b.Id,b.Id+2) group by a.Id having Count(b.Id)>1",
+            new object?[] { 2, 1L }
+        );
+    }
+
+    [TestMethod]
+    public void SlidingDuration_ShouldUsePreviousMatch()
+    {
+        Check(
+            "with Hits as (select a.Id as Id, OverlapDuration(a.Id,a.Id+2,1,4) as D from #A.Entities() a) select h.Id,Sum(h.D) over (order by h.Id rows between 1 preceding and current row) as S from Hits h order by h.Id",
+            [1, 2L],
+            [2, 4L],
+            [5, 2L]
+        );
+    }
+
+    [TestMethod]
+    public void TiedDuration_ShouldPageByStableKey()
+    {
+        Check(
+            "select a.Id,OverlapDuration(a.Id,a.Id+2,1,4) as D from #A.Entities() a order by D desc,a.Id skip 1 take 1",
+            new object?[] { 2, 2L }
+        );
+    }
+
+    [TestMethod]
+    public void BinarySections_ShouldDetectSharedBytes()
+    {
+        const string sql =
+            "binary Section { Lo: byte, Hi: byte } with Sections as (select r.Id as Id,s.Lo as Lo,s.Hi as Hi from values {(Id:1,Data:'0004'),(Id:2,Data:'0306'),(Id:3,Data:'0608')} r cross apply Interpret<Section>(FromHexToBytes(r.Data)) s) select a.Id,b.Id from Sections a inner join Sections b on a.Id<b.Id and (a.Lo,a.Hi) overlaps (b.Lo,b.Hi)";
+        using var compiled = InstanceCreator.CompileForExecution(
+            sql,
+            Guid.NewGuid().ToString(),
+            new Components.TestSchemaProvider(),
+            LoggerResolver,
+            TestCompilationOptions
+        );
+        using var result = compiled.Run();
+        TableMaterializationTestHelper.AssertRowsInOrder(result, new object?[] { 1, 2 });
+    }
+
+    [TestMethod]
+    public void FullJoin_ShouldDistinguishMissingFromRealNull()
+    {
+        Check(
+            "select a.Id,b.Id,b is missing,Coalesce(b.NullableValue,0) from #A.Entities() a full outer join #B.Entities() b on (a.Id,a.Id+1) overlaps (b.Id,b.Id+1) order by a.Id,b.Id",
+            [null, 3, false, 0],
+            [1, 1, false, 0],
+            [2, null, true, 0],
+            [5, null, true, 0]
+        );
+    }
+
+    [TestMethod]
+    public void ReloadedArtifact_ShouldKeepRuntimeFailureLocation()
+    {
+        const string sql = "select (a.Id+1,a.Id) overlaps (1,4) as M from values {(Id:1)} a";
+        var provider = new SpecStressAliasedCoupledSchemaProvider();
+        var build = InstanceCreator.CompileArtifactWithDiagnostics(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            LoggerResolver
+        );
+        Assert.IsTrue(build.Succeeded, string.Join(" ", build.Errors));
+        var loaded = InstanceCreator.CreateExecutableFromArtifactWithDiagnostics(
+            sql,
+            build.Artifact!,
+            provider,
+            LoggerResolver
+        );
+        using var compiled = loaded.CompiledQuery;
+        Assert.IsTrue(loaded.Succeeded, string.Join(" ", loaded.Errors));
+        for (int i = 0; i < 2; i++)
+        {
+            var error = Assert.Throws<Exception>(() =>
+            {
+                using var table = compiled!.Run();
+                _ = table.Count;
+            });
+            var reversal = Assert.IsInstanceOfType<Musoq.Evaluator.Exceptions.ReversedIntervalException>(
+                error.GetBaseException()
+            );
+            Assert.AreEqual(7, reversal.Span?.Start);
+        }
+    }
+
+    [TestMethod]
+    public void SharedCompiledJoin_ShouldIsolateConcurrentRuns()
+    {
+        using var compiled = InstanceCreator.CompileForExecution(
+            Joined,
+            Guid.NewGuid().ToString(),
+            new BasicSchemaProvider<BasicEntity>(Sources()),
+            LoggerResolver,
+            TestCompilationOptions
+        );
+        System.Threading.Tasks.Parallel.For(
+            0,
+            32,
+            _ =>
+            {
+                using var result = compiled.Run();
+                TableMaterializationTestHelper.AssertRowsUnordered(result, [1, 1], [2, 1], [2, 3]);
+            }
         );
     }
 

@@ -25,6 +25,7 @@ public sealed class PartitionedRangeIndex<TRow, TPartition, TKey>
     private readonly int _upperLimit;
     private readonly int _lowerLimit;
     private readonly CancellationToken _token;
+    private readonly bool _validateIntervals;
     private static readonly Comparer<TKey> Order = Comparer<TKey>.Default;
 
     internal PartitionedRangeIndex(
@@ -43,6 +44,7 @@ public sealed class PartitionedRangeIndex<TRow, TPartition, TKey>
         _upperLimit = upperKind == BinaryOpKind.LessOrEqual ? 0 : 1;
         _lowerLimit = lowerKind == BinaryOpKind.GreaterOrEqual ? 1 : 0;
         _token = token;
+        _validateIntervals = validateIntervals;
         var count = 0;
         foreach (var row in rows)
         {
@@ -62,9 +64,12 @@ public sealed class PartitionedRangeIndex<TRow, TPartition, TKey>
                 if ((i & 1023) == 0)
                     token.ThrowIfCancellationRequested();
                 if (
-                    !validateIntervals
-                    && Order.Compare(upper(group[i - 1]), upper(group[i])) <= 0
-                    && Order.Compare(lower(group[i - 1]), lower(group[i])) <= 0
+                    (!validateIntervals || Order.Compare(lower(group[i]), upper(group[i])) < 0)
+                    && (
+                        i == 0
+                        || Order.Compare(upper(group[i - 1]), upper(group[i])) <= 0
+                            && Order.Compare(lower(group[i - 1]), lower(group[i])) <= 0
+                    )
                 )
                     continue;
                 bucket.Index = EvaluationHelper.CreatePairedRangeIndex<TRow, TKey>(
@@ -90,6 +95,14 @@ public sealed class PartitionedRangeIndex<TRow, TPartition, TKey>
         if (bucket.Index is { } index)
             return new(index.Find(start, end));
         var rows = bucket.Rows;
+        if (_validateIntervals)
+        {
+            var order = Order.Compare(start, end);
+            if (order > 0)
+                return new(this, rows, 0, end, replay: true);
+            if (order == 0)
+                return default;
+        }
         var first = Volatile.Read(ref bucket.First);
         if (first > 0 && Order.Compare(_upper(rows[first - 1]), start) >= _upperLimit)
             first = Locate(rows, start, 0, first);
@@ -122,6 +135,7 @@ public sealed class PartitionedRangeIndex<TRow, TPartition, TKey>
         private readonly PartitionedRangeIndex<TRow, TPartition, TKey>? _owner;
         private readonly List<TRow>? _rows;
         private readonly TKey _end;
+        private readonly bool _replay;
         private int _position;
 
         internal Matches(PairedRangeIndex<TRow, TKey>.Matches indexed)
@@ -130,8 +144,15 @@ public sealed class PartitionedRangeIndex<TRow, TPartition, TKey>
             _end = default!;
         }
 
-        internal Matches(PartitionedRangeIndex<TRow, TPartition, TKey> owner, List<TRow> rows, int first, TKey end)
+        internal Matches(
+            PartitionedRangeIndex<TRow, TPartition, TKey> owner,
+            List<TRow> rows,
+            int first,
+            TKey end,
+            bool replay = false
+        )
         {
+            _replay = replay;
             _owner = owner;
             _rows = rows;
             _position = first - 1;
@@ -150,7 +171,7 @@ public sealed class PartitionedRangeIndex<TRow, TPartition, TKey>
                 return false;
             if ((_position & 1023) == 1023)
                 _owner!._token.ThrowIfCancellationRequested();
-            return Order.Compare(_owner!._lower(_rows[_position]), _end) < _owner._lowerLimit;
+            return _replay || Order.Compare(_owner!._lower(_rows[_position]), _end) < _owner._lowerLimit;
         }
     }
 }

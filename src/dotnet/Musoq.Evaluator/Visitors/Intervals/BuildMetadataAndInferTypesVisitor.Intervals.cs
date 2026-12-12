@@ -38,6 +38,11 @@ public partial class BuildMetadataAndInferTypesVisitor
         if (ResolveIntervalFunction(node) is not { } function)
             return false;
         var args = GetAndValidateArgs(node);
+        if (function != IntervalFunction.Predicate && HasProviderOverload(node, args))
+        {
+            PushSemanticNode(args);
+            return false;
+        }
         DiscardUnsupportedIntrinsicFilter(node);
         if (
             args.Args.Length != 4
@@ -56,19 +61,60 @@ public partial class BuildMetadataAndInferTypesVisitor
             return true;
         }
         var domain = IntervalDomain(args.Args, node);
+        ReadOnlySpan<decimal?> constants =
+        [
+            IntervalConstant(args.Args[0]),
+            IntervalConstant(args.Args[1]),
+            IntervalConstant(args.Args[2]),
+            IntervalConstant(args.Args[3]),
+        ];
         for (int i = 0; i < 4; i += 2)
         {
-            if (IntervalConstant(args.Args[i]) is { } a && IntervalConstant(args.Args[i + 1]) is { } b && a > b)
+            if (constants[i] is { } a && constants[i + 1] is { } b && a > b)
                 IntervalError(
                     DiagnosticCode.MQ3123_ReversedInterval,
                     $"The {(i == 0 ? "first" : "second")} interval starts at {a}, after its end {b}. Check endpoint order.",
-                    node
+                    args.Args[i + 1].HasSpan ? args.Args[i + 1] : node,
+                    args.Args[i]
                 );
         }
         if (DiagnosticContext is { HasErrors: false } context)
-            AdviseInterval(context, node, args.Args);
+            AdviseInterval(context, node, args.Args, constants);
         BindIntervalDomain(domain, node, args, function);
         return true;
+    }
+
+    private bool HasProviderOverload(AccessMethodNode node, ArgsListNode args)
+    {
+        var identifier = GetCurrentMethodResolutionIdentifier();
+        if (string.IsNullOrWhiteSpace(identifier) && SourceArgumentContext is null)
+            return false;
+        if (
+            _sourceBinding.UsedSchemasQuantity > 1
+            && !string.IsNullOrWhiteSpace(identifier)
+            && !TryResolveSingleVisibleMethodContext(identifier, out _)
+        )
+            return TryInferNonAggregateMethodContext(identifier, node, args, out _)
+                || TryInferAggregateMethodContext(identifier, node, args, out _);
+
+        var context = ResolveMethodContext(node, args);
+        var schema = context.SchemaTablePair.Schema;
+        var types = BuildMetadataAndInferTypesVisitorUtilities.GetArgumentTypes(args);
+        var name = node.IsDistinct ? node.Name + "Distinct" : node.Name;
+        if (TryResolveAggregateDeclarationMethod(name, types, args, context, out _))
+            return true;
+        if (node.IsDistinct)
+            return false;
+        return schema.TryResolveMethod(name, types, context.EntityType, out _)
+            || schema.TryResolveRawMethod(name, types, out _)
+            || ScalarCallableArgumentProof.NarrowStrictCasts(args) is { } narrowed
+                && ScalarCallableArgumentProof.TryResolveGeneric(
+                    schema,
+                    name,
+                    BuildMetadataAndInferTypesVisitorUtilities.GetArgumentTypes(narrowed),
+                    context.EntityType,
+                    out _
+                );
     }
 
     private void BindIntervalDomain(Type domain, AccessMethodNode node, ArgsListNode args, IntervalFunction function)
@@ -89,92 +135,6 @@ public partial class BuildMetadataAndInferTypesVisitor
             PushInterval<long, decimal>(node, args, function, IntervalOperations.OverlapDuration);
         else
             PushInterval<long, long>(node, args, function, IntervalOperations.OverlapDuration32);
-    }
-
-    // Interval validation also runs when optimizer constant folding is disabled.
-    // Never call a provider method or speculate about a runtime parameter.
-    private static decimal? IntervalConstant(Node node)
-    {
-        if (node is NumericLiteralNode literal && NumericDomain(literal.ReturnType!) != null)
-            return Convert.ToDecimal(literal.ObjValue);
-        if (node is not BinaryNode binary || node.ReturnType is not { } type || NumericDomain(type) == null)
-            return null;
-        ConstantOperatorKind? kind = node switch
-        {
-            AddNode => ConstantOperatorKind.Add,
-            HyphenNode => ConstantOperatorKind.Subtract,
-            StarNode => ConstantOperatorKind.Multiply,
-            FSlashNode => ConstantOperatorKind.Divide,
-            ModuloNode => ConstantOperatorKind.Modulo,
-            _ => null,
-        };
-        if (
-            !kind.HasValue
-            || IntervalConstant(binary.Left) is not { } left
-            || IntervalConstant(binary.Right) is not { } right
-        )
-            return null;
-        try
-        {
-            return Convert.ToDecimal(ConstantOperatorEvaluator.EvaluateNumeric(kind.Value, left, right, type));
-        }
-        catch (ArithmeticException)
-        {
-            // Preserve the arithmetic diagnostic from the normal expression pipeline.
-            return null;
-        }
-    }
-
-    private void AdviseInterval(DiagnosticContext context, Node node, Node[] args)
-    {
-        int? Compare(Node a, Node b)
-        {
-            if (IntervalConstant(a) is { } x && IntervalConstant(b) is { } y)
-                return x.CompareTo(y);
-            if (
-                a is AccessColumnNode l
-                && b is AccessColumnNode r
-                && l.Alias == r.Alias
-                && l.Name == r.Name
-                && HasStableSourceColumn(l, requireOptional: false)
-            )
-                return 0;
-            return null;
-        }
-
-        void Warn(DiagnosticCode code, string message, string repair)
-        {
-            Diagnostic warning;
-            if (context.SourceText is { } source)
-                warning = Diagnostic.Warning(
-                    code,
-                    message,
-                    source.GetLocation(node.Span.Start),
-                    source.GetLocation(node.Span.End)
-                );
-            else
-                warning = Diagnostic.Warning(code, message, node.Span);
-            context.AddRange([warning.WithSuggestedFix(DiagnosticAction.Suggestion(repair))]);
-        }
-
-        if (Array.Exists(args, static n => n is NullNode))
-            Warn(
-                DiagnosticCode.MQ5017_NullComparison,
-                "A NULL endpoint makes the interval result unknown.",
-                "Supply a bound or check for missing values explicitly."
-            );
-        else if (Compare(args[0], args[1]) == 0 || Compare(args[2], args[3]) == 0)
-            Warn(
-                DiagnosticCode.MQ5011_ContradictoryCondition,
-                "Equal start and end describe an empty interval. It cannot overlap.",
-                "For a point, compare start <= point AND point < end."
-            );
-        else if (Compare(args[1], args[2]) <= 0 || Compare(args[3], args[0]) <= 0)
-            Warn(
-                DiagnosticCode.MQ5011_ContradictoryCondition,
-                "These half-open intervals are disjoint or only touch.",
-                "Check the endpoints. Use an inclusive comparison if touching should count."
-            );
     }
 
     private Type IntervalDomain(Node[] args, Node node)
@@ -269,26 +229,5 @@ public partial class BuildMetadataAndInferTypesVisitor
                 node.Span
             ).WithFullSpan(node.FullSpan)
         );
-    }
-
-    private void IntervalError(DiagnosticCode code, string message, Node node)
-    {
-        var suggestion = code switch
-        {
-            DiagnosticCode.MQ3087_InvalidCallableArity => "Pass (start1, end1, start2, end2).",
-            DiagnosticCode.MQ3123_ReversedInterval => "Place the lower endpoint first.",
-            _ => "Use exact numeric endpoints or convert all endpoints to the same temporal type.",
-        };
-        var error = new VisitorException(
-            VisitorName,
-            "BindInterval",
-            message,
-            code,
-            node.SpanOrEmpty(),
-            suggestedFixes: [DiagnosticAction.Suggestion(suggestion)]
-        );
-        if (DiagnosticContext == null)
-            throw error;
-        DiagnosticContext.ReportException(error);
     }
 }

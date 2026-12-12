@@ -99,6 +99,14 @@ internal sealed partial class PhysicalLoweringImplementation
                     CreateOutputAppend(appendRow, scope),
                     sourceLookup
                 );
+                if (join.ValidateIntervals)
+                    matchedBody = MatchedIntervalProjection.ReuseBounds(
+                        join,
+                        pipeline.Project,
+                        appendRow,
+                        matchedBody,
+                        scope
+                    );
             }
             else if (join.Kind == JoinKind.LeftSemi)
             {

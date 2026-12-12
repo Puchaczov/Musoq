@@ -13,7 +13,7 @@ internal static class AccessMethodCallRewriter
             source.CanSkipInjectSource,
             source.Method,
             source.Alias,
-            default,
+            source.Method?.DeclaringType == typeof(Musoq.Evaluator.Helpers.IntervalOperations) ? source.Span : default,
             source.IsDistinct
         )
         {

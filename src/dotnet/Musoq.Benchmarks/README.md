@@ -84,7 +84,13 @@ filter window, intersection projections, containment and bounded distance.
 The fixture repeats every eighth pause to expose lost duplicate matches.
 
 Use the Local filter `EP_Interval*` at 1,000 rows for paired inequalities, including
-nullable endpoints, partition skew, computed bounds, semi and anti joins. Use
+nullable endpoints, partition skew, computed bounds, semi and anti joins.
+The same filter exercises empty and long-lived ranges, decimal and timestamp
+endpoints, composite keys, residual filters and mixed intersection projections.
+`EP_IntervalScalarReuse*` includes execution, first compilation and warmed
+compilation. The two compilation controls use the fixed four-row fixture.
+`EP_IntervalMalformed*` measures the first reversed row and construction of
+the expected `MQ7021` diagnostic separately from successful execution. Use
 `EP_IntervalSparse*` at 16 rows to check overhead on small inputs.
 
 - Execution prepares data and compilation in setup, then consumes every row/column through typed visitors

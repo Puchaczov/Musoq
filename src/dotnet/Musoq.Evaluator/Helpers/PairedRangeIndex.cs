@@ -13,6 +13,9 @@ public sealed class PairedRangeIndex<TRow, TKey>
     internal readonly record struct Entry(TKey Upper, TKey Lower, TRow Row, int Ordinal);
 
     private readonly List<Entry> _rows;
+    private readonly PairedRangeIndex<TRow, TKey>? _replay;
+    private int _first;
+
     private readonly TKey[] _minima;
     private readonly bool _validateIntervals;
     private readonly bool _scanAll;
@@ -20,6 +23,14 @@ public sealed class PairedRangeIndex<TRow, TKey>
     private readonly bool _includeLower;
     private readonly CancellationToken _token;
     private static readonly Comparer<TKey> Order = Comparer<TKey>.Default;
+
+    private PairedRangeIndex(List<Entry> original, CancellationToken token)
+    {
+        _rows = original;
+        _scanAll = true;
+        _minima = [];
+        _token = token;
+    }
 
     internal PairedRangeIndex(
         List<Entry> rows,
@@ -38,16 +49,37 @@ public sealed class PairedRangeIndex<TRow, TKey>
         {
             // A reversed interval can fall outside both index bounds. Replay
             // the original predicate in input order, including semi join exits.
+            var empty = 0;
             for (var i = 0; i < rows.Count; i++)
             {
                 if ((i & 1023) == 0)
                     token.ThrowIfCancellationRequested();
-                if (Order.Compare(rows[i].Lower, rows[i].Upper) <= 0)
+                var order = Order.Compare(rows[i].Lower, rows[i].Upper);
+                if (order == 0)
+                    empty++;
+                if (order <= 0)
                     continue;
                 _scanAll = true;
                 _rows = rows;
                 _minima = [];
                 return;
+            }
+            // An empty row cannot match, but can still expose a reversed probe.
+            // Retain original positions and replay order for that exceptional path.
+            if (empty > 0)
+            {
+                var original = rows;
+                _replay = new(original, token);
+                rows = new(rows.Count - empty);
+                if (rows.Capacity != 0)
+                    for (var i = 0; i < original.Count; i++)
+                    {
+                        if ((i & 1023) == 0)
+                            token.ThrowIfCancellationRequested();
+                        var entry = original[i];
+                        if (Order.Compare(entry.Lower, entry.Upper) < 0)
+                            rows.Add(entry);
+                    }
             }
         }
         if (!Ordered(rows, true))
@@ -79,10 +111,12 @@ public sealed class PairedRangeIndex<TRow, TKey>
         }
     }
 
-    private static bool Ordered(List<Entry> rows, bool upper)
+    private bool Ordered(List<Entry> rows, bool upper)
     {
         for (var i = 1; i < rows.Count; i++)
         {
+            if ((i & 1023) == 0)
+                _token.ThrowIfCancellationRequested();
             var a = rows[i - 1];
             var b = rows[i];
             if (Order.Compare(upper ? a.Upper : a.Lower, upper ? b.Upper : b.Lower) > 0)
@@ -98,10 +132,32 @@ public sealed class PairedRangeIndex<TRow, TKey>
     {
         if (start is null || end is null)
             return default;
-        if (_validateIntervals && (_scanAll || Order.Compare(start, end) > 0))
-            return new(this, 0, end, true);
-        var lo = 0;
-        var hi = _rows.Count;
+        if (_validateIntervals)
+        {
+            var order = Order.Compare(start, end);
+            if (_scanAll || order > 0)
+                return new(_replay ?? this, 0, end, true);
+            if (order == 0)
+                return default;
+        }
+        // The last lower bound is only a hint. Check both neighbours before
+        // using it, even for interleaved or backwards probes on another worker.
+        var first = Volatile.Read(ref _first);
+        var limit = _includeUpper ? 0 : 1;
+        if (first > 0 && Order.Compare(_rows[first - 1].Upper, start) >= limit)
+            first = Locate(start, 0, first);
+        else if (first < _rows.Count && Order.Compare(_rows[first].Upper, start) < limit)
+        {
+            first++;
+            if (first < _rows.Count && Order.Compare(_rows[first].Upper, start) < limit)
+                first = Locate(start, first + 1, _rows.Count);
+        }
+        Volatile.Write(ref _first, first);
+        return new(this, first, end);
+    }
+
+    private int Locate(TKey start, int lo, int hi)
+    {
         while (lo < hi)
         {
             var mid = lo + (hi - lo) / 2;
@@ -110,7 +166,7 @@ public sealed class PairedRangeIndex<TRow, TKey>
             else
                 hi = mid;
         }
-        return new(this, lo, end);
+        return lo;
     }
 
     // Visit the canonical subtrees of [first, count), in order. Never climb
@@ -214,6 +270,7 @@ public static partial class EvaluationHelper
         var completed = 0;
         foreach (var chunk in chunks)
         {
+            token.ThrowIfCancellationRequested();
             if (chunk is null)
                 continue;
             if (entries.Count >= 4096)
@@ -230,7 +287,10 @@ public static partial class EvaluationHelper
         {
             var combined = new List<PairedRangeIndex<T, TKey>.Entry>(checked(completed + entries.Count));
             foreach (var block in blocks)
+            {
+                token.ThrowIfCancellationRequested();
                 combined.AddRange(block);
+            }
             combined.AddRange(entries);
             entries = combined;
         }

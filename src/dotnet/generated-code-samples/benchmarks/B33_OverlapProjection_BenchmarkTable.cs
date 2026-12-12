@@ -64,8 +64,10 @@ ExecutionPlan [compiled]
         Let [endTime: int = q.EndTime]
         Let [startTime1: int = g.StartTime]
         Let [endTime1: int = g.EndTime]
-        If [Overlaps(startTime, endTime, startTime1, endTime1)]
-          AppendShape [result <- ResultShape0(QueryId: q.Id, PauseId: g.Id, SharedStart: OverlapStart(startTime, endTime, startTime1, endTime1), SharedEnd: OverlapEnd(startTime, endTime, startTime1, endTime1), SharedDuration: OverlapDuration(startTime, endTime, startTime1, endTime1))]
+        If [Overlaps(startTime, endTime, startTime1, endTime1, 1511828488250)]
+          Let [resultIntervalStart: int? = MatchedStart(startTime, startTime1)]
+          Let [resultIntervalEnd: int? = MatchedEnd(endTime, endTime1)]
+          AppendShape [result <- ResultShape0(QueryId: q.Id, PauseId: g.Id, SharedStart: resultIntervalStart, SharedEnd: resultIntervalEnd, SharedDuration: MatchedDuration(resultIntervalStart, resultIntervalEnd))]
     SortOwnedBuffer [result by QueryId ASC, PauseId ASC, stable sequence __musoqSequence]
     ReturnDeferredTable [resultSorted: ResultShape0 from owned buffer result]
 */
@@ -166,9 +168,11 @@ namespace GeneratedSample_B33_OverlapProjection_BenchmarkTable
                                     int endTime = q.EndTime;
                                     int startTime1 = g.StartTime;
                                     int endTime1 = g.EndTime;
-                                    if (((bool?)Musoq.Evaluator.Helpers.IntervalOperations.Overlaps<int>(startTime, endTime, startTime1, endTime1)) == true)
+                                    if (((bool?)Musoq.Evaluator.Helpers.IntervalOperations.Overlaps<int>(startTime, endTime, startTime1, endTime1, 1511828488250L)) == true)
                                     {
-                                        result.Add(new ResultShape0(q.Id, g.Id, (int?)Musoq.Evaluator.Helpers.IntervalOperations.OverlapStart<int>(startTime, endTime, startTime1, endTime1), (int?)Musoq.Evaluator.Helpers.IntervalOperations.OverlapEnd<int>(startTime, endTime, startTime1, endTime1), (long?)Musoq.Evaluator.Helpers.IntervalOperations.OverlapDuration(startTime, endTime, startTime1, endTime1)) { __musoqSequence = result.Count });
+                                        int? resultIntervalStart = (int?)Musoq.Evaluator.Helpers.IntervalOperations.MatchedStart<int>(startTime, startTime1);
+                                        int? resultIntervalEnd = (int?)Musoq.Evaluator.Helpers.IntervalOperations.MatchedEnd<int>(endTime, endTime1);
+                                        result.Add(new ResultShape0(q.Id, g.Id, resultIntervalStart, resultIntervalEnd, (long?)Musoq.Evaluator.Helpers.IntervalOperations.MatchedDuration(resultIntervalStart, resultIntervalEnd)) { __musoqSequence = result.Count });
                                     }
                                 }
                             }
@@ -193,9 +197,11 @@ namespace GeneratedSample_B33_OverlapProjection_BenchmarkTable
                                     int endTime = q.EndTime;
                                     int startTime1 = g.StartTime;
                                     int endTime1 = g.EndTime;
-                                    if (((bool?)Musoq.Evaluator.Helpers.IntervalOperations.Overlaps<int>(startTime, endTime, startTime1, endTime1)) == true)
+                                    if (((bool?)Musoq.Evaluator.Helpers.IntervalOperations.Overlaps<int>(startTime, endTime, startTime1, endTime1, 1511828488250L)) == true)
                                     {
-                                        result.Add(new ResultShape0(q.Id, g.Id, (int?)Musoq.Evaluator.Helpers.IntervalOperations.OverlapStart<int>(startTime, endTime, startTime1, endTime1), (int?)Musoq.Evaluator.Helpers.IntervalOperations.OverlapEnd<int>(startTime, endTime, startTime1, endTime1), (long?)Musoq.Evaluator.Helpers.IntervalOperations.OverlapDuration(startTime, endTime, startTime1, endTime1)) { __musoqSequence = result.Count });
+                                        int? resultIntervalStart = (int?)Musoq.Evaluator.Helpers.IntervalOperations.MatchedStart<int>(startTime, startTime1);
+                                        int? resultIntervalEnd = (int?)Musoq.Evaluator.Helpers.IntervalOperations.MatchedEnd<int>(endTime, endTime1);
+                                        result.Add(new ResultShape0(q.Id, g.Id, resultIntervalStart, resultIntervalEnd, (long?)Musoq.Evaluator.Helpers.IntervalOperations.MatchedDuration(resultIntervalStart, resultIntervalEnd)) { __musoqSequence = result.Count });
                                     }
                                 }
                             }
@@ -218,9 +224,11 @@ namespace GeneratedSample_B33_OverlapProjection_BenchmarkTable
                             int endTime = q.EndTime;
                             int startTime1 = g.StartTime;
                             int endTime1 = g.EndTime;
-                            if (((bool?)Musoq.Evaluator.Helpers.IntervalOperations.Overlaps<int>(startTime, endTime, startTime1, endTime1)) == true)
+                            if (((bool?)Musoq.Evaluator.Helpers.IntervalOperations.Overlaps<int>(startTime, endTime, startTime1, endTime1, 1511828488250L)) == true)
                             {
-                                result.Add(new ResultShape0(q.Id, g.Id, (int?)Musoq.Evaluator.Helpers.IntervalOperations.OverlapStart<int>(startTime, endTime, startTime1, endTime1), (int?)Musoq.Evaluator.Helpers.IntervalOperations.OverlapEnd<int>(startTime, endTime, startTime1, endTime1), (long?)Musoq.Evaluator.Helpers.IntervalOperations.OverlapDuration(startTime, endTime, startTime1, endTime1)) { __musoqSequence = result.Count });
+                                int? resultIntervalStart = (int?)Musoq.Evaluator.Helpers.IntervalOperations.MatchedStart<int>(startTime, startTime1);
+                                int? resultIntervalEnd = (int?)Musoq.Evaluator.Helpers.IntervalOperations.MatchedEnd<int>(endTime, endTime1);
+                                result.Add(new ResultShape0(q.Id, g.Id, resultIntervalStart, resultIntervalEnd, (long?)Musoq.Evaluator.Helpers.IntervalOperations.MatchedDuration(resultIntervalStart, resultIntervalEnd)) { __musoqSequence = result.Count });
                             }
                         }
                     }

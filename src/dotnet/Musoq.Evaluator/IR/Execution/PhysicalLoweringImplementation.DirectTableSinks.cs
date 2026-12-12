@@ -76,7 +76,7 @@ internal sealed partial class PhysicalLoweringImplementation
         return new ExecutionBlock([new ExecutionIf(condition, new ExecutionBlock([appendNode]))]);
     }
 
-    private static ExecutionNode CreateOutputAppend(ExecutionAppendRow appendRow, LoweringScope scope) =>
+    internal static ExecutionNode CreateOutputAppend(ExecutionAppendRow appendRow, LoweringScope scope) =>
         scope.DirectTableSink?.CreateAppend(appendRow) ?? appendRow;
 
     private static void AddOutputTableCreation(

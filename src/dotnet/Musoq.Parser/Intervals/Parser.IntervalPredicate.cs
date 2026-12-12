@@ -12,8 +12,15 @@ public partial class Parser
         && Current.Span.Length == "overlaps".Length
         && Current.Value.Equals("overlaps", StringComparison.OrdinalIgnoreCase);
 
-    private SyntaxException IntervalError(string message) =>
-        new(message, _lexer.AlreadyResolvedQueryPart, DiagnosticCode.MQ2049_InvalidIntervalPredicate, Current.Span);
+    private SyntaxException IntervalError(string message, string expected = "AND or OR") =>
+        new(
+            message,
+            _lexer.AlreadyResolvedQueryPart,
+            DiagnosticCode.MQ2049_InvalidIntervalPredicate,
+            Current.Span,
+            [new("expected", expected)],
+            [DiagnosticAction.Suggestion($"Expected {expected} in (start1, end1) OVERLAPS (start2, end2).")]
+        );
 
     private Node ComposeIntervalPredicate(Token opening, Node start)
     {
@@ -52,14 +59,22 @@ public partial class Parser
     private Node IntervalEndpoint(string position)
     {
         if (Current.TokenType is TokenType.Comma or TokenType.RightParenthesis or TokenType.EndOfFile)
-            throw IntervalError($"Missing interval endpoint ({position}).");
+            throw IntervalError($"Missing interval endpoint ({position}).", position);
         return ComposeOperations();
     }
 
     private Token RequireIntervalToken(TokenType type, string message)
     {
         if (Current.TokenType != type)
-            throw IntervalError(message);
+            throw IntervalError(
+                message,
+                type switch
+                {
+                    TokenType.LeftParenthesis => "(",
+                    TokenType.Comma => ",",
+                    _ => ")",
+                }
+            );
         return ConsumeAndGetToken(type);
     }
 }

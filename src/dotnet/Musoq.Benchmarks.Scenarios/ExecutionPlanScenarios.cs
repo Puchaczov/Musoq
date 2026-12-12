@@ -4,6 +4,14 @@ namespace Musoq.Benchmarks.Scenarios;
 
 public static class ExecutionPlanScenarios
 {
+    public static Scenario Malformed { get; } =
+        new(
+            "EP_IntervalMalformed",
+            "Execution plans",
+            "Produce a bounded reversed interval error on the first input row.",
+            "select (a.Id+1,a.Id) overlaps (1,4) as InvalidMatch from bench.rows() a",
+            "core/8.9"
+        );
     public const string Prefix = "EP_";
     private const string Quantified =
         "select a.Id as Id from perf.rows() a where a.Amount > all (select b.Amount from perf.right() b where b.Bucket = a.Bucket)";

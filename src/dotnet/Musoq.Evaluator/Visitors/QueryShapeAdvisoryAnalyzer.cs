@@ -281,6 +281,8 @@ internal sealed partial class QueryShapeAdvisoryAnalyzer(SemanticAdvisoryContext
     private bool IsStableBranch(Node node) =>
         node switch
         {
+            AccessMethodNode { FunctionToken: Musoq.Parser.Tokens.IntervalPredicateToken } interval =>
+                interval.Arguments.Args.All(IsStableBranch),
             AccessColumnNode column => context.IsStableColumn(column),
             ConstantValueNode or NullNode => true,
             AndNode

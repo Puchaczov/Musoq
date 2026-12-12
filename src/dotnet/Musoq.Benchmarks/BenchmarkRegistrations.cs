@@ -27,6 +27,13 @@ public static class BenchmarkRegistrations
     internal static BenchmarkRegistration Vectorization { get; } =
         new(typeof(VectorizationBenchmark), "execution", "Table");
 
+    internal static BenchmarkRegistration[] IntervalControls { get; } =
+    [
+        new(typeof(IntervalColdBenchmark), "compilation-cold", "Table"),
+        new(typeof(IntervalWarmBenchmark), "compilation-warm", "Table"),
+        new(typeof(IntervalFailureBenchmark), "diagnostic", "Table"),
+    ];
+
     internal static BenchmarkRegistration ExecutionPlans { get; } =
         new(typeof(ExecutionPlanBenchmark), "execution", "Table");
 
@@ -40,7 +47,7 @@ public static class BenchmarkRegistrations
         : type == BasicQueries.Type ? BasicQueries
         : type == BasicTyped.Type ? BasicTyped
         : type == Vectorization.Type ? Vectorization
-        : All.Single(item => item.Type == type);
+        : IntervalControls.FirstOrDefault(item => item.Type == type) ?? All.Single(item => item.Type == type);
 
     public static string TypedScenario<T>() => All.Single(item => item.OutputType == typeof(T)).ScenarioId!;
 }

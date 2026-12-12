@@ -54,7 +54,7 @@ ExecutionPlan [compiled]
     PhaseBoundary [Select]
     ChunkedForEach [q in qRows]
       RangeProbe [g <- resultRangeIndex where (q.StartTime, q.EndTime)]
-        If [Overlaps(q.StartTime, q.EndTime, g.StartTime, g.EndTime)]
+        If [Overlaps(q.StartTime, q.EndTime, g.StartTime, g.EndTime, 446676598842)]
           AppendShape [result <- ResultShape0(QueryId: q.Id, PauseId: g.Id)]
     SortOwnedBuffer [result by QueryId ASC, PauseId ASC, stable sequence __musoqSequence]
     ReturnDeferredTable [resultSorted: ResultShape0 from owned buffer result]
@@ -149,7 +149,7 @@ namespace GeneratedSample_B33_OverlapsJoin_BenchmarkTable
                                 var q = qChunkViewArray[qChunkViewOffset + qIndex];
                                 foreach (var g in resultRangeIndex.Find(q.StartTime, q.EndTime))
                                 {
-                                    if (((bool?)Musoq.Evaluator.Helpers.IntervalOperations.Overlaps<int>(q.StartTime, q.EndTime, g.StartTime, g.EndTime)) == true)
+                                    if (((bool?)Musoq.Evaluator.Helpers.IntervalOperations.Overlaps<int>(q.StartTime, q.EndTime, g.StartTime, g.EndTime, 446676598842L)) == true)
                                     {
                                         result.Add(new ResultShape0(q.Id, g.Id) { __musoqSequence = result.Count });
                                     }
@@ -172,7 +172,7 @@ namespace GeneratedSample_B33_OverlapsJoin_BenchmarkTable
                                 var q = qChunkViewList[qChunkViewOffset + qIndex];
                                 foreach (var g in resultRangeIndex.Find(q.StartTime, q.EndTime))
                                 {
-                                    if (((bool?)Musoq.Evaluator.Helpers.IntervalOperations.Overlaps<int>(q.StartTime, q.EndTime, g.StartTime, g.EndTime)) == true)
+                                    if (((bool?)Musoq.Evaluator.Helpers.IntervalOperations.Overlaps<int>(q.StartTime, q.EndTime, g.StartTime, g.EndTime, 446676598842L)) == true)
                                     {
                                         result.Add(new ResultShape0(q.Id, g.Id) { __musoqSequence = result.Count });
                                     }
@@ -193,7 +193,7 @@ namespace GeneratedSample_B33_OverlapsJoin_BenchmarkTable
                         var q = qChunk[qIndex];
                         foreach (var g in resultRangeIndex.Find(q.StartTime, q.EndTime))
                         {
-                            if (((bool?)Musoq.Evaluator.Helpers.IntervalOperations.Overlaps<int>(q.StartTime, q.EndTime, g.StartTime, g.EndTime)) == true)
+                            if (((bool?)Musoq.Evaluator.Helpers.IntervalOperations.Overlaps<int>(q.StartTime, q.EndTime, g.StartTime, g.EndTime, 446676598842L)) == true)
                             {
                                 result.Add(new ResultShape0(q.Id, g.Id) { __musoqSequence = result.Count });
                             }

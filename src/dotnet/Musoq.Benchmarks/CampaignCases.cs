@@ -82,7 +82,12 @@ public static class CampaignCases
             !options.Official
             && options.Filter.StartsWith(ExecutionPlanScenarios.Prefix, StringComparison.OrdinalIgnoreCase)
         )
-            types = [.. types, BenchmarkRegistrations.ExecutionPlans.Type];
+            types =
+            [
+                .. types,
+                BenchmarkRegistrations.ExecutionPlans.Type,
+                .. BenchmarkRegistrations.IntervalControls.Select(r => r.Type),
+            ];
         foreach (var type in types)
         {
             var job = CreateJob(options, type);
@@ -148,6 +153,7 @@ public static class CampaignCases
         var consumption = phase switch
         {
             "execution" => "Enumerate every row and consume typed projected values; dispose table results.",
+            "diagnostic" => "Execute through the first reversed interval and construct its structured diagnostic.",
             "artifact-load" => "Load a prepared in-memory artifact and dispose the executable; no Run.",
             _ =>
                 "Compile and dispose an executable; no Run; provider and inputs prepared outside measurement. Warm means warmed process, not guaranteed cache hit.",
@@ -172,7 +178,7 @@ public static class CampaignCases
     private static Job CreateJob(CampaignOptions options, Type type)
     {
         Job job;
-        if (type == typeof(ColdCompilationBenchmark))
+        if (type == typeof(ColdCompilationBenchmark) || type == typeof(IntervalColdBenchmark))
         {
             var launches = options.Job switch
             {

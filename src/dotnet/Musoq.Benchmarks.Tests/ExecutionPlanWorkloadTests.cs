@@ -30,12 +30,58 @@ public sealed class ExecutionPlanWorkloadTests
         ResultAssertions.Execution(expected, query, scenario);
     }
 
+    [TestMethod]
+    public void MalformedInterval_ShouldProduceExpectedDiagnostic()
+    {
+        var control = new IntervalFailureBenchmark { ScenarioId = ExecutionPlanScenarios.Malformed.Id };
+        control.Setup();
+        try
+        {
+            Assert.AreEqual("MQ7021", control.Execute());
+        }
+        finally
+        {
+            control.Cleanup();
+        }
+    }
+
     private static ExpectedResult IntervalExpected(string id)
     {
         var ids = Enumerable.Range(0, 4);
         var pairs = from l in ids from r in ids where Matches(id, l, r) select new object?[] { l, r };
         return id switch
         {
+            "EP_IntervalTemporal" => new(
+                [("LeftId", typeof(int))],
+                [
+                    [0],
+                    [1],
+                ]
+            ),
+            "EP_IntervalMixedProjection" => new(
+                [("LeftId", typeof(int)), ("Lo", typeof(int?)), ("Hi", typeof(int?)), ("D", typeof(long?))],
+                [
+                    [0, null, null, 0L],
+                    [1, 1, 2, 1L],
+                    [2, null, null, 0L],
+                    [3, null, null, 0L],
+                ]
+            ),
+            "EP_IntervalScalarReuse" => new(
+                [
+                    ("LeftId", typeof(int)),
+                    ("RightId", typeof(int)),
+                    ("Lo", typeof(int?)),
+                    ("Hi", typeof(int?)),
+                    ("D", typeof(long?)),
+                ],
+                (
+                    from l in ids
+                    from r in ids
+                    where Math.Abs(l - r) <= 1
+                    select new object?[] { l, r, Math.Max(l, r) * 4, Math.Min(l, r) * 4 + 6, 6L - 4 * Math.Abs(l - r) }
+                ).ToArray()
+            ),
             "EP_IntervalSemi" => new(
                 [("LeftId", typeof(int))],
                 [
@@ -58,6 +104,10 @@ public sealed class ExecutionPlanWorkloadTests
     private static bool Matches(string id, int l, int r) =>
         id switch
         {
+            "EP_IntervalAllEmpty" or "EP_IntervalEmptyHeavy" => false,
+            "EP_IntervalDecimal" or "EP_IntervalCompositePartition" => l == r,
+            "EP_IntervalNativeResidual" => l + 1 == r,
+            "EP_IntervalLongLived" => r >= l && r < l + 128,
             "EP_IntervalSparse" => l == r,
             "EP_IntervalDisjoint" => false,
             "EP_IntervalDense" => Math.Abs(l - r) <= 8,

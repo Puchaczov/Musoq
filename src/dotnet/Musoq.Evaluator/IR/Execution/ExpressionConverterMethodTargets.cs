@@ -34,8 +34,14 @@ public static partial class ExecutionExpressionConverter
             return new ExecutionByteBufferOperation(arguments[0], ExecutionByteBufferViewAccess.LogicalLength);
         if (method.BufferSemantics?.Kind == ByteBufferCallableKind.FixedWidthRead)
             arguments[0] = ByteBufferViewShape.Storage(arguments[0]);
+        var target = method.Method;
+        if (method.IntervalLocation != 0 && IntervalCallLocations.TryGetValue(target, out var located))
+        {
+            target = located;
+            arguments = [.. arguments, new ExecutionLiteral(method.IntervalLocation, typeof(long))];
+        }
         var converted = CreateMethodCall(
-            method.Method,
+            target,
             arguments,
             method.Alias,
             method.ReturnType,

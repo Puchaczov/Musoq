@@ -62,6 +62,59 @@ public sealed class IntervalSqlTests : BasicEntityTestBase
         Assert.AreEqual(code, error.CodeString, error.Message);
         Assert.IsNotEmpty(error.SuggestedFixes);
         Assert.IsTrue(error.Span.Start >= 7);
+        if (code == "MQ3123")
+            Assert.AreEqual(1, error.RelatedLocations.Count);
+    }
+
+    [TestMethod]
+    [DataRow("$lo", "4", "MQ3123")]
+    [DataRow("$lo+1", "5", "MQ3123")]
+    [DataRow("$lo::long", "4L", "MQ3123")]
+    [DataRow("$lo+2147483647", "6", "MQ3032")]
+    [DataRow("a.Id", "$lo+2147483647", "MQ3032")]
+    [DataRow("$lo", "$lo", "MQ5011")]
+    public void TypedConstants_ShouldValidateBeforeExecution(string start, string end, string code)
+    {
+        var sql = $"let lo:int=5; select ({start},{end}) overlaps (1,6) from values {{(Id:1)}} a";
+        var build = InstanceCreator.CompileWithDiagnostics(
+            sql,
+            Guid.NewGuid().ToString(),
+            new SpecStressAliasedCoupledSchemaProvider(),
+            LoggerResolver,
+            new CompilationOptions(useConstantFolding: false)
+        );
+        using var compiled = build.CompiledQuery;
+        Assert.IsTrue(build.Diagnostics.Any(d => d.CodeString == code), string.Join(" ", build.Diagnostics));
+        if (code == "MQ5011")
+        {
+            using var table = compiled!.Run();
+            TableMaterializationTestHelper.AssertRowsInOrder(table, new object?[] { false });
+        }
+        else
+            Assert.IsFalse(build.Succeeded);
+    }
+
+    [TestMethod]
+    [DataRow("(a.Id,5) overlaps (1,3)", 1)]
+    [DataRow("(a.Id,5) overlaps (b.Id,3)", 0)]
+    public void JoinWarning_ShouldIdentifyUnrestrictedSide(string predicate, int warnings)
+    {
+        var sql = $"select a.Id from values {{(Id:1)}} a inner join values {{(Id:2)}} b on {predicate}";
+        var build = InstanceCreator.CompileWithDiagnostics(
+            sql,
+            Guid.NewGuid().ToString(),
+            new SpecStressAliasedCoupledSchemaProvider(),
+            LoggerResolver,
+            TestCompilationOptions
+        );
+        using var compiled = build.CompiledQuery;
+        Assert.AreEqual(
+            warnings,
+            build.Diagnostics.Count(d => d.CodeString == "MQ5028"),
+            string.Join(" ", build.Diagnostics)
+        );
+        using var result = compiled!.Run();
+        Assert.AreEqual(1, result.Count);
     }
 
     [TestMethod]
@@ -73,7 +126,19 @@ public sealed class IntervalSqlTests : BasicEntityTestBase
             using var result = compiled.Run();
             _ = result.Count;
         });
-        Assert.IsInstanceOfType<Musoq.Evaluator.Exceptions.ReversedIntervalException>(error.GetBaseException());
+        var reversal = Assert.IsInstanceOfType<Musoq.Evaluator.Exceptions.ReversedIntervalException>(
+            error.GetBaseException()
+        );
+        Assert.IsNotNull(reversal.Span);
+        Assert.AreEqual(7, reversal.Span.Value.Start);
+        Assert.AreEqual("2", reversal.Start);
+        Assert.AreEqual("1", reversal.End);
+        var diagnostic = reversal.ToDiagnostic();
+        Assert.AreEqual("first", diagnostic.Arguments["side"]);
+        Assert.AreEqual("2", diagnostic.Arguments["start"]);
+        Assert.AreEqual("1", diagnostic.Arguments["end"]);
+        Assert.AreEqual(reversal.Span.Value, diagnostic.Span);
+        Assert.IsNotEmpty(diagnostic.SuggestedFixes);
     }
 
     [TestMethod]

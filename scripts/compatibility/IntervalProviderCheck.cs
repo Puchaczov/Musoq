@@ -6,14 +6,14 @@ using Musoq.Benchmarks.Scenarios;
 using Musoq.Converter;
 using Musoq.Evaluator.IR.Physical;
 
-var provider = new FixtureProvider(1000);
-void Verify(string sql, int expected)
+Musoq.Schema.ISchemaProvider provider = new FixtureProvider(1000);
+void Verify(string sql, int expected, bool indexed = true)
 {
     if (sql.Contains("inner join", StringComparison.Ordinal))
     {
         var analysis = InstanceCreator.CreateForAnalyze(sql, Guid.NewGuid().ToString("N"), provider, new Logger());
         var plan = PhysicalPlanPrinter.Print(analysis.PhysicalPlan!);
-        if (!plan.Contains("[paired:", StringComparison.Ordinal))
+        if (plan.Contains("[paired:", StringComparison.Ordinal) != indexed)
             throw new InvalidOperationException(plan);
     }
     using var compiled = InstanceCreator.CompileForExecution(
@@ -38,6 +38,27 @@ Verify(
     "select a.Id from bench.rows() a where OverlapStart(a.Id,a.Id+2,6,8) = 6 and OverlapEnd(a.Id,a.Id+2,6,8) = 8 and OverlapDuration(a.Id,a.Id+2,6,8) = 2L",
     1
 );
+
+Verify(join + "(a.Id,a.Id+2) overlaps (b.Id,b.Id+2) and a.Key=b.Key", 1000);
+Verify(join + "a.Amount=b.Amount and a.Key=b.Key and (a.Id,a.Id+2) overlaps (b.Id,b.Id+2)", 1000);
+Verify(join + "a.Id<b.Id and (a.Id,a.Id+2) overlaps (b.Id,b.Id+2)", 999);
+#if LEGACY_FIXTURE
+provider = new LegacyProvider();
+Verify(
+    "select a.Id from legacy.rows() a where OverlapStart(a.Id,2,1,3)=101 and OverlapEnd(a.Id,2,1,3)=102 and OverlapDuration(a.Id,2,1,3)=103",
+    64
+);
+Verify("select a.Id from legacy.rows() a where (a.Optional,a.Optional+2) overlaps (1,4)", 2);
+Verify(
+    "select a.Id from legacy.rows() a where OverlapStart(a.StartTime,a.EndTime,a.StartTime,a.EndTime)=a.StartTime",
+    64
+);
+Verify(
+    "select a.Id from legacy.rows() a inner join legacy.rows() b on (a.StartTime,a.EndTime) overlaps (b.StartTime,b.EndTime) where a.Id<b.Id",
+    63,
+    indexed: false
+);
+#endif
 
 sealed class Logger : ILoggerResolver
 {

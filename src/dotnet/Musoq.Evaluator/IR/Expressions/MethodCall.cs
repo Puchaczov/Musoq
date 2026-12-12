@@ -12,6 +12,7 @@ public sealed record MethodCall(
     Type ReturnType
 ) : IrExpression(ReturnType)
 {
+    internal long IntervalLocation { get; init; }
     internal ByteBufferCallableSemantics? BufferSemantics { get; init; }
 
     internal ByteBufferValuePlan? BufferPlan { get; init; }

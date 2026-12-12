@@ -2201,6 +2201,14 @@ order `start1, end1, start2, end2`.
 | `OverlapEnd` | Earlier end | `NULL` |
 | `OverlapDuration` | Earlier end minus later start | Zero |
 
+The duration belongs to one pair of rows. Summing durations can count the
+same time twice when two matching ranges overlap each other. Merge those
+ranges first if you need total time covered at least once.
+
+An applicable datasource overload of an unqualified helper name keeps its
+existing meaning. The engine supplies the helper when no datasource overload
+matches. The `OVERLAPS` predicate always uses the language rules above.
+
 If any endpoint is `NULL`, all four operations return `NULL`. A filter keeps
 only true results. Use one temporal type throughout (`DateTime`, `DateTimeOffset`
 or `TimeSpan`) or exact numbers. Temporal durations are `TimeSpan` values.
@@ -2213,7 +2221,9 @@ Use explicit conversion for text, floating-point inputs or mixed temporal types.
 - `MQ2049` locates a malformed interval pair. Supply two endpoints on each side.
 - `MQ3007` indicates incompatible endpoints or four untyped NULLs. Supply a
   typed value and use consistent units. `MQ3087` identifies an invalid helper call.
-- `MQ3123` rejects a reversed constant interval during binding. For data-dependent
+- `MQ3123` rejects a reversed constant interval during binding, including
+  endpoints known from typed `LET` declarations. Check the highlighted end
+  against the related start. For data-dependent
   bounds, evaluating a reversed interval with all four endpoints present raises
   `MQ7021`. Check the input order or guard the expression with `CASE`.
   Unrepresentable durations raise `MQ7018`.
@@ -3123,9 +3133,17 @@ Ordinary inequalities retain their written meaning even for reversed or empty
 ranges. For instance, `a.Lo < b.Hi AND b.Lo < a.Hi` can match an empty interval.
 Use `OVERLAPS` when an empty interval must never match.
 
+Use `ASOF JOIN` to select the nearest qualifying observation. Use an interval
+join to return every active observation, including simultaneous matches.
+A join condition that refers to only one input can match every row from the
+other input. Check both aliases when compilation reports `MQ5028`.
+
 The engine can use both bounds to narrow candidates for stable, compatible
 keys across join inputs. An equality such as `a.AccountId = b.AccountId`
-can further restrict matches. Unstable expressions, guarded calculations,
+can further restrict matches. Put equality guards before `OVERLAPS` when
+you want to validate only pairs in the same partition. A comparison after
+`OVERLAPS` cannot guard against a reversed interval that has already been
+evaluated. Unstable expressions, guarded calculations,
 unsupported key types and small inputs can use other strategies. Check
 `PairedRange` in the planning output. Specify `ORDER BY` when row order matters.
 

@@ -10,7 +10,7 @@ public abstract class CompilationCase
     protected Musoq.Schema.ISchemaProvider Provider = null!;
     protected Scenario Scenario = null!;
     protected CompilationOptions Options = null!;
-    public IEnumerable<string> Scenarios => ScenarioCatalog.CompilationIds;
+    public virtual IEnumerable<string> Scenarios => ScenarioCatalog.CompilationIds;
 
     [ParamsSource(nameof(Scenarios))]
     public string ScenarioId { get; set; } = "B01_Scan";

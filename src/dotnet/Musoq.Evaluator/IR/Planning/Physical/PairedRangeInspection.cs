@@ -23,7 +23,18 @@ internal static partial class PhysicalStrategyRules
         execution = null;
         var expanded = ExpandInterval(predicate);
         if (expanded is null && (predicate is not BinaryOp { Kind: BinaryOpKind.And } || CountRanges(predicate) < 2))
-            return null;
+        {
+            if (!HasOverlapTerm(predicate))
+                return null;
+            return new PlanningDecision(
+                PlanningDecisionCategory.JoinStrategy,
+                "PairedRange",
+                "Rejected",
+                selected.ToString(),
+                PlanningConfidence.High,
+                "Indexing needs one positive OVERLAPS term joined by AND to stable, safe comparisons. OR, NOT and unsafe guards retain the original predicate."
+            );
+        }
 
         var candidate = AnalyzePairedRange(
             expanded ?? predicate,
@@ -45,6 +56,12 @@ internal static partial class PhysicalStrategyRules
         var details = reason;
         if (!orderedEnabled)
             details += " Ordered joins disabled.";
+        else if (
+            selected == JoinStrategyKind.HashJoin
+            && candidate is { ValidateIntervals: true }
+            && SharesBoundary(candidate)
+        )
+            details = "Equality already aligns interval starts or ends. Hash matching avoids a redundant range index.";
         else if (
             candidate is not null
             && eligible
@@ -71,6 +88,21 @@ internal static partial class PhysicalStrategyRules
             PlanningConfidence.High,
             $"{details?.TrimEnd()} Source rows (left, right) = ({leftRows?.ToString() ?? "unknown"}, {rightRows?.ToString() ?? "unknown"})."
         );
+    }
+
+    // When starts or ends are equal, every pair of nonempty valid ranges
+    // in the partition overlaps. Keep the predicate for validity and NULLs.
+    private static bool SharesBoundary(PairedRangeCandidate candidate)
+    {
+        var (upper, lower) = candidate.Keys;
+        for (var i = 0; i < candidate.LeftPartitions.Length; i++)
+        {
+            var left = candidate.LeftPartitions[i];
+            var right = candidate.RightPartitions[i];
+            if (left == upper.LeftKey && right == lower.RightKey || left == lower.LeftKey && right == upper.RightKey)
+                return true;
+        }
+        return false;
     }
 
     private static bool SameKeyType(PairedRangeKeys keys)
