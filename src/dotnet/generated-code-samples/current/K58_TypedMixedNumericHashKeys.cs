@@ -17,14 +17,11 @@ MultiStatement
 
 // === Physical Plan ===
 /*
-PhysicalMultiStatement
-  PhysicalProject [a.Position as a.Position, b.Position as b.Position]
+PhysicalSort [a.Position, b.Position]
+  PhysicalProject [a.Position as LeftPosition, b.Position as RightPosition]
     PhysicalHashJoin [Inner] [build: b.Label] [probe: a.Label] [residual: (a.IntKey = b.LongKey)]
       PhysicalSchemaScan [#schema.first() as a]
       PhysicalSchemaScan [#schema.first() as b]
-  PhysicalSort [a.Position, b.Position]
-    PhysicalProject [a.Position as LeftPosition, b.Position as RightPosition]
-      PhysicalCteRef [ab as ab]
 */
 
 // === Execution Plan ===
@@ -39,12 +36,6 @@ ExecutionPlan [compiled]
       Position: int <- property Position
       LongKey: long? <- property LongKey
       Label: string <- property Label
-    Generated [Statement0Row0]
-      a.Position: int <- field a_Position
-      b.Position: int <- field b_Position
-    TableRow [ab]
-      a.Position: int <- field a_Position
-      b.Position: int <- field b_Position
     Generated [ResultRow0]
       LeftPosition: int <- field LeftPosition
       RightPosition: int <- field RightPosition
@@ -52,22 +43,18 @@ ExecutionPlan [compiled]
   Body
     PhaseBoundary [Begin]
     PhaseBoundary [From]
-    SourceScan [a: MixedInput] -> statement0_aRows
-    SourceScan [b: MixedInput] -> statement0_bRows
-    CreateTable [statement0: Statement0Row0]
-    CreateHash [statement0BHash: string -> MixedInput]
-    PhaseBoundary [Select]
-    ChunkedForEach [b in statement0_bRows]
-      HashAdd [statement0BHash[b.Label] += b]
-    ChunkedForEach [a in statement0_aRows]
-      HashProbe [statement0BHash[a.Label] -> statement0BHashMatches]
-        ForEach [b in statement0BHashMatches]
-          If [(a.IntKey = b.LongKey)]
-            AppendRow [statement0 <- Statement0Row0(a.Position: a.Position, b.Position: b.Position)]
-    StoreTable [statement0 -> _cteRowResults.Slot0: List<Statement0Row0>]
+    SourceScan [a: MixedInput] -> aRows
+    SourceScan [b: MixedInput] -> bRows
     CreateShapeRows [result: ResultShape0 from ResultRow0]
-    ForEach [ab in _cteRowResults.Slot0]
-      AppendShape [result <- ResultShape0(LeftPosition: ab.a.Position, RightPosition: ab.b.Position)]
+    CreateHash [bHash: string -> MixedInput]
+    PhaseBoundary [Select]
+    ChunkedForEach [b in bRows]
+      HashAdd [bHash[b.Label] += b]
+    ChunkedForEach [a in aRows]
+      HashProbe [bHash[a.Label] -> bHashMatches]
+        ForEach [b in bHashMatches]
+          If [(a.IntKey = b.LongKey)]
+            AppendShape [result <- ResultShape0(LeftPosition: a.Position, RightPosition: b.Position)]
     SortOwnedBuffer [result by LeftPosition ASC, RightPosition ASC, stable sequence __musoqSequence]
     ReturnDeferredTable [resultSorted: ResultShape0 from owned buffer result]
 */
@@ -93,15 +80,10 @@ namespace GeneratedSample_K58_TypedMixedNumericHashKeys
 
     public sealed class CompiledQuery : BaseOperations, ITableRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable
     {
-        private static readonly Column[] __columns_compiled_result_3 = new Column[]
+        private static readonly Column[] __columns_compiled_result_2 = new Column[]
         {
             new Column("LeftPosition", typeof(int), 0),
             new Column("RightPosition", typeof(int), 1)
-        };
-        private static readonly Column[] __columns_compiled_statement0_2 = new Column[]
-        {
-            new Column("a.Position", typeof(int), 0),
-            new Column("b.Position", typeof(int), 1)
         };
         private static readonly IReadOnlyCollection<ISchemaColumn> __schemaColumns_compiled_a_0 = Array.AsReadOnly(new ISchemaColumn[] { new Column("Position", typeof(int), 0), new Column("IntKey", typeof(int?), 1), new Column("Label", typeof(string), 2) });
         private static readonly IReadOnlyCollection<ISchemaColumn> __schemaColumns_compiled_b_1 = Array.AsReadOnly(new ISchemaColumn[] { new Column("Position", typeof(int), 0), new Column("LongKey", typeof(long?), 1), new Column("Label", typeof(string), 2) });
@@ -119,7 +101,7 @@ namespace GeneratedSample_K58_TypedMixedNumericHashKeys
         public event QueryProgressEventHandler QueryProgress;
         public Table Run(CancellationToken token)
         {
-            return QueryRows.DeferredTable<ResultShape0>("resultSorted", __columns_compiled_result_3, (queryToken) => ComputeRows_compiled_0(Provider, SourceRuntimeSettingsBySourceContextId, SourceExecutionPlans, Logger, queryToken), token);
+            return QueryRows.DeferredTable<ResultShape0>("resultSorted", __columns_compiled_result_2, (queryToken) => ComputeRows_compiled_0(Provider, SourceRuntimeSettingsBySourceContextId, SourceExecutionPlans, Logger, queryToken), token);
         }
 
         private IEnumerable<ResultShape0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, CancellationToken token)
@@ -137,24 +119,191 @@ namespace GeneratedSample_K58_TypedMixedNumericHashKeys
             Action<string, QueryPhase> OnPhaseChanged = this.OnPhaseChanged;
             try
             {
-                var _cteRowResults = new CteRowResults();
                 var __musoqExecutionState = ExecutionState.Capture(TypedParameters);
                 ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
-                OnPhaseChanged("compiled", QueryPhase.Select);
-                _cteRowResults.Slot0 = BuildCte0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, _cteRowResults);
+                var __aSchema = provider.GetSchema("#schema");
+                var aRowsSource = SourceInvocation<Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput>.Open(__aSchema, "first", new SourceExecutionContext("a:1", sourceExecutionPlans["a:1"], token, __schemaColumns_compiled_a_0, sourceRuntimeSettingsBySourceContextId["a:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["a:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
+                var aRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput>(aRowsSource.Chunks, __musoqProgressContext, "a:1") : aRowsSource.Chunks;
+                var __bSchema = provider.GetSchema("#schema");
+                var bRowsSource = SourceInvocation<Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput>.Open(__bSchema, "first", new SourceExecutionContext("b:1", sourceExecutionPlans["b:1"], token, __schemaColumns_compiled_b_1, sourceRuntimeSettingsBySourceContextId["b:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["b:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
+                var bRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput>(bRowsSource.Chunks, __musoqProgressContext, "b:1") : bRowsSource.Chunks;
                 var result = new List<ResultShape0>();
-                var __storedTable0Rows = _cteRowResults.Slot0;
-                for (int __storedTable0Index = 0; __storedTable0Index < __storedTable0Rows.Count; ++__storedTable0Index)
+                var bHash = new Dictionary<string, HashJoinBucket<Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput>>();
+                OnPhaseChanged("compiled", QueryPhase.Select);
+                foreach (var bChunk in bRows)
                 {
-                    if ((__storedTable0Index & 1023) == 0)
+                    if (bChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput> bChunkView)
                     {
-                        token.ThrowIfCancellationRequested();
+                        if (bChunkView.Source is Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput[] bChunkViewArray)
+                        {
+                            int bChunkViewOffset = bChunkView.Offset;
+                            for (int bIndex = 0, bIndexCount = bChunkView.Count; bIndex < bIndexCount; ++bIndex)
+                            {
+                                if ((bIndex & 1023) == 0)
+                                {
+                                    token.ThrowIfCancellationRequested();
+                                }
+
+                                var b = bChunkViewArray[bChunkViewOffset + bIndex];
+                                string key = b.Label;
+                                if (key == null)
+                                    continue;
+                                {
+                                    ref var matches = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(bHash, key, out var matchesExists);
+                                    if (!matchesExists)
+                                    {
+                                        matches = new HashJoinBucket<Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput>(b);
+                                    }
+                                    else
+                                    {
+                                        matches.Add(b);
+                                    }
+                                }
+                            }
+
+                            continue;
+                        }
+
+                        if (bChunkView.Source is List<Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput> bChunkViewList)
+                        {
+                            int bChunkViewOffset = bChunkView.Offset;
+                            for (int bIndex = 0, bIndexCount = bChunkView.Count; bIndex < bIndexCount; ++bIndex)
+                            {
+                                if ((bIndex & 1023) == 0)
+                                {
+                                    token.ThrowIfCancellationRequested();
+                                }
+
+                                var b = bChunkViewList[bChunkViewOffset + bIndex];
+                                string key = b.Label;
+                                if (key == null)
+                                    continue;
+                                {
+                                    ref var matches = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(bHash, key, out var matchesExists);
+                                    if (!matchesExists)
+                                    {
+                                        matches = new HashJoinBucket<Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput>(b);
+                                    }
+                                    else
+                                    {
+                                        matches.Add(b);
+                                    }
+                                }
+                            }
+
+                            continue;
+                        }
                     }
 
-                    Statement0Row0 ab = __storedTable0Rows[__storedTable0Index];
-                    result.Add(new ResultShape0(ab.a_Position, ab.b_Position) { __musoqSequence = result.Count });
+                    for (int bIndex = 0, bIndexCount = bChunk.Count; bIndex < bIndexCount; ++bIndex)
+                    {
+                        if ((bIndex & 1023) == 0)
+                        {
+                            token.ThrowIfCancellationRequested();
+                        }
+
+                        var b = bChunk[bIndex];
+                        string key = b.Label;
+                        if (key == null)
+                            continue;
+                        {
+                            ref var matches = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(bHash, key, out var matchesExists);
+                            if (!matchesExists)
+                            {
+                                matches = new HashJoinBucket<Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput>(b);
+                            }
+                            else
+                            {
+                                matches.Add(b);
+                            }
+                        }
+                    }
+                }
+
+                foreach (var aChunk in aRows)
+                {
+                    if (aChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput> aChunkView)
+                    {
+                        if (aChunkView.Source is Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput[] aChunkViewArray)
+                        {
+                            int aChunkViewOffset = aChunkView.Offset;
+                            for (int aIndex = 0, aIndexCount = aChunkView.Count; aIndex < aIndexCount; ++aIndex)
+                            {
+                                if ((aIndex & 1023) == 0)
+                                {
+                                    token.ThrowIfCancellationRequested();
+                                }
+
+                                var a = aChunkViewArray[aChunkViewOffset + aIndex];
+                                string key = a.Label;
+                                if (key != null && bHash.TryGetValue(key, out var bHashMatches))
+                                {
+                                    foreach (var b in bHashMatches)
+                                    {
+                                        token.ThrowIfCancellationRequested();
+                                        if ((Operators.SqlCompare<int?, long?>(a.IntKey, b.LongKey, (int? __sqlLeft, long? __sqlRight) => (__sqlLeft == __sqlRight))) == true)
+                                        {
+                                            result.Add(new ResultShape0(a.Position, b.Position) { __musoqSequence = result.Count });
+                                        }
+                                    }
+                                }
+                            }
+
+                            continue;
+                        }
+
+                        if (aChunkView.Source is List<Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput> aChunkViewList)
+                        {
+                            int aChunkViewOffset = aChunkView.Offset;
+                            for (int aIndex = 0, aIndexCount = aChunkView.Count; aIndex < aIndexCount; ++aIndex)
+                            {
+                                if ((aIndex & 1023) == 0)
+                                {
+                                    token.ThrowIfCancellationRequested();
+                                }
+
+                                var a = aChunkViewList[aChunkViewOffset + aIndex];
+                                string key = a.Label;
+                                if (key != null && bHash.TryGetValue(key, out var bHashMatches))
+                                {
+                                    foreach (var b in bHashMatches)
+                                    {
+                                        token.ThrowIfCancellationRequested();
+                                        if ((Operators.SqlCompare<int?, long?>(a.IntKey, b.LongKey, (int? __sqlLeft, long? __sqlRight) => (__sqlLeft == __sqlRight))) == true)
+                                        {
+                                            result.Add(new ResultShape0(a.Position, b.Position) { __musoqSequence = result.Count });
+                                        }
+                                    }
+                                }
+                            }
+
+                            continue;
+                        }
+                    }
+
+                    for (int aIndex = 0, aIndexCount = aChunk.Count; aIndex < aIndexCount; ++aIndex)
+                    {
+                        if ((aIndex & 1023) == 0)
+                        {
+                            token.ThrowIfCancellationRequested();
+                        }
+
+                        var a = aChunk[aIndex];
+                        string key = a.Label;
+                        if (key != null && bHash.TryGetValue(key, out var bHashMatches))
+                        {
+                            foreach (var b in bHashMatches)
+                            {
+                                token.ThrowIfCancellationRequested();
+                                if ((Operators.SqlCompare<int?, long?>(a.IntKey, b.LongKey, (int? __sqlLeft, long? __sqlRight) => (__sqlLeft == __sqlRight))) == true)
+                                {
+                                    result.Add(new ResultShape0(a.Position, b.Position) { __musoqSequence = result.Count });
+                                }
+                            }
+                        }
+                    }
                 }
 
                 result.Sort(Comparer<ResultShape0>.Create((left, right) =>
@@ -192,199 +341,6 @@ namespace GeneratedSample_K58_TypedMixedNumericHashKeys
         private void OnPhaseChanged(string queryId, QueryPhase phase)
         {
             PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private static List<Statement0Row0> BuildCte0(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Evaluator.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged, CteRowResults _cteRowResults)
-        {
-            var __statement0_aSchema = provider.GetSchema("#schema");
-            var statement0_aRowsSource = SourceInvocation<Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput>.Open(__statement0_aSchema, "first", new SourceExecutionContext("a:1", sourceExecutionPlans["a:1"], token, __schemaColumns_compiled_a_0, sourceRuntimeSettingsBySourceContextId["a:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["a:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
-            var statement0_aRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput>(statement0_aRowsSource.Chunks, __musoqProgressContext, "a:1") : statement0_aRowsSource.Chunks;
-            var __statement0_bSchema = provider.GetSchema("#schema");
-            var statement0_bRowsSource = SourceInvocation<Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput>.Open(__statement0_bSchema, "first", new SourceExecutionContext("b:1", sourceExecutionPlans["b:1"], token, __schemaColumns_compiled_b_1, sourceRuntimeSettingsBySourceContextId["b:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["b:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
-            var statement0_bRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput>(statement0_bRowsSource.Chunks, __musoqProgressContext, "b:1") : statement0_bRowsSource.Chunks;
-            var statement0 = new List<Statement0Row0>();
-            var statement0BHash = new Dictionary<string, HashJoinBucket<Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput>>();
-            foreach (var bChunk in statement0_bRows)
-            {
-                if (bChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput> bChunkView)
-                {
-                    if (bChunkView.Source is Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput[] bChunkViewArray)
-                    {
-                        int bChunkViewOffset = bChunkView.Offset;
-                        for (int bIndex = 0, bIndexCount = bChunkView.Count; bIndex < bIndexCount; ++bIndex)
-                        {
-                            if ((bIndex & 1023) == 0)
-                            {
-                                token.ThrowIfCancellationRequested();
-                            }
-
-                            var b = bChunkViewArray[bChunkViewOffset + bIndex];
-                            string key = b.Label;
-                            if (key == null)
-                                continue;
-                            {
-                                ref var matches = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(statement0BHash, key, out var matchesExists);
-                                if (!matchesExists)
-                                {
-                                    matches = new HashJoinBucket<Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput>(b);
-                                }
-                                else
-                                {
-                                    matches.Add(b);
-                                }
-                            }
-                        }
-
-                        continue;
-                    }
-
-                    if (bChunkView.Source is List<Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput> bChunkViewList)
-                    {
-                        int bChunkViewOffset = bChunkView.Offset;
-                        for (int bIndex = 0, bIndexCount = bChunkView.Count; bIndex < bIndexCount; ++bIndex)
-                        {
-                            if ((bIndex & 1023) == 0)
-                            {
-                                token.ThrowIfCancellationRequested();
-                            }
-
-                            var b = bChunkViewList[bChunkViewOffset + bIndex];
-                            string key = b.Label;
-                            if (key == null)
-                                continue;
-                            {
-                                ref var matches = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(statement0BHash, key, out var matchesExists);
-                                if (!matchesExists)
-                                {
-                                    matches = new HashJoinBucket<Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput>(b);
-                                }
-                                else
-                                {
-                                    matches.Add(b);
-                                }
-                            }
-                        }
-
-                        continue;
-                    }
-                }
-
-                for (int bIndex = 0, bIndexCount = bChunk.Count; bIndex < bIndexCount; ++bIndex)
-                {
-                    if ((bIndex & 1023) == 0)
-                    {
-                        token.ThrowIfCancellationRequested();
-                    }
-
-                    var b = bChunk[bIndex];
-                    string key = b.Label;
-                    if (key == null)
-                        continue;
-                    {
-                        ref var matches = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(statement0BHash, key, out var matchesExists);
-                        if (!matchesExists)
-                        {
-                            matches = new HashJoinBucket<Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput>(b);
-                        }
-                        else
-                        {
-                            matches.Add(b);
-                        }
-                    }
-                }
-            }
-
-            foreach (var aChunk in statement0_aRows)
-            {
-                if (aChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput> aChunkView)
-                {
-                    if (aChunkView.Source is Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput[] aChunkViewArray)
-                    {
-                        int aChunkViewOffset = aChunkView.Offset;
-                        for (int aIndex = 0, aIndexCount = aChunkView.Count; aIndex < aIndexCount; ++aIndex)
-                        {
-                            if ((aIndex & 1023) == 0)
-                            {
-                                token.ThrowIfCancellationRequested();
-                            }
-
-                            var a = aChunkViewArray[aChunkViewOffset + aIndex];
-                            string key = a.Label;
-                            if (key != null && statement0BHash.TryGetValue(key, out var statement0BHashMatches))
-                            {
-                                foreach (var b in statement0BHashMatches)
-                                {
-                                    token.ThrowIfCancellationRequested();
-                                    if ((Operators.SqlCompare<int?, long?>(a.IntKey, b.LongKey, (int? __sqlLeft, long? __sqlRight) => (__sqlLeft == __sqlRight))) == true)
-                                    {
-                                        statement0.Add(new Statement0Row0(a.Position, b.Position));
-                                    }
-                                }
-                            }
-                        }
-
-                        continue;
-                    }
-
-                    if (aChunkView.Source is List<Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput> aChunkViewList)
-                    {
-                        int aChunkViewOffset = aChunkView.Offset;
-                        for (int aIndex = 0, aIndexCount = aChunkView.Count; aIndex < aIndexCount; ++aIndex)
-                        {
-                            if ((aIndex & 1023) == 0)
-                            {
-                                token.ThrowIfCancellationRequested();
-                            }
-
-                            var a = aChunkViewList[aChunkViewOffset + aIndex];
-                            string key = a.Label;
-                            if (key != null && statement0BHash.TryGetValue(key, out var statement0BHashMatches))
-                            {
-                                foreach (var b in statement0BHashMatches)
-                                {
-                                    token.ThrowIfCancellationRequested();
-                                    if ((Operators.SqlCompare<int?, long?>(a.IntKey, b.LongKey, (int? __sqlLeft, long? __sqlRight) => (__sqlLeft == __sqlRight))) == true)
-                                    {
-                                        statement0.Add(new Statement0Row0(a.Position, b.Position));
-                                    }
-                                }
-                            }
-                        }
-
-                        continue;
-                    }
-                }
-
-                for (int aIndex = 0, aIndexCount = aChunk.Count; aIndex < aIndexCount; ++aIndex)
-                {
-                    if ((aIndex & 1023) == 0)
-                    {
-                        token.ThrowIfCancellationRequested();
-                    }
-
-                    var a = aChunk[aIndex];
-                    string key = a.Label;
-                    if (key != null && statement0BHash.TryGetValue(key, out var statement0BHashMatches))
-                    {
-                        foreach (var b in statement0BHashMatches)
-                        {
-                            token.ThrowIfCancellationRequested();
-                            if ((Operators.SqlCompare<int?, long?>(a.IntKey, b.LongKey, (int? __sqlLeft, long? __sqlRight) => (__sqlLeft == __sqlRight))) == true)
-                            {
-                                statement0.Add(new Statement0Row0(a.Position, b.Position));
-                            }
-                        }
-                    }
-                }
-            }
-
-            return statement0;
-        }
-
-        private sealed class CteRowResults
-        {
-            public List<Statement0Row0> Slot0;
         }
 
         private sealed class ResultRow0 : Row
@@ -470,18 +426,6 @@ namespace GeneratedSample_K58_TypedMixedNumericHashKeys
                 global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(0, this.LeftPosition, ref visitor);
                 global::Musoq.Evaluator.Tables.TypedColumnVisit.Apply(1, this.RightPosition, ref visitor);
             }
-        }
-
-        private sealed class Statement0Row0
-        {
-            public Statement0Row0(int __value0, int __value1)
-            {
-                a_Position = __value0;
-                b_Position = __value1;
-            }
-
-            public int a_Position { get; }
-            public int b_Position { get; }
         }
     }
 }

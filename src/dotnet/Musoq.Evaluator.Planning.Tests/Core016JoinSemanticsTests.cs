@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator.Tables;
+using Musoq.Evaluator.Tests.IR;
 using Musoq.Evaluator.Tests.Schema.Basic;
 using Musoq.Parser;
 using Musoq.Parser.Diagnostics;
@@ -12,6 +13,36 @@ namespace Musoq.Evaluator.Tests;
 [global::Musoq.Tests.Common.CultureTestClass]
 public sealed class Core016JoinSemanticsTests : BasicEntityTestBase
 {
+    [TestMethod]
+    public void OrderedInnerJoin_ForwardsAliasesAndKeepsDuplicateMatchOrder()
+    {
+        const string query =
+            "select b.Name as Matched, a.Id as KeyId from #A.Entities() a inner join #B.Entities() b on a.Id = b.Id order by a.Id desc";
+        using var table = Run(
+            query,
+            new Dictionary<string, IEnumerable<BasicEntity>>
+            {
+                ["#A"] =
+                [
+                    new BasicEntity { Id = 1 },
+                    new BasicEntity { Id = 2 },
+                    new BasicEntity { Id = 1 },
+                    new BasicEntity { Id = 3 },
+                ],
+                ["#B"] =
+                [
+                    new BasicEntity { Id = 1, Name = "z" },
+                    new BasicEntity { Id = 2, Name = "q" },
+                    new BasicEntity { Id = 1, Name = "a" },
+                ],
+            }
+        );
+        TableMaterializationTestHelper.AssertRowsInOrder(table, ["q", 2], ["z", 1], ["a", 1], ["z", 1], ["a", 1]);
+        var plan = CreateBuildItems<BasicEntity>(query).RequireExecutionPlanText();
+        Assert.Contains("HashProbe", plan);
+        Assert.DoesNotContain("StoreTable", plan);
+    }
+
     [TestMethod]
     public void InnerJoin_ShorthandWithArithmeticPredicate_ShouldReturnOnlyMatches()
     {

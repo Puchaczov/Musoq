@@ -248,7 +248,8 @@ public sealed class SourcePlanningEvaluatorE2ETests : BasicEntityTestBase
             inspection.PlanningText
         );
         Assert.Contains("capacity: 4", inspection.ExecutionPlanText);
-        Assert.Contains("new List<Statement0Row0>(24)", inspection.GeneratedCSharpCode);
+        Assert.Contains("new List<ResultShape0>(24)", inspection.GeneratedCSharpCode);
+        Assert.DoesNotContain("StoreTable", inspection.ExecutionPlanText);
     }
 
     [TestMethod]
