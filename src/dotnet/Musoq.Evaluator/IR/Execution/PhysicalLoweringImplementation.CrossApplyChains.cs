@@ -63,6 +63,8 @@ internal sealed partial class PhysicalLoweringImplementation
             sourceLookup = JoinSourceLookupBuilder.Extend(sourceLookup, joinSource.Shape);
         }
 
+        RepeatedParseLowering.Apply(sources);
+
         return ApplyChainBuildResult.Success(
             new ApplyChainSource(sources, sourceLookup, sources.SelectMany(static source => source.Shapes).ToArray())
         );

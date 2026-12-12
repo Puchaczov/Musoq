@@ -20,8 +20,12 @@ public sealed record PhysicalInterpretSourceNode(
 
     internal InterpretationFieldReaderPlan? FieldReader { get; init; }
 
+    internal bool ReuseRepeatedText { get; init; }
+
     internal string? DescribeReader() =>
-        UsesFreshBinaryResult ? " [fresh binary result]" + FieldReader?.Describe() : FieldReader?.Describe();
+        ReuseRepeatedText ? " [reuse repeated text]" + FieldReader?.Describe()
+        : UsesFreshBinaryResult ? " [fresh binary result]" + FieldReader?.Describe()
+        : FieldReader?.Describe();
 
     public override IReadOnlyList<PhysicalNode> Children { get; } = Array.Empty<PhysicalNode>();
 }

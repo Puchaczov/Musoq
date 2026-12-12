@@ -1,0 +1,72 @@
+using System.Collections.Generic;
+using Musoq.Evaluator.IR.Execution.Lowering.Ctes;
+using Musoq.Evaluator.IR.Expressions;
+using Musoq.Evaluator.IR.Physical.Nodes;
+
+namespace Musoq.Evaluator.IR.Execution.Lowering.ProjectionAndApply;
+
+internal static class RepeatedParseLowering
+{
+    internal static void Apply(List<JoinSource> sources)
+    {
+        if (
+            sources
+            is [
+                var rows,
+                {
+                    Node: PhysicalInterpretSourceNode { ReuseRepeatedText: true },
+                    Setup: [ExecutionInterpretSource parse]
+                } reader,
+            ]
+        )
+        {
+            var (state, setup) = CreateRepeatedParse(parse);
+            sources[0] = rows with { Setup = [.. rows.Setup, .. state] };
+            sources[1] = reader with { Setup = setup };
+        }
+    }
+
+    private static (IReadOnlyList<ExecutionNode> State, List<ExecutionNode> Setup) CreateRepeatedParse(
+        ExecutionInterpretSource parse
+    )
+    {
+        // Object-typed operands compare by identity. Repeated rows forward the same immutable
+        // instance. Distinct strings must never require a scan of their shared prefix.
+        var previous = new ExecutionVariable(parse.Rows.Name + "PreviousText", typeof(object));
+        var key = new ExecutionVariable(parse.Rows.Name + "TextKey", typeof(object));
+        var result = parse.Rows with { GeneratedRowTypeName = parse.InterpreterTypeName };
+        var current = parse.Rows with { Name = parse.Rows.Name + "Current" };
+        var input = parse.Arguments[0];
+        var miss = new ExecutionBinary(
+            BinaryOpKind.Or,
+            new ExecutionIsNullCheck(new ExecutionVariableRead(result), false, typeof(bool)),
+            new ExecutionBinary(
+                BinaryOpKind.NotEqual,
+                new ExecutionVariableRead(previous),
+                new ExecutionVariableRead(key),
+                typeof(bool)
+            ),
+            typeof(bool)
+        );
+        return (
+            [
+                new ExecutionLet(previous, new ExecutionLiteral(null, typeof(object))),
+                new ExecutionLet(result, new ExecutionLiteral(null, typeof(object))),
+            ],
+            [
+                new ExecutionLet(key, input),
+                new ExecutionIf(
+                    miss,
+                    new ExecutionBlock([
+                        parse with
+                        {
+                            Rows = current,
+                        },
+                        new ExecutionAssign(result, new ExecutionVariableRead(current)),
+                        new ExecutionAssign(previous, new ExecutionVariableRead(key)),
+                    ])
+                ),
+            ]
+        );
+    }
+}

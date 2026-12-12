@@ -58,7 +58,7 @@ PhysicalMultiStatement
   PhysicalProject [rpb.r.Key as r.Key, rpb.p.Body as p.Body, t.Level as t.Level]
     PhysicalNestedLoopApply [Cross]
       PhysicalCteRef [rpb as rpb]
-      PhysicalInterpretSource [#Entry(rpb.r.Text) as t] [text fields: Label=Discard, Number=Discard]
+      PhysicalInterpretSource [#Entry(rpb.r.Text) as t] [reuse repeated text] [text fields: Label=Discard, Number=Discard]
   PhysicalProject [rpbt.p.Body as p.Body, rpbt.t.Level as t.Level]
     PhysicalHashJoin [Inner] [build: rpbt.r.Key] [probe: d.Key]
       PhysicalCteRef [rpbt as rpbt]
@@ -159,10 +159,16 @@ ExecutionPlan [compiled]
       Repeat [b in rp.p.Tail]
         AppendRow [statement1 <- Statement1Row0(r.Key: rprKey, r.Text: rprText, p.Body: rp.p.Body)]
     StoreTable [statement1 -> _cteRowResults.Slot1: List<Statement1Row0>]
+    Let [statement2_tRowsPreviousText: object = NULL]
+    Let [statement2_tRows: object = NULL]
     CreateTable [statement2: Statement2Row0]
     ForEach [rpb in _cteRowResults.Slot1]
+      Let [statement2_tRowsTextKey: object = rpb.r.Text]
       Let [rpbrKey: int = rpb.r.Key]
-      InterpretSource [Entry.Parse(rpb.r.Text) -> statement2_tRows]
+      If [(statement2_tRows IS NULL OR (statement2_tRowsPreviousText <> statement2_tRowsTextKey))]
+        InterpretSource [Entry.Parse(rpb.r.Text) -> statement2_tRowsCurrent]
+        Assign [statement2_tRows = statement2_tRowsCurrent]
+        Assign [statement2_tRowsPreviousText = statement2_tRowsTextKey]
       ScalarForEach [t in statement2_tRows]
         AppendRow [statement2 <- Statement2Row0(r.Key: rpbrKey, p.Body: rpb.p.Body, t.Level: t.Level)]
     StoreTable [statement2 -> _cteRowResults.Slot2: List<Statement2Row0>]
@@ -474,6 +480,8 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
         private static List<Statement2Row0> BuildCte2(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Evaluator.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged, CteRowResults _cteRowResults)
         {
+            object statement2_tRowsPreviousText = null;
+            Musoq.Generated.Interpreters.__MusoqFieldReader1.Entry statement2_tRows = null;
             var statement2 = new List<Statement2Row0>();
             var __storedTable1Rows = _cteRowResults.Slot1;
             for (int __storedTable1Index = 0; __storedTable1Index < __storedTable1Rows.Count; ++__storedTable1Index)
@@ -484,9 +492,16 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
                 }
 
                 Statement1Row0 rpb = __storedTable1Rows[__storedTable1Index];
+                object statement2_tRowsTextKey = rpb.r_Text;
                 int rpbrKey = rpb.r_Key;
-                var _interpreter_Entry = new Musoq.Generated.Interpreters.__MusoqFieldReader1.Entry();
-                var statement2_tRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Entry, rpb.r_Text);
+                if (((statement2_tRows == null) || (statement2_tRowsPreviousText != statement2_tRowsTextKey)))
+                {
+                    var _interpreter_Entry = new Musoq.Generated.Interpreters.__MusoqFieldReader1.Entry();
+                    var statement2_tRowsCurrent = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Entry, rpb.r_Text);
+                    statement2_tRows = statement2_tRowsCurrent;
+                    statement2_tRowsPreviousText = statement2_tRowsTextKey;
+                }
+
                 if (statement2_tRows != null)
                 {
                     token.ThrowIfCancellationRequested();

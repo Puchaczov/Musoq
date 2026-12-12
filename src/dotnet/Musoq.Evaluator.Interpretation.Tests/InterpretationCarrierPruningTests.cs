@@ -24,6 +24,45 @@ public sealed class InterpretationCarrierPruningTests
         """;
 
     [TestMethod]
+    public void RepeatedText_ParsesOnlyNonemptyExpansionsAndTracksInputChanges()
+    {
+        const string sql = """
+            binary Envelope { N: byte, DataBytes: byte[N] };
+            text EventLine { Tag: until '|', Description: rest };
+            select t.Tag from #schema.first() r cross apply Interpret<Envelope>(r.Payload) e
+            cross apply e.DataBytes b cross apply Parse<EventLine>(r.Text) t
+            """;
+        var provider = LibraryExecutionFixture.CreateProvider<PacketInput, PacketLibrary>([
+            new() { Payload = [0], Text = "malformed" },
+            new() { Payload = [2, 1, 2], Text = "A|one" },
+            new() { Payload = [1, 7], Text = "a|two" },
+            new() { Payload = [2, 3, 5], Text = "B|three" },
+        ]);
+        var options = new CompilationOptions(usePrimitiveTypeValidation: false);
+        using var query = InstanceCreator.CompileForExecution(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        for (var run = 0; run < 2; ++run)
+        {
+            using var table = query.Run();
+            TableMaterializationTestHelper.AssertRowsInOrder(table, ["A"], ["A"], ["a"], ["B"], ["B"]);
+        }
+        var inspection = InstanceCreator.CompileForInspection(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        Assert.Contains("reuse repeated text", inspection.PhysicalPlanText);
+        Assert.Contains("PreviousText", inspection.ExecutionPlanText);
+    }
+
+    [TestMethod]
     public void InjectedSource_KeepsRealElementContextsForDownstreamCalls()
     {
         var inspection = InstanceCreator.CompileForInspection(
