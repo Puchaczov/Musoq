@@ -47,7 +47,8 @@ var results = compiled.Run();
 ```
 Musoq.Playground
 ├── Musoq.Converter   (InstanceCreator API)
-├── Musoq.Evaluator   (CompiledQuery runtime)
+├── Musoq.Evaluator   (compilation options)
+├── Musoq.Runtime     (CompiledQuery execution)
 ├── Musoq.Schema      (ISchema, ISchemaProvider)
 └── Musoq.Plugins     (built-in functions)
 ```

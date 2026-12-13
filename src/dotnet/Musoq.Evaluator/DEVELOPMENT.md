@@ -1,6 +1,6 @@
 # Musoq.Evaluator
 
-Query execution engine - the largest and most complex module in Musoq. Handles AST transformation through a multi-phase visitor pipeline, Expression IR, logical and physical query plans, Execution IR, portable symbol creation, legacy interpretation-schema compilation services, and runtime execution. Pure portable symbol records live in `Musoq.Targets.Abstractions`. Target-facing runtime contract/readiness report types live in `Musoq.Targets.Execution`, plan-walking target analysis implementations live in `Musoq.Targets.Execution.Analysis`, and generated-query C# lowering lives in `Musoq.Targets.CSharpClr`.
+Query planning and compilation services. Handles AST transformation through a multi-phase visitor pipeline, Expression IR, logical and physical query plans, Execution IR, portable symbol creation, and interpretation-schema compilation services. [Musoq.Runtime](../Musoq.Runtime/AGENTS.md) owns compiled query execution and table materialization. Pure portable symbol records live in `Musoq.Targets.Abstractions`. Target-facing runtime contract/readiness report types live in `Musoq.Targets.Execution`, plan-walking target analysis implementations live in `Musoq.Targets.Execution.Analysis`, and generated-query C# lowering lives in `Musoq.Targets.CSharpClr`.
 
 ## Internal Structure
 
@@ -36,18 +36,7 @@ Musoq.Evaluator/
 │   ├── (see Visitor System section below)
 │   ├── Helpers/                        # Visitor helper utilities
 │   └── CodeGeneration/                 # Legacy visitor code-generation and interpretation-schema syntax helpers
-├── Tables/                             # Runtime table types
-│   ├── Table.cs                        # Main table implementation
-│   ├── Row.cs                          # Typed row access and column visitation
-│   ├── ContextMaterializer.cs          # Shared lazy row context materialization helpers
-│   ├── DescriptionRows.cs              # Self-contained typed rows for DESC metadata output
-│   ├── Column.cs                       # Column definition
-│   ├── TableIndex.cs                   # Table indexing for joins
-│   ├── TransientVariableSource.cs     # Temporary variable handling
-│   ├── TransitionLibrary.cs           # Transition table function library
-│   ├── TransitionSchema.cs            # Transition table schema
-│   ├── VariableTable.cs               # Variable storage table
-├── Runtime/                            # Runtime compilation support
+├── CompilerServices/                   # Roslyn compilation support
 │   ├── MetadataReferenceCache.cs       # Caches assembly references for Roslyn
 │   ├── RoslynSharedFactory.cs          # Shared Roslyn workspace/compilation
 │   └── RuntimeLibraries.cs            # Runtime library references
@@ -62,7 +51,6 @@ Musoq.Evaluator/
 ├── Resources/                          # Embedded resources
 ├── Docs/                               # Internal documentation
 ├── Parser/                             # Parser integration
-├── CompiledQuery.cs                    # Final executable query — Run() method
 ├── SchemaRegistry.cs                   # Schema registration and lookup
 ├── SchemaRegistration.cs               # Schema registration record
 ├── QueryAnalyzer.cs                    # Query analysis and metadata extraction
@@ -248,7 +236,7 @@ Key planner rules:
 - Callable/plugin target coverage belongs in fake non-CLR package e2e tests through `CompileTargetPackageWithDiagnostics`. Keep callable compatibility requirements, plugin runtime-contract entries, typed `TargetPluginInvocationAbiDetails`, pre-render capability rejection, typed export entrypoints, optional inspection, and zero-host-import package paths covered.
 - `TargetRenderResult` and finalization use structured `TargetDiagnostic` failures for expected capability/lowering limits. Keep programming-contract violations as exceptions and do not let a renderer bypass catalog validation.
 - `Musoq.Targets.TestPortable` consumes Execution IR directly, lowers its supported subset to immutable `PortableSubsetProgram`, and executes with `PortableValue`. It must not access CLR sidecars or reference Converter, CSharpClr, Roslyn, reflection activation, or target analysis implementations, and it must not be production registered. This is an intentional breaking change to the public-looking Execution IR surface; there is no public target selector.
-- `TargetContractVersions` versions Execution IR, host ABI, and target package format independently. Version changes require updated capability checks, manifests, and portable conformance coverage; target package format remains version `2`; the breaking typed compiled-query artifact format is version `5`.
+- `TargetContractVersions` versions Execution IR, host ABI, and target package format independently. Version changes require updated capability checks, manifests, and portable conformance coverage. Target packages use format 2. Table artifacts use format 6 and typed artifacts use version 4.
 - Lowerer decomposition is likewise strict. Aggregate, join, CTE, and window lowering behavior belongs in `IR/Execution/Lowering` coordinators when practical; set operations remain in their focused lowerer partials. Avoid rebuilding source, group, and finalization setup ad hoc in unrelated lowerer partials.
 - Before touching IR code, read [architecture.md](../../../.claude/rules/architecture.md).
 
@@ -325,10 +313,9 @@ producers and planned no-hoist regions remain ineligible for scalar reuse. Progr
 rebound whenever a projection changes expression bindings. Rendering consumes these decisions rather
 than classifying callable names. Runtime-service inventory includes actual snapshot calls in ordinary,
 view and validation-only programs. Buffer semantics participate in semantic and executable cache identity.
-The internal Execution IR contract is version 14; host ABI 10, package format 2 and compiled artifact format 5 remain.
+The internal Execution IR contract uses version 14, host ABI 10 and target package format 2.
 
-See [byte-buffer planning](../../../docs/byte-buffer-planning.md) for supported consumers, ownership and
-conservative boundaries. Group/window propagation, recursive stored buffers, escaping/opaque consumers
+Group/window propagation, recursive stored buffers, escaping/opaque consumers
 and unproven dynamic bounds retain complete storage. No datasource capability declaration is needed.
 
 ## Interpretation Schema Enforcement
@@ -342,7 +329,6 @@ The Evaluator enforces the generic-style interpretation function syntax (`Interp
 
 | Class | Purpose |
 |-------|---------|
-| `CompiledQuery` | Final executable query — call `Run()` to execute and get results |
 | `SchemaRegistry` | Registers and resolves schema providers |
 | `BuildItems` | Contains all compilation artifacts and metadata passed through the build chain |
 | `LogicalPlanBuilder` | Lowers the normalized typed AST into logical query operators |
@@ -362,6 +348,7 @@ The Evaluator enforces the generic-style interpretation function syntax (`Interp
 
 ```
 Musoq.Evaluator
+├── Musoq.Runtime   (execution contracts and result types)
 ├── Musoq.Parser    (AST, nodes, tokens, IExpressionVisitor)
 ├── Musoq.Schema    (ISchema, ISchemaProvider, data source abstractions)
 └── Musoq.Plugins   (built-in SQL functions, LibraryBase)

@@ -4,6 +4,10 @@ All notable Musoq package releases are documented here. Release entries are grou
 
 ## Unreleased
 
+## 18.0.0-alpha.1
+
+See the [release notes](release-notes/v18.0.0-alpha.1.md) and [migration guide](docs/runtime-migration-v18.md) for standalone execution and breaking host API changes.
+
 ## 17.1.0
 
 See the curated release notes for [Musoq Core Engine 17.1.0](release-notes/v17.1.0.md).
