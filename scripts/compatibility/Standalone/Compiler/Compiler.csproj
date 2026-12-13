@@ -7,6 +7,7 @@
     </PropertyGroup>
     <ItemGroup>
         <Compile Include="../Results.cs" />
+        <Compile Include="../../RuntimeProbe/Probe.cs" />
         <ProjectReference Include="../../../../src/dotnet/Musoq.Runtime/Musoq.Runtime.csproj" />
         <ProjectReference Include="../../../../src/dotnet/Musoq.Benchmarks.Scenarios/Musoq.Benchmarks.Scenarios.csproj" />
         <ProjectReference Include="../../../../src/dotnet/Musoq.Converter/Musoq.Converter.csproj" />

@@ -5,7 +5,7 @@ using Musoq.Benchmarks.Scenarios;
 using Musoq.Runtime;
 using Musoq.Schema.Optimization;
 
-Check.DirectoryPath = args.Single();
+Check.DirectoryPath = args[0];
 try
 {
     Queries.Run();
@@ -24,6 +24,8 @@ var assemblies = AssemblyLoadContext
     .Order(StringComparer.Ordinal)
     .ToArray();
 File.WriteAllLines(Path.Combine(Check.DirectoryPath, "loaded.txt"), assemblies);
+if (args is [_, "--probe"] && Check.Measured)
+    return 0;
 if (Check.Count != 22)
     throw new InvalidOperationException($"Incomplete fixture inventory: {Check.Count}");
 Console.WriteLine($"Passed {Check.Count} compiler-free query checks.");
@@ -34,6 +36,21 @@ internal static class Check
 {
     internal static string DirectoryPath { get; set; } = "";
     internal static int Count { get; private set; }
+    internal static bool Measured { get; private set; }
+
+    internal static void Measure(Func<ITableRunnable> create)
+    {
+        Probe.Measure(
+            "standalone",
+            () =>
+            {
+                var runnable = create();
+                Bind("Probe", runnable);
+                return new CompiledQuery(runnable);
+            }
+        );
+        Measured = true;
+    }
 
     internal static void Table(string id, ITableRunnable runnable)
     {
@@ -63,11 +80,12 @@ internal static class Check
 
     private static void Bind(string id, IQueryRunnable runnable)
     {
-        Console.WriteLine(id);
+        if (id != "Probe")
+            Console.WriteLine(id);
         var identities =
             JsonSerializer.Deserialize<SourceIdentity[]>(File.ReadAllText(Path.Combine(DirectoryPath, id + ".json")))
             ?? throw new InvalidOperationException("Missing fixture source identities.");
-        runnable.Provider = Results.Provider(id);
+        runnable.Provider = id == "Probe" ? new FixtureProvider(Probe.RowCount) : Results.Provider(id);
         runnable.Logger = NullLogger.Instance;
         // These deterministic fixtures reject pushdown and use no runtime settings.
         runnable.SourceExecutionPlans = identities.ToDictionary(i => i.SourceContextId, SourceExecutionPlan.Empty);

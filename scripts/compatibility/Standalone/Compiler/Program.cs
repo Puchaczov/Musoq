@@ -9,9 +9,21 @@ using Musoq.Converter;
 using Musoq.Evaluator;
 using Musoq.Schema.Optimization;
 
-var output = args.Single();
+var output = args[0];
 var logger = new Logger();
 var source = new StringBuilder("internal static class Queries { internal static void Run() {\n");
+if (args is [_, "--probe"])
+{
+    const string name = "RuntimeProbeQuery";
+    var provider = new FixtureProvider(Probe.RowCount);
+    var result = InstanceCreator.CompileArtifactWithDiagnostics(Probe.Sql, name, provider, logger);
+    var artifact = result.Artifact ?? throw new InvalidOperationException(string.Join("\n", result.Diagnostics));
+    var analysis = InstanceCreator.CreateForAnalyze(Probe.Sql, name, provider, logger);
+    Save("Probe", artifact.AssemblyBytes, analysis.SourcePlanRequestsPerSchema.Values.Select(r => r.Identity));
+    source.AppendLine($"Check.Measure(() => new global::{artifact.RunnableTypeName}());");
+    File.WriteAllText(Path.Combine(output, "Queries.g.cs"), source.AppendLine("} }").ToString());
+    return;
+}
 string[] ids =
 [
     "B01_Scan",

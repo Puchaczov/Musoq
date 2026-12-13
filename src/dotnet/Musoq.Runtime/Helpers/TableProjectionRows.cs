@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using Musoq.Runtime.Tables;
 using Musoq.Schema.DataSources;
@@ -81,6 +82,8 @@ public static class TableProjectionRows
         return new OptionalChunkProjectionRows<TSource, TRow>(chunks, project, cancellationToken);
     }
 
+    // Both projection paths supply a constant null policy. Let the JIT fold it outside the row loop.
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void AppendArraySegment<TSource, TRow>(
         Table table,
         ArraySegment<TSource> segment,

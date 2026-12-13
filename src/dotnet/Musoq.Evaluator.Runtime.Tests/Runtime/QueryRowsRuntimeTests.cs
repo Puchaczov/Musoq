@@ -18,6 +18,19 @@ namespace Musoq.Evaluator.Tests.Runtime;
 public sealed class QueryRowsRuntimeTests
 {
     [TestMethod]
+    public void CastGeneratedRows_PreservesSnapshotOrderAndValidatesCastsImmediately()
+    {
+        var first = new TestRow(1);
+        var second = new TestRow(2);
+        var rows = new List<Row> { first, second, first };
+        var snapshot = EvaluationHelper.CastGeneratedRows<TestRow>(rows);
+        rows.Clear();
+        CollectionAssert.AreEqual(new[] { first, second, first }, snapshot.ToArray());
+        rows.Add(new global::Musoq.Evaluator.Tests.TestRow([1]));
+        Assert.ThrowsExactly<InvalidCastException>(() => EvaluationHelper.CastGeneratedRows<TestRow>(rows));
+    }
+
+    [TestMethod]
     public void QueryEnumerable_WhenEnumeratedToEnd_ShouldFireCompletedOnce()
     {
         var completedCount = 0;

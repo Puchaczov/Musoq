@@ -153,6 +153,15 @@ public static partial class EvaluationHelper
         if (rows is IReadOnlyList<T> typedRows)
             return typedRows;
 
+        // Table.Rows uses List<Row>. Preserve custom enumeration on derived collections.
+        if (rows is List<Row> list && list.GetType() == typeof(List<Row>))
+        {
+            var snapshot = new T[list.Count];
+            for (var index = 0; index < snapshot.Length; index++)
+                snapshot[index] = (T)list[index];
+            return snapshot;
+        }
+
         var result = CreateGeneratedRowList<T>(rows);
         foreach (var row in rows)
             result.Add((T)row);
