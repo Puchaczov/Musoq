@@ -133,6 +133,22 @@ public static partial class ScenarioCatalog
             FixtureId: "intervals"
         );
         yield return new(
+            "B34_IntervalCte",
+            "Relational",
+            "Filter first-class intervals through a named query.",
+            """
+            with Events as (
+                select q.Id as Id, Interval(q.StartTime,q.EndTime) as Period
+                from bench.executions() q
+            )
+            select e.Id as QueryId from Events e
+            where e.Period overlaps Interval(5,10)
+            order by e.Id
+            """,
+            "core/7.2.1",
+            FixtureId: "intervals"
+        );
+        yield return new(
             "B33_BoundedDistance",
             "Relational",
             "Match start times at most five ticks apart.",

@@ -31,6 +31,18 @@ public partial class BuildMetadataAndInferTypesVisitor
         ["IntervalContains"] = ValueOperation.Contains,
     };
 
+    private bool RejectIntervalOrdering(Node expression)
+    {
+        if (IntervalValues.Domain(expression.ReturnType) == null)
+            return false;
+        IntervalError(
+            DiagnosticCode.MQ3007_InvalidOperandTypes,
+            "Intervals have no implicit ordering. Order by IntervalStart, IntervalEnd or Duration.",
+            expression
+        );
+        return true;
+    }
+
     private bool TryBindIntervalValue(AccessMethodNode node)
     {
         ValueOperation op;

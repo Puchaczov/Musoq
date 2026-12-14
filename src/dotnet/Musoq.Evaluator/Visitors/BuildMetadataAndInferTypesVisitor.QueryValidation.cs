@@ -28,6 +28,8 @@ public partial class BuildMetadataAndInferTypesVisitor
 
     private void ValidateOrderByExpression(FieldOrderedNode field)
     {
+        if (RejectIntervalOrdering(field.Expression))
+            return;
         if (TryGetEnumExpressionType(field.Expression, out var enumType))
         {
             ReportEnumSemanticError(

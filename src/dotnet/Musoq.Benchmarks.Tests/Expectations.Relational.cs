@@ -34,6 +34,7 @@ public static partial class Expectations
         );
         results.Add("B34_FloatingInterval", results["B33_OverlapsFilter"]);
         results.Add("B34_IntervalValueJoin", results["B33_InequalityOverlap"]);
+        results.Add("B34_IntervalCte", results["B33_OverlapsFilter"]);
         results.Add(
             "B33_OverlapProjection",
             new(

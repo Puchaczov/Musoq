@@ -25,6 +25,165 @@ public sealed class IntervalCompositionTests : BasicEntityTestBase
         };
 
     [TestMethod]
+    public void IntervalSurvivesFiveCtesAndTwoConsumers()
+    {
+        Check(
+            $"""
+            with A as (select v.Id as Id, Interval(v.Lo,v.Hi) as Period from {Source} v),
+            B as (select * from A),
+            C as (select b.Id, b.Period from B b),
+            D as (select c.* from C c),
+            E as (select * from D)
+            select x.Id,y.Id,Duration(x.Period) as Width
+            from E x inner join E y on x.Period overlaps y.Period
+            order by x.Id,y.Id
+            """,
+            [1, 1, 3L],
+            [1, 2, 3L],
+            [2, 1, 2L],
+            [2, 2, 2L],
+            [3, 3, 2L]
+        );
+    }
+
+    [TestMethod]
+    public void NullableIntervalsSurviveDerivedTableAndOuterJoin()
+    {
+        Check(
+            $"""
+            select a.Id,Duration(b.Period) as Width
+            from {Source} a
+            left outer join (select x.Id,Interval(x.Lo,x.Hi) as Period from {Source} x) b
+                on a.Id=b.Id and b.Id<>2
+            order by a.Id
+            """,
+            [1, 3L],
+            [2, null],
+            [3, 2L],
+            [4, 0L],
+            [5, null]
+        );
+    }
+
+    [TestMethod]
+    public void IntervalWindowAndCorrelatedQueryPreservePartitions()
+    {
+        Check(
+            """
+            with Items as (select v.Id, Interval(v.Lo,v.Hi) as Period from values {
+               (Id:1,Lo:1,Hi:3),(Id:2,Lo:1,Hi:3),(Id:3,Lo:3,Hi:4)
+            } v)
+            select a.Id, RowNumber() over (partition by a.Period order by a.Id) as Seq,
+                Duration((select b.Period from Items b where b.Id=a.Id)) as Length
+            from Items a order by a.Id
+            """,
+            [1, 1L, 2L],
+            [2, 2L, 2L],
+            [3, 1L, 1L]
+        );
+    }
+
+    [TestMethod]
+    public void IntervalOrderDiagnosticSuggestsBoundaries()
+    {
+        var result = InstanceCreator.CompileWithDiagnostics(
+            "select x.Id from values { (Id:1) } x order by Interval(x.Id,4)",
+            Guid.NewGuid().ToString(),
+            new SpecStressAliasedCoupledSchemaProvider(),
+            LoggerResolver,
+            TestCompilationOptions
+        );
+        using var compiled = result.CompiledQuery;
+        Assert.IsFalse(result.Succeeded);
+        Assert.IsTrue(
+            result.Errors.Any(e =>
+                e.CodeString == "MQ3007" && e.Message.Contains("IntervalStart", StringComparison.Ordinal)
+            )
+        );
+    }
+
+    [TestMethod]
+    public void CompiledArtifactPreservesCteInterval()
+    {
+        const string sql =
+            "with periods as (select Interval(v.Id,5) as Period from values { (Id:2) } v) select p.Period from periods p";
+        var source = new SpecStressAliasedCoupledSchemaProvider();
+        var build = InstanceCreator.CompileArtifactWithDiagnostics(
+            sql,
+            Guid.NewGuid().ToString(),
+            source,
+            LoggerResolver
+        );
+        Assert.IsTrue(build.Succeeded, string.Join(" ", build.Errors));
+        var loaded = InstanceCreator.CreateExecutableFromArtifactWithDiagnostics(
+            sql,
+            build.Artifact!,
+            source,
+            LoggerResolver
+        );
+        using var query = loaded.CompiledQuery;
+        Assert.IsTrue(loaded.Succeeded, string.Join(" ", loaded.Errors));
+        using var table = query!.Run();
+        TableMaterializationTestHelper.AssertRowsInOrder(
+            table,
+            new object?[] { new Musoq.Plugins.Interval<int>(2, 5) }
+        );
+    }
+
+    [TestMethod]
+    public void GroupingUsesStructuralIntervalEquality()
+    {
+        Check(
+            """
+            with Periods as (
+                select Interval(v.Lo,v.Hi) as Period
+                from values { (Lo:1,Hi:3),(Lo:1,Hi:3),(Lo:2,Hi:5) } v
+            )
+            select IntervalStart(p.Period) as Lo,Count(*) as N
+            from Periods p group by p.Period order by IntervalStart(p.Period)
+            """,
+            [1, 2L],
+            [2, 1L]
+        );
+    }
+
+    [TestMethod]
+    public void RecursiveFrontierPreservesIntervalType()
+    {
+        Check(
+            """
+            with recursive Slots(N,Period) as (
+                select v.Id, Interval(0,2) from values { (Id:1) } v
+                union all
+                select s.N+1, Interval(IntervalEnd(s.Period),IntervalEnd(s.Period)+2)
+                from Slots s where s.N<3
+            )
+            select t.N,IntervalStart(t.Period) from Slots t order by t.N
+            """,
+            [1, 0],
+            [2, 2],
+            [3, 4]
+        );
+    }
+
+    [TestMethod]
+    public void CteUnionDistinctAndCaseRetainTypedNulls()
+    {
+        Check(
+            """
+            with Periods as (
+                select case when a.Id=1 then Interval(1,3) else null end as Period from values { (Id:1),(Id:2) } a
+                union all
+                select Interval(1,3) as Period from values { (Id:1) } b
+            )
+            select distinct Duration(p.Period) as D from Periods p order by D
+            """,
+            [null],
+            [2L]
+        );
+    }
+
+    [TestMethod]
     public void LetCteAndPagination_ShouldReuseBoundValues()
     {
         Check(

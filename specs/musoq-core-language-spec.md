@@ -6124,6 +6124,11 @@ select * from p    -- expands to the source column names, for example City, Coun
 
 ### 14.5 CTE with Aggregation
 
+An interval projected as a single column keeps its endpoint type through
+CTEs and derived tables. Grouping and DISTINCT compare both boundaries.
+Use `ORDER BY IntervalStart(Period)`, `IntervalEnd(Period)` or
+`Duration(Period)` to specify which property determines order.
+
 ```sql
 with summary as (
     select Country, Sum(Population) from values {
