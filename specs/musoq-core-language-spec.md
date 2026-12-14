@@ -2281,6 +2281,17 @@ All three aggregates ignore NULL inputs. No known inputs produce NULL.
 Known empty intervals alone produce an empty set, zero length and zero peak.
 Use aggregate `FILTER` to restrict the rows contributing to each measure.
 
+Project an interval set from a CTE to reuse it in a later query block.
+For example, after computing `IntervalUnion(Period) as Occupied`, use
+`Difference(ObservationWindow, Occupied)` to find gaps. Project the result
+as `Missing` and use `CROSS APPLY g.Missing s` to read `s.Start` and `s.End`.
+`OUTER APPLY` also retains parents with NULL or empty coverage.
+
+Each aggregate also accepts interval sets. For example, compute a union
+per process and then use `PeakConcurrency(Occupied)` per host to count
+simultaneously active processes. Overlapping observations within a process
+contribute once because the first aggregation merged them.
+
 ### 7.3 Logical Operators
 
 Logical values are `true`, `false`, and `NULL` (unknown). `AND`, `OR`, and `NOT`

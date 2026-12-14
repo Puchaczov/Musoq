@@ -47,6 +47,23 @@ public sealed class IntervalValueTests
     }
 
     [TestMethod]
+    public void MergingPartialSetGroupsRetainsKnownEmptyCoverage()
+    {
+        IntervalUnionSetKernel<int>.State target = default,
+            source = default;
+        IntervalUnionSetKernel<int>.Set(ref target, null);
+        Assert.IsNull(IntervalUnionSetKernel<int>.Get(target));
+        IntervalUnionSetKernel<int>.Set(ref source, default(IntervalSet<int>));
+        IntervalUnionSetKernel<int>.Merge(ref target, source);
+        Assert.AreEqual(0, IntervalUnionSetKernel<int>.Get(target)?.Count);
+        IntervalUnionSetKernel<int>.Set(ref source, new IntervalSet<int>(new Interval<int>(1, 2)));
+        Assert.AreEqual(0, IntervalUnionSetKernel<int>.Get(target)?.Count);
+        IntervalUnionSetKernel<int>.Merge(ref target, source);
+        IntervalUnionSetKernel<int>.Reset(ref source);
+        Assert.AreEqual(1, IntervalUnionSetKernel<int>.Get(target)?.Count);
+    }
+
+    [TestMethod]
     public void NormalizedSetAlgebraAgreesWithPointMembership()
     {
         var random = new Random(4096);

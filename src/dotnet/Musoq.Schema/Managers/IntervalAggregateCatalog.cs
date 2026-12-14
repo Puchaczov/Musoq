@@ -54,7 +54,65 @@ internal static class IntervalAggregateCatalog
             IntervalAggregateDeclarations.CoveredDuration,
             IntervalAggregateDeclarations.PeakConcurrency
         );
+        RegisterSet<int, long>(
+            IntervalSetAggregateDeclarations.IntervalUnion,
+            IntervalSetAggregateDeclarations.CoveredDuration,
+            IntervalSetAggregateDeclarations.PeakConcurrency
+        );
+        RegisterSet<long, decimal>(
+            IntervalSetAggregateDeclarations.IntervalUnion,
+            IntervalSetAggregateDeclarations.CoveredDuration,
+            IntervalSetAggregateDeclarations.PeakConcurrency
+        );
+        RegisterSet<decimal, decimal>(
+            IntervalSetAggregateDeclarations.IntervalUnion,
+            IntervalSetAggregateDeclarations.CoveredDuration,
+            IntervalSetAggregateDeclarations.PeakConcurrency
+        );
+        RegisterSet<double, double>(
+            IntervalSetAggregateDeclarations.IntervalUnion,
+            IntervalSetAggregateDeclarations.CoveredDuration,
+            IntervalSetAggregateDeclarations.PeakConcurrency
+        );
+        RegisterSet<DateTime, TimeSpan>(
+            IntervalSetAggregateDeclarations.IntervalUnion,
+            IntervalSetAggregateDeclarations.CoveredDuration,
+            IntervalSetAggregateDeclarations.PeakConcurrency
+        );
+        RegisterSet<DateTimeOffset, TimeSpan>(
+            IntervalSetAggregateDeclarations.IntervalUnion,
+            IntervalSetAggregateDeclarations.CoveredDuration,
+            IntervalSetAggregateDeclarations.PeakConcurrency
+        );
+        RegisterSet<DateOnly, TimeSpan>(
+            IntervalSetAggregateDeclarations.IntervalUnion,
+            IntervalSetAggregateDeclarations.CoveredDuration,
+            IntervalSetAggregateDeclarations.PeakConcurrency
+        );
+        RegisterSet<TimeOnly, TimeSpan>(
+            IntervalSetAggregateDeclarations.IntervalUnion,
+            IntervalSetAggregateDeclarations.CoveredDuration,
+            IntervalSetAggregateDeclarations.PeakConcurrency
+        );
+        RegisterSet<TimeSpan, TimeSpan>(
+            IntervalSetAggregateDeclarations.IntervalUnion,
+            IntervalSetAggregateDeclarations.CoveredDuration,
+            IntervalSetAggregateDeclarations.PeakConcurrency
+        );
         return functions.ToArray();
+
+        void RegisterSet<T, D>(
+            Func<IntervalSet<T>?, int, IntervalSet<T>?> union,
+            Func<IntervalSet<T>?, int, D?> duration,
+            Func<IntervalSet<T>?, int, long?> peak
+        )
+            where T : struct, IComparable<T>
+            where D : struct
+        {
+            functions.AddRange(SqlFunctionDeclarations.Read(union.Method));
+            functions.AddRange(SqlFunctionDeclarations.Read(duration.Method));
+            functions.AddRange(SqlFunctionDeclarations.Read(peak.Method));
+        }
 
         void Register<T, D>(
             Func<Interval<T>?, int, IntervalSet<T>?> union,

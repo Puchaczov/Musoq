@@ -46,6 +46,15 @@ public static partial class Expectations
             )
         );
         results.Add(
+            "B34_IntervalSetCte",
+            new(
+                [("Busy", typeof(long?))],
+                [
+                    [18L],
+                ]
+            )
+        );
+        results.Add(
             "B33_OverlapProjection",
             new(
                 [

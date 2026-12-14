@@ -188,6 +188,129 @@ public sealed class IntervalCompositionTests : BasicEntityTestBase
     }
 
     [TestMethod]
+    public void ReusedCoverageAndGapSegmentsHaveIndependentReaders()
+    {
+        Check(
+            """
+            with Items as (
+                select v.Id,Interval(v.Lo,v.Hi) as Period from values {
+                    (Id:1,Lo:1,Hi:3),(Id:1,Lo:3,Hi:5),(Id:1,Lo:6,Hi:8),(Id:2,Lo:0,Hi:10)
+                } v
+            ), Coverage as (
+                select i.Id,IntervalUnion(i.Period) as Occupied from Items i group by i.Id
+            ), Gaps as (
+                select c.Id,Difference(Interval(0,10),c.Occupied) as Missing from Coverage c
+            )
+            select g.Id,s.Start as Lo,s.End as Hi,Duration(g.Missing) as MissingBytes,IntervalCount(c.Occupied) as Sections
+            from Gaps g inner join Coverage c on g.Id=c.Id
+            outer apply g.Missing s order by g.Id,s.Start
+            """,
+            [1, 0, 1, 4L, 2],
+            [1, 5, 6, 4L, 2],
+            [1, 8, 10, 4L, 2],
+            [2, null, null, 0L, 1]
+        );
+    }
+
+    [TestMethod]
+    public void OverlappingObservationsDoNotDoubleCountSharedTime()
+    {
+        Check(
+            """
+            with Requests as (select r.Id,Interval(r.Lo,r.Hi) as Period from values { (Id:1,Lo:2,Hi:9) } r),
+            Pauses as (select Interval(g.Lo,g.Hi) as Period from values { (Lo:0,Hi:5),(Lo:3,Hi:6),(Lo:7,Hi:10) } g),
+            Shared as (select r.Id,Intersection(r.Period,g.Period) as Pause
+               from Requests r inner join Pauses g on r.Period overlaps g.Period)
+            select s.Id,CoveredDuration(s.Pause) as Busy,PeakConcurrency(s.Pause) as Peak
+            from Shared s group by s.Id
+            """,
+            new object?[] { 1, 6L, 2L }
+        );
+    }
+
+    [TestMethod]
+    public void DistinctSetsUseStructuralEqualityAcrossQueryBranches()
+    {
+        Check(
+            """
+            with Sets as (
+               select IntervalUnion(Interval(0,2),Interval(3,5)) as Region from values { (Id:1) } a
+               union all
+               select Difference(Interval(0,5),Interval(2,3)) as Region from values { (Id:2) } b
+            )
+            select Duration(s.Region) as Length,Count(*) as Copies from Sets s group by s.Region
+            """,
+            new object?[] { 4L, 2L }
+        );
+    }
+
+    [TestMethod]
+    public void EmptyAndNullSetsPreserveParentsInOuterApply()
+    {
+        Check(
+            """
+            with Sets as (select a.Id,Difference(Interval(a.Lo,5),Interval(0,5)) as Pieces
+              from values { (Id:1,Lo:1),(Id:2,Lo:null) } a)
+            select x.Id,IntervalCount(x.Pieces) as N,s.Start as Lo from Sets x outer apply x.Pieces s order by x.Id
+            """,
+            [1, 0, null],
+            [2, null, null]
+        );
+    }
+
+    [TestMethod]
+    public void RecursiveSetDifferenceReachesEmptyFrontier()
+    {
+        Check(
+            """
+            with recursive Slots(N,Remaining) as (
+                select v.Id, IntervalUnion(Interval(0,1),Interval(1,3)) from values { (Id:0) } v
+                union all
+                select s.N+1,Difference(s.Remaining,Interval(s.N,s.N+1)) from Slots s where s.N<3
+            )
+            select t.N,Duration(t.Remaining) as Remaining from Slots t order by t.N
+            """,
+            [0, 3L],
+            [1, 2L],
+            [2, 1L],
+            [3, 0L]
+        );
+    }
+
+    [TestMethod]
+    public void ProcessCoverageRollsUpToHostCoverageWithoutDoubleCounting()
+    {
+        Check(
+            """
+            with Processes as (
+                select x.Host,x.Pid,IntervalUnion(Interval(x.Lo,x.Hi)) as Occupied
+                from values { (Host:1,Pid:1,Lo:1,Hi:5),(Host:1,Pid:1,Lo:2,Hi:4),
+                    (Host:1,Pid:2,Lo:3,Hi:7),(Host:2,Pid:3,Lo:1,Hi:1) } x
+                group by x.Host,x.Pid
+            )
+            select p.Host,CoveredDuration(p.Occupied) as Busy,PeakConcurrency(p.Occupied) as ActiveProcesses,
+                   Duration(IntervalUnion(p.Occupied)) as Merged
+            from Processes p group by p.Host order by p.Host
+            """,
+            [1, 6L, 2L, 6L],
+            [2, 0L, 0L, 0L]
+        );
+    }
+
+    [TestMethod]
+    public void SegmentOrdinalityFollowsAscendingCoverage()
+    {
+        Check(
+            """
+            with Parts as (select IntervalUnion(Interval(4,6),Interval(1,2)) as Pieces from values { (Id:1) } v)
+            select x.Ordinal,x.Start from Parts p cross apply p.Pieces x with ordinality order by x.Ordinal
+            """,
+            [0, 1],
+            [1, 4]
+        );
+    }
+
+    [TestMethod]
     public void GroupingUsesStructuralIntervalEquality()
     {
         Check(

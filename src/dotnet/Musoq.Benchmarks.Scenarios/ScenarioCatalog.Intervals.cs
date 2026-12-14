@@ -173,6 +173,20 @@ public static partial class ScenarioCatalog
             FixtureId: "intervals"
         );
         yield return new(
+            "B34_IntervalSetCte",
+            "Relational",
+            "Read a normalized union through a CTE.",
+            """
+            with Coverage as (
+                select IntervalUnion(Interval(q.StartTime,q.EndTime)) as Occupied
+                from bench.executions() q
+            )
+            select Duration(c.Occupied) as Busy from Coverage c
+            """,
+            "core/7.2.1",
+            FixtureId: "intervals"
+        );
+        yield return new(
             "B33_BoundedDistance",
             "Relational",
             "Match start times at most five ticks apart.",
