@@ -17,6 +17,11 @@ public partial class BuildMetadataAndInferTypesVisitor
         Empty,
         Contains,
         Overlaps,
+        Count,
+        Intersection,
+        Union,
+        Difference,
+        SymmetricDifference,
     }
 
     private static readonly System.Collections.Generic.Dictionary<string, ValueOperation> IntervalFunctions = new(
@@ -29,6 +34,11 @@ public partial class BuildMetadataAndInferTypesVisitor
         ["Duration"] = ValueOperation.Length,
         ["IsEmpty"] = ValueOperation.Empty,
         ["IntervalContains"] = ValueOperation.Contains,
+        ["IntervalCount"] = ValueOperation.Count,
+        ["Intersection"] = ValueOperation.Intersection,
+        ["IntervalUnion"] = ValueOperation.Union,
+        ["Difference"] = ValueOperation.Difference,
+        ["SymmetricDifference"] = ValueOperation.SymmetricDifference,
     };
 
     private bool RejectIntervalOrdering(Node expression)
@@ -61,7 +71,14 @@ public partial class BuildMetadataAndInferTypesVisitor
             return false;
         }
         DiscardUnsupportedIntrinsicFilter(node);
-        int arity = op is ValueOperation.Construct or ValueOperation.Contains or ValueOperation.Overlaps ? 2 : 1;
+        int arity = op
+            is ValueOperation.Start
+                or ValueOperation.End
+                or ValueOperation.Length
+                or ValueOperation.Empty
+                or ValueOperation.Count
+            ? 1
+            : 2;
         if (
             args.Args.Length != arity
             || node.IsDistinct
@@ -98,23 +115,23 @@ public partial class BuildMetadataAndInferTypesVisitor
                 domain = IntervalValues.Domain(EndpointType(args.Args[1]));
         }
         if (domain == typeof(int))
-            BindValue<int, long>(IntervalOperations.Duration);
+            BindValue<int, long>(IntervalOperations.Duration, IntervalOperations.Duration);
         else if (domain == typeof(long))
-            BindValue<long, decimal>(IntervalOperations.Duration);
+            BindValue<long, decimal>(IntervalOperations.Duration, IntervalOperations.Duration);
         else if (domain == typeof(decimal))
-            BindValue<decimal, decimal>(IntervalOperations.Duration);
+            BindValue<decimal, decimal>(IntervalOperations.Duration, IntervalOperations.Duration);
         else if (domain == typeof(double))
-            BindValue<double, double>(IntervalOperations.Duration);
+            BindValue<double, double>(IntervalOperations.Duration, IntervalOperations.Duration);
         else if (domain == typeof(DateTime))
-            BindValue<DateTime, TimeSpan>(IntervalOperations.Duration);
+            BindValue<DateTime, TimeSpan>(IntervalOperations.Duration, IntervalOperations.Duration);
         else if (domain == typeof(DateTimeOffset))
-            BindValue<DateTimeOffset, TimeSpan>(IntervalOperations.Duration);
+            BindValue<DateTimeOffset, TimeSpan>(IntervalOperations.Duration, IntervalOperations.Duration);
         else if (domain == typeof(DateOnly))
-            BindValue<DateOnly, TimeSpan>(IntervalOperations.Duration);
+            BindValue<DateOnly, TimeSpan>(IntervalOperations.Duration, IntervalOperations.Duration);
         else if (domain == typeof(TimeOnly))
-            BindValue<TimeOnly, TimeSpan>(IntervalOperations.Duration);
+            BindValue<TimeOnly, TimeSpan>(IntervalOperations.Duration, IntervalOperations.Duration);
         else if (domain == typeof(TimeSpan))
-            BindValue<TimeSpan, TimeSpan>(IntervalOperations.Duration);
+            BindValue<TimeSpan, TimeSpan>(IntervalOperations.Duration, IntervalOperations.Duration);
         else
             Reject();
         return true;
@@ -128,10 +145,29 @@ public partial class BuildMetadataAndInferTypesVisitor
             );
             PushSemanticNode(new NullNode(typeof(int?), node.Span));
         }
-        void BindValue<T, D>(Func<Interval<T>?, D?> duration)
+        void BindValue<T, D>(Func<Interval<T>?, D?> duration, Func<IntervalSet<T>?, D?> setDuration)
             where T : struct, IComparable<T>
             where D : struct
         {
+            if (
+                op
+                    is ValueOperation.Count
+                        or ValueOperation.Intersection
+                        or ValueOperation.Union
+                        or ValueOperation.Difference
+                        or ValueOperation.SymmetricDifference
+                || IntervalValues.SetDomain(EndpointType(a)) != null
+                || arity == 2 && IntervalValues.SetDomain(EndpointType(args.Args[1])) != null
+            )
+            {
+                if (op is ValueOperation.Start or ValueOperation.End or ValueOperation.Construct)
+                {
+                    Reject();
+                    return;
+                }
+                BindSetOperation(node, args, op, setDuration);
+                return;
+            }
             if (
                 op != ValueOperation.Construct
                 && arity == 2

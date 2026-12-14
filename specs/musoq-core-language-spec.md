@@ -2256,6 +2256,19 @@ interval. `i OVERLAPS j` requires a positive intersection. You can also use
 an endpoint pair on one side. Use matching endpoint types for constructed
 values. Convert endpoints before construction when domains differ.
 
+#### 7.2.3 Interval algebra
+
+Use `Intersection(a,b)` for shared coverage, `IntervalUnion(a,b)` for combined
+coverage, `Difference(a,b)` for the part of a outside b, and
+`SymmetricDifference(a,b)` for points covered by exactly one operand.
+NULL inputs propagate NULL. Intersection of two single intervals returns
+one interval, empty at the later start for disjoint inputs. Other operations
+return an interval set. Set inputs also produce sets.
+
+An interval set contains sorted nonempty segments. Touching segments merge.
+`IntervalCount(s)` counts segments. `Duration(s)` adds their lengths without
+double-counting coverage. Use `IsEmpty(s)` to check for no coverage.
+
 ### 7.3 Logical Operators
 
 Logical values are `true`, `false`, and `NULL` (unknown). `AND`, `OR`, and `NOT`

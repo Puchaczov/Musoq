@@ -149,6 +149,18 @@ public static partial class ScenarioCatalog
             FixtureId: "intervals"
         );
         yield return new(
+            "B34_IntervalIntersection",
+            "Relational",
+            "Measure positive coverage through scalar intersection.",
+            """
+            select q.Id as QueryId from bench.executions() q
+            where Duration(Intersection(Interval(q.StartTime,q.EndTime),Interval(5,10))) > 0L
+            order by q.Id
+            """,
+            "core/7.2.1",
+            FixtureId: "intervals"
+        );
+        yield return new(
             "B33_BoundedDistance",
             "Relational",
             "Match start times at most five ticks apart.",

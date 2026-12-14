@@ -131,6 +131,19 @@ public sealed class IntervalCompositionTests : BasicEntityTestBase
     }
 
     [TestMethod]
+    public void DifferenceExpandsToTypedSegments()
+    {
+        Check(
+            """
+            with Parts as (select Difference(Interval(x.Id,8),Interval(3,5)) as Pieces from values { (Id:1) } x)
+            select s.Start as Lo,s.End as Hi from Parts p cross apply p.Pieces s order by s.Start
+            """,
+            [1, 3],
+            [5, 8]
+        );
+    }
+
+    [TestMethod]
     public void GroupingUsesStructuralIntervalEquality()
     {
         Check(

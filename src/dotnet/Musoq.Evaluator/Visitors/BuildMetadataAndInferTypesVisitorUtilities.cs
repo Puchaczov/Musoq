@@ -173,6 +173,8 @@ public static partial class BuildMetadataAndInferTypesVisitorUtilities
         if (type == null || !type.IsGenericType)
             return false;
 
+        if ((elementType = IntervalValues.SegmentType(type)) != null)
+            return true;
         var interfaces = type.GetInterfaces().Concat([type]);
 
         foreach (var interfaceType in interfaces)

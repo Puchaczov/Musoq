@@ -141,7 +141,8 @@ public sealed partial class ExecutionCSharpRenderer
 
         if (enumerableType != typeof(string))
         {
-            var enumerableInterface = enumerableType
+            // Nullable collections convert to their underlying enumerable contract when boxed.
+            var enumerableInterface = (Nullable.GetUnderlyingType(enumerableType) ?? enumerableType)
                 .GetInterfaces()
                 .FirstOrDefault(type => type.IsGenericType && type.GetGenericTypeDefinition() == typeof(IEnumerable<>));
 

@@ -70,6 +70,8 @@ public sealed partial class ExecutionShapeResolver
 
     private static Type ResolveEnumerableElementType(Type resultType)
     {
+        if (Musoq.Evaluator.Helpers.IntervalValues.SegmentType(resultType) is { } segment)
+            return segment;
         if (resultType.IsArray)
             return resultType.GetElementType()!;
 
