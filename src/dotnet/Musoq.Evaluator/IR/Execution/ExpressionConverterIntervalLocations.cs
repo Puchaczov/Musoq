@@ -12,6 +12,40 @@ public static partial class ExecutionExpressionConverter
     private static Dictionary<MethodInfo, MethodInfo> CreateIntervalLocations()
     {
         Dictionary<MethodInfo, MethodInfo> result = [];
+        Pair<double, bool>(IntervalOperations.FloatingOverlaps, IntervalOperations.FloatingOverlaps);
+        Pair<double, double>(IntervalOperations.FloatingStart, IntervalOperations.FloatingStart);
+        Pair<double, double>(IntervalOperations.FloatingEnd, IntervalOperations.FloatingEnd);
+        Pair<double, double>(IntervalOperations.OverlapDuration, IntervalOperations.OverlapDuration);
+        Register<DateOnly, TimeSpan>(IntervalOperations.OverlapDuration, IntervalOperations.OverlapDuration);
+        Register<TimeOnly, TimeSpan>(IntervalOperations.OverlapDuration, IntervalOperations.OverlapDuration);
+        DurationPair<DateTime, TimeSpan, DateTime>(
+            IntervalOperations.OverlapsDuration,
+            IntervalOperations.OverlapsDuration
+        );
+        DurationPair<DateTime, DateTime, TimeSpan>(
+            IntervalOperations.OverlapsDuration,
+            IntervalOperations.OverlapsDuration
+        );
+        DurationPair<DateTime, TimeSpan, TimeSpan>(
+            IntervalOperations.OverlapsDuration,
+            IntervalOperations.OverlapsDuration
+        );
+        DurationPair<DateTimeOffset, TimeSpan, DateTimeOffset>(
+            IntervalOperations.OverlapsDuration,
+            IntervalOperations.OverlapsDuration
+        );
+        DurationPair<DateTimeOffset, DateTimeOffset, TimeSpan>(
+            IntervalOperations.OverlapsDuration,
+            IntervalOperations.OverlapsDuration
+        );
+        DurationPair<DateTimeOffset, TimeSpan, TimeSpan>(
+            IntervalOperations.OverlapsDuration,
+            IntervalOperations.OverlapsDuration
+        );
+        void DurationPair<T, A, B>(Func<T?, A?, T?, B?, bool?> operation, Func<T?, A?, T?, B?, long, bool?> located)
+            where T : struct
+            where A : struct
+            where B : struct => result.Add(operation.Method, located.Method);
         Register<int, long>(IntervalOperations.OverlapDuration, IntervalOperations.OverlapDuration);
         Register<long, decimal>(IntervalOperations.OverlapDuration, IntervalOperations.OverlapDuration);
         Register<decimal, decimal>(IntervalOperations.OverlapDuration, IntervalOperations.OverlapDuration);

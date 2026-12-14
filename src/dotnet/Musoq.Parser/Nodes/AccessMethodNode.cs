@@ -146,6 +146,8 @@ public class AccessMethodNode : Node
 
     public override string ToString()
     {
+        if (FunctionToken is IntervalPredicateToken && Arguments.Args is [var first, var second])
+            return $"{first} overlaps {second}";
         if (FunctionToken is IntervalPredicateToken && Arguments.Args is [var a, var b, var c, var d])
             return $"({a}, {b}) overlaps ({c}, {d})";
         var alias = !string.IsNullOrWhiteSpace(Alias) ? $"{Alias}." : string.Empty;

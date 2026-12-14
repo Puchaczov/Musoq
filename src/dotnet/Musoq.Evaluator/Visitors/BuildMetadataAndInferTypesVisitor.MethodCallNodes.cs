@@ -8,7 +8,12 @@ public partial class BuildMetadataAndInferTypesVisitor
     public override void Visit(AccessMethodNode node)
     {
         ArgumentNullException.ThrowIfNull(node);
-        if (TryBindInterval(node) || TryBindEnumIntrinsic(node) || TryRejectUnsupportedEnumMethod(node))
+        if (
+            TryBindIntervalValue(node)
+            || TryBindInterval(node)
+            || TryBindEnumIntrinsic(node)
+            || TryRejectUnsupportedEnumMethod(node)
+        )
             return;
 
         VisitAccessMethod(

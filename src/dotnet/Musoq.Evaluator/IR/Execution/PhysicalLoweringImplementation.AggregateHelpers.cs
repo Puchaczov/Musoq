@@ -89,16 +89,10 @@ internal sealed partial class PhysicalLoweringImplementation
     {
         var keyType = Nullable.GetUnderlyingType(type) ?? type;
 
-        return keyType.IsPrimitive
+        return PrimitiveTypeResolver.IsValidQueryExpressionType(keyType)
             || keyType is Musoq.Parser.Nodes.NullNode.NullType
             || keyType == typeof(DBNull)
-            || keyType.IsEnum
-            || keyType == typeof(string)
-            || keyType == typeof(decimal)
-            || keyType == typeof(DateTime)
-            || keyType == typeof(DateTimeOffset)
-            || keyType == typeof(TimeSpan)
-            || keyType == typeof(Guid);
+            || keyType.IsEnum;
     }
 
     private static bool IsUnsupportedTypedAggregateGroupKeyType(Type type)

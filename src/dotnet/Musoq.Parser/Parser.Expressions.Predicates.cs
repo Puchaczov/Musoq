@@ -14,6 +14,8 @@ public partial class Parser
         using var sourceRegion = _sourceCapture?.Begin(Syntax.SyntaxKind.Predicate, Current);
         var expressionStart = Current.Span.Start;
         var node = ComposeArithmeticExpression(0);
+        if (IsIntervalOperator() && IsIntervalOperandStart(_lexer.Peek().TokenType))
+            node = ComposeValueOverlap(node);
 
         while (
             IsEqualityOperator(Current)

@@ -52,7 +52,7 @@ internal sealed class PhysicalPlanningPipeline
         );
         context.CancellationToken.ThrowIfCancellationRequested();
         decisions.AddRange(optimizationResult.Decisions);
-        var inputPlanned = ByteBufferPlanner.Plan(
+        var inputPlanned = PhysicalScalarPlanner.Plan(
             optimizationResult.OptimizedPlan,
             context.SchemaRegistry,
             context.CancellationToken,

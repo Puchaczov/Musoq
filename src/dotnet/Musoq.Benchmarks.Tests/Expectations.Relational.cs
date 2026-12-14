@@ -32,6 +32,59 @@ public static partial class Expectations
                 ]
             )
         );
+        results.Add("B34_FloatingInterval", results["B33_OverlapsFilter"]);
+        results.Add("B34_IntervalValueJoin", results["B33_InequalityOverlap"]);
+        results.Add("B34_IntervalCte", results["B33_OverlapsFilter"]);
+        results.Add("B34_IntervalIntersection", results["B33_OverlapsFilter"]);
+        results.Add(
+            "B34_IntervalCoverage",
+            new(
+                [("Busy", typeof(long?)), ("Peak", typeof(long?))],
+                [
+                    [18L, 2L],
+                ]
+            )
+        );
+        results.Add("B34_UnorderedCoverage", results["B34_IntervalCoverage"]);
+        results.Add(
+            "B34_TemporalDuration",
+            new(
+                [("EventId", typeof(int))],
+                [
+                    [1],
+                ]
+            )
+        );
+        results.Add(
+            "B34_GapExpansion",
+            new(
+                [("GapStart", typeof(int)), ("GapEnd", typeof(int)), ("GapLength", typeof(int))],
+                [
+                    [4, 5, 1],
+                    [8, 9, 1],
+                    [12, 13, 1],
+                ]
+            )
+        );
+        results.Add(
+            "B34_GroupedPeakConcurrency",
+            new(
+                [("Busy", typeof(long?)), ("ActiveProcesses", typeof(long?))],
+                [
+                    [18L, 2L],
+                ]
+            )
+        );
+        results.Add(
+            "B34_IntervalSetCte",
+            new(
+                [("Busy", typeof(long?))],
+                [
+                    [18L],
+                ]
+            )
+        );
+        results.Add("B34_EndpointCte", results["B33_OverlapsFilter"]);
         results.Add(
             "B33_OverlapProjection",
             new(
@@ -61,6 +114,15 @@ public static partial class Expectations
                     [1, 1],
                     [2, 2],
                     [3, 3],
+                ]
+            )
+        );
+        results.Add(
+            "B34_FragmentedCoverage",
+            new(
+                [("Segments", typeof(int?)), ("Busy", typeof(long?))],
+                [
+                    [4, 8L],
                 ]
             )
         );

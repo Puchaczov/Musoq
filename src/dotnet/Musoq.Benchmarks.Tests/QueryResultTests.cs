@@ -12,14 +12,73 @@ public sealed class QueryResultTests
 
     [TestMethod]
     [DynamicData(nameof(Cases))]
-    public void SharedQuery_ReturnsExpectedColumnsAndRows(string id)
+    public void SharedQuery_ReturnsExpectedColumnsAndRows(string id) =>
+        CheckScenario(id, FixtureData.TestSize, Expectations.Get(id));
+
+    [TestMethod]
+    public void GapExpansion_RepeatedPauseLeavesOneLongerGap()
+    {
+        const string id = "B34_GapExpansion";
+        CheckScenario(
+            id,
+            9,
+            Expectations.Get(id) with
+            {
+                Rows =
+                [
+                    [4, 5, 1],
+                    [8, 9, 1],
+                    [12, 13, 1],
+                    [16, 17, 1],
+                    [20, 21, 1],
+                    [24, 25, 1],
+                    [28, 33, 5],
+                ],
+            }
+        );
+    }
+
+    [TestMethod]
+    public void GroupedPeak_OverlappingExecutionsOfOneProcessCountOnce()
+    {
+        const string id = "B34_GroupedPeakConcurrency";
+        CheckScenario(
+            id,
+            3,
+            Expectations.Get(id) with
+            {
+                Rows =
+                [
+                    [14L, 1L],
+                ],
+            }
+        );
+    }
+
+    [TestMethod]
+    public void ShuffledCoverage_MatchesOrderedAcrossChunkBoundary()
+    {
+        foreach (var id in new[] { "B34_IntervalCoverage", "B34_UnorderedCoverage" })
+            CheckScenario(
+                id,
+                4097,
+                Expectations.Get(id) with
+                {
+                    Rows =
+                    [
+                        [16390L, 2L],
+                    ],
+                }
+            );
+    }
+
+    private static void CheckScenario(string id, int count, ExpectedResult expected)
     {
         var scenario = ScenarioCatalog.Get(id);
-        var expected = Expectations.Get(id);
         using var query = InstanceCreator.CompileForExecution(
             scenario.Sql,
             "correctness",
-            FixtureCatalog.Prepare(scenario, FixtureData.TestSize).CreateSchemaProvider(),
+            FixtureCatalog.Prepare(scenario, count).CreateSchemaProvider(),
             BenchmarkLogger.Instance,
             ExecutionSettings.Create(scenario)
         );

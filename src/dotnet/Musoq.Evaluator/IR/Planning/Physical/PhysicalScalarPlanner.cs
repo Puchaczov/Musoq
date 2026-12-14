@@ -11,8 +11,8 @@ using Musoq.Evaluator.IR.Physical.Rewriting;
 
 namespace Musoq.Evaluator.IR.Planning;
 
-/// <summary>Selects byte-buffer execution before physical expressions enter executable lowering.</summary>
-internal static class ByteBufferPlanner
+/// <summary>Plan interval predicates and byte-buffer producers in one physical traversal.</summary>
+internal static class PhysicalScalarPlanner
 {
     internal static PhysicalNode Plan(
         PhysicalNode root,
@@ -21,7 +21,7 @@ internal static class ByteBufferPlanner
         bool planFieldReaders = true
     )
     {
-        var expressions = new ProducerPlanner(cancellationToken);
+        var expressions = new ScalarProducerPlanner(cancellationToken);
         var bounds = registry is null ? null : new BinarySchemaReadBounds(registry, cancellationToken);
         var hasOwnedProjection = false;
         var hasFieldCandidates = false;
@@ -101,7 +101,7 @@ internal static class ByteBufferPlanner
         }
     }
 
-    private sealed class ProducerPlanner(CancellationToken cancellationToken) : IrExpressionRewriter
+    private sealed class ScalarProducerPlanner(CancellationToken cancellationToken) : IrExpressionRewriter
     {
         private int _nextValue;
         private readonly ScalarEvaluationRegion _region = new(
@@ -110,6 +110,9 @@ internal static class ByteBufferPlanner
             false,
             false
         );
+
+        protected override IrExpression VisitBinaryOp(BinaryOp node) =>
+            PositiveIntersectionPlanner.Plan(node) ?? base.VisitBinaryOp(node);
 
         protected override IrExpression VisitMethodCall(MethodCall node)
         {

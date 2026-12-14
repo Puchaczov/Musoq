@@ -2,7 +2,7 @@ using Musoq.Runtime.Exceptions;
 
 namespace Musoq.Runtime.Helpers;
 
-public static class IntervalOperations
+public static partial class IntervalOperations
 {
     public static T? OverlapStart<T>(T? a, T? b, T? c, T? d)
         where T : struct, IComparable<T> => OverlapStart(a, b, c, d, 0);

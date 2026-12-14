@@ -7005,6 +7005,978 @@
     },
     {
       "definition": {
+        "id": "B34_EndpointCte-execution-Table-Large",
+        "scenarioId": "B34_EndpointCte",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "core/7.2.1",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "300001",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_EndpointCte_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_EndpointCte-execution-Table-Medium",
+        "scenarioId": "B34_EndpointCte",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "core/7.2.1",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_EndpointCte_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_EndpointCte-execution-Table-Small",
+        "scenarioId": "B34_EndpointCte",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "core/7.2.1",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_EndpointCte_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_FloatingInterval-execution-Table-Large",
+        "scenarioId": "B34_FloatingInterval",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "core/7.2.1",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "300001",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_FloatingInterval_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_FloatingInterval-execution-Table-Medium",
+        "scenarioId": "B34_FloatingInterval",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "core/7.2.1",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_FloatingInterval_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_FloatingInterval-execution-Table-Small",
+        "scenarioId": "B34_FloatingInterval",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "core/7.2.1",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_FloatingInterval_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_FragmentedCoverage-execution-Table-Large",
+        "scenarioId": "B34_FragmentedCoverage",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "core/7.2.4",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "300001",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_FragmentedCoverage_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_FragmentedCoverage-execution-Table-Medium",
+        "scenarioId": "B34_FragmentedCoverage",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "core/7.2.4",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_FragmentedCoverage_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_FragmentedCoverage-execution-Table-Small",
+        "scenarioId": "B34_FragmentedCoverage",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "core/7.2.4",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_FragmentedCoverage_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_GapExpansion-execution-Table-Large",
+        "scenarioId": "B34_GapExpansion",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "core/7.2.4",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "300001",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_GapExpansion_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_GapExpansion-execution-Table-Medium",
+        "scenarioId": "B34_GapExpansion",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "core/7.2.4",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_GapExpansion_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_GapExpansion-execution-Table-Small",
+        "scenarioId": "B34_GapExpansion",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "core/7.2.4",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_GapExpansion_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_GroupedPeakConcurrency-execution-Table-Large",
+        "scenarioId": "B34_GroupedPeakConcurrency",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "core/7.2.4",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "300001",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_GroupedPeakConcurrency_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_GroupedPeakConcurrency-execution-Table-Medium",
+        "scenarioId": "B34_GroupedPeakConcurrency",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "core/7.2.4",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_GroupedPeakConcurrency_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_GroupedPeakConcurrency-execution-Table-Small",
+        "scenarioId": "B34_GroupedPeakConcurrency",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "core/7.2.4",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_GroupedPeakConcurrency_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_IntervalCoverage-execution-Table-Large",
+        "scenarioId": "B34_IntervalCoverage",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "core/7.2.1",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "300001",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_IntervalCoverage_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_IntervalCoverage-execution-Table-Medium",
+        "scenarioId": "B34_IntervalCoverage",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "core/7.2.1",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_IntervalCoverage_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_IntervalCoverage-execution-Table-Small",
+        "scenarioId": "B34_IntervalCoverage",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "core/7.2.1",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_IntervalCoverage_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_IntervalCte-execution-Table-Large",
+        "scenarioId": "B34_IntervalCte",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "core/7.2.1",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "300001",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_IntervalCte_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_IntervalCte-execution-Table-Medium",
+        "scenarioId": "B34_IntervalCte",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "core/7.2.1",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_IntervalCte_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_IntervalCte-execution-Table-Small",
+        "scenarioId": "B34_IntervalCte",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "core/7.2.1",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_IntervalCte_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_IntervalIntersection-execution-Table-Large",
+        "scenarioId": "B34_IntervalIntersection",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "core/7.2.1",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "300001",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_IntervalIntersection_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_IntervalIntersection-execution-Table-Medium",
+        "scenarioId": "B34_IntervalIntersection",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "core/7.2.1",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_IntervalIntersection_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_IntervalIntersection-execution-Table-Small",
+        "scenarioId": "B34_IntervalIntersection",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "core/7.2.1",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_IntervalIntersection_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_IntervalSetCte-execution-Table-Large",
+        "scenarioId": "B34_IntervalSetCte",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "core/7.2.1",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "300001",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_IntervalSetCte_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_IntervalSetCte-execution-Table-Medium",
+        "scenarioId": "B34_IntervalSetCte",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "core/7.2.1",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_IntervalSetCte_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_IntervalSetCte-execution-Table-Small",
+        "scenarioId": "B34_IntervalSetCte",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "core/7.2.1",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_IntervalSetCte_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_IntervalValueJoin-execution-Table-Large",
+        "scenarioId": "B34_IntervalValueJoin",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "core/7.2.1",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "300001",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_IntervalValueJoin_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_IntervalValueJoin-execution-Table-Medium",
+        "scenarioId": "B34_IntervalValueJoin",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "core/7.2.1",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_IntervalValueJoin_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_IntervalValueJoin-execution-Table-Small",
+        "scenarioId": "B34_IntervalValueJoin",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "core/7.2.1",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_IntervalValueJoin_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_TemporalDuration-execution-Table-Large",
+        "scenarioId": "B34_TemporalDuration",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "core/7.2.1",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N events in repeating groups of four starting 0, 4, 8 and 12 minutes after the Unix epoch, lasting 4, 6, 0 and 6 minutes. Fixed UTC window [4,12) minutes.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals-temporal",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "300001",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_TemporalDuration_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_TemporalDuration-execution-Table-Medium",
+        "scenarioId": "B34_TemporalDuration",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "core/7.2.1",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N events in repeating groups of four starting 0, 4, 8 and 12 minutes after the Unix epoch, lasting 4, 6, 0 and 6 minutes. Fixed UTC window [4,12) minutes.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals-temporal",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_TemporalDuration_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_TemporalDuration-execution-Table-Small",
+        "scenarioId": "B34_TemporalDuration",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "core/7.2.1",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N events in repeating groups of four starting 0, 4, 8 and 12 minutes after the Unix epoch, lasting 4, 6, 0 and 6 minutes. Fixed UTC window [4,12) minutes.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals-temporal",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_TemporalDuration_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_UnorderedCoverage-execution-Table-Large",
+        "scenarioId": "B34_UnorderedCoverage",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "core/7.2.4",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1. Executions are deterministically shuffled.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals-unordered",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "300001",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_UnorderedCoverage_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_UnorderedCoverage-execution-Table-Medium",
+        "scenarioId": "B34_UnorderedCoverage",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "core/7.2.4",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1. Executions are deterministically shuffled.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals-unordered",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_UnorderedCoverage_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B34_UnorderedCoverage-execution-Table-Small",
+        "scenarioId": "B34_UnorderedCoverage",
+        "category": "Relational",
+        "phase": "execution",
+        "resultApi": "Table",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "core/7.2.4",
+        "consumption": "Enumerate every row and consume typed projected values; dispose table results.",
+        "jobSettings": "",
+        "distribution": "N executions at 4*i lasting 6 ticks. N pauses at 4*i\u002B1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1. Executions are deterministically shuffled.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "default",
+          "fixtureId": "intervals-unordered",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B34_UnorderedCoverage_BenchmarkTable.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
         "id": "X01_SalesReporting-execution-Table-Large",
         "scenarioId": "X01_SalesReporting",
         "category": "Composed",

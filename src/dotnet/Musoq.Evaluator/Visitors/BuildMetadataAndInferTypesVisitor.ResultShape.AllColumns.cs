@@ -3,7 +3,6 @@ using System.Linq;
 using Musoq.Evaluator.Exceptions;
 using Musoq.Evaluator.Utils.Symbols;
 using Musoq.Parser.Nodes;
-using Musoq.Runtime.Exceptions;
 using Musoq.Runtime.Tables;
 using Musoq.Schema;
 

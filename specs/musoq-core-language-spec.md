@@ -83,7 +83,7 @@ Musoq implements a subset of SQL with several extensions:
 | SEMI JOIN / ANTI JOIN | Common relational algebra extension | Supported as left-sided existence and non-existence joins |
 | Recursive CTEs | Supported in many dialects | Supported with `WITH RECURSIVE`; recursive members have documented operator restrictions (see §14.9) |
 | Subqueries in FROM | Supported | Supported as derived tables; plain derived tables are independent and correlation requires `CROSS APPLY` / `OUTER APPLY` |
-| `OVERLAPS` | Temporal intervals | Half-open numeric and temporal intervals (§7.2.1) |
+| `OVERLAPS` | Temporal intervals | Half-open numeric and temporal pairs or interval values (§7.2.1–2) |
 | `BETWEEN` operator | Supported | Supported — `x BETWEEN a AND b` is equivalent to `x >= a AND x <= b` |
 | `ORDER BY` position | `ORDER BY 1` | **Not supported** — use column names or expressions |
 | ASOF JOIN | Not standard | Supported — nearest-match join on an ordered column |
@@ -2210,13 +2210,24 @@ existing meaning. The engine supplies the helper when no datasource overload
 matches. The `OVERLAPS` predicate always uses the language rules above.
 
 If any endpoint is `NULL`, all four operations return `NULL`. A filter keeps
-only true results. Use one temporal type throughout (`DateTime`, `DateTimeOffset`
-or `TimeSpan`) or exact numbers. Temporal durations are `TimeSpan` values.
+only true results. Use one temporal type throughout (`DateTime`, `DateTimeOffset`,
+`TimeSpan`, `DateOnly` or `TimeOnly`), exact numbers, or finite floating-point
+numbers. `Single` endpoints widen to `Double`. Floating-point comparisons use
+the represented values without a tolerance and produce `Double` boundaries
+and durations. Convert explicitly before mixing exact and approximate numbers.
+Temporal durations are `TimeSpan` values. Each `DateOnly` day counts as 24 hours.
+For a `TimeOnly` range crossing midnight, split the range or supply dates.
 `DateTimeOffset` compares instants. Integral endpoints up to 32 bits produce
 an `Int64` duration. Including a 64-bit integer or a decimal produces a decimal
 duration. Numeric boundaries use a common type of `Int32`, `Int64` (including
 `UInt32` inputs) or decimal (including `UInt64` inputs). Results are nullable.
-Use explicit conversion for text, floating-point inputs or mixed temporal types.
+Convert text or mixed temporal endpoint types explicitly.
+
+Either side of `OVERLAPS` can also be a `(timestamp, duration)` pair with a
+`DateTime` or `DateTimeOffset` and a nonnegative `TimeSpan`. The two sides
+must use the same timestamp type. A zero duration is empty. Two `TimeSpan`
+values still denote endpoints. Unlike PostgreSQL, Musoq rejects reversed
+bounds and treats equal temporal endpoints as empty.
 
 - `MQ2049` locates a malformed interval pair. Supply two endpoints on each side.
 - `MQ3007` indicates incompatible endpoints or four untyped NULLs. Supply a
@@ -2230,6 +2241,80 @@ Use explicit conversion for text, floating-point inputs or mixed temporal types.
 - Diagnostic-aware compilation can warn about a provably empty or disjoint
   intersection (`MQ5011`) or a NULL endpoint (`MQ5017`). These warnings
   permit execution.
+
+#### 7.2.2 Interval values
+
+`Interval(start, end)` constructs a half-open interval. A missing endpoint
+produces NULL. Equal endpoints retain their position and describe an empty
+interval. Reversed endpoints are errors. Use `IntervalStart(i)`, `IntervalEnd(i)`,
+`Duration(i)` and `IsEmpty(i)` to inspect a value.
+
+`IntervalContains(i, point)` includes the lower edge and excludes the upper
+edge. `IntervalContains(i, other)` tests whether every point of the second
+interval is covered by the first. Every known interval contains an empty
+interval. `i OVERLAPS j` requires a positive intersection. You can also use
+an endpoint pair on one side. Use matching endpoint types for constructed
+values. Convert endpoints before construction when domains differ.
+
+#### 7.2.3 Interval algebra
+
+Use `Intersection(a,b)` for shared coverage, `IntervalUnion(a,b)` for combined
+coverage, `Difference(a,b)` for the part of a outside b, and
+`SymmetricDifference(a,b)` for points covered by exactly one operand.
+NULL inputs propagate NULL. Intersection of two single intervals returns
+one interval, empty at the later start for disjoint inputs. Other operations
+return an interval set. Set inputs also produce sets.
+
+An interval set contains sorted nonempty segments. Touching segments merge.
+`IntervalCount(s)` counts segments. `Duration(s)` adds their lengths without
+double-counting coverage. Use `IsEmpty(s)` to check for no coverage.
+
+#### 7.2.4 Interval aggregates
+
+`IntervalUnion(i)` merges the intervals in a group into an interval set.
+`CoveredDuration(i)` measures that coverage without counting overlaps twice.
+`PeakConcurrency(i)` counts the largest number active at once. Duplicates
+count separately for concurrency. An interval ending where another begins
+is already inactive at that point.
+
+All three aggregates ignore NULL inputs. No known inputs produce NULL.
+Known empty intervals alone produce an empty set, zero length and zero peak.
+Use aggregate `FILTER` to restrict the rows contributing to each measure.
+
+Project an interval set from a CTE to reuse it in a later query block.
+For example, after computing `IntervalUnion(Period) as Occupied`, use
+`Difference(ObservationWindow, Occupied)` to find gaps. Project the result
+as `Missing` and use `CROSS APPLY g.Missing s` to read `s.Start` and `s.End`.
+`OUTER APPLY` also retains parents with NULL or empty coverage.
+
+Each aggregate also accepts interval sets. For example, compute a union
+per process and then use `PeakConcurrency(Occupied)` per host to count
+simultaneously active processes. Overlapping observations within a process
+contribute once because the first aggregation merged them.
+
+The following query measures activity in the observation window `[0, 10)`.
+
+```sql
+with Work as (
+    select v.Id, Interval(v.Lo, v.Hi) as Period
+    from values { (Id:1, Lo:1, Hi:5), (Id:1, Lo:3, Hi:7), (Id:1, Lo:9, Hi:10) } v
+)
+select w.Id, CoveredDuration(w.Period) as Busy,
+       PeakConcurrency(w.Period) as Peak,
+       Duration(Difference(Interval(0, 10), IntervalUnion(w.Period))) as Idle
+from Work w
+group by w.Id
+```
+
+The three rows cover `[1, 7)` and `[9, 10)`, giving 7 busy units and 3 idle
+units. Two rows are active at once during `[3, 5)`. If rows can extend
+outside the window, use `Intersection(Interval(v.Lo, v.Hi), Interval(0, 10))`
+as `Period` to restrict all three measures to the window.
+
+Use the same clock, file revision or coordinate system on both sides of
+a comparison. A CTE can carry an interval to another query block in the same
+statement. For clients that accept only scalar boundaries, project
+`IntervalStart(Period)` and `IntervalEnd(Period)` in the final query.
 
 ### 7.3 Logical Operators
 
@@ -6099,6 +6184,11 @@ select * from p    -- expands to the source column names, for example City, Coun
 
 ### 14.5 CTE with Aggregation
 
+An interval projected as a single column keeps its endpoint type through
+CTEs and derived tables. Grouping and DISTINCT compare both boundaries.
+Use `ORDER BY IntervalStart(Period)`, `IntervalEnd(Period)` or
+`Duration(Period)` to specify which property determines order.
+
 ```sql
 with summary as (
     select Country, Sum(Population) from values {
@@ -7747,8 +7837,9 @@ expression     ::= or_expr
 or_expr        ::= and_expr {OR and_expr}
 and_expr       ::= not_expr {AND not_expr}
 not_expr       ::= [NOT] comparison
+interval_operand ::= '(' expression ',' expression ')' | coalesce_expr
 comparison     ::= coalesce_expr [comp_op coalesce_expr]
-                 | '(' expression ',' expression ')' OVERLAPS '(' expression ',' expression ')'
+                 | interval_operand OVERLAPS interval_operand
                  | coalesce_expr IS [NOT] NULL
                  | coalesce_expr IS [NOT] DISTINCT FROM coalesce_expr
                  | identifier IS PRESENT

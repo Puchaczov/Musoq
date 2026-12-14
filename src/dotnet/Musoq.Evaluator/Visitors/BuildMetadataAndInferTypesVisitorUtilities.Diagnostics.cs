@@ -8,7 +8,6 @@ using Musoq.Evaluator.TemporarySchemas;
 using Musoq.Parser;
 using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Nodes;
-using Musoq.Runtime.Exceptions;
 using Musoq.Runtime.Tables;
 using Musoq.Schema;
 

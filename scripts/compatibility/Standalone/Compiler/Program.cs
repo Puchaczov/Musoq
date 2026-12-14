@@ -42,6 +42,18 @@ string[] ids =
     "B23_StructuredInput",
     "B27_BinaryHeader",
     "B31_TextCaptures",
+    "B34_FloatingInterval",
+    "B34_IntervalValueJoin",
+    "B34_IntervalCte",
+    "B34_IntervalIntersection",
+    "B34_IntervalCoverage",
+    "B34_UnorderedCoverage",
+    "B34_TemporalDuration",
+    "B34_GapExpansion",
+    "B34_GroupedPeakConcurrency",
+    "B34_IntervalSetCte",
+    "B34_EndpointCte",
+    "B34_FragmentedCoverage",
 ];
 var cases = ids.ToDictionary(id => id, id => ScenarioCatalog.Get(id).Sql);
 cases.Add("MissingParameter", "param(requiredId: int) select r.Id as Id from bench.rows() r where r.Id = $requiredId");

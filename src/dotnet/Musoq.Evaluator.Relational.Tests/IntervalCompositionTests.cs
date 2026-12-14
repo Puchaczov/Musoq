@@ -25,6 +25,345 @@ public sealed class IntervalCompositionTests : BasicEntityTestBase
         };
 
     [TestMethod]
+    public void IntervalSurvivesFiveCtesAndTwoConsumers()
+    {
+        Check(
+            $"""
+            with A as (select v.Id as Id, Interval(v.Lo,v.Hi) as Period from {Source} v),
+            B as (select * from A),
+            C as (select b.Id, b.Period from B b),
+            D as (select c.* from C c),
+            E as (select * from D)
+            select x.Id,y.Id,Duration(x.Period) as Width
+            from E x inner join E y on x.Period overlaps y.Period
+            order by x.Id,y.Id
+            """,
+            [1, 1, 3L],
+            [1, 2, 3L],
+            [2, 1, 2L],
+            [2, 2, 2L],
+            [3, 3, 2L]
+        );
+    }
+
+    [TestMethod]
+    public void NullableIntervalsSurviveDerivedTableAndOuterJoin()
+    {
+        Check(
+            $"""
+            select a.Id,Duration(b.Period) as Width
+            from {Source} a
+            left outer join (select x.Id,Interval(x.Lo,x.Hi) as Period from {Source} x) b
+                on a.Id=b.Id and b.Id<>2
+            order by a.Id
+            """,
+            [1, 3L],
+            [2, null],
+            [3, 2L],
+            [4, 0L],
+            [5, null]
+        );
+    }
+
+    [TestMethod]
+    public void IntervalWindowAndCorrelatedQueryPreservePartitions()
+    {
+        Check(
+            """
+            with Items as (select v.Id, Interval(v.Lo,v.Hi) as Period from values {
+               (Id:1,Lo:1,Hi:3),(Id:2,Lo:1,Hi:3),(Id:3,Lo:3,Hi:4)
+            } v)
+            select a.Id, RowNumber() over (partition by a.Period order by a.Id) as Seq,
+                Duration((select b.Period from Items b where b.Id=a.Id)) as Length
+            from Items a order by a.Id
+            """,
+            [1, 1L, 2L],
+            [2, 2L, 2L],
+            [3, 1L, 1L]
+        );
+    }
+
+    [TestMethod]
+    public void IntervalOrderDiagnosticSuggestsBoundaries()
+    {
+        var result = InstanceCreator.CompileWithDiagnostics(
+            "select x.Id from values { (Id:1) } x order by Interval(x.Id,4)",
+            Guid.NewGuid().ToString(),
+            new SpecStressAliasedCoupledSchemaProvider(),
+            LoggerResolver,
+            TestCompilationOptions
+        );
+        using var compiled = result.CompiledQuery;
+        Assert.IsFalse(result.Succeeded);
+        Assert.IsTrue(
+            result.Errors.Any(e =>
+                e.CodeString == "MQ3007" && e.Message.Contains("IntervalStart", StringComparison.Ordinal)
+            )
+        );
+    }
+
+    [TestMethod]
+    public void CompiledArtifactPreservesCteInterval()
+    {
+        const string sql =
+            "with periods as (select Interval(v.Id,5) as Period from values { (Id:2) } v) select p.Period from periods p";
+        var source = new SpecStressAliasedCoupledSchemaProvider();
+        var build = InstanceCreator.CompileArtifactWithDiagnostics(
+            sql,
+            Guid.NewGuid().ToString(),
+            source,
+            LoggerResolver
+        );
+        Assert.IsTrue(build.Succeeded, string.Join(" ", build.Errors));
+        var loaded = InstanceCreator.CreateExecutableFromArtifactWithDiagnostics(
+            sql,
+            build.Artifact!,
+            source,
+            LoggerResolver
+        );
+        using var query = loaded.CompiledQuery;
+        Assert.IsTrue(loaded.Succeeded, string.Join(" ", loaded.Errors));
+        using var table = query!.Run();
+        TableMaterializationTestHelper.AssertRowsInOrder(
+            table,
+            new object?[] { new Musoq.Plugins.Interval<int>(2, 5) }
+        );
+    }
+
+    [TestMethod]
+    public void DifferenceExpandsToTypedSegments()
+    {
+        Check(
+            """
+            with Parts as (select Difference(Interval(x.Id,8),Interval(3,5)) as Pieces from values { (Id:1) } x)
+            select s.Start as Lo,s.End as Hi from Parts p cross apply p.Pieces s order by s.Start
+            """,
+            [1, 3],
+            [5, 8]
+        );
+    }
+
+    [TestMethod]
+    public void AggregateUnionMergesTouchingSegmentsAndPeakCountsDuplicates()
+    {
+        Check(
+            """
+            with Items as (select v.Id, Interval(v.Lo,v.Hi) as Period from values {
+                (Id:1,Lo:3,Hi:6),(Id:1,Lo:1,Hi:3),(Id:1,Lo:1,Hi:3),
+                (Id:2,Lo:1,Hi:1),(Id:3,Lo:null,Hi:2),(Id:1,Lo:9,Hi:10)
+            } v)
+            select a.Id,CoveredDuration(a.Period) as Busy,PeakConcurrency(a.Period) as Peak,
+                Duration(IntervalUnion(a.Period)) as Total,IntervalCount(IntervalUnion(a.Period)) as Segments
+            from Items a group by a.Id order by a.Id
+            """,
+            [1, 6L, 2L, 6L, 2],
+            [2, 0L, 0L, 0L, 0],
+            [3, null, null, null, null]
+        );
+    }
+
+    [TestMethod]
+    public void AggregateFilterPrecedesIntervalConstruction()
+    {
+        Check(
+            """
+            select CoveredDuration(Interval(v.Lo,v.Hi)) filter (where v.Lo<v.Hi) as Busy,
+                   PeakConcurrency(Interval(v.Lo,v.Hi)) filter (where v.Lo<v.Hi) as Peak
+            from values { (Lo:1,Hi:4),(Lo:3,Hi:6),(Lo:6,Hi:5) } v
+            """,
+            new object?[] { 5L, 2L }
+        );
+    }
+
+    [TestMethod]
+    public void AggregateCoverageUsesTemporalUnits()
+    {
+        Check(
+            """
+            select CoveredDuration(Interval(ToDateTime('2025-01-01'),ToDateTime('2025-01-02'))) as Busy
+            from values { (Id:1),(Id:2) } v
+            """,
+            new object?[] { TimeSpan.FromDays(1) }
+        );
+    }
+
+    [TestMethod]
+    public void ReusedCoverageAndGapSegmentsHaveIndependentReaders()
+    {
+        Check(
+            """
+            with Items as (
+                select v.Id,Interval(v.Lo,v.Hi) as Period from values {
+                    (Id:1,Lo:1,Hi:3),(Id:1,Lo:3,Hi:5),(Id:1,Lo:6,Hi:8),(Id:2,Lo:0,Hi:10)
+                } v
+            ), Coverage as (
+                select i.Id,IntervalUnion(i.Period) as Occupied from Items i group by i.Id
+            ), Gaps as (
+                select c.Id,Difference(Interval(0,10),c.Occupied) as Missing from Coverage c
+            )
+            select g.Id,s.Start as Lo,s.End as Hi,Duration(g.Missing) as MissingBytes,IntervalCount(c.Occupied) as Sections
+            from Gaps g inner join Coverage c on g.Id=c.Id
+            outer apply g.Missing s order by g.Id,s.Start
+            """,
+            [1, 0, 1, 4L, 2],
+            [1, 5, 6, 4L, 2],
+            [1, 8, 10, 4L, 2],
+            [2, null, null, 0L, 1]
+        );
+    }
+
+    [TestMethod]
+    public void OverlappingObservationsDoNotDoubleCountSharedTime()
+    {
+        Check(
+            """
+            with Requests as (select r.Id,Interval(r.Lo,r.Hi) as Period from values { (Id:1,Lo:2,Hi:9) } r),
+            Pauses as (select Interval(g.Lo,g.Hi) as Period from values { (Lo:0,Hi:5),(Lo:3,Hi:6),(Lo:7,Hi:10) } g),
+            Shared as (select r.Id,Intersection(r.Period,g.Period) as Pause
+               from Requests r inner join Pauses g on r.Period overlaps g.Period)
+            select s.Id,CoveredDuration(s.Pause) as Busy,PeakConcurrency(s.Pause) as Peak
+            from Shared s group by s.Id
+            """,
+            new object?[] { 1, 6L, 2L }
+        );
+    }
+
+    [TestMethod]
+    public void DistinctSetsUseStructuralEqualityAcrossQueryBranches()
+    {
+        Check(
+            """
+            with Sets as (
+               select IntervalUnion(Interval(0,2),Interval(3,5)) as Region from values { (Id:1) } a
+               union all
+               select Difference(Interval(0,5),Interval(2,3)) as Region from values { (Id:2) } b
+            )
+            select Duration(s.Region) as Length,Count(*) as Copies from Sets s group by s.Region
+            """,
+            new object?[] { 4L, 2L }
+        );
+    }
+
+    [TestMethod]
+    public void EmptyAndNullSetsPreserveParentsInOuterApply()
+    {
+        Check(
+            """
+            with Sets as (select a.Id,Difference(Interval(a.Lo,5),Interval(0,5)) as Pieces
+              from values { (Id:1,Lo:1),(Id:2,Lo:null) } a)
+            select x.Id,IntervalCount(x.Pieces) as N,s.Start as Lo from Sets x outer apply x.Pieces s order by x.Id
+            """,
+            [1, 0, null],
+            [2, null, null]
+        );
+    }
+
+    [TestMethod]
+    public void RecursiveSetDifferenceReachesEmptyFrontier()
+    {
+        Check(
+            """
+            with recursive Slots(N,Remaining) as (
+                select v.Id, IntervalUnion(Interval(0,1),Interval(1,3)) from values { (Id:0) } v
+                union all
+                select s.N+1,Difference(s.Remaining,Interval(s.N,s.N+1)) from Slots s where s.N<3
+            )
+            select t.N,Duration(t.Remaining) as Remaining from Slots t order by t.N
+            """,
+            [0, 3L],
+            [1, 2L],
+            [2, 1L],
+            [3, 0L]
+        );
+    }
+
+    [TestMethod]
+    public void ProcessCoverageRollsUpToHostCoverageWithoutDoubleCounting()
+    {
+        Check(
+            """
+            with Processes as (
+                select x.Host,x.Pid,IntervalUnion(Interval(x.Lo,x.Hi)) as Occupied
+                from values { (Host:1,Pid:1,Lo:1,Hi:5),(Host:1,Pid:1,Lo:2,Hi:4),
+                    (Host:1,Pid:2,Lo:3,Hi:7),(Host:2,Pid:3,Lo:1,Hi:1) } x
+                group by x.Host,x.Pid
+            )
+            select p.Host,CoveredDuration(p.Occupied) as Busy,PeakConcurrency(p.Occupied) as ActiveProcesses,
+                   Duration(IntervalUnion(p.Occupied)) as Merged
+            from Processes p group by p.Host order by p.Host
+            """,
+            [1, 6L, 2L, 6L],
+            [2, 0L, 0L, 0L]
+        );
+    }
+
+    [TestMethod]
+    public void SegmentOrdinalityFollowsAscendingCoverage()
+    {
+        Check(
+            """
+            with Parts as (select IntervalUnion(Interval(4,6),Interval(1,2)) as Pieces from values { (Id:1) } v)
+            select x.Ordinal,x.Start from Parts p cross apply p.Pieces x with ordinality order by x.Ordinal
+            """,
+            [0, 1],
+            [1, 4]
+        );
+    }
+
+    [TestMethod]
+    public void GroupingUsesStructuralIntervalEquality()
+    {
+        Check(
+            """
+            with Periods as (
+                select Interval(v.Lo,v.Hi) as Period
+                from values { (Lo:1,Hi:3),(Lo:1,Hi:3),(Lo:2,Hi:5) } v
+            )
+            select IntervalStart(p.Period) as Lo,Count(*) as N
+            from Periods p group by p.Period order by IntervalStart(p.Period)
+            """,
+            [1, 2L],
+            [2, 1L]
+        );
+    }
+
+    [TestMethod]
+    public void RecursiveFrontierPreservesIntervalType()
+    {
+        Check(
+            """
+            with recursive Slots(N,Period) as (
+                select v.Id, Interval(0,2) from values { (Id:1) } v
+                union all
+                select s.N+1, Interval(IntervalEnd(s.Period),IntervalEnd(s.Period)+2)
+                from Slots s where s.N<3
+            )
+            select t.N,IntervalStart(t.Period) from Slots t order by t.N
+            """,
+            [1, 0],
+            [2, 2],
+            [3, 4]
+        );
+    }
+
+    [TestMethod]
+    public void CteUnionDistinctAndCaseRetainTypedNulls()
+    {
+        Check(
+            """
+            with Periods as (
+                select case when a.Id=1 then Interval(1,3) else null end as Period from values { (Id:1),(Id:2) } a
+                union all
+                select Interval(1,3) as Period from values { (Id:1) } b
+            )
+            select distinct Duration(p.Period) as D from Periods p order by D
+            """,
+            [null],
+            [2L]
+        );
+    }
+
+    [TestMethod]
     public void LetCteAndPagination_ShouldReuseBoundValues()
     {
         Check(
@@ -454,6 +793,54 @@ public sealed class IntervalCompositionTests : BasicEntityTestBase
             "select a.Id,OverlapDuration(a.Id,a.Id+2,1,4) as D from #A.Entities() a order by D desc,a.Id skip 1 take 1",
             new object?[] { 2, 2L }
         );
+    }
+
+    [TestMethod]
+    public void ObservationWindowShouldReportCoveredTimePeakAndGaps()
+    {
+        Check(
+            """
+            with Work as (
+                select v.Id, Interval(v.Lo, v.Hi) as Period
+                from values { (Id:1, Lo:1, Hi:5), (Id:1, Lo:3, Hi:7), (Id:1, Lo:9, Hi:10) } v
+            )
+            select w.Id, CoveredDuration(w.Period) as Busy,
+                   PeakConcurrency(w.Period) as Peak,
+                   Duration(Difference(Interval(0, 10), IntervalUnion(w.Period))) as Idle
+            from Work w
+            group by w.Id
+            """,
+            new object?[] { 1, 7L, 2L, 3L }
+        );
+    }
+
+    [TestMethod]
+    public void OverlappingTextEditsShouldCountEachChangedByteOncePerBinarySection()
+    {
+        const string sql = """
+            binary Section { Lo: byte, Hi: byte };
+            text Edit { Lo: chars[1], Hi: chars[1] };
+            with Sections as (
+                select r.Id, Interval(s.Lo,s.Hi) as Region
+                from values { (Id:1,Data:'0004'),(Id:2,Data:'0306'),(Id:3,Data:'0608') } r
+                cross apply Interpret<Section>(FromHexToBytes(r.Data)) s
+            ), Changes as (
+                select Interval(ToInt32(e.Lo),ToInt32(e.Hi)) as Region
+                from values { (S:'24'),(S:'35') } r cross apply Parse<Edit>(r.S) e
+            )
+            select a.Id,CoveredDuration(Intersection(a.Region,b.Region)) as ChangedBytes
+            from Sections a inner join Changes b on a.Region overlaps b.Region
+            group by a.Id order by a.Id
+            """;
+        using var compiled = InstanceCreator.CompileForExecution(
+            sql,
+            Guid.NewGuid().ToString(),
+            new Components.TestSchemaProvider(),
+            LoggerResolver,
+            TestCompilationOptions
+        );
+        using var result = compiled.Run();
+        TableMaterializationTestHelper.AssertRowsInOrder(result, [1, 2L], [2, 2L]);
     }
 
     [TestMethod]
