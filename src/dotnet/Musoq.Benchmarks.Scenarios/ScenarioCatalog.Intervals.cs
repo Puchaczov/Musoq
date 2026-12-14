@@ -160,7 +160,7 @@ public static partial class ScenarioCatalog
             "core/7.2.1",
             FixtureId: "intervals"
         );
-        yield return new(
+        var coverage = new Scenario(
             "B34_IntervalCoverage",
             "Relational",
             "Measure merged coverage and simultaneous activity.",
@@ -170,6 +170,58 @@ public static partial class ScenarioCatalog
             from bench.executions() q
             """,
             "core/7.2.1",
+            FixtureId: "intervals"
+        );
+        yield return coverage;
+        yield return coverage with
+        {
+            Id = "B34_UnorderedCoverage",
+            Description = "Measure coverage and concurrent activity for out-of-order executions.",
+            FixtureId = "intervals-unordered",
+            Specification = "core/7.2.4",
+        };
+        yield return new(
+            "B34_TemporalDuration",
+            "Relational",
+            "Find events active during a UTC observation window using elapsed times.",
+            """
+            select e.Id as EventId from bench.events() e
+            where (e.Started,e.Elapsed) overlaps (e.WindowStart,e.WindowEnd)
+            """,
+            "core/7.2.1",
+            Ordered: false,
+            FixtureId: "intervals-temporal"
+        );
+        yield return new(
+            "B34_GapExpansion",
+            "Relational",
+            "List gaps between pauses inside the observed time span.",
+            """
+            with Gaps as (
+                select Difference(Interval(Min(p.StartTime),Max(p.EndTime)),
+                    IntervalUnion(Interval(p.StartTime,p.EndTime))) as Missing
+                from bench.pauses() p
+            )
+            select s.Start as GapStart,s.End as GapEnd,s.End-s.Start as GapLength
+            from Gaps g cross apply g.Missing s
+            """,
+            "core/7.2.4",
+            Ordered: false,
+            FixtureId: "intervals"
+        );
+        yield return new(
+            "B34_GroupedPeakConcurrency",
+            "Relational",
+            "Measure busy time and peak active processes after merging each process's executions.",
+            """
+            with Processes as (
+                select q.ProcessId,IntervalUnion(Interval(q.StartTime,q.EndTime)) as Occupied
+                from bench.executions() q group by q.ProcessId
+            )
+            select CoveredDuration(p.Occupied) as Busy,PeakConcurrency(p.Occupied) as ActiveProcesses
+            from Processes p
+            """,
+            "core/7.2.4",
             FixtureId: "intervals"
         );
         yield return new(

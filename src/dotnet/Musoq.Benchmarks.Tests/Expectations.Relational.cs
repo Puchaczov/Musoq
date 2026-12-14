@@ -45,6 +45,36 @@ public static partial class Expectations
                 ]
             )
         );
+        results.Add("B34_UnorderedCoverage", results["B34_IntervalCoverage"]);
+        results.Add(
+            "B34_TemporalDuration",
+            new(
+                [("EventId", typeof(int))],
+                [
+                    [1],
+                ]
+            )
+        );
+        results.Add(
+            "B34_GapExpansion",
+            new(
+                [("GapStart", typeof(int)), ("GapEnd", typeof(int)), ("GapLength", typeof(int))],
+                [
+                    [4, 5, 1],
+                    [8, 9, 1],
+                    [12, 13, 1],
+                ]
+            )
+        );
+        results.Add(
+            "B34_GroupedPeakConcurrency",
+            new(
+                [("Busy", typeof(long?)), ("ActiveProcesses", typeof(long?))],
+                [
+                    [18L, 2L],
+                ]
+            )
+        );
         results.Add(
             "B34_IntervalSetCte",
             new(

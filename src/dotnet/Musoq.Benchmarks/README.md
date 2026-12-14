@@ -1,6 +1,6 @@
 # Musoq.Benchmarks
 
-The complete catalog has **100 SQL scenarios / 327 canonical cases**, initially all active.
+The complete catalog has **104 SQL scenarios / 339 canonical cases**, initially all active.
 
 The suite measures 34 feature families and ten composed pipelines. Results are individual elapsed times
 and allocations, with separate execution, first-compilation, warmed-compilation, artifact-load and typed-output
@@ -82,6 +82,11 @@ filtering, interval values, algebra and aggregates. Compare `B34_IntervalCte`
 with `B34_EndpointCte` to isolate the cost of passing one interval through a
 CTE instead of two columns. `B34_FragmentedCoverage` keeps every segment
 disjoint to expose allocation growth as coverage becomes fragmented.
+Compare `B34_UnorderedCoverage` with `B34_IntervalCoverage` to measure the
+cost of shuffled input. `B34_TemporalDuration` filters timestamp and duration
+pairs. `B34_GapExpansion` returns the gaps between pauses, while
+`B34_GroupedPeakConcurrency` counts simultaneous processes after merging
+each process's execution intervals.
 Compare `B33_InequalityOverlap` with `B33_OverlapsJoin` for the same nonempty
 pairs. The remaining cases cover a process partition, point lookup, a fixed
 filter window, intersection projections, containment and bounded distance.

@@ -10,6 +10,17 @@ public static class FixtureCatalog
     >(StringComparer.Ordinal)
     {
         ["intervals"] = new(IntervalFixture.Prepare, StandardFixture.Requirements, IntervalFixture.Distribution),
+        ["intervals-unordered"] = new(
+            IntervalFixture.PrepareUnordered,
+            StandardFixture.Requirements,
+            scenario => IntervalFixture.Distribution(scenario) + " Executions are deterministically shuffled."
+        ),
+        ["intervals-temporal"] = new(
+            TemporalIntervalFixture.Prepare,
+            StandardFixture.Requirements,
+            _ =>
+                "N events in repeating groups of four starting 0, 4, 8 and 12 minutes after the Unix epoch, lasting 4, 6, 0 and 6 minutes. Fixed UTC window [4,12) minutes."
+        ),
         ["standard"] = new(StandardFixture.Prepare, StandardFixture.Requirements, StandardDataProfiles.Distribution),
         ["execution-plans"] = new(
             ExecutionPlanScenarios.Prepare,

@@ -13,9 +13,19 @@ internal static class IntervalFixture
     internal static string Distribution(Scenario scenario) =>
         "N executions at 4*i lasting 6 ticks. N pauses at 4*i+1 lasting 3 ticks. Every eighth pause repeats the preceding range. Three of four observations share process 0, the fourth uses process 1.";
 
-    internal static PreparedFixture Prepare(Scenario scenario, int count)
+    internal static PreparedFixture Prepare(Scenario scenario, int count) =>
+        Prepare(scenario, count, Enumerable.Range(0, count).Select(id => Observation(id, false)));
+
+    internal static PreparedFixture PrepareUnordered(Scenario scenario, int count)
     {
-        var executions = new IntervalRows(Enumerable.Range(0, count).Select(id => Observation(id, false)));
+        var observations = Enumerable.Range(0, count).Select(id => Observation(id, false)).ToArray();
+        StandardDataProfiles.Shuffle(observations);
+        return Prepare(scenario, count, observations);
+    }
+
+    private static PreparedFixture Prepare(Scenario scenario, int count, IEnumerable<IntervalObservation> observations)
+    {
+        var executions = new IntervalRows(observations);
         var pauses = new IntervalRows(Enumerable.Range(0, count).Select(id => Observation(id, true)));
         return new(
             scenario,
@@ -32,7 +42,7 @@ internal static class IntervalFixture
         return new(id, slot % 4 == 3 ? 1 : 0, start, checked(start + (pause ? 3 : 6)));
     }
 
-    private sealed class Provider(IntervalSchema source) : ISchemaProvider
+    internal sealed class Provider(ISchema source) : ISchemaProvider
     {
         public ISchema GetSchema(string schema) =>
             schema.TrimStart('#').Equals("bench", StringComparison.OrdinalIgnoreCase)
@@ -49,7 +59,7 @@ public sealed class IntervalRows(IEnumerable<IntervalObservation> observations) 
 
 public sealed class IntervalSchema(IntervalRows executions, IntervalRows pauses) : SchemaBase("bench", CreateLibrary())
 {
-    private static MethodsAggregator CreateLibrary()
+    internal static MethodsAggregator CreateLibrary()
     {
         var methods = new MethodsManager();
         methods.RegisterLibraries(new LibraryBase());
