@@ -37,6 +37,15 @@ public static partial class Expectations
         results.Add("B34_IntervalCte", results["B33_OverlapsFilter"]);
         results.Add("B34_IntervalIntersection", results["B33_OverlapsFilter"]);
         results.Add(
+            "B34_IntervalCoverage",
+            new(
+                [("Busy", typeof(long?)), ("Peak", typeof(long?))],
+                [
+                    [18L, 2L],
+                ]
+            )
+        );
+        results.Add(
             "B33_OverlapProjection",
             new(
                 [

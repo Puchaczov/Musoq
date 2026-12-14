@@ -2269,6 +2269,18 @@ An interval set contains sorted nonempty segments. Touching segments merge.
 `IntervalCount(s)` counts segments. `Duration(s)` adds their lengths without
 double-counting coverage. Use `IsEmpty(s)` to check for no coverage.
 
+#### 7.2.4 Interval aggregates
+
+`IntervalUnion(i)` merges the intervals in a group into an interval set.
+`CoveredDuration(i)` measures that coverage without counting overlaps twice.
+`PeakConcurrency(i)` counts the largest number active at once. Duplicates
+count separately for concurrency. An interval ending where another begins
+is already inactive at that point.
+
+All three aggregates ignore NULL inputs. No known inputs produce NULL.
+Known empty intervals alone produce an empty set, zero length and zero peak.
+Use aggregate `FILTER` to restrict the rows contributing to each measure.
+
 ### 7.3 Logical Operators
 
 Logical values are `true`, `false`, and `NULL` (unknown). `AND`, `OR`, and `NOT`

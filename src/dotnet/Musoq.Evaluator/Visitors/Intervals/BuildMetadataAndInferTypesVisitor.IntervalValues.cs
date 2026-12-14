@@ -60,6 +60,8 @@ public partial class BuildMetadataAndInferTypesVisitor
             op = ValueOperation.Overlaps;
         else if (!string.IsNullOrEmpty(node.Alias) || !IntervalFunctions.TryGetValue(node.Name, out op))
             return false;
+        if (op == ValueOperation.Union && node.Arguments.Args.Length == 1)
+            return false;
         var args = GetAndValidateArgs(node);
         if (
             op != ValueOperation.Overlaps

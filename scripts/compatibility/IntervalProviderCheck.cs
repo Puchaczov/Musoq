@@ -35,6 +35,10 @@ Verify(
     3
 );
 Verify("select a.Id from bench.rows() a where Duration(Intersection(Interval(a.Id,a.Id+2),Interval(6,8)))>0L", 3);
+Verify(
+    "with Stats as (select CoveredDuration(Interval(a.Id,a.Id+2)) as Busy,PeakConcurrency(Interval(a.Id,a.Id+2)) as Peak from bench.rows() a) select s.Busy from Stats s where s.Busy=1001L and s.Peak=2L",
+    1
+);
 Verify(join + "a.Id < b.Id + 2 and b.Id < a.Id + 2", 2998);
 Verify(join + "a.Key = b.Key and a.Id < b.Id + 2 and b.Id < a.Id + 2", 1000);
 Verify(join + "a.Key = b.Key and (a.Id,a.Id+2) overlaps (b.Id,b.Id+2)", 1000);

@@ -24,7 +24,7 @@ public sealed class CampaignTests
     {
         var options = CampaignOptions.Parse(["--size", "1_007"]);
         var cases = CampaignCases.Create(options, Path.GetTempPath());
-        Assert.AreEqual(99, cases.Count(item => item.Definition.Phase == "execution"));
+        Assert.AreEqual(100, cases.Count(item => item.Definition.Phase == "execution"));
         Assert.IsTrue(
             cases.Where(item => item.Definition.Phase == "execution").All(item => item.Definition.InputCount == 1007)
         );

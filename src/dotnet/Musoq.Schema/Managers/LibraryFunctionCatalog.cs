@@ -48,6 +48,9 @@ public sealed class LibraryFunctionCatalog
                 SelectFunction(selected, function);
         }
 
+        // Register built-ins last so a matching provider declaration retains precedence.
+        foreach (var function in IntervalAggregateCatalog.Functions)
+            SelectFunction(selected, function);
         return new LibraryFunctionCatalog(selected);
     }
 

@@ -19,7 +19,7 @@ public sealed class CampaignPathsTests
             "20261028T235933572Z-507c7340ade4"
         );
         CampaignPaths.Validate(Repository, directory, cases);
-        Assert.AreEqual(315, cases.Length);
+        Assert.AreEqual(318, cases.Length);
     }
 
     [TestMethod]

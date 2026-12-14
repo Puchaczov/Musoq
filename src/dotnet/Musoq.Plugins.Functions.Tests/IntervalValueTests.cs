@@ -7,6 +7,46 @@ namespace Musoq.Plugins.Functions.Tests;
 public sealed class IntervalValueTests
 {
     [TestMethod]
+    public void MergedAggregateStatesMatchIndependentActivityCounts()
+    {
+        var random = new Random(531);
+        for (int run = 0; run < 100; run++)
+        {
+            var coverage = new CoveredDurationKernel<int, long, IntIntervalMeasure>.State[2];
+            var peak = new PeakConcurrencyKernel<int>.State[2];
+            var union = new IntervalUnionKernel<int>.State[2];
+            int[] activity = new int[64];
+            for (int i = 0; i < 64; i++)
+            {
+                var start = random.Next(60);
+                var item = new Interval<int>(start, start + random.Next(5));
+                for (int j = start; j < item.End; j++)
+                    activity[j]++;
+                CoveredDurationKernel<int, long, IntIntervalMeasure>.Set(ref coverage[i % 2], item);
+                PeakConcurrencyKernel<int>.Set(ref peak[i % 2], item);
+                IntervalUnionKernel<int>.Set(ref union[i % 2], item);
+            }
+            CoveredDurationKernel<int, long, IntIntervalMeasure>.Merge(ref coverage[0], coverage[1]);
+            PeakConcurrencyKernel<int>.Merge(ref peak[0], peak[1]);
+            IntervalUnionKernel<int>.Merge(ref union[0], union[1]);
+            var result = IntervalUnionKernel<int>.Get(union[0])!.Value;
+            long maximum = 0,
+                busy = 0;
+            for (int j = 0; j < activity.Length; j++)
+            {
+                maximum = Math.Max(maximum, activity[j]);
+                if (activity[j] > 0)
+                    busy++;
+                Assert.AreEqual(activity[j] > 0, result.Contains(j));
+            }
+            Assert.AreEqual(busy, CoveredDurationKernel<int, long, IntIntervalMeasure>.Get(coverage[0]));
+            Assert.AreEqual(maximum, PeakConcurrencyKernel<int>.Get(peak[0]));
+            IntervalUnionKernel<int>.Reset(ref union[0]);
+            Assert.IsNull(IntervalUnionKernel<int>.Get(union[0]));
+        }
+    }
+
+    [TestMethod]
     public void NormalizedSetAlgebraAgreesWithPointMembership()
     {
         var random = new Random(4096);

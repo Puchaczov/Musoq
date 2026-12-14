@@ -1,6 +1,6 @@
 # Musoq.Benchmarks
 
-The complete catalog has **96 SQL scenarios / 315 canonical cases**, initially all active.
+The complete catalog has **97 SQL scenarios / 318 canonical cases**, initially all active.
 
 The suite measures 34 feature families and ten composed pipelines. Results are individual elapsed times
 and allocations, with separate execution, first-compilation, warmed-compilation, artifact-load and typed-output

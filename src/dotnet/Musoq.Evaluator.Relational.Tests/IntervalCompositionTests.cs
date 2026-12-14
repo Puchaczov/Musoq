@@ -144,6 +144,50 @@ public sealed class IntervalCompositionTests : BasicEntityTestBase
     }
 
     [TestMethod]
+    public void AggregateUnionMergesTouchingSegmentsAndPeakCountsDuplicates()
+    {
+        Check(
+            """
+            with Items as (select v.Id, Interval(v.Lo,v.Hi) as Period from values {
+                (Id:1,Lo:3,Hi:6),(Id:1,Lo:1,Hi:3),(Id:1,Lo:1,Hi:3),
+                (Id:2,Lo:1,Hi:1),(Id:3,Lo:null,Hi:2),(Id:1,Lo:9,Hi:10)
+            } v)
+            select a.Id,CoveredDuration(a.Period) as Busy,PeakConcurrency(a.Period) as Peak,
+                Duration(IntervalUnion(a.Period)) as Total,IntervalCount(IntervalUnion(a.Period)) as Segments
+            from Items a group by a.Id order by a.Id
+            """,
+            [1, 6L, 2L, 6L, 2],
+            [2, 0L, 0L, 0L, 0],
+            [3, null, null, null, null]
+        );
+    }
+
+    [TestMethod]
+    public void AggregateFilterPrecedesIntervalConstruction()
+    {
+        Check(
+            """
+            select CoveredDuration(Interval(v.Lo,v.Hi)) filter (where v.Lo<v.Hi) as Busy,
+                   PeakConcurrency(Interval(v.Lo,v.Hi)) filter (where v.Lo<v.Hi) as Peak
+            from values { (Lo:1,Hi:4),(Lo:3,Hi:6),(Lo:6,Hi:5) } v
+            """,
+            new object?[] { 5L, 2L }
+        );
+    }
+
+    [TestMethod]
+    public void AggregateCoverageUsesTemporalUnits()
+    {
+        Check(
+            """
+            select CoveredDuration(Interval(ToDateTime('2025-01-01'),ToDateTime('2025-01-02'))) as Busy
+            from values { (Id:1),(Id:2) } v
+            """,
+            new object?[] { TimeSpan.FromDays(1) }
+        );
+    }
+
+    [TestMethod]
     public void GroupingUsesStructuralIntervalEquality()
     {
         Check(

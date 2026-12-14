@@ -161,6 +161,18 @@ public static partial class ScenarioCatalog
             FixtureId: "intervals"
         );
         yield return new(
+            "B34_IntervalCoverage",
+            "Relational",
+            "Measure merged coverage and simultaneous activity.",
+            """
+            select CoveredDuration(Interval(q.StartTime,q.EndTime)) as Busy,
+                PeakConcurrency(Interval(q.StartTime,q.EndTime)) as Peak
+            from bench.executions() q
+            """,
+            "core/7.2.1",
+            FixtureId: "intervals"
+        );
+        yield return new(
             "B33_BoundedDistance",
             "Relational",
             "Match start times at most five ticks apart.",
