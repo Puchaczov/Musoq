@@ -31,6 +31,46 @@ public sealed class IntervalPlanContractTests : BasicEntityTestBase
     }
 
     [TestMethod]
+    [DataRow("Interval(a.Id,40)", "Interval(5,10)", true)]
+    [DataRow("Interval(a.Id,a.NullableValue)", "Interval(5,10)", false)]
+    [DataRow("Interval(a.Id,a.Id+3)", "Interval(5,10)", false)]
+    [DataRow("Interval(a.Money,40d)", "Interval(5d,10d)", false)]
+    public void PositiveIntersectionRequiresStableTotalBounds(string left, string right, bool direct)
+    {
+        var provider = Provider();
+        var sql = $"select a.Id from #A.Entities() a where Duration(Intersection({left},{right})) > 0L";
+        var analysis = InstanceCreator.CreateForAnalyze(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            LoggerResolver,
+            TestCompilationOptions
+        );
+        var plan = PhysicalPlanPrinter.Print(analysis.PhysicalPlan!);
+        Assert.AreEqual(direct, plan.Contains("PositiveIntersection", StringComparison.Ordinal), plan);
+    }
+
+    [TestMethod]
+    public void PositiveIntersectionStillValidatesSecondConstructorAfterEmptyFirst()
+    {
+        var sql =
+            "select a.Id from #A.Entities() a where Duration(Intersection(Interval(a.Id,a.Id),Interval(40,a.Id)))>0L";
+        using var compiled = InstanceCreator.CompileForExecution(
+            sql,
+            Guid.NewGuid().ToString(),
+            Provider(),
+            LoggerResolver,
+            TestCompilationOptions
+        );
+        var error = Assert.Throws<Exception>(() =>
+        {
+            using var rows = compiled.Run();
+            _ = rows.Count;
+        });
+        Assert.IsInstanceOfType<ReversedIntervalException>(error.GetBaseException());
+    }
+
+    [TestMethod]
     [DataRow(Overlap + " and a.Id=b.Id", true, 40)]
     [DataRow("a.Id=b.Id and a.Money=b.Money and " + Overlap, false, 40)]
     [DataRow("a.Population=b.Population and a.Money=b.Money and " + Overlap, true, 40)]

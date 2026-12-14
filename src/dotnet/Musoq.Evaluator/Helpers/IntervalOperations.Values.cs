@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Musoq.Evaluator.Exceptions;
 using Musoq.Plugins;
 
@@ -5,6 +6,21 @@ namespace Musoq.Evaluator.Helpers;
 
 public static partial class IntervalOperations
 {
+    // Both constructors validate independently, including the second
+    // constructor when the first is empty. Preserve that exception order.
+    public static bool? PositiveIntersection<T>(T a, T b, T c, T d)
+        where T : struct, IComparable<T>
+    {
+        int left = a.CompareTo(b),
+            right = c.CompareTo(d);
+        if (left > 0)
+            throw new ReversedIntervalException("first", 0, a, b);
+        if (right > 0)
+            throw new ReversedIntervalException("first", 0, c, d);
+        return left < 0 && right < 0 && a.CompareTo(d) < 0 && c.CompareTo(b) < 0;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Interval<T>? Create<T>(T? start, T? end)
         where T : struct, IComparable<T>
     {
@@ -30,6 +46,7 @@ public static partial class IntervalOperations
     public static bool? ContainsRange<T>(Interval<T>? value, Interval<T>? other)
         where T : struct, IComparable<T> => other is { } b ? value?.Contains(b) : null;
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool? Intersects<T>(Interval<T>? value, Interval<T>? other)
         where T : struct, IComparable<T> => other is { } b ? value?.Overlaps(b) : null;
 

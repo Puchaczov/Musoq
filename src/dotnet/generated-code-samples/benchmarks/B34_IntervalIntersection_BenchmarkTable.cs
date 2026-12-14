@@ -19,7 +19,7 @@ MultiStatement
 PhysicalMultiStatement
   PhysicalSort [q.Id]
     PhysicalProject [q.Id as QueryId]
-      PhysicalFilter [(Duration(Intersection(Create(q.StartTime, q.EndTime), Create(5, 10))) > 0)]
+      PhysicalFilter [PositiveIntersection(q.StartTime, q.EndTime, 5, 10)]
         PhysicalSchemaScan [#bench.executions() as q]
 */
 
@@ -45,7 +45,7 @@ ExecutionPlan [compiled]
     PhaseBoundary [Where]
     PhaseBoundary [Select]
     ChunkedForEach [q in qRows]
-      If [(Duration(Intersection(Create(q.StartTime, q.EndTime), Create(5, 10))) > 0)]
+      If [PositiveIntersection(q.StartTime, q.EndTime, 5, 10)]
         AppendRecord [resultOrderRecords <- ResultRow0WithSortKeys(QueryId: q.Id)]
     OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by QueryId ASC]
     TransferOwnedRows [resultOrderRecords -> result: ResultRow0WithSortKeys]
@@ -135,7 +135,7 @@ namespace GeneratedSample_B34_IntervalIntersection_BenchmarkTable
                                 }
 
                                 var q = qChunkViewArray[qChunkViewOffset + qIndex];
-                                if (((Operators.SqlCompare<long?, long>((long?)Musoq.Evaluator.Helpers.IntervalOperations.Duration((Musoq.Plugins.Interval<int>?)Musoq.Evaluator.Helpers.IntervalOperations.Intersection<int>((Musoq.Plugins.Interval<int>?)Musoq.Evaluator.Helpers.IntervalOperations.Create<int>(q.StartTime, q.EndTime), (Musoq.Plugins.Interval<int>?)Musoq.Evaluator.Helpers.IntervalOperations.Create<int>(5, 10))), 0L, (long? __sqlLeft, long __sqlRight) => (__sqlLeft > __sqlRight)))) == true)
+                                if (((bool?)Musoq.Evaluator.Helpers.IntervalOperations.PositiveIntersection<int>(q.StartTime, q.EndTime, 5, 10)) == true)
                                 {
                                     resultOrderRecords.Add(new ResultRow0WithSortKeys(q.Id, resultOrderRecords.Count));
                                 }
@@ -155,7 +155,7 @@ namespace GeneratedSample_B34_IntervalIntersection_BenchmarkTable
                                 }
 
                                 var q = qChunkViewList[qChunkViewOffset + qIndex];
-                                if (((Operators.SqlCompare<long?, long>((long?)Musoq.Evaluator.Helpers.IntervalOperations.Duration((Musoq.Plugins.Interval<int>?)Musoq.Evaluator.Helpers.IntervalOperations.Intersection<int>((Musoq.Plugins.Interval<int>?)Musoq.Evaluator.Helpers.IntervalOperations.Create<int>(q.StartTime, q.EndTime), (Musoq.Plugins.Interval<int>?)Musoq.Evaluator.Helpers.IntervalOperations.Create<int>(5, 10))), 0L, (long? __sqlLeft, long __sqlRight) => (__sqlLeft > __sqlRight)))) == true)
+                                if (((bool?)Musoq.Evaluator.Helpers.IntervalOperations.PositiveIntersection<int>(q.StartTime, q.EndTime, 5, 10)) == true)
                                 {
                                     resultOrderRecords.Add(new ResultRow0WithSortKeys(q.Id, resultOrderRecords.Count));
                                 }
@@ -173,7 +173,7 @@ namespace GeneratedSample_B34_IntervalIntersection_BenchmarkTable
                         }
 
                         var q = qChunk[qIndex];
-                        if (((Operators.SqlCompare<long?, long>((long?)Musoq.Evaluator.Helpers.IntervalOperations.Duration((Musoq.Plugins.Interval<int>?)Musoq.Evaluator.Helpers.IntervalOperations.Intersection<int>((Musoq.Plugins.Interval<int>?)Musoq.Evaluator.Helpers.IntervalOperations.Create<int>(q.StartTime, q.EndTime), (Musoq.Plugins.Interval<int>?)Musoq.Evaluator.Helpers.IntervalOperations.Create<int>(5, 10))), 0L, (long? __sqlLeft, long __sqlRight) => (__sqlLeft > __sqlRight)))) == true)
+                        if (((bool?)Musoq.Evaluator.Helpers.IntervalOperations.PositiveIntersection<int>(q.StartTime, q.EndTime, 5, 10)) == true)
                         {
                             resultOrderRecords.Add(new ResultRow0WithSortKeys(q.Id, resultOrderRecords.Count));
                         }

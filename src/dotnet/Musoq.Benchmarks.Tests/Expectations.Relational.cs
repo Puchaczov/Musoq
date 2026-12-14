@@ -54,6 +54,7 @@ public static partial class Expectations
                 ]
             )
         );
+        results.Add("B34_EndpointCte", results["B33_OverlapsFilter"]);
         results.Add(
             "B33_OverlapProjection",
             new(

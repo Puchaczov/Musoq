@@ -187,6 +187,22 @@ public static partial class ScenarioCatalog
             FixtureId: "intervals"
         );
         yield return new(
+            "B34_EndpointCte",
+            "Relational",
+            "Compare two projected boundaries against one interval value through a CTE.",
+            """
+            with Events as (
+                select q.Id as Id,q.StartTime as Lo,q.EndTime as Hi
+                from bench.executions() q
+            )
+            select e.Id as QueryId from Events e
+            where (e.Lo,e.Hi) overlaps (5,10)
+            order by e.Id
+            """,
+            "core/7.2.1",
+            FixtureId: "intervals"
+        );
+        yield return new(
             "B33_BoundedDistance",
             "Relational",
             "Match start times at most five ticks apart.",
