@@ -2242,6 +2242,20 @@ bounds and treats equal temporal endpoints as empty.
   intersection (`MQ5011`) or a NULL endpoint (`MQ5017`). These warnings
   permit execution.
 
+#### 7.2.2 Interval values
+
+`Interval(start, end)` constructs a half-open interval. A missing endpoint
+produces NULL. Equal endpoints retain their position and describe an empty
+interval. Reversed endpoints are errors. Use `IntervalStart(i)`, `IntervalEnd(i)`,
+`Duration(i)` and `IsEmpty(i)` to inspect a value.
+
+`IntervalContains(i, point)` includes the lower edge and excludes the upper
+edge. `IntervalContains(i, other)` tests whether every point of the second
+interval is covered by the first. Every known interval contains an empty
+interval. `i OVERLAPS j` requires a positive intersection. You can also use
+an endpoint pair on one side. Use matching endpoint types for constructed
+values. Convert endpoints before construction when domains differ.
+
 ### 7.3 Logical Operators
 
 Logical values are `true`, `false`, and `NULL` (unknown). `AND`, `OR`, and `NOT`

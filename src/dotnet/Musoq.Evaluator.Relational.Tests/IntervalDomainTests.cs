@@ -11,6 +11,7 @@ public sealed class IntervalDomainTests : GenericEntityTestBase
 {
     public sealed class Observation
     {
+        public Musoq.Plugins.Interval<int> Period { get; init; } = new(1, 4);
         public DateOnly Day { get; init; } = new(2025, 1, 1);
         public DateOnly NextDay => Day.AddDays(1);
         public TimeOnly Morning { get; init; } = new(9, 0);
@@ -25,6 +26,18 @@ public sealed class IntervalDomainTests : GenericEntityTestBase
         public uint Low { get; init; } = 1;
         public uint High { get; init; } = 5;
         public ulong Huge { get; init; } = ulong.MaxValue;
+    }
+
+    [TestMethod]
+    public void NativeAndConstructedIntervalsReachTheCallerAsTypedValues()
+    {
+        using var query = CreateAndRunVirtualMachine(
+            "select a.Period as Native, Interval(a.Period.Start,a.Period.End) as Constructed from #schema.first() a where a.Period overlaps (2,6)",
+            new[] { new Observation() }
+        );
+        using var table = query.Run();
+        var value = new Musoq.Plugins.Interval<int>(1, 4);
+        TableMaterializationTestHelper.AssertRowsUnordered(table, new object?[] { value, value });
     }
 
     [TestMethod]

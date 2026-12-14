@@ -22,6 +22,43 @@ public partial class Parser
             [DiagnosticAction.Suggestion($"Expected {expected} in (start1, end1) OVERLAPS (start2, end2).")]
         );
 
+    private static bool IsIntervalOperandStart(TokenType type) =>
+        type is TokenType.Identifier or TokenType.Function or TokenType.LeftParenthesis;
+
+    private static AccessMethodNode PairValue(Node start, Node end, TextSpan span) =>
+        new(new IntervalPairToken(span), new ArgsListNode([start, end]), null, false, null, string.Empty, span);
+
+    private Node ComposeValueOverlap(Node left)
+    {
+        var op = ConsumeAndGetToken(Current.TokenType);
+        Node right;
+        if (Current.TokenType == TokenType.LeftParenthesis)
+        {
+            var open = ConsumeAndGetToken(TokenType.LeftParenthesis);
+            right = IntervalEndpoint("second start");
+            if (Current.TokenType == TokenType.Comma)
+            {
+                Consume(TokenType.Comma);
+                var end = IntervalEndpoint("second end");
+                right = PairValue(right, end, open.Span.Through(Current.Span));
+            }
+            RequireIntervalToken(TokenType.RightParenthesis, "Close the second interval.");
+        }
+        else
+            right = ComposeArithmeticExpression(0);
+        if (IsIntervalOperator() && IsIntervalOperandStart(_lexer.Peek().TokenType))
+            throw IntervalError("OVERLAPS cannot be chained.");
+        return new AccessMethodNode(
+            new IntervalPredicateToken(op.Span),
+            new ArgsListNode([left, right]),
+            null,
+            false,
+            null,
+            string.Empty,
+            left.Span.Through(Previous!.Span)
+        );
+    }
+
     private Node ComposeIntervalPredicate(Token opening, Node start)
     {
         var comma = ConsumeAndGetToken(TokenType.Comma);
@@ -34,6 +71,8 @@ public partial class Parser
                 DiagnosticCode.MQ2010_MissingClosingParenthesis,
                 new TextSpan(comma.Span.Start, 0)
             );
+        if (_lexer.Peek().TokenType is TokenType.Identifier or TokenType.Function)
+            return ComposeValueOverlap(PairValue(start, end, opening.Span.Through(Previous!.Span)));
         var op = ConsumeAndGetToken(Current.TokenType);
         RequireIntervalToken(TokenType.LeftParenthesis, "Open the second interval with '('.");
         var otherStart = IntervalEndpoint("second start");

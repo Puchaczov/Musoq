@@ -119,6 +119,20 @@ public static partial class ScenarioCatalog
             FixtureId: "intervals"
         );
         yield return new(
+            "B34_IntervalValueJoin",
+            "Relational",
+            "Match intervals constructed directly from typed endpoints.",
+            """
+            select q.Id as QueryId, g.Id as PauseId
+            from bench.executions() q
+            inner join bench.pauses() g
+                on Interval(q.StartTime,q.EndTime) overlaps Interval(g.StartTime,g.EndTime)
+            order by q.Id,g.Id
+            """,
+            "core/7.2.1",
+            FixtureId: "intervals"
+        );
+        yield return new(
             "B33_BoundedDistance",
             "Relational",
             "Match start times at most five ticks apart.",

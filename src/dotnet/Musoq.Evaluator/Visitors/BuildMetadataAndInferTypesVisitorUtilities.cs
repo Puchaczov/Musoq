@@ -158,6 +158,7 @@ public static partial class BuildMetadataAndInferTypesVisitorUtilities
         var typeToCheck = StripNullable(columnType);
 
         return IsPrimitiveType(typeToCheck)
+            || IntervalValues.Domain(typeToCheck) != null
             || CommonColumnTypeResolver.IsExplicitNullType(typeToCheck)
             || typeToCheck == typeof(DBNull);
     }

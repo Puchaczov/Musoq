@@ -13,6 +13,10 @@ public sealed class IntervalPredicateTests
     [DataRow("not ((1, 2) OvErLaPs (2, 4)) or true")]
     [DataRow("(a.Id, a.Id + 2) overlaps(1, 3) and a.Id > 0")]
     [DataRow("(a.Id, Coalesce(a.Id, 0)) overlaps (1, 2)")]
+    [DataRow("a.Period overlaps b.Period")]
+    [DataRow("(1,2) overlaps a.Period")]
+    [DataRow("a.Period overlaps (1,2)")]
+    [DataRow("Interval(1,2) overlaps Interval(2,3)")]
     [DataRow("a.overlaps")]
     [DataRow("(a.Id + 2) * 3")]
     public void ContextualPredicate_ShouldPreserveExpressionSyntax(string expression)

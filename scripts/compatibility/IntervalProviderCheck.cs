@@ -29,6 +29,7 @@ void Verify(string sql, int expected, bool indexed = true)
     Console.WriteLine($"{expected} rows | {sql}");
 }
 const string join = "select a.Id,b.Id from bench.rows() a inner join bench.rows() b on ";
+Verify("select a.Id from bench.rows() a where Interval(a.Id,a.Id+2) overlaps Interval(6,8)", 3);
 Verify(join + "a.Id < b.Id + 2 and b.Id < a.Id + 2", 2998);
 Verify(join + "a.Key = b.Key and a.Id < b.Id + 2 and b.Id < a.Id + 2", 1000);
 Verify(join + "a.Key = b.Key and (a.Id,a.Id+2) overlaps (b.Id,b.Id+2)", 1000);

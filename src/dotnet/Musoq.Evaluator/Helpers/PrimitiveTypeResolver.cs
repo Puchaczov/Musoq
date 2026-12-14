@@ -104,7 +104,8 @@ internal static class PrimitiveTypeResolver
             || typeToCheck == typeof(Guid)
             || typeToCheck == typeof(TimeSpan)
             || typeToCheck == typeof(DateOnly)
-            || typeToCheck == typeof(TimeOnly);
+            || typeToCheck == typeof(TimeOnly)
+            || IntervalValues.Domain(typeToCheck) != null;
     }
 
     public static bool IsSupportedCollectionParameterType(Type? type)

@@ -15,6 +15,15 @@ public sealed class IntervalSqlTests : BasicEntityTestBase
         "(ToDateTime('2020-01-01'),ToTimeSpan('01:00:00')) overlaps (ToDateTime('2020-01-01'),ToTimeSpan('00:10:00'))",
         true
     )]
+    [DataRow("Interval(1,4) overlaps Interval(2,3)", true)]
+    [DataRow("Interval(1,4) overlaps (4,6)", false)]
+    [DataRow("(1,4) overlaps Interval(3,5)", true)]
+    [DataRow("Duration(Interval(a.Id,6))", 5L)]
+    [DataRow("IntervalStart(Interval(a.Id,6))", 1)]
+    [DataRow("IntervalEnd(Interval(null,6))", null)]
+    [DataRow("IntervalContains(Interval(1,4),4)", false)]
+    [DataRow("IntervalContains(Interval(1,4),Interval(3,4))", true)]
+    [DataRow("IsEmpty(Interval(2,2))", true)]
     [DataRow("(1,4) overlaps (2,3)", true)]
     [DataRow("(a.Id,a.Id+3) overlaps (3,4)", true)]
     [DataRow("(a.Id+1,a.Id) overlaps (null,4)", null)]
