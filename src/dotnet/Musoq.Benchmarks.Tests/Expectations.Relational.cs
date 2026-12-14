@@ -88,6 +88,15 @@ public static partial class Expectations
             )
         );
         results.Add(
+            "B34_FragmentedCoverage",
+            new(
+                [("Segments", typeof(int?)), ("Busy", typeof(long?))],
+                [
+                    [4, 8L],
+                ]
+            )
+        );
+        results.Add(
             "B33_BoundedDistance",
             new(
                 pair,

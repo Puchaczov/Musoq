@@ -203,6 +203,18 @@ public static partial class ScenarioCatalog
             FixtureId: "intervals"
         );
         yield return new(
+            "B34_FragmentedCoverage",
+            "Relational",
+            "Measure union and covered duration when every observation adds a disjoint segment.",
+            """
+            select IntervalCount(IntervalUnion(Interval(q.StartTime,q.StartTime+2))) as Segments,
+                   CoveredDuration(Interval(q.StartTime,q.StartTime+2)) as Busy
+            from bench.executions() q
+            """,
+            "core/7.2.4",
+            FixtureId: "intervals"
+        );
+        yield return new(
             "B33_BoundedDistance",
             "Relational",
             "Match start times at most five ticks apart.",

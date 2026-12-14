@@ -796,6 +796,54 @@ public sealed class IntervalCompositionTests : BasicEntityTestBase
     }
 
     [TestMethod]
+    public void ObservationWindowShouldReportCoveredTimePeakAndGaps()
+    {
+        Check(
+            """
+            with Work as (
+                select v.Id, Interval(v.Lo, v.Hi) as Period
+                from values { (Id:1, Lo:1, Hi:5), (Id:1, Lo:3, Hi:7), (Id:1, Lo:9, Hi:10) } v
+            )
+            select w.Id, CoveredDuration(w.Period) as Busy,
+                   PeakConcurrency(w.Period) as Peak,
+                   Duration(Difference(Interval(0, 10), IntervalUnion(w.Period))) as Idle
+            from Work w
+            group by w.Id
+            """,
+            new object?[] { 1, 7L, 2L, 3L }
+        );
+    }
+
+    [TestMethod]
+    public void OverlappingTextEditsShouldCountEachChangedByteOncePerBinarySection()
+    {
+        const string sql = """
+            binary Section { Lo: byte, Hi: byte };
+            text Edit { Lo: chars[1], Hi: chars[1] };
+            with Sections as (
+                select r.Id, Interval(s.Lo,s.Hi) as Region
+                from values { (Id:1,Data:'0004'),(Id:2,Data:'0306'),(Id:3,Data:'0608') } r
+                cross apply Interpret<Section>(FromHexToBytes(r.Data)) s
+            ), Changes as (
+                select Interval(ToInt32(e.Lo),ToInt32(e.Hi)) as Region
+                from values { (S:'24'),(S:'35') } r cross apply Parse<Edit>(r.S) e
+            )
+            select a.Id,CoveredDuration(Intersection(a.Region,b.Region)) as ChangedBytes
+            from Sections a inner join Changes b on a.Region overlaps b.Region
+            group by a.Id order by a.Id
+            """;
+        using var compiled = InstanceCreator.CompileForExecution(
+            sql,
+            Guid.NewGuid().ToString(),
+            new Components.TestSchemaProvider(),
+            LoggerResolver,
+            TestCompilationOptions
+        );
+        using var result = compiled.Run();
+        TableMaterializationTestHelper.AssertRowsInOrder(result, [1, 2L], [2, 2L]);
+    }
+
+    [TestMethod]
     public void BinarySections_ShouldDetectSharedBytes()
     {
         const string sql =

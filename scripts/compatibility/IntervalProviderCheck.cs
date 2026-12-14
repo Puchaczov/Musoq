@@ -60,6 +60,11 @@ Verify(join + "a.Id<b.Id and (a.Id,a.Id+2) overlaps (b.Id,b.Id+2)", 999);
 #if LEGACY_FIXTURE
 provider = new LegacyProvider();
 Verify(
+    "select a.Id from legacy.rows() a where Interval(a.Id,2)=104 and Duration(a.Id)=105 and Intersection(a.Id,2)=106 and Difference(a.Id,2)=107 and IsEmpty(a.Id)",
+    64
+);
+Verify("select a.Id from legacy.rows() a where Duration(Interval(a.StartTime,a.EndTime))=ToTimeSpan('2.00:00:00')", 64);
+Verify(
     "select a.Id from legacy.rows() a where OverlapStart(a.Id,2,1,3)=101 and OverlapEnd(a.Id,2,1,3)=102 and OverlapDuration(a.Id,2,1,3)=103",
     64
 );

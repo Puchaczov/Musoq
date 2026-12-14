@@ -83,7 +83,7 @@ Musoq implements a subset of SQL with several extensions:
 | SEMI JOIN / ANTI JOIN | Common relational algebra extension | Supported as left-sided existence and non-existence joins |
 | Recursive CTEs | Supported in many dialects | Supported with `WITH RECURSIVE`; recursive members have documented operator restrictions (see §14.9) |
 | Subqueries in FROM | Supported | Supported as derived tables; plain derived tables are independent and correlation requires `CROSS APPLY` / `OUTER APPLY` |
-| `OVERLAPS` | Temporal intervals | Half-open numeric and temporal intervals (§7.2.1) |
+| `OVERLAPS` | Temporal intervals | Half-open numeric and temporal pairs or interval values (§7.2.1–2) |
 | `BETWEEN` operator | Supported | Supported — `x BETWEEN a AND b` is equivalent to `x >= a AND x <= b` |
 | `ORDER BY` position | `ORDER BY 1` | **Not supported** — use column names or expressions |
 | ASOF JOIN | Not standard | Supported — nearest-match join on an ordered column |
@@ -2210,8 +2210,8 @@ existing meaning. The engine supplies the helper when no datasource overload
 matches. The `OVERLAPS` predicate always uses the language rules above.
 
 If any endpoint is `NULL`, all four operations return `NULL`. A filter keeps
-only true results. Use one temporal type throughout (`DateTime`, `DateTimeOffset`
-or `TimeSpan`, `DateOnly` or `TimeOnly`), exact numbers, or finite floating-point
+only true results. Use one temporal type throughout (`DateTime`, `DateTimeOffset`,
+`TimeSpan`, `DateOnly` or `TimeOnly`), exact numbers, or finite floating-point
 numbers. `Single` endpoints widen to `Double`. Floating-point comparisons use
 the represented values without a tolerance and produce `Double` boundaries
 and durations. Convert explicitly before mixing exact and approximate numbers.
@@ -2291,6 +2291,30 @@ Each aggregate also accepts interval sets. For example, compute a union
 per process and then use `PeakConcurrency(Occupied)` per host to count
 simultaneously active processes. Overlapping observations within a process
 contribute once because the first aggregation merged them.
+
+The following query measures activity in the observation window `[0, 10)`.
+
+```sql
+with Work as (
+    select v.Id, Interval(v.Lo, v.Hi) as Period
+    from values { (Id:1, Lo:1, Hi:5), (Id:1, Lo:3, Hi:7), (Id:1, Lo:9, Hi:10) } v
+)
+select w.Id, CoveredDuration(w.Period) as Busy,
+       PeakConcurrency(w.Period) as Peak,
+       Duration(Difference(Interval(0, 10), IntervalUnion(w.Period))) as Idle
+from Work w
+group by w.Id
+```
+
+The three rows cover `[1, 7)` and `[9, 10)`, giving 7 busy units and 3 idle
+units. Two rows are active at once during `[3, 5)`. If rows can extend
+outside the window, use `Intersection(Interval(v.Lo, v.Hi), Interval(0, 10))`
+as `Period` to restrict all three measures to the window.
+
+Use the same clock, file revision or coordinate system on both sides of
+a comparison. A CTE can carry an interval to another query block in the same
+statement. For clients that accept only scalar boundaries, project
+`IntervalStart(Period)` and `IntervalEnd(Period)` in the final query.
 
 ### 7.3 Logical Operators
 
@@ -7813,8 +7837,9 @@ expression     ::= or_expr
 or_expr        ::= and_expr {OR and_expr}
 and_expr       ::= not_expr {AND not_expr}
 not_expr       ::= [NOT] comparison
+interval_operand ::= '(' expression ',' expression ')' | coalesce_expr
 comparison     ::= coalesce_expr [comp_op coalesce_expr]
-                 | '(' expression ',' expression ')' OVERLAPS '(' expression ',' expression ')'
+                 | interval_operand OVERLAPS interval_operand
                  | coalesce_expr IS [NOT] NULL
                  | coalesce_expr IS [NOT] DISTINCT FROM coalesce_expr
                  | identifier IS PRESENT

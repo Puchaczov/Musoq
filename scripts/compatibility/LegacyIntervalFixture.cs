@@ -17,6 +17,21 @@ public sealed class LegacyFunctions : LibraryBase
 
     [BindableMethod]
     public int OverlapDuration(int a, int b, int c, int d) => 103;
+
+    [BindableMethod]
+    public int Interval(int a, int b) => 104;
+
+    [BindableMethod]
+    public int Duration(int a) => 105;
+
+    [BindableMethod]
+    public int Intersection(int a, int b) => 106;
+
+    [BindableMethod]
+    public int Difference(int a, int b) => 107;
+
+    [BindableMethod]
+    public bool IsEmpty(int a) => true;
 }
 
 public readonly record struct LegacyRow(int Id, DateTime StartTime, DateTime EndTime, int? Optional);
