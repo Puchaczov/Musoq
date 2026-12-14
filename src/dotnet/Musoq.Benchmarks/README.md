@@ -1,8 +1,8 @@
 # Musoq.Benchmarks
 
-The complete catalog has **92 SQL scenarios / 303 canonical cases**, initially all active.
+The complete catalog has **93 SQL scenarios / 306 canonical cases**, initially all active.
 
-The suite measures 33 feature families and ten composed pipelines. Results are individual elapsed times
+The suite measures 34 feature families and ten composed pipelines. Results are individual elapsed times
 and allocations, with separate execution, first-compilation, warmed-compilation, artifact-load and typed-output
 cases. There is no overall score. All projects are non-packable and independent of existing engine test projects.
 
@@ -77,7 +77,7 @@ joins, bounded RANGE frames, and partitioned top-two queries. Use 1,000, 2,000 a
 rows for the first three families, and `EP_Rank*` at 100,000 rows for ranking.
 The dense join applies eight fixed thresholds to every observation.
 
-Use `B33_*` to measure the eight interval workloads at all canonical sizes.
+Use `B34_FloatingInterval` to measure floating-point filtering and `B33_*` for the eight original interval workloads at all canonical sizes.
 Compare `B33_InequalityOverlap` with `B33_OverlapsJoin` for the same nonempty
 pairs. The remaining cases cover a process partition, point lookup, a fixed
 filter window, intersection projections, containment and bounded distance.

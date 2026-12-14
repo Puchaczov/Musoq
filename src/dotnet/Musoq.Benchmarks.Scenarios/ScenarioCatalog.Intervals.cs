@@ -106,6 +106,19 @@ public static partial class ScenarioCatalog
             FixtureId: "intervals"
         );
         yield return new(
+            "B34_FloatingInterval",
+            "Relational",
+            "Filter measurements against a floating-point window.",
+            """
+            select q.Id as QueryId
+            from bench.executions() q
+            where (q.StartTime::double, q.EndTime::double) overlaps (5::double, 10::double)
+            order by q.Id
+            """,
+            "core/7.2.1",
+            FixtureId: "intervals"
+        );
+        yield return new(
             "B33_BoundedDistance",
             "Relational",
             "Match start times at most five ticks apart.",

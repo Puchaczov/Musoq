@@ -10,6 +10,11 @@ namespace Musoq.Evaluator.Tests;
 public sealed class IntervalSqlTests : BasicEntityTestBase
 {
     [TestMethod]
+    [DataRow("(ToDouble(1),ToDouble(4)) overlaps (ToDouble(2),ToDouble(3))", true)]
+    [DataRow(
+        "(ToDateTime('2020-01-01'),ToTimeSpan('01:00:00')) overlaps (ToDateTime('2020-01-01'),ToTimeSpan('00:10:00'))",
+        true
+    )]
     [DataRow("(1,4) overlaps (2,3)", true)]
     [DataRow("(a.Id,a.Id+3) overlaps (3,4)", true)]
     [DataRow("(a.Id+1,a.Id) overlaps (null,4)", null)]
@@ -43,6 +48,7 @@ public sealed class IntervalSqlTests : BasicEntityTestBase
     [TestMethod]
     [DataRow("(3,2) overlaps (1,4)", "MQ3123")]
     [DataRow("(1,2) overlaps (4,3)", "MQ3123")]
+    [DataRow("(ToDouble(1),2) overlaps (1,4)", "MQ3007")]
     [DataRow("(1,'x') overlaps (1,4)", "MQ3007")]
     [DataRow("(null,null) overlaps (null,null)", "MQ3007")]
     [DataRow("OverlapEnd(2,1,2,3)", "MQ3123")]

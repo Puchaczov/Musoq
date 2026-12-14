@@ -148,7 +148,7 @@ public partial class BuildMetadataAndInferTypesVisitor
             DiagnosticCode.MQ3032_ArithmeticOverflow => "Widen the operands before calculating the endpoint.",
             DiagnosticCode.MQ3087_InvalidCallableArity => "Pass (start1, end1, start2, end2).",
             DiagnosticCode.MQ3123_ReversedInterval => "Place the lower endpoint first.",
-            _ => "Use exact numeric endpoints or convert all endpoints to the same temporal type.",
+            _ => "Convert all endpoints to exact numbers, floating-point numbers or the same temporal type.",
         };
         var error = new VisitorException(
             VisitorName,

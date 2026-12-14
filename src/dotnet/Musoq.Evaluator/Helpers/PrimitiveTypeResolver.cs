@@ -100,7 +100,11 @@ internal static class PrimitiveTypeResolver
 
         var typeToCheck = StripNullable(type);
 
-        return IsPrimitiveType(typeToCheck) || typeToCheck == typeof(Guid) || typeToCheck == typeof(TimeSpan);
+        return IsPrimitiveType(typeToCheck)
+            || typeToCheck == typeof(Guid)
+            || typeToCheck == typeof(TimeSpan)
+            || typeToCheck == typeof(DateOnly)
+            || typeToCheck == typeof(TimeOnly);
     }
 
     public static bool IsSupportedCollectionParameterType(Type? type)

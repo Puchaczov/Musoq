@@ -2211,12 +2211,23 @@ matches. The `OVERLAPS` predicate always uses the language rules above.
 
 If any endpoint is `NULL`, all four operations return `NULL`. A filter keeps
 only true results. Use one temporal type throughout (`DateTime`, `DateTimeOffset`
-or `TimeSpan`) or exact numbers. Temporal durations are `TimeSpan` values.
+or `TimeSpan`, `DateOnly` or `TimeOnly`), exact numbers, or finite floating-point
+numbers. `Single` endpoints widen to `Double`. Floating-point comparisons use
+the represented values without a tolerance and produce `Double` boundaries
+and durations. Convert explicitly before mixing exact and approximate numbers.
+Temporal durations are `TimeSpan` values. Each `DateOnly` day counts as 24 hours.
+For a `TimeOnly` range crossing midnight, split the range or supply dates.
 `DateTimeOffset` compares instants. Integral endpoints up to 32 bits produce
 an `Int64` duration. Including a 64-bit integer or a decimal produces a decimal
 duration. Numeric boundaries use a common type of `Int32`, `Int64` (including
 `UInt32` inputs) or decimal (including `UInt64` inputs). Results are nullable.
-Use explicit conversion for text, floating-point inputs or mixed temporal types.
+Convert text or mixed temporal endpoint types explicitly.
+
+Either side of `OVERLAPS` can also be a `(timestamp, duration)` pair with a
+`DateTime` or `DateTimeOffset` and a nonnegative `TimeSpan`. The two sides
+must use the same timestamp type. A zero duration is empty. Two `TimeSpan`
+values still denote endpoints. Unlike PostgreSQL, Musoq rejects reversed
+bounds and treats equal temporal endpoints as empty.
 
 - `MQ2049` locates a malformed interval pair. Supply two endpoints on each side.
 - `MQ3007` indicates incompatible endpoints or four untyped NULLs. Supply a
