@@ -17,9 +17,26 @@
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
         <Deterministic>true</Deterministic>
         <Nullable>enable</Nullable>
-        <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
     </PropertyGroup>
     <ItemGroup Condition="'$(IsPackable)' != 'false'">
         <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="" />
     </ItemGroup>
+    <!-- Include the checkout explicitly because release staging can omit .git. -->
+    <PropertyGroup Condition="'$(Configuration)' == 'Release' or '$(CI)' == 'true'">
+        <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(Configuration)' == 'Release' or '$(CI)' == 'true'">
+        <SourceRoot Include="$(MSBuildThisFileDirectory)" />
+    </ItemGroup>
+    <!-- A package cache inside the checkout must match before the broader SDK source root. -->
+    <Target
+        Name="MapMusoqPackageCache"
+        AfterTargets="_SetPathMapFromSourceRoots"
+        Condition="('$(Configuration)' == 'Release' or '$(CI)' == 'true') and '$(NuGetPackageRoot)' != ''"
+    >
+        <PropertyGroup>
+            <_MusoqCacheRoot>$([MSBuild]::EnsureTrailingSlash('$(NuGetPackageRoot)').Replace(',', ',,').Replace('=', '=='))</_MusoqCacheRoot>
+            <PathMap>$(_MusoqCacheRoot)=/_/packages/,$(PathMap)</PathMap>
+        </PropertyGroup>
+    </Target>
 </Project>

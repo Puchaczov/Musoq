@@ -117,3 +117,10 @@ are unchanged by introducing it. A package-specific candidate uses
 For local package checks without publication, run `Test-ReleaseScripts.ps1` and
 pack with `Pack-Release.ps1 -AllPackages`. CI runs the release-tooling checks and
 packs all registered packages.
+
+## Compiler paths
+
+Build in Release configuration before packing with `--no-build`.
+The SDK maps the checkout to /_/ even in staged copies without Git metadata.
+The package cache maps to /_/packages/ before the broader checkout rule.
+Use a local Debug build for breakpoints against physical source paths.
