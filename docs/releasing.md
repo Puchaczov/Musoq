@@ -124,3 +124,12 @@ Build in Release configuration before packing with `--no-build`.
 The SDK maps the checkout to /_/ even in staged copies without Git metadata.
 The package cache maps to /_/packages/ before the broader checkout rule.
 Use a local Debug build for breakpoints against physical source paths.
+
+Run pwsh ./scripts/release/Test-PathPrivacy.ps1 for the regression fixtures.
+To inspect an artifact independently, run
+pwsh ./scripts/release/Assert-PathPrivacy.ps1 -Path <artifact>.
+Check both NuGet and symbol packages. Plugin ZIPs include a nested archive.
+Reports under .artifacts/path-privacy/reports/<sha256>.json identify affected entries
+without printing physical build paths. Rebuild the owning project or replace a
+precompiled dependency with a clean version, then repack and recheck the archive.
+Upstream debug paths are informational. Preserve the original signed binaries.

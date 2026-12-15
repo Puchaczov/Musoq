@@ -250,6 +250,7 @@ catch {
 
 Assert-Equal -Expected $true -Actual $failurePropagated -Message 'Release command failures must stop packaging.'
 
+& (Join-Path $PSScriptRoot 'Test-PathPrivacy.ps1')
 Write-Host 'Release script tests passed.'
 
 # The expected native failure above must not become the calling CI shell's exit code.

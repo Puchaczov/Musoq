@@ -117,6 +117,10 @@ foreach ($package in $release.Packages) {
         throw "Expected symbol package was not produced for '$($package.PackageId)'."
     }
 
+    foreach ($artifact in @($nupkgPath, $snupkgPath)) {
+        & (Join-Path $PSScriptRoot 'Assert-PathPrivacy.ps1') -Path $artifact
+    }
+
     $manifestEntries.Add([System.IO.Path]::GetFileName($nupkgPath))
     $manifestEntries.Add([System.IO.Path]::GetFileName($snupkgPath))
 }
