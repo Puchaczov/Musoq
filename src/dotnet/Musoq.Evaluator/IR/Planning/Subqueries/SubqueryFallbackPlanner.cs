@@ -13,6 +13,46 @@ internal sealed class SubqueryFallbackPlanner(PlanningContext context) : IrExpre
 {
     internal List<PlanningDecision> Decisions { get; } = [];
 
+    private List<SourcePlanningFacts>? _nestedSources;
+
+    // Keep optimization and diagnostics local to each query. Activation needs every source
+    // because fallback expressions execute against the containing query's runtime context.
+    internal PlanningResult IncludeNestedSources(PlanningResult result)
+    {
+        if (_nestedSources is null)
+            return result;
+
+        var sources = result.Facts.SourcePlanning;
+        var combined = sources with
+        {
+            SourcePlanRequestsBySourceId = Merge(
+                sources.SourcePlanRequestsBySourceId,
+                static s => s.SourcePlanRequestsBySourceId
+            ),
+            SourcePlanResultsBySourceId = Merge(
+                sources.SourcePlanResultsBySourceId,
+                static s => s.SourcePlanResultsBySourceId
+            ),
+            SourceDescriptorsBySourceId = Merge(
+                sources.SourceDescriptorsBySourceId,
+                static s => s.SourceDescriptorsBySourceId
+            ),
+        };
+        return result with { Facts = result.Facts with { SourcePlanning = combined } };
+
+        IReadOnlyDictionary<string, T> Merge<T>(
+            IReadOnlyDictionary<string, T> outer,
+            Func<SourcePlanningFacts, IReadOnlyDictionary<string, T>> select
+        )
+        {
+            var merged = new Dictionary<string, T>(outer, StringComparer.Ordinal);
+            foreach (var nested in _nestedSources)
+            foreach (var entry in select(nested))
+                merged.TryAdd(entry.Key, entry.Value);
+            return merged;
+        }
+    }
+
     internal LogicalNode Rewrite(LogicalNode node)
     {
         var rewritten = LogicalPlanRewriter.RewriteChildren(node, Rewrite);
@@ -63,6 +103,8 @@ internal sealed class SubqueryFallbackPlanner(PlanningContext context) : IrExpre
             ),
         };
         var result = new QueryPlanner().Plan(nestedContext);
+        if (result.Facts.SourcePlanning.SourcePlanResultsBySourceId.Count > 0)
+            (_nestedSources ??= []).Add(result.Facts.SourcePlanning);
         Decisions.Add(
             new PlanningDecision(
                 PlanningDecisionCategory.SubqueryStrategy,

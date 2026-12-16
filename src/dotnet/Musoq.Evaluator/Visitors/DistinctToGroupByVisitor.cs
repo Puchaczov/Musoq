@@ -28,6 +28,7 @@ public class DistinctToGroupByVisitor : CloneQueryVisitor
         // Keep DISTINCT on their result instead of introducing a grouping key containing the call.
         if (
             select is { IsDistinct: true }
+            && (orderBy == null || CanOrderByGroupKeys(select, orderBy))
             && groupBy == null
             && qualify == null
             && !ParserNodeChildTraversal.ContainsProjectionCall(select)
@@ -54,6 +55,41 @@ public class DistinctToGroupByVisitor : CloneQueryVisitor
                 (QueryNode)new QueryNode(select, from, where, groupBy, orderBy, skip, take, window, qualify, node.Span)
             ).WithFullSpan(node.FullSpan)
         );
+    }
+
+    // Before binding, only rewrite ordering that can be resolved from the visible keys.
+    // Otherwise keep DISTINCT so the projection can retain hidden sort inputs without grouping by them.
+    private static bool CanOrderByGroupKeys(SelectNode select, OrderByNode orderBy)
+    {
+        foreach (var key in orderBy.Fields)
+        {
+            if (key.Expression is not IdentifierNode identifier)
+                return false;
+
+            if (!IsProjectedColumn(select, identifier))
+                return false;
+        }
+        return true;
+    }
+
+    private static bool IsProjectedColumn(SelectNode select, IdentifierNode key)
+    {
+        foreach (var field in select.Fields)
+        {
+            if (key is AccessColumnNode { Alias.Length: > 0 } column)
+            {
+                if (
+                    field.Expression is AccessColumnNode selected
+                    && string.Equals(column.Alias, selected.Alias, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(column.Name, selected.Name, StringComparison.OrdinalIgnoreCase)
+                )
+                    return true;
+            }
+            else if (string.Equals(key.Name, field.FieldName, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
     }
 
     private static FieldNode[] CreateGroupByFieldsFromSelect(SelectNode select)

@@ -2,36 +2,37 @@ namespace Musoq.Evaluator.IR.Execution;
 
 internal sealed partial class PhysicalLoweringImplementation
 {
-    private HashJoinBuildContext PruneFusedHashPayload(
-        HashJoinBuildContext context,
+    private JoinSource PruneFusedHashPayload(
+        JoinSource build,
         ExecutionBlock matchedBody,
         ExecutionExpression? payloadKey
     )
     {
-        if (context.Sides.Build.FusedHashPayload is not { } payload)
-            return context;
+        if (build.FusedHashPayload is not { } payload)
+            return build;
 
         if (!CanApplyHashBuildRowWidthPruning())
-            return context;
+            return build;
 
         if (
             !new SingleUseHashBuildFusionPlanner().TryPruneFusedHashPayload(
                 payload,
-                context.Sides.Build.Shapes,
+                build.Shapes,
                 matchedBody,
-                context.Sides.Build.Variable.Name,
+                build.Variable.Name,
                 out var pruning,
                 payloadKey
             )
         )
         {
-            return context;
+            return build;
         }
 
-        var build = context.Sides.Build with { FusedHashPayload = pruning.Payload, Shapes = pruning.Shapes };
-        var sides = context.Sides with { Build = build };
-        var sources = ReplaceBuildSource(context.Sources, context.Sides.Build, build);
-        return context with { Sources = sources, Sides = sides };
+        return build with
+        {
+            FusedHashPayload = pruning.Payload,
+            Shapes = pruning.Shapes,
+        };
     }
 
     private static JoinSources ReplaceBuildSource(JoinSources sources, JoinSource oldBuild, JoinSource newBuild)

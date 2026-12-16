@@ -87,21 +87,17 @@ internal sealed partial class PhysicalLoweringImplementation
         }
         else
         {
-            var buildLoop = CreateSourceLoop(
-                hashSides.Build.Shape,
-                hashSides.Build.Rows,
-                hashSides.Build.Variable,
-                new ExecutionBlock([
-                    new ExecutionHashAdd(
-                        hash,
-                        CreateHashJoinKeyExpression(join.BuildKeys, sourceLookup, keyType),
-                        hashSides.Build.Variable,
-                        keyType,
-                        hashSides.Build.Variable.Type.ResolveClrType(),
-                        hashSides.Build.Variable.GeneratedRowTypeName
-                    ),
-                ])
+            // Aggregate accumulation is bound later, so the complete planned payload is required here.
+            var build = hashSides.Build;
+            var hashAdd = new ExecutionHashAdd(
+                hash,
+                CreateHashJoinKeyExpression(join.BuildKeys, sourceLookup, keyType),
+                build.Variable,
+                keyType,
+                build.Variable.Type.ResolveClrType(),
+                build.Variable.GeneratedRowTypeName
             );
+            var buildLoop = CreateHashBuildLoop(ref build, hashAdd, matchedBody: null);
             setup.Add(
                 new ExecutionCreateHash(
                     hash,

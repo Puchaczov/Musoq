@@ -217,6 +217,7 @@ jobs:
         with:
           ref: ${{ needs.validate-pack.outputs.release_tag }}
           sparse-checkout: |
+            scripts/release/Assert-PathPrivacy.ps1
             release-notes
           sparse-checkout-cone-mode: false
 
@@ -272,6 +273,10 @@ jobs:
             Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
             ForEach-Object { Split-Path -Leaf $_ } |
             ForEach-Object { Join-Path '.artifacts/nupkgs' $_ }
+
+          foreach ($file in $packageFiles) {
+            ./scripts/release/Assert-PathPrivacy.ps1 -Path $file
+          }
 
           foreach ($packageFile in $packageFiles) {
             if (-not (Test-Path -LiteralPath $packageFile)) {
