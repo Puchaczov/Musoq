@@ -6,55 +6,27 @@ namespace Musoq.Evaluator.IR.Execution;
 
 internal sealed partial class PhysicalLoweringImplementation
 {
-    private ExecutionSourceLoop CreateHashBuildLoop(ref HashJoinBuildContext context, ExecutionBlock matchedBody)
-    {
-        var hashAdd = new ExecutionHashAdd(
-            context.Hash,
-            CreateHashJoinKeyExpression(context.Join.BuildKeys, context.ConversionLookup, context.KeyType),
-            context.Sides.Build.Variable,
-            context.KeyType,
-            context.Sides.Build.Variable.Type.ResolveClrType(),
-            context.Sides.Build.Variable.GeneratedRowTypeName
-        );
-        if (context.Sides.Build.FusedHashBuild is not { } fused)
-        {
-            return CreateSourceLoop(
-                context.Sides.Build.Shape,
-                context.Sides.Build.Rows,
-                context.Sides.Build.Variable,
-                new ExecutionBlock([hashAdd])
-            );
-        }
-
-        var buildNodes = CreateFusedHashBuildNodes(ref context, fused, hashAdd, matchedBody);
-        return CreateSourceLoop(
-            fused.ProducerShape,
-            context.Sides.Build.Rows,
-            fused.ProducerVariable,
-            new ExecutionBlock(buildNodes)
-        );
-    }
-
     private List<ExecutionNode> CreateFusedHashBuildNodes(
-        ref HashJoinBuildContext context,
+        ref JoinSource build,
         FusedCteHashBuildSource fused,
         ExecutionHashAdd hashAdd,
-        ExecutionBlock matchedBody
+        ExecutionBlock? matchedBody
     )
     {
-        if (context.Sides.Build.FusedHashPayload is not null)
+        if (build.FusedHashPayload is not null)
         {
             var nodes = new List<ExecutionNode>();
             var precomputed = TryCreatePrePayloadHashKeyNodes(
                 hashAdd,
-                context.Sides.Build.Variable.Name,
+                build.Variable.Name,
                 fused,
                 nodes,
                 out var keyVariable
             );
-            context = PruneFusedHashPayload(context, matchedBody, precomputed ? null : hashAdd.Key);
-            var payload = context.Sides.Build.FusedHashPayload!;
-            nodes.Add(new ExecutionCreateHashPayload(context.Sides.Build.Variable, payload.Shape, payload.Values));
+            if (matchedBody is not null)
+                build = PruneFusedHashPayload(build, matchedBody, precomputed ? null : hashAdd.Key);
+            var payload = build.FusedHashPayload!;
+            nodes.Add(new ExecutionCreateHashPayload(build.Variable, payload.Shape, payload.Values));
             nodes.Add(
                 precomputed
                     ? hashAdd with
@@ -70,7 +42,7 @@ internal sealed partial class PhysicalLoweringImplementation
         return
         [
             new ExecutionCreateGeneratedRow(
-                context.Sides.Build.Variable,
+                build.Variable,
                 fused.RowShape,
                 fused.RowValues,
                 fused.ContextValues,
