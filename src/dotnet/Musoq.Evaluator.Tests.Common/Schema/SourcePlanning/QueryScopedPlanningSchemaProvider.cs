@@ -17,6 +17,7 @@ internal sealed class QueryScopedPlanningSchemaProvider(
 {
     private readonly IReadOnlyList<IReadOnlyDictionary<string, object?>> _rows = rows;
     private readonly int _mode = mode;
+    internal bool RequireLayout { get; init; }
     internal SourcePlanningRecorder Recorder { get; } = new();
     internal ConcurrentBag<QueryScopedRowSourceRequest> Executions { get; } = [];
     internal IReadOnlyList<IReadOnlyDictionary<string, object?>>? InnerRows { get; init; }
@@ -72,6 +73,14 @@ internal sealed class QueryScopedPlanningSchemaProvider(
             provider.Recorder.RecordRequest(request);
             var result =
                 provider._mode == 0 ? SourcePlanResult.AcceptAll(request) : SourcePlanResult.RejectAll(request);
+            if (provider.RequireLayout)
+                result = result with
+                {
+                    ExecutionPlan = result.ExecutionPlan with
+                    {
+                        Properties = new Dictionary<string, object?> { ["layout"] = "Id" },
+                    },
+                };
             provider.Recorder.RecordPlanResult(result);
             return result;
         }

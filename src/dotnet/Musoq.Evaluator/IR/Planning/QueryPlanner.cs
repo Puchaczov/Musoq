@@ -114,6 +114,6 @@ internal sealed class QueryPlanner
             decisions
         );
         context.ReportSourceDiagnostics?.Invoke(result, context);
-        return result;
+        return subqueries.IncludeNestedSources(result);
     }
 }
