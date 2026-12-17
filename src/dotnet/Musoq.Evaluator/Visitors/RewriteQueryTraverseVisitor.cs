@@ -169,12 +169,7 @@ public partial class RewriteQueryTraverseVisitor(IScopeAwareExpressionVisitor vi
         ArgumentNullException.ThrowIfNull(node);
         if (_currentApplyType.HasValue && IsInterpretFunctionCall(node.AccessMethod.Name))
         {
-            var interpretCallNode = CreateInterpretCallNode(node.AccessMethod);
-
-            interpretCallNode.Accept(this);
-
-            var interpretFromNode = new InterpretFromNode(node.Alias, interpretCallNode, _currentApplyType.Value);
-            interpretFromNode.Accept(Visitor);
+            RewriteInterpretSource(node, CreateInterpretCallNode(node.AccessMethod), _currentApplyType.Value);
             return;
         }
 
@@ -186,21 +181,21 @@ public partial class RewriteQueryTraverseVisitor(IScopeAwareExpressionVisitor vi
         ArgumentNullException.ThrowIfNull(node);
         if (_currentApplyType.HasValue && IsInterpretFunctionCall(node.Identifier))
         {
-            var interpretCallNode = CreateInterpretCallNodeFromAliasedFrom(node);
-
-            interpretCallNode.Accept(this);
-
-            var interpretFromNode = new InterpretFromNode(
-                node.Alias,
-                interpretCallNode,
-                _currentApplyType.Value,
-                node.ReturnType ?? typeof(object)
-            );
-            interpretFromNode.Accept(Visitor);
+            RewriteInterpretSource(node, CreateInterpretCallNodeFromAliasedFrom(node), _currentApplyType.Value);
             return;
         }
 
         node.Accept(Visitor);
+    }
+
+    private void RewriteInterpretSource(FromNode source, Node call, ApplyType applyType)
+    {
+        call.Accept(this);
+        var interpretation = new Parser.InterpretFromNode(source.Alias, call, applyType, source.ReturnType)
+        {
+            DeclarationScope = Parser.IScopedSource.GetDeclarationScope(source) ?? _walker.Scope,
+        }.CopySpansFrom(call.HasSpan ? call : source);
+        interpretation.Accept(Visitor);
     }
 
     public override void Visit(QueryNode node)

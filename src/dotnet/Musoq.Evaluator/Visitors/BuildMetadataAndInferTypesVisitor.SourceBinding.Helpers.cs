@@ -179,7 +179,12 @@ public partial class BuildMetadataAndInferTypesVisitor
         if (method.DeclaringType != null)
             AddAssembly(method.DeclaringType.Assembly);
 
-        PushSemanticNode(new Parser.AccessMethodFromNode(node.Alias, sourceAlias, accessMethodNode, returnType));
+        PushSemanticNode(
+            new Parser.AccessMethodFromNode(node.Alias, sourceAlias, accessMethodNode, returnType)
+            {
+                DeclarationScope = _sourceBinding.CurrentScope,
+            }
+        );
         return true;
     }
 

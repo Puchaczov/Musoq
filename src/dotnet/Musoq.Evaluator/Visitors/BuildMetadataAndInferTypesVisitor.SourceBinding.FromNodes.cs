@@ -145,22 +145,19 @@ public partial class BuildMetadataAndInferTypesVisitor
         var interpretCall = PopSemanticNode();
         _sourceBinding.Identifier = node.Alias;
 
-        string? schemaName = null;
-        if (interpretCall is InterpretCallNode icn)
-            schemaName = icn.SchemaName;
-        else if (interpretCall is TryInterpretCallNode ticn)
-            schemaName = ticn.SchemaName;
-        else if (interpretCall is PartialInterpretCallNode picn)
-            schemaName = picn.SchemaName;
-        else if (interpretCall is PartialParseCallNode ppcn)
-            schemaName = ppcn.SchemaName;
-        else if (interpretCall is ParseCallNode pcn)
-            schemaName = pcn.SchemaName;
-        else if (interpretCall is InterpretAtCallNode iacn)
-            schemaName = iacn.SchemaName;
-        else if (interpretCall is ArgsListNode argsNode)
-            schemaName = ExtractSchemaNameFromArgs(argsNode);
+        var schemaName = interpretCall switch
+        {
+            InterpretCallNode call => call.SchemaName,
+            TryInterpretCallNode call => call.SchemaName,
+            PartialInterpretCallNode call => call.SchemaName,
+            PartialParseCallNode call => call.SchemaName,
+            ParseCallNode call => call.SchemaName,
+            InterpretAtCallNode call => call.SchemaName,
+            ArgsListNode args => ExtractSchemaNameFromArgs(args),
+            _ => null,
+        };
 
+        Type? returnType = null;
         if (schemaName != null && SchemaRegistry != null)
         {
             _interpretationSchemasByAlias[node.Alias] = schemaName;
@@ -168,7 +165,6 @@ public partial class BuildMetadataAndInferTypesVisitor
                 ? CreatePartialInterpretTable(schemaName)
                 : CreateInterpretTable(schemaName);
 
-            Type? returnType = null;
             if (SchemaRegistry.TryGetSchema(schemaName, out var schemaRegistration))
             {
                 returnType = schemaRegistration?.GeneratedType;
@@ -187,27 +183,19 @@ public partial class BuildMetadataAndInferTypesVisitor
             _sourceBinding
                 .CurrentScope.ScopeSymbolTable.AddOrGetSymbol<AliasesSymbol>(MetaAttributes.Aliases)
                 .AddAlias(node.Alias);
+        }
 
-            var newInterpretFromNode = new Parser.InterpretFromNode(
-                node.Alias,
-                interpretCall,
-                node.ApplyType,
-                returnType ?? node.ReturnType
-            ).CopySpansFrom(node);
-            _sourceBinding.CurrentScope[newInterpretFromNode.Id] = node.Alias;
-            PushSemanticNode(newInterpretFromNode);
-        }
-        else
+        var newInterpretFromNode = new Parser.InterpretFromNode(
+            node.Alias,
+            interpretCall,
+            node.ApplyType,
+            returnType ?? node.ReturnType
+        )
         {
-            var newInterpretFromNode = new Parser.InterpretFromNode(
-                node.Alias,
-                interpretCall,
-                node.ApplyType,
-                node.ReturnType
-            ).CopySpansFrom(node);
-            _sourceBinding.CurrentScope[newInterpretFromNode.Id] = node.Alias;
-            PushSemanticNode(newInterpretFromNode);
-        }
+            DeclarationScope = _sourceBinding.CurrentScope,
+        }.CopySpansFrom(node);
+        _sourceBinding.CurrentScope[newInterpretFromNode.Id] = node.Alias;
+        PushSemanticNode(newInterpretFromNode);
 
         if (node.ReturnType != null)
             AddAssembly(node.ReturnType.Assembly);

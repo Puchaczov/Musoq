@@ -1,12 +1,14 @@
-﻿namespace Musoq.Evaluator.Parser;
+namespace Musoq.Evaluator.Parser;
 
 public class PropertyFromNode(
     string alias,
     string sourceAlias,
     Musoq.Parser.Nodes.From.PropertyFromNode.PropertyNameAndTypePair[] properties
-) : Musoq.Parser.Nodes.From.PropertyFromNode(alias, sourceAlias, properties)
+) : Musoq.Parser.Nodes.From.PropertyFromNode(alias, sourceAlias, properties), IScopedSource
 {
     internal Musoq.Evaluator.Utils.Scope? DeclarationScope { get; init; }
+
+    Musoq.Evaluator.Utils.Scope? IScopedSource.DeclarationScope => DeclarationScope;
 
     internal static PropertyFromNode Copy(
         Musoq.Parser.Nodes.From.PropertyFromNode node,
@@ -15,6 +17,6 @@ public class PropertyFromNode(
     ) =>
         new(node.Alias, sourceAlias ?? node.SourceAlias, properties ?? node.PropertiesChain)
         {
-            DeclarationScope = (node as PropertyFromNode)?.DeclarationScope,
+            DeclarationScope = IScopedSource.GetDeclarationScope(node),
         };
 }
