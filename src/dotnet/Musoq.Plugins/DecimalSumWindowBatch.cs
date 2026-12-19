@@ -118,6 +118,9 @@ public static class DecimalSumWindowBatch
         Span<int> bits = stackalloc int[4];
         for (var position = 0; position < context.Indices.Length; position++)
         {
+            if ((position & 1023) == 0)
+                context.CancellationToken.ThrowIfCancellationRequested();
+
             var value = context.Values[context.Indices[position]];
             var coefficient = 0L;
             if (value.HasValue)
@@ -145,6 +148,9 @@ public static class DecimalSumWindowBatch
     {
         for (var position = 0; position < context.Indices.Length; position++)
         {
+            if ((position & 1023) == 0)
+                context.CancellationToken.ThrowIfCancellationRequested();
+
             var first = Math.Max(0, context.FrameStarts[position]);
             var last = Math.Min(context.Indices.Length - 1, context.FrameEnds[position]);
             decimal? result = null;

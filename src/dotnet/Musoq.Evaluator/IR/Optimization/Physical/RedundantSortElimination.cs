@@ -54,6 +54,10 @@ internal sealed class RedundantSortElimination(IReadOnlyDictionary<string, Sourc
         };
         return current switch
         {
+            PhysicalProjectNode project when order is not null => Remember(
+                OrderedWindowSelection.Select(project, order, sources),
+                order
+            ),
             PhysicalSortNode sort => RewriteSort(sort, sort.Input, sort.Keys),
             PhysicalTopNNode top => RewriteSort(top, top.Input, top.Keys),
             PhysicalTopOffsetNode page => RewriteSort(page, page.Input, page.Keys),

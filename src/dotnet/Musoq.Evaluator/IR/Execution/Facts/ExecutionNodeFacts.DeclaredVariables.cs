@@ -37,6 +37,9 @@ internal static partial class ExecutionNodeFacts
                 break;
             case ExecutionForEach forEach:
                 yield return forEach.Item;
+                if (forEach.Windows is { } windows)
+                    foreach (var step in windows.Steps)
+                        yield return step.Result;
                 break;
             case ExecutionForEachWithOrdinality forEach:
                 yield return forEach.Item;

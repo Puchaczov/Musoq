@@ -54,6 +54,25 @@ public sealed record ExecutionWindowAggregateKernel : ExecutionNode
 
     public ExecutionExpression Value { get; init; }
 
+    internal (int? Start, int? End)? BatchRowOffsets =>
+        Descriptor.LibraryBatch is not null
+        && Frame is { Kind: ExecutionWindowFrameKind.Rows } frame
+        && frame.Start.Kind != ExecutionWindowFrameBoundKind.UnboundedFollowing
+        && frame.End.Kind != ExecutionWindowFrameBoundKind.UnboundedPreceding
+            ? (SignedOffset(frame.Start), SignedOffset(frame.End))
+            : null;
+
+    private static int? SignedOffset(ExecutionWindowFrameBound bound) =>
+        bound.Kind switch
+        {
+            ExecutionWindowFrameBoundKind.UnboundedPreceding or ExecutionWindowFrameBoundKind.UnboundedFollowing =>
+                null,
+            ExecutionWindowFrameBoundKind.OffsetPreceding => -bound.Offset,
+            ExecutionWindowFrameBoundKind.OffsetFollowing => bound.Offset,
+            ExecutionWindowFrameBoundKind.CurrentRow => 0,
+            _ => throw new ArgumentOutOfRangeException(nameof(bound)),
+        };
+
     internal bool ReuseBoundedPeers { get; init; }
     internal ExecutionVariable? BoundariesOwner { get; init; }
 

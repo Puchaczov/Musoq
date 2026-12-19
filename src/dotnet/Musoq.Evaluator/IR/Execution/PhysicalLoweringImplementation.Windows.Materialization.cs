@@ -42,7 +42,7 @@ internal sealed partial class PhysicalLoweringImplementation
         );
     }
 
-    private static TableBuildResult CompleteTableBuild(
+    internal static TableBuildResult CompleteTableBuild(
         IReadOnlyList<RowShape> shapes,
         List<ExecutionNode> nodes,
         ExecutionVariable resultTable,

@@ -82,6 +82,22 @@ internal abstract partial class ExecutionIrRewriter
 
     protected virtual ExecutionNode RewriteForEach(ExecutionForEach node)
     {
+        if (node.Windows is { } windows)
+        {
+            var key = RewriteOptionalExpression(windows.Partition);
+            var steps = windows.Steps.ToArray();
+            var changed = !ReferenceEquals(key, windows.Partition);
+            for (var i = 0; i < steps.Length; i++)
+            {
+                var value = RewriteOptionalExpression(steps[i].Value);
+                if (ReferenceEquals(value, steps[i].Value))
+                    continue;
+                steps[i] = steps[i] with { Value = value };
+                changed = true;
+            }
+            if (changed)
+                node = node with { Windows = new ExecutionWindowStream(key, steps) };
+        }
         return RewriteExpressionAndBlockOwner(
             node,
             node.Source,

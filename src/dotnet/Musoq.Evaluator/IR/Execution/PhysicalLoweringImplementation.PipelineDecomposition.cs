@@ -39,44 +39,29 @@ internal sealed partial class PhysicalLoweringImplementation
         var operations = new List<PostOperation>();
         var current = PeelPostOperations(node, operations);
 
-        switch (current)
+        if (current is not PhysicalProjectNode project)
+            return null;
+
+        var qualify = project.Input as PhysicalQualifyFilterNode;
+        if ((qualify?.Input ?? project.Input) is not PhysicalWindowNode window)
+            return null;
+
+        var input = window.Input switch
         {
-            case PhysicalProjectNode
-            {
-                Input: PhysicalWindowNode { Input: PhysicalMaterializeNode materialize } window
-            } project:
-                var source = DecomposeWindowSourcePipeline(materialize.Input);
-                if (source == null)
-                    return null;
+            PhysicalMaterializeNode materialize => materialize.Input,
+            PhysicalSchemaScanNode scan when qualify is null && window.IsStreaming => scan,
+            _ => null,
+        };
+        if (input is null || DecomposeWindowSourcePipeline(input) is not { } source)
+            return null;
 
-                return new WindowPipeline(
-                    project,
-                    window.Registrations,
-                    null,
-                    source,
-                    CreatePostOperations(operations, project.Fields)
-                );
-            case PhysicalProjectNode
-            {
-                Input: PhysicalQualifyFilterNode
-                {
-                    Input: PhysicalWindowNode { Input: PhysicalMaterializeNode materialize } window
-                } qualify
-            } project:
-                var qualifySource = DecomposeWindowSourcePipeline(materialize.Input);
-                if (qualifySource == null)
-                    return null;
-
-                return new WindowPipeline(
-                    project,
-                    window.Registrations,
-                    qualify.Predicate,
-                    qualifySource,
-                    CreatePostOperations(operations, project.Fields)
-                );
-            default:
-                return null;
-        }
+        return new WindowPipeline(
+            project,
+            window.Registrations,
+            qualify?.Predicate,
+            source,
+            CreatePostOperations(operations, project.Fields)
+        );
     }
 
     private static PhysicalNode PeelPostOperations(PhysicalNode node, List<PostOperation> operations)

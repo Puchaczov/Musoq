@@ -12,5 +12,6 @@ internal sealed record TypedProjectionLoop(
     int MaxDegreeOfParallelism,
     ExecutionBlock Body,
     ExecutionBlock? OptionalProjectionBody = null,
-    ExecutionBlock? SerialProjectionBody = null
+    ExecutionBlock? SerialProjectionBody = null,
+    ExecutionWindowStream? Windows = null
 );

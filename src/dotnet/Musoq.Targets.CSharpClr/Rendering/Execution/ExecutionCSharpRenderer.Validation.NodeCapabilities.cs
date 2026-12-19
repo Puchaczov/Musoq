@@ -20,7 +20,9 @@ public sealed partial class ExecutionCSharpRenderer
             ExecutionCreateRecordList createList => CanRenderGeneratedRecordShape(createList.RecordShape),
             ExecutionCreateBoundedRecordList createList => CanRenderBoundedRecordList(createList),
             ExecutionEnsureTableCapacity => true,
-            ExecutionForEach forEach => CanRenderExpression(forEach.Source) && CanRenderBlock(forEach.Body),
+            ExecutionForEach forEach => CanRenderExpression(forEach.Source)
+                && (forEach.Windows is null || CanRenderExpressions(forEach.Windows.Inputs))
+                && CanRenderBlock(forEach.Body),
             ExecutionForEachWithOrdinality forEach => CanRenderExpression(forEach.Source)
                 && CanRenderBlock(forEach.Body),
             ExecutionScopedBlock scopedBlock => CanRenderBlock(scopedBlock.Body),

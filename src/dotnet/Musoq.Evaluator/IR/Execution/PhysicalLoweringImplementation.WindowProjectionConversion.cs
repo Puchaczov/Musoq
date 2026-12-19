@@ -17,7 +17,7 @@ internal sealed partial class PhysicalLoweringImplementation
     )
     {
         if (field.Expression is WindowFunctionRef windowRef)
-            return ConvertWindowFunctionRef(windowRef, windowResults, windowIndex);
+            return WindowResultBinding.Read(windowRef, windowResults, windowIndex);
 
         var aggregateRead = ResolveWindowAggregateSourceRead(field.Expression, sourceLookup, aggregateSourceFields);
         if (aggregateRead != null)
@@ -54,7 +54,7 @@ internal sealed partial class PhysicalLoweringImplementation
                         ConvertWindowExpression(value, sourceLookup, aggregateSourceFields, windowResults, windowIndex)
                 );
             case WindowFunctionRef windowRef:
-                return ConvertWindowFunctionRef(windowRef, windowResults, windowIndex);
+                return WindowResultBinding.Read(windowRef, windowResults, windowIndex);
             case AggregateRef:
                 var aggregateRead = ResolveWindowAggregateSourceRead(expression, sourceLookup, aggregateSourceFields);
                 return aggregateRead != null

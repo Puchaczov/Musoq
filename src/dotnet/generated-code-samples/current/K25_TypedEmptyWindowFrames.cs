@@ -41,7 +41,7 @@ ExecutionPlan [compiled]
     PhaseBoundary [From]
     SourceScan [ko3iko: LibraryExecutionEntity] -> ko3ikoRows
     MaterializeChunked [ko3ikoRows -> resultWindowRows]
-    ComputeSumWindowKernel[BoundedRows] [resultSums0 <- resultWindowRows value ko3iko.Amount order by ko3iko.Position ASC frame rows between 1 following and 1 following]
+    ComputeSumWindowKernel[BoundedRows] [resultSums0 <- resultWindowRows value ko3iko.Amount order by ko3iko.Position ASC frame rows between 1 following and 1 following] [computed row bounds]
     ComputeCountWindowKernel[BoundedRows] [resultCounts1 <- resultWindowRows value 1 order by ko3iko.Position ASC frame rows between 1 following and 1 following]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEachIndexed [windowIndex, ko3iko in resultWindowRows]
@@ -146,17 +146,7 @@ namespace GeneratedSample_K25_TypedEmptyWindowFrames
                     Musoq.Plugins.SumAggregateKernel<decimal>.State resultSums0State = default(Musoq.Plugins.SumAggregateKernel<decimal>.State)!;
                     Musoq.Plugins.SumAggregateKernel<decimal>.Reset(ref resultSums0State);
                     {
-                        var resultSums0BatchStarts = new int[resultSums0PartitionCount];
-                        var resultSums0BatchEnds = new int[resultSums0PartitionCount];
-                        for (int resultSums0BatchPosition = 0; resultSums0BatchPosition < resultSums0PartitionCount; ++resultSums0BatchPosition)
-                        {
-                            if ((resultSums0BatchPosition & 1023) == 0)
-                                token.ThrowIfCancellationRequested();
-                            resultSums0BatchStarts[resultSums0BatchPosition] = resultSums0BatchPosition + Math.Min(1, resultSums0PartitionCount - resultSums0BatchPosition);
-                            resultSums0BatchEnds[resultSums0BatchPosition] = resultSums0BatchPosition + Math.Min(1, resultSums0PartitionCount - 1 - resultSums0BatchPosition);
-                        }
-
-                        var resultSums0BatchContext = new Musoq.Plugins.WindowBatchContext<decimal?, decimal?>(resultSums0BatchValues, new System.ReadOnlySpan<int>(resultSums0PartitionIndices, resultSums0PartitionStart, resultSums0PartitionCount), resultSums0BatchStarts, resultSums0BatchEnds, resultSums0, token);
+                        var resultSums0BatchContext = Musoq.Plugins.WindowBatchContext<decimal?, decimal?>.ForRows(resultSums0BatchValues, new System.ReadOnlySpan<int>(resultSums0PartitionIndices, resultSums0PartitionStart, resultSums0PartitionCount), 1, 1, resultSums0, token);
                         if (!Musoq.Plugins.DecimalSumWindowBatch.TryEvaluate(in resultSums0BatchContext))
                         {
                             for (int resultSums0PartitionIndex = 0; resultSums0PartitionIndex < resultSums0PartitionCount; ++resultSums0PartitionIndex)

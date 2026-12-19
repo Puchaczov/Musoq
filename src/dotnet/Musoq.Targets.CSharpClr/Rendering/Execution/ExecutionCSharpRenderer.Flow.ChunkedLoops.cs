@@ -51,6 +51,9 @@ public sealed partial class ExecutionCSharpRenderer
 
     private IEnumerable<StatementSyntax> RenderChunkedForEach(ExecutionForEach forEach, ExecutionRenderContext context)
     {
+        if (forEach.Windows is { } windows)
+            foreach (var declaration in DeclareWindowState(windows))
+                yield return declaration;
         yield return RenderChunkedForEachCore(forEach.Item, forEach.Source, forEach.Body, forEach, context);
     }
 
@@ -166,6 +169,8 @@ public sealed partial class ExecutionCSharpRenderer
                         operatorNode
                     )
                 );
+                if (operatorNode is ExecutionForEach { Windows: { } windows })
+                    bodyStatements.AddRange(AdvanceWindowState(windows, context));
                 bodyStatements.AddRange(
                     ChunkedLoopBreakRewriter.Rewrite(RenderBlock(body, context).Statements, breakTarget)
                 );

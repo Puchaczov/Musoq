@@ -21,6 +21,29 @@ public sealed class WindowKernelTests
     }
 
     [TestMethod]
+    [DataRow(-1, 0, new int[] { 0, 0, 1 }, new int[] { 0, 1, 2 })]
+    [DataRow(-3, -1, new int[] { 0, 0, 0 }, new int[] { -1, 0, 1 })]
+    [DataRow(1, int.MaxValue, new int[] { 1, 2, 3 }, new int[] { 2, 2, 2 })]
+    [DataRow(null, null, new int[] { 0, 0, 0 }, new int[] { 2, 2, 2 })]
+    public void RowBounds_MatchResolvedBatchEndpoints(int? start, int? end, int[] starts, int[] ends)
+    {
+        decimal?[] values = [1m, null, 2m];
+        int[] indices = [2, 0, 1];
+        var expected = new decimal?[3];
+        var actual = new decimal?[3];
+        var resolved = new WindowBatchContext<decimal?, decimal?>(values, indices, starts, ends, expected);
+        var computed = WindowBatchContext<decimal?, decimal?>.ForRows(values, indices, start, end, actual);
+        for (var index = 0; index < indices.Length; index++)
+        {
+            Assert.AreEqual(starts[index], computed.FrameStarts[index]);
+            Assert.AreEqual(ends[index], computed.FrameEnds[index]);
+        }
+        Assert.IsTrue(DecimalSumWindowBatch.TryEvaluate(in resolved));
+        Assert.IsTrue(DecimalSumWindowBatch.TryEvaluate(in computed));
+        CollectionAssert.AreEqual(expected, actual);
+    }
+
+    [TestMethod]
     public void DecimalBatch_WhenFramesOverlap_ShouldReturnExpectedSums()
     {
         decimal?[] values = [1.00m, 2.00m, null];

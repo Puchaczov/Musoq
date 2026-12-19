@@ -47,6 +47,16 @@ internal sealed partial class PhysicalLoweringImplementation
             projection.Value
             ?? throw new InvalidOperationException("Supported post-operation projection requires projection data.");
 
+        if (pipeline.Registrations is [{ Streaming: not null }, ..])
+            return StreamingWindowLowering.Build(
+                pipeline,
+                resultTableName,
+                windowSource.Source,
+                postOperationProjection,
+                sourceLookup,
+                aggregateSourceFields
+            );
+
         var resultShape = postOperationProjection.WorkingShape;
         var source = windowSource.Source.Variable;
         var sourceSetup = windowSource.Source.Setup;
@@ -147,9 +157,6 @@ internal sealed partial class PhysicalLoweringImplementation
             windowResults[qualifiedPosition.Registration!.WindowIndex] = qualifiedPositions;
         }
 
-        var preserveWindowAppendContexts =
-            ShouldPreserveWindowAppendContexts(pipeline)
-            || !string.Equals(resultTableName, "result", StringComparison.Ordinal);
         var appendRow = CreateWindowAppendRow(
             resultTable,
             resultShape,
@@ -158,7 +165,7 @@ internal sealed partial class PhysicalLoweringImplementation
             aggregateSourceFields,
             windowResults,
             windowIndex,
-            preserveWindowAppendContexts
+            pipeline.PreserveContexts(resultTableName)
         );
 
         if (!appendRow.IsBuilt)
@@ -241,10 +248,5 @@ internal sealed partial class PhysicalLoweringImplementation
         return string.IsNullOrWhiteSpace(source.GeneratedRowTypeName)
             ? typeof(List<>).MakeGenericType(source.Type.ResolveClrType())
             : typeof(object);
-    }
-
-    private static bool ShouldPreserveWindowAppendContexts(WindowPipeline pipeline)
-    {
-        return pipeline.QualifyPredicate != null || pipeline.PostOperations.Count != 0 || pipeline.Project.IsDistinct;
     }
 }

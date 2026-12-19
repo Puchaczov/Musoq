@@ -12,7 +12,11 @@ internal sealed record WindowPipeline(
     IrExpression? QualifyPredicate,
     LoweringSourcePipeline Source,
     IReadOnlyList<PostOperation> PostOperations
-);
+)
+{
+    internal bool PreserveContexts(string resultName) =>
+        QualifyPredicate != null || PostOperations.Count != 0 || Project.IsDistinct || resultName != "result";
+}
 
 internal sealed record WindowQualifyTopRankPlan(IrExpression? Predicate, IReadOnlyDictionary<int, long> UpperBounds);
 

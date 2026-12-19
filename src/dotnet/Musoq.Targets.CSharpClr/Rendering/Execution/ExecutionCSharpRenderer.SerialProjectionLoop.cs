@@ -20,30 +20,41 @@ public sealed partial class ExecutionCSharpRenderer
                 context
             )
             .ToList();
+        if (loop.Windows is { } windows)
+            statements.InsertRange(0, AdvanceWindowState(windows, context));
         if (!ExecutionRowStreams.IsChunked(loop.SourceRows))
         {
             if (context.Session.EmitChunkLoopCancellationChecks && !context.Session.SkipInitialLoopCancellationCheck)
                 statements.Insert(0, QueryEmitter.GenerateCancellationCheck());
-            return StatementEmitter.CreateForeach(
-                EscapeIdentifier(loop.Source.Name),
-                sourceRows,
-                StatementEmitter.CreateBlock(statements)
+            return WithWindowState(
+                loop.Windows,
+                StatementEmitter.CreateForeach(
+                    EscapeIdentifier(loop.Source.Name),
+                    sourceRows,
+                    StatementEmitter.CreateBlock(statements)
+                )
             );
         }
 
-        return ChunkedLoopSyntaxFactory.Create(
-            loop.Source,
-            sourceRows,
-            CreateChunkedLoopBreakTarget(loop.Source, context.Session),
-            (access, index) =>
-            {
-                var items = CreateChunkedLoopBodyPrefix(loop.Source, access, index, context);
-                items.AddRange(statements);
-                return items;
-            },
-            specializeChunkViews: !asynchronous,
-            asynchronous: asynchronous,
-            singleProjectionBody: true
+        return WithWindowState(
+            loop.Windows,
+            ChunkedLoopSyntaxFactory.Create(
+                loop.Source,
+                sourceRows,
+                CreateChunkedLoopBreakTarget(loop.Source, context.Session),
+                (access, index) =>
+                {
+                    var items = CreateChunkedLoopBodyPrefix(loop.Source, access, index, context);
+                    items.AddRange(statements);
+                    return items;
+                },
+                specializeChunkViews: !asynchronous,
+                asynchronous: asynchronous,
+                singleProjectionBody: true
+            )
         );
     }
+
+    private static StatementSyntax WithWindowState(ExecutionWindowStream? windows, StatementSyntax loop) =>
+        windows is null ? loop : SyntaxFactory.Block(DeclareWindowState(windows).Append(loop));
 }

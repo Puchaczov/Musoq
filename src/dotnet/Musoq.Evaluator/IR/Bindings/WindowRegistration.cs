@@ -25,6 +25,8 @@ public sealed record WindowRegistration(
     /// <summary>Gets whether bounded evaluation captures SQL inputs once per source row.</summary>
     public bool CaptureArguments { get; init; }
 
+    internal StreamingWindow? Streaming { get; init; }
+
     internal bool SelectBoundedWinners { get; init; }
 
     internal bool NumbersQualifiedRows { get; init; }

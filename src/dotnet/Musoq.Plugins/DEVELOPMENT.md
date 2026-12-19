@@ -180,6 +180,8 @@ and exposes `Get(in WindowFrameContext<TInput>, extraArgs...)` with exact SQL
 argument and result types. Ranking kernels receive `WindowRankingContext`.
 Optional batch kernels expose `bool TryEvaluate(in WindowBatchContext<TInput,
 TResult>)`; returning false requests serial evaluation over captured inputs.
+Read the inclusive endpoints via `FrameStarts[position]` and `FrameEnds[position]`.
+The indexed views can compute positional bounds without backing arrays.
 Advertise only modes and execution permissions whose semantics the kernel can
 preserve. Merge presence does not authorize regrouping. Omitted permissions mean
 serial execution. Kernel operations are implementation members and stay absent

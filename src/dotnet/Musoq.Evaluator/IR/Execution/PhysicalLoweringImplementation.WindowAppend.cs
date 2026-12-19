@@ -71,7 +71,7 @@ internal sealed partial class PhysicalLoweringImplementation
         ];
     }
 
-    private static LoweringAttempt<ExecutionAppendRow> CreateWindowAppendRow(
+    internal static LoweringAttempt<ExecutionAppendRow> CreateWindowAppendRow(
         ExecutionVariable resultTable,
         GeneratedRowShape resultShape,
         ProjectedField[] fields,

@@ -63,6 +63,9 @@ internal static class NumericExtremaWindowBatch<T, TComparison>
     {
         for (var position = 0; position < context.Indices.Length; position++)
         {
+            if ((position & 1023) == 0)
+                context.CancellationToken.ThrowIfCancellationRequested();
+
             var value = context.Values[context.Indices[position]];
             if (value.HasValue && T.IsNaN(value.GetValueOrDefault()))
                 return false;
@@ -85,6 +88,9 @@ internal static class NumericExtremaWindowBatch<T, TComparison>
         var consumed = 0;
         for (var position = 0; position < context.Indices.Length; position++)
         {
+            if ((position & 1023) == 0)
+                context.CancellationToken.ThrowIfCancellationRequested();
+
             var first = Math.Max(0, context.FrameStarts[position]);
             var last = Math.Min(context.Indices.Length - 1, context.FrameEnds[position]);
             while (consumed <= last)

@@ -65,6 +65,13 @@ public sealed record SourcePlanResult
 
     private readonly IReadOnlyList<OrderByExpression> _guaranteedOrder = [];
 
+    /// <summary>
+    /// Every full key in GuaranteedOrder identifies at most one row across all chunks,
+    /// including keys containing nulls. Enables incremental positional window evaluation
+    /// and early source disposal. Never infer this promise from a sorted sample.
+    /// </summary>
+    public bool GuaranteedOrderIsUnique { get; init; }
+
     public IReadOnlyList<OrderByExpression> AcceptedOrderBy { get; init; } = [];
 
     public IReadOnlyList<OrderByExpression> ResidualOrderBy { get; init; } = [];

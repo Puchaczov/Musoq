@@ -228,13 +228,34 @@ independent numeric comparisons or index a correlated nearest-row lookup
 with a matching range predicate, ordering and `TAKE 1`. A new execution
 opens the source again on demand.
 
+### Enable incremental windows on uniquely ordered rows
+
+Set `SourcePlanResult.GuaranteedOrderIsUnique` only if every complete key in
+`GuaranteedOrder` identifies at most one row across all chunks. Include null
+keys in that check. A unique suffix can establish uniqueness for the complete
+key. It provides no such guarantee for a shorter prefix. Leave the flag false
+for ties, uncertain ordering, or sources that must always be fully consumed.
+
+For eligible windows Core can now return the first result before the next
+chunk is read. Dispose resources even when enumeration stops early. Running
+totals and histories start over for each execution and partition.
+
+### Update window batch kernels
+
+Rebuild plugins that implement window batches. The `FrameStarts` and
+`FrameEnds` properties of `WindowBatchContext<TInput, TResult>` now return
+`WindowFramePositions`. Read each endpoint by ordered row index. Positional
+frames can calculate endpoints without storing two arrays. Indexing and
+`Length` remain available. Replace span slicing or enumeration with indexed
+access. An end before the start still represents an empty frame.
+
 ## Rebuild stored queries
 
 Keep the original SQL, schema inputs, options and typed output contracts. Invalidate
-old caches and regenerate ordinary artifacts in format 10 and typed artifacts in version 8.
+old caches and regenerate ordinary artifacts in format 11 and typed artifacts in version 9.
 This includes queries built with earlier local 18.0.0-alpha.1 binaries.
-Rebuild both sets if you have format 9 or typed version 7 or earlier.
-Generated comparisons can call numeric summary helpers that older runtimes lack.
+Rebuild both sets if you have format 10 or typed version 8 or earlier.
+Generated code can call numeric summary helpers and positional window batch factories that older runtimes lack.
 Replace generated assemblies and the execution-only host together. Test one
 ordinary query and one typed query with the deployed runtime before switching
 the active cache.

@@ -31,27 +31,48 @@ public static partial class WindowFunctionHelpers
         where T : struct, IComparable<T>
     {
         var indices = partitions.Indices;
-        var largestPartition = 1;
-        for (var partitionIndex = 0; partitionIndex < partitions.PartitionCount; partitionIndex++)
-            largestPartition = Math.Max(largestPartition, partitions.GetLength(partitionIndex));
-
-        if (largestPartition <= 1)
-            return;
-
-        var sortKeys = new StructPartitionSortKey<T>[largestPartition];
-
+        StructPartitionSortKey<T>[]? sortKeys = null;
         for (var partitionIndex = 0; partitionIndex < partitions.PartitionCount; partitionIndex++)
         {
-            var start = partitions.GetStart(partitionIndex);
             var count = partitions.GetLength(partitionIndex);
             if (count <= 1)
                 continue;
 
-            for (var index = 0; index < count; index++)
-                sortKeys[index] = new StructPartitionSortKey<T>(orderKeys[indices[start + index]], descending);
+            var positions = indices.AsSpan(partitions.GetStart(partitionIndex), count);
+            if (IsStrictlyOrdered(positions, orderKeys, descending))
+                continue;
 
-            sortKeys.AsSpan(0, count).Sort(indices.AsSpan(start, count));
+            sortKeys ??= new StructPartitionSortKey<T>[LargestRemainingPartition(partitions, partitionIndex)];
+            for (var index = 0; index < count; index++)
+                sortKeys[index] = new StructPartitionSortKey<T>(orderKeys[positions[index]], descending);
+
+            sortKeys.AsSpan(0, count).Sort(positions);
         }
+    }
+
+    private static int LargestRemainingPartition(WindowPartitionSet partitions, int first)
+    {
+        var largest = partitions.GetLength(first);
+        for (var index = first + 1; index < partitions.PartitionCount; index++)
+            largest = Math.Max(largest, partitions.GetLength(index));
+
+        return largest;
+    }
+
+    private static bool IsStrictlyOrdered<T>(ReadOnlySpan<int> positions, T[] keys, bool descending)
+        where T : struct, IComparable<T>
+    {
+        var previous = new StructPartitionSortKey<T>(keys[positions[0]], descending);
+        for (var index = 1; index < positions.Length; index++)
+        {
+            var current = new StructPartitionSortKey<T>(keys[positions[index]], descending);
+            // The paired sort can permute peers, which affects positional window functions.
+            if (previous.CompareTo(current) >= 0)
+                return false;
+            previous = current;
+        }
+
+        return true;
     }
 
     private readonly struct StructPartitionSortKey<T>(T value, bool descending) : IComparable<StructPartitionSortKey<T>>

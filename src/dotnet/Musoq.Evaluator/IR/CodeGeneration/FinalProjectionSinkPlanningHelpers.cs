@@ -30,7 +30,8 @@ internal static class FinalProjectionSinkPlanningHelpers
                     false,
                     0,
                     1,
-                    sourceLoop.Body
+                    sourceLoop.Body,
+                    Windows: (sourceLoop as ExecutionForEach)?.Windows
                 );
                 return true;
 
@@ -79,7 +80,8 @@ internal static class FinalProjectionSinkPlanningHelpers
                     0,
                     1,
                     sourceLoop.Body,
-                    sourceLoop.Body
+                    sourceLoop.Body,
+                    Windows: (sourceLoop as ExecutionForEach)?.Windows
                 );
                 return true;
 

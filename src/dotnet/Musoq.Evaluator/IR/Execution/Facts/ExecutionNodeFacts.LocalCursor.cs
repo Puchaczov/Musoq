@@ -26,7 +26,7 @@ internal static partial class ExecutionNodeFacts
             ExecutionForEach forEach => index switch
             {
                 0 => forEach.Source,
-                _ => null,
+                _ => forEach.Windows is { } windows ? ExecutionExpressionChildren.At(windows.Inputs, index - 1) : null,
             },
             ExecutionForEachWithOrdinality forEach => index switch
             {

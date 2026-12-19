@@ -2,11 +2,11 @@ using System.Collections.Generic;
 using System.Globalization;
 using Musoq.Evaluator.IR.Expressions;
 
-namespace Musoq.Evaluator.IR.Execution;
+namespace Musoq.Evaluator.IR.Execution.Lowering.Windows;
 
-internal sealed partial class PhysicalLoweringImplementation
+internal static class WindowResultBinding
 {
-    private static LoweringAttempt<ExecutionExpression> ConvertWindowFunctionRef(
+    internal static LoweringAttempt<ExecutionExpression> Read(
         WindowFunctionRef windowRef,
         IReadOnlyDictionary<int, ExecutionVariable> windowResults,
         ExecutionVariable windowIndex
@@ -18,6 +18,9 @@ internal sealed partial class PhysicalLoweringImplementation
                 $"Execution IR window lowering cannot bind window reference {windowRef.WindowIndex.ToString(CultureInfo.InvariantCulture)} to a supported registration."
             );
         }
+
+        if (results.Type.ResolveClrType() == windowRef.ReturnType)
+            return LoweringAttempt<ExecutionExpression>.Built(new ExecutionVariableRead(results));
 
         return LoweringAttempt<ExecutionExpression>.Built(
             new ExecutionWindowValueRead(results, windowIndex, windowRef.ReturnType)

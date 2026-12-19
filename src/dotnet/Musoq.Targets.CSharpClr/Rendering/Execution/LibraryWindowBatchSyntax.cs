@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -18,14 +19,52 @@ internal static class LibraryWindowBatchSyntax
         StatementSyntax serialFallback
     )
     {
-        var indices = partition.Indices;
-        var start = partition.Start;
-        var count = partition.Count;
+        var operation = kernel.Descriptor.LibraryBatch!.RequireClrMethod();
+        var contextType = Musoq.Runtime.RuntimeTypeNames.GetCastableType(
+            operation.GetParameters()[0].ParameterType.GetElementType()!
+        );
+        var batchType = Musoq.Runtime.RuntimeTypeNames.GetCastableType(operation.DeclaringType!);
+        var context = $"{kernel.Results.Name}BatchContext";
+        var indices = $"new System.ReadOnlySpan<int>({partition.Indices}, {partition.Start}, {partition.Count})";
+        var setup = string.Empty;
+        string initializer;
+        if (kernel.BatchRowOffsets is { } offsets)
+        {
+            initializer =
+                $"{contextType}.ForRows({kernel.CapturedValuesName}, {indices}, {Literal(offsets.Start)}, {Literal(offsets.End)}, {kernel.Results.Name}, token)";
+        }
+        else
+        {
+            setup = ResolveBoundaries(kernel, partition);
+            initializer =
+                $"new {contextType}({kernel.CapturedValuesName}, {indices}, {kernel.Results.Name}BatchStarts, {kernel.Results.Name}BatchEnds, {kernel.Results.Name}, token)";
+        }
+
+        return SyntaxFactory.ParseStatement(
+            $$"""
+            {
+                {{setup}}
+                var {{context}} = {{initializer}};
+                if (!{{batchType}}.{{operation.Name}}(in {{context}}))
+                {
+                    {{serialFallback.NormalizeWhitespace().ToFullString()}}
+                }
+            }
+            """
+        );
+    }
+
+    private static string Literal(int? offset) => offset?.ToString(CultureInfo.InvariantCulture) ?? "null";
+
+    private static string ResolveBoundaries(
+        ExecutionWindowAggregateKernel kernel,
+        WindowPartitionPositionSyntax partition
+    )
+    {
         var prefix = kernel.Results.Name;
         var position = $"{prefix}BatchPosition";
         var starts = $"{prefix}BatchStarts";
         var ends = $"{prefix}BatchEnds";
-        var context = $"{prefix}BatchContext";
         var frameStart = WindowRangeFrameSyntax
             .CreateAggregateFrameExpression(kernel, true, partition, position)
             .NormalizeWhitespace()
@@ -34,14 +73,16 @@ internal static class LibraryWindowBatchSyntax
             .CreateAggregateFrameExpression(kernel, false, partition, position)
             .NormalizeWhitespace()
             .ToFullString();
-        var operation = kernel.Descriptor.LibraryBatch!.RequireClrMethod();
-        var contextType = Musoq.Runtime.RuntimeTypeNames.GetCastableType(
-            operation.GetParameters()[0].ParameterType.GetElementType()!
-        );
-        var batchType = Musoq.Runtime.RuntimeTypeNames.GetCastableType(operation.DeclaringType!);
-        var fallback = serialFallback.NormalizeWhitespace().ToFullString();
-        return SyntaxFactory.ParseStatement(
-            $"{{\n    var {starts} = new int[{count}];\n    var {ends} = new int[{count}];\n    for (int {position} = 0; {position} < {count}; ++{position})\n    {{\n        if (({position} & 1023) == 0)\n            token.ThrowIfCancellationRequested();\n        {starts}[{position}] = {frameStart};\n        {ends}[{position}] = {frameEnd};\n    }}\n    var {context} = new {contextType}({kernel.CapturedValuesName},\n        new System.ReadOnlySpan<int>({indices}, {start}, {count}), {starts}, {ends}, {kernel.Results.Name}, token);\n    if (!{batchType}.{operation.Name}(in {context}))\n    {{\n        {fallback}\n    }}\n}}"
-        );
+        return $$"""
+            var {{starts}} = new int[{{partition.Count}}];
+            var {{ends}} = new int[{{partition.Count}}];
+            for (int {{position}} = 0; {{position}} < {{partition.Count}}; ++{{position}})
+            {
+                if (({{position}} & 1023) == 0)
+                    token.ThrowIfCancellationRequested();
+                {{starts}}[{{position}}] = {{frameStart}};
+                {{ends}}[{{position}}] = {{frameEnd}};
+            }
+            """;
     }
 }

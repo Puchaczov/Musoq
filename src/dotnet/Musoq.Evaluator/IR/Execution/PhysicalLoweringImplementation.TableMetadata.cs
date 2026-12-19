@@ -6,7 +6,7 @@ namespace Musoq.Evaluator.IR.Execution;
 
 internal sealed partial class PhysicalLoweringImplementation
 {
-    private static ExecutionCreateTable CreateTable(
+    internal static ExecutionCreateTable CreateTable(
         ExecutionVariable table,
         GeneratedRowShape rowShape,
         ExecutionCapacityHint? capacityHint = null

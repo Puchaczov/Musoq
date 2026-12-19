@@ -156,6 +156,12 @@ public static partial class ExecutionPlanPrinter
                     CultureInfo.InvariantCulture,
                     $"{prefix}{(forEach.UsesCardinality ? "Repeat" : FormatForEachName(forEach.Source))} [{forEach.Item.Name} in {FormatExpression(forEach.Source)}]"
                 );
+                if (forEach.Windows is { } windows)
+                    foreach (var step in windows.Steps)
+                        builder.AppendLine(
+                            CultureInfo.InvariantCulture,
+                            $"{prefix}  StreamingWindow [{step.Result.Name} <- {step.Operation.Kind} lookback {step.Operation.Lookback?.ToString(CultureInfo.InvariantCulture) ?? "unbounded"}]"
+                        );
                 AppendBlock(builder, forEach.Body, indentation + 2);
                 break;
             case ExecutionForEachWithOrdinality forEach:
@@ -395,7 +401,7 @@ public static partial class ExecutionPlanPrinter
             case ExecutionWindowAggregateKernel kernel:
                 builder.AppendLine(
                     CultureInfo.InvariantCulture,
-                    $"{prefix}{FormatWindowAggregateKernelNodeName(kernel.Descriptor)} [{FormatWindowComputationTarget(kernel)} value {FormatExpression(kernel.Value)}{FormatPartition(kernel.PartitionKey)}{FormatOptionalWindowOrderKeys(kernel.OrderKeys)}{FormatWindowFrame(kernel.Frame)}]{FormatSharedWindowValues(kernel.SharedValues)}{(kernel.ReuseBoundedPeers ? " [reuse peer frame]" : string.Empty)}{(kernel.BoundariesOwner is { } owner ? $" [bounds: {owner.Name}]" : string.Empty)}"
+                    $"{prefix}{FormatWindowAggregateKernelNodeName(kernel.Descriptor)} [{FormatWindowComputationTarget(kernel)} value {FormatExpression(kernel.Value)}{FormatPartition(kernel.PartitionKey)}{FormatOptionalWindowOrderKeys(kernel.OrderKeys)}{FormatWindowFrame(kernel.Frame)}]{FormatSharedWindowValues(kernel.SharedValues)}{(kernel.BatchRowOffsets is not null ? " [computed row bounds]" : string.Empty)}{(kernel.ReuseBoundedPeers ? " [reuse peer frame]" : string.Empty)}{(kernel.BoundariesOwner is { } owner ? $" [bounds: {owner.Name}]" : string.Empty)}"
                 );
                 break;
             case ExecutionCreateHash createHash:

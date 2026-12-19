@@ -49,8 +49,8 @@ ExecutionPlan [compiled]
     PhaseBoundary [From]
     SourceScan [ko3iko: LibraryExecutionEntity] -> ko3ikoRows
     MaterializeChunked [ko3ikoRows -> resultWindowRows]
-    ComputeMinWindowKernel[BoundedRows] [resultMins0 <- resultWindowRows value ko3iko.Amount partition by ko3iko.Partition order by ko3iko.Position ASC frame rows between 2 preceding and current row]
-    ComputeMaxWindowKernel[BoundedRows] [resultMaxs1 <- resultWindowRows value ko3iko.Floating partition by ko3iko.Partition order by ko3iko.Position ASC frame rows between 1 preceding and 1 following]
+    ComputeMinWindowKernel[BoundedRows] [resultMins0 <- resultWindowRows value ko3iko.Amount partition by ko3iko.Partition order by ko3iko.Position ASC frame rows between 2 preceding and current row] [computed row bounds]
+    ComputeMaxWindowKernel[BoundedRows] [resultMaxs1 <- resultWindowRows value ko3iko.Floating partition by ko3iko.Partition order by ko3iko.Position ASC frame rows between 1 preceding and 1 following] [computed row bounds]
     ComputeMinWindowKernel[BoundedRows] [resultMins2 <- resultWindowRows value ko3iko.Integral partition by ko3iko.Partition order by ko3iko.Integral ASC frame range between unbounded preceding and current row]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEachIndexed [windowIndex, ko3iko in resultWindowRows]
@@ -172,17 +172,7 @@ namespace GeneratedSample_P44_TypedWindowExtremaBatch_Full
                     Musoq.Plugins.MinAggregateKernel<decimal>.State resultMins0State = default(Musoq.Plugins.MinAggregateKernel<decimal>.State)!;
                     Musoq.Plugins.MinAggregateKernel<decimal>.Reset(ref resultMins0State);
                     {
-                        var resultMins0BatchStarts = new int[resultMins0PartitionCount];
-                        var resultMins0BatchEnds = new int[resultMins0PartitionCount];
-                        for (int resultMins0BatchPosition = 0; resultMins0BatchPosition < resultMins0PartitionCount; ++resultMins0BatchPosition)
-                        {
-                            if ((resultMins0BatchPosition & 1023) == 0)
-                                token.ThrowIfCancellationRequested();
-                            resultMins0BatchStarts[resultMins0BatchPosition] = Math.Max(0, resultMins0BatchPosition - 2);
-                            resultMins0BatchEnds[resultMins0BatchPosition] = resultMins0BatchPosition;
-                        }
-
-                        var resultMins0BatchContext = new Musoq.Plugins.WindowBatchContext<decimal?, decimal?>(resultMins0BatchValues, new System.ReadOnlySpan<int>(resultMins0PartitionIndices, resultMins0PartitionStart, resultMins0PartitionCount), resultMins0BatchStarts, resultMins0BatchEnds, resultMins0, token);
+                        var resultMins0BatchContext = Musoq.Plugins.WindowBatchContext<decimal?, decimal?>.ForRows(resultMins0BatchValues, new System.ReadOnlySpan<int>(resultMins0PartitionIndices, resultMins0PartitionStart, resultMins0PartitionCount), -2, 0, resultMins0, token);
                         if (!Musoq.Plugins.MinWindowBatch<decimal>.TryEvaluate(in resultMins0BatchContext))
                         {
                             for (int resultMins0PartitionIndex = 0; resultMins0PartitionIndex < resultMins0PartitionCount; ++resultMins0PartitionIndex)
@@ -219,17 +209,7 @@ namespace GeneratedSample_P44_TypedWindowExtremaBatch_Full
                     Musoq.Plugins.MaxAggregateKernel<double>.State resultMaxs1State = default(Musoq.Plugins.MaxAggregateKernel<double>.State)!;
                     Musoq.Plugins.MaxAggregateKernel<double>.Reset(ref resultMaxs1State);
                     {
-                        var resultMaxs1BatchStarts = new int[resultMaxs1PartitionCount];
-                        var resultMaxs1BatchEnds = new int[resultMaxs1PartitionCount];
-                        for (int resultMaxs1BatchPosition = 0; resultMaxs1BatchPosition < resultMaxs1PartitionCount; ++resultMaxs1BatchPosition)
-                        {
-                            if ((resultMaxs1BatchPosition & 1023) == 0)
-                                token.ThrowIfCancellationRequested();
-                            resultMaxs1BatchStarts[resultMaxs1BatchPosition] = Math.Max(0, resultMaxs1BatchPosition - 1);
-                            resultMaxs1BatchEnds[resultMaxs1BatchPosition] = resultMaxs1BatchPosition + Math.Min(1, resultMaxs1PartitionCount - 1 - resultMaxs1BatchPosition);
-                        }
-
-                        var resultMaxs1BatchContext = new Musoq.Plugins.WindowBatchContext<double?, double?>(resultMaxs1BatchValues, new System.ReadOnlySpan<int>(resultMaxs1PartitionIndices, resultMaxs1PartitionStart, resultMaxs1PartitionCount), resultMaxs1BatchStarts, resultMaxs1BatchEnds, resultMaxs1, token);
+                        var resultMaxs1BatchContext = Musoq.Plugins.WindowBatchContext<double?, double?>.ForRows(resultMaxs1BatchValues, new System.ReadOnlySpan<int>(resultMaxs1PartitionIndices, resultMaxs1PartitionStart, resultMaxs1PartitionCount), -1, 1, resultMaxs1, token);
                         if (!Musoq.Plugins.MaxWindowBatch<double>.TryEvaluate(in resultMaxs1BatchContext))
                         {
                             for (int resultMaxs1PartitionIndex = 0; resultMaxs1PartitionIndex < resultMaxs1PartitionCount; ++resultMaxs1PartitionIndex)
@@ -398,17 +378,7 @@ namespace GeneratedSample_P44_TypedWindowExtremaBatch_Full
                             Musoq.Plugins.MinAggregateKernel<decimal>.State resultMins0State = default(Musoq.Plugins.MinAggregateKernel<decimal>.State)!;
                             Musoq.Plugins.MinAggregateKernel<decimal>.Reset(ref resultMins0State);
                             {
-                                var resultMins0BatchStarts = new int[resultMins0PartitionCount];
-                                var resultMins0BatchEnds = new int[resultMins0PartitionCount];
-                                for (int resultMins0BatchPosition = 0; resultMins0BatchPosition < resultMins0PartitionCount; ++resultMins0BatchPosition)
-                                {
-                                    if ((resultMins0BatchPosition & 1023) == 0)
-                                        token.ThrowIfCancellationRequested();
-                                    resultMins0BatchStarts[resultMins0BatchPosition] = Math.Max(0, resultMins0BatchPosition - 2);
-                                    resultMins0BatchEnds[resultMins0BatchPosition] = resultMins0BatchPosition;
-                                }
-
-                                var resultMins0BatchContext = new Musoq.Plugins.WindowBatchContext<decimal?, decimal?>(resultMins0BatchValues, new System.ReadOnlySpan<int>(resultMins0PartitionIndices, resultMins0PartitionStart, resultMins0PartitionCount), resultMins0BatchStarts, resultMins0BatchEnds, resultMins0, token);
+                                var resultMins0BatchContext = Musoq.Plugins.WindowBatchContext<decimal?, decimal?>.ForRows(resultMins0BatchValues, new System.ReadOnlySpan<int>(resultMins0PartitionIndices, resultMins0PartitionStart, resultMins0PartitionCount), -2, 0, resultMins0, token);
                                 if (!Musoq.Plugins.MinWindowBatch<decimal>.TryEvaluate(in resultMins0BatchContext))
                                 {
                                     for (int resultMins0PartitionIndex = 0; resultMins0PartitionIndex < resultMins0PartitionCount; ++resultMins0PartitionIndex)
@@ -447,17 +417,7 @@ namespace GeneratedSample_P44_TypedWindowExtremaBatch_Full
                             Musoq.Plugins.MaxAggregateKernel<double>.State resultMaxs1State = default(Musoq.Plugins.MaxAggregateKernel<double>.State)!;
                             Musoq.Plugins.MaxAggregateKernel<double>.Reset(ref resultMaxs1State);
                             {
-                                var resultMaxs1BatchStarts = new int[resultMaxs1PartitionCount];
-                                var resultMaxs1BatchEnds = new int[resultMaxs1PartitionCount];
-                                for (int resultMaxs1BatchPosition = 0; resultMaxs1BatchPosition < resultMaxs1PartitionCount; ++resultMaxs1BatchPosition)
-                                {
-                                    if ((resultMaxs1BatchPosition & 1023) == 0)
-                                        token.ThrowIfCancellationRequested();
-                                    resultMaxs1BatchStarts[resultMaxs1BatchPosition] = Math.Max(0, resultMaxs1BatchPosition - 1);
-                                    resultMaxs1BatchEnds[resultMaxs1BatchPosition] = resultMaxs1BatchPosition + Math.Min(1, resultMaxs1PartitionCount - 1 - resultMaxs1BatchPosition);
-                                }
-
-                                var resultMaxs1BatchContext = new Musoq.Plugins.WindowBatchContext<double?, double?>(resultMaxs1BatchValues, new System.ReadOnlySpan<int>(resultMaxs1PartitionIndices, resultMaxs1PartitionStart, resultMaxs1PartitionCount), resultMaxs1BatchStarts, resultMaxs1BatchEnds, resultMaxs1, token);
+                                var resultMaxs1BatchContext = Musoq.Plugins.WindowBatchContext<double?, double?>.ForRows(resultMaxs1BatchValues, new System.ReadOnlySpan<int>(resultMaxs1PartitionIndices, resultMaxs1PartitionStart, resultMaxs1PartitionCount), -1, 1, resultMaxs1, token);
                                 if (!Musoq.Plugins.MaxWindowBatch<double>.TryEvaluate(in resultMaxs1BatchContext))
                                 {
                                     for (int resultMaxs1PartitionIndex = 0; resultMaxs1PartitionIndex < resultMaxs1PartitionCount; ++resultMaxs1PartitionIndex)

@@ -17,6 +17,64 @@ public sealed class WindowPartitionSetTests : GenericEntityTestBase
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
+    public void StrictOrder_UsesOneAdjacentPassPerPartition(bool descending)
+    {
+        int comparisons = 0;
+        var keys = Enumerable
+            .Range(0, 100)
+            .Select(i => new CountedKey(descending ? -i : i, () => comparisons++))
+            .ToArray();
+        var partitions = WindowFunctionHelpers.ResolvePartitionSet(
+            100,
+            Enumerable.Range(0, 100).Select(i => i % 2).ToArray()
+        );
+        var original = partitions.Indices.ToArray();
+
+        var sorted = WindowFunctionHelpers.SortStructPartitionSetInPlace(partitions, keys, descending);
+
+        Assert.AreSame(partitions, sorted);
+        CollectionAssert.AreEqual(original, sorted.Indices);
+        Assert.AreEqual(98, comparisons);
+    }
+
+    [TestMethod]
+    public void AlreadyGroupedPeers_KeepThePairedSortTieOrder()
+    {
+        var keys = Enumerable.Range(0, 96).Select(i => i / 32).ToArray();
+        var expected = Enumerable.Range(0, keys.Length).ToArray();
+        var scratch = keys.ToArray();
+        scratch.AsSpan().Sort(expected.AsSpan());
+
+        var sorted = WindowFunctionHelpers.SortStructPartitionSetInPlace(
+            WindowPartitionSet.Sequential(keys.Length),
+            keys,
+            false
+        );
+
+        CollectionAssert.AreEqual(expected, sorted.Indices);
+    }
+
+    [TestMethod]
+    public void MixedPartitions_SortOnlyTheInvertedSliceAndPreserveTheOriginal()
+    {
+        var partitions = new WindowPartitionSet(7, [1, 2, 0, 5, 6, 3, 4], [0, 3, 3, 6], [3, 0, 3, 1]);
+        var sorted = WindowFunctionHelpers.SortStructPartitionSet(partitions, new[] { 3, 1, 2, 1, 9, 2, 3 }, false);
+        CollectionAssert.AreEqual(new[] { 1, 2, 0, 3, 5, 6, 4 }, sorted.Indices);
+        CollectionAssert.AreEqual(new[] { 1, 2, 0, 5, 6, 3, 4 }, partitions.Indices);
+    }
+
+    private readonly record struct CountedKey(int Value, Action Record) : IComparable<CountedKey>
+    {
+        public int CompareTo(CountedKey other)
+        {
+            Record();
+            return Value.CompareTo(other.Value);
+        }
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
     public void StructSortScratch_WithUnevenPartitions_ShouldRetainPairedSortOrder(bool descending)
     {
         var indices = Enumerable.Range(0, 40).ToArray();

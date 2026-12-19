@@ -121,7 +121,7 @@ public static partial class PhysicalPlanPrinter
                 break;
 
             case PhysicalWindowNode window:
-                sb.Append(prefix).Append("PhysicalWindow [");
+                sb.Append(prefix).Append(window.IsStreaming ? "PhysicalStreamingWindow [" : "PhysicalWindow [");
                 PlanPrinterHelpers.AppendWindowRegistrations(sb, window.Registrations);
                 sb.AppendLine("]");
                 PrintNode(window.Input, sb, indent + 2);

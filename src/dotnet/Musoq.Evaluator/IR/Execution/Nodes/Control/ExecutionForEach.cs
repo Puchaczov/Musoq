@@ -5,6 +5,8 @@ namespace Musoq.Evaluator.IR.Execution;
 public sealed record ExecutionForEach(ExecutionVariable Item, ExecutionExpression Source, ExecutionBlock Body)
     : ExecutionSourceLoop(Item, Source, Body)
 {
+    internal ExecutionWindowStream? Windows { get; init; }
+
     internal bool UsesCardinality { get; init; }
 
     internal (ExecutionEnsureAggregateGroup Group, ExecutionAggregateSet Set)? GlobalCountAll =>
@@ -35,8 +37,9 @@ public sealed record ExecutionForEach(ExecutionVariable Item, ExecutionExpressio
         get
         {
             if (
-                Body.Nodes
-                is not [ExecutionIf { Body.Nodes: [ExecutionAssign decrement, ExecutionContinue] } branch, ..]
+                Windows is not null
+                || Body.Nodes
+                    is not [ExecutionIf { Body.Nodes: [ExecutionAssign decrement, ExecutionContinue] } branch, ..]
             )
                 return null;
             var counter = decrement.Variable;
