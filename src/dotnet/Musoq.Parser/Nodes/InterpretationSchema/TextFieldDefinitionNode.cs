@@ -129,7 +129,9 @@ public class TextFieldDefinitionNode : Node
     public override Type ReturnType =>
         FieldType switch
         {
-            TextFieldType.Repeat => RepeatElement?.ReturnType.MakeArrayType() ?? typeof(object[]),
+            TextFieldType.Repeat => RepeatElement is null
+                ? typeof(object[])
+                : ParserTypes.Vector(RepeatElement.ReturnType),
             TextFieldType.Switch or TextFieldType.SchemaReference => typeof(object),
             _ => typeof(string),
         };

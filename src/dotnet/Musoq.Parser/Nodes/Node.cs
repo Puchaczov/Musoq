@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 
 namespace Musoq.Parser.Nodes;
 
@@ -27,9 +27,7 @@ public abstract class Node
     {
         if (type == null || type == typeof(void) || type is NullNode.NullType)
             return typeof(object);
-        return type.IsValueType && Nullable.GetUnderlyingType(type) is null
-            ? typeof(Nullable<>).MakeGenericType(type)
-            : type;
+        return type.IsValueType && Nullable.GetUnderlyingType(type) is null ? ParserTypes.NullableValue(type) : type;
     }
 
     public abstract string Id { get; }

@@ -102,6 +102,10 @@ All nodes extend `Node` (abstract base). Key specializations:
 - **Set operation nodes**: `UnionNode`, `ExceptNode`, `IntersectNode`
 - **Window nodes**: `WindowFunctionNode`, `WindowSpecificationNode`, `WindowFrameNode`
 
+## Structural inspection
+
+Use the [Native AOT parsing guide](../../../docs/parser-native-aot.md) for the public contract and the [compatibility runner](../../../scripts/compatibility/ParserAot/README.md) to verify changes. Keep structural definitions in Nodes/Structure. The walker and path collector consume those definitions independently of evaluator binding order.
+
 ## Source-preserving syntax
 
 `Parser.ParseSyntax(string)` returns immutable grammar regions, original tokens,

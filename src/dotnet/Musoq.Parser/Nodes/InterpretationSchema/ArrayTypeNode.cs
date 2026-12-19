@@ -29,7 +29,7 @@ public class ArrayTypeNode : TypeAnnotationNode
     public Node SizeExpression { get; }
 
     /// <inheritdoc />
-    public override Type ClrType => ElementType.ClrType.MakeArrayType();
+    public override Type ClrType => ParserTypes.Vector(ElementType.ClrType);
 
     /// <inheritdoc />
     public override bool IsFixedSize => SizeExpression is IntegerNode && ElementType.IsFixedSize;

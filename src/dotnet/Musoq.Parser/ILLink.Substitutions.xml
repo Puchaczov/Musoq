@@ -1,0 +1,7 @@
+<linker>
+    <assembly fullname="Musoq.Parser">
+        <type fullname="Musoq.Parser.Traversal.AstChildren">
+            <method signature="System.Boolean get_SupportsExternalMembers()" body="stub" value="false" />
+        </type>
+    </assembly>
+</linker>

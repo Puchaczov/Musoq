@@ -1,4 +1,4 @@
-using System.Linq;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using Musoq.Parser.Tokens;
 
@@ -6,15 +6,21 @@ namespace Musoq.Parser.Nodes;
 
 public class AccessObjectArrayNode(NumericAccessToken token) : IdentifierNode(token.Name, null, token.Span)
 {
+    // Only the managed binding constructors install a resolver. Syntax nodes need no indexer metadata.
+    private readonly Func<Type, Type?>? _resolveIndexer;
+
+    [RequiresUnreferencedCode(BoundIndexer.Requirement)]
     public AccessObjectArrayNode(NumericAccessToken token, PropertyInfo? propertyInfo)
         : this(token)
     {
         PropertyInfo = propertyInfo;
+        _resolveIndexer = BoundIndexer.Numeric;
     }
 
     /// <summary>
     ///     Constructor for column-based indexed access (e.g., Name[0], f.Name[0])
     /// </summary>
+    [RequiresUnreferencedCode(BoundIndexer.Requirement)]
     public AccessObjectArrayNode(
         NumericAccessToken token,
         Type? columnType,
@@ -24,6 +30,7 @@ public class AccessObjectArrayNode(NumericAccessToken token) : IdentifierNode(to
         : this(token)
     {
         ColumnType = columnType;
+        _resolveIndexer = BoundIndexer.Numeric;
         TableAlias = tableAlias;
         IsColumnAccess = true;
         IntendedTypeName = intendedTypeName;
@@ -58,44 +65,14 @@ public class AccessObjectArrayNode(NumericAccessToken token) : IdentifierNode(to
     {
         get
         {
-            // Handle column-based indexed access
-            if (IsColumnAccess)
-            {
-                if (ColumnType == null)
-                    return typeof(object);
-
-                if (ColumnType == typeof(string))
-                    // String character access returns char
-                    return typeof(char);
-
-                if (ColumnType.IsArray)
-                    return ColumnType.GetElementType() ?? typeof(object);
-
-                // Handle other indexable types
-                var indexProperty = ColumnType.GetProperties().FirstOrDefault(p => p.GetIndexParameters().Length == 1);
-                return indexProperty?.PropertyType ?? typeof(object);
-            }
-
-            // Handle property-based access (original logic)
-            if (PropertyInfo == null)
-            {
-                // If this is definitely column access, we should not have PropertyInfo
-                if (IsColumnAccess)
-                    return typeof(object); // Column access without proper type resolution
-
-                // For property access, PropertyInfo should never be null
-                // This indicates an edge case in the visitor pipeline
-                return typeof(object); // Safe fallback to prevent null reference exceptions
-            }
-
-            if (PropertyInfo.PropertyType.IsArray)
-                return PropertyInfo.PropertyType.GetElementType() ?? typeof(object);
-
-            return (
-                    from propertyInfo in PropertyInfo.PropertyType.GetProperties()
-                    where propertyInfo.GetIndexParameters().Length == 1
-                    select propertyInfo.PropertyType
-                ).FirstOrDefault() ?? typeof(object);
+            var owner = ColumnType ?? PropertyInfo?.PropertyType;
+            if (owner is null)
+                return typeof(object);
+            if (owner == typeof(string))
+                return typeof(char);
+            if (owner.IsArray)
+                return owner.GetElementType() ?? typeof(object);
+            return _resolveIndexer?.Invoke(owner) ?? typeof(object);
         }
     }
 

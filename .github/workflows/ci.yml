@@ -105,6 +105,26 @@ jobs:
           VSTEST_CONNECTION_TIMEOUT: '180'
         run: dotnet test src/dotnet/Musoq.sln --configuration Release --no-build --logger "console;verbosity=minimal" --logger "trx;LogFileName=test-results.trx"
 
+      - name: Qualify parser trimming and Native AOT
+        if: runner.os == 'Windows'
+        id: parser_aot
+        shell: pwsh
+        timeout-minutes: 20
+        run: |
+          & ./scripts/compatibility/ParserAot/Test-ParserAot.ps1 -Configuration Release -RuntimeIdentifier win-x64
+
+      - name: Retain parser compatibility failure evidence
+        if: failure() && steps.parser_aot.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: parser-aot-win-x64
+          include-hidden-files: true
+          path: |
+            .artifacts/issue231/qualification/*/*.*
+            .artifacts/issue231/qualification/*/*/*.*
+          if-no-files-found: warn
+          retention-days: 1
+
       - name: Pack release packages
         if: matrix.warning_ratchet == true
         shell: pwsh

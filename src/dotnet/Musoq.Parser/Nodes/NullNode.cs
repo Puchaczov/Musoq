@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Reflection;
 
 namespace Musoq.Parser.Nodes;
@@ -46,19 +47,35 @@ public class NullNode : Node
 
     public class NullType : Type
     {
-        private readonly Type _underlyingType = typeof(object);
+        // Keep the masks aligned with System.Type.GetMembers and InvokeMember.
+        private const DynamicallyAccessedMemberTypes Invocable =
+            DynamicallyAccessedMemberTypes.PublicFields
+            | DynamicallyAccessedMemberTypes.NonPublicFields
+            | DynamicallyAccessedMemberTypes.PublicMethods
+            | DynamicallyAccessedMemberTypes.NonPublicMethods
+            | DynamicallyAccessedMemberTypes.PublicProperties
+            | DynamicallyAccessedMemberTypes.NonPublicProperties
+            | DynamicallyAccessedMemberTypes.PublicConstructors
+            | DynamicallyAccessedMemberTypes.NonPublicConstructors;
+        private const DynamicallyAccessedMemberTypes Members =
+            Invocable
+            | DynamicallyAccessedMemberTypes.PublicEvents
+            | DynamicallyAccessedMemberTypes.NonPublicEvents
+            | DynamicallyAccessedMemberTypes.PublicNestedTypes
+            | DynamicallyAccessedMemberTypes.NonPublicNestedTypes;
+
         public static NullType Instance { get; } = new();
 
         public override Assembly Assembly => typeof(NullNode).Assembly;
-        public override string? AssemblyQualifiedName => _underlyingType.AssemblyQualifiedName;
-        public override Type? BaseType => _underlyingType.BaseType;
+        public override string? AssemblyQualifiedName => typeof(object).AssemblyQualifiedName;
+        public override Type? BaseType => typeof(object).BaseType;
         public override string? FullName => typeof(NullType).FullName;
         public override Guid GUID => typeof(NullType).GUID;
         public override Module Module => typeof(NullType).Module;
         public override string? Namespace => typeof(NullType).Namespace;
         public override string Name => "Null";
 
-        public override Type UnderlyingSystemType => _underlyingType.UnderlyingSystemType;
+        public override Type UnderlyingSystemType => typeof(object).UnderlyingSystemType;
 
         protected override bool IsArrayImpl()
         {
@@ -87,9 +104,12 @@ public class NullNode : Node
 
         protected override TypeAttributes GetAttributeFlagsImpl()
         {
-            return _underlyingType.Attributes;
+            return typeof(object).Attributes;
         }
 
+        [DynamicallyAccessedMembers(
+            DynamicallyAccessedMemberTypes.PublicConstructors | DynamicallyAccessedMemberTypes.NonPublicConstructors
+        )]
         protected override ConstructorInfo? GetConstructorImpl(
             BindingFlags bindingAttr,
             Binder? binder,
@@ -98,44 +118,63 @@ public class NullNode : Node
             ParameterModifier[]? modifiers
         )
         {
-            return _underlyingType.GetConstructor(bindingAttr, binder, callConvention, types ?? EmptyTypes, modifiers);
+            return typeof(object).GetConstructor(bindingAttr, binder, callConvention, types ?? EmptyTypes, modifiers);
         }
 
+        [DynamicallyAccessedMembers(
+            DynamicallyAccessedMemberTypes.PublicConstructors | DynamicallyAccessedMemberTypes.NonPublicConstructors
+        )]
         public override ConstructorInfo[] GetConstructors(BindingFlags bindingAttr)
         {
-            return _underlyingType.GetConstructors(bindingAttr);
+            return typeof(object).GetConstructors(bindingAttr);
         }
 
         public override Type? GetElementType()
         {
-            return _underlyingType.GetElementType();
+            return typeof(object).GetElementType();
         }
 
+        [DynamicallyAccessedMembers(
+            DynamicallyAccessedMemberTypes.PublicEvents | DynamicallyAccessedMemberTypes.NonPublicEvents
+        )]
         public override EventInfo? GetEvent(string name, BindingFlags bindingAttr)
         {
-            return _underlyingType.GetEvent(name, bindingAttr);
+            return typeof(object).GetEvent(name, bindingAttr);
         }
 
+        [DynamicallyAccessedMembers(
+            DynamicallyAccessedMemberTypes.PublicEvents | DynamicallyAccessedMemberTypes.NonPublicEvents
+        )]
         public override EventInfo[] GetEvents(BindingFlags bindingAttr)
         {
-            return _underlyingType.GetEvents(bindingAttr);
+            return typeof(object).GetEvents(bindingAttr);
         }
 
+        [DynamicallyAccessedMembers(
+            DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.NonPublicFields
+        )]
         public override FieldInfo? GetField(string name, BindingFlags bindingAttr)
         {
-            return _underlyingType.GetField(name, bindingAttr);
+            return typeof(object).GetField(name, bindingAttr);
         }
 
+        [DynamicallyAccessedMembers(
+            DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.NonPublicFields
+        )]
         public override FieldInfo[] GetFields(BindingFlags bindingAttr)
         {
-            return _underlyingType.GetFields(bindingAttr);
+            return typeof(object).GetFields(bindingAttr);
         }
 
+        [DynamicallyAccessedMembers(Members)]
         public override MemberInfo[] GetMembers(BindingFlags bindingAttr)
         {
-            return _underlyingType.GetMembers(bindingAttr);
+            return typeof(object).GetMembers(bindingAttr);
         }
 
+        [DynamicallyAccessedMembers(
+            DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.NonPublicMethods
+        )]
         protected override MethodInfo? GetMethodImpl(
             string name,
             BindingFlags bindingAttr,
@@ -145,19 +184,26 @@ public class NullNode : Node
             ParameterModifier[]? modifiers
         )
         {
-            return _underlyingType.GetMethod(name, bindingAttr, binder, callConvention, types ?? EmptyTypes, modifiers);
+            return typeof(object).GetMethod(name, bindingAttr, binder, callConvention, types ?? EmptyTypes, modifiers);
         }
 
+        [DynamicallyAccessedMembers(
+            DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.NonPublicMethods
+        )]
         public override MethodInfo[] GetMethods(BindingFlags bindingAttr)
         {
-            return _underlyingType.GetMethods(bindingAttr);
+            return typeof(object).GetMethods(bindingAttr);
         }
 
+        [DynamicallyAccessedMembers(
+            DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.NonPublicProperties
+        )]
         public override PropertyInfo[] GetProperties(BindingFlags bindingAttr)
         {
-            return _underlyingType.GetProperties(bindingAttr);
+            return typeof(object).GetProperties(bindingAttr);
         }
 
+        [DynamicallyAccessedMembers(Invocable)]
         public override object? InvokeMember(
             string name,
             BindingFlags invokeAttr,
@@ -169,7 +215,7 @@ public class NullNode : Node
             string[]? namedParameters
         )
         {
-            return _underlyingType.InvokeMember(
+            return typeof(object).InvokeMember(
                 name,
                 invokeAttr,
                 binder,
@@ -181,6 +227,9 @@ public class NullNode : Node
             );
         }
 
+        [DynamicallyAccessedMembers(
+            DynamicallyAccessedMemberTypes.PublicProperties | DynamicallyAccessedMemberTypes.NonPublicProperties
+        )]
         protected override PropertyInfo? GetPropertyImpl(
             string name,
             BindingFlags bindingAttr,
@@ -190,47 +239,56 @@ public class NullNode : Node
             ParameterModifier[]? modifiers
         )
         {
-            return _underlyingType.GetProperty(name, bindingAttr, binder, returnType, types ?? EmptyTypes, modifiers);
+            return typeof(object).GetProperty(name, bindingAttr, binder, returnType, types ?? EmptyTypes, modifiers);
         }
 
         protected override bool HasElementTypeImpl()
         {
-            return _underlyingType.HasElementType;
+            return typeof(object).HasElementType;
         }
 
+        [DynamicallyAccessedMembers(
+            DynamicallyAccessedMemberTypes.PublicNestedTypes | DynamicallyAccessedMemberTypes.NonPublicNestedTypes
+        )]
         public override Type? GetNestedType(string name, BindingFlags bindingAttr)
         {
-            return _underlyingType.GetNestedType(name, bindingAttr);
+            return typeof(object).GetNestedType(name, bindingAttr);
         }
 
+        [DynamicallyAccessedMembers(
+            DynamicallyAccessedMemberTypes.PublicNestedTypes | DynamicallyAccessedMemberTypes.NonPublicNestedTypes
+        )]
         public override Type[] GetNestedTypes(BindingFlags bindingAttr)
         {
-            return _underlyingType.GetNestedTypes(bindingAttr);
+            return typeof(object).GetNestedTypes(bindingAttr);
         }
 
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.Interfaces)]
+        [return: DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.Interfaces)]
         public override Type? GetInterface(string name, bool ignoreCase)
         {
-            return _underlyingType.GetInterface(name, ignoreCase);
+            return typeof(object).GetInterface(name, ignoreCase);
         }
 
+        [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.Interfaces)]
         public override Type[] GetInterfaces()
         {
-            return _underlyingType.GetInterfaces();
+            return typeof(object).GetInterfaces();
         }
 
         public override object[] GetCustomAttributes(bool inherit)
         {
-            return _underlyingType.GetCustomAttributes(inherit);
+            return typeof(object).GetCustomAttributes(inherit);
         }
 
         public override object[] GetCustomAttributes(Type attributeType, bool inherit)
         {
-            return _underlyingType.GetCustomAttributes(attributeType, inherit);
+            return typeof(object).GetCustomAttributes(attributeType, inherit);
         }
 
         public override bool IsDefined(Type attributeType, bool inherit)
         {
-            return _underlyingType.IsDefined(attributeType, inherit);
+            return typeof(object).IsDefined(attributeType, inherit);
         }
     }
 }

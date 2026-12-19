@@ -72,7 +72,7 @@ public class RepeatUntilTypeNode : TypeAnnotationNode
     public RepeatUntilStopKind StopKind { get; }
 
     /// <inheritdoc />
-    public override Type ClrType => ElementType.ClrType.MakeArrayType();
+    public override Type ClrType => ParserTypes.Vector(ElementType.ClrType);
 
     /// <inheritdoc />
     public override bool IsFixedSize => false;
