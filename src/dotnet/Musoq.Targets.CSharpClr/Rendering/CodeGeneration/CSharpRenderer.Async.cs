@@ -9,7 +9,7 @@ namespace Musoq.Targets.CSharpClr;
 
 public sealed partial class CSharpRenderer
 {
-    private void AddTypedColumns(TableViaRowsResultInfo result)
+    private void AddTypedColumns(StreamResultInfo result)
     {
         var columns = ClassEmitter.CreateResultColumns(result).NormalizeWhitespace();
         _context.AddClassMember(
@@ -27,7 +27,7 @@ public sealed partial class CSharpRenderer
         TypedOutputBinding? binding
     )
     {
-        if (sink.AsyncProjectionBody is not { } body)
+        if (sink.AsyncProjectionBody is null)
             return;
         var loop = sink.ProjectionLoop!;
         var output =
@@ -42,38 +42,9 @@ public sealed partial class CSharpRenderer
             useQueryRunContext: true,
             asynchronous: true
         );
-        var statements = new List<StatementSyntax>
-        {
-            SyntaxFactory.ParseStatement("var provider=queryContext.Provider!;"),
-            SyntaxFactory.ParseStatement(
-                "var sourceRuntimeSettingsBySourceContextId=queryContext.SourceRuntimeSettingsBySourceContextId;"
-            ),
-            SyntaxFactory.ParseStatement("var sourceExecutionPlans=queryContext.SourceExecutionPlans;"),
-            SyntaxFactory.ParseStatement("var logger=queryContext.Logger!;"),
-        };
+        var statements = new List<StatementSyntax>();
         statements.AddRange(ExecutionCSharpRenderer.CreateOpeningPhaseStatements(plan.Body, queryId));
         statements.AddRange(setup.SetupStatements.Take(setup.EntryStatementCount));
-        var reads = new List<StatementSyntax>();
-        reads.AddRange(
-            CreateDirectProjectionPhaseStatements(
-                plan.Body,
-                queryId,
-                QueryPhase.Begin,
-                QueryPhase.From,
-                useInstanceHandler: false
-            )
-        );
-        reads.AddRange(setup.SetupStatements.Skip(setup.EntryStatementCount));
-        reads.AddRange(
-            CreateDirectProjectionPhaseStatements(
-                plan.Body,
-                queryId,
-                QueryPhase.Where,
-                QueryPhase.GroupBy,
-                QueryPhase.Select,
-                useInstanceHandler: false
-            )
-        );
         var source = renderer.RenderFinalSinkExpression(loop.SourceRows, setup.RenderContext);
         var configured = SyntaxFactory.InvocationExpression(
             SyntaxFactory.MemberAccessExpression(
@@ -87,26 +58,22 @@ public sealed partial class CSharpRenderer
                 )
             )
         );
-        reads.Add(
-            renderer.RenderSerialProjectionLoop(
-                loop,
-                body,
-                configured,
-                row =>
-                    binding == null
-                        ? renderer.RenderFinalSinkGeneratedRowCreation(row, setup.RenderContext)
-                        : CreateTypedProjection(binding, renderer, row, setup.RenderContext),
-                setup.RenderContext,
-                asynchronous: true
-            )
+        var projection = renderer.RenderSerialProjectionLoop(
+            loop,
+            configured,
+            row =>
+                binding == null
+                    ? renderer.RenderFinalSinkGeneratedRowCreation(row, setup.RenderContext)
+                    : CreateTypedProjection(binding, renderer, row, setup.RenderContext),
+            setup.RenderContext,
+            asynchronous: true
         );
         statements.Add(
-            SyntaxFactory.TryStatement(
-                SyntaxFactory.Block(reads),
-                default,
-                SyntaxFactory.FinallyClause(
-                    SyntaxFactory.Block(ExecutionCSharpRenderer.CreateClosingPhaseStatements(plan.Body, queryId))
-                )
+            CreateProjectionExecution(
+                plan.Body,
+                queryId,
+                setup.SetupStatements.Skip(setup.EntryStatementCount),
+                projection
             )
         );
         var method = SyntaxFactory
@@ -119,5 +86,43 @@ public sealed partial class CSharpRenderer
             )
             .WithBody(SyntaxFactory.Block(statements));
         _context.AddClassMember(method);
+    }
+
+    private static TryStatementSyntax CreateProjectionExecution(
+        ExecutionBlock block,
+        string queryId,
+        IEnumerable<StatementSyntax> sourceSetup,
+        StatementSyntax projection
+    )
+    {
+        var reads = new List<StatementSyntax>();
+        reads.AddRange(
+            CreateDirectProjectionPhaseStatements(
+                block,
+                queryId,
+                QueryPhase.Begin,
+                QueryPhase.From,
+                useInstanceHandler: false
+            )
+        );
+        reads.AddRange(sourceSetup);
+        reads.AddRange(
+            CreateDirectProjectionPhaseStatements(
+                block,
+                queryId,
+                QueryPhase.Where,
+                QueryPhase.GroupBy,
+                QueryPhase.Select,
+                useInstanceHandler: false
+            )
+        );
+        reads.Add(projection);
+        return SyntaxFactory.TryStatement(
+            SyntaxFactory.Block(reads),
+            default,
+            SyntaxFactory.FinallyClause(
+                SyntaxFactory.Block(ExecutionCSharpRenderer.CreateClosingPhaseStatements(block, queryId))
+            )
+        );
     }
 }

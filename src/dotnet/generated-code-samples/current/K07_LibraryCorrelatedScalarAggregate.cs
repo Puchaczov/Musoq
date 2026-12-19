@@ -114,7 +114,7 @@ ExecutionPlan [compiled]
     ForEach [a_sq_1 in _cteRowResults.Slot1]
       AppendShape [result <- ResultShape0(Position: a_sq_1.a.Position, Total: a_sq_1._sq_1._sq_1_value)]
     SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence]
-    ReturnRows [resultSorted: ResultShape0 from owned buffer result]
+    CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
 // === Generated C# ===
@@ -169,19 +169,20 @@ namespace GeneratedSample_K07_LibraryCorrelatedScalarAggregate
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultShape0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -190,8 +191,7 @@ namespace GeneratedSample_K07_LibraryCorrelatedScalarAggregate
             try
             {
                 var _cteRowResults = new CteRowResults();
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 OnPhaseChanged("compiled", QueryPhase.Select);
@@ -230,18 +230,6 @@ namespace GeneratedSample_K07_LibraryCorrelatedScalarAggregate
                     OnPhaseChanged("compiled", QueryPhase.End);
                 }
             }
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
@@ -596,48 +584,6 @@ namespace GeneratedSample_K07_LibraryCorrelatedScalarAggregate
             public List<Statement0Row0> Slot1;
         }
 
-        private sealed class ResultRow0 : Row
-        {
-            public ResultRow0(int __value0, decimal? __value1)
-            {
-                Position = __value0;
-                Total = __value1;
-            }
-
-            public override int Count => 2;
-            public int Position { get; private set; }
-            public decimal? Total { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Position = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Total = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
-
-            public override T GetValue<T>(int columnIndex) => columnIndex switch
-            {
-                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Position),
-                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Total),
-                _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Position" => true,
-                "Total" => true,
-                _ => false
-
-            };
-            public override void VisitColumns<TVisitor>(ref TVisitor visitor)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Position, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.Total, ref visitor);
-            }
-        }
-
         private sealed class ResultShape0 : Row
         {
             public ResultShape0(int Position, decimal? Total)
@@ -647,32 +593,15 @@ namespace GeneratedSample_K07_LibraryCorrelatedScalarAggregate
             }
 
             public override int Count => 2;
-            public int Position { get; private set; }
-            public decimal? Total { get; private set; }
+            public int Position { get; }
+            public decimal? Total { get; }
             public int __musoqSequence { get; init; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Position = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Total = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
                 0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Position),
                 1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Total),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Position" => true,
-                "Total" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

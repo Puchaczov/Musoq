@@ -48,7 +48,7 @@ public sealed partial class ExecutionCSharpRenderer
             plan.Body,
             session.TypedStoredTableResults
         );
-        session.TypedRowBufferVariables = CreateTypedRowBufferVariables(plan.Body);
+        session.TypedRowBufferVariables = CreateTypedRowBufferVariables(plan);
         session.SingleKeyAggregateUpdateHelpersByBlock = CollectSingleKeyAggregateUpdateHelpersByBlock(plan.Body);
         session.EnumerableTraversalHelpersByBlock = CollectEnumerableTraversalHelpersByBlock(plan.Body, context);
 
@@ -102,7 +102,7 @@ public sealed partial class ExecutionCSharpRenderer
             session.TypedStoredTableResults
         );
         session.StoredGeneratedRowsLoopNameCounts = [];
-        session.TypedRowBufferVariables = CreateTypedRowBufferVariables(block);
+        session.TypedRowBufferVariables = CreateTypedRowBufferVariables(plan);
         session.RegexMatchTimeout = plan.RegexMatchTimeout;
         session.OperatorCatalog = ExecutionPlanOperatorCatalog.Create(plan);
         session.ProfileRecorderInScope = IsInstrumentationEnabled;
@@ -121,7 +121,7 @@ public sealed partial class ExecutionCSharpRenderer
         statements.AddRange(CreateExecutionStateDeclarations(plan, context));
         if (!_renderOptions.IsMetadataOnly && !session.IsSubqueryHelper)
         {
-            statements.AddRange(CreateScriptParameterBindingStatements(plan));
+            statements.AddRange(CreateScriptParameterBindingStatements(plan, context));
             statements.AddRange(CreateScriptVariableBindingStatements());
         }
         statements.AddRange(CreateLikeMatcherStateDeclarations(plan, context));

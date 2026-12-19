@@ -7,12 +7,13 @@ namespace Musoq.Evaluator.IR.CodeGeneration;
 
 internal static partial class FinalOutputPlanner
 {
-    public static FinalOutputPlan Plan(ExecutionPlan plan, TableViaRowsResultInfo result)
+    public static FinalOutputPlan Plan(ExecutionPlan plan, StreamResultInfo result)
     {
         var serial = CanStreamSerialFinalAppendRows(plan, result);
         var supported =
             plan.Body.Nodes.OfType<ExecutionReturnTable>().LastOrDefault()?.Table.Name == result.TableName
             && (serial || HasSupportedFinalShapeWriter(plan.Body, result.TableName, result.Columns.Count));
+        var empty = !supported && IsEmptyResult(plan.Body, result.TableName);
         var generatedRows = FinalGeneratedRowSinkPolicy.CanUse(plan, result.TableName);
         IReadOnlyDictionary<string, string> sourceBuffers;
         IReadOnlyDictionary<string, string> sortedSources;
@@ -36,14 +37,33 @@ internal static partial class FinalOutputPlanner
 
         var output = new FinalOutputPlan(
             result,
-            supported,
+            supported || empty,
             generatedRows ? FinalOutputRowRepresentation.GeneratedRow : FinalOutputRowRepresentation.SelectShape,
-            !generatedRows && !serial,
-            !generatedRows,
+            !generatedRows && !serial && !empty,
             generatedRows,
             sourceBuffers.ToFrozenDictionary(StringComparer.Ordinal),
             sortedSources.ToFrozenDictionary(StringComparer.Ordinal)
-        );
+        )
+        {
+            EmitsNoRows = empty,
+        };
         return SelectOwnedTerminalBuffer(plan, output);
+    }
+
+    private static bool IsEmptyResult(ExecutionBlock body, string name)
+    {
+        if (
+            body.Nodes.OfType<ExecutionReturnTable>().LastOrDefault()?.Table.Name != name
+            || !body.Nodes.OfType<ExecutionCreateTable>().Any(create => create.Table.Name == name)
+        )
+            return false;
+        foreach (var node in ExecutionIrAnalysis.FlattenNodes(body))
+        {
+            if (node is ExecutionCreateTable or ExecutionReturnTable or ExecutionEnsureTableCapacity)
+                continue;
+            if (ExecutionIrAnalysis.ContainsVariableUse(node, name))
+                return false;
+        }
+        return true;
     }
 }

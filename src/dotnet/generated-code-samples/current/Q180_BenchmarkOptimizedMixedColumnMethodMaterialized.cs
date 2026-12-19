@@ -50,7 +50,7 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin]
     PhaseBoundary [From]
     SourceScan [ko3iko: BenchmarkParityEntity] -> ko3ikoRows
-    CreateShapeRows [result: ResultShape0 from ResultRow0]
+    BeginResult [result: ResultShape0 from ResultRow0]
     CreateObject [__resultBenchmarkParityLibrary0: BenchmarkParityLibrary]
     PhaseBoundary [Where]
     PhaseBoundary [Select]
@@ -62,8 +62,8 @@ ExecutionPlan [compiled]
           Let [expensiveCompute: decimal = ExpensiveCompute(value)]
           If [((expensiveCompute > 50) AND name IS NOT NULL)]
             Let [stringTransform: string = StringTransform(name)]
-            AppendShape [result <- ResultShape0(Value: value, ExpensiveCompute(Value): expensiveCompute, Value + ExpensiveCompute(Value): (value + expensiveCompute), Value * ExpensiveCompute(Value): (value * expensiveCompute), Name: name, StringTransform(Name): stringTransform, Name + _ + StringTransform(Name): ((name || '_') || stringTransform))]
-    ReturnRows [result: ResultRow0 <- ResultShape0]
+            EmitRow [result <- ResultShape0(Value: value, ExpensiveCompute(Value): expensiveCompute, Value + ExpensiveCompute(Value): (value + expensiveCompute), Value * ExpensiveCompute(Value): (value * expensiveCompute), Name: name, StringTransform(Name): stringTransform, Name + _ + StringTransform(Name): ((name || '_') || stringTransform))]
+    CompleteResult [result: ResultRow0 <- ResultShape0]
 */
 
 // === Generated C# ===
@@ -112,7 +112,7 @@ namespace GeneratedSample_Q180_BenchmarkOptimizedMixedColumnMethodMaterialized
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
         public async IAsyncEnumerable<IReadOnlyRow> StreamAsync(QueryRunContext queryContext)
@@ -125,9 +125,7 @@ namespace GeneratedSample_Q180_BenchmarkOptimizedMixedColumnMethodMaterialized
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
             DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
-            QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
-            var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-            ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+            ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
             try
             {
                 OnPhaseChanged("compiled", QueryPhase.Begin);
@@ -175,27 +173,29 @@ namespace GeneratedSample_Q180_BenchmarkOptimizedMixedColumnMethodMaterialized
             }
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
             DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
-            QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
-            var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-            ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
-            OnPhaseChanged("compiled", QueryPhase.Begin);
-            OnPhaseChanged("compiled", QueryPhase.From);
-            var __ko3ikoSchema = provider.GetSchema("#test");
-            var ko3ikoRowsSource = SourceInvocation<Musoq.Evaluator.Tests.Schema.RuntimeV2.BenchmarkParityEntity>.Open(__ko3ikoSchema, "entities", new SourceExecutionContext("ko3iko:1", sourceExecutionPlans["ko3iko:1"], token, __schemaColumns_compiled_ko3iko_0, sourceRuntimeSettingsBySourceContextId["ko3iko:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["ko3iko:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
-            var ko3ikoRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.RuntimeV2.BenchmarkParityEntity>(ko3ikoRowsSource.Chunks, __musoqProgressContext, "ko3iko:1") : ko3ikoRowsSource.Chunks;
-            var __resultBenchmarkParityLibrary0 = new Musoq.Evaluator.Tests.Schema.RuntimeV2.BenchmarkParityLibrary();
-            var __musoqTableSourceRows = ko3ikoRows;
-            OnPhaseChanged("compiled", QueryPhase.Where);
-            OnPhaseChanged("compiled", QueryPhase.Select);
-            if (__musoqTableSourceRows is not IReadOnlyList<IReadOnlyList<Musoq.Evaluator.Tests.Schema.RuntimeV2.BenchmarkParityEntity>> _)
+            ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
+            try
             {
-                return new QueryEnumerable<ResultRow0>((_) => EvaluationHelper.ProjectChunkedRowsParallel<Musoq.Evaluator.Tests.Schema.RuntimeV2.BenchmarkParityEntity, ResultRow0>(__musoqTableSourceRows, 24, (ko3iko) =>
+                OnPhaseChanged("compiled", QueryPhase.Begin);
+                OnPhaseChanged("compiled", QueryPhase.From);
+                var __ko3ikoSchema = provider.GetSchema("#test");
+                var ko3ikoRowsSource = SourceInvocation<Musoq.Evaluator.Tests.Schema.RuntimeV2.BenchmarkParityEntity>.Open(__ko3ikoSchema, "entities", new SourceExecutionContext("ko3iko:1", sourceExecutionPlans["ko3iko:1"], token, __schemaColumns_compiled_ko3iko_0, sourceRuntimeSettingsBySourceContextId["ko3iko:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["ko3iko:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
+                var ko3ikoRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.RuntimeV2.BenchmarkParityEntity>(ko3ikoRowsSource.Chunks, __musoqProgressContext, "ko3iko:1") : ko3ikoRowsSource.Chunks;
+                var __resultBenchmarkParityLibrary0 = new Musoq.Evaluator.Tests.Schema.RuntimeV2.BenchmarkParityLibrary();
+                var __musoqTableSourceRows = ko3ikoRows;
+                OnPhaseChanged("compiled", QueryPhase.Where);
+                OnPhaseChanged("compiled", QueryPhase.Select);
+                foreach (var __musoqProjectedRow in EvaluationHelper.ProjectChunkedRowsParallel<Musoq.Evaluator.Tests.Schema.RuntimeV2.BenchmarkParityEntity, ResultRow0>(__musoqTableSourceRows, 24, (ko3iko) =>
                 {
                     int value = ko3iko.Value;
                     string name = ko3iko.Name;
@@ -210,56 +210,12 @@ namespace GeneratedSample_Q180_BenchmarkOptimizedMixedColumnMethodMaterialized
                     }
 
                     return null;
-                }, token), token, onCompleted: () =>
+                }, token))
                 {
-                    try
-                    {
-                        __musoqProgressContext?.CompleteQueryProgress();
-                    }
-                    finally
-                    {
-                        OnPhaseChanged("compiled", QueryPhase.End);
-                    }
-                }, onException: (Exception _) =>
-                {
-                    try
-                    {
-                        __musoqProgressContext?.CompleteQueryProgress();
-                    }
-                    finally
-                    {
-                        OnPhaseChanged("compiled", QueryPhase.End);
-                    }
-                }, onDisposed: () =>
-                {
-                    try
-                    {
-                        __musoqProgressContext?.CompleteQueryProgress();
-                    }
-                    finally
-                    {
-                        OnPhaseChanged("compiled", QueryPhase.End);
-                    }
-                });
+                    yield return __musoqProjectedRow;
+                }
             }
-
-            var __musoqTableParallelRows = EvaluationHelper.GetParallelProjectionRowsOrEmpty<Musoq.Evaluator.Tests.Schema.RuntimeV2.BenchmarkParityEntity>(__musoqTableSourceRows, 4096);
-            return new QueryEnumerable<ResultRow0>((_) => QueryRows.FromRowShards(EvaluationHelper.ProjectRowsParallel<Musoq.Evaluator.Tests.Schema.RuntimeV2.BenchmarkParityEntity, ResultRow0>(__musoqTableParallelRows, 24, (ko3iko) =>
-            {
-                int value = ko3iko.Value;
-                string name = ko3iko.Name;
-                if ((value > 100))
-                {
-                    decimal expensiveCompute = (decimal)__resultBenchmarkParityLibrary0.ExpensiveCompute(value);
-                    if (((expensiveCompute > 50) && (name != null)))
-                    {
-                        string stringTransform = (string)__resultBenchmarkParityLibrary0.StringTransform(name);
-                        return new ResultRow0(value, expensiveCompute, (value + expensiveCompute), (value * expensiveCompute), name, stringTransform, ((name + "_") + stringTransform));
-                    }
-                }
-
-                return null;
-            }, token)), token, onCompleted: () =>
+            finally
             {
                 try
                 {
@@ -269,39 +225,7 @@ namespace GeneratedSample_Q180_BenchmarkOptimizedMixedColumnMethodMaterialized
                 {
                     OnPhaseChanged("compiled", QueryPhase.End);
                 }
-            }, onException: (Exception _) =>
-            {
-                try
-                {
-                    __musoqProgressContext?.CompleteQueryProgress();
-                }
-                finally
-                {
-                    OnPhaseChanged("compiled", QueryPhase.End);
-                }
-            }, onDisposed: () =>
-            {
-                try
-                {
-                    __musoqProgressContext?.CompleteQueryProgress();
-                }
-                finally
-                {
-                    OnPhaseChanged("compiled", QueryPhase.End);
-                }
-            });
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
+            }
         }
 
         private sealed class ResultRow0 : Row
@@ -318,28 +242,13 @@ namespace GeneratedSample_Q180_BenchmarkOptimizedMixedColumnMethodMaterialized
             }
 
             public override int Count => 7;
-            public decimal ExpensiveCompute_Value_ { get; private set; }
-            public string Name { get; private set; }
-            public string Name_______StringTransform_Name_ { get; private set; }
-            public string StringTransform_Name_ { get; private set; }
-            public int Value { get; private set; }
-            public decimal Value___ExpensiveCompute_Value_ { get; private set; }
-            public decimal Value___ExpensiveCompute_Value__1 { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Value = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.ExpensiveCompute_Value_ = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.Value___ExpensiveCompute_Value_ = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.Value___ExpensiveCompute_Value__1 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.StringTransform_Name_ = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    6 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name_______StringTransform_Name_ = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public decimal ExpensiveCompute_Value_ { get; }
+            public string Name { get; }
+            public string Name_______StringTransform_Name_ { get; }
+            public string StringTransform_Name_ { get; }
+            public int Value { get; }
+            public decimal Value___ExpensiveCompute_Value_ { get; }
+            public decimal Value___ExpensiveCompute_Value__1 { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -351,23 +260,6 @@ namespace GeneratedSample_Q180_BenchmarkOptimizedMixedColumnMethodMaterialized
                 5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.StringTransform_Name_),
                 6 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name_______StringTransform_Name_),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Value" => true,
-                "ExpensiveCompute(Value)" => true,
-                "ExpensiveCompute_Value_" => true,
-                "Value + ExpensiveCompute(Value)" => true,
-                "Value___ExpensiveCompute_Value_" => true,
-                "Value * ExpensiveCompute(Value)" => true,
-                "Value___ExpensiveCompute_Value__1" => true,
-                "Name" => true,
-                "StringTransform(Name)" => true,
-                "StringTransform_Name_" => true,
-                "Name + _ + StringTransform(Name)" => true,
-                "Name_______StringTransform_Name_" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

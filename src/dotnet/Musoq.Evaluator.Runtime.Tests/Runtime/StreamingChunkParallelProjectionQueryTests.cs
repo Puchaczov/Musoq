@@ -37,7 +37,7 @@ public sealed class StreamingChunkParallelProjectionQueryTests
         );
         using var watchdog = new TestWatchdog();
         var firstWorkerValue = chunkSize == 32 ? 4_096 : 1;
-        using var probe = new ProjectionConcurrencyProbe(watchdog, firstWorkerValue, chunkSize == 32 ? 4_160 : 2_048);
+        using var probe = new ProjectionConcurrencyProbe(watchdog, firstWorkerValue, chunkSize == 32 ? 4_160 : 513);
         var rows = Enumerable.Range(0, 8_192).Select(value => new StreamingProjectionEntity(value)).ToArray();
         var rowSource = new StreamingProjectionRowSource(rows, chunkSize);
         var schema = new GenericSchema<StreamingProjectionLibrary>(

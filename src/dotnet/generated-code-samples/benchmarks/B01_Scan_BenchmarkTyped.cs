@@ -44,7 +44,7 @@ ExecutionPlan [compiled]
       AppendRecord [resultOrderRecords <- ResultRow0WithSortKeys(Id: r.Id, Name: r.Name)]
     OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by Id ASC]
     TransferOwnedRows [resultOrderRecords -> result: ResultRow0WithSortKeys]
-    ReturnRows [result: ResultRow0WithSortKeys from owned buffer resultOrderRecords]
+    CompleteResult [result: ResultRow0WithSortKeys from owned buffer resultOrderRecords]
 */
 
 // === Generated C# ===
@@ -86,20 +86,11 @@ namespace GeneratedSample_B01_Scan_BenchmarkTyped
         public event QueryPhaseEventHandler PhaseChanged;
         public event DataSourceEventHandler DataSourceProgress;
         public event QueryProgressEventHandler QueryProgress;
+        public IEnumerable<Musoq.Benchmarks.ProjectionOutput> Stream(QueryRunContext queryContext) => ComputeRows_compiled_0(queryContext);
         public IEnumerable<Musoq.Benchmarks.ProjectionOutput> Run(TypedQueryRunOptions options)
         {
             ArgumentNullException.ThrowIfNull(options);
-            QueryRunContext? __musoqEnumerationRunContext = null;
-            var __musoqInitialRunContext = QueryRunContext.Capture(options, this);
-            return new QueryEnumerable<Musoq.Benchmarks.ProjectionOutput>((queryToken) =>
-            {
-                var queryContext = new QueryRunContext(queryToken, __musoqInitialRunContext.TypedParameters, __musoqInitialRunContext.PhaseChanged, __musoqInitialRunContext.DataSourceProgress, __musoqInitialRunContext.Sender, queryId: __musoqInitialRunContext.QueryId, queryProgress: __musoqInitialRunContext.QueryProgress, queryProgressOptions: __musoqInitialRunContext.QueryProgress == null ? null : __musoqInitialRunContext.QueryProgressOptions)
-                {
-                    TypedParameters = __musoqInitialRunContext.TypedParameters
-                };
-                __musoqEnumerationRunContext = queryContext;
-                return ComputeRows_compiled_0(__musoqInitialRunContext.Provider, __musoqInitialRunContext.SourceRuntimeSettingsBySourceContextId, __musoqInitialRunContext.SourceExecutionPlans, __musoqInitialRunContext.Logger, queryContext);
-            }, options.CancellationToken, onCompleted: __musoqInitialRunContext.QueryProgress == null ? null : (Action)(() => __musoqEnumerationRunContext?.CompleteQueryProgress()), onException: __musoqInitialRunContext.QueryProgress == null ? null : (Action<Exception>)(_ => __musoqEnumerationRunContext?.CompleteQueryProgress()), onDisposed: __musoqInitialRunContext.QueryProgress == null ? null : (Action)(() => __musoqEnumerationRunContext?.CompleteQueryProgress()));
+            return new CompiledTypedQuery<Musoq.Benchmarks.ProjectionOutput>(this).Run(options);
         }
 
         public IEnumerable<Musoq.Benchmarks.ProjectionOutput> Run(CancellationToken token)
@@ -107,8 +98,12 @@ namespace GeneratedSample_B01_Scan_BenchmarkTyped
             return Run(new TypedQueryRunOptions(token, TypedParameters, PhaseChanged, DataSourceProgress, QueryProgress, null));
         }
 
-        private IEnumerable<ResultRow0WithSortKeys> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0WithSortKeys> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -116,8 +111,7 @@ namespace GeneratedSample_B01_Scan_BenchmarkTyped
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 var __rSchema = provider.GetSchema("#bench");
@@ -192,24 +186,12 @@ namespace GeneratedSample_B01_Scan_BenchmarkTyped
             }
         }
 
-        private IEnumerable<Musoq.Benchmarks.ProjectionOutput> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<Musoq.Benchmarks.ProjectionOutput> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
+            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(queryContext))
             {
                 yield return new Musoq.Benchmarks.ProjectionOutput((int)__musoqShapeRow.Id, (string)__musoqShapeRow.Name);
             }
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
         }
 
         private sealed class ResultRow0WithSortKeys
@@ -224,46 +206,6 @@ namespace GeneratedSample_B01_Scan_BenchmarkTyped
             public int Id { get; }
             public string Name { get; }
             public int __ordinal { get; }
-        }
-
-        private sealed class ResultRow0 : Row
-        {
-            public int Id { get; private set; }
-            public string Name { get; private set; }
-
-            public ResultRow0(int __value0, string __value1)
-            {
-                Id = __value0;
-                Name = __value1;
-            }
-
-            public override int Count => 2;
-
-            public override void VisitColumns<TVisitor>(ref TVisitor visitor)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Id, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.Name, ref visitor);
-            }
-
-            public override T GetValue<T>(int columnIndex) => columnIndex switch
-            {
-                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Id),
-                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name),
-                _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
-            public override bool HasColumn(string name) => name switch
-            {
-                "Id" => true,
-                "Name" => true,
-                _ => false
-            };
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Id = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))});
-            }
         }
 
         private sealed class ResultRow0WithSortKeysComparer : IComparer<ResultRow0WithSortKeys>

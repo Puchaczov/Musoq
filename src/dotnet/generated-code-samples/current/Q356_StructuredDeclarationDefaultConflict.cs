@@ -40,11 +40,11 @@ ExecutionPlan [compiled]
     Let [__musoqStructural_d_0: PatternInput = convert<Musoq.Examples.DataSources.StructuredInputs.PatternInput>($input)]
     PhaseBoundary [From]
     SourceScan [d: DefaultConflictRow] -> dRows
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     PhaseBoundary [Select]
     ChunkedForEach [d in dRows]
-      AppendShape [result <- ResultRow0(Id: d.Id, Mode: d.Mode)]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+      EmitRow [result <- ResultRow0(Id: d.Id, Mode: d.Mode)]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -101,19 +101,20 @@ namespace GeneratedSample_Q356_StructuredDeclarationDefaultConflict
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -216,18 +217,6 @@ namespace GeneratedSample_Q356_StructuredDeclarationDefaultConflict
                     OnPhaseChanged("compiled", QueryPhase.End);
                 }
             }
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
         }
 
         private static __musoqStructuralCarrier_0_root __musoqBindTypedJson_0(ExecutionState executionState, string name, StructuralParameterCaptureState state)
@@ -356,31 +345,14 @@ namespace GeneratedSample_Q356_StructuredDeclarationDefaultConflict
             }
 
             public override int Count => 2;
-            public string Id { get; private set; }
-            public string Mode { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Id = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Mode = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public string Id { get; }
+            public string Mode { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
                 0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Id),
                 1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Mode),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Id" => true,
-                "Mode" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

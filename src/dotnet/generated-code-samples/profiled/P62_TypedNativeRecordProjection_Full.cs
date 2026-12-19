@@ -44,7 +44,7 @@ ExecutionPlan [compiled]
       AppendRecord [resultOrderRecords <- ResultRow0WithSortKeys(Payload: (Position: ko3iko.Position, Detail: (Value: ko3iko.Value), Items: array { ko3iko.Position, (ko3iko.Position + 1) }), __sortKey0: position)]
     OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by __sortKey0 ASC]
     TransferOwnedRows [resultOrderRecords -> result: ResultRow0WithSortKeys]
-    ReturnRows [result: ResultRow0WithSortKeys from owned buffer resultOrderRecords]
+    CompleteResult [result: ResultRow0WithSortKeys from owned buffer resultOrderRecords]
 */
 
 // === Generated C# ===
@@ -91,32 +91,30 @@ namespace GeneratedSample_P62_TypedNativeRecordProjection_Full
         public IEnumerable<Row> RunWithProfile(QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
             ArgumentNullException.ThrowIfNull(profileRecorder);
-            return ComputeRows_compiled_0_Profiled(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext, profileRecorder);
+            return ComputeRows_compiled_0_Profiled(queryContext, profileRecorder);
         }
 
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0WithSortKeys> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0WithSortKeys> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0WithSortKeys> ComputeRows_compiled_0_Profiled(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
+        private IEnumerable<ResultRow0WithSortKeys> ComputeRows_compiled_0_Profiled(QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0_Profiled(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext, profileRecorder))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0_Profiled(queryContext, profileRecorder);
         }
 
-        private IEnumerable<ResultRow0WithSortKeys> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0WithSortKeys> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -124,8 +122,7 @@ namespace GeneratedSample_P62_TypedNativeRecordProjection_Full
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 var __ko3ikoSchema = provider.GetSchema("#schema");
@@ -203,11 +200,15 @@ namespace GeneratedSample_P62_TypedNativeRecordProjection_Full
             }
         }
 
-        private IEnumerable<ResultRow0WithSortKeys> ComputeShapeRows_compiled_0_Profiled(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
+        private IEnumerable<ResultRow0WithSortKeys> ComputeShapeRows_compiled_0_Profiled(QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
             var __profileScopeDepth = profileRecorder?.GetCurrentOperatorScopeDepth() ?? 0;
             try
             {
+                var provider = queryContext.Provider!;
+                var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+                var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+                var logger = queryContext.Logger!;
                 var token = queryContext.CancellationToken;
                 var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
                 Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -215,8 +216,7 @@ namespace GeneratedSample_P62_TypedNativeRecordProjection_Full
                 QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
                 try
                 {
-                    var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                    ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                    ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                     var __op13Handle = profileRecorder?.GetOperatorHandle("op13", "PhaseBoundary") ?? OperatorProfileHandle.None;
                     var __op14Handle = profileRecorder?.GetOperatorHandle("op14", "PhaseBoundary") ?? OperatorProfileHandle.None;
                     var __op15Handle = profileRecorder?.GetOperatorHandle("op15", "SourceScan") ?? OperatorProfileHandle.None;
@@ -358,54 +358,6 @@ namespace GeneratedSample_P62_TypedNativeRecordProjection_Full
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
-        private sealed class ResultRow0 : Row
-        {
-            public ResultRow0(__musoqStructuralCarrier_0_root __value0)
-            {
-                Payload = __value0;
-            }
-
-            public override int Count => 1;
-            public __musoqStructuralCarrier_0_root Payload { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, __musoqStructuralCarrier_0_root>(this.Payload = global::Musoq.Runtime.Tables.TypedColumnRead.Read<__musoqStructuralCarrier_0_root, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
-
-            public override T GetValue<T>(int columnIndex) => columnIndex switch
-            {
-                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, __musoqStructuralCarrier_0_root>(this.Payload),
-                _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Payload" => true,
-                _ => false
-
-            };
-            public override void VisitColumns<TVisitor>(ref TVisitor visitor)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Payload, ref visitor);
-            }
-        }
-
         private sealed class ResultRow0WithSortKeys : Row
         {
             public ResultRow0WithSortKeys(__musoqStructuralCarrier_0_root Payload, int __sortKey0, int __ordinal)
@@ -416,29 +368,14 @@ namespace GeneratedSample_P62_TypedNativeRecordProjection_Full
             }
 
             public override int Count => 1;
-            public __musoqStructuralCarrier_0_root Payload { get; private set; }
-            public int __ordinal { get; private set; }
-            public int __sortKey0 { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, __musoqStructuralCarrier_0_root>(this.Payload = global::Musoq.Runtime.Tables.TypedColumnRead.Read<__musoqStructuralCarrier_0_root, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public __musoqStructuralCarrier_0_root Payload { get; }
+            public int __ordinal { get; }
+            public int __sortKey0 { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
                 0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, __musoqStructuralCarrier_0_root>(this.Payload),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Payload" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

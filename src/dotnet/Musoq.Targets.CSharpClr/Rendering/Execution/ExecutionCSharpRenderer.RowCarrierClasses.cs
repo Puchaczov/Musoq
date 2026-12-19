@@ -31,7 +31,7 @@ public sealed partial class ExecutionCSharpRenderer
             typeName,
             storageFields,
             GetGeneratedFieldName,
-            includePrivateSetters: true
+            includePrivateSetters: false
         );
         members.AddRange(CreateResultRowContractMembers(visibleFields));
         return CreateResultRowClass(typeName, members);

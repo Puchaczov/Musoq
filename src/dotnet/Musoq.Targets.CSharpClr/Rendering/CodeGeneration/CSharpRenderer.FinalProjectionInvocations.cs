@@ -9,11 +9,8 @@ public sealed partial class CSharpRenderer
 {
     private enum FinalProjectionInvocationKind
     {
-        TypedValuesSerial,
-        TypedValuesParallel,
         TypedChunkedValuesParallel,
         TableRowsSerial,
-        TableRowsParallel,
         TableChunkedRowsParallel,
     }
 
@@ -26,26 +23,6 @@ public sealed partial class CSharpRenderer
         ExpressionSyntax Projection,
         int MaxDegreeOfParallelism = 0
     );
-
-    private static InvocationExpressionSyntax CreateQueryRowsShardInvocation(
-        string methodName,
-        ExpressionSyntax projectionInvocation
-    )
-    {
-        return SyntaxFactory
-            .InvocationExpression(
-                SyntaxFactory.MemberAccessExpression(
-                    SyntaxKind.SimpleMemberAccessExpression,
-                    SyntaxFactory.IdentifierName(nameof(QueryRows)),
-                    SyntaxFactory.IdentifierName(methodName)
-                )
-            )
-            .WithArgumentList(
-                SyntaxFactory.ArgumentList(
-                    SyntaxFactory.SingletonSeparatedList(SyntaxFactory.Argument(projectionInvocation))
-                )
-            );
-    }
 
     private static InvocationExpressionSyntax CreateFinalProjectionInvocation(FinalProjectionInvocationSpec spec)
     {
@@ -89,12 +66,9 @@ public sealed partial class CSharpRenderer
     {
         return kind switch
         {
-            FinalProjectionInvocationKind.TypedValuesSerial
-            or FinalProjectionInvocationKind.TypedValuesParallel
-            or FinalProjectionInvocationKind.TypedChunkedValuesParallel => nameof(TypedProjectionRows),
+            FinalProjectionInvocationKind.TypedChunkedValuesParallel => nameof(TypedProjectionRows),
             FinalProjectionInvocationKind.TableRowsSerial => nameof(TableProjectionRows),
-            FinalProjectionInvocationKind.TableRowsParallel or FinalProjectionInvocationKind.TableChunkedRowsParallel =>
-                nameof(EvaluationHelper),
+            FinalProjectionInvocationKind.TableChunkedRowsParallel => nameof(EvaluationHelper),
             _ => throw new InvalidOperationException($"Unsupported projection invocation kind '{kind}'."),
         };
     }
@@ -103,13 +77,10 @@ public sealed partial class CSharpRenderer
     {
         return kind switch
         {
-            FinalProjectionInvocationKind.TypedValuesSerial => nameof(TypedProjectionRows.ProjectValuesSerial),
-            FinalProjectionInvocationKind.TypedValuesParallel => nameof(TypedProjectionRows.ProjectValuesParallel),
             FinalProjectionInvocationKind.TypedChunkedValuesParallel => nameof(
                 TypedProjectionRows.ProjectChunkedValuesParallel
             ),
             FinalProjectionInvocationKind.TableRowsSerial => nameof(TableProjectionRows.ProjectRowsSerial),
-            FinalProjectionInvocationKind.TableRowsParallel => nameof(EvaluationHelper.ProjectRowsParallel),
             FinalProjectionInvocationKind.TableChunkedRowsParallel => nameof(
                 EvaluationHelper.ProjectChunkedRowsParallel
             ),
@@ -120,9 +91,7 @@ public sealed partial class CSharpRenderer
     private static bool IsParallelProjection(FinalProjectionInvocationKind kind)
     {
         return kind
-            is FinalProjectionInvocationKind.TypedValuesParallel
-                or FinalProjectionInvocationKind.TypedChunkedValuesParallel
-                or FinalProjectionInvocationKind.TableRowsParallel
+            is FinalProjectionInvocationKind.TypedChunkedValuesParallel
                 or FinalProjectionInvocationKind.TableChunkedRowsParallel;
     }
 }

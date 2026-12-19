@@ -38,7 +38,7 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin]
     PhaseBoundary [From]
     SourceScan [ko3iko: BasicEntity] -> ko3ikoRows
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     CreateKeySet [distinctKeys: ValueTuple<string, string>]
     PhaseBoundary [GroupBy]
     PhaseBoundary [Select]
@@ -46,8 +46,8 @@ ExecutionPlan [compiled]
       Let [city: string = ko3iko.City]
       Let [country: string = ko3iko.Country]
       If [Add((city, country))]
-        AppendShape [result <- ResultRow0(City: city, Country: country)]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+        EmitRow [result <- ResultRow0(City: city, Country: country)]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -91,19 +91,20 @@ namespace GeneratedSample_Q08_Distinct
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -111,8 +112,7 @@ namespace GeneratedSample_Q08_Distinct
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 var __ko3ikoSchema = provider.GetSchema("#A");
@@ -200,18 +200,6 @@ namespace GeneratedSample_Q08_Distinct
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
         private sealed class ResultRow0 : Row
         {
             public ResultRow0(string __value0, string __value1)
@@ -220,32 +208,15 @@ namespace GeneratedSample_Q08_Distinct
                 Country = __value1;
             }
 
-            public string City { get; private set; }
+            public string City { get; }
             public override int Count => 2;
-            public string Country { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.City = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Country = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public string Country { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
                 0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.City),
                 1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Country),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "City" => true,
-                "Country" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

@@ -62,13 +62,13 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin:cte0]
     PhaseBoundary [Select]
     SourceScan [f: BinaryEntity] -> fRows
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     ChunkedForEach [f in fRows]
       InterpretSource [PrimitiveMatrix.Interpret(f.Content) -> pRows]
       ScalarForEach [p in pRows]
-        AppendShape [result <- ResultRow0(LittleInt: p.LittleInt, BigInt: p.BigInt, LittleShort: p.LittleShort, BigShort: p.BigShort, LittleFloat: p.LittleFloat, LittleDouble: p.LittleDouble)]
+        EmitRow [result <- ResultRow0(LittleInt: p.LittleInt, BigInt: p.BigInt, LittleShort: p.LittleShort, BigShort: p.BigShort, LittleFloat: p.LittleFloat, LittleDouble: p.LittleDouble)]
     PhaseBoundary [End:cte0]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -116,19 +116,20 @@ namespace GeneratedSample_Q302_SpecBinaryPrimitiveEndianMatrix
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -136,8 +137,7 @@ namespace GeneratedSample_Q302_SpecBinaryPrimitiveEndianMatrix
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 OnPhaseChanged("compiled:cte0", QueryPhase.Begin);
@@ -237,18 +237,6 @@ namespace GeneratedSample_Q302_SpecBinaryPrimitiveEndianMatrix
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
         private sealed class ResultRow0 : Row
         {
             public ResultRow0(int __value0, int __value1, short __value2, short __value3, float __value4, double __value5)
@@ -261,26 +249,13 @@ namespace GeneratedSample_Q302_SpecBinaryPrimitiveEndianMatrix
                 LittleDouble = __value5;
             }
 
-            public int BigInt { get; private set; }
-            public short BigShort { get; private set; }
+            public int BigInt { get; }
+            public short BigShort { get; }
             public override int Count => 6;
-            public double LittleDouble { get; private set; }
-            public float LittleFloat { get; private set; }
-            public int LittleInt { get; private set; }
-            public short LittleShort { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.LittleInt = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.BigInt = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, short>(this.LittleShort = global::Musoq.Runtime.Tables.TypedColumnRead.Read<short, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, short>(this.BigShort = global::Musoq.Runtime.Tables.TypedColumnRead.Read<short, T>(value)),
-                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, float>(this.LittleFloat = global::Musoq.Runtime.Tables.TypedColumnRead.Read<float, T>(value)),
-                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double>(this.LittleDouble = global::Musoq.Runtime.Tables.TypedColumnRead.Read<double, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))});
-            }
+            public double LittleDouble { get; }
+            public float LittleFloat { get; }
+            public int LittleInt { get; }
+            public short LittleShort { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -291,16 +266,6 @@ namespace GeneratedSample_Q302_SpecBinaryPrimitiveEndianMatrix
                 4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, float>(this.LittleFloat),
                 5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double>(this.LittleDouble),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
-            public override bool HasColumn(string name) => name switch
-            {
-                "LittleInt" => true,
-                "BigInt" => true,
-                "LittleShort" => true,
-                "BigShort" => true,
-                "LittleFloat" => true,
-                "LittleDouble" => true,
-                _ => false
-            };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
                 global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.LittleInt, ref visitor);

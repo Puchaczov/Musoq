@@ -23,11 +23,11 @@ public partial class QueryInspectionTests
                 "    PhaseBoundary [Begin]",
                 "    PhaseBoundary [From]",
                 "    SourceScan [d: DualEntity] -> dRows",
-                "    CreateShapeRows [result: ResultRow0 from ResultRow0]",
+                "    BeginResult [result: ResultRow0 from ResultRow0]",
                 "    PhaseBoundary [Select]",
                 "    ChunkedForEach [d in dRows]",
-                "      AppendShape [result <- ResultRow0(Dummy: d.Dummy)]",
-                "    ReturnRows [result: ResultRow0 <- ResultRow0]"
+                "      EmitRow [result <- ResultRow0(Dummy: d.Dummy)]",
+                "    CompleteResult [result: ResultRow0 <- ResultRow0]"
             ),
             result.ExecutionPlanText
         );

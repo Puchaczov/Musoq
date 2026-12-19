@@ -69,7 +69,7 @@ ExecutionPlan [compiled]
     ForEachIndexed [windowIndex, ko3iko in resultWindowRows]
       AppendShape [result <- ResultShape0(Name: ko3iko.Name, Department: ko3iko.Department, Salary: ko3iko.Salary, Computed: ExpensiveCompute(ko3iko.Value), RunningSalary: resultSums0[windowIndex], SalaryRank: resultRanks1[windowIndex])]
     TopOffsetShapeRows [result -> resultTopOffset by Department ASC, Salary DESC, Computed DESC, skip 10, take 20, BoundedHeap]
-    ReturnRows [resultTopOffset: ResultRow0 <- ResultShape0]
+    CompleteResult [resultTopOffset: ResultRow0 <- ResultShape0]
     PhaseBoundary [Select]
 */
 
@@ -118,19 +118,23 @@ namespace GeneratedSample_Q109_RuntimeV2CompositeRegressionCanary
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
+            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(queryContext))
             {
                 yield return new ResultRow0(__musoqShapeRow.Name, __musoqShapeRow.Department, __musoqShapeRow.Salary, __musoqShapeRow.Computed, __musoqShapeRow.RunningSalary, __musoqShapeRow.SalaryRank);
             }
         }
 
-        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -138,8 +142,7 @@ namespace GeneratedSample_Q109_RuntimeV2CompositeRegressionCanary
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 var __ko3ikoSchema = provider.GetSchema("#test");
@@ -399,18 +402,6 @@ namespace GeneratedSample_Q109_RuntimeV2CompositeRegressionCanary
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
         private static void ExtractResultRanks1WindowKeys(IReadOnlyList<Musoq.Evaluator.Tests.Schema.RuntimeV2.RuntimeV2RegressionEntity> resultWindowRows, WindowResultRanks1OrderKeysKey[] resultRanks1OrderKeys)
         {
             for (int windowIndex = 0; windowIndex < resultWindowRows.Count; ++windowIndex)
@@ -432,27 +423,13 @@ namespace GeneratedSample_Q109_RuntimeV2CompositeRegressionCanary
                 SalaryRank = __value5;
             }
 
-            public int Computed { get; private set; }
+            public int Computed { get; }
             public override int Count => 6;
-            public string Department { get; private set; }
-            public string Name { get; private set; }
-            public decimal? RunningSalary { get; private set; }
-            public int Salary { get; private set; }
-            public long SalaryRank { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Department = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Salary = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Computed = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.RunningSalary = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.SalaryRank = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public string Department { get; }
+            public string Name { get; }
+            public decimal? RunningSalary { get; }
+            public int Salary { get; }
+            public long SalaryRank { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -463,17 +440,6 @@ namespace GeneratedSample_Q109_RuntimeV2CompositeRegressionCanary
                 4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.RunningSalary),
                 5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.SalaryRank),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Name" => true,
-                "Department" => true,
-                "Salary" => true,
-                "Computed" => true,
-                "RunningSalary" => true,
-                "SalaryRank" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

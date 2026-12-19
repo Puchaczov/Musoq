@@ -43,18 +43,18 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin:cte0]
     PhaseBoundary [Select]
     SourceScan [a: BasicEntity] -> aRows
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     ChunkedForEach [a in aRows]
       Let [aName: string = a.Name]
       SourceScan [b: BasicEntity] -> bRows
       Let [bHasMatch: bool = FALSE]
       ChunkedForEach [b in bRows]
         Assign [bHasMatch = TRUE]
-        AppendShape [result <- ResultRow0(Name: aName, OtherName: b.Name)]
+        EmitRow [result <- ResultRow0(Name: aName, OtherName: b.Name)]
       If [NOT bHasMatch]
-        AppendShape [result <- ResultRow0(Name: aName, OtherName: NULL)]
+        EmitRow [result <- ResultRow0(Name: aName, OtherName: NULL)]
     PhaseBoundary [End:cte0]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -98,19 +98,20 @@ namespace GeneratedSample_Q20_OuterApply
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -118,8 +119,7 @@ namespace GeneratedSample_Q20_OuterApply
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 OnPhaseChanged("compiled:cte0", QueryPhase.Begin);
@@ -384,18 +384,6 @@ namespace GeneratedSample_Q20_OuterApply
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
         private sealed class ResultRow0 : Row
         {
             public ResultRow0(string __value0, string __value1)
@@ -405,31 +393,14 @@ namespace GeneratedSample_Q20_OuterApply
             }
 
             public override int Count => 2;
-            public string Name { get; private set; }
-            public string OtherName { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.OtherName = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public string Name { get; }
+            public string OtherName { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
                 0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name),
                 1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.OtherName),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Name" => true,
-                "OtherName" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

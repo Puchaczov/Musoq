@@ -58,7 +58,7 @@ ExecutionPlan [compiled]
       AppendRecord [resultOrderRecords <- ResultRow0WithSortKeys(Position: ko3iko.Position, Last: GetTypedReadOnlyListElement(numbers, -1), Missing: GetTypedReadOnlyListElement(numbers, 8), NullableAmount: GetTypedReadOnlyListElement(ko3iko.Amounts, 1), Cost: GetOptionalReadOnlyDictionaryValue(costs, 'present'), MissingCost: GetOptionalReadOnlyDictionaryValue(costs, 'missing'))]
     OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by Position ASC]
     TransferOwnedRows [resultOrderRecords -> result: ResultRow0WithSortKeys]
-    ReturnRows [result: ResultRow0WithSortKeys from owned buffer resultOrderRecords]
+    CompleteResult [result: ResultRow0WithSortKeys from owned buffer resultOrderRecords]
 */
 
 // === Generated C# ===
@@ -106,19 +106,20 @@ namespace GeneratedSample_K16_TypedIndexedValues
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0WithSortKeys> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0WithSortKeys> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0WithSortKeys> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0WithSortKeys> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -126,8 +127,7 @@ namespace GeneratedSample_K16_TypedIndexedValues
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 var __ko3ikoSchema = provider.GetSchema("#schema");
@@ -208,84 +208,6 @@ namespace GeneratedSample_K16_TypedIndexedValues
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
-        private sealed class ResultRow0 : Row
-        {
-            public ResultRow0(int __value0, int __value1, int __value2, decimal? __value3, decimal? __value4, decimal? __value5)
-            {
-                Position = __value0;
-                Last = __value1;
-                Missing = __value2;
-                NullableAmount = __value3;
-                Cost = __value4;
-                MissingCost = __value5;
-            }
-
-            public decimal? Cost { get; private set; }
-            public override int Count => 6;
-            public int Last { get; private set; }
-            public int Missing { get; private set; }
-            public decimal? MissingCost { get; private set; }
-            public decimal? NullableAmount { get; private set; }
-            public int Position { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Position = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Last = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Missing = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.NullableAmount = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Cost = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.MissingCost = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
-
-            public override T GetValue<T>(int columnIndex) => columnIndex switch
-            {
-                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Position),
-                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Last),
-                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Missing),
-                3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.NullableAmount),
-                4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Cost),
-                5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.MissingCost),
-                _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Position" => true,
-                "Last" => true,
-                "Missing" => true,
-                "NullableAmount" => true,
-                "Cost" => true,
-                "MissingCost" => true,
-                _ => false
-
-            };
-            public override void VisitColumns<TVisitor>(ref TVisitor visitor)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Position, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.Last, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.Missing, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(3, this.NullableAmount, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(4, this.Cost, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(5, this.MissingCost, ref visitor);
-            }
-        }
-
         private sealed class ResultRow0WithSortKeys : Row
         {
             public ResultRow0WithSortKeys(int Position, int Last, int Missing, decimal? NullableAmount, decimal? Cost, decimal? MissingCost, int __ordinal)
@@ -299,28 +221,14 @@ namespace GeneratedSample_K16_TypedIndexedValues
                 this.__ordinal = __ordinal;
             }
 
-            public decimal? Cost { get; private set; }
+            public decimal? Cost { get; }
             public override int Count => 6;
-            public int Last { get; private set; }
-            public int Missing { get; private set; }
-            public decimal? MissingCost { get; private set; }
-            public decimal? NullableAmount { get; private set; }
-            public int Position { get; private set; }
-            public int __ordinal { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Position = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Last = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Missing = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.NullableAmount = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Cost = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.MissingCost = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public int Last { get; }
+            public int Missing { get; }
+            public decimal? MissingCost { get; }
+            public decimal? NullableAmount { get; }
+            public int Position { get; }
+            public int __ordinal { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -331,17 +239,6 @@ namespace GeneratedSample_K16_TypedIndexedValues
                 4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Cost),
                 5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.MissingCost),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Position" => true,
-                "Last" => true,
-                "Missing" => true,
-                "NullableAmount" => true,
-                "Cost" => true,
-                "MissingCost" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

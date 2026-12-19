@@ -137,7 +137,7 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin]
     PhaseBoundary [From]
     SourceScan [ko3iko: RuntimeV2RegressionEntity] -> ko3ikoRows
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     PhaseBoundary [Select]
     ChunkedForEach [ko3iko in ko3ikoRows]
       Let [name: string = ko3iko.Name]
@@ -150,8 +150,8 @@ ExecutionPlan [compiled]
       Let [salary: int = ko3iko.Salary]
       Let [__expr: bool = (value > 100)]
       Let [__expr1: bool = (salary > 1000)]
-      AppendShape [result <- ResultRow0(C01: ko3iko.Id, C02: name, C03: firstName, C04: lastName, C05: email, C06: value, C07: category, C08: department, C09: salary, C10: (value + 1), C11: (value + 2), C12: (value + 3), C13: (value + 4), C14: (value + 5), C15: (value + 6), C16: (value + 7), C17: (value + 8), C18: (value + 9), C19: (value + 10), C20: (value + 11), C21: (salary + 1), C22: (salary + 2), C23: (salary + 3), C24: (salary + 4), C25: (salary + 5), C26: (salary + 6), C27: (salary + 7), C28: (salary + 8), C29: (salary + 9), C30: (salary + 10), C31: ((name || '-') || category), C32: ((firstName || ' ') || lastName), C33: ((department || ':') || category), C34: ((email || ':') || name), C35: (value * 2), C36: (value * 3), C37: (value * 4), C38: (salary * 2), C39: (salary * 3), C40: (salary * 4), C41: (value - salary), C42: (salary - value), C43: (value + salary), C44: (value % 10), C45: (salary % 10), C46: __expr, C47: __expr1, C48: (((category = 'A') OR (category = 'B')) OR (category = 'C')), C49: CASE WHEN __expr THEN 'High' ELSE 'Low' END, C50: CASE WHEN __expr1 THEN 'Large' ELSE 'Small' END)]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+      EmitRow [result <- ResultRow0(C01: ko3iko.Id, C02: name, C03: firstName, C04: lastName, C05: email, C06: value, C07: category, C08: department, C09: salary, C10: (value + 1), C11: (value + 2), C12: (value + 3), C13: (value + 4), C14: (value + 5), C15: (value + 6), C16: (value + 7), C17: (value + 8), C18: (value + 9), C19: (value + 10), C20: (value + 11), C21: (salary + 1), C22: (salary + 2), C23: (salary + 3), C24: (salary + 4), C25: (salary + 5), C26: (salary + 6), C27: (salary + 7), C28: (salary + 8), C29: (salary + 9), C30: (salary + 10), C31: ((name || '-') || category), C32: ((firstName || ' ') || lastName), C33: ((department || ':') || category), C34: ((email || ':') || name), C35: (value * 2), C36: (value * 3), C37: (value * 4), C38: (salary * 2), C39: (salary * 3), C40: (salary * 4), C41: (value - salary), C42: (salary - value), C43: (value + salary), C44: (value % 10), C45: (salary % 10), C46: __expr, C47: __expr1, C48: (((category = 'A') OR (category = 'B')) OR (category = 'C')), C49: CASE WHEN __expr THEN 'High' ELSE 'Low' END, C50: CASE WHEN __expr1 THEN 'Large' ELSE 'Small' END)]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -243,19 +243,20 @@ namespace GeneratedSample_Q107_RuntimeV2LexerManyColumns
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -263,8 +264,7 @@ namespace GeneratedSample_Q107_RuntimeV2LexerManyColumns
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 var __ko3ikoSchema = provider.GetSchema("#test");
@@ -401,22 +401,8 @@ namespace GeneratedSample_Q107_RuntimeV2LexerManyColumns
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
         private sealed class ResultRow0 : Row
         {
-            private const string __columnIndexPairs = "C01\n0\nC02\n1\nC03\n2\nC04\n3\nC05\n4\nC06\n5\nC07\n6\nC08\n7\nC09\n8\nC10\n9\nC11\n10\nC12\n11\nC13\n12\nC14\n13\nC15\n14\nC16\n15\nC17\n16\nC18\n17\nC19\n18\nC20\n19\nC21\n20\nC22\n21\nC23\n22\nC24\n23\nC25\n24\nC26\n25\nC27\n26\nC28\n27\nC29\n28\nC30\n29\nC31\n30\nC32\n31\nC33\n32\nC34\n33\nC35\n34\nC36\n35\nC37\n36\nC38\n37\nC39\n38\nC40\n39\nC41\n40\nC42\n41\nC43\n42\nC44\n43\nC45\n44\nC46\n45\nC47\n46\nC48\n47\nC49\n48\nC50\n49";
-            private static readonly Dictionary<string, int> __columnIndexes = CreateColumnIndexes();
             public ResultRow0(int __value0, string __value1, string __value2, string __value3, string __value4, int __value5, string __value6, string __value7, int __value8, int __value9, int __value10, int __value11, int __value12, int __value13, int __value14, int __value15, int __value16, int __value17, int __value18, int __value19, int __value20, int __value21, int __value22, int __value23, int __value24, int __value25, int __value26, int __value27, int __value28, int __value29, string __value30, string __value31, string __value32, string __value33, int __value34, int __value35, int __value36, int __value37, int __value38, int __value39, int __value40, int __value41, int __value42, int __value43, int __value44, bool __value45, bool __value46, bool? __value47, string __value48, string __value49)
             {
                 C01 = __value0;
@@ -471,115 +457,57 @@ namespace GeneratedSample_Q107_RuntimeV2LexerManyColumns
                 C50 = __value49;
             }
 
-            public int C01 { get; private set; }
-            public string C02 { get; private set; }
-            public string C03 { get; private set; }
-            public string C04 { get; private set; }
-            public string C05 { get; private set; }
-            public int C06 { get; private set; }
-            public string C07 { get; private set; }
-            public string C08 { get; private set; }
-            public int C09 { get; private set; }
-            public int C10 { get; private set; }
-            public int C11 { get; private set; }
-            public int C12 { get; private set; }
-            public int C13 { get; private set; }
-            public int C14 { get; private set; }
-            public int C15 { get; private set; }
-            public int C16 { get; private set; }
-            public int C17 { get; private set; }
-            public int C18 { get; private set; }
-            public int C19 { get; private set; }
-            public int C20 { get; private set; }
-            public int C21 { get; private set; }
-            public int C22 { get; private set; }
-            public int C23 { get; private set; }
-            public int C24 { get; private set; }
-            public int C25 { get; private set; }
-            public int C26 { get; private set; }
-            public int C27 { get; private set; }
-            public int C28 { get; private set; }
-            public int C29 { get; private set; }
-            public int C30 { get; private set; }
-            public string C31 { get; private set; }
-            public string C32 { get; private set; }
-            public string C33 { get; private set; }
-            public string C34 { get; private set; }
-            public int C35 { get; private set; }
-            public int C36 { get; private set; }
-            public int C37 { get; private set; }
-            public int C38 { get; private set; }
-            public int C39 { get; private set; }
-            public int C40 { get; private set; }
-            public int C41 { get; private set; }
-            public int C42 { get; private set; }
-            public int C43 { get; private set; }
-            public int C44 { get; private set; }
-            public int C45 { get; private set; }
-            public bool C46 { get; private set; }
-            public bool C47 { get; private set; }
-            public bool? C48 { get; private set; }
-            public string C49 { get; private set; }
-            public string C50 { get; private set; }
+            public int C01 { get; }
+            public string C02 { get; }
+            public string C03 { get; }
+            public string C04 { get; }
+            public string C05 { get; }
+            public int C06 { get; }
+            public string C07 { get; }
+            public string C08 { get; }
+            public int C09 { get; }
+            public int C10 { get; }
+            public int C11 { get; }
+            public int C12 { get; }
+            public int C13 { get; }
+            public int C14 { get; }
+            public int C15 { get; }
+            public int C16 { get; }
+            public int C17 { get; }
+            public int C18 { get; }
+            public int C19 { get; }
+            public int C20 { get; }
+            public int C21 { get; }
+            public int C22 { get; }
+            public int C23 { get; }
+            public int C24 { get; }
+            public int C25 { get; }
+            public int C26 { get; }
+            public int C27 { get; }
+            public int C28 { get; }
+            public int C29 { get; }
+            public int C30 { get; }
+            public string C31 { get; }
+            public string C32 { get; }
+            public string C33 { get; }
+            public string C34 { get; }
+            public int C35 { get; }
+            public int C36 { get; }
+            public int C37 { get; }
+            public int C38 { get; }
+            public int C39 { get; }
+            public int C40 { get; }
+            public int C41 { get; }
+            public int C42 { get; }
+            public int C43 { get; }
+            public int C44 { get; }
+            public int C45 { get; }
+            public bool C46 { get; }
+            public bool C47 { get; }
+            public bool? C48 { get; }
+            public string C49 { get; }
+            public string C50 { get; }
             public override int Count => 50;
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C01 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.C02 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.C03 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.C04 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.C05 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C06 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    6 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.C07 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    7 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.C08 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    8 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C09 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    9 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C10 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    10 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C11 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    11 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C12 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    12 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C13 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    13 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C14 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    14 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C15 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    15 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C16 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    16 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C17 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    17 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C18 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    18 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C19 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    19 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C20 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    20 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C21 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    21 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C22 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    22 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C23 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    23 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C24 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    24 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C25 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    25 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C26 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    26 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C27 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    27 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C28 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    28 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C29 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    29 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C30 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    30 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.C31 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    31 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.C32 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    32 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.C33 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    33 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.C34 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    34 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C35 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    35 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C36 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    36 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C37 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    37 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C38 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    38 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C39 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    39 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C40 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    40 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C41 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    41 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C42 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    42 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C43 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    43 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C44 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    44 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C45 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    45 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.C46 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool, T>(value)),
-                    46 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.C47 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool, T>(value)),
-                    47 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool?>(this.C48 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool?, T>(value)),
-                    48 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.C49 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    49 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.C50 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -635,7 +563,6 @@ namespace GeneratedSample_Q107_RuntimeV2LexerManyColumns
                 49 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.C50),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
-            public override bool HasColumn(string name) => __columnIndexes.ContainsKey(name);
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
                 global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.C01, ref visitor);
@@ -688,15 +615,6 @@ namespace GeneratedSample_Q107_RuntimeV2LexerManyColumns
                 global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(47, this.C48, ref visitor);
                 global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(48, this.C49, ref visitor);
                 global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(49, this.C50, ref visitor);
-            }
-
-            private static Dictionary<string, int> CreateColumnIndexes()
-            {
-                var pairs = __columnIndexPairs.Split('\n');
-                var indexes = new Dictionary<string, int>(pairs.Length / 2, StringComparer.Ordinal);
-                for (var index = 0; index < pairs.Length; index += 2)
-                    indexes.Add(pairs[index], int.Parse(pairs[index + 1], System.Globalization.CultureInfo.InvariantCulture));
-                return indexes;
             }
         }
     }

@@ -101,12 +101,12 @@ ExecutionPlan [compiled]
     PhaseBoundary [Select:cte0]
     StoreTable [cte0 -> _cteRowResults.Slot0: List<Cte0Row0>]
     PhaseBoundary [End:cte0]
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     PhaseBoundary [From]
     ForEach [o in _cteRowResults.Slot0]
-      AppendShape [result <- ResultRow0(Off: o.Off, Used: o.Used)]
+      EmitRow [result <- ResultRow0(Off: o.Off, Used: o.Used)]
     PhaseBoundary [Select]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -150,19 +150,20 @@ namespace GeneratedSample_I06_RecursivePartialInterpretation
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -171,8 +172,7 @@ namespace GeneratedSample_I06_RecursivePartialInterpretation
             try
             {
                 var _cteRowResults = new CteRowResults();
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled:cte0", QueryPhase.Begin);
                 try
@@ -345,18 +345,6 @@ namespace GeneratedSample_I06_RecursivePartialInterpretation
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
         private static byte[] __ByteBuffer_CF7FBB2C5E625F0B(byte[] __bufferArg0, int __bufferArg1, int? __bufferArg2)
         {
             bool __null = __bufferArg0 is null;
@@ -422,29 +410,14 @@ namespace GeneratedSample_I06_RecursivePartialInterpretation
             }
 
             public override int Count => 2;
-            public int Off { get; private set; }
-            public int Used { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Off = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Used = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))});
-            }
+            public int Off { get; }
+            public int Used { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
                 0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Off),
                 1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Used),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
-            public override bool HasColumn(string name) => name switch
-            {
-                "Off" => true,
-                "Used" => true,
-                _ => false
-            };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
                 global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Off, ref visitor);

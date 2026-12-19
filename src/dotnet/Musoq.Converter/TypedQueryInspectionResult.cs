@@ -20,7 +20,7 @@ public sealed record TypedQueryInspectionResult(
 
     public QueryResultRowPathKind RowPathKind { get; init; } = ToRowPathKind(RowsKind);
 
-    public bool RequiresComputeTableMethod { get; init; }
+    public bool BuffersFinalRows { get; init; }
 
     public FinalProjectionSinkRejectionKind FinalSinkRejectionKind { get; init; }
 
@@ -33,8 +33,8 @@ public sealed record TypedQueryInspectionResult(
         return rowsKind switch
         {
             TypedGeneratedRowsKind.DirectRows => QueryResultRowPathKind.DirectRows,
-            TypedGeneratedRowsKind.ShardRows => QueryResultRowPathKind.ShardRows,
-            TypedGeneratedRowsKind.MaterializedTableRows => QueryResultRowPathKind.MaterializedTableRows,
+            TypedGeneratedRowsKind.OrderedParallelRows => QueryResultRowPathKind.OrderedParallelRows,
+            TypedGeneratedRowsKind.BufferedRows => QueryResultRowPathKind.BufferedRows,
             _ => QueryResultRowPathKind.Unknown,
         };
     }

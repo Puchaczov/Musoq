@@ -29,12 +29,14 @@ public sealed partial class ExecutionCSharpRenderer
         ArgumentException.ThrowIfNullOrWhiteSpace(shapeTypeName);
         if (outputPlan == null)
         {
-            if (!TableViaRowsResultInfoResolver.TryResolveRenderPlan(plan, out var renderPlan))
+            if (!StreamResultInfoResolver.TryResolveRenderPlan(plan, out var renderPlan))
                 throw new InvalidOperationException("Final output requires result metadata.");
-            outputPlan = renderPlan.FinalSinkPlans.TableOutput;
+            outputPlan = renderPlan.FinalSinkPlans.StreamOutput;
         }
         var context = InitializeRenderContext(plan);
         var session = context.Session;
+        session.ResultStream =
+            outputPlan.Stream ?? throw new InvalidOperationException("The terminal output stream is missing.");
         session.IsSubqueryHelper = isSubqueryHelper;
         session.QueryIdentifier = queryIdentifier;
         session.ReuseStoredRows = outputPlan.ReuseStoredRows;
@@ -65,7 +67,8 @@ public sealed partial class ExecutionCSharpRenderer
                 : CreateTypeSyntax(scalarField.Type).ToString();
             session.DirectSortedRowBufferSources = outputPlan.SortedRowBufferSources;
             var finalShapeBufferName =
-                outputPlan.OwnedBuffer?.SourceName ?? (outputPlan.BufferFinalRows ? "__musoqFinalShapeRows" : null);
+                session.ResultStream.CompleteResult.OwnedBuffer
+                ?? (session.ResultStream.RequiresBuffer ? "__musoqFinalShapeRows" : null);
             session.FinalShapeYieldSink = new FinalShapeYieldSink(
                 finalTableName,
                 sinkTypeName,
@@ -100,6 +103,7 @@ public sealed partial class ExecutionCSharpRenderer
                         finalTableName,
                         sinkTypeName,
                         finalShapeBufferName,
+                        outputPlan.EmitsNoRows,
                         context
                     )
                 );
@@ -130,6 +134,7 @@ public sealed partial class ExecutionCSharpRenderer
         string finalTableName,
         string shapeTypeName,
         string? finalShapeBufferName,
+        bool emitsNoRows,
         ExecutionRenderContext context
     )
     {
@@ -143,7 +148,7 @@ public sealed partial class ExecutionCSharpRenderer
             session.TypedStoredTableResults
         );
         session.StoredGeneratedRowsLoopNameCounts = [];
-        session.TypedRowBufferVariables = CreateTypedRowBufferVariables(block, finalTableName);
+        session.TypedRowBufferVariables = CreateTypedRowBufferVariables(plan, finalTableName);
         session.RegexMatchTimeout = plan.RegexMatchTimeout;
         session.OperatorCatalog = ExecutionPlanOperatorCatalog.Create(plan);
         session.ProfileRecorderInScope = IsInstrumentationEnabled;
@@ -164,7 +169,7 @@ public sealed partial class ExecutionCSharpRenderer
         tryStatements.AddRange(CreateExecutionStateDeclarations(plan, context));
         if (!session.IsSubqueryHelper)
         {
-            tryStatements.AddRange(CreateScriptParameterBindingStatements(plan));
+            tryStatements.AddRange(CreateScriptParameterBindingStatements(plan, context));
             tryStatements.AddRange(CreateScriptVariableBindingStatements());
         }
         tryStatements.AddRange(CreateLikeMatcherStateDeclarations(plan, context));
@@ -188,14 +193,14 @@ public sealed partial class ExecutionCSharpRenderer
             );
         }
 
-        var bodyStatements = RenderMethodStatements(
-                FinalShapeBoundaryProjection.Apply(block, finalTableName, finalShapeBufferName),
-                context
-            )
+        var bodyStatements = RenderMethodStatements(session.ResultStream!.Body, context)
             .Select(statement => RewriteRemovedFinalTableCount(statement, finalTableName, finalShapeBufferName))
             .ToList();
         if (finalShapeBufferName != null)
             bodyStatements.Add(SyntaxFactory.ReturnStatement(SyntaxFactory.IdentifierName(finalShapeBufferName)));
+
+        if (emitsNoRows)
+            bodyStatements.Add(SyntaxFactory.YieldStatement(SyntaxKind.YieldBreakStatement));
 
         var operatorProfileUsage = CollectOperatorProfileUsage(bodyStatements);
         tryStatements.AddRange(

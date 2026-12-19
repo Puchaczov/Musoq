@@ -236,6 +236,7 @@ internal static class OperatorProfileCounterFacts
                 or "If"
                 or "AppendRow"
                 or "AppendShape"
+                or "EmitRow"
                 or "AppendRowBuffer"
                 or "AppendExistingRow"
                 or "AppendExistingShape"

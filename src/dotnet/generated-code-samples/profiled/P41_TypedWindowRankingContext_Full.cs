@@ -58,7 +58,7 @@ ExecutionPlan [compiled]
     ForEachIndexed [windowIndex, ko3iko in resultWindowRows]
       AppendShape [result <- ResultShape0(Position: ko3iko.Position, PositionRank: resultRowNumbers0[windowIndex], Rank: resultRanks1[windowIndex], Dense: resultDenseRanks2[windowIndex], Percent: resultPercentRanks3[windowIndex], Distribution: resultCumeDists4[windowIndex])]
     SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence]
-    ReturnRows [resultSorted: ResultShape0 from owned buffer result]
+    CompleteResult [resultSorted: ResultShape0 from owned buffer result]
     PhaseBoundary [Select]
 */
 
@@ -111,32 +111,30 @@ namespace GeneratedSample_P41_TypedWindowRankingContext_Full
         public IEnumerable<Row> RunWithProfile(QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
             ArgumentNullException.ThrowIfNull(profileRecorder);
-            return ComputeRows_compiled_0_Profiled(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext, profileRecorder);
+            return ComputeRows_compiled_0_Profiled(queryContext, profileRecorder);
         }
 
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultShape0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultShape0> ComputeRows_compiled_0_Profiled(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
+        private IEnumerable<ResultShape0> ComputeRows_compiled_0_Profiled(QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0_Profiled(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext, profileRecorder))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0_Profiled(queryContext, profileRecorder);
         }
 
-        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -144,8 +142,7 @@ namespace GeneratedSample_P41_TypedWindowRankingContext_Full
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 var __ko3ikoSchema = provider.GetSchema("#schema");
@@ -235,11 +232,15 @@ namespace GeneratedSample_P41_TypedWindowRankingContext_Full
             }
         }
 
-        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0_Profiled(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
+        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0_Profiled(QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
             var __profileScopeDepth = profileRecorder?.GetCurrentOperatorScopeDepth() ?? 0;
             try
             {
+                var provider = queryContext.Provider!;
+                var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+                var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+                var logger = queryContext.Logger!;
                 var token = queryContext.CancellationToken;
                 var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
                 Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -247,8 +248,7 @@ namespace GeneratedSample_P41_TypedWindowRankingContext_Full
                 QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
                 try
                 {
-                    var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                    ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                    ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                     var __op15Handle = profileRecorder?.GetOperatorHandle("op15", "PhaseBoundary") ?? OperatorProfileHandle.None;
                     var __op16Handle = profileRecorder?.GetOperatorHandle("op16", "PhaseBoundary") ?? OperatorProfileHandle.None;
                     var __op17Handle = profileRecorder?.GetOperatorHandle("op17", "SourceScan") ?? OperatorProfileHandle.None;
@@ -399,18 +399,6 @@ namespace GeneratedSample_P41_TypedWindowRankingContext_Full
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
         private static void ExtractResultRowNumbers0WindowKeys(IReadOnlyList<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity> resultWindowRows, string[] resultRowNumbers0PartitionKeys, WindowResultRowNumbers0OrderKeysKey[] resultRowNumbers0OrderKeys)
         {
             for (int windowIndex = 0; windowIndex < resultWindowRows.Count; ++windowIndex)
@@ -418,72 +406,6 @@ namespace GeneratedSample_P41_TypedWindowRankingContext_Full
                 Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity ko3iko = resultWindowRows[windowIndex];
                 resultRowNumbers0PartitionKeys[windowIndex] = (string)ko3iko.Partition;
                 resultRowNumbers0OrderKeys[windowIndex] = new WindowResultRowNumbers0OrderKeysKey(ko3iko.Integral);
-            }
-        }
-
-        private sealed class ResultRow0 : Row
-        {
-            public ResultRow0(int __value0, long __value1, long __value2, long __value3, double __value4, double __value5)
-            {
-                Position = __value0;
-                PositionRank = __value1;
-                Rank = __value2;
-                Dense = __value3;
-                Percent = __value4;
-                Distribution = __value5;
-            }
-
-            public override int Count => 6;
-            public long Dense { get; private set; }
-            public double Distribution { get; private set; }
-            public double Percent { get; private set; }
-            public int Position { get; private set; }
-            public long PositionRank { get; private set; }
-            public long Rank { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Position = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.PositionRank = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Rank = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Dense = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double>(this.Percent = global::Musoq.Runtime.Tables.TypedColumnRead.Read<double, T>(value)),
-                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double>(this.Distribution = global::Musoq.Runtime.Tables.TypedColumnRead.Read<double, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
-
-            public override T GetValue<T>(int columnIndex) => columnIndex switch
-            {
-                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Position),
-                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.PositionRank),
-                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Rank),
-                3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Dense),
-                4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double>(this.Percent),
-                5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double>(this.Distribution),
-                _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Position" => true,
-                "PositionRank" => true,
-                "Rank" => true,
-                "Dense" => true,
-                "Percent" => true,
-                "Distribution" => true,
-                _ => false
-
-            };
-            public override void VisitColumns<TVisitor>(ref TVisitor visitor)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Position, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.PositionRank, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.Rank, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(3, this.Dense, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(4, this.Percent, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(5, this.Distribution, ref visitor);
             }
         }
 
@@ -500,27 +422,13 @@ namespace GeneratedSample_P41_TypedWindowRankingContext_Full
             }
 
             public override int Count => 6;
-            public long Dense { get; private set; }
-            public double Distribution { get; private set; }
-            public double Percent { get; private set; }
-            public int Position { get; private set; }
-            public long PositionRank { get; private set; }
-            public long Rank { get; private set; }
+            public long Dense { get; }
+            public double Distribution { get; }
+            public double Percent { get; }
+            public int Position { get; }
+            public long PositionRank { get; }
+            public long Rank { get; }
             public int __musoqSequence { get; init; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Position = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.PositionRank = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Rank = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Dense = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double>(this.Percent = global::Musoq.Runtime.Tables.TypedColumnRead.Read<double, T>(value)),
-                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double>(this.Distribution = global::Musoq.Runtime.Tables.TypedColumnRead.Read<double, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -531,17 +439,6 @@ namespace GeneratedSample_P41_TypedWindowRankingContext_Full
                 4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double>(this.Percent),
                 5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double>(this.Distribution),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Position" => true,
-                "PositionRank" => true,
-                "Rank" => true,
-                "Dense" => true,
-                "Percent" => true,
-                "Distribution" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

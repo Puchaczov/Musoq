@@ -46,7 +46,7 @@ internal sealed record FinalProjectionSinkPlan
         && ProjectionLoop is { SourceRows: ExecutionRowStream read } loop
         && read.Variable.Name == SourceScans[0].Rows.Name
         && ExecutionRowStreams.IsChunked(loop.SourceRows)
-            ? loop.AsyncProjectionBody
+            ? loop.Body
             : null;
 
     public ExecutionVariable? AppendTarget { get; }

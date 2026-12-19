@@ -148,7 +148,9 @@ public sealed partial class ExecutionCSharpRendererTests
         Assert.DoesNotContain("public override object this[int columnNumber]", code);
         Assert.Contains("public override T GetValue<T>(int columnIndex)", code);
         Assert.DoesNotContain("public override object this[string name]", code);
-        Assert.Contains("public override bool HasColumn(string name)", code);
+        Assert.DoesNotContain("public override bool HasColumn(string name)", code);
+        Assert.DoesNotContain("AssignValue", code);
+        Assert.Contains("public string Name { get; }", code);
         Assert.DoesNotContain("(object)Name", code);
         Assert.IsFalse(code.Contains("GetValue(int columnNumber)", StringComparison.Ordinal));
         Assert.Contains("private sealed class ResultShape0", shapeCode);

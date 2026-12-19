@@ -46,11 +46,11 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin]
     PhaseBoundary [From]
     SourceScan [ko3iko: BasicEntity] -> ko3ikoRows
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     PhaseBoundary [Select]
     ChunkedForEach [ko3iko in ko3ikoRows]
-      AppendShape [result <- ResultRow0(EntityName: ko3iko.Name, City: ko3iko.City, Country: ko3iko.Country, WeightedPopulation: (ko3iko.Population * 2), Money: ko3iko.Money, Month: ko3iko.Month, Time: ko3iko.Time, Id: ko3iko.Id, NullableValue: ko3iko.NullableValue)]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+      EmitRow [result <- ResultRow0(EntityName: ko3iko.Name, City: ko3iko.City, Country: ko3iko.Country, WeightedPopulation: (ko3iko.Population * 2), Money: ko3iko.Money, Month: ko3iko.Month, Time: ko3iko.Time, Id: ko3iko.Id, NullableValue: ko3iko.NullableValue)]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -101,7 +101,7 @@ namespace GeneratedSample_Q170_SelectStarRename
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
         public async IAsyncEnumerable<IReadOnlyRow> StreamAsync(QueryRunContext queryContext)
@@ -114,9 +114,7 @@ namespace GeneratedSample_Q170_SelectStarRename
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
             DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
-            QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
-            var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-            ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+            ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
             try
             {
                 OnPhaseChanged("compiled", QueryPhase.Begin);
@@ -152,65 +150,54 @@ namespace GeneratedSample_Q170_SelectStarRename
             }
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
             DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
-            QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
-            var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-            ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
-            OnPhaseChanged("compiled", QueryPhase.Begin);
-            OnPhaseChanged("compiled", QueryPhase.From);
-            var __ko3ikoSchema = provider.GetSchema("#A");
-            var ko3ikoRowsSource = SourceInvocation<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>.Open(__ko3ikoSchema, "entities", new SourceExecutionContext("ko3iko:1", sourceExecutionPlans["ko3iko:1"], token, __schemaColumns_compiled_ko3iko_0, sourceRuntimeSettingsBySourceContextId["ko3iko:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["ko3iko:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
-            var ko3ikoRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>(ko3ikoRowsSource.Chunks, __musoqProgressContext, "ko3iko:1") : ko3ikoRowsSource.Chunks;
-            var __musoqTableSourceRows = ko3ikoRows;
-            OnPhaseChanged("compiled", QueryPhase.Select);
-            return new QueryEnumerable<ResultRow0>((_) => TableProjectionRows.ProjectRowsSerial<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity, ResultRow0>(__musoqTableSourceRows, (ko3iko) => new ResultRow0(ko3iko.Name, ko3iko.City, ko3iko.Country, (ko3iko.Population * 2), ko3iko.Money, ko3iko.Month, ko3iko.Time, ko3iko.Id, ko3iko.NullableValue), token), token, onCompleted: () =>
+            ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
+            try
             {
-                try
+                OnPhaseChanged("compiled", QueryPhase.Begin);
+                OnPhaseChanged("compiled", QueryPhase.From);
+                var __ko3ikoSchema = provider.GetSchema("#A");
+                var ko3ikoRowsSource = SourceInvocation<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>.Open(__ko3ikoSchema, "entities", new SourceExecutionContext("ko3iko:1", sourceExecutionPlans["ko3iko:1"], token, __schemaColumns_compiled_ko3iko_0, sourceRuntimeSettingsBySourceContextId["ko3iko:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["ko3iko:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
+                var ko3ikoRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>(ko3ikoRowsSource.Chunks, __musoqProgressContext, "ko3iko:1") : ko3ikoRowsSource.Chunks;
+                OnPhaseChanged("compiled", QueryPhase.Select);
+                foreach (var ko3ikoChunk in ko3ikoRows)
                 {
-                    __musoqProgressContext?.CompleteQueryProgress();
-                }
-                finally
-                {
-                    OnPhaseChanged("compiled", QueryPhase.End);
-                }
-            }, onException: (Exception _) =>
-            {
-                try
-                {
-                    __musoqProgressContext?.CompleteQueryProgress();
-                }
-                finally
-                {
-                    OnPhaseChanged("compiled", QueryPhase.End);
-                }
-            }, onDisposed: () =>
-            {
-                try
-                {
-                    __musoqProgressContext?.CompleteQueryProgress();
-                }
-                finally
-                {
-                    OnPhaseChanged("compiled", QueryPhase.End);
-                }
-            });
-        }
+                    var ko3ikoChunkView = ko3ikoChunk as global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>;
+                    var ko3ikoChunkStorage = ko3ikoChunkView is null ? ko3ikoChunk : ko3ikoChunkView.Source;
+                    var ko3ikoChunkOffset = ko3ikoChunkView is null ? 0 : ko3ikoChunkView.Offset;
+                    var ko3ikoChunkArray = ko3ikoChunkStorage as Musoq.Evaluator.Tests.Schema.Basic.BasicEntity[];
+                    for (int ko3ikoIndex = 0, ko3ikoIndexCount = ko3ikoChunk.Count; ko3ikoIndex < ko3ikoIndexCount; ++ko3ikoIndex)
+                    {
+                        if ((ko3ikoIndex & 1023) == 0)
+                        {
+                            token.ThrowIfCancellationRequested();
+                        }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
+                        var ko3iko = (ko3ikoChunkArray != null ? ko3ikoChunkArray[ko3ikoChunkOffset + ko3ikoIndex] : ko3ikoChunkStorage[ko3ikoChunkOffset + ko3ikoIndex]);
+                        yield return new ResultRow0(ko3iko.Name, ko3iko.City, ko3iko.Country, (ko3iko.Population * 2), ko3iko.Money, ko3iko.Month, ko3iko.Time, ko3iko.Id, ko3iko.NullableValue);
+                    }
+                }
+            }
+            finally
+            {
+                try
+                {
+                    __musoqProgressContext?.CompleteQueryProgress();
+                }
+                finally
+                {
+                    OnPhaseChanged("compiled", QueryPhase.End);
+                }
+            }
         }
 
         private sealed class ResultRow0 : Row
@@ -228,33 +215,16 @@ namespace GeneratedSample_Q170_SelectStarRename
                 NullableValue = __value8;
             }
 
-            public string City { get; private set; }
+            public string City { get; }
             public override int Count => 9;
-            public string Country { get; private set; }
-            public string EntityName { get; private set; }
-            public int Id { get; private set; }
-            public decimal Money { get; private set; }
-            public string Month { get; private set; }
-            public int? NullableValue { get; private set; }
-            public DateTime Time { get; private set; }
-            public decimal WeightedPopulation { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.EntityName = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.City = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Country = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.WeightedPopulation = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.Money = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Month = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    6 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, DateTime>(this.Time = global::Musoq.Runtime.Tables.TypedColumnRead.Read<DateTime, T>(value)),
-                    7 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Id = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    8 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.NullableValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int?, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public string Country { get; }
+            public string EntityName { get; }
+            public int Id { get; }
+            public decimal Money { get; }
+            public string Month { get; }
+            public int? NullableValue { get; }
+            public DateTime Time { get; }
+            public decimal WeightedPopulation { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -268,20 +238,6 @@ namespace GeneratedSample_Q170_SelectStarRename
                 7 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Id),
                 8 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.NullableValue),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "EntityName" => true,
-                "City" => true,
-                "Country" => true,
-                "WeightedPopulation" => true,
-                "Money" => true,
-                "Month" => true,
-                "Time" => true,
-                "Id" => true,
-                "NullableValue" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

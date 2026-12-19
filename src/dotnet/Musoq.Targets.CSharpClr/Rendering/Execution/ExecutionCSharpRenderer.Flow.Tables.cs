@@ -62,7 +62,9 @@ public sealed partial class ExecutionCSharpRenderer
     )
     {
         return CreateEnsureCapacityStatement(
-            ensureCapacity.Table.Name,
+            context.Session.ResultStream?.EmitRow.Accepts(ensureCapacity.Table.Name) == true
+                ? context.Session.FinalShapeYieldSink!.BufferName!
+                : ensureCapacity.Table.Name,
             RenderCapacityHint(ensureCapacity.CapacityHint, context)
         );
     }

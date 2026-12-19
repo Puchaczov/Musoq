@@ -36,12 +36,12 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin]
     PhaseBoundary [From]
     SourceScan [ko3iko: BasicEntity] -> ko3ikoRows
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     PhaseBoundary [Select]
     ChunkedForEach [ko3iko in ko3ikoRows]
       Let [name: string = ko3iko.Name]
-      AppendShape [result <- ResultRow0(NonNullableFallback: ko3iko.Population, NullableFallback: COALESCE(ko3iko.NullableValue, 0), ReferenceFallback: COALESCE(name, ko3iko.City, 'fallback'), NullFallback: name)]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+      EmitRow [result <- ResultRow0(NonNullableFallback: ko3iko.Population, NullableFallback: COALESCE(ko3iko.NullableValue, 0), ReferenceFallback: COALESCE(name, ko3iko.City, 'fallback'), NullFallback: name)]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -87,19 +87,20 @@ namespace GeneratedSample_Q274_SpecCoreNullFallback
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -107,8 +108,7 @@ namespace GeneratedSample_Q274_SpecCoreNullFallback
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 var __ko3ikoSchema = provider.GetSchema("#A");
@@ -182,18 +182,6 @@ namespace GeneratedSample_Q274_SpecCoreNullFallback
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
         private sealed class ResultRow0 : Row
         {
             public ResultRow0(decimal __value0, int __value1, string __value2, string __value3)
@@ -205,22 +193,10 @@ namespace GeneratedSample_Q274_SpecCoreNullFallback
             }
 
             public override int Count => 4;
-            public decimal NonNullableFallback { get; private set; }
-            public string NullFallback { get; private set; }
-            public int NullableFallback { get; private set; }
-            public string ReferenceFallback { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.NonNullableFallback = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.NullableFallback = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.ReferenceFallback = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.NullFallback = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public decimal NonNullableFallback { get; }
+            public string NullFallback { get; }
+            public int NullableFallback { get; }
+            public string ReferenceFallback { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -229,15 +205,6 @@ namespace GeneratedSample_Q274_SpecCoreNullFallback
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.ReferenceFallback),
                 3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.NullFallback),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "NonNullableFallback" => true,
-                "NullableFallback" => true,
-                "ReferenceFallback" => true,
-                "NullFallback" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

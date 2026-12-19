@@ -140,6 +140,7 @@ internal static class ProjectionRows
     {
         using var chunkEnumerator = chunks.GetEnumerator();
         IReadOnlyList<TSource>? remainder = null;
+        var offset = 0;
         var prefixRows = 0;
         var delivered = false;
         // Never start workers or advance past the first match until the consumer
@@ -166,7 +167,10 @@ internal static class ProjectionRows
                 if (chunk.Count >= LargeChunkRows)
                 {
                     if (index + 1 < chunk.Count)
-                        remainder = new RowChunk<TSource>(chunk, index + 1, chunk.Count - index - 1);
+                    {
+                        remainder = chunk;
+                        offset = index + 1;
+                    }
                     break;
                 }
             }
@@ -179,6 +183,7 @@ internal static class ProjectionRows
         cancellationToken.ThrowIfCancellationRequested();
         using var linkedCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         var sourceCompleted = false;
+        var drained = 0;
         ExceptionDispatchInfo? sourceFailure = null;
         // A queue slot is a worker permit. Consuming the head before scheduling
         // another chunk bounds both active work and out-of-order results.
@@ -203,9 +208,6 @@ internal static class ProjectionRows
                     cancellationToken.CanBeCanceled && !head.IsCompleted
                         ? head.WaitAsync(cancellationToken).GetAwaiter().GetResult()
                         : head.GetAwaiter().GetResult();
-                inFlight.Dequeue();
-                if (result.Failure == null && result.Count >= TargetRowsPerWorker)
-                    FillQueue();
                 if (cancellationToken.CanBeCanceled)
                 {
                     for (var index = 0; index < result.Count; index++)
@@ -220,6 +222,8 @@ internal static class ProjectionRows
                         yield return result.Values[index];
                 }
                 result.Failure?.Throw();
+                inFlight.Dequeue();
+                drained = Math.Min(ChunkParallelMinimumSourceRows, drained + result.Count);
             }
         }
         finally
@@ -242,29 +246,57 @@ internal static class ProjectionRows
 
         void FillQueue()
         {
-            while (!sourceCompleted && inFlight.Count < workerCount)
+            // While the consumer is still reading the prefix, the entire queue
+            // fits in the same row budget used to start parallel work.
+            var readingPrefix = drained < ChunkParallelMinimumSourceRows;
+            var permits = readingPrefix
+                ? Math.Min(ChunkParallelMinimumSourceRows / TargetRowsPerWorker, workerCount)
+                : workerCount;
+            var budget = readingPrefix ? TargetRowsPerWorker : LargeChunkRows;
+            while (!sourceCompleted && inFlight.Count < permits)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var first = remainder ?? ReadNext();
-                remainder = null;
+                var first = ReadNext(budget);
                 if (first == null)
                     break;
                 // Amortize scheduling for tiny chunks without probing an
                 // unbounded tail. Never retain more than two per worker.
-                var second = first.Count < TargetRowsPerWorker ? ReadNext() : null;
+                var second = first.Count < TargetRowsPerWorker ? ReadNext(budget - first.Count) : null;
                 inFlight.Enqueue(
                     StartChunkProjection(first, second, predicate, project, includeProjected, linkedCancellation.Token)
                 );
             }
         }
 
-        IReadOnlyList<TSource>? ReadNext()
+        IReadOnlyList<TSource>? ReadNext(int budget)
         {
             cancellationToken.ThrowIfCancellationRequested();
             try
             {
-                if (chunkEnumerator.MoveNext())
-                    return chunkEnumerator.Current ?? Array.Empty<TSource>();
+                if (remainder == null)
+                {
+                    if (!chunkEnumerator.MoveNext())
+                    {
+                        sourceCompleted = true;
+                        return null;
+                    }
+                    remainder = chunkEnumerator.Current ?? Array.Empty<TSource>();
+                }
+                // Slice the original storage, never a chain of successively smaller views.
+                var chunk = remainder;
+                var start = offset;
+                var length = Math.Min(budget, chunk.Count - start);
+                offset += length;
+                if (offset == chunk.Count)
+                {
+                    remainder = null;
+                    offset = 0;
+                    if (start == 0)
+                        return chunk;
+                }
+                return chunk is RowChunk<TSource> view
+                    ? new RowChunk<TSource>(view.Source, view.Offset + start, length)
+                    : new RowChunk<TSource>(chunk, start, length);
             }
             catch (Exception exception)
             {
@@ -364,7 +396,7 @@ internal static class ProjectionRows
             }
             for (var index = 0; index < length; index++)
             {
-                if ((index & CancellationCheckMask) == 0)
+                if ((index & 31) == 0)
                     work.CancellationToken.ThrowIfCancellationRequested();
                 var row = array == null ? chunk[index] : array[offset + index];
                 if (!work.Predicate(row))

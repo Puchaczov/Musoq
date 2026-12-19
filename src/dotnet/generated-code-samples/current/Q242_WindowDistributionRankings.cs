@@ -43,11 +43,11 @@ ExecutionPlan [compiled]
     WindowKernelPlan [hash partition/per-partition sort; kernels 2; ranking|resultWindowRows|resultPercentRanks0Partitions|resultPercentRanks0Partitions|resultPercentRanks0PartitionKeys|resultPercentRanks0OrderKeys]
       ComputePercentRankWindow [resultPercentRanks0 <- resultWindowRows partition by ko3iko.City order by ko3iko.NullableValue DESC NULLS LAST, ko3iko.Country ASC]
       ComputeCumeDistWindow [resultCumeDists1 <- resultWindowRows partition by ko3iko.City order by ko3iko.NullableValue DESC NULLS LAST, ko3iko.Country ASC]
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     PhaseBoundary [Select]
     ForEachIndexed [windowIndex, ko3iko in resultWindowRows]
-      AppendShape [result <- ResultRow0(Name: ko3iko.Name, City: ko3iko.City, PercentRankValue: resultPercentRanks0[windowIndex], CumeDistValue: resultCumeDists1[windowIndex])]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+      EmitRow [result <- ResultRow0(Name: ko3iko.Name, City: ko3iko.City, PercentRankValue: resultPercentRanks0[windowIndex], CumeDistValue: resultCumeDists1[windowIndex])]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -93,19 +93,20 @@ namespace GeneratedSample_Q242_WindowDistributionRankings
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -113,8 +114,7 @@ namespace GeneratedSample_Q242_WindowDistributionRankings
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 var __ko3ikoSchema = provider.GetSchema("#A");
@@ -186,18 +186,6 @@ namespace GeneratedSample_Q242_WindowDistributionRankings
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
         private static void ExtractResultPercentRanks0WindowKeys(IReadOnlyList<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> resultWindowRows, string[] resultPercentRanks0PartitionKeys, WindowResultPercentRanks0OrderKeysKey[] resultPercentRanks0OrderKeys)
         {
             for (int windowIndex = 0; windowIndex < resultWindowRows.Count; ++windowIndex)
@@ -218,23 +206,11 @@ namespace GeneratedSample_Q242_WindowDistributionRankings
                 CumeDistValue = __value3;
             }
 
-            public string City { get; private set; }
+            public string City { get; }
             public override int Count => 4;
-            public double CumeDistValue { get; private set; }
-            public string Name { get; private set; }
-            public double PercentRankValue { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.City = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double>(this.PercentRankValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<double, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double>(this.CumeDistValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<double, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public double CumeDistValue { get; }
+            public string Name { get; }
+            public double PercentRankValue { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -243,15 +219,6 @@ namespace GeneratedSample_Q242_WindowDistributionRankings
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double>(this.PercentRankValue),
                 3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double>(this.CumeDistValue),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Name" => true,
-                "City" => true,
-                "PercentRankValue" => true,
-                "CumeDistValue" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

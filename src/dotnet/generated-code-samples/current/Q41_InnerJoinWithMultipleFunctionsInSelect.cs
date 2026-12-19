@@ -49,7 +49,7 @@ ExecutionPlan [compiled]
     PhaseBoundary [Select]
     SourceScan [a: BasicEntity] -> aRows
     SourceScan [b: BasicEntity] -> bRows
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     CreateHash [bHash: int -> BasicEntity]
     ChunkedForEach [b in bRows]
       HashAdd [bHash[b.Id] += b]
@@ -57,9 +57,9 @@ ExecutionPlan [compiled]
     ChunkedForEach [a in aRows]
       HashProbe [bHash[a.Id] -> bHashMatches]
         ForEach [b in bHashMatches]
-          AppendShape [result <- ResultRow0(ToUpper(a.Name): ToUpper(a.Name), ToLower(b.Country): ToLower(b.Country), a.Population + b.Population: (a.Population + b.Population))]
+          EmitRow [result <- ResultRow0(ToUpper(a.Name): ToUpper(a.Name), ToLower(b.Country): ToLower(b.Country), a.Population + b.Population: (a.Population + b.Population))]
     PhaseBoundary [End:cte0]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -105,19 +105,20 @@ namespace GeneratedSample_Q41_InnerJoinWithMultipleFunctionsInSelect
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -125,8 +126,7 @@ namespace GeneratedSample_Q41_InnerJoinWithMultipleFunctionsInSelect
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 OnPhaseChanged("compiled:cte0", QueryPhase.Begin);
@@ -319,18 +319,6 @@ namespace GeneratedSample_Q41_InnerJoinWithMultipleFunctionsInSelect
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
         private sealed class ResultRow0 : Row
         {
             public ResultRow0(string __value0, string __value1, decimal __value2)
@@ -341,20 +329,9 @@ namespace GeneratedSample_Q41_InnerJoinWithMultipleFunctionsInSelect
             }
 
             public override int Count => 3;
-            public string ToLower_b_Country_ { get; private set; }
-            public string ToUpper_a_Name_ { get; private set; }
-            public decimal a_Population___b_Population { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.ToUpper_a_Name_ = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.ToLower_b_Country_ = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.a_Population___b_Population = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public string ToLower_b_Country_ { get; }
+            public string ToUpper_a_Name_ { get; }
+            public decimal a_Population___b_Population { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -362,20 +339,6 @@ namespace GeneratedSample_Q41_InnerJoinWithMultipleFunctionsInSelect
                 1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.ToLower_b_Country_),
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.a_Population___b_Population),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "ToUpper(a.Name)" => true,
-                "ToUpper_a_Name_" => true,
-                "Name)" => true,
-                "ToLower(b.Country)" => true,
-                "ToLower_b_Country_" => true,
-                "Country)" => true,
-                "a.Population + b.Population" => true,
-                "a_Population___b_Population" => true,
-                "Population" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

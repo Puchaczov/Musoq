@@ -35,11 +35,11 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin]
     PhaseBoundary [From]
     SourceScan [o: OverloadRow] -> oRows
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     PhaseBoundary [Select]
     ChunkedForEach [o in oRows]
-      AppendShape [result <- ResultRow0(Kind: o.Kind, Value: o.Value, Count: o.Count)]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+      EmitRow [result <- ResultRow0(Kind: o.Kind, Value: o.Value, Count: o.Count)]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -84,7 +84,7 @@ namespace GeneratedSample_Q354_StructuredNumericOverload
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
         public async IAsyncEnumerable<IReadOnlyRow> StreamAsync(QueryRunContext queryContext)
@@ -97,9 +97,7 @@ namespace GeneratedSample_Q354_StructuredNumericOverload
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
             DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
-            QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
-            var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-            ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+            ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
             try
             {
                 OnPhaseChanged("compiled", QueryPhase.Begin);
@@ -157,45 +155,66 @@ namespace GeneratedSample_Q354_StructuredNumericOverload
             }
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
             DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
-            QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
-            var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-            ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
-            OnPhaseChanged("compiled", QueryPhase.Begin);
-            OnPhaseChanged("compiled", QueryPhase.From);
-            var __oSchema = provider.GetSchema("#inputs");
-            var oRowsSourceContext = new SourceExecutionContext("o:1", sourceExecutionPlans["o:1"], token, __schemaColumns_compiled_o_0, sourceRuntimeSettingsBySourceContextId["o:1"], logger, OnDataSourceProgress)
-            {
-                WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["o:1"].Identity)
-            };
-            Musoq.Schema.DataSources.RowSource<Musoq.Examples.DataSources.StructuredInputs.OverloadRow> oRowsSource;
+            ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
             try
             {
-                Musoq.Examples.DataSources.StructuredInputs.OverloadSource oRowsSourceInstance = new Musoq.Examples.DataSources.StructuredInputs.OverloadSource(__musoqCheckStructural_cd6a9f347ba8495b(42.5m, token), oRowsSourceContext);
-                oRowsSource = DataSourceLifecycle.OpenTypedRowSource<Musoq.Examples.DataSources.StructuredInputs.OverloadSource, Musoq.Examples.DataSources.StructuredInputs.OverloadRow>(__oSchema, "overloaded", oRowsSourceInstance, oRowsSourceContext, "#inputs", "o", "o:1");
-            }
-            catch (OperationCanceledException)
-            {
-                throw;
-            }
-            catch (global::Musoq.Schema.Exceptions.DataSourceLifecycleException)
-            {
-                throw;
-            }
-            catch (Exception exception)
-            {
-                throw global::Musoq.Schema.Exceptions.DataSourceLifecycleException.ForOpen("#inputs", "overloaded", "o", "o:1", exception);
-            }
+                OnPhaseChanged("compiled", QueryPhase.Begin);
+                OnPhaseChanged("compiled", QueryPhase.From);
+                var __oSchema = provider.GetSchema("#inputs");
+                var oRowsSourceContext = new SourceExecutionContext("o:1", sourceExecutionPlans["o:1"], token, __schemaColumns_compiled_o_0, sourceRuntimeSettingsBySourceContextId["o:1"], logger, OnDataSourceProgress)
+                {
+                    WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["o:1"].Identity)
+                };
+                Musoq.Schema.DataSources.RowSource<Musoq.Examples.DataSources.StructuredInputs.OverloadRow> oRowsSource;
+                try
+                {
+                    Musoq.Examples.DataSources.StructuredInputs.OverloadSource oRowsSourceInstance = new Musoq.Examples.DataSources.StructuredInputs.OverloadSource(__musoqCheckStructural_cd6a9f347ba8495b(42.5m, token), oRowsSourceContext);
+                    oRowsSource = DataSourceLifecycle.OpenTypedRowSource<Musoq.Examples.DataSources.StructuredInputs.OverloadSource, Musoq.Examples.DataSources.StructuredInputs.OverloadRow>(__oSchema, "overloaded", oRowsSourceInstance, oRowsSourceContext, "#inputs", "o", "o:1");
+                }
+                catch (OperationCanceledException)
+                {
+                    throw;
+                }
+                catch (global::Musoq.Schema.Exceptions.DataSourceLifecycleException)
+                {
+                    throw;
+                }
+                catch (Exception exception)
+                {
+                    throw global::Musoq.Schema.Exceptions.DataSourceLifecycleException.ForOpen("#inputs", "overloaded", "o", "o:1", exception);
+                }
 
-            var oRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Examples.DataSources.StructuredInputs.OverloadRow>(oRowsSource.Chunks, __musoqProgressContext, "o:1") : oRowsSource.Chunks;
-            var __musoqTableSourceRows = oRows;
-            OnPhaseChanged("compiled", QueryPhase.Select);
-            return new QueryEnumerable<ResultRow0>((_) => TableProjectionRows.ProjectRowsSerial<Musoq.Examples.DataSources.StructuredInputs.OverloadRow, ResultRow0>(__musoqTableSourceRows, (o) => new ResultRow0(o.Kind, o.Value, o.Count), token), token, onCompleted: () =>
+                var oRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Examples.DataSources.StructuredInputs.OverloadRow>(oRowsSource.Chunks, __musoqProgressContext, "o:1") : oRowsSource.Chunks;
+                OnPhaseChanged("compiled", QueryPhase.Select);
+                foreach (var oChunk in oRows)
+                {
+                    var oChunkView = oChunk as global::Musoq.Schema.DataSources.RowChunk<Musoq.Examples.DataSources.StructuredInputs.OverloadRow>;
+                    var oChunkStorage = oChunkView is null ? oChunk : oChunkView.Source;
+                    var oChunkOffset = oChunkView is null ? 0 : oChunkView.Offset;
+                    var oChunkArray = oChunkStorage as Musoq.Examples.DataSources.StructuredInputs.OverloadRow[];
+                    for (int oIndex = 0, oIndexCount = oChunk.Count; oIndex < oIndexCount; ++oIndex)
+                    {
+                        if ((oIndex & 1023) == 0)
+                        {
+                            token.ThrowIfCancellationRequested();
+                        }
+
+                        var o = (oChunkArray != null ? oChunkArray[oChunkOffset + oIndex] : oChunkStorage[oChunkOffset + oIndex]);
+                        yield return new ResultRow0(o.Kind, o.Value, o.Count);
+                    }
+                }
+            }
+            finally
             {
                 try
                 {
@@ -205,39 +224,7 @@ namespace GeneratedSample_Q354_StructuredNumericOverload
                 {
                     OnPhaseChanged("compiled", QueryPhase.End);
                 }
-            }, onException: (Exception _) =>
-            {
-                try
-                {
-                    __musoqProgressContext?.CompleteQueryProgress();
-                }
-                finally
-                {
-                    OnPhaseChanged("compiled", QueryPhase.End);
-                }
-            }, onDisposed: () =>
-            {
-                try
-                {
-                    __musoqProgressContext?.CompleteQueryProgress();
-                }
-                finally
-                {
-                    OnPhaseChanged("compiled", QueryPhase.End);
-                }
-            });
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
+            }
         }
 
         private static decimal __musoqCheckStructural_cd6a9f347ba8495b(decimal value, System.Threading.CancellationToken token)
@@ -263,20 +250,9 @@ namespace GeneratedSample_Q354_StructuredNumericOverload
             }
 
             public override int Count => 3;
-            public int Count_ { get; private set; }
-            public string Kind { get; private set; }
-            public int Value { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Kind = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Value = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Count_ = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public int Count_ { get; }
+            public string Kind { get; }
+            public int Value { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -284,15 +260,6 @@ namespace GeneratedSample_Q354_StructuredNumericOverload
                 1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Value),
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Count_),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Kind" => true,
-                "Value" => true,
-                "Count" => true,
-                "Count_" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

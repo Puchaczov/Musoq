@@ -145,11 +145,11 @@ ExecutionPlan [compiled]
     PhaseBoundary [End:cte1]
     Materialize [_cteRowResults.Slot1 -> resultWindowRows]
     ComputeAvgWindowKernel[WholePartition] [resultAvgs <- resultWindowRows value totals.Total]
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     PhaseBoundary [Select]
     ForEachIndexed [windowIndex, totals in resultWindowRows]
-      AppendShape [result <- ResultRow0(Partition: totals.Partition, Total: totals.Total, Present: totals.Present, UniqueTotal: totals.UniqueTotal, AverageTotal: resultAvgs[windowIndex])]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+      EmitRow [result <- ResultRow0(Partition: totals.Partition, Total: totals.Total, Present: totals.Present, UniqueTotal: totals.UniqueTotal, AverageTotal: resultAvgs[windowIndex])]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -213,32 +213,30 @@ namespace GeneratedSample_P90_NativeSetAggregateWindow_Full
         public IEnumerable<Row> RunWithProfile(QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
             ArgumentNullException.ThrowIfNull(profileRecorder);
-            return ComputeRows_compiled_0_Profiled(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext, profileRecorder);
+            return ComputeRows_compiled_0_Profiled(queryContext, profileRecorder);
         }
 
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0_Profiled(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0_Profiled(QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
-            foreach (var __musoqShapeRow in ProfiledOperatorEnumerable<ResultRow0>.Create(ComputeShapeRows_compiled_0_Profiled(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext, profileRecorder), profileRecorder, profileRecorder?.GetCurrentOperatorScopeDepth() ?? 0))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ProfiledOperatorEnumerable<ResultRow0>.Create(ComputeShapeRows_compiled_0_Profiled(queryContext, profileRecorder), profileRecorder, profileRecorder?.GetCurrentOperatorScopeDepth() ?? 0);
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -247,8 +245,7 @@ namespace GeneratedSample_P90_NativeSetAggregateWindow_Full
             try
             {
                 var _cteRowResults = new CteRowResults();
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 _cteRowResults.Slot0 = BuildCte0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, _cteRowResults);
@@ -303,8 +300,12 @@ namespace GeneratedSample_P90_NativeSetAggregateWindow_Full
             }
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0_Profiled(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0_Profiled(QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -313,15 +314,14 @@ namespace GeneratedSample_P90_NativeSetAggregateWindow_Full
             try
             {
                 var _cteRowResults = new CteRowResults();
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 var __op34Handle = profileRecorder?.GetOperatorHandle("op34", "PhaseBoundary") ?? OperatorProfileHandle.None;
                 var __op35Handle = profileRecorder?.GetOperatorHandle("op35", "PhaseBoundary") ?? OperatorProfileHandle.None;
                 var __op78Handle = profileRecorder?.GetOperatorHandle("op78", "Materialize") ?? OperatorProfileHandle.None;
                 var __op79Handle = profileRecorder?.GetOperatorHandle("op79", "ComputeAvgWindowKernel") ?? OperatorProfileHandle.None;
                 var __op81Handle = profileRecorder?.GetOperatorHandle("op81", "PhaseBoundary") ?? OperatorProfileHandle.None;
                 var __op82Handle = profileRecorder?.GetOperatorHandle("op82", "ForEachIndexed") ?? OperatorProfileHandle.None;
-                var __op83Handle = profileRecorder?.GetOperatorHandle("op83", "AppendShape") ?? OperatorProfileHandle.None;
+                var __op83Handle = profileRecorder?.GetOperatorHandle("op83", "EmitRow") ?? OperatorProfileHandle.None;
                 long __op83OutputRows = 0L;
                 try
                 {
@@ -409,18 +409,6 @@ namespace GeneratedSample_P90_NativeSetAggregateWindow_Full
                     OnPhaseChanged("compiled", QueryPhase.End);
                 }
             }
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
@@ -1067,25 +1055,12 @@ namespace GeneratedSample_P90_NativeSetAggregateWindow_Full
                 AverageTotal = __value4;
             }
 
-            public decimal? AverageTotal { get; private set; }
+            public decimal? AverageTotal { get; }
             public override int Count => 5;
-            public int? Partition { get; private set; }
-            public long Present { get; private set; }
-            public int? Total { get; private set; }
-            public int? UniqueTotal { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.Partition = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int?, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.Total = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int?, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Present = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.UniqueTotal = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int?, T>(value)),
-                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.AverageTotal = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public int? Partition { get; }
+            public long Present { get; }
+            public int? Total { get; }
+            public int? UniqueTotal { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -1095,16 +1070,6 @@ namespace GeneratedSample_P90_NativeSetAggregateWindow_Full
                 3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.UniqueTotal),
                 4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.AverageTotal),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Partition" => true,
-                "Total" => true,
-                "Present" => true,
-                "UniqueTotal" => true,
-                "AverageTotal" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

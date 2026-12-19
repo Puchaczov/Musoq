@@ -75,7 +75,7 @@ ExecutionPlan [compiled]
       If [((ko3iko.Count(*) > 1) AND (ko3iko.Sum(ko3iko.Amount::Decimal) > '10.00'::Decimal))]
         AppendShape [result <- ResultShape0(c: finalGroup.ko3iko.City, pop: finalGroup.ko3iko.Population::Int32, cnt: ko3iko.Count(*), total: ko3iko.Sum(ko3iko.Amount::Decimal))]
     SortOwnedBuffer [result by c ASC, stable sequence __musoqSequence]
-    ReturnRows [resultSorted: ResultShape0 from owned buffer result]
+    CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
 // === Generated C# ===
@@ -121,19 +121,20 @@ namespace GeneratedSample_Q158_RuntimeV2CombinedGrouping
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultShape0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -141,8 +142,7 @@ namespace GeneratedSample_Q158_RuntimeV2CombinedGrouping
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 var __ko3ikoSchema = provider.GetSchema("#features");
@@ -324,18 +324,6 @@ namespace GeneratedSample_Q158_RuntimeV2CombinedGrouping
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
         private sealed class ResultAggregateGroup
         {
             public Musoq.Plugins.SumAggregateKernel<decimal>.State __agg0;
@@ -357,60 +345,6 @@ namespace GeneratedSample_Q158_RuntimeV2CombinedGrouping
             }
         }
 
-        private sealed class ResultRow0 : Row
-        {
-            public ResultRow0(string __value0, int? __value1, long __value2, decimal? __value3)
-            {
-                c = __value0;
-                pop = __value1;
-                cnt = __value2;
-                total = __value3;
-            }
-
-            public override int Count => 4;
-            public string c { get; private set; }
-            public long cnt { get; private set; }
-            public int? pop { get; private set; }
-            public decimal? total { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.c = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.pop = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int?, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.cnt = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.total = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
-
-            public override T GetValue<T>(int columnIndex) => columnIndex switch
-            {
-                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.c),
-                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.pop),
-                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.cnt),
-                3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.total),
-                _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "c" => true,
-                "pop" => true,
-                "cnt" => true,
-                "total" => true,
-                _ => false
-
-            };
-            public override void VisitColumns<TVisitor>(ref TVisitor visitor)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.c, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.pop, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.cnt, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(3, this.total, ref visitor);
-            }
-        }
-
         private sealed class ResultShape0 : Row
         {
             public ResultShape0(string c, int? pop, long cnt, decimal? total)
@@ -423,22 +357,10 @@ namespace GeneratedSample_Q158_RuntimeV2CombinedGrouping
 
             public override int Count => 4;
             public int __musoqSequence { get; init; }
-            public string c { get; private set; }
-            public long cnt { get; private set; }
-            public int? pop { get; private set; }
-            public decimal? total { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.c = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.pop = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int?, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.cnt = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.total = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public string c { get; }
+            public long cnt { get; }
+            public int? pop { get; }
+            public decimal? total { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -447,15 +369,6 @@ namespace GeneratedSample_Q158_RuntimeV2CombinedGrouping
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.cnt),
                 3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.total),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "c" => true,
-                "pop" => true,
-                "cnt" => true,
-                "total" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

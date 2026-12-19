@@ -36,11 +36,11 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin]
     PhaseBoundary [From]
     SourceScan [r: QueryRow_5114E4DFC94B_S] -> rRows [query-row:ReadonlyStruct;lifetime=ScanLocal;shape=5114E4DFC94BD4C37BD01BF54405165C943EACCCB818459F71B705D773929B0B]
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     PhaseBoundary [Select]
     ChunkedForEach [r in rRows]
-      AppendShape [result <- ResultRow0(display name: r.display name, na-me: r.na-me, MiastoŁódź: r.MiastoŁódź, select: r.select)]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+      EmitRow [result <- ResultRow0(display name: r.display name, na-me: r.na-me, MiastoŁódź: r.MiastoŁódź, select: r.select)]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -87,7 +87,7 @@ namespace GeneratedSample_Q240_QueryRowSpecialNames
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
         public async IAsyncEnumerable<IReadOnlyRow> StreamAsync(QueryRunContext queryContext)
@@ -100,9 +100,7 @@ namespace GeneratedSample_Q240_QueryRowSpecialNames
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
             DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
-            QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
-            var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-            ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+            ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
             try
             {
                 OnPhaseChanged("compiled", QueryPhase.Begin);
@@ -139,66 +137,55 @@ namespace GeneratedSample_Q240_QueryRowSpecialNames
             }
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
             DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
-            QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
-            var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-            ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
-            OnPhaseChanged("compiled", QueryPhase.Begin);
-            OnPhaseChanged("compiled", QueryPhase.From);
-            var __rSchema = provider.GetSchema("#queryrowsample");
-            var __rSchemaQueryRows = __rSchema as Musoq.Schema.IQueryScopedRowSourceSchema ?? throw new InvalidOperationException("Source '#queryrowsample.rows' advertised QueryScopedRows but its runtime schema does not implement IQueryScopedRowSourceSchema (shape 5114E4DFC94BD4C37BD01BF54405165C943EACCCB818459F71B705D773929B0B).");
-            var rRowsSource = QuerySourceInvocation<QueryRow_5114E4DFC94B_S, QueryRowMaterializer_5114E4DFC94B_S>.Open(__rSchemaQueryRows, "rows", new QueryScopedRowSourceRequest(new SourceExecutionContext("r:1", sourceExecutionPlans["r:1"], token, __schemaColumns_compiled_r_0, sourceRuntimeSettingsBySourceContextId["r:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["r:1"].Identity) }, __queryRowShape_5114E4DFC94B), global::Musoq.Schema.SourceArguments.Empty);
-            var rRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<QueryRow_5114E4DFC94B_S>(rRowsSource.Chunks, __musoqProgressContext, "r:1") : rRowsSource.Chunks;
-            var __musoqTableSourceRows = rRows;
-            OnPhaseChanged("compiled", QueryPhase.Select);
-            return new QueryEnumerable<ResultRow0>((_) => TableProjectionRows.ProjectRowsSerial<QueryRow_5114E4DFC94B_S, ResultRow0>(__musoqTableSourceRows, (r) => new ResultRow0(r.Field0, r.Field1, r.Field2, r.Field3), token), token, onCompleted: () =>
+            ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
+            try
             {
-                try
+                OnPhaseChanged("compiled", QueryPhase.Begin);
+                OnPhaseChanged("compiled", QueryPhase.From);
+                var __rSchema = provider.GetSchema("#queryrowsample");
+                var __rSchemaQueryRows = __rSchema as Musoq.Schema.IQueryScopedRowSourceSchema ?? throw new InvalidOperationException("Source '#queryrowsample.rows' advertised QueryScopedRows but its runtime schema does not implement IQueryScopedRowSourceSchema (shape 5114E4DFC94BD4C37BD01BF54405165C943EACCCB818459F71B705D773929B0B).");
+                var rRowsSource = QuerySourceInvocation<QueryRow_5114E4DFC94B_S, QueryRowMaterializer_5114E4DFC94B_S>.Open(__rSchemaQueryRows, "rows", new QueryScopedRowSourceRequest(new SourceExecutionContext("r:1", sourceExecutionPlans["r:1"], token, __schemaColumns_compiled_r_0, sourceRuntimeSettingsBySourceContextId["r:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["r:1"].Identity) }, __queryRowShape_5114E4DFC94B), global::Musoq.Schema.SourceArguments.Empty);
+                var rRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<QueryRow_5114E4DFC94B_S>(rRowsSource.Chunks, __musoqProgressContext, "r:1") : rRowsSource.Chunks;
+                OnPhaseChanged("compiled", QueryPhase.Select);
+                foreach (var rChunk in rRows)
                 {
-                    __musoqProgressContext?.CompleteQueryProgress();
-                }
-                finally
-                {
-                    OnPhaseChanged("compiled", QueryPhase.End);
-                }
-            }, onException: (Exception _) =>
-            {
-                try
-                {
-                    __musoqProgressContext?.CompleteQueryProgress();
-                }
-                finally
-                {
-                    OnPhaseChanged("compiled", QueryPhase.End);
-                }
-            }, onDisposed: () =>
-            {
-                try
-                {
-                    __musoqProgressContext?.CompleteQueryProgress();
-                }
-                finally
-                {
-                    OnPhaseChanged("compiled", QueryPhase.End);
-                }
-            });
-        }
+                    var rChunkView = rChunk as global::Musoq.Schema.DataSources.RowChunk<QueryRow_5114E4DFC94B_S>;
+                    var rChunkStorage = rChunkView is null ? rChunk : rChunkView.Source;
+                    var rChunkOffset = rChunkView is null ? 0 : rChunkView.Offset;
+                    var rChunkArray = rChunkStorage as QueryRow_5114E4DFC94B_S[];
+                    for (int rIndex = 0, rIndexCount = rChunk.Count; rIndex < rIndexCount; ++rIndex)
+                    {
+                        if ((rIndex & 1023) == 0)
+                        {
+                            token.ThrowIfCancellationRequested();
+                        }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
+                        var r = (rChunkArray != null ? rChunkArray[rChunkOffset + rIndex] : rChunkStorage[rChunkOffset + rIndex]);
+                        yield return new ResultRow0(r.Field0, r.Field1, r.Field2, r.Field3);
+                    }
+                }
+            }
+            finally
+            {
+                try
+                {
+                    __musoqProgressContext?.CompleteQueryProgress();
+                }
+                finally
+                {
+                    OnPhaseChanged("compiled", QueryPhase.End);
+                }
+            }
         }
 
         private readonly struct QueryRowMaterializer_5114E4DFC94B_S : IQueryRowMaterializer<QueryRow_5114E4DFC94B_S>
@@ -234,21 +221,10 @@ namespace GeneratedSample_Q240_QueryRowSpecialNames
             }
 
             public override int Count => 4;
-            public string MiastoŁódź { get; private set; }
-            public string display_name { get; private set; }
-            public int na_me { get; private set; }
-            public string select { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.display_name = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.na_me = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.MiastoŁódź = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.select = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))});
-            }
+            public string MiastoŁódź { get; }
+            public string display_name { get; }
+            public int na_me { get; }
+            public string select { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -257,16 +233,6 @@ namespace GeneratedSample_Q240_QueryRowSpecialNames
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.MiastoŁódź),
                 3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.select),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
-            public override bool HasColumn(string name) => name switch
-            {
-                "display name" => true,
-                "display_name" => true,
-                "na-me" => true,
-                "na_me" => true,
-                "MiastoŁódź" => true,
-                "select" => true,
-                _ => false
-            };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
                 global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.display_name, ref visitor);

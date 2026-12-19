@@ -175,7 +175,7 @@ ExecutionPlan [compiled]
     ForEach [rpbtdScore in _cteRowResults.Slot2]
       AppendShape [result <- ResultShape0(Level: rpbtdScore.t.Level, Total: rpbtdScore.r.Sum(p.Body.Value::Int64), Count: rpbtdScore.r.Count(*))]
     SortOwnedBuffer [result by Level ASC, stable sequence __musoqSequence]
-    ReturnRows [resultSorted: ResultShape0 from owned buffer result]
+    CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
 // === Generated C# ===
@@ -234,11 +234,15 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -247,8 +251,7 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
             try
             {
                 var _cteRowResults = new CteRowResults();
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 OnPhaseChanged("compiled", QueryPhase.Select);
@@ -290,24 +293,9 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
             }
         }
 
-        private IEnumerable<ResultShape0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
@@ -688,9 +676,9 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
 
         private sealed class Statement1Row0 : Row
         {
-            public int r_Key { get; private set; }
-            public Musoq.Generated.Interpreters.Body p_Body { get; private set; }
-            public string t_Level { get; private set; }
+            public int r_Key { get; }
+            public Musoq.Generated.Interpreters.Body p_Body { get; }
+            public string t_Level { get; }
 
             public Statement1Row0(int __value0, Musoq.Generated.Interpreters.Body __value1, string __value2)
             {
@@ -714,28 +702,6 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
                 1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, Musoq.Generated.Interpreters.Body>(this.p_Body),
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.t_Level),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
-            public override bool HasColumn(string name) => name switch
-            {
-                "r.Key" => true,
-                "r_Key" => true,
-                "Key" => true,
-                "p.Body" => true,
-                "p_Body" => true,
-                "Body" => true,
-                "t.Level" => true,
-                "t_Level" => true,
-                "Level" => true,
-                _ => false
-            };
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.r_Key = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, Musoq.Generated.Interpreters.Body>(this.p_Body = global::Musoq.Runtime.Tables.TypedColumnRead.Read<Musoq.Generated.Interpreters.Body, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.t_Level = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))});
-            }
         }
 
         private sealed class Statement2AggregateGroup
@@ -780,9 +746,9 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
                 this.Count_ = Count_;
             }
 
-            public string Level { get; private set; }
-            public long? Total { get; private set; }
-            public long Count_ { get; private set; }
+            public string Level { get; }
+            public long? Total { get; }
+            public long Count_ { get; }
             public override int Count => 3;
 
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
@@ -798,24 +764,6 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkTable
                 1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long?>(this.Total),
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Count_),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
-            public override bool HasColumn(string name) => name switch
-            {
-                "Level" => true,
-                "Total" => true,
-                "Count" => true,
-                "Count_" => true,
-                _ => false
-            };
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Level = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long?>(this.Total = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long?, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Count_ = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))});
-            }
-
             public int __musoqSequence { get; init; }
         }
 

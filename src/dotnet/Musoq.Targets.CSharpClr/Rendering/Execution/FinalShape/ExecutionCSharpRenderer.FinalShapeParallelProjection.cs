@@ -13,53 +13,34 @@ public sealed partial class ExecutionCSharpRenderer
         ExecutionRenderContext context
     )
     {
-        var parallelRowsName = $"{parallelProject.AppendRow.Table.Name}ParallelProjectRows";
-        var projectedRowsName = $"{parallelProject.AppendRow.Table.Name}ParallelProjectedShapes";
         var projectedShapeName = "__musoqProjectedShape";
         var output = StatementEmitter.CreateBlock(
             CreateFinalShapeOutputStatement(SyntaxFactory.IdentifierName(projectedShapeName), context)
         );
-        if (sink.BufferName == null)
-        {
-            var stream = CreateFinalShapeParallelProjectionInvocation(
-                parallelProject,
-                nameof(TypedProjectionRows.ProjectChunkedOptionalValuesParallel),
-                RenderExpression(parallelProject.SourceRows, context),
-                sink.ShapeTypeName,
-                context
-            );
-            return [StatementEmitter.CreateForeach(projectedShapeName, stream, output)];
-        }
-
-        var parallelRowsDeclaration = CreateParallelProjectionRowsDeclaration(
+        var stream = CreateFinalShapeParallelProjectionInvocation(
             parallelProject,
-            parallelRowsName,
-            parallelProject.SourceRows,
+            CreateParallelSourceChunks(
+                parallelProject.SourceRows,
+                RenderExpression(parallelProject.SourceRows, context)
+            ),
+            sink.ShapeTypeName,
             context
         );
-        var projectedRowsDeclaration = CreateLocalDeclaration(
-            SyntaxFactory.IdentifierName("var"),
-            projectedRowsName,
-            CreateFinalShapeParallelProjectionInvocation(
-                parallelProject,
-                nameof(TypedProjectionRows.ProjectOptionalValuesParallel),
-                SyntaxFactory.IdentifierName(parallelRowsName),
-                sink.ShapeTypeName,
-                context
-            )
-        );
-        var appendProjectedShapes = StatementEmitter.CreateForeach(
-            projectedShapeName,
-            CreateQueryRowsFromShardsInvocation(projectedRowsName),
-            output
-        );
-
-        return [parallelRowsDeclaration, projectedRowsDeclaration, appendProjectedShapes];
+        return [StatementEmitter.CreateForeach(projectedShapeName, stream, output)];
     }
+
+    internal static ExpressionSyntax CreateParallelSourceChunks(ExecutionExpression source, ExpressionSyntax rows) =>
+        source is ExecutionStoredTableRows
+            ? SyntaxFactory.ImplicitArrayCreationExpression(
+                SyntaxFactory.InitializerExpression(
+                    SyntaxKind.ArrayInitializerExpression,
+                    SyntaxFactory.SingletonSeparatedList(rows)
+                )
+            )
+            : rows;
 
     private InvocationExpressionSyntax CreateFinalShapeParallelProjectionInvocation(
         ExecutionParallelFilterProjectLoop parallelProject,
-        string methodName,
         ExpressionSyntax rows,
         string shapeTypeName,
         ExecutionRenderContext context
@@ -71,7 +52,7 @@ public sealed partial class ExecutionCSharpRenderer
                     SyntaxKind.SimpleMemberAccessExpression,
                     SyntaxFactory.IdentifierName(nameof(TypedProjectionRows)),
                     SyntaxFactory
-                        .GenericName(methodName)
+                        .GenericName(nameof(TypedProjectionRows.ProjectChunkedOptionalValuesParallel))
                         .WithTypeArgumentList(
                             SyntaxFactory.TypeArgumentList(
                                 SyntaxFactory.SeparatedList([
@@ -93,19 +74,6 @@ public sealed partial class ExecutionCSharpRenderer
                     SyntaxFactory.IdentifierName("token")
                 )
             );
-    }
-
-    private static InvocationExpressionSyntax CreateQueryRowsFromShardsInvocation(string projectedRowsName)
-    {
-        return SyntaxFactory
-            .InvocationExpression(
-                SyntaxFactory.MemberAccessExpression(
-                    SyntaxKind.SimpleMemberAccessExpression,
-                    SyntaxFactory.IdentifierName(nameof(QueryRows)),
-                    SyntaxFactory.IdentifierName(nameof(QueryRows.FromShards))
-                )
-            )
-            .WithArgumentList(CreateArgumentList(SyntaxFactory.IdentifierName(projectedRowsName)));
     }
 
     private ParenthesizedLambdaExpressionSyntax CreateFinalShapeParallelProjectionProjector(

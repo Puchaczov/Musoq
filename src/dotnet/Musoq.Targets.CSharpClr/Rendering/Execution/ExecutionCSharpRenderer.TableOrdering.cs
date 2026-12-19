@@ -443,6 +443,22 @@ public sealed partial class ExecutionCSharpRenderer
         )
             return finalShapeRows;
 
+        if (
+            TryGetTypedRowBufferShape(operation.Target.Name, context, out _)
+            && TryGetTypedRowBufferShape(operation.Source.Name, context, out _)
+            && renumberFieldIndexes.Count == 0
+        )
+        {
+            var replay = SyntaxFactory.InvocationExpression(
+                SyntaxFactory.MemberAccessExpression(
+                    SyntaxKind.SimpleMemberAccessExpression,
+                    rowsExpression,
+                    SyntaxFactory.IdentifierName("ToList")
+                )
+            );
+            return [CreateLocalDeclaration(SyntaxFactory.IdentifierName("var"), operation.Target.Name, replay)];
+        }
+
         if (context.Session.DirectSortedRowBufferSources.ContainsKey(operation.Target.Name))
         {
             return [CreateLocalDeclaration(SyntaxFactory.IdentifierName("var"), operation.Target.Name, rowsExpression)];

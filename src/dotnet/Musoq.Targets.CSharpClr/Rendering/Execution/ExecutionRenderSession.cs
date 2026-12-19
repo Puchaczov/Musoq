@@ -21,6 +21,9 @@ internal sealed class ExecutionRenderSession
     internal Dictionary<int, string> DeclaredStoredRowsCaches { get; set; } = [];
     internal int StoredRowsCacheScope { get; set; }
     internal int StoredRowsCacheScopeCount { get; set; }
+    internal ExecutionResultStream? ResultStream { get; set; }
+    internal HashSet<string> RenumberedRowTypes { get; } = new(StringComparer.Ordinal);
+
     internal IReadOnlyDictionary<string, GeneratedRowShape> TableRowShapesByVariableName { get; set; } =
         new Dictionary<string, GeneratedRowShape>(StringComparer.Ordinal);
     internal IReadOnlyDictionary<string, HashSet<string>> GeneratedRowVariableTypeNamesByName { get; set; } =

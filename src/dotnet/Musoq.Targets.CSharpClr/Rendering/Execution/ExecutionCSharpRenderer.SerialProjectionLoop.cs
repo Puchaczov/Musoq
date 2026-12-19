@@ -8,7 +8,6 @@ public sealed partial class ExecutionCSharpRenderer
 {
     internal StatementSyntax RenderSerialProjectionLoop(
         TypedProjectionLoop loop,
-        ExecutionBlock body,
         ExpressionSyntax sourceRows,
         Func<ExecutionAppendRow, ExpressionSyntax> createOutput,
         ExecutionRenderContext context,
@@ -16,7 +15,7 @@ public sealed partial class ExecutionCSharpRenderer
     )
     {
         var statements = RenderProjectionBody(
-                body,
+                loop.Body,
                 row => SyntaxFactory.YieldStatement(SyntaxKind.YieldReturnStatement, createOutput(row)),
                 context
             )
@@ -43,7 +42,8 @@ public sealed partial class ExecutionCSharpRenderer
                 return items;
             },
             specializeChunkViews: !asynchronous,
-            asynchronous: asynchronous
+            asynchronous: asynchronous,
+            singleProjectionBody: true
         );
     }
 }

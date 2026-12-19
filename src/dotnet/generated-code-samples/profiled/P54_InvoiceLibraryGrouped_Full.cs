@@ -60,7 +60,7 @@ ExecutionPlan [compiled]
     ForEach [finalGroup in groupsToFinalize]
       AppendShape [result <- ResultShape0(Customer: finalGroup.Customer, Total: ko3iko.Sum(ko3iko.Amount), Positive: ko3iko.PositiveCount(ko3iko.Amount), AverageQuantity: ko3iko.Avg(ko3iko.Quantity))]
     SortOwnedBuffer [result by Customer ASC, stable sequence __musoqSequence]
-    ReturnRows [resultSorted: ResultShape0 from owned buffer result]
+    CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
 // === Generated C# ===
@@ -110,32 +110,30 @@ namespace GeneratedSample_P54_InvoiceLibraryGrouped_Full
         public IEnumerable<Row> RunWithProfile(QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
             ArgumentNullException.ThrowIfNull(profileRecorder);
-            return ComputeRows_compiled_0_Profiled(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext, profileRecorder);
+            return ComputeRows_compiled_0_Profiled(queryContext, profileRecorder);
         }
 
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultShape0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultShape0> ComputeRows_compiled_0_Profiled(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
+        private IEnumerable<ResultShape0> ComputeRows_compiled_0_Profiled(QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0_Profiled(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext, profileRecorder))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0_Profiled(queryContext, profileRecorder);
         }
 
-        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -143,8 +141,7 @@ namespace GeneratedSample_P54_InvoiceLibraryGrouped_Full
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 var __ko3ikoSchema = provider.GetSchema("#schema");
@@ -323,11 +320,15 @@ namespace GeneratedSample_P54_InvoiceLibraryGrouped_Full
             }
         }
 
-        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0_Profiled(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
+        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0_Profiled(QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
             var __profileScopeDepth = profileRecorder?.GetCurrentOperatorScopeDepth() ?? 0;
             try
             {
+                var provider = queryContext.Provider!;
+                var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+                var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+                var logger = queryContext.Logger!;
                 var token = queryContext.CancellationToken;
                 var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
                 Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -335,8 +336,7 @@ namespace GeneratedSample_P54_InvoiceLibraryGrouped_Full
                 QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
                 try
                 {
-                    var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                    ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                    ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                     var __op14Handle = profileRecorder?.GetOperatorHandle("op14", "PhaseBoundary") ?? OperatorProfileHandle.None;
                     var __op15Handle = profileRecorder?.GetOperatorHandle("op15", "PhaseBoundary") ?? OperatorProfileHandle.None;
                     var __op16Handle = profileRecorder?.GetOperatorHandle("op16", "SourceScan") ?? OperatorProfileHandle.None;
@@ -637,18 +637,6 @@ namespace GeneratedSample_P54_InvoiceLibraryGrouped_Full
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
         private sealed class ResultAggregateGroup
         {
             public Musoq.Plugins.AverageKernel<int, decimal>.State __agg0;
@@ -664,60 +652,6 @@ namespace GeneratedSample_P54_InvoiceLibraryGrouped_Full
             }
         }
 
-        private sealed class ResultRow0 : Row
-        {
-            public ResultRow0(string __value0, decimal? __value1, long __value2, decimal? __value3)
-            {
-                Customer = __value0;
-                Total = __value1;
-                Positive = __value2;
-                AverageQuantity = __value3;
-            }
-
-            public decimal? AverageQuantity { get; private set; }
-            public override int Count => 4;
-            public string Customer { get; private set; }
-            public long Positive { get; private set; }
-            public decimal? Total { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Customer = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Total = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Positive = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.AverageQuantity = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
-
-            public override T GetValue<T>(int columnIndex) => columnIndex switch
-            {
-                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Customer),
-                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Total),
-                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Positive),
-                3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.AverageQuantity),
-                _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Customer" => true,
-                "Total" => true,
-                "Positive" => true,
-                "AverageQuantity" => true,
-                _ => false
-
-            };
-            public override void VisitColumns<TVisitor>(ref TVisitor visitor)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Customer, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.Total, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.Positive, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(3, this.AverageQuantity, ref visitor);
-            }
-        }
-
         private sealed class ResultShape0 : Row
         {
             public ResultShape0(string Customer, decimal? Total, long Positive, decimal? AverageQuantity)
@@ -728,24 +662,12 @@ namespace GeneratedSample_P54_InvoiceLibraryGrouped_Full
                 this.AverageQuantity = AverageQuantity;
             }
 
-            public decimal? AverageQuantity { get; private set; }
+            public decimal? AverageQuantity { get; }
             public override int Count => 4;
-            public string Customer { get; private set; }
-            public long Positive { get; private set; }
-            public decimal? Total { get; private set; }
+            public string Customer { get; }
+            public long Positive { get; }
+            public decimal? Total { get; }
             public int __musoqSequence { get; init; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Customer = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Total = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Positive = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.AverageQuantity = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -754,15 +676,6 @@ namespace GeneratedSample_P54_InvoiceLibraryGrouped_Full
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Positive),
                 3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.AverageQuantity),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Customer" => true,
-                "Total" => true,
-                "Positive" => true,
-                "AverageQuantity" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

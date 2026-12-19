@@ -64,8 +64,7 @@ namespace GeneratedSample_Q294_SpecCoreDescMethod
             QueryProgressEventHandler OnQueryProgress = QueryProgress;
             var __musoqProgressContext = OnQueryProgress == null ? null : new QueryRunContext(token, queryProgress: OnQueryProgress, sender: this, queryId: "compiled");
             Action<string, QueryPhase> OnPhaseChanged = this.OnPhaseChanged;
-            var __musoqExecutionState = ExecutionState.Capture(TypedParameters);
-            ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+            ScriptParameterBinder.ValidateNoParameters(TypedParameters);
             OnPhaseChanged("compiled", QueryPhase.Begin);
             var descSchema = provider.GetSchema("#A");
             var emptyInferred = Array.Empty<ISchemaColumn>();

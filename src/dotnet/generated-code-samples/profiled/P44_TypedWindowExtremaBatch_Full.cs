@@ -56,7 +56,7 @@ ExecutionPlan [compiled]
     ForEachIndexed [windowIndex, ko3iko in resultWindowRows]
       AppendShape [result <- ResultShape0(Position: ko3iko.Position, Minimum: resultMins0[windowIndex], Maximum: resultMaxs1[windowIndex], PeerMinimum: resultMins2[windowIndex])]
     SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence]
-    ReturnRows [resultSorted: ResultShape0 from owned buffer result]
+    CompleteResult [resultSorted: ResultShape0 from owned buffer result]
     PhaseBoundary [Select]
 */
 
@@ -107,32 +107,30 @@ namespace GeneratedSample_P44_TypedWindowExtremaBatch_Full
         public IEnumerable<Row> RunWithProfile(QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
             ArgumentNullException.ThrowIfNull(profileRecorder);
-            return ComputeRows_compiled_0_Profiled(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext, profileRecorder);
+            return ComputeRows_compiled_0_Profiled(queryContext, profileRecorder);
         }
 
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultShape0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultShape0> ComputeRows_compiled_0_Profiled(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
+        private IEnumerable<ResultShape0> ComputeRows_compiled_0_Profiled(QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0_Profiled(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext, profileRecorder))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0_Profiled(queryContext, profileRecorder);
         }
 
-        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -140,8 +138,7 @@ namespace GeneratedSample_P44_TypedWindowExtremaBatch_Full
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 var __ko3ikoSchema = provider.GetSchema("#schema");
@@ -325,11 +322,15 @@ namespace GeneratedSample_P44_TypedWindowExtremaBatch_Full
             }
         }
 
-        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0_Profiled(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
+        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0_Profiled(QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
             var __profileScopeDepth = profileRecorder?.GetCurrentOperatorScopeDepth() ?? 0;
             try
             {
+                var provider = queryContext.Provider!;
+                var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+                var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+                var logger = queryContext.Logger!;
                 var token = queryContext.CancellationToken;
                 var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
                 Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -337,8 +338,7 @@ namespace GeneratedSample_P44_TypedWindowExtremaBatch_Full
                 QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
                 try
                 {
-                    var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                    ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                    ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                     var __op15Handle = profileRecorder?.GetOperatorHandle("op15", "PhaseBoundary") ?? OperatorProfileHandle.None;
                     var __op16Handle = profileRecorder?.GetOperatorHandle("op16", "PhaseBoundary") ?? OperatorProfileHandle.None;
                     var __op17Handle = profileRecorder?.GetOperatorHandle("op17", "SourceScan") ?? OperatorProfileHandle.None;
@@ -588,72 +588,6 @@ namespace GeneratedSample_P44_TypedWindowExtremaBatch_Full
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
-        private sealed class ResultRow0 : Row
-        {
-            public ResultRow0(int __value0, decimal? __value1, double? __value2, int? __value3)
-            {
-                Position = __value0;
-                Minimum = __value1;
-                Maximum = __value2;
-                PeerMinimum = __value3;
-            }
-
-            public override int Count => 4;
-            public double? Maximum { get; private set; }
-            public decimal? Minimum { get; private set; }
-            public int? PeerMinimum { get; private set; }
-            public int Position { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Position = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Minimum = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double?>(this.Maximum = global::Musoq.Runtime.Tables.TypedColumnRead.Read<double?, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.PeerMinimum = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int?, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
-
-            public override T GetValue<T>(int columnIndex) => columnIndex switch
-            {
-                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Position),
-                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Minimum),
-                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double?>(this.Maximum),
-                3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.PeerMinimum),
-                _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Position" => true,
-                "Minimum" => true,
-                "Maximum" => true,
-                "PeerMinimum" => true,
-                _ => false
-
-            };
-            public override void VisitColumns<TVisitor>(ref TVisitor visitor)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Position, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.Minimum, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.Maximum, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(3, this.PeerMinimum, ref visitor);
-            }
-        }
-
         private sealed class ResultShape0 : Row
         {
             public ResultShape0(int Position, decimal? Minimum, double? Maximum, int? PeerMinimum)
@@ -665,23 +599,11 @@ namespace GeneratedSample_P44_TypedWindowExtremaBatch_Full
             }
 
             public override int Count => 4;
-            public double? Maximum { get; private set; }
-            public decimal? Minimum { get; private set; }
-            public int? PeerMinimum { get; private set; }
-            public int Position { get; private set; }
+            public double? Maximum { get; }
+            public decimal? Minimum { get; }
+            public int? PeerMinimum { get; }
+            public int Position { get; }
             public int __musoqSequence { get; init; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Position = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Minimum = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double?>(this.Maximum = global::Musoq.Runtime.Tables.TypedColumnRead.Read<double?, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.PeerMinimum = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int?, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -690,15 +612,6 @@ namespace GeneratedSample_P44_TypedWindowExtremaBatch_Full
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, double?>(this.Maximum),
                 3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.PeerMinimum),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Position" => true,
-                "Minimum" => true,
-                "Maximum" => true,
-                "PeerMinimum" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

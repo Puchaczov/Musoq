@@ -6,17 +6,18 @@ public static partial class ExecutionPlanPrinter
 {
     private static FinalShapePrintContext? CreateFinalShapePrintContext(ExecutionPlan plan)
     {
-        if (!TableViaRowsResultInfoResolver.TryResolveRenderPlan(plan, out var renderPlan))
+        if (!StreamResultInfoResolver.TryResolveRenderPlan(plan, out var renderPlan))
             return null;
 
-        var output = renderPlan.FinalSinkPlans.TableOutput;
+        var output = renderPlan.FinalSinkPlans.StreamOutput;
         return new FinalShapePrintContext(
             output.Result.TableName,
-            output.TableRowTypeName,
+            output.ResultRowTypeName,
             output.RowTypeName,
             output.SourceBuffers,
             output.OwnedBuffer,
-            output.ReturnsOwnedRows
+            output.ReturnsOwnedRows,
+            output.Stream
         );
     }
 

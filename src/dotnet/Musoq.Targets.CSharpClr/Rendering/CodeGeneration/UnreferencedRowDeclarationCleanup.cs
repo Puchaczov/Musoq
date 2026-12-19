@@ -27,13 +27,21 @@ internal static class UnreferencedRowDeclarationCleanup
         var used = new HashSet<string>(StringComparer.Ordinal);
         foreach (var token in unit.DescendantTokens())
         {
-            foreach (var candidate in candidates)
+            if (!token.IsKind(SyntaxKind.IdentifierToken))
+                continue;
+            var text = token.ValueText;
+            if (candidates.TryGetValue(text, out var declaration))
             {
-                if (
-                    token.ValueText.Contains(candidate.Key, StringComparison.Ordinal)
-                    && token.Parent?.FirstAncestorOrSelf<ClassDeclarationSyntax>() != candidate.Value
-                )
-                    used.Add(candidate.Key);
+                if (token.Parent?.FirstAncestorOrSelf<ClassDeclarationSyntax>() != declaration)
+                    used.Add(text);
+            }
+            else if (text.AsSpan().IndexOfAny('<', '[', '.') >= 0)
+            {
+                // Some SyntaxFactory identifiers still contain a qualified or generic type
+                // until the generated unit is normalized and reparsed.
+                foreach (var name in SyntaxFactory.ParseTypeName(text).DescendantTokens())
+                    if (candidates.ContainsKey(name.ValueText))
+                        used.Add(name.ValueText);
             }
         }
         var unused = candidates.Where(pair => !used.Contains(pair.Key)).Select(static pair => pair.Value).ToArray();

@@ -5,10 +5,10 @@ namespace Musoq.Targets.CSharpClr;
 public sealed partial class ExecutionCSharpRenderer
 {
     private static IReadOnlyDictionary<string, GeneratedRowShape> CreateTypedRowBufferVariables(
-        ExecutionBlock block,
+        ExecutionPlan plan,
         string? finalShapeTableName = null
     )
     {
-        return ExecutionTypedRowBufferResolver.Resolve(block, finalShapeTableName);
+        return ExecutionTypedRowBufferResolver.Resolve(plan, finalShapeTableName);
     }
 }

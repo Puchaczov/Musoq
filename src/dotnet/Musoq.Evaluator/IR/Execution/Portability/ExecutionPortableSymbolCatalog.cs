@@ -94,8 +94,6 @@ internal static class ExecutionPortableSymbolCatalog
         [typeof(IQueryResult<>)] = "Musoq.Runtime.IQueryResult",
         [typeof(IAsyncQueryResult<>)] = "Musoq.Runtime.IAsyncQueryResult",
         [typeof(IQueryRows<>)] = "Musoq.Runtime.IQueryRows",
-        [typeof(QueryEnumerable<>)] = "Musoq.Runtime.QueryEnumerable",
-        [typeof(QueryRowShardedEnumerable<>)] = "Musoq.Runtime.QueryRowShardedEnumerable",
     };
 
     public static bool TryGetPrimitiveName(Type type, out string primitiveName)

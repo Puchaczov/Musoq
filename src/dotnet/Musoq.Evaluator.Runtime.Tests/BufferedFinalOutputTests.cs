@@ -48,9 +48,9 @@ public sealed class BufferedFinalOutputTests
         using var first = Run(query, mode, scenario);
         TableMaterializationTestHelper.AssertRowsUnordered(first, scenario.Rows);
         if (file == "Q24_AggregateNoGroupBy.cs")
-            first[0].AssignValue(0, 99L);
+            first.EditRow(0).AssignValue(0, 99L);
         else
-            first[0].AssignValue(0, "mutated");
+            first.EditRow(0).AssignValue(0, "mutated");
         using var second = Run(query, mode, scenario);
 
         TableMaterializationTestHelper.AssertRowsUnordered(second, scenario.Rows);
@@ -69,7 +69,7 @@ public sealed class BufferedFinalOutputTests
             Assert.AreEqual(
                 (long)scenario.Rows.Length,
                 result
-                    .Profile.Operators.Where(static operation => operation.Name == "AppendShape")
+                    .Profile.Operators.Where(static operation => operation.Name == "EmitRow")
                     .Sum(static operation => operation.OutputRows)
             );
         return table;

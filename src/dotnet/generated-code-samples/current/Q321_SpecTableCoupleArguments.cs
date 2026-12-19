@@ -119,7 +119,7 @@ ExecutionPlan [compiled]
     PhaseBoundary [Select]
     PhaseBoundary [Begin:cte2]
     SourceScan [c: QueryRow_5CCBCDD23DD5_C] -> cRows [query-row:SealedClass;lifetime=EscapesScan;shape=5CCBCDD23DD545647DDFD640C554AC8F516CBAF92DEE0B1B5E09C53C2A8B74A8]
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     MaterializeChunked [cRows -> cRowsBuffer]
     ForEach [dp in _cteRowResults.Slot1]
       Let [dpdFirst: string = dp.d.First]
@@ -127,9 +127,9 @@ ExecutionPlan [compiled]
       Let [dppFirst: string = dp.p.First]
       Let [dppSecond: int = dp.p.Second]
       ForEach [c in cRowsBuffer]
-        AppendShape [result <- ResultRow0(First: dpdFirst, Second: dpdSecond, First: dppFirst, Second: dppSecond, Text: c.Text)]
+        EmitRow [result <- ResultRow0(First: dpdFirst, Second: dpdSecond, First: dppFirst, Second: dppSecond, Text: c.Text)]
     PhaseBoundary [End:cte2]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -197,19 +197,20 @@ namespace GeneratedSample_Q321_SpecTableCoupleArguments
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -276,18 +277,6 @@ namespace GeneratedSample_Q321_SpecTableCoupleArguments
                     OnPhaseChanged("compiled", QueryPhase.End);
                 }
             }
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
@@ -508,24 +497,11 @@ namespace GeneratedSample_Q321_SpecTableCoupleArguments
             }
 
             public override int Count => 5;
-            public string First { get; private set; }
-            public string First_1 { get; private set; }
-            public int Second { get; private set; }
-            public int Second_1 { get; private set; }
-            public string Text { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.First = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Second = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.First_1 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Second_1 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Text = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public string First { get; }
+            public string First_1 { get; }
+            public int Second { get; }
+            public int Second_1 { get; }
+            public string Text { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -535,16 +511,6 @@ namespace GeneratedSample_Q321_SpecTableCoupleArguments
                 3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Second_1),
                 4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Text),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "First" => true,
-                "Second" => true,
-                "First_1" => true,
-                "Second_1" => true,
-                "Text" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

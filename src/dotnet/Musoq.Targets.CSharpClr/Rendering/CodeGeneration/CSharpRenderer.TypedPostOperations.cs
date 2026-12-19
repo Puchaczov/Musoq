@@ -13,7 +13,7 @@ public sealed partial class CSharpRenderer
         ExecutionCSharpRenderer executionRenderer,
         string rowsMethodName,
         TypedOutputBinding binding,
-        TableViaRowsResultInfo resultInfo,
+        StreamResultInfo resultInfo,
         FinalProjectionSinkPlan sinkPlan,
         bool useQueryRunContext,
         out MethodDeclarationSyntax method,
@@ -45,7 +45,7 @@ public sealed partial class CSharpRenderer
     private static MethodDeclarationSyntax CreateTypedPostOperationRowsMethod(
         string rowsMethodName,
         TypedOutputBinding binding,
-        TableViaRowsResultInfo resultInfo,
+        StreamResultInfo resultInfo,
         ExecutionCSharpRenderer executionRenderer,
         TypedProjectionLoop projectionLoop,
         IReadOnlyList<TypedPostOperation> postOperations,
@@ -78,16 +78,14 @@ public sealed partial class CSharpRenderer
 
         if (projectionLoop.CanUseParallel)
         {
-            const string parallelRowsName = "__musoqTypedPostParallelRows";
-            statements.Add(CreateParallelRowsProbeDeclaration(projectionLoop, sourceRowsName, parallelRowsName));
             statements.Add(
                 CreateTypedPostRowsAssignment(
                     projectedRowsName,
-                    CreateRowShardedReturnExpression(
+                    CreateTableRowsChunkedParallelExpression(
                         resultInfo,
                         executionRenderer,
                         projectionLoop,
-                        parallelRowsName,
+                        sourceRowsName,
                         renderContext
                     )
                 )

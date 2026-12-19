@@ -8,8 +8,20 @@ namespace Musoq.Targets.CSharpClr;
 
 public sealed partial class ExecutionCSharpRenderer
 {
-    private IEnumerable<StatementSyntax> CreateScriptParameterBindingStatements(ExecutionPlan plan)
+    private IEnumerable<StatementSyntax> CreateScriptParameterBindingStatements(
+        ExecutionPlan plan,
+        ExecutionRenderContext context
+    )
     {
+        if (_scriptParameterDefinitions.Count == 0)
+        {
+            var parameters = context.Session.UseQueryRunContext
+                ? "queryContext.TypedParameters"
+                : nameof(ITypedParameterizedRunnable.TypedParameters);
+            yield return SyntaxFactory.ParseStatement($"ScriptParameterBinder.ValidateNoParameters({parameters});");
+            yield break;
+        }
+
         if (_scriptParameterDefinitions.Any(static definition => definition.Contract.IsStructured))
             yield return SyntaxFactory.ParseStatement(
                 "var __musoqTypedParameterCaptureState = new StructuralParameterCaptureState(token);"
@@ -134,25 +146,6 @@ public sealed partial class ExecutionCSharpRenderer
 
     private ExpressionSyntax CreateScriptParameterDeclaredNamesExpression()
     {
-        if (_scriptParameterDefinitions.Count == 0)
-        {
-            return SyntaxFactory.InvocationExpression(
-                SyntaxFactory.MemberAccessExpression(
-                    SyntaxKind.SimpleMemberAccessExpression,
-                    SyntaxFactory.IdentifierName(nameof(Array)),
-                    SyntaxFactory
-                        .GenericName(nameof(Array.Empty))
-                        .WithTypeArgumentList(
-                            SyntaxFactory.TypeArgumentList(
-                                SyntaxFactory.SingletonSeparatedList<TypeSyntax>(
-                                    SyntaxFactory.PredefinedType(SyntaxFactory.Token(SyntaxKind.StringKeyword))
-                                )
-                            )
-                        )
-                )
-            );
-        }
-
         return SyntaxFactory
             .ArrayCreationExpression(
                 SyntaxFactory

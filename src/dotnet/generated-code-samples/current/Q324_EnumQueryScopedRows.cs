@@ -35,14 +35,14 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin]
     PhaseBoundary [From]
     SourceScan [ko3iko: QueryRow_B9994CBC6B09_S] -> ko3ikoRows [query-row:ReadonlyStruct;lifetime=ScanLocal;shape=B9994CBC6B098622748934DC82B5D4412ADA3DF973EC63272596E7EDF94F7B6E]
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     PhaseBoundary [Where]
     PhaseBoundary [Select]
     ChunkedForEach [ko3iko in ko3ikoRows]
       Let [status: short? = ko3iko.Status]
       If [status IN (10, 20)]
-        AppendShape [result <- ResultRow0(Status: status, StatusName: EnumNameNullable(status), CanWrite: HasAllFlagsNullable(ko3iko.Access, 3))]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+        EmitRow [result <- ResultRow0(Status: status, StatusName: EnumNameNullable(status), CanWrite: HasAllFlagsNullable(ko3iko.Access, 3))]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -93,7 +93,7 @@ namespace GeneratedSample_Q324_EnumQueryScopedRows
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
         public async IAsyncEnumerable<IReadOnlyRow> StreamAsync(QueryRunContext queryContext)
@@ -106,9 +106,7 @@ namespace GeneratedSample_Q324_EnumQueryScopedRows
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
             DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
-            QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
-            var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-            ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+            ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
             try
             {
                 OnPhaseChanged("compiled", QueryPhase.Begin);
@@ -160,44 +158,60 @@ namespace GeneratedSample_Q324_EnumQueryScopedRows
             }
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
             DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
-            QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
-            var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-            ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
-            OnPhaseChanged("compiled", QueryPhase.Begin);
-            OnPhaseChanged("compiled", QueryPhase.From);
-            var __ko3ikoSchema = provider.GetSchema("#queryrowsample");
-            var __ko3ikoSchemaQueryRows = __ko3ikoSchema as Musoq.Schema.IQueryScopedRowSourceSchema ?? throw new InvalidOperationException("Source '#queryrowsample.rows' advertised QueryScopedRows but its runtime schema does not implement IQueryScopedRowSourceSchema (shape B9994CBC6B098622748934DC82B5D4412ADA3DF973EC63272596E7EDF94F7B6E).");
-            var ko3ikoRowsSource = QuerySourceInvocation<QueryRow_B9994CBC6B09_S, QueryRowMaterializer_B9994CBC6B09_S>.Open(__ko3ikoSchemaQueryRows, "rows", new QueryScopedRowSourceRequest(new SourceExecutionContext("ko3iko:1", sourceExecutionPlans["ko3iko:1"], token, __schemaColumns_compiled_ko3iko_0, sourceRuntimeSettingsBySourceContextId["ko3iko:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["ko3iko:1"].Identity) }, __queryRowShape_B9994CBC6B09), global::Musoq.Schema.SourceArguments.Empty);
-            var ko3ikoRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<QueryRow_B9994CBC6B09_S>(ko3ikoRowsSource.Chunks, __musoqProgressContext, "ko3iko:1") : ko3ikoRowsSource.Chunks;
-            var __musoqTableSourceRows = ko3ikoRows;
-            OnPhaseChanged("compiled", QueryPhase.Where);
-            OnPhaseChanged("compiled", QueryPhase.Select);
-            return new QueryEnumerable<ResultRow0>((_) => TableProjectionRows.ProjectOptionalRowsSerial<QueryRow_B9994CBC6B09_S, ResultRow0>(__musoqTableSourceRows, (ko3iko) =>
+            ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
+            try
             {
-                short? status = ko3iko.Field0;
-                if (Musoq.Runtime.Operators.SqlIn(status, membershipValue => (Array.IndexOf(__inSet_compiled_0, membershipValue) >= 0), false) == true)
+                OnPhaseChanged("compiled", QueryPhase.Begin);
+                OnPhaseChanged("compiled", QueryPhase.From);
+                var __ko3ikoSchema = provider.GetSchema("#queryrowsample");
+                var __ko3ikoSchemaQueryRows = __ko3ikoSchema as Musoq.Schema.IQueryScopedRowSourceSchema ?? throw new InvalidOperationException("Source '#queryrowsample.rows' advertised QueryScopedRows but its runtime schema does not implement IQueryScopedRowSourceSchema (shape B9994CBC6B098622748934DC82B5D4412ADA3DF973EC63272596E7EDF94F7B6E).");
+                var ko3ikoRowsSource = QuerySourceInvocation<QueryRow_B9994CBC6B09_S, QueryRowMaterializer_B9994CBC6B09_S>.Open(__ko3ikoSchemaQueryRows, "rows", new QueryScopedRowSourceRequest(new SourceExecutionContext("ko3iko:1", sourceExecutionPlans["ko3iko:1"], token, __schemaColumns_compiled_ko3iko_0, sourceRuntimeSettingsBySourceContextId["ko3iko:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["ko3iko:1"].Identity) }, __queryRowShape_B9994CBC6B09), global::Musoq.Schema.SourceArguments.Empty);
+                var ko3ikoRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<QueryRow_B9994CBC6B09_S>(ko3ikoRowsSource.Chunks, __musoqProgressContext, "ko3iko:1") : ko3ikoRowsSource.Chunks;
+                OnPhaseChanged("compiled", QueryPhase.Where);
+                OnPhaseChanged("compiled", QueryPhase.Select);
+                foreach (var ko3ikoChunk in ko3ikoRows)
                 {
-                    return new ResultRow0(status, (status switch
+                    var ko3ikoChunkView = ko3ikoChunk as global::Musoq.Schema.DataSources.RowChunk<QueryRow_B9994CBC6B09_S>;
+                    var ko3ikoChunkStorage = ko3ikoChunkView is null ? ko3ikoChunk : ko3ikoChunkView.Source;
+                    var ko3ikoChunkOffset = ko3ikoChunkView is null ? 0 : ko3ikoChunkView.Offset;
+                    var ko3ikoChunkArray = ko3ikoChunkStorage as QueryRow_B9994CBC6B09_S[];
+                    for (int ko3ikoIndex = 0, ko3ikoIndexCount = ko3ikoChunk.Count; ko3ikoIndex < ko3ikoIndexCount; ++ko3ikoIndex)
                     {
-                        10 => "Queued",
-                        20 => "Running",
-                        30 => "Finished",
-                        _ => null
-                    }), (ko3iko.Field1 switch
-                    {
-                        uint __enumValue0 => ((__enumValue0 & 3u) == 3u),
-                        _ => false
-                    }));
-                }
+                        if ((ko3ikoIndex & 1023) == 0)
+                        {
+                            token.ThrowIfCancellationRequested();
+                        }
 
-                return null;
-            }, token), token, onCompleted: () =>
+                        var ko3iko = (ko3ikoChunkArray != null ? ko3ikoChunkArray[ko3ikoChunkOffset + ko3ikoIndex] : ko3ikoChunkStorage[ko3ikoChunkOffset + ko3ikoIndex]);
+                        short? status = ko3iko.Field0;
+                        if (Musoq.Runtime.Operators.SqlIn(status, membershipValue => (Array.IndexOf(__inSet_compiled_0, membershipValue) >= 0), false) == true)
+                        {
+                            yield return new ResultRow0(status, (status switch
+                            {
+                                10 => "Queued",
+                                20 => "Running",
+                                30 => "Finished",
+                                _ => null
+                            }), (ko3iko.Field1 switch
+                            {
+                                uint __enumValue0 => ((__enumValue0 & 3u) == 3u),
+                                _ => false
+                            }));
+                        }
+                    }
+                }
+            }
+            finally
             {
                 try
                 {
@@ -207,39 +221,7 @@ namespace GeneratedSample_Q324_EnumQueryScopedRows
                 {
                     OnPhaseChanged("compiled", QueryPhase.End);
                 }
-            }, onException: (Exception _) =>
-            {
-                try
-                {
-                    __musoqProgressContext?.CompleteQueryProgress();
-                }
-                finally
-                {
-                    OnPhaseChanged("compiled", QueryPhase.End);
-                }
-            }, onDisposed: () =>
-            {
-                try
-                {
-                    __musoqProgressContext?.CompleteQueryProgress();
-                }
-                finally
-                {
-                    OnPhaseChanged("compiled", QueryPhase.End);
-                }
-            });
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
+            }
         }
 
         private readonly struct QueryRowMaterializer_B9994CBC6B09_S : IQueryRowMaterializer<QueryRow_B9994CBC6B09_S>
@@ -269,20 +251,10 @@ namespace GeneratedSample_Q324_EnumQueryScopedRows
                 CanWrite = __value2;
             }
 
-            public bool CanWrite { get; private set; }
+            public bool CanWrite { get; }
             public override int Count => 3;
-            public short? Status { get; private set; }
-            public string StatusName { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, short?>(this.Status = global::Musoq.Runtime.Tables.TypedColumnRead.Read<short?, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.StatusName = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.CanWrite = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))});
-            }
+            public short? Status { get; }
+            public string StatusName { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -290,13 +262,6 @@ namespace GeneratedSample_Q324_EnumQueryScopedRows
                 1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.StatusName),
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.CanWrite),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
-            public override bool HasColumn(string name) => name switch
-            {
-                "Status" => true,
-                "StatusName" => true,
-                "CanWrite" => true,
-                _ => false
-            };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
                 global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Status, ref visitor);

@@ -65,10 +65,10 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "    SourceScan [p: Person] -> pRows",
             "    MaterializeChunked [pRows -> resultWindowRows]",
             "    ComputeFirstValueWindow [resultFirstValues <- resultWindowRows value p.Name order by p.Age ASC frame range between unbounded preceding and current row]",
-            "    CreateShapeRows [result: ResultRow0 from ResultRow0]",
+            "    BeginResult [result: ResultRow0 from ResultRow0]",
             "    ForEachIndexed [windowIndex, p in resultWindowRows]",
-            "      AppendShape [result <- ResultRow0(FirstName: resultFirstValues[windowIndex])]",
-            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
+            "      EmitRow [result <- ResultRow0(FirstName: resultFirstValues[windowIndex])]",
+            "    CompleteResult [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -112,10 +112,10 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "    SourceScan [p: Person] -> pRows",
             "    MaterializeChunked [pRows -> resultWindowRows]",
             "    ComputeFirstValueWindow [resultFirstValues <- resultWindowRows value p.Name order by p.Age ASC frame rows between 1 preceding and 1 following]",
-            "    CreateShapeRows [result: ResultRow0 from ResultRow0]",
+            "    BeginResult [result: ResultRow0 from ResultRow0]",
             "    ForEachIndexed [windowIndex, p in resultWindowRows]",
-            "      AppendShape [result <- ResultRow0(FirstName: resultFirstValues[windowIndex])]",
-            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
+            "      EmitRow [result <- ResultRow0(FirstName: resultFirstValues[windowIndex])]",
+            "    CompleteResult [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -163,11 +163,11 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "    SourceScan [p: Person] -> pRows",
             "    MaterializeChunked [pRows -> resultWindowRows]",
             "    ComputeRowNumberWindow [resultRowNumbers <- resultWindowRows order by p.Name ASC qualify <= 1]",
-            "    CreateShapeRows [result: ResultRow0 from ResultRow0]",
+            "    BeginResult [result: ResultRow0 from ResultRow0]",
             "    ForEachIndexed [windowIndex, p in resultWindowRows]",
             "      If [((resultRowNumbers[windowIndex] > 0) AND (resultRowNumbers[windowIndex] <= 1))]",
-            "        AppendShape [result <- ResultRow0(Name: p.Name)]",
-            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
+            "        EmitRow [result <- ResultRow0(Name: p.Name)]",
+            "    CompleteResult [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));

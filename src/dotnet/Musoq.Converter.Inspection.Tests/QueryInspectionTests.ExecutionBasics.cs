@@ -23,8 +23,9 @@ public partial class QueryInspectionTests
         Assert.Contains("SourceInvocation<", result.GeneratedCSharpCode);
         Assert.Contains("private sealed class ResultRow0", result.GeneratedCSharpCode);
         Assert.Contains("private IEnumerable<ResultRow0> ComputeRows_compiled_0(", result.GeneratedCSharpCode);
-        Assert.Contains("QueryEnumerable<ResultRow0>", result.GeneratedCSharpCode);
-        Assert.Contains("TableProjectionRows.ProjectRowsSerial<", result.GeneratedCSharpCode);
+        Assert.DoesNotContain("QueryEnumerable<ResultRow0>", result.GeneratedCSharpCode);
+        Assert.DoesNotContain("TableProjectionRows.", result.GeneratedCSharpCode);
+        Assert.Contains("yield return new ResultRow0(d.Dummy", result.GeneratedCSharpCode);
         Assert.Contains("new ResultRow0(d.Dummy", result.GeneratedCSharpCode);
         Assert.Contains("Dummy = __value0;", result.GeneratedCSharpCode);
     }
@@ -424,7 +425,7 @@ public partial class QueryInspectionTests
             result.ExecutionPlanText
         );
         Assert.Contains(
-            "MaterializeRecordListToShapeRows [resultOrderRecords -> result: ResultShape0 fields 0]",
+            "MaterializeRecordListToShapeRows [resultOrderRecords -> result: ResultRow0 fields 0]",
             result.ExecutionPlanText
         );
         Assert.Contains(
@@ -503,7 +504,7 @@ public partial class QueryInspectionTests
         Assert.Contains("CteStrategy [CteReuseStrategy] cte:p -> FuseReadOnce", result.PlanningText);
         Assert.Contains("CteStrategy [CteReuseStrategy] cte:q -> FuseReadOnce", result.PlanningText);
         Assert.Contains("ForEach [d in dRows]", result.ExecutionPlanText);
-        Assert.Contains("AppendShape [result <- ResultRow0(Dummy: dummy)]", result.ExecutionPlanText);
+        Assert.Contains("EmitRow [result <- ResultRow0(Dummy: dummy)]", result.ExecutionPlanText);
         Assert.IsFalse(
             result.ExecutionPlanText.Contains("StoreTable [cte0 -> _tableResults[0]]", StringComparison.Ordinal)
         );

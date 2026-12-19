@@ -61,13 +61,13 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin:cte0]
     PhaseBoundary [Select]
     SourceScan [f: BinaryEntity] -> fRows
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     ChunkedForEach [f in fRows]
       InterpretSource [Packet.Interpret(f.Content) -> pRows]
       ScalarForEach [p in pRows]
-        AppendShape [result <- ResultRow0(Type: p.Type, p.Payload.Case: p.Payload.Case, p.Payload.Login.UserId: p.Payload.Login.UserId, p.Payload.Data.Size: p.Payload.Data.Size, p.Payload.Raw: p.Payload.Raw)]
+        EmitRow [result <- ResultRow0(Type: p.Type, p.Payload.Case: p.Payload.Case, p.Payload.Login.UserId: p.Payload.Login.UserId, p.Payload.Data.Size: p.Payload.Data.Size, p.Payload.Raw: p.Payload.Raw)]
     PhaseBoundary [End:cte0]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -114,19 +114,20 @@ namespace GeneratedSample_Q307_SpecBinarySwitchTaggedUnion
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -134,8 +135,7 @@ namespace GeneratedSample_Q307_SpecBinarySwitchTaggedUnion
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 OnPhaseChanged("compiled:cte0", QueryPhase.Begin);
@@ -235,18 +235,6 @@ namespace GeneratedSample_Q307_SpecBinarySwitchTaggedUnion
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
         private sealed class ResultRow0 : Row
         {
             public ResultRow0(byte __value0, string __value1, int? __value2, short? __value3, byte[] __value4)
@@ -259,23 +247,11 @@ namespace GeneratedSample_Q307_SpecBinarySwitchTaggedUnion
             }
 
             public override int Count => 5;
-            public byte Type { get; private set; }
-            public string p_Payload_Case { get; private set; }
-            public short? p_Payload_Data_Size { get; private set; }
-            public int? p_Payload_Login_UserId { get; private set; }
-            public byte[] p_Payload_Raw { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.Type = global::Musoq.Runtime.Tables.TypedColumnRead.Read<byte, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.p_Payload_Case = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.p_Payload_Login_UserId = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int?, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, short?>(this.p_Payload_Data_Size = global::Musoq.Runtime.Tables.TypedColumnRead.Read<short?, T>(value)),
-                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte[]>(this.p_Payload_Raw = global::Musoq.Runtime.Tables.TypedColumnRead.Read<byte[], T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))});
-            }
+            public byte Type { get; }
+            public string p_Payload_Case { get; }
+            public short? p_Payload_Data_Size { get; }
+            public int? p_Payload_Login_UserId { get; }
+            public byte[] p_Payload_Raw { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -285,23 +261,6 @@ namespace GeneratedSample_Q307_SpecBinarySwitchTaggedUnion
                 3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, short?>(this.p_Payload_Data_Size),
                 4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte[]>(this.p_Payload_Raw),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
-            public override bool HasColumn(string name) => name switch
-            {
-                "Type" => true,
-                "p.Payload.Case" => true,
-                "p_Payload_Case" => true,
-                "Case" => true,
-                "p.Payload.Login.UserId" => true,
-                "p_Payload_Login_UserId" => true,
-                "UserId" => true,
-                "p.Payload.Data.Size" => true,
-                "p_Payload_Data_Size" => true,
-                "Size" => true,
-                "p.Payload.Raw" => true,
-                "p_Payload_Raw" => true,
-                "Raw" => true,
-                _ => false
-            };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
                 global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Type, ref visitor);

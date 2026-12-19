@@ -53,6 +53,8 @@ ExecutionPlan [compiled]
       Value: int <- property Value
     Generated [ResultRow0]
       Value: int <- field Value
+  StoredTableRepresentations
+    [0] GeneratedRowList; row=Cte0Row0; ownership=Copy; lifetime=Execution
 
   Body
     PhaseBoundary [Begin]
@@ -60,19 +62,19 @@ ExecutionPlan [compiled]
     PhaseBoundary [From:cte0]
     PhaseBoundary [From]
     CreateValuesRows [cte0_pRows: pValues5F43885BRow0 x 3]
-    CreateTable [cte0: Cte0Row0]
+    CreateRowBuffer [cte0: List<Cte0Row0>]
     PhaseBoundary [Select:cte0]
     ForEach [p in cte0_pRows]
-      AppendRow [cte0 <- Cte0Row0(Value: p.Value)]
-    SortTable [cte0 -> cte0Sorted by Value ASC]
-    StoreTable [cte0Sorted -> _tableResults[0]]
+      AppendRowBuffer [cte0 <- Cte0Row0(Value: p.Value)]
+    SortRowBuffer [cte0 -> cte0Sorted by Value ASC]
+    StoreTable [cte0Sorted -> _cteRowResults.Slot0: List<Cte0Row0>]
     PhaseBoundary [End:cte0]
     SourceScan [n: NumberRow] -> nRows
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     PhaseBoundary [Select]
     ChunkedForEach [n in nRows]
-      AppendShape [result <- ResultRow0(Value: n.Value)]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+      EmitRow [result <- ResultRow0(Value: n.Value)]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -115,19 +117,20 @@ namespace GeneratedSample_Q341_StructuredSortedCteArgument
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -135,12 +138,11 @@ namespace GeneratedSample_Q341_StructuredSortedCteArgument
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var _tableResults = new List<Musoq.Runtime.Tables.Row>[1];
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                var _cteRowResults = new CteRowResults();
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled:cte0", QueryPhase.Begin);
-                List<Musoq.Runtime.Tables.Row> cte0 = null!;
+                List<Cte0Row0> cte0 = null!;
                 try
                 {
                     OnPhaseChanged("compiled:cte0", QueryPhase.From);
@@ -151,7 +153,7 @@ namespace GeneratedSample_Q341_StructuredSortedCteArgument
                         new pValues5F43885BRow0(1),
                         new pValues5F43885BRow0(2)
                     };
-                    cte0 = new List<Row>();
+                    cte0 = new List<Cte0Row0>();
                     OnPhaseChanged("compiled:cte0", QueryPhase.Select);
                     foreach (var p in cte0_pRows)
                     {
@@ -159,15 +161,8 @@ namespace GeneratedSample_Q341_StructuredSortedCteArgument
                         cte0.Add(new Cte0Row0(p.Value));
                     }
 
-                    var cte0SortedRows = EvaluationHelper.CastGeneratedRows<Cte0Row0>(cte0).OrderBy((row) => row, Cte0Row0OrderBy_0AComparer.Instance);
-                    var cte0Sorted = new List<Row>();
-                    cte0Sorted.EnsureCapacity(cte0.Count);
-                    foreach (var copiedRow in cte0SortedRows)
-                    {
-                        cte0Sorted.Add(copiedRow);
-                    }
-
-                    _tableResults[0] = cte0Sorted;
+                    var cte0Sorted = cte0.OrderBy((row) => row, Cte0Row0OrderBy_0AComparer.Instance).ToList();
+                    _cteRowResults.Slot0 = cte0Sorted;
                 }
                 finally
                 {
@@ -182,7 +177,7 @@ namespace GeneratedSample_Q341_StructuredSortedCteArgument
                 Musoq.Schema.DataSources.RowSource<Musoq.Examples.DataSources.StructuredInputs.NumberRow> nRowsSource;
                 try
                 {
-                    Musoq.Examples.DataSources.StructuredInputs.NumbersSource nRowsSourceInstance = new Musoq.Examples.DataSources.StructuredInputs.NumbersSource(__musoqPrepareCte_86c7c4a685492ef0(EvaluationHelper.CastGeneratedRows<Cte0Row0>(_tableResults[0]), token), nRowsSourceContext);
+                    Musoq.Examples.DataSources.StructuredInputs.NumbersSource nRowsSourceInstance = new Musoq.Examples.DataSources.StructuredInputs.NumbersSource(__musoqPrepareCte_72ee01f136248102(_cteRowResults.Slot0, token), nRowsSourceContext);
                     nRowsSource = DataSourceLifecycle.OpenTypedRowSource<Musoq.Examples.DataSources.StructuredInputs.NumbersSource, Musoq.Examples.DataSources.StructuredInputs.NumberRow>(__nSchema, "numbers", nRowsSourceInstance, nRowsSourceContext, "#inputs", "n", "n:2");
                 }
                 catch (OperationCanceledException)
@@ -264,19 +259,7 @@ namespace GeneratedSample_Q341_StructuredSortedCteArgument
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
-        private static int[] __musoqPrepareCte_86c7c4a685492ef0(IReadOnlyList<Cte0Row0>? rows, CancellationToken token)
+        private static int[] __musoqPrepareCte_72ee01f136248102(IReadOnlyList<Cte0Row0>? rows, CancellationToken token)
         {
             {
                 token.ThrowIfCancellationRequested();
@@ -316,40 +299,14 @@ namespace GeneratedSample_Q341_StructuredSortedCteArgument
             return result;
         }
 
-        private sealed class Cte0Row0 : Row
+        private sealed class Cte0Row0
         {
             public Cte0Row0(int __value0)
             {
                 Value = __value0;
             }
 
-            public override int Count => 1;
-            public int Value { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Value = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
-
-            public override T GetValue<T>(int columnIndex) => columnIndex switch
-            {
-                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Value),
-                _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Value" => true,
-                _ => false
-
-            };
-            public override void VisitColumns<TVisitor>(ref TVisitor visitor)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Value, ref visitor);
-            }
+            public int Value { get; }
         }
 
         private sealed class Cte0Row0OrderBy_0AComparer : IComparer<Cte0Row0>
@@ -364,6 +321,11 @@ namespace GeneratedSample_Q341_StructuredSortedCteArgument
             }
         }
 
+        private sealed class CteRowResults
+        {
+            public List<Cte0Row0> Slot0;
+        }
+
         private sealed class ResultRow0 : Row
         {
             public ResultRow0(int __value0)
@@ -372,27 +334,12 @@ namespace GeneratedSample_Q341_StructuredSortedCteArgument
             }
 
             public override int Count => 1;
-            public int Value { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Value = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public int Value { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
                 0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Value),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Value" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
@@ -408,27 +355,12 @@ namespace GeneratedSample_Q341_StructuredSortedCteArgument
             }
 
             public override int Count => 1;
-            public int Value { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Value = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public int Value { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
                 0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Value),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Value" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

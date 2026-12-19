@@ -26,10 +26,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
 
         Assert.Contains("PhaseBoundary [Begin:cte0]", sample.Content);
         Assert.Contains("ForEach [ko3iko in ko3ikoRows]", sample.Content);
-        Assert.Contains(
-            "AppendShape [result <- ResultRow0(Name: ko3iko.Name, Population: population)]",
-            sample.Content
-        );
+        Assert.Contains("EmitRow [result <- ResultRow0(Name: ko3iko.Name, Population: population)]", sample.Content);
         Assert.Contains("OnPhaseChanged(\"compiled:cte0\", QueryPhase.Begin);", sample.Content);
         Assert.IsFalse(sample.Content.Contains("private Table[] _tableResults", StringComparison.Ordinal));
         Assert.IsFalse(sample.Content.Contains("private sealed class Cte0Row0", StringComparison.Ordinal));
@@ -51,7 +48,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("PhaseBoundary [Begin:cte1]", sample.Content);
         Assert.Contains("ForEach [ko3iko in ko3ikoRows]", sample.Content);
         Assert.Contains("If [((ko3iko.Population > 0) AND city IS NOT NULL)]", sample.Content);
-        Assert.Contains("AppendShape [result <- ResultRow0(Name: ko3iko.Name, City: city)]", sample.Content);
+        Assert.Contains("EmitRow [result <- ResultRow0(Name: ko3iko.Name, City: city)]", sample.Content);
         Assert.Contains("OnPhaseChanged(\"compiled:cte0\", QueryPhase.Begin);", sample.Content);
         Assert.Contains("OnPhaseChanged(\"compiled:cte1\", QueryPhase.Begin);", sample.Content);
         Assert.IsFalse(sample.Content.Contains("private Table[] _tableResults", StringComparison.Ordinal));
@@ -129,7 +126,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("PhaseBoundary [Begin:cte0]", result.ExecutionPlanText);
         Assert.Contains("CreateKeySet [_sq_1Keys: string]", result.ExecutionPlanText);
         Assert.Contains("ForEach [b in cte0_bRows]", result.ExecutionPlanText);
-        Assert.Contains("AppendShape [result <- ResultRow0(City: a.City)]", result.ExecutionPlanText);
+        Assert.Contains("EmitRow [result <- ResultRow0(City: a.City)]", result.ExecutionPlanText);
         Assert.IsFalse(
             result.ExecutionPlanText.Contains("StoreTable [cte0 -> _tableResults[0]]", StringComparison.Ordinal)
         );

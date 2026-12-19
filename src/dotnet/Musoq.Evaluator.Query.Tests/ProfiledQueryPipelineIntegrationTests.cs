@@ -64,7 +64,7 @@ public sealed class ProfiledQueryPipelineIntegrationTests : BasicEntityTestBase
         var source = profileResult.Profile.Sources.Single();
         Assert.AreEqual(3, source.RowsRead);
 
-        var appendShape = profileResult.Profile.Operators.Single(operation => operation.Name == "AppendShape");
+        var appendShape = profileResult.Profile.Operators.Single(operation => operation.Name == "EmitRow");
         Assert.AreEqual(2, appendShape.OutputRows);
         Assert.AreEqual(0, appendShape.ExceptionCount);
     }

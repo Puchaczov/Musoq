@@ -4,6 +4,6 @@ public enum TypedGeneratedRowsKind
 {
     Unknown,
     DirectRows,
-    ShardRows,
-    MaterializedTableRows,
+    OrderedParallelRows,
+    BufferedRows,
 }

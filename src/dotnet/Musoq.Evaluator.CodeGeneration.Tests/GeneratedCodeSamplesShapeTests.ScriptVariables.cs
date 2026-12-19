@@ -158,10 +158,10 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         AssertScriptVariableBindingCount(ScriptVariableParallelHelperCaptureSampleFileName, parallel, 2);
         Assert.Contains(ParallelFilterProjectLoopPattern, parallel);
         Assert.Contains(
-            "EvaluationHelper.ProjectRowsParallel<Musoq.Evaluator.Tests.Schema.RuntimeV2.RuntimeV2RegressionEntity, ResultRow0>",
+            "EvaluationHelper.ProjectChunkedRowsParallel<Musoq.Evaluator.Tests.Schema.RuntimeV2.RuntimeV2RegressionEntity, ResultRow0>",
             parallel
         );
-        Assert.Contains("QueryRows.FromRowShards(", parallel);
+        Assert.DoesNotContain("QueryRows.FromRowShards(", parallel);
         Assert.Contains("(ko3iko) => (ko3iko.Value > letThreshold)", parallel);
         Assert.Contains(
             "new ResultRow0(ko3iko.Name, letLabel, (int)__resultRuntimeV2RegressionLibrary0.HeavyComputation(ko3iko.Value))",
@@ -171,7 +171,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             ScriptVariableParallelHelperCaptureSampleFileName,
             parallel,
             "const int letThreshold = ",
-            "var __musoqTableParallelRows = "
+            "var __musoqTableSourceRows = "
         );
 
         foreach (var sample in new[] { groupBy, join, cte, window, parallel })

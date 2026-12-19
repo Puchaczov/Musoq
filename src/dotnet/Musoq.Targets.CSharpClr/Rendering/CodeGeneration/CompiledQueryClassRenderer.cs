@@ -130,7 +130,7 @@ public sealed partial class CompiledQueryClassRenderer(RenderContext context)
                 members,
                 _context.ScriptParameterDefinitions,
                 computeMethodName,
-                _context.TableViaRowsResult,
+                _context.StreamResult,
                 IsInstrumentationEnabled ? QueryMethodNameResolver.ResolveProfiled(computeMethodName) : null
             );
 
@@ -171,7 +171,7 @@ public sealed partial class CompiledQueryClassRenderer(RenderContext context)
             );
         }
 
-        if (_context.TableViaRowsResult is { } resultInfo)
+        if (_context.StreamResult is { } resultInfo)
             return CreatePlaceholderRowsComputeMethod(computeMethodName, resultInfo.RowTypeName);
 
         var exception = SyntaxFactory

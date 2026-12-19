@@ -20,7 +20,7 @@ public sealed partial class ExecutionCSharpRenderer
             finalShapeTypeName,
             finalShapeFields,
             omitFinalShapeClass,
-            FinalProjectionSinkTarget.TableRows
+            FinalProjectionSinkTarget.DynamicRows
         );
     }
 
@@ -35,11 +35,11 @@ public sealed partial class ExecutionCSharpRenderer
     {
         ArgumentNullException.ThrowIfNull(plan);
         FinalOutputPlan? output = null;
-        if (TableViaRowsResultInfoResolver.TryResolveRenderPlan(plan, out var renderPlan))
+        if (StreamResultInfoResolver.TryResolveRenderPlan(plan, out var renderPlan))
             output =
                 target == FinalProjectionSinkTarget.TypedRows
                     ? renderPlan.FinalSinkPlans.TypedOutput
-                    : renderPlan.FinalSinkPlans.TableOutput;
+                    : renderPlan.FinalSinkPlans.StreamOutput;
         var context = InitializeRenderContext(plan);
 
         return RenderClassMembers(
@@ -95,7 +95,7 @@ public sealed partial class ExecutionCSharpRenderer
         session.IncludeTableResults = PlanUsesTableResults(plan, session.TypedStoredTableResults);
         session.RegexMatchTimeout = plan.RegexMatchTimeout;
         session.OperatorCatalog = ExecutionPlanOperatorCatalog.Create(plan);
-        session.TypedRowBufferVariables = CreateTypedRowBufferVariables(plan.Body, finalShapeTableName);
+        session.TypedRowBufferVariables = CreateTypedRowBufferVariables(plan, finalShapeTableName);
         session.SingleKeyAggregateUpdateHelpersByBlock = CollectSingleKeyAggregateUpdateHelpersByBlock(plan.Body);
         session.EnumerableTraversalHelpersByBlock =
             finalShapeTableName == null
@@ -134,6 +134,18 @@ public sealed partial class ExecutionCSharpRenderer
         var renderedGeneratedRowOrderComparers = new HashSet<string>(StringComparer.Ordinal);
         var tableRowShapesByVariableName = CreateTableRowShapeMap(plan.Body);
         session.TableRowShapesByVariableName = tableRowShapesByVariableName;
+        foreach (var node in ExecutionIrAnalysis.FlattenNodes(plan.Body))
+        {
+            var source = node switch
+            {
+                ExecutionSortTable { RenumberFieldIndexes.Count: > 0 } sort => sort.Source,
+                ExecutionTopNTable { RenumberFieldIndexes.Count: > 0 } top => top.Source,
+                ExecutionTopOffsetTable { RenumberFieldIndexes.Count: > 0 } page => page.Source,
+                _ => null,
+            };
+            if (source != null && tableRowShapesByVariableName.TryGetValue(source.Name, out var row))
+                session.RenumberedRowTypes.Add(row.TypeName);
+        }
 
         members.AddRange(CreateQueryRowShapeFields(plan.Body));
         members.AddRange(CreateQueryRowMaterializers(plan.Body));

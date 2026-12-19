@@ -4,6 +4,6 @@ public enum QueryResultRowPathKind
 {
     Unknown,
     DirectRows,
-    ShardRows,
-    MaterializedTableRows,
+    OrderedParallelRows,
+    BufferedRows,
 }

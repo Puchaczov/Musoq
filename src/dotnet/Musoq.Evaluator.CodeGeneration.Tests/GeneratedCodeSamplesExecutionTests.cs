@@ -239,8 +239,8 @@ public sealed class GeneratedCodeSamplesExecutionTests : BasicEntityTestBase
             sample.CompilationOptions
         );
 
-        Assert.Contains("EvaluationHelper.ProjectRowsParallel", inspection.GeneratedCSharpCode);
-        Assert.Contains("QueryRows.FromRowShards", inspection.GeneratedCSharpCode);
+        Assert.Contains("EvaluationHelper.ProjectChunkedRowsParallel", inspection.GeneratedCSharpCode);
+        Assert.DoesNotContain("QueryRows.FromRowShards", inspection.GeneratedCSharpCode);
 
         var vm = CompileSample(sample.FileName, provider);
         global::Musoq.Tests.Common.NativeParameterFixture.Set(

@@ -19,6 +19,36 @@ public sealed partial class QueryResultDemandTests
     private const string Sql = "select r.Id as Id from #schema.rows() r where r.Id > 0";
 
     [TestMethod]
+    [DataRow("", 3)]
+    [DataRow(" take 2", 2)]
+    public void OrderedCteReplaysOncePerExecutionWithDuplicatesAndStableOrder(string page, int count)
+    {
+        var source = new ObservedSource(failAfterFirstChunk: false);
+        var sql =
+            "with sorted as ("
+            + Sql
+            + " order by r.Id"
+            + page
+            + ") "
+            + "select a.Id as Id from sorted a union all (Id) select b.Id as Id from sorted b";
+        using var query = CompileStream(sql, source);
+        var typed = InstanceCreator.CompileForTypedExecution<ProjectedId>(
+            sql,
+            Guid.NewGuid().ToString(),
+            Provider(source),
+            new TestsLoggerResolver(),
+            new CompilationOptions(ParallelizationMode.None)
+        );
+        Assert.AreEqual(0, source.Opened);
+        int[] ordered = [2, 7, 7];
+        var expected = ordered.Take(count).Concat(ordered.Take(count)).ToArray();
+        CollectionAssert.AreEqual(expected, query.Run().Select(row => row.GetValue<int>(0)).ToArray());
+        CollectionAssert.AreEqual(expected, typed.Run().Select(row => row.Id).ToArray());
+        Assert.AreEqual(2, source.Opened);
+        Assert.AreEqual(2, source.Closed);
+    }
+
+    [TestMethod]
     public void BlockingOrderingWaitsForInputAndReturnsTheRequestedPage()
     {
         var source = new ObservedSource(failAfterFirstChunk: false);
@@ -114,11 +144,7 @@ public sealed partial class QueryResultDemandTests
         Assert.AreEqual(1, profile.Profile.Sources.Count);
         Assert.IsFalse(profile.Profile.IsComplete);
         if (mode == QueryInstrumentationMode.Full)
-            Assert.IsTrue(
-                profile.Profile.Operators.Any(op =>
-                    op.Name.Contains("Append", StringComparison.Ordinal) && op.OutputRows == 1
-                )
-            );
+            Assert.IsTrue(profile.Profile.Operators.Any(op => op.Name == "EmitRow" && op.OutputRows == 1));
         Assert.Throws<InvalidOperationException>(() => profile.Rows.GetEnumerator());
     }
 

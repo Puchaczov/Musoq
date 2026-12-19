@@ -7,7 +7,7 @@ internal static class FinalProjectionDirectProjectionAnalyzer
 {
     public static FinalProjectionSinkPlan Analyze(
         ExecutionPlan plan,
-        TableViaRowsResultInfo resultInfo,
+        StreamResultInfo resultInfo,
         FinalProjectionSinkTarget target
     )
     {
@@ -49,7 +49,7 @@ internal static class FinalProjectionDirectProjectionAnalyzer
                 table,
                 resultInfo,
                 out var projectionLoop,
-                allowSerialFieldReads: target == FinalProjectionSinkTarget.TableRows
+                allowSerialFieldReads: target == FinalProjectionSinkTarget.DynamicRows
             )
         )
             return FinalProjectionSinkPlan.Rejected(
@@ -58,7 +58,7 @@ internal static class FinalProjectionDirectProjectionAnalyzer
             );
 
         if (
-            target == FinalProjectionSinkTarget.TableRows
+            target == FinalProjectionSinkTarget.DynamicRows
             && loopNodes[0] is ExecutionParallelFilterProjectLoop parallelLoop
             && FinalProjectionSinkPlanningHelpers.HasDuplicatedUncachedMethodCalls(parallelLoop)
             && !FinalProjectionSinkPlanningHelpers.CanRenderOptionalProjectionProjectorBody(parallelLoop.ProjectionBody)
@@ -82,7 +82,7 @@ internal static class FinalProjectionDirectProjectionAnalyzer
 
     private static bool TryGetReturnedTable(
         ExecutionPlan plan,
-        TableViaRowsResultInfo resultInfo,
+        StreamResultInfo resultInfo,
         out ExecutionVariable table
     )
     {

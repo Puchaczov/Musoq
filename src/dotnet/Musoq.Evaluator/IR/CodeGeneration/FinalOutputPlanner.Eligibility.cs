@@ -5,7 +5,7 @@ namespace Musoq.Evaluator.IR.CodeGeneration;
 
 internal static partial class FinalOutputPlanner
 {
-    private static bool CanStreamSerialFinalAppendRows(ExecutionPlan plan, TableViaRowsResultInfo resultInfo)
+    private static bool CanStreamSerialFinalAppendRows(ExecutionPlan plan, StreamResultInfo resultInfo)
     {
         if (!plan.Body.Nodes.OfType<ExecutionCreateTable>().Any(create => create.Table.Name == resultInfo.TableName))
             return false;

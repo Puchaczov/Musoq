@@ -92,7 +92,7 @@ ExecutionPlan [compiled]
     ForEach [u in _cteRowResults.Slot0]
       AppendShape [result <- ResultShape0(Label: u.Label, Metric: u.Metric, Value: u.Value)]
     TopOffsetShapeRows [result -> resultTopOffset by Label ASC, Metric ASC, skip 1, take 5, BoundedHeap]
-    ReturnRows [resultTopOffset: ResultRow0 <- ResultShape0]
+    CompleteResult [resultTopOffset: ResultRow0 <- ResultShape0]
 */
 
 // === Generated C# ===
@@ -137,19 +137,23 @@ namespace GeneratedSample_Q160_UnpivotCteNullableOrdering
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
+            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(queryContext))
             {
                 yield return new ResultRow0(__musoqShapeRow.Label, __musoqShapeRow.Metric, __musoqShapeRow.Value);
             }
         }
 
-        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -158,8 +162,7 @@ namespace GeneratedSample_Q160_UnpivotCteNullableOrdering
             try
             {
                 var _cteRowResults = new CteRowResults();
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 OnPhaseChanged("compiled", QueryPhase.Select);
@@ -203,18 +206,6 @@ namespace GeneratedSample_Q160_UnpivotCteNullableOrdering
                     OnPhaseChanged("compiled", QueryPhase.End);
                 }
             }
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
@@ -339,20 +330,9 @@ namespace GeneratedSample_Q160_UnpivotCteNullableOrdering
             }
 
             public override int Count => 3;
-            public string Label { get; private set; }
-            public string Metric { get; private set; }
-            public int? Value { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Label = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Metric = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.Value = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int?, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public string Label { get; }
+            public string Metric { get; }
+            public int? Value { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -360,14 +340,6 @@ namespace GeneratedSample_Q160_UnpivotCteNullableOrdering
                 1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Metric),
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.Value),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Label" => true,
-                "Metric" => true,
-                "Value" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
@@ -401,20 +373,9 @@ namespace GeneratedSample_Q160_UnpivotCteNullableOrdering
             }
 
             public override int Count => 3;
-            public string Label { get; private set; }
-            public string Metric { get; private set; }
-            public int? Value { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Label = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Metric = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.Value = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int?, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public string Label { get; }
+            public string Metric { get; }
+            public int? Value { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -422,14 +383,6 @@ namespace GeneratedSample_Q160_UnpivotCteNullableOrdering
                 1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Metric),
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.Value),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Label" => true,
-                "Metric" => true,
-                "Value" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

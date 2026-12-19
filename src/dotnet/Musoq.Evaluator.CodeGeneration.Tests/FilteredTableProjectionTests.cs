@@ -54,9 +54,9 @@ public sealed class FilteredTableProjectionTests
         var logger = new TestsLoggerResolver();
         var inspection = InstanceCreator.CompileForInspection(sql, "inspect", provider, logger, Options);
         Assert.IsNotNull(inspection.ExecutionPlan);
-        Assert.IsTrue(TableViaRowsResultInfoResolver.TryResolveRenderPlan(inspection.ExecutionPlan, out var plan));
-        Assert.IsTrue(plan.FinalSinkPlans.TableDirectProjection.IsAccepted);
-        Assert.IsNotNull(plan.FinalSinkPlans.TableDirectProjection.ProjectionLoop?.OptionalProjectionBody);
+        Assert.IsTrue(StreamResultInfoResolver.TryResolveRenderPlan(inspection.ExecutionPlan, out var plan));
+        Assert.IsTrue(plan.FinalSinkPlans.DynamicDirectProjection.IsAccepted);
+        Assert.IsNotNull(plan.FinalSinkPlans.DynamicDirectProjection.ProjectionLoop?.OptionalProjectionBody);
 
         using var query = InstanceCreator.CompileForExecution(sql, "query", provider, logger, Options);
         using var table = query.RunTable();
@@ -91,7 +91,8 @@ public sealed class FilteredTableProjectionTests
         TableMaterializationTestHelper.AssertRowsInOrder(table, [10, 11, 9], [20, 21, 19]);
         Assert.AreEqual(2, LoopInvariantSampleCounters.OuterStableValueReads);
         var inspection = InstanceCreator.CompileForInspection(sql, "inspect", provider, logger, Options);
-        Assert.Contains("TableProjectionRows.ProjectRowsSerial", inspection.GeneratedCSharpCode);
+        Assert.Contains("yield return new ResultRow0(", inspection.GeneratedCSharpCode);
+        Assert.DoesNotContain("TableProjectionRows.", inspection.GeneratedCSharpCode);
     }
 
     [TestMethod]

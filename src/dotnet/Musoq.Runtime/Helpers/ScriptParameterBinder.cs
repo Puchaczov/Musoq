@@ -26,6 +26,12 @@ public static class ScriptParameterBinder
             throw ScriptParameterBindingException.NullNotAllowed(name, typeof(IReadOnlyList<T>));
     }
 
+    public static void ValidateNoParameters(TypedParameterSnapshot parameters)
+    {
+        if (parameters.Count != 0)
+            ValidateNoUnknownParameters(ExecutionState.Capture(parameters), Array.Empty<string>());
+    }
+
     public static void ValidateNoUnknownParameters(ExecutionState state, IReadOnlyCollection<string> declaredNames)
     {
         if (state.TypedParameters.Count == 0)

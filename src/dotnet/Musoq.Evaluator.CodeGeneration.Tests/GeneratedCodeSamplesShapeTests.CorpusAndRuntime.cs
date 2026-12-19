@@ -62,7 +62,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     {
         var sample = ReadSample(LargeInClauseSampleFileName).Content;
 
-        Assert.Contains("name switch", sample);
+        Assert.Contains("SqlIn(name, membershipValue => (membershipValue switch", sample);
         Assert.Contains("\"A\" or \"B\"", sample);
         Assert.IsFalse(sample.Contains("__inSet_", StringComparison.Ordinal));
         Assert.IsFalse(sample.Contains(HashSetPattern, StringComparison.Ordinal));
@@ -88,9 +88,20 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         var simpleSelect = samples["Q01_SimpleSelectWhere.cs"].Content;
         var groupedSort = samples["Q07_GroupByHavingOrderBy.cs"].Content;
 
-        Assert.Contains("private IEnumerable<ResultRow0> ComputeRows_compiled_0(", simpleSelect);
-        Assert.Contains("return new ResultRow0(ko3iko.Name, population);", simpleSelect);
-        Assert.Contains("TableProjectionRows.ProjectOptionalRowsSerial", simpleSelect);
+        Assert.Contains(
+            "private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)",
+            simpleSelect
+        );
+        Assert.Contains("return ComputeRows_compiled_0(queryContext);", simpleSelect);
+        Assert.Contains("ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);", simpleSelect);
+        Assert.DoesNotContain("ExecutionState.Capture(", simpleSelect);
+        Assert.DoesNotContain("QueryProgressEventHandler OnQueryProgress =", simpleSelect);
+        Assert.DoesNotContain("public override void AssignValue", simpleSelect);
+        Assert.DoesNotContain("public override bool HasColumn", simpleSelect);
+        Assert.Contains("public string Name { get; }", simpleSelect);
+        Assert.Contains("yield return new ResultRow0(ko3iko.Name, population);", simpleSelect);
+        Assert.DoesNotContain("TableProjectionRows.", simpleSelect);
+        Assert.DoesNotContain("new QueryEnumerable<", simpleSelect);
         Assert.DoesNotContain("private Table ComputeTable_compiled_0(", simpleSelect);
         Assert.Contains("result.Add(new ResultShape0(", groupedSort);
         Assert.Contains(EnsureCapacityPattern, groupedSort);
@@ -133,10 +144,8 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     }
 
     [TestMethod]
-    public void GeneratedClassMembers_WhenCheckedIn_ShouldKeepReadableOrderAndCallbackInlining()
+    public void StreamingClassMembers_UseCallbacksFromTheRunContext()
     {
-        const string aggressiveInliningAttribute =
-            "[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]";
         var sample = ReadSample(InnerJoinSampleFileName).Content;
 
         AssertFragmentsInOrder(
@@ -146,19 +155,13 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             "public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)",
             "private IEnumerable<ResultRow0> ComputeRows_compiled_0(",
             "private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(",
-            "private void OnDataSourceProgress",
-            "private void OnPhaseChanged",
+            "OnPhaseChanged = queryContext.NotifyPhaseChanged;",
+            "OnDataSourceProgress = queryContext.NotifyDataSourceProgress;",
             "private sealed class ResultRow0"
         );
         Assert.DoesNotContain("private sealed class ResultShape0", sample);
-        Assert.IsTrue(
-            Regex.IsMatch(sample, Regex.Escape(aggressiveInliningAttribute) + @"\s+private void OnDataSourceProgress"),
-            "OnDataSourceProgress should be aggressively inlined."
-        );
-        Assert.IsTrue(
-            Regex.IsMatch(sample, Regex.Escape(aggressiveInliningAttribute) + @"\s+private void OnPhaseChanged"),
-            "OnPhaseChanged should be aggressively inlined."
-        );
+        Assert.DoesNotContain("private void OnPhaseChanged", sample);
+        Assert.DoesNotContain("private void OnDataSourceProgress", sample);
     }
 
     [TestMethod]
@@ -190,10 +193,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             "OnPhaseChanged(\"compiled\", QueryPhase.Select);",
             StringComparison.Ordinal
         );
-        var projectionIndex = generatedCode.IndexOf(
-            "TableProjectionRows.ProjectOptionalRowsSerial",
-            StringComparison.Ordinal
-        );
+        var projectionIndex = generatedCode.IndexOf("yield return new ResultRow0(", StringComparison.Ordinal);
 
         Assert.IsGreaterThanOrEqualTo(0, beginIndex);
         Assert.IsLessThan(fromIndex, beginIndex);
@@ -387,10 +387,10 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         AssertScriptParameterBinderCount(ScriptParameterParallelHelperCaptureSampleFileName, parallel, 2);
         Assert.Contains(ParallelFilterProjectLoopPattern, parallel);
         Assert.Contains(
-            "EvaluationHelper.ProjectRowsParallel<Musoq.Evaluator.Tests.Schema.RuntimeV2.RuntimeV2RegressionEntity, ResultRow0>",
+            "EvaluationHelper.ProjectChunkedRowsParallel<Musoq.Evaluator.Tests.Schema.RuntimeV2.RuntimeV2RegressionEntity, ResultRow0>",
             parallel
         );
-        Assert.Contains("QueryRows.FromRowShards(", parallel);
+        Assert.DoesNotContain("QueryRows.FromRowShards(", parallel);
         Assert.Contains("(ko3iko) => (ko3iko.Value > paramThreshold)", parallel);
         Assert.Contains(
             "new ResultRow0(ko3iko.Name, paramLabel, (int)__resultRuntimeV2RegressionLibrary0.HeavyComputation(ko3iko.Value))",
@@ -400,7 +400,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             ScriptParameterParallelHelperCaptureSampleFileName,
             parallel,
             "var paramThreshold = ",
-            "var __musoqTableParallelRows = "
+            "var __musoqTableSourceRows = "
         );
 
         foreach (

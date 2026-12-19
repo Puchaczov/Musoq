@@ -53,18 +53,18 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             string.Empty,
             "  Body",
             "    SourceScan [p: Person] -> pRows",
-            "    CreateShapeRows [result: ResultRow0 from ResultRow0]",
+            "    BeginResult [result: ResultRow0 from ResultRow0]",
             "    ChunkedForEach [p in pRows]",
             "      SourceScan [o: Order] -> oRows",
             "      Let [oHasMatch: bool = FALSE]",
             "      ChunkedForEach [o in oRows]",
             "        Assign [oHasMatch = TRUE]",
             "        If [(COALESCE(o.Description, 'missing') = 'missing')]",
-            "          AppendShape [result <- ResultRow0(Name: p.Name, Description: o.Description)]",
+            "          EmitRow [result <- ResultRow0(Name: p.Name, Description: o.Description)]",
             "      If [NOT oHasMatch]",
             "        If [('missing' = 'missing')]",
-            "          AppendShape [result <- ResultRow0(Name: p.Name, Description: NULL)]",
-            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
+            "          EmitRow [result <- ResultRow0(Name: p.Name, Description: NULL)]",
+            "    CompleteResult [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -199,16 +199,16 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             string.Empty,
             "  Body",
             "    SourceScan [p: Person] -> pRows",
-            "    CreateShapeRows [result: ResultRow0 from ResultRow0]",
+            "    BeginResult [result: ResultRow0 from ResultRow0]",
             "    ChunkedForEach [p in pRows]",
             "      EnumerableSource [JustReturnArrayOfString() -> bRows]",
             "      Let [bHasMatch: bool = FALSE]",
             "      ForEach [b in bRows]",
             "        Assign [bHasMatch = TRUE]",
-            "        AppendShape [result <- ResultRow0(Name: p.Name, Value: b.Value)]",
+            "        EmitRow [result <- ResultRow0(Name: p.Name, Value: b.Value)]",
             "      If [NOT bHasMatch]",
-            "        AppendShape [result <- ResultRow0(Name: p.Name, Value: NULL)]",
-            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
+            "        EmitRow [result <- ResultRow0(Name: p.Name, Value: NULL)]",
+            "    CompleteResult [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));

@@ -78,6 +78,7 @@ public sealed class InterpretationCompilationIsolationTests
             "binary Packet { Value: byte } select p.Value as Value from #test.files() f cross apply Interpret<Packet>(f.Content) p order by p.Value";
         using var query = Compile(sql, [7]);
         var first = query.RunTable();
+        first.EditRow(0);
         var retained = first.ToArray();
         retained.Single().AssignValue(0, (byte)99);
         first.Dispose();

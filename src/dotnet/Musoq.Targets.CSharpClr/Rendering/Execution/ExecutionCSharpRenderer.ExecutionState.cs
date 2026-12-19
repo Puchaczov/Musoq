@@ -24,7 +24,7 @@ public sealed partial class ExecutionCSharpRenderer
         if (context.Session.IncludeCteIndexResults)
             yield return CreateObjectLocalDeclaration(CteIndexResultsFieldName, CreateCteIndexResultsTypeSyntax());
 
-        if (!context.Session.IsSubqueryHelper)
+        if (!context.Session.IsSubqueryHelper && _scriptParameterDefinitions.Count > 0)
             yield return CreateExecutionStateLocalDeclaration(context);
     }
 

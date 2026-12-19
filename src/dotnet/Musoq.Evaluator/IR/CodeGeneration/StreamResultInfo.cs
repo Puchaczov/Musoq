@@ -3,7 +3,7 @@ using Musoq.Evaluator.IR.Execution;
 
 namespace Musoq.Evaluator.IR.CodeGeneration;
 
-public sealed record TableViaRowsResultInfo(
+public sealed record StreamResultInfo(
     string TableName,
     string RowTypeName,
     string ShapeTypeName,

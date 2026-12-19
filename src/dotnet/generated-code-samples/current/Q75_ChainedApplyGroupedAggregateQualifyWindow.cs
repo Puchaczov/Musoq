@@ -98,7 +98,7 @@ ExecutionPlan [compiled]
       If [((resultRowNumbers[windowIndex] > 0) AND (resultRowNumbers[windowIndex] <= 1))]
         AppendShape [result <- ResultShape0(Name: inmScore.i.Name, ValueAvg: inmScore.inm.Avg(n.Value), ValueMin: inmScore.inm.Min(n.Value), ValueMax: inmScore.inm.Max(n.Value))]
     SortOwnedBuffer [result by Name ASC, stable sequence __musoqSequence]
-    ReturnRows [resultSorted: ResultShape0 from owned buffer result]
+    CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
 // === Generated C# ===
@@ -151,19 +151,20 @@ namespace GeneratedSample_Q75_ChainedApplyGroupedAggregateQualifyWindow
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultShape0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -172,8 +173,7 @@ namespace GeneratedSample_Q75_ChainedApplyGroupedAggregateQualifyWindow
             try
             {
                 var _cteRowResults = new CteRowResults();
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 OnPhaseChanged("compiled", QueryPhase.GroupBy);
@@ -292,18 +292,6 @@ namespace GeneratedSample_Q75_ChainedApplyGroupedAggregateQualifyWindow
                     OnPhaseChanged("compiled", QueryPhase.End);
                 }
             }
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
@@ -526,60 +514,6 @@ namespace GeneratedSample_Q75_ChainedApplyGroupedAggregateQualifyWindow
             public List<Statement0Row0> Slot0;
         }
 
-        private sealed class ResultRow0 : Row
-        {
-            public ResultRow0(string __value0, decimal? __value1, int? __value2, int? __value3)
-            {
-                Name = __value0;
-                ValueAvg = __value1;
-                ValueMin = __value2;
-                ValueMax = __value3;
-            }
-
-            public override int Count => 4;
-            public string Name { get; private set; }
-            public decimal? ValueAvg { get; private set; }
-            public int? ValueMax { get; private set; }
-            public int? ValueMin { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.ValueAvg = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.ValueMin = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int?, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.ValueMax = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int?, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
-
-            public override T GetValue<T>(int columnIndex) => columnIndex switch
-            {
-                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name),
-                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.ValueAvg),
-                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.ValueMin),
-                3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.ValueMax),
-                _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Name" => true,
-                "ValueAvg" => true,
-                "ValueMin" => true,
-                "ValueMax" => true,
-                _ => false
-
-            };
-            public override void VisitColumns<TVisitor>(ref TVisitor visitor)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Name, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.ValueAvg, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.ValueMin, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(3, this.ValueMax, ref visitor);
-            }
-        }
-
         private sealed class ResultShape0 : Row
         {
             public ResultShape0(string Name, decimal? ValueAvg, int? ValueMin, int? ValueMax)
@@ -591,23 +525,11 @@ namespace GeneratedSample_Q75_ChainedApplyGroupedAggregateQualifyWindow
             }
 
             public override int Count => 4;
-            public string Name { get; private set; }
-            public decimal? ValueAvg { get; private set; }
-            public int? ValueMax { get; private set; }
-            public int? ValueMin { get; private set; }
+            public string Name { get; }
+            public decimal? ValueAvg { get; }
+            public int? ValueMax { get; }
+            public int? ValueMin { get; }
             public int __musoqSequence { get; init; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.ValueAvg = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.ValueMin = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int?, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.ValueMax = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int?, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -616,15 +538,6 @@ namespace GeneratedSample_Q75_ChainedApplyGroupedAggregateQualifyWindow
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.ValueMin),
                 3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.ValueMax),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Name" => true,
-                "ValueAvg" => true,
-                "ValueMin" => true,
-                "ValueMax" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

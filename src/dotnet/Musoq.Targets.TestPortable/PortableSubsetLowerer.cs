@@ -12,8 +12,14 @@ internal static class PortableSubsetLowerer
     public static PortableSubsetProgram Lower(ExecutionPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        var state = new LoweringState();
-        var body = LowerBlock(plan.Body, state);
+        var stream = plan.ResultStream;
+        var state = new LoweringState(stream?.EmitRow);
+        var body = LowerBlock(stream?.Body ?? plan.Body, state);
+        if (stream != null)
+            body = new PortableBlock([
+                .. body.Instructions,
+                new PortableCompleteResultInstruction(stream.EmitRow.Target.Name),
+            ]);
         state.ThrowIfUnresolvedObjectTargets();
         return new PortableSubsetProgram(plan.Identifier, plan.SemanticsContract, body);
     }
@@ -35,6 +41,8 @@ internal static class PortableSubsetLowerer
                 continue;
             }
 
+            if (node is ExecutionEnsureTableCapacity capacity && state.Output?.Accepts(capacity.Table.Name) == true)
+                continue;
             if (node is ExecutionPhaseBoundary)
                 continue;
 
@@ -81,6 +89,10 @@ internal static class PortableSubsetLowerer
             ExecutionContinueIf condition => new PortableContinueIfInstruction(
                 LowerExpression(condition.Condition, state)
             ),
+            ExecutionAppendRow append when state.Output?.Accepts(append.Table.Name) == true =>
+                new PortableEmitRowInstruction(
+                    Array.AsReadOnly(append.Values.Select(value => LowerRowValue(value, state)).ToArray())
+                ),
             ExecutionAppendRow append => new PortableAppendRowInstruction(
                 append.Table.Name,
                 Array.AsReadOnly(append.Values.Select(value => LowerRowValue(value, state)).ToArray())
@@ -287,8 +299,10 @@ internal static class PortableSubsetLowerer
             _ => throw new ArgumentOutOfRangeException(nameof(operation), operation, null),
         };
 
-    private sealed class LoweringState
+    private sealed class LoweringState(ExecutionEmitRow? output)
     {
+        public ExecutionEmitRow? Output { get; } = output;
+
         private readonly HashSet<string> _declaredObjectTargets = new(StringComparer.Ordinal);
         private readonly HashSet<string> _consumedObjectTargets = new(StringComparer.Ordinal);
 

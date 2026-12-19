@@ -51,6 +51,22 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     ];
 
     [TestMethod]
+    [DataRow("Q292_SpecCoreSetBranchLocalSlice.cs")]
+    [DataRow("Q341_StructuredSortedCteArgument.cs")]
+    [DataRow("Q345_StructuredPagedCteArgument.cs")]
+    public void OrderedStoredCte_RetainsTypedRowsFromSourceThroughReplay(string fileName)
+    {
+        var sample = ReadSample(fileName).Content;
+        Assert.Contains("new List<Cte0Row0>(", sample);
+        Assert.Contains("cte0.OrderBy(", sample);
+        Assert.Contains(".ToList();", sample);
+        Assert.Contains("_cteRowResults.Slot0", sample);
+        Assert.DoesNotContain("EvaluationHelper.CastGeneratedRows<Cte0Row0>", sample);
+        Assert.DoesNotContain("foreach (var copiedRow", sample);
+        Assert.DoesNotContain("new List<Row>(", sample);
+    }
+
+    [TestMethod]
     public void StructuredInputSampleCatalog_WhenCheckedIn_ShouldCoverEveryRequiredFamily()
     {
         var catalog = GeneratedCodeSamplesCatalog

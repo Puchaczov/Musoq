@@ -33,6 +33,53 @@ public sealed class QueryEnumeratorCleanupTests
         Assert.IsFalse(reader.MoveNext());
     }
 
+    [TestMethod]
+    public void ClosingAnUnopenedReaderDoesNotStartOrCancelTheSource()
+    {
+        var opened = 0;
+        var disposed = 0;
+        var rows = new QueryEnumerable<int>(
+            _ =>
+            {
+                opened++;
+                return [1];
+            },
+            default,
+            onDisposed: () => disposed++
+        );
+        using var reader = rows.GetEnumerator();
+        reader.Dispose();
+        Assert.IsFalse(reader.MoveNext());
+        Assert.AreEqual(0, opened);
+        Assert.AreEqual(0, disposed);
+        Assert.Throws<InvalidOperationException>(() => rows.GetEnumerator());
+    }
+
+    [TestMethod]
+    public void ThrowingCancellationCallbackStillClosesTheSourceOnce()
+    {
+        var closed = 0;
+        var rows = new QueryEnumerable<int>(Rows, default);
+        var reader = rows.GetEnumerator();
+        Assert.IsTrue(reader.MoveNext());
+        Assert.Throws<QueryExecutionException>(() => reader.Dispose());
+        reader.Dispose();
+        Assert.AreEqual(1, closed);
+
+        IEnumerable<int> Rows(CancellationToken token)
+        {
+            using var registration = token.Register(static () => throw new InvalidOperationException("cancel"));
+            try
+            {
+                yield return 1;
+            }
+            finally
+            {
+                closed++;
+            }
+        }
+    }
+
     private sealed class ThrowingEnumerator(bool failRead) : IEnumerable<int>, IEnumerator<int>
     {
         public InvalidOperationException ReadFailure { get; } = new("read");

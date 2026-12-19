@@ -41,10 +41,10 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "    SourceScan [p: Person] -> pRows",
             "    MaterializeChunked [pRows -> resultWindowRows]",
             "    ComputeRankWindow [resultRanks <- resultWindowRows order by p.Age DESC]",
-            "    CreateShapeRows [result: ResultRow0 from ResultRow0]",
+            "    BeginResult [result: ResultRow0 from ResultRow0]",
             "    ForEachIndexed [windowIndex, p in resultWindowRows]",
-            "      AppendShape [result <- ResultRow0(Rank: resultRanks[windowIndex])]",
-            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
+            "      EmitRow [result <- ResultRow0(Rank: resultRanks[windowIndex])]",
+            "    CompleteResult [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -83,10 +83,10 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "    SourceScan [p: Person] -> pRows",
             "    MaterializeChunked [pRows -> resultWindowRows]",
             "    ComputeDenseRankWindow [resultDenseRanks <- resultWindowRows partition by p.Age order by p.Name ASC]",
-            "    CreateShapeRows [result: ResultRow0 from ResultRow0]",
+            "    BeginResult [result: ResultRow0 from ResultRow0]",
             "    ForEachIndexed [windowIndex, p in resultWindowRows]",
-            "      AppendShape [result <- ResultRow0(DenseRank: resultDenseRanks[windowIndex])]",
-            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
+            "      EmitRow [result <- ResultRow0(DenseRank: resultDenseRanks[windowIndex])]",
+            "    CompleteResult [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -127,10 +127,10 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "    SourceScan [p: Person] -> pRows",
             "    MaterializeChunked [pRows -> resultWindowRows]",
             "    ComputeLagWindow [resultLags <- resultWindowRows value p.Age order by p.Name ASC frame range between unbounded preceding and current row args 1, 0]",
-            "    CreateShapeRows [result: ResultRow0 from ResultRow0]",
+            "    BeginResult [result: ResultRow0 from ResultRow0]",
             "    ForEachIndexed [windowIndex, p in resultWindowRows]",
-            "      AppendShape [result <- ResultRow0(PrevAge: resultLags[windowIndex])]",
-            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
+            "      EmitRow [result <- ResultRow0(PrevAge: resultLags[windowIndex])]",
+            "    CompleteResult [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -171,10 +171,10 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "    SourceScan [p: Person] -> pRows",
             "    MaterializeChunked [pRows -> resultWindowRows]",
             "    ComputeLeadWindow [resultLeads <- resultWindowRows value p.Name partition by p.Age order by p.Name ASC frame range between unbounded preceding and current row args 1, 'missing']",
-            "    CreateShapeRows [result: ResultRow0 from ResultRow0]",
+            "    BeginResult [result: ResultRow0 from ResultRow0]",
             "    ForEachIndexed [windowIndex, p in resultWindowRows]",
-            "      AppendShape [result <- ResultRow0(NextName: resultLeads[windowIndex])]",
-            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
+            "      EmitRow [result <- ResultRow0(NextName: resultLeads[windowIndex])]",
+            "    CompleteResult [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -223,10 +223,10 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "    MaterializeChunked [pRows -> resultWindowRows]",
             "    ComputeRowNumberWindow [resultRowNumbers0 <- resultWindowRows order by p.Age ASC]",
             "    ComputeLagWindow [resultLags1 <- resultWindowRows value p.Age order by p.Age ASC frame range between unbounded preceding and current row args 1, NULL]",
-            "    CreateShapeRows [result: ResultRow0 from ResultRow0]",
+            "    BeginResult [result: ResultRow0 from ResultRow0]",
             "    ForEachIndexed [windowIndex, p in resultWindowRows]",
-            "      AppendShape [result <- ResultRow0(RowNum: resultRowNumbers0[windowIndex], PrevAge: resultLags1[windowIndex])]",
-            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
+            "      EmitRow [result <- ResultRow0(RowNum: resultRowNumbers0[windowIndex], PrevAge: resultLags1[windowIndex])]",
+            "    CompleteResult [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));

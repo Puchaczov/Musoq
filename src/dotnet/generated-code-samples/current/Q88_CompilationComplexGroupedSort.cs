@@ -64,7 +64,7 @@ ExecutionPlan [compiled]
       If [(ko3iko.Count(ko3iko.City) > 0)]
         AppendShape [result <- ResultShape0(City: finalGroup.City, Country: finalGroup.Country, Population: finalGroup.Population, CityCountry: (((finalGroup.City || ' (') || finalGroup.Country) || ')'))]
     SortOwnedBuffer [result by Population DESC, stable sequence __musoqSequence]
-    ReturnRows [resultSorted: ResultShape0 from owned buffer result]
+    CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
 // === Generated C# ===
@@ -110,19 +110,20 @@ namespace GeneratedSample_Q88_CompilationComplexGroupedSort
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultShape0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -130,8 +131,7 @@ namespace GeneratedSample_Q88_CompilationComplexGroupedSort
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 var __ko3ikoSchema = provider.GetSchema("#A");
@@ -284,18 +284,6 @@ namespace GeneratedSample_Q88_CompilationComplexGroupedSort
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
         private sealed class ResultAggregateGroup
         {
             public Musoq.Plugins.CountReferenceAggregateKernel<string>.State __agg0;
@@ -316,60 +304,6 @@ namespace GeneratedSample_Q88_CompilationComplexGroupedSort
             }
         }
 
-        private sealed class ResultRow0 : Row
-        {
-            public ResultRow0(string __value0, string __value1, decimal __value2, string __value3)
-            {
-                City = __value0;
-                Country = __value1;
-                Population = __value2;
-                CityCountry = __value3;
-            }
-
-            public string City { get; private set; }
-            public string CityCountry { get; private set; }
-            public override int Count => 4;
-            public string Country { get; private set; }
-            public decimal Population { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.City = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Country = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.Population = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.CityCountry = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
-
-            public override T GetValue<T>(int columnIndex) => columnIndex switch
-            {
-                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.City),
-                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Country),
-                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.Population),
-                3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.CityCountry),
-                _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "City" => true,
-                "Country" => true,
-                "Population" => true,
-                "CityCountry" => true,
-                _ => false
-
-            };
-            public override void VisitColumns<TVisitor>(ref TVisitor visitor)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.City, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.Country, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.Population, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(3, this.CityCountry, ref visitor);
-            }
-        }
-
         private sealed class ResultShape0 : Row
         {
             public ResultShape0(string City, string Country, decimal Population, string CityCountry)
@@ -380,24 +314,12 @@ namespace GeneratedSample_Q88_CompilationComplexGroupedSort
                 this.CityCountry = CityCountry;
             }
 
-            public string City { get; private set; }
-            public string CityCountry { get; private set; }
+            public string City { get; }
+            public string CityCountry { get; }
             public override int Count => 4;
-            public string Country { get; private set; }
-            public decimal Population { get; private set; }
+            public string Country { get; }
+            public decimal Population { get; }
             public int __musoqSequence { get; init; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.City = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Country = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.Population = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.CityCountry = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -406,15 +328,6 @@ namespace GeneratedSample_Q88_CompilationComplexGroupedSort
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.Population),
                 3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.CityCountry),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "City" => true,
-                "Country" => true,
-                "Population" => true,
-                "CityCountry" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

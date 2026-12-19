@@ -41,7 +41,7 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin]
     PhaseBoundary [From]
     SourceScan [r: FixtureRow] -> rRows
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     CreateAggregateContext [rootGroup, group, groupsToFinalize; typed: ResultAggregateGroup]
     ChunkedForEach [r in rRows]
       Let [key: int = r.Key]
@@ -53,8 +53,8 @@ ExecutionPlan [compiled]
     EnsureShapeCapacity [result <- groupsToFinalize.Count]
     PhaseBoundary [Select]
     ForEach [finalGroup in groupsToFinalize]
-      AppendShape [result <- ResultRow0(K0: r.Sum(r.Amount) filter (where r.Key = 0), K1: r.Sum(r.Amount) filter (where r.Key = 1), K2: r.Sum(r.Amount) filter (where r.Key = 2), K3: r.Sum(r.Amount) filter (where r.Key = 3))]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+      EmitRow [result <- ResultRow0(K0: r.Sum(r.Amount) filter (where r.Key = 0), K1: r.Sum(r.Amount) filter (where r.Key = 1), K2: r.Sum(r.Amount) filter (where r.Key = 2), K3: r.Sum(r.Amount) filter (where r.Key = 3))]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -100,11 +100,15 @@ namespace GeneratedSample_B18_Pivot_BenchmarkTable
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -112,8 +116,7 @@ namespace GeneratedSample_B18_Pivot_BenchmarkTable
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 var __rSchema = provider.GetSchema("#bench");
@@ -364,24 +367,9 @@ namespace GeneratedSample_B18_Pivot_BenchmarkTable
             }
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
         private sealed class ResultAggregateGroup
@@ -409,10 +397,10 @@ namespace GeneratedSample_B18_Pivot_BenchmarkTable
 
         private sealed class ResultRow0 : Row
         {
-            public decimal? K0 { get; private set; }
-            public decimal? K1 { get; private set; }
-            public decimal? K2 { get; private set; }
-            public decimal? K3 { get; private set; }
+            public decimal? K0 { get; }
+            public decimal? K1 { get; }
+            public decimal? K2 { get; }
+            public decimal? K3 { get; }
 
             public ResultRow0(decimal? __value0, decimal? __value1, decimal? __value2, decimal? __value3)
             {
@@ -439,24 +427,6 @@ namespace GeneratedSample_B18_Pivot_BenchmarkTable
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.K2),
                 3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.K3),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
-            public override bool HasColumn(string name) => name switch
-            {
-                "K0" => true,
-                "K1" => true,
-                "K2" => true,
-                "K3" => true,
-                _ => false
-            };
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.K0 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.K1 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.K2 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.K3 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))});
-            }
         }
     }
 }

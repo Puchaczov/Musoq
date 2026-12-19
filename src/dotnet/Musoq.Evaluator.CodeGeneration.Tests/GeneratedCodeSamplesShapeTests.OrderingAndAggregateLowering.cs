@@ -24,9 +24,10 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             Assert.Contains("OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys", sample.Content);
             Assert.Contains("TransferOwnedRows [resultOrderRecords -> result: ResultRow0WithSortKeys", sample.Content);
             Assert.Contains("private sealed class ResultRow0WithSortKeys", sample.Content);
-            Assert.Contains("private sealed class ResultRow0 : Row", sample.Content);
+            Assert.DoesNotContain("private sealed class ResultRow0 : Row", sample.Content);
             Assert.Contains("ResultRow0WithSortKeys : Row", sample.Content);
-            Assert.Contains("yield return __musoqShapeRow;", sample.Content);
+            Assert.Contains("return ComputeShapeRows_compiled_0(", sample.Content);
+            Assert.DoesNotContain("yield return __musoqShapeRow;", sample.Content);
             Assert.DoesNotContain("yield return new ResultRow0(", sample.Content);
             Assert.IsFalse(sample.Content.Contains("result.Rows.OrderBy", StringComparison.Ordinal));
             Assert.IsFalse(sample.Content.Contains("RowOrderKey", StringComparison.Ordinal));
@@ -274,10 +275,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("GeneratedRecord [ResultRow0WithSortKeys]", sample);
         Assert.Contains("__sortKey0: decimal <- field __sortKey0", sample);
         Assert.Contains("Generated [ResultRow0]\n      Name: string <- field Name", normalizedSample);
-        Assert.Contains(
-            "MaterializeRecordListToShapeRows [resultOrderRecords -> result: ResultShape0 fields 0]",
-            sample
-        );
+        Assert.Contains("MaterializeRecordListToShapeRows [resultOrderRecords -> result: ResultRow0 fields 0]", sample);
         Assert.Contains(
             "CreateBoundedRecordList [resultOrderRecords: ResultRow0WithSortKeys by __sortKey0 DESC, skip 1, take 3]",
             sample
@@ -286,6 +284,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             "resultOrderRecords.Add(new ResultRow0WithSortKeys(ko3iko.Name, (ko3iko.Population + ko3iko.Money), resultOrderRecords.Count));",
             sample
         );
+        Assert.Contains("yield return new ResultRow0(resultRecord.Name);", sample);
         Assert.Contains("private readonly struct ResultRow0WithSortKeys", sample);
         Assert.Contains("private sealed class ResultRow0 : Row", sample);
         Assert.IsFalse(normalizedSample.Contains("Generated [ResultRow0]\n      __sortKey0", StringComparison.Ordinal));

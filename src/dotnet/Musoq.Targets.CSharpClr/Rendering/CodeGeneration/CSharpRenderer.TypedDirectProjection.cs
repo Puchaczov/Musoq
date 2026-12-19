@@ -49,50 +49,33 @@ public sealed partial class CSharpRenderer
     )
     {
         const string sourceRowsName = "__musoqTypedSourceRows";
-        var statements = new List<StatementSyntax>(sourceSetupStatements)
-        {
-            CreateSourceRowsLocalDeclaration(executionRenderer, projectionLoop, sourceRowsName, renderContext),
-        };
-
+        var statements = new List<StatementSyntax>(sourceSetupStatements);
         if (projectionLoop.CanUseParallel)
         {
-            if (CanUseChunkedParallelProjection(projectionLoop))
-                statements.AddRange(
-                    CreateChunkedParallelReturnStatements(
+            statements.Add(
+                CreateSourceRowsLocalDeclaration(executionRenderer, projectionLoop, sourceRowsName, renderContext)
+            );
+            statements.Add(
+                SyntaxFactory.ReturnStatement(
+                    CreateProjectValuesChunkedParallelInvocation(
                         binding,
                         executionRenderer,
                         projectionLoop,
                         sourceRowsName,
                         renderContext
                     )
-                );
-
-            statements.AddRange(
-                CreateParallelReturnStatements(
-                    binding,
-                    executionRenderer,
-                    projectionLoop,
-                    sourceRowsName,
-                    renderContext
-                )
-            );
-        }
-        else if (projectionLoop.OptionalProjectionBody is { } body)
-        {
-            statements.Add(
-                executionRenderer.RenderSerialProjectionLoop(
-                    projectionLoop,
-                    body,
-                    SyntaxFactory.IdentifierName(sourceRowsName),
-                    row => CreateTypedProjection(binding, executionRenderer, row, renderContext),
-                    renderContext
                 )
             );
         }
         else
         {
             statements.Add(
-                CreateSerialReturnStatement(binding, executionRenderer, projectionLoop, sourceRowsName, renderContext)
+                executionRenderer.RenderSerialProjectionLoop(
+                    projectionLoop,
+                    executionRenderer.RenderFinalSinkExpression(projectionLoop.SourceRows, renderContext),
+                    row => CreateTypedProjection(binding, executionRenderer, row, renderContext),
+                    renderContext
+                )
             );
         }
 
@@ -112,156 +95,6 @@ public sealed partial class CSharpRenderer
             .WithBody(SyntaxFactory.Block(statements));
     }
 
-    private static IEnumerable<StatementSyntax> CreateChunkedParallelReturnStatements(
-        TypedOutputBinding binding,
-        ExecutionCSharpRenderer executionRenderer,
-        TypedProjectionLoop projectionLoop,
-        string sourceRowsName,
-        ExecutionRenderContext renderContext
-    )
-    {
-        yield return SyntaxFactory.IfStatement(
-            CreateStreamingChunkedRowsCondition(projectionLoop, sourceRowsName),
-            SyntaxFactory.Block(
-                SyntaxFactory.ReturnStatement(
-                    CreateChunkedParallelReturnExpression(
-                        binding,
-                        executionRenderer,
-                        projectionLoop,
-                        sourceRowsName,
-                        renderContext
-                    )
-                )
-            )
-        );
-    }
-
-    private static IEnumerable<StatementSyntax> CreateParallelReturnStatements(
-        TypedOutputBinding binding,
-        ExecutionCSharpRenderer executionRenderer,
-        TypedProjectionLoop projectionLoop,
-        string sourceRowsName,
-        ExecutionRenderContext renderContext
-    )
-    {
-        const string parallelRowsName = "__musoqTypedParallelRows";
-        yield return CreateParallelRowsProbeDeclaration(projectionLoop, sourceRowsName, parallelRowsName);
-        yield return SyntaxFactory.ReturnStatement(
-            CreateShardedReturnExpression(binding, executionRenderer, projectionLoop, parallelRowsName, renderContext)
-        );
-    }
-
-    private static ReturnStatementSyntax CreateSerialReturnStatement(
-        TypedOutputBinding binding,
-        ExecutionCSharpRenderer executionRenderer,
-        TypedProjectionLoop projectionLoop,
-        string sourceRowsName,
-        ExecutionRenderContext renderContext
-    )
-    {
-        return SyntaxFactory.ReturnStatement(
-            CreateProjectValuesSerialInvocation(
-                binding,
-                executionRenderer,
-                projectionLoop,
-                sourceRowsName,
-                renderContext
-            )
-        );
-    }
-
-    private static InvocationExpressionSyntax CreateGetParallelRowsInvocation(
-        TypedProjectionLoop projectionLoop,
-        string sourceRowsName
-    )
-    {
-        return SyntaxFactory
-            .InvocationExpression(
-                SyntaxFactory.MemberAccessExpression(
-                    SyntaxKind.SimpleMemberAccessExpression,
-                    SyntaxFactory.IdentifierName(nameof(EvaluationHelper)),
-                    SyntaxFactory
-                        .GenericName(nameof(EvaluationHelper.GetParallelProjectionRowsOrEmpty))
-                        .WithTypeArgumentList(
-                            SyntaxFactory.TypeArgumentList(
-                                SyntaxFactory.SingletonSeparatedList(CreateSourceTypeSyntax(projectionLoop.Source))
-                            )
-                        )
-                )
-            )
-            .WithArgumentList(
-                SyntaxFactory.ArgumentList(
-                    SyntaxFactory.SeparatedList([
-                        SyntaxFactory.Argument(SyntaxFactory.IdentifierName(sourceRowsName)),
-                        SyntaxFactory.Argument(
-                            SyntaxFactory.LiteralExpression(
-                                SyntaxKind.NumericLiteralExpression,
-                                SyntaxFactory.Literal(projectionLoop.Threshold)
-                            )
-                        ),
-                    ])
-                )
-            );
-    }
-
-    private static InvocationExpressionSyntax CreateShardedReturnExpression(
-        TypedOutputBinding binding,
-        ExecutionCSharpRenderer executionRenderer,
-        TypedProjectionLoop projectionLoop,
-        string parallelRowsName,
-        ExecutionRenderContext renderContext
-    )
-    {
-        return CreateQueryRowsShardInvocation(
-            nameof(QueryRows.FromShards),
-            CreateProjectValuesParallelInvocation(
-                binding,
-                executionRenderer,
-                projectionLoop,
-                parallelRowsName,
-                renderContext
-            )
-        );
-    }
-
-    private static InvocationExpressionSyntax CreateChunkedParallelReturnExpression(
-        TypedOutputBinding binding,
-        ExecutionCSharpRenderer executionRenderer,
-        TypedProjectionLoop projectionLoop,
-        string sourceRowsName,
-        ExecutionRenderContext renderContext
-    )
-    {
-        return CreateProjectValuesChunkedParallelInvocation(
-            binding,
-            executionRenderer,
-            projectionLoop,
-            sourceRowsName,
-            renderContext
-        );
-    }
-
-    private static InvocationExpressionSyntax CreateProjectValuesParallelInvocation(
-        TypedOutputBinding binding,
-        ExecutionCSharpRenderer executionRenderer,
-        TypedProjectionLoop projectionLoop,
-        string parallelRowsName,
-        ExecutionRenderContext renderContext
-    )
-    {
-        return CreateFinalProjectionInvocation(
-            new FinalProjectionInvocationSpec(
-                FinalProjectionInvocationKind.TypedValuesParallel,
-                CreateSourceTypeSyntax(projectionLoop.Source),
-                CreateTypeSyntax(binding.OutputType),
-                parallelRowsName,
-                CreatePredicateLambda(executionRenderer, projectionLoop, renderContext),
-                CreateProjectionLambda(binding, executionRenderer, projectionLoop, renderContext),
-                projectionLoop.MaxDegreeOfParallelism
-            )
-        );
-    }
-
     private static InvocationExpressionSyntax CreateProjectValuesChunkedParallelInvocation(
         TypedOutputBinding binding,
         ExecutionCSharpRenderer executionRenderer,
@@ -279,26 +112,6 @@ public sealed partial class CSharpRenderer
                 CreatePredicateLambda(executionRenderer, projectionLoop, renderContext),
                 CreateProjectionLambda(binding, executionRenderer, projectionLoop, renderContext),
                 projectionLoop.MaxDegreeOfParallelism
-            )
-        );
-    }
-
-    private static InvocationExpressionSyntax CreateProjectValuesSerialInvocation(
-        TypedOutputBinding binding,
-        ExecutionCSharpRenderer executionRenderer,
-        TypedProjectionLoop projectionLoop,
-        string sourceRowsName,
-        ExecutionRenderContext renderContext
-    )
-    {
-        return CreateFinalProjectionInvocation(
-            new FinalProjectionInvocationSpec(
-                FinalProjectionInvocationKind.TypedValuesSerial,
-                CreateSourceTypeSyntax(projectionLoop.Source),
-                CreateTypeSyntax(binding.OutputType),
-                sourceRowsName,
-                CreatePredicateLambda(executionRenderer, projectionLoop, renderContext),
-                CreateProjectionLambda(binding, executionRenderer, projectionLoop, renderContext)
             )
         );
     }

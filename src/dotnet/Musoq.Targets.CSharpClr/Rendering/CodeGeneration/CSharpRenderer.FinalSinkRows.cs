@@ -5,49 +5,8 @@ namespace Musoq.Targets.CSharpClr;
 
 public sealed partial class CSharpRenderer
 {
-    private static InvocationExpressionSyntax CreateRowShardedReturnExpression(
-        TableViaRowsResultInfo resultInfo,
-        ExecutionCSharpRenderer executionRenderer,
-        TypedProjectionLoop projectionLoop,
-        string parallelRowsName,
-        ExecutionRenderContext? renderContext = null
-    )
-    {
-        return CreateQueryRowsShardInvocation(
-            nameof(QueryRows.FromRowShards),
-            CreateProjectRowsParallelInvocation(
-                resultInfo,
-                executionRenderer,
-                projectionLoop,
-                parallelRowsName,
-                renderContext
-            )
-        );
-    }
-
-    private static InvocationExpressionSyntax CreateProjectRowsParallelInvocation(
-        TableViaRowsResultInfo resultInfo,
-        ExecutionCSharpRenderer executionRenderer,
-        TypedProjectionLoop projectionLoop,
-        string parallelRowsName,
-        ExecutionRenderContext? renderContext = null
-    )
-    {
-        return CreateFinalProjectionInvocation(
-            new FinalProjectionInvocationSpec(
-                FinalProjectionInvocationKind.TableRowsParallel,
-                CreateSourceTypeSyntax(projectionLoop.Source),
-                SyntaxFactory.ParseTypeName(resultInfo.RowTypeName),
-                parallelRowsName,
-                CreatePredicateLambda(executionRenderer, projectionLoop, renderContext),
-                CreateTableProjectionLambda(executionRenderer, projectionLoop, renderContext),
-                projectionLoop.MaxDegreeOfParallelism
-            )
-        );
-    }
-
     private static InvocationExpressionSyntax CreateProjectRowsSerialInvocation(
-        TableViaRowsResultInfo resultInfo,
+        StreamResultInfo resultInfo,
         ExecutionCSharpRenderer executionRenderer,
         TypedProjectionLoop projectionLoop,
         string sourceRowsName,

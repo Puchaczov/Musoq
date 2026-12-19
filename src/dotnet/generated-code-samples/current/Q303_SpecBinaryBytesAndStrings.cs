@@ -67,13 +67,13 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin:cte0]
     PhaseBoundary [Select]
     SourceScan [f: BinaryEntity] -> fRows
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     ChunkedForEach [f in fRows]
       InterpretSource [EncodedRecord.Interpret(f.Content) -> rRows]
       ScalarForEach [r in rRows]
-        AppendShape [result <- ResultRow0(r.FixedBytes[0]: GetTypedReadOnlyListElement(r.FixedBytes, 0), r.DynamicBytes[0]: GetTypedReadOnlyListElement(r.DynamicBytes, 0), AsciiValue: r.AsciiValue, Utf8Value: r.Utf8Value, Utf16Value: r.Utf16Value, LatinValue: r.LatinValue, NullTermValue: r.NullTermValue)]
+        EmitRow [result <- ResultRow0(r.FixedBytes[0]: GetTypedReadOnlyListElement(r.FixedBytes, 0), r.DynamicBytes[0]: GetTypedReadOnlyListElement(r.DynamicBytes, 0), AsciiValue: r.AsciiValue, Utf8Value: r.Utf8Value, Utf16Value: r.Utf16Value, LatinValue: r.LatinValue, NullTermValue: r.NullTermValue)]
     PhaseBoundary [End:cte0]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -122,19 +122,20 @@ namespace GeneratedSample_Q303_SpecBinaryBytesAndStrings
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -142,8 +143,7 @@ namespace GeneratedSample_Q303_SpecBinaryBytesAndStrings
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 OnPhaseChanged("compiled:cte0", QueryPhase.Begin);
@@ -243,18 +243,6 @@ namespace GeneratedSample_Q303_SpecBinaryBytesAndStrings
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
         private sealed class ResultRow0 : Row
         {
             public ResultRow0(byte __value0, byte __value1, string __value2, string __value3, string __value4, string __value5, string __value6)
@@ -268,28 +256,14 @@ namespace GeneratedSample_Q303_SpecBinaryBytesAndStrings
                 NullTermValue = __value6;
             }
 
-            public string AsciiValue { get; private set; }
+            public string AsciiValue { get; }
             public override int Count => 7;
-            public string LatinValue { get; private set; }
-            public string NullTermValue { get; private set; }
-            public string Utf16Value { get; private set; }
-            public string Utf8Value { get; private set; }
-            public byte r_DynamicBytes_0_ { get; private set; }
-            public byte r_FixedBytes_0_ { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.r_FixedBytes_0_ = global::Musoq.Runtime.Tables.TypedColumnRead.Read<byte, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.r_DynamicBytes_0_ = global::Musoq.Runtime.Tables.TypedColumnRead.Read<byte, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.AsciiValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Utf8Value = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Utf16Value = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.LatinValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    6 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.NullTermValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))});
-            }
+            public string LatinValue { get; }
+            public string NullTermValue { get; }
+            public string Utf16Value { get; }
+            public string Utf8Value { get; }
+            public byte r_DynamicBytes_0_ { get; }
+            public byte r_FixedBytes_0_ { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -301,21 +275,6 @@ namespace GeneratedSample_Q303_SpecBinaryBytesAndStrings
                 5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.LatinValue),
                 6 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.NullTermValue),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
-            public override bool HasColumn(string name) => name switch
-            {
-                "r.FixedBytes[0]" => true,
-                "r_FixedBytes_0_" => true,
-                "FixedBytes[0]" => true,
-                "r.DynamicBytes[0]" => true,
-                "r_DynamicBytes_0_" => true,
-                "DynamicBytes[0]" => true,
-                "AsciiValue" => true,
-                "Utf8Value" => true,
-                "Utf16Value" => true,
-                "LatinValue" => true,
-                "NullTermValue" => true,
-                _ => false
-            };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
                 global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.r_FixedBytes_0_, ref visitor);

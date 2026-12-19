@@ -10,7 +10,7 @@ namespace Musoq.Evaluator.Tests;
 public sealed partial class GeneratedCodeSamplesShapeTests
 {
     [TestMethod]
-    public void RuntimeV2ParallelFilterProjectSample_WhenCheckedIn_ShouldUsePartitionLocalParallelBuffers()
+    public void RuntimeV2ParallelFilterProjectSample_WhenCheckedIn_ShouldStreamOrderedParallelRows()
     {
         var sample = ReadSample(RuntimeV2ParallelFilterProjectSampleFileName).Content;
 
@@ -22,15 +22,15 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             "ParallelFilterProjectLoop [ko3iko in ko3ikoRows where (ko3iko.Value > 100); threshold 4096",
             sample
         );
-        Assert.Contains(
+        Assert.DoesNotContain(
             "EvaluationHelper.GetParallelProjectionRowsOrEmpty<Musoq.Evaluator.Tests.Schema.RuntimeV2.RuntimeV2RegressionEntity>",
             sample
         );
         Assert.Contains(
-            "EvaluationHelper.ProjectRowsParallel<Musoq.Evaluator.Tests.Schema.RuntimeV2.RuntimeV2RegressionEntity, ResultRow0>",
+            "EvaluationHelper.ProjectChunkedRowsParallel<Musoq.Evaluator.Tests.Schema.RuntimeV2.RuntimeV2RegressionEntity, ResultRow0>",
             sample
         );
-        Assert.Contains("QueryRows.FromRowShards(", sample);
+        Assert.DoesNotContain("QueryRows.FromRowShards(", sample);
         Assert.Contains("new ResultRow0(ko3iko.Id, ko3iko.Name, ko3iko.Value, ko3iko.Category", sample);
         Assert.Contains("__resultRuntimeV2RegressionLibrary0.HeavyComputation(ko3iko.Value)", sample);
         Assert.IsFalse(sample.Contains("__musoqFinalShapeRows.Add(__musoqProjectedShape);", StringComparison.Ordinal));
@@ -57,24 +57,22 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("ForEach [ko3iko in ko3ikoRows]", sample);
         Assert.Contains("private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(", sample);
         Assert.Contains("yield return new ResultRow0(", sample);
-        Assert.Contains("yield return __musoqShapeRow;", sample);
+        Assert.Contains("return ComputeShapeRows_compiled_0(", sample);
+        Assert.DoesNotContain("yield return __musoqShapeRow;", sample);
         Assert.DoesNotContain("private Table ComputeTable_compiled_0(", sample);
         Assert.IsFalse(sample.Contains(ParallelFilterProjectLoopPattern, StringComparison.Ordinal));
         Assert.IsFalse(sample.Contains("ConcurrentQueue", StringComparison.Ordinal));
         Assert.IsFalse(sample.Contains("TableRowSource", StringComparison.Ordinal));
         Assert.IsFalse(sample.Contains("EvaluationHelper.GetColumnValue(", StringComparison.Ordinal));
         Assert.IsFalse(sample.Contains("ExecutionPlanUnsupported", StringComparison.Ordinal));
-        Assert.Contains("private const string __columnIndexPairs", sample);
-        Assert.Contains(
-            "private static readonly Dictionary<string, int> __columnIndexes = CreateColumnIndexes();",
-            sample
-        );
-        Assert.Contains("private static Dictionary<string, int> CreateColumnIndexes()", sample);
-        Assert.Contains("public override bool HasColumn(string name) => __columnIndexes.ContainsKey(name);", sample);
-        Assert.DoesNotContain("__columnIndexes.TryGetValue(name, out var columnIndex)", sample);
+        Assert.DoesNotContain("__columnIndexPairs", sample);
+        Assert.DoesNotContain("__columnIndexes", sample);
+        Assert.DoesNotContain("CreateColumnIndexes()", sample);
+        Assert.DoesNotContain("override bool HasColumn(", sample);
         Assert.DoesNotContain("public override object this[string name]", sample);
-        Assert.Contains("public override void AssignValue<T>(int columnNumber, T value)", sample);
-        Assert.Contains("this.C01 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)", sample);
+        Assert.DoesNotContain("override void AssignValue<T>", sample);
+        Assert.DoesNotContain("private set;", sample);
+        Assert.Contains("public override T GetValue<T>", sample);
         Assert.DoesNotContain("Action<ResultRow0, object>[]", sample);
         Assert.IsFalse(
             sample.Contains("private static int GetColumnIndex(string name) => name switch", StringComparison.Ordinal)
@@ -98,12 +96,13 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("decimal? toDecimal = (decimal?)__resultLibraryBase0.ToDecimal(amount);", sample);
         Assert.Contains("if ((Operators.SqlCompare<decimal?, decimal>(toDecimal, 100.50m", sample);
         Assert.Contains("new ResultRow0(ko3iko.Id, toDecimal)", sample);
-        Assert.Contains("QueryRows.FromRowShards(", sample);
+        Assert.DoesNotContain("QueryRows.FromRowShards(", sample);
         Assert.Contains("EvaluationHelper.ProjectChunkedRowsParallel<", sample);
-        Assert.Contains("EvaluationHelper.ProjectRowsParallel<", sample);
+        Assert.DoesNotContain("EvaluationHelper.ProjectRowsParallel<", sample);
         Assert.DoesNotContain("TableProjectionRows.ProjectOptionalRowsSerial<", sample);
+        // One projection in each of the synchronous and asynchronous loops.
         Assert.AreEqual(
-            3,
+            2,
             CountOccurrences(sample, "decimal? toDecimal = (decimal?)__resultLibraryBase0.ToDecimal(amount);")
         );
         Assert.IsFalse(sample.Contains("ToDecimal((object)", StringComparison.Ordinal));

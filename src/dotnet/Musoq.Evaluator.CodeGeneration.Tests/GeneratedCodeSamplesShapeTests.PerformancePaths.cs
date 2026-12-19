@@ -18,6 +18,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         "B13_Apply_BenchmarkTable.cs",
         "B16_RowsFrame_BenchmarkTable.cs",
         "B16_RowsFrame_BenchmarkTyped.cs",
+        "B20_TopOffset_BenchmarkTable.cs",
         "B22_Recursive_BenchmarkTable.cs",
         "B30_TextDelimited_BenchmarkTable.cs",
         "B31_TextCaptures_BenchmarkTable.cs",
@@ -49,6 +50,15 @@ public sealed partial class GeneratedCodeSamplesShapeTests
 
     private static GeneratedCodeSampleFile ReadBenchmarkSample(string file) =>
         BenchmarkShapeSamples.Value.Single(sample => sample.FileName == file);
+
+    [TestMethod]
+    public void OrderedPage_CreatesOnlyTheVisibleResultRow()
+    {
+        var code = ReadBenchmarkSample("B20_TopOffset_BenchmarkTable.cs").Content;
+        Assert.Contains("yield return new ResultRow0(resultRecord.Id, resultRecord.Name);", code);
+        Assert.DoesNotContain("new ResultShape0(", code);
+        Assert.DoesNotContain("foreach (var __musoqShapeRow in", code);
+    }
 
     [TestMethod]
     [DataRow("B13_Apply_BenchmarkTable.cs")]
@@ -88,7 +98,8 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         );
         Assert.Contains("return resultOrderRecords;", code);
         Assert.Contains("ResultRow0WithSortKeys : Row", code);
-        Assert.Contains("yield return __musoqShapeRow;", code);
+        Assert.Contains("return ComputeShapeRows_compiled_0(", code);
+        Assert.DoesNotContain("yield return __musoqShapeRow;", code);
         Assert.DoesNotContain("yield return new ResultRow0(", code);
         Assert.DoesNotContain("new ResultShape0", code);
         Assert.DoesNotContain("__musoqFinalShapeRows", code);

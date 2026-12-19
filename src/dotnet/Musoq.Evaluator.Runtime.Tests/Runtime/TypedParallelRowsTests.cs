@@ -12,19 +12,19 @@ namespace Musoq.Evaluator.Tests.Runtime;
 public class TypedParallelRowsTests
 {
     [TestMethod]
-    public void ProjectValuesParallel_ShouldPreserveDeterministicShardOrder()
+    public void ProjectChunkedValuesParallel_ShouldPreserveDeterministicOrder()
     {
         var rows = Enumerable.Range(0, 10_000).ToArray();
 
-        var shards = TypedProjectionRows.ProjectValuesParallel(
-            rows,
+        var stream = TypedProjectionRows.ProjectChunkedValuesParallel<int, int>(
+            [rows],
             maxDegreeOfParallelism: 4,
             value => value % 3 == 0,
             value => value * 2,
             CancellationToken.None
         );
 
-        var projected = QueryRows.FromShards(shards).ToArray();
+        var projected = stream.ToArray();
         var expected = rows.Where(static value => value % 3 == 0).Select(static value => value * 2).ToArray();
 
         CollectionAssert.AreEqual(expected, projected);

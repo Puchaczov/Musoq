@@ -11,10 +11,6 @@ public static partial class MethodDeclarationHelper
     {
         return SyntaxFactory.ParameterList(
             SyntaxFactory.SeparatedList([
-                CreateProviderParameter(),
-                CreateSourceRuntimeSettingsBySourceContextIdParameter(),
-                CreateSourceExecutionPlansParameter(),
-                CreateLoggerParameter(),
                 SyntaxFactory
                     .Parameter(SyntaxFactory.Identifier("queryContext"))
                     .WithType(SyntaxFactory.IdentifierName(nameof(QueryRunContext))),

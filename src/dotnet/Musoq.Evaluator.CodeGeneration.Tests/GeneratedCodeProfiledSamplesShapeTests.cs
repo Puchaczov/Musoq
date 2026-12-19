@@ -161,7 +161,7 @@ public sealed partial class GeneratedCodeProfiledSamplesShapeTests
         var appendRow = ResolveOperator(
             sample,
             FullSimpleSelectWhereFileName,
-            "AppendShape",
+            "EmitRow",
             "ResultRow0(Name: ko3iko.Name"
         );
         var loop = ResolveOperator(sample, FullSimpleSelectWhereFileName, "ChunkedForEach", "ko3iko in ko3ikoRows");
@@ -183,7 +183,7 @@ public sealed partial class GeneratedCodeProfiledSamplesShapeTests
 
         AssertContainsAll(
             sourceBoundaries,
-            ["yield return new ResultRow0(ko3iko.Name, population);", "yield return __musoqShapeRow;"],
+            ["yield return new ResultRow0(ko3iko.Name, population);", "return ComputeShapeRows_compiled_0("],
             SourceBoundariesSimpleSelectWhereFileName
         );
         AssertDoesNotContainAny(
@@ -203,7 +203,7 @@ public sealed partial class GeneratedCodeProfiledSamplesShapeTests
                 "ProfiledOperatorEnumerable<ResultRow0>.Create",
                 "profileRecorder?.GetCurrentOperatorScopeDepth() ?? 0",
                 "yield return new ResultRow0(ko3iko.Name, population);",
-                "yield return __musoqShapeRow;",
+                "return ComputeShapeRows_compiled_0(",
             ],
             FullSimpleSelectWhereFileName
         );
@@ -235,15 +235,18 @@ public sealed partial class GeneratedCodeProfiledSamplesShapeTests
                     "public IEnumerable<Row> RunWithProfile(QueryRunContext queryContext, QueryProfileRecorder profileRecorder)",
                     "private IEnumerable<ResultRow0> ComputeRows_compiled_0(",
                     "ComputeShapeRows_compiled_0(",
-                    "ILogger logger, QueryRunContext queryContext, QueryProfileRecorder profileRecorder",
-                    "foreach (var __musoqShapeRow in",
+                    "ComputeRows_compiled_0_Profiled(QueryRunContext queryContext, QueryProfileRecorder profileRecorder",
+                    "return ComputeShapeRows_compiled_0(",
                     "private sealed class ResultRow0",
                 ],
                 sample.FileName
             );
 
             Assert.IsTrue(
-                Regex.IsMatch(generatedCode, @"yield return (?:__musoqShapeRow;|new ResultRow0\()"),
+                Regex.IsMatch(
+                    generatedCode,
+                    @"(?:return ComputeShapeRows_compiled_0_Profiled\(|return ProfiledOperatorEnumerable<ResultRow0>.Create\()"
+                ),
                 sample.FileName
             );
 
@@ -276,7 +279,7 @@ public sealed partial class GeneratedCodeProfiledSamplesShapeTests
             FullSimpleSelectWhereFileName
         );
         Assert.Contains("yield return new ResultRow0(ko3iko.Name, population);", sample, FullSimpleSelectWhereFileName);
-        Assert.Contains("yield return __musoqShapeRow;", sample, FullSimpleSelectWhereFileName);
+        Assert.Contains("return ComputeShapeRows_compiled_0(", sample, FullSimpleSelectWhereFileName);
         AssertDoesNotContainAny(sample, RetiredHelperPatterns, FullSimpleSelectWhereFileName);
     }
 
@@ -320,7 +323,7 @@ public sealed partial class GeneratedCodeProfiledSamplesShapeTests
         var appendRow = ResolveOperator(
             sample,
             FullSimpleSelectWhereFileName,
-            "AppendShape",
+            "EmitRow",
             "ResultRow0(Name: ko3iko.Name"
         );
         var loop = ResolveOperator(sample, FullSimpleSelectWhereFileName, "ChunkedForEach", "ko3iko in ko3ikoRows");
@@ -362,7 +365,7 @@ public sealed partial class GeneratedCodeProfiledSamplesShapeTests
         var hashAdd = ResolveOperator(sample, InnerJoinFullFileName, "HashAdd", "bHash[b.Id] += b");
         var hashProbe = ResolveOperator(sample, InnerJoinFullFileName, "HashProbe", "bHash[a.Id] -> bHashMatches");
         var matchLoop = ResolveOperator(sample, InnerJoinFullFileName, "ForEach", "b in bHashMatches");
-        var appendRow = ResolveOperator(sample, InnerJoinFullFileName, "AppendShape", "ResultRow0(Name: a.Name");
+        var appendRow = ResolveOperator(sample, InnerJoinFullFileName, "EmitRow", "ResultRow0(Name: a.Name");
 
         AssertContainsAll(
             sample,
@@ -395,7 +398,7 @@ public sealed partial class GeneratedCodeProfiledSamplesShapeTests
         var hashAdd = ResolveOperator(sample, InnerJoinFullFileName, "HashAdd", "bHash[b.Id] += b");
         var hashProbe = ResolveOperator(sample, InnerJoinFullFileName, "HashProbe", "bHash[a.Id] -> bHashMatches");
         var matchLoop = ResolveOperator(sample, InnerJoinFullFileName, "ForEach", "b in bHashMatches");
-        var appendRow = ResolveOperator(sample, InnerJoinFullFileName, "AppendShape", "ResultRow0(Name: a.Name");
+        var appendRow = ResolveOperator(sample, InnerJoinFullFileName, "EmitRow", "ResultRow0(Name: a.Name");
 
         var shapeRowsMethod = ExtractMethod(
             sample,
@@ -482,7 +485,7 @@ public sealed partial class GeneratedCodeProfiledSamplesShapeTests
             [
                 "PhysicalTopOffset [skip 2, take 5] [ko3iko.Population DESC]",
                 "CreateBoundedRecordList [resultOrderRecords: ResultRow0WithSortKeys by Population DESC, skip 2, take 5]",
-                "MaterializeRecordListToShapeRows [resultOrderRecords -> result: ResultShape0 fields 0, 1]",
+                "MaterializeRecordListToShapeRows [resultOrderRecords -> result: ResultRow0 fields 0, 1]",
                 "new EvaluationHelper.SmallBoundedTopRecordList<ResultRow0WithSortKeys>(2, 5, ResultRow0WithSortKeysComparer.Instance)",
             ],
             OrderBySkipTakeFullFileName

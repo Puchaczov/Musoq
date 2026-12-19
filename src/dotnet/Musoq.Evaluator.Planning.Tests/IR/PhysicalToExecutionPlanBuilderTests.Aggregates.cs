@@ -48,15 +48,15 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             string.Empty,
             "  Body",
             "    SourceScan [p: Person] -> pRows",
-            "    CreateShapeRows [result: ResultRow0 from ResultRow0]",
+            "    BeginResult [result: ResultRow0 from ResultRow0]",
             "    CreateSingleKeyAggregateContext [groups: string -> ResultAggregateGroup]",
             "    ChunkedForEach [p in pRows]",
             "      GetOrAddSingleKeyAggregateGroup [group = groups[p.Name] by p.Name; typed: ResultAggregateGroup]",
             "      TypedAggregateSet [Set(group.__agg0, 1)]",
             "    EnsureShapeCapacity [result <- Candidate(result <- groupsToFinalize.Count)]",
             "    ForEach [finalGroup in groupsToFinalize]",
-            "      AppendShape [result <- ResultRow0(Name: finalGroup.p.Name, Count: Count('p.Count'))]",
-            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
+            "      EmitRow [result <- ResultRow0(Name: finalGroup.p.Name, Count: Count('p.Count'))]",
+            "    CompleteResult [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -167,7 +167,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "    ForEach [finalGroup in groupsToFinalize]",
             "      AppendShape [result <- ResultShape0(Name: finalGroup.p.Name, Count: Count('p.Count'))]",
             "    SliceShapeRows [result -> resultSliced, skip 1, take 2; capacity: Candidate(resultSliced <- Min(Max(result.Count - 1, 0), 2))]",
-            "    ReturnRows [resultSliced: ResultRow0 <- ResultShape0]"
+            "    CompleteResult [resultSliced: ResultRow0 <- ResultShape0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -241,7 +241,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
         StringAssert.Contains(planText, "Generated [Statement0Row0]");
         StringAssert.Contains(
             planText,
-            "AppendShape [result <- ResultRow0(Name: pScore.p.Name, Bucket: CASE WHEN (pScore.p.Count > 1) THEN 'Many' ELSE 'One' END)]"
+            "EmitRow [result <- ResultRow0(Name: pScore.p.Name, Bucket: CASE WHEN (pScore.p.Count > 1) THEN 'Many' ELSE 'One' END)]"
         );
     }
 }

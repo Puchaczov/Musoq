@@ -262,10 +262,10 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     private const string StaticSchemaMetadataPattern = "private static readonly IReadOnlyCollection<ISchemaColumn>";
     private static readonly Regex MutableDynamicDictionaryPattern = new(@"\b(?:I)?Dictionary<string, object>");
     private const string ParallelFilterProjectLoopPattern = "ParallelFilterProjectLoop [";
-    private const string ParallelProjectionRowsPattern = "EvaluationHelper.GetParallelProjectionRowsOrEmpty<";
+    private const string ParallelProjectionRowsPattern = "foreach (var __musoqProjectedRow in ";
     private const string ParallelProjectRowsPattern = "TypedProjectionRows.Project";
-    private const string TableParallelProjectRowsPattern = "EvaluationHelper.ProjectRowsParallel<";
-    private const string AddRowsDirectPattern = "QueryRows.FromRowShards(";
+    private const string TableParallelProjectRowsPattern = "EvaluationHelper.ProjectChunkedRowsParallel<";
+    private const string ParallelRowYieldPattern = "yield return __musoqProjectedRow;";
     private const string GeneratedCodeSectionMarker = "// === SyntaxTree:";
     private const string NullableHashJoinKeyPattern = "CreateNullableHashJoinKey(";
     private const string ObjectHashJoinBucketPattern = "Dictionary<object, HashJoinBucket<";

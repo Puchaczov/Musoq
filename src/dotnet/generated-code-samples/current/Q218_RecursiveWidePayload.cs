@@ -127,7 +127,7 @@ ExecutionPlan [compiled]
       AppendShape [result <- ResultShape0(Id: wide.Id, Depth: wide.Depth, A: wide.A, B: wide.B, C: wide.C, D: wide.D, E: wide.E, F: wide.F, Name: wide.Name, Flag: wide.Flag, Amount: wide.Amount, Code: wide.Code)]
     PhaseBoundary [Select]
     SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence]
-    ReturnRows [resultSorted: ResultShape0 from owned buffer result]
+    CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
 // === Generated C# ===
@@ -180,19 +180,20 @@ namespace GeneratedSample_Q218_RecursiveWidePayload
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultShape0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -201,8 +202,7 @@ namespace GeneratedSample_Q218_RecursiveWidePayload
             try
             {
                 var _cteRowResults = new CteRowResults();
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled:cte0", QueryPhase.Begin);
                 try
@@ -351,18 +351,6 @@ namespace GeneratedSample_Q218_RecursiveWidePayload
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
         private readonly struct Cte0Row0
         {
             public Cte0Row0(int Id, int Depth, int A, int B, int C, int D, int E, int F, string Name, bool Flag, decimal? Amount, string Code)
@@ -400,108 +388,6 @@ namespace GeneratedSample_Q218_RecursiveWidePayload
             public List<Cte0Row0> Slot0;
         }
 
-        private sealed class ResultRow0 : Row
-        {
-            public ResultRow0(int __value0, int __value1, int __value2, int __value3, int __value4, int __value5, int __value6, int __value7, string __value8, bool __value9, decimal? __value10, string __value11)
-            {
-                Id = __value0;
-                Depth = __value1;
-                A = __value2;
-                B = __value3;
-                C = __value4;
-                D = __value5;
-                E = __value6;
-                F = __value7;
-                Name = __value8;
-                Flag = __value9;
-                Amount = __value10;
-                Code = __value11;
-            }
-
-            public int A { get; private set; }
-            public decimal? Amount { get; private set; }
-            public int B { get; private set; }
-            public int C { get; private set; }
-            public string Code { get; private set; }
-            public override int Count => 12;
-            public int D { get; private set; }
-            public int Depth { get; private set; }
-            public int E { get; private set; }
-            public int F { get; private set; }
-            public bool Flag { get; private set; }
-            public int Id { get; private set; }
-            public string Name { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Id = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Depth = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.A = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.B = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.D = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    6 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.E = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    7 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.F = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    8 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    9 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.Flag = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool, T>(value)),
-                    10 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Amount = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    11 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Code = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
-
-            public override T GetValue<T>(int columnIndex) => columnIndex switch
-            {
-                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Id),
-                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Depth),
-                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.A),
-                3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.B),
-                4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C),
-                5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.D),
-                6 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.E),
-                7 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.F),
-                8 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name),
-                9 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.Flag),
-                10 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Amount),
-                11 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Code),
-                _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Id" => true,
-                "Depth" => true,
-                "A" => true,
-                "B" => true,
-                "C" => true,
-                "D" => true,
-                "E" => true,
-                "F" => true,
-                "Name" => true,
-                "Flag" => true,
-                "Amount" => true,
-                "Code" => true,
-                _ => false
-
-            };
-            public override void VisitColumns<TVisitor>(ref TVisitor visitor)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Id, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.Depth, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.A, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(3, this.B, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(4, this.C, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(5, this.D, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(6, this.E, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(7, this.F, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(8, this.Name, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(9, this.Flag, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(10, this.Amount, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(11, this.Code, ref visitor);
-            }
-        }
-
         private sealed class ResultShape0 : Row
         {
             public ResultShape0(int Id, int Depth, int A, int B, int C, int D, int E, int F, string Name, bool Flag, decimal? Amount, string Code)
@@ -520,40 +406,20 @@ namespace GeneratedSample_Q218_RecursiveWidePayload
                 this.Code = Code;
             }
 
-            public int A { get; private set; }
-            public decimal? Amount { get; private set; }
-            public int B { get; private set; }
-            public int C { get; private set; }
-            public string Code { get; private set; }
+            public int A { get; }
+            public decimal? Amount { get; }
+            public int B { get; }
+            public int C { get; }
+            public string Code { get; }
             public override int Count => 12;
-            public int D { get; private set; }
-            public int Depth { get; private set; }
-            public int E { get; private set; }
-            public int F { get; private set; }
-            public bool Flag { get; private set; }
-            public int Id { get; private set; }
-            public string Name { get; private set; }
+            public int D { get; }
+            public int Depth { get; }
+            public int E { get; }
+            public int F { get; }
+            public bool Flag { get; }
+            public int Id { get; }
+            public string Name { get; }
             public int __musoqSequence { get; init; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Id = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Depth = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.A = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.B = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.C = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.D = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    6 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.E = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    7 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.F = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    8 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    9 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.Flag = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool, T>(value)),
-                    10 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Amount = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    11 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Code = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -570,23 +436,6 @@ namespace GeneratedSample_Q218_RecursiveWidePayload
                 10 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Amount),
                 11 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Code),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Id" => true,
-                "Depth" => true,
-                "A" => true,
-                "B" => true,
-                "C" => true,
-                "D" => true,
-                "E" => true,
-                "F" => true,
-                "Name" => true,
-                "Flag" => true,
-                "Amount" => true,
-                "Code" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
@@ -613,27 +462,12 @@ namespace GeneratedSample_Q218_RecursiveWidePayload
             }
 
             public override int Count => 1;
-            public int Seed { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Seed = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public int Seed { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
                 0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Seed),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Seed" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

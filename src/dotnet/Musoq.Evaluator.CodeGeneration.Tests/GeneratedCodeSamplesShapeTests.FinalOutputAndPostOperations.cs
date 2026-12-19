@@ -16,7 +16,8 @@ public sealed partial class GeneratedCodeSamplesShapeTests
 
         Assert.DoesNotContain("__musoqFinalShapeRows", sample);
         Assert.Contains("yield return new ResultRow0(", sample);
-        Assert.Contains("yield return __musoqShapeRow;", sample);
+        Assert.Contains("return ComputeShapeRows_compiled_0(", sample);
+        Assert.DoesNotContain("yield return __musoqShapeRow;", sample);
         Assert.DoesNotContain("new ResultShape0(", sample);
         Assert.DoesNotContain("private sealed class ResultShape0", sample);
         Assert.DoesNotContain("new ResultRow0(__musoqShapeRow.", sample);
@@ -30,8 +31,8 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.DoesNotContain("new ResultShape0(", code);
         Assert.DoesNotContain("private sealed class ResultShape0", code);
         Assert.DoesNotContain("new ResultRow0(__musoqShapeRow.", code);
-        Assert.Contains("return new ResultRow0(", code);
-        Assert.Contains("TableProjectionRows.ProjectOptionalRowsSerial", code);
+        Assert.Contains("yield return new ResultRow0(", code);
+        Assert.DoesNotContain("TableProjectionRows.", code);
     }
 
     [TestMethod]

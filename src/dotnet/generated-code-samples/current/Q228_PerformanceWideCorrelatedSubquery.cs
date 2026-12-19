@@ -210,7 +210,7 @@ ExecutionPlan [compiled]
       Let [a_NullableValue: int? = a_sq_1.a.NullableValue]
       AppendShape [result <- ResultShape0(Name: a_Name, ExistsResult: CASE WHEN ApplyExists[Subquery0](a_sq_1.a.Name, a_sq_1.a.City, a_sq_1.a.Country, a_sq_1.a.Population, a_sq_1.a.Month, a_sq_1.a.Money, a_sq_1.a.Id, a_sq_1.a.NullableValue) THEN 'Y' ELSE 'N' END, NotExistsResult: CASE WHEN NOT ApplyExists[Subquery1](a_sq_1.a.Name, a_sq_1.a.City, a_sq_1.a.Country, a_sq_1.a.Population, a_sq_1.a.Month, a_sq_1.a.Money, a_sq_1.a.Id, a_sq_1.a.NullableValue) THEN 'Y' ELSE 'N' END, Lookup: __CorrelatedScalarSubqueryResult(a_sq_1._sq_1._sq_1_value))]
     SortOwnedBuffer [result by Name ASC, stable sequence __musoqSequence]
-    ReturnRows [resultSorted: ResultShape0 from owned buffer result]
+    CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 
   Subquery
 ExecutionPlan [Subquery0]
@@ -231,13 +231,13 @@ ExecutionPlan [Subquery0]
     PhaseBoundary [Begin]
     PhaseBoundary [From]
     SourceScan [b: BasicEntity] -> bRows
-    CreateShapeRows [result: Subquery0ResultRow0 from Subquery0ResultRow0]
+    BeginResult [result: Subquery0ResultRow0 from Subquery0ResultRow0]
     PhaseBoundary [Where]
     PhaseBoundary [Select]
     ChunkedForEach [b in bRows]
       If [((((((((b.Name = __outer0) AND (b.City = __outer1)) AND (b.Country = __outer2)) AND (b.Population = __outer3)) AND (b.Month = __outer4)) AND (b.Money = __outer5)) AND (b.Id = __outer6)) AND (b.NullableValue = __outer7))]
-        AppendShape [result <- Subquery0ResultRow0(__existsValue: 1)]
-    ReturnRows [result: Subquery0ResultRow0 <- Subquery0ResultRow0]
+        EmitRow [result <- Subquery0ResultRow0(__existsValue: 1)]
+    CompleteResult [result: Subquery0ResultRow0 <- Subquery0ResultRow0]
 
   Subquery
 ExecutionPlan [Subquery1]
@@ -258,13 +258,13 @@ ExecutionPlan [Subquery1]
     PhaseBoundary [Begin]
     PhaseBoundary [From]
     SourceScan [b: BasicEntity] -> bRows
-    CreateShapeRows [result: Subquery1ResultRow0 from Subquery1ResultRow0]
+    BeginResult [result: Subquery1ResultRow0 from Subquery1ResultRow0]
     PhaseBoundary [Where]
     PhaseBoundary [Select]
     ChunkedForEach [b in bRows]
       If [((((((((b.Name = __outer0) AND (b.City = __outer1)) AND (b.Country = __outer2)) AND (b.Population = __outer3)) AND (b.Month = __outer4)) AND (b.Money = __outer5)) AND (b.Id = __outer6)) AND (b.NullableValue = __outer7))]
-        AppendShape [result <- Subquery1ResultRow0(__existsValue: 1)]
-    ReturnRows [result: Subquery1ResultRow0 <- Subquery1ResultRow0]
+        EmitRow [result <- Subquery1ResultRow0(__existsValue: 1)]
+    CompleteResult [result: Subquery1ResultRow0 <- Subquery1ResultRow0]
 */
 
 // === Generated C# ===
@@ -344,19 +344,20 @@ namespace GeneratedSample_Q228_PerformanceWideCorrelatedSubquery
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultShape0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -365,8 +366,7 @@ namespace GeneratedSample_Q228_PerformanceWideCorrelatedSubquery
             try
             {
                 var _cteRowResults = new CteRowResults();
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 OnPhaseChanged("compiled", QueryPhase.Select);
@@ -413,18 +413,6 @@ namespace GeneratedSample_Q228_PerformanceWideCorrelatedSubquery
                     OnPhaseChanged("compiled", QueryPhase.End);
                 }
             }
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
@@ -1171,57 +1159,6 @@ namespace GeneratedSample_Q228_PerformanceWideCorrelatedSubquery
             public List<Statement0Row0> Slot1;
         }
 
-        private sealed class ResultRow0 : Row
-        {
-            public ResultRow0(string __value0, string __value1, string __value2, string __value3)
-            {
-                Name = __value0;
-                ExistsResult = __value1;
-                NotExistsResult = __value2;
-                Lookup = __value3;
-            }
-
-            public override int Count => 4;
-            public string ExistsResult { get; private set; }
-            public string Lookup { get; private set; }
-            public string Name { get; private set; }
-            public string NotExistsResult { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.ExistsResult = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.NotExistsResult = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Lookup = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))});
-            }
-
-            public override T GetValue<T>(int columnIndex) => columnIndex switch
-            {
-                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name),
-                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.ExistsResult),
-                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.NotExistsResult),
-                3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Lookup),
-                _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
-            public override bool HasColumn(string name) => name switch
-            {
-                "Name" => true,
-                "ExistsResult" => true,
-                "NotExistsResult" => true,
-                "Lookup" => true,
-                _ => false
-            };
-            public override void VisitColumns<TVisitor>(ref TVisitor visitor)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Name, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.ExistsResult, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.NotExistsResult, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(3, this.Lookup, ref visitor);
-            }
-        }
-
         private sealed class ResultShape0 : Row
         {
             public ResultShape0(string Name, string ExistsResult, string NotExistsResult, string Lookup)
@@ -1233,22 +1170,11 @@ namespace GeneratedSample_Q228_PerformanceWideCorrelatedSubquery
             }
 
             public override int Count => 4;
-            public string ExistsResult { get; private set; }
-            public string Lookup { get; private set; }
-            public string Name { get; private set; }
-            public string NotExistsResult { get; private set; }
+            public string ExistsResult { get; }
+            public string Lookup { get; }
+            public string Name { get; }
+            public string NotExistsResult { get; }
             public int __musoqSequence { get; init; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.ExistsResult = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.NotExistsResult = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Lookup = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))});
-            }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -1257,14 +1183,6 @@ namespace GeneratedSample_Q228_PerformanceWideCorrelatedSubquery
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.NotExistsResult),
                 3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Lookup),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
-            public override bool HasColumn(string name) => name switch
-            {
-                "Name" => true,
-                "ExistsResult" => true,
-                "NotExistsResult" => true,
-                "Lookup" => true,
-                _ => false
-            };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
                 global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Name, ref visitor);
@@ -1308,25 +1226,12 @@ namespace GeneratedSample_Q228_PerformanceWideCorrelatedSubquery
             }
 
             public override int Count => 1;
-            public int __existsValue { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.__existsValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))});
-            }
+            public int __existsValue { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
                 0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.__existsValue),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
-            public override bool HasColumn(string name) => name switch
-            {
-                "__existsValue" => true,
-                _ => false
-            };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
                 global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.__existsValue, ref visitor);
@@ -1341,25 +1246,12 @@ namespace GeneratedSample_Q228_PerformanceWideCorrelatedSubquery
             }
 
             public override int Count => 1;
-            public int __existsValue { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.__existsValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))});
-            }
+            public int __existsValue { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
                 0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.__existsValue),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
-            public override bool HasColumn(string name) => name switch
-            {
-                "__existsValue" => true,
-                _ => false
-            };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
                 global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.__existsValue, ref visitor);

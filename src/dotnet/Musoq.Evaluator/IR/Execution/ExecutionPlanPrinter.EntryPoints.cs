@@ -118,7 +118,8 @@ public static partial class ExecutionPlanPrinter
         string ShapeTypeName,
         IReadOnlyDictionary<string, string> SourceBuffers,
         Musoq.Evaluator.IR.CodeGeneration.OwnedTerminalBuffer? OwnedBuffer,
-        bool ReturnsOwnedRows
+        bool ReturnsOwnedRows,
+        ExecutionResultStream? Stream
     );
 
     private sealed class ExecutionNodePrintReferenceComparer : IEqualityComparer<ExecutionNode>

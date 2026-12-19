@@ -5,6 +5,6 @@ public enum FinalResultSinkKind
     Metadata,
     RowEnumerable,
     TypedSerialEnumerable,
-    TypedParallelShards,
-    GeneratedRowParallelShards,
+    TypedParallelStream,
+    GeneratedRowParallelStream,
 }

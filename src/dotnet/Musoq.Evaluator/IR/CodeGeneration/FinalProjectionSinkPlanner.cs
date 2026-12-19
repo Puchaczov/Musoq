@@ -5,25 +5,44 @@ namespace Musoq.Evaluator.IR.CodeGeneration;
 
 internal static class FinalProjectionSinkPlanner
 {
-    public static FinalProjectionSinkPlans Plan(ExecutionPlan plan, TableViaRowsResultInfo resultInfo)
+    public static FinalProjectionSinkPlans Plan(ExecutionPlan plan, StreamResultInfo resultInfo)
     {
         var output = FinalOutputPlanner.Plan(plan, resultInfo);
-        var tableOutput = FinalOutputPlanner.SelectTableRows(plan, output);
+        var dynamicOutput = FinalOutputPlanner.SelectDynamicRows(plan, output);
         var typedOutput = output;
         if (output.IsSupported && !output.UsesGeneratedRow && HasTypedLibraryWindow(plan))
         {
             typedOutput = output with { RowRepresentation = FinalOutputRowRepresentation.SelectValueShape };
         }
-        var directRows = AnalyzeDirectProjection(plan, resultInfo, FinalProjectionSinkTarget.TableRows);
+        var directRows = AnalyzeDirectProjection(plan, resultInfo, FinalProjectionSinkTarget.DynamicRows);
         var directTyped = AnalyzeDirectProjection(plan, resultInfo, FinalProjectionSinkTarget.TypedRows);
         return new FinalProjectionSinkPlans(
             directRows,
             directTyped,
             AnalyzePostOperations(plan, resultInfo, FinalProjectionSinkTarget.TypedRows),
-            tableOutput,
-            FinalOutputPlanner.SelectStream(plan, tableOutput, directRows),
-            FinalOutputPlanner.SelectStream(plan, typedOutput, directTyped)
+            BindStream(plan, dynamicOutput, directRows),
+            BindStream(plan, typedOutput, directTyped)
         );
+    }
+
+    private static FinalOutputPlan BindStream(
+        ExecutionPlan plan,
+        FinalOutputPlan output,
+        FinalProjectionSinkPlan direct
+    )
+    {
+        var selected = FinalOutputPlanner.SelectStream(plan, output, direct);
+        if (!selected.IsSupported || plan.FinalResult == null)
+            return selected;
+        return selected with
+        {
+            Stream = new ExecutionResultStream(
+                plan.Body,
+                plan.FinalResult,
+                selected.BufferFinalRows,
+                selected.OwnedBuffer?.SourceName
+            ),
+        };
     }
 
     private static bool HasTypedLibraryWindow(ExecutionPlan plan) =>
@@ -39,7 +58,7 @@ internal static class FinalProjectionSinkPlanner
 
     public static FinalProjectionSinkPlan AnalyzeDirectProjection(
         ExecutionPlan plan,
-        TableViaRowsResultInfo resultInfo,
+        StreamResultInfo resultInfo,
         FinalProjectionSinkTarget target
     )
     {
@@ -48,7 +67,7 @@ internal static class FinalProjectionSinkPlanner
 
     public static FinalProjectionSinkPlan AnalyzePostOperations(
         ExecutionPlan plan,
-        TableViaRowsResultInfo resultInfo,
+        StreamResultInfo resultInfo,
         FinalProjectionSinkTarget target
     )
     {

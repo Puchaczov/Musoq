@@ -66,7 +66,7 @@ ExecutionPlan [compiled]
     ForEach [finalGroup in groupsToFinalize]
       AppendShape [result <- ResultShape0(City: finalGroup.City, Jan_Sales: ko3iko.Sum(ko3iko.Money) filter (where ko3iko.Month = 'Jan'), Jan_Orders: ko3iko.Count(*) filter (where ko3iko.Month = 'Jan'), Feb_Sales: ko3iko.Sum(ko3iko.Money) filter (where ko3iko.Month = 'Feb'), Feb_Orders: ko3iko.Count(*) filter (where ko3iko.Month = 'Feb'))]
     SortOwnedBuffer [result by City ASC, stable sequence __musoqSequence]
-    ReturnRows [resultSorted: ResultShape0 from owned buffer result]
+    CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
 // === Generated C# ===
@@ -113,19 +113,20 @@ namespace GeneratedSample_Q163_PivotMultipleMeasures
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultShape0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -133,8 +134,7 @@ namespace GeneratedSample_Q163_PivotMultipleMeasures
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 var __ko3ikoSchema = provider.GetSchema("#A");
@@ -224,18 +224,6 @@ namespace GeneratedSample_Q163_PivotMultipleMeasures
                     OnPhaseChanged("compiled", QueryPhase.End);
                 }
             }
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
@@ -330,66 +318,6 @@ namespace GeneratedSample_Q163_PivotMultipleMeasures
             }
         }
 
-        private sealed class ResultRow0 : Row
-        {
-            public ResultRow0(string __value0, decimal? __value1, long __value2, decimal? __value3, long __value4)
-            {
-                City = __value0;
-                Jan_Sales = __value1;
-                Jan_Orders = __value2;
-                Feb_Sales = __value3;
-                Feb_Orders = __value4;
-            }
-
-            public string City { get; private set; }
-            public override int Count => 5;
-            public long Feb_Orders { get; private set; }
-            public decimal? Feb_Sales { get; private set; }
-            public long Jan_Orders { get; private set; }
-            public decimal? Jan_Sales { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.City = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Jan_Sales = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Jan_Orders = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Feb_Sales = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Feb_Orders = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
-
-            public override T GetValue<T>(int columnIndex) => columnIndex switch
-            {
-                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.City),
-                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Jan_Sales),
-                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Jan_Orders),
-                3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Feb_Sales),
-                4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Feb_Orders),
-                _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "City" => true,
-                "Jan_Sales" => true,
-                "Jan_Orders" => true,
-                "Feb_Sales" => true,
-                "Feb_Orders" => true,
-                _ => false
-
-            };
-            public override void VisitColumns<TVisitor>(ref TVisitor visitor)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.City, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.Jan_Sales, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.Jan_Orders, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(3, this.Feb_Sales, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(4, this.Feb_Orders, ref visitor);
-            }
-        }
-
         private sealed class ResultShape0 : Row
         {
             public ResultShape0(string City, decimal? Jan_Sales, long Jan_Orders, decimal? Feb_Sales, long Feb_Orders)
@@ -401,26 +329,13 @@ namespace GeneratedSample_Q163_PivotMultipleMeasures
                 this.Feb_Orders = Feb_Orders;
             }
 
-            public string City { get; private set; }
+            public string City { get; }
             public override int Count => 5;
-            public long Feb_Orders { get; private set; }
-            public decimal? Feb_Sales { get; private set; }
-            public long Jan_Orders { get; private set; }
-            public decimal? Jan_Sales { get; private set; }
+            public long Feb_Orders { get; }
+            public decimal? Feb_Sales { get; }
+            public long Jan_Orders { get; }
+            public decimal? Jan_Sales { get; }
             public int __musoqSequence { get; init; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.City = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Jan_Sales = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Jan_Orders = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Feb_Sales = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Feb_Orders = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -430,16 +345,6 @@ namespace GeneratedSample_Q163_PivotMultipleMeasures
                 3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Feb_Sales),
                 4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Feb_Orders),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "City" => true,
-                "Jan_Sales" => true,
-                "Jan_Orders" => true,
-                "Feb_Sales" => true,
-                "Feb_Orders" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

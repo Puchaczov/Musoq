@@ -101,10 +101,10 @@ internal static class SubqueryExecutionLowering
 
     private static bool SupportsScalarStream(ExecutionPlan plan)
     {
-        if (!TableViaRowsResultInfoResolver.TryResolveRenderPlan(plan, out var renderPlan))
+        if (!StreamResultInfoResolver.TryResolveRenderPlan(plan, out var renderPlan))
             return false;
 
-        var output = renderPlan.FinalSinkPlans.TableOutput;
+        var output = renderPlan.FinalSinkPlans.StreamOutput;
         if (!output.IsSupported || output.BufferFinalRows || output.OwnedBuffer is not null)
             return false;
 

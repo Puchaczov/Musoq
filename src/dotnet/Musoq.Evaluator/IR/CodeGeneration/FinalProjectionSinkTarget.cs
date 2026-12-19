@@ -2,6 +2,6 @@ namespace Musoq.Evaluator.IR.CodeGeneration;
 
 internal enum FinalProjectionSinkTarget
 {
-    TableRows,
+    DynamicRows,
     TypedRows,
 }

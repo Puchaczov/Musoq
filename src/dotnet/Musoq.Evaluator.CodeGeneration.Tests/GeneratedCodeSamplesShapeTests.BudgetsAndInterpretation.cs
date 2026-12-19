@@ -147,7 +147,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
 
         Assert.Contains("CreateKeySet [distinctKeys: ValueTuple<string, string>]", sample.Content);
         Assert.Contains("If [Add((city, country))]", sample.Content);
-        Assert.Contains("AppendShape [result <- ResultRow0(City: city, Country: country)]", sample.Content);
+        Assert.Contains("EmitRow [result <- ResultRow0(City: city, Country: country)]", sample.Content);
         Assert.Contains("var distinctKeys = new HashSet<ValueTuple<string, string>>();", sample.Content);
         Assert.Contains("if ((bool)distinctKeys.Add((city, country)))", sample.Content);
         Assert.IsFalse(sample.Content.Contains("AggregateGroup [ResultAggregateGroup", StringComparison.Ordinal));
@@ -267,9 +267,9 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.IsFalse(intersect.Contains(".AddUnchecked(", StringComparison.Ordinal));
         Assert.IsFalse(intersect.Contains("Intersect(left, right", StringComparison.Ordinal));
 
-        Assert.Contains("CreateShapeRows [result: ResultRow0 from ResultRow0]", unionAll);
-        Assert.Contains("AppendShape [result <- ResultRow0(Name: ko3iko.Name)]", unionAll);
-        Assert.Contains("AppendShape [result <- ResultRow0(Name: vo04qt.Name)]", unionAll);
+        Assert.Contains("BeginResult [result: ResultRow0 from ResultRow0]", unionAll);
+        Assert.Contains("EmitRow [result <- ResultRow0(Name: ko3iko.Name)]", unionAll);
+        Assert.Contains("EmitRow [result <- ResultRow0(Name: vo04qt.Name)]", unionAll);
         Assert.Contains("yield return new ResultRow0(ko3iko.Name);", unionAll);
         Assert.Contains("yield return new ResultRow0(vo04qt.Name);", unionAll);
         Assert.IsFalse(unionAll.Contains(".AddUnchecked(", StringComparison.Ordinal));

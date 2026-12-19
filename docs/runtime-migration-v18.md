@@ -20,7 +20,7 @@
 | `Row`, `Column` | `Musoq.Evaluator.Tables` | `Musoq.Runtime.Tables` |
 | `QueryExecutionException`, `ScriptParameterBindingException` | `Musoq.Evaluator.Exceptions` | `Musoq.Runtime.Exceptions` |
 | Execution helpers such as `TableProjectionRows` | `Musoq.Evaluator.Helpers` | `Musoq.Runtime.Helpers` |
-| Row enumeration helpers such as `QueryEnumerable<T>` | `Musoq.Evaluator.Runtime` | `Musoq.Runtime` |
+| Row stream contract `IQueryRows<T>` | `Musoq.Evaluator.Runtime` | `Musoq.Runtime` |
 | Execution profiling types such as `QueryProfileRecorder` | `Musoq.Evaluator.Diagnostics` | `Musoq.Runtime.Diagnostics` |
 | Roslyn reference services such as `MetadataReferenceCache` | `Musoq.Evaluator.Runtime` | `Musoq.Evaluator.CompilerServices` |
 
@@ -72,6 +72,28 @@ A provider can prepare a whole chunk at once. Ordering, grouping and windowing
 may require a complete input or partition before a result is available.
 A join can build an index first, and a reused common table expression may
 need storage. Account for these operations when estimating memory and latency.
+
+### Plan for early termination
+
+A direct serial projection reads until it finds a match. Calling `First()`
+can still scan every input row if the last row is the first match. For an
+eligible parallel projection, the first match is produced inline. Continuing
+the enumeration can start bounded work on later rows. Results stay in input
+order. Breaking out disposes the reader and stops further scheduling. Work
+already started can finish, so a ten-row response may read more than ten
+source rows. Provider chunk sizes also affect the amount read ahead.
+
+Use `RowsKind` on a typed inspection result to distinguish `DirectRows`,
+`OrderedParallelRows` and `BufferedRows`. Use `BuffersFinalRows` to check
+for a separate result buffer. A direct output can still wait for an upstream
+sort or a group to finish. Inspect those operators when diagnosing first-row
+latency. If your application matched the former `MaterializedTableRows` or
+`RequiresComputeTableMethod` members, update those checks and rebuild it.
+
+Use the public result interfaces for host integrations. Remove uses of
+`QueryEnumerable<T>`, `QueryRows.FromShards`, `QueryRows.FromRowShards` and
+the eager typed shard helpers. Keep any application-specific collection or
+indexing at the consumer boundary.
 
 ### Use a typed projection
 
@@ -180,8 +202,12 @@ or Parser reference for this negotiation.
 ## Rebuild stored queries
 
 Keep the original SQL, schema inputs, options and typed output contracts. Invalidate
-old caches and regenerate ordinary artifacts in format 8 and typed artifacts in version 6.
+old caches and regenerate ordinary artifacts in format 9 and typed artifacts in version 7.
 This includes queries built with earlier local 18.0.0-alpha.1 binaries.
+A host holding format 8 or typed version 6 artifacts must rebuild both sets.
+Replace generated assemblies and the execution-only host together. Test one
+ordinary query and one typed query with the deployed runtime before switching
+the active cache.
 Use `InstanceCreator` in Converter for compilation and loading. A version mismatch
 requires recompilation. Changing an old artifact's version field leaves its old
 assembly references intact.

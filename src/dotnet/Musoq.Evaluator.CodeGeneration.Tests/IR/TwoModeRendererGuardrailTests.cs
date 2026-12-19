@@ -12,7 +12,7 @@ public sealed class TwoModeRendererGuardrailTests
     {
         var rendererRoot = FindRendererRoot();
         var typedDirect = File.ReadAllText(Path.Combine(rendererRoot, "CSharpRenderer.TypedDirectProjection.cs"));
-        var tableDirect = File.ReadAllText(Path.Combine(rendererRoot, "CSharpRenderer.TableDirectProjection.cs"));
+        var tableDirect = File.ReadAllText(Path.Combine(rendererRoot, "CSharpRenderer.DynamicDirectProjection.cs"));
         var typedPost = File.ReadAllText(Path.Combine(rendererRoot, "CSharpRenderer.TypedPostOperations.cs"));
         var finalRows = File.ReadAllText(Path.Combine(rendererRoot, "CSharpRenderer.FinalSinkRows.cs"));
         var setup = File.ReadAllText(Path.Combine(rendererRoot, "CSharpRenderer.FinalSinkSetup.cs"));
@@ -25,8 +25,11 @@ public sealed class TwoModeRendererGuardrailTests
         StringAssert.Contains(invocations, "FinalProjectionInvocationSpec");
         StringAssert.Contains(typedDirect, "CreateFinalProjectionInvocation");
         StringAssert.Contains(finalRows, "CreateFinalProjectionInvocation");
-        StringAssert.Contains(typedDirect, "CreateQueryRowsShardInvocation");
-        StringAssert.Contains(finalRows, "CreateQueryRowsShardInvocation");
+        StringAssert.Contains(typedDirect, "CreateProjectValuesChunkedParallelInvocation");
+        StringAssert.Contains(tableDirect, "CreateTableRowsChunkedParallelExpression");
+        StringAssert.Contains(typedPost, "CreateTableRowsChunkedParallelExpression");
+        StringAssert.Contains(setup, "CreateParallelSourceChunks");
+        Assert.DoesNotContain("CreateQueryRowsShardInvocation", invocations);
         Assert.IsFalse(typedDirect.Contains("RenderSourceScanForTypedSink", StringComparison.Ordinal));
         Assert.IsFalse(tableDirect.Contains("RenderSourceScanForTypedSink", StringComparison.Ordinal));
         Assert.IsFalse(typedPost.Contains("RenderSourceScanForTypedSink", StringComparison.Ordinal));

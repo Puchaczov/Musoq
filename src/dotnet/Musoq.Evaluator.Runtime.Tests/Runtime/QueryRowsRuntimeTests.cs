@@ -123,34 +123,34 @@ public sealed class QueryRowsRuntimeTests
     }
 
     [TestMethod]
-    public void QueryShardedEnumerable_ShouldExposeCountAndDeterministicOrder()
+    public void ChunkedStream_ShouldRespectSegmentLengthsAndOrder()
     {
-        var rows = QueryRows.FromShards([
-            new ValueShard<int>([1, 2, 99], 2),
-            ValueShard<int>.Empty,
-            new ValueShard<int>([3, 4], 2),
-        ]);
-
-        Assert.AreEqual(4, rows.Count);
-        Assert.AreEqual(3, rows.ShardCount);
-        CollectionAssert.AreEqual(new[] { 1, 2, 3, 4 }, rows.ToArray());
+        IReadOnlyList<int>[] chunks = [new ArraySegment<int>([1, 2, 99], 0, 2), Array.Empty<int>(), new[] { 3, 4 }];
+        var rows = TypedProjectionRows
+            .ProjectChunkedValuesParallel(chunks, 2, static _ => true, static item => item, CancellationToken.None)
+            .ToArray();
+        Assert.AreEqual(4, rows.Length);
+        Assert.AreEqual(3, chunks.Length);
+        CollectionAssert.AreEqual(new[] { 1, 2, 3, 4 }, rows);
     }
 
     [TestMethod]
-    public void QueryRowShardedEnumerable_ShouldExposeCountAndPreserveShardOrder()
+    public void RowShards_ShouldExposeCountAndPreserveShardOrder()
     {
-        var rows = QueryRows.FromRowShards([
+        RowShard<TestRow>[] shards =
+        [
             new RowShard<TestRow>([new TestRow("a"), new TestRow("b"), new TestRow("unused")], 2),
             RowShard<TestRow>.Empty,
             new RowShard<TestRow>([new TestRow("c")], 1),
-        ]);
+        ];
+        var rows = shards.SelectMany(static shard => shard).ToArray();
         var table = new Table("result", [new Column("Value", typeof(string), 0)]);
 
         foreach (var row in rows)
             table.Add(row);
 
-        Assert.AreEqual(3, rows.Count);
-        Assert.AreEqual(3, rows.ShardCount);
+        Assert.AreEqual(3, rows.Length);
+        Assert.AreEqual(3, shards.Length);
         CollectionAssert.AreEqual(
             new[] { "a", "b", "c" },
             rows.Select(static row => (string)row.ReadValue(0)).ToArray()

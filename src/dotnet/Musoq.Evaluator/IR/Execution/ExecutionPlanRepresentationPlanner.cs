@@ -58,6 +58,7 @@ internal static class ExecutionPlanRepresentationPlanner
                         )
                         {
                             NumericConsumer = numeric,
+                            OrderedRows = pair.Value.OrderedRows,
                         };
                     })
                     .ToArray();

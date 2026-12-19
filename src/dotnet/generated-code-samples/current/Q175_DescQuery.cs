@@ -69,7 +69,6 @@ namespace GeneratedSample_Q175_DescQuery
             QueryProgressEventHandler OnQueryProgress = QueryProgress;
             var __musoqProgressContext = OnQueryProgress == null ? null : new QueryRunContext(token, queryProgress: OnQueryProgress, sender: this, queryId: "compiled");
             Action<string, QueryPhase> OnPhaseChanged = this.OnPhaseChanged;
-            var __musoqExecutionState = ExecutionState.Capture(TypedParameters);
             OnPhaseChanged("compiled", QueryPhase.Begin);
             try
             {

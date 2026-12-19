@@ -95,7 +95,7 @@ public sealed partial class ExecutionCSharpRendererTests
                 finalResult.Shape.Fields,
                 outputPlan: FinalOutputPlanner.Plan(
                     plan,
-                    new TableViaRowsResultInfo(
+                    new StreamResultInfo(
                         finalResult.TableName,
                         finalResult.Shape.TypeName,
                         finalResult.Shape.TypeName,
@@ -105,6 +105,7 @@ public sealed partial class ExecutionCSharpRendererTests
                 ) with
                 {
                     BufferFinalRows = true,
+                    Stream = new ExecutionResultStream(plan.Body, finalResult, bufferRows: true, ownedBuffer: null),
                 }
             )
             .NormalizeWhitespace()
@@ -137,7 +138,7 @@ public sealed partial class ExecutionCSharpRendererTests
                 finalResult.Shape.Fields,
                 outputPlan: FinalOutputPlanner.Plan(
                     plan,
-                    new TableViaRowsResultInfo(
+                    new StreamResultInfo(
                         finalResult.TableName,
                         finalResult.Shape.TypeName,
                         finalResult.Shape.TypeName,
@@ -147,6 +148,7 @@ public sealed partial class ExecutionCSharpRendererTests
                 ) with
                 {
                     BufferFinalRows = true,
+                    Stream = new ExecutionResultStream(plan.Body, finalResult, bufferRows: true, ownedBuffer: null),
                 }
             )
             .NormalizeWhitespace()

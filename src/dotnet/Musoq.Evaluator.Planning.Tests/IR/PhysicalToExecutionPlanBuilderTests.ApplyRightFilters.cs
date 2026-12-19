@@ -49,18 +49,18 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             string.Empty,
             "  Body",
             "    SourceScan [p: Person] -> pRows",
-            "    CreateShapeRows [result: ResultRow0 from ResultRow0]",
+            "    BeginResult [result: ResultRow0 from ResultRow0]",
             "    ChunkedForEach [p in pRows]",
             "      SourceScan [o: Order] -> oRows",
             "      Let [oHasMatch: bool = FALSE]",
             "      ChunkedForEach [o in oRows]",
             "        Assign [oHasMatch = TRUE]",
             "        If [(o.Description = 'paid')]",
-            "          AppendShape [result <- ResultRow0(Name: p.Name, Description: o.Description)]",
+            "          EmitRow [result <- ResultRow0(Name: p.Name, Description: o.Description)]",
             "      If [NOT oHasMatch]",
             "        If [FALSE]",
-            "          AppendShape [result <- ResultRow0(Name: p.Name, Description: NULL)]",
-            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
+            "          EmitRow [result <- ResultRow0(Name: p.Name, Description: NULL)]",
+            "    CompleteResult [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -116,18 +116,18 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             string.Empty,
             "  Body",
             "    SourceScan [p: Person] -> pRows",
-            "    CreateShapeRows [result: ResultRow0 from ResultRow0]",
+            "    BeginResult [result: ResultRow0 from ResultRow0]",
             "    ChunkedForEach [p in pRows]",
             "      SourceScan [o: Order] -> oRows",
             "      Let [oHasMatch: bool = FALSE]",
             "      ChunkedForEach [o in oRows]",
             "        Assign [oHasMatch = TRUE]",
             "        If [((p.Name = 'Ada') OR (o.Description = 'paid'))]",
-            "          AppendShape [result <- ResultRow0(Name: p.Name, Description: o.Description)]",
+            "          EmitRow [result <- ResultRow0(Name: p.Name, Description: o.Description)]",
             "      If [NOT oHasMatch]",
             "        If [(((p.Name = 'Ada') OR NULL) = TRUE)]",
-            "          AppendShape [result <- ResultRow0(Name: p.Name, Description: NULL)]",
-            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
+            "          EmitRow [result <- ResultRow0(Name: p.Name, Description: NULL)]",
+            "    CompleteResult [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -171,18 +171,18 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             string.Empty,
             "  Body",
             "    SourceScan [p: Person] -> pRows",
-            "    CreateShapeRows [result: ResultRow0 from ResultRow0]",
+            "    BeginResult [result: ResultRow0 from ResultRow0]",
             "    ChunkedForEach [p in pRows]",
             "      SourceScan [o: Order] -> oRows",
             "      Let [oHasMatch: bool = FALSE]",
             "      ChunkedForEach [o in oRows]",
             "        Assign [oHasMatch = TRUE]",
             "        If [o.Description IS NULL]",
-            "          AppendShape [result <- ResultRow0(Name: p.Name, Description: o.Description)]",
+            "          EmitRow [result <- ResultRow0(Name: p.Name, Description: o.Description)]",
             "      If [NOT oHasMatch]",
             "        If [TRUE]",
-            "          AppendShape [result <- ResultRow0(Name: p.Name, Description: NULL)]",
-            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
+            "          EmitRow [result <- ResultRow0(Name: p.Name, Description: NULL)]",
+            "    CompleteResult [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -248,18 +248,18 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             string.Empty,
             "  Body",
             "    SourceScan [p: Person] -> pRows",
-            "    CreateShapeRows [result: ResultRow0 from ResultRow0]",
+            "    BeginResult [result: ResultRow0 from ResultRow0]",
             "    ChunkedForEach [p in pRows]",
             "      SourceScan [o: Order] -> oRows",
             "      Let [oHasMatch: bool = FALSE]",
             "      ChunkedForEach [o in oRows]",
             "        Assign [oHasMatch = TRUE]",
             "        If [(o.PersonAge BETWEEN 18 AND 30 OR (o.Description LIKE 'p%' OR o.Description IN ('paid')))]",
-            "          AppendShape [result <- ResultRow0(Name: p.Name, Description: o.Description)]",
+            "          EmitRow [result <- ResultRow0(Name: p.Name, Description: o.Description)]",
             "      If [NOT oHasMatch]",
             "        If [((NULL OR (FALSE OR NULL IN ('paid'))) = TRUE)]",
-            "          AppendShape [result <- ResultRow0(Name: p.Name, Description: NULL)]",
-            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
+            "          EmitRow [result <- ResultRow0(Name: p.Name, Description: NULL)]",
+            "    CompleteResult [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));

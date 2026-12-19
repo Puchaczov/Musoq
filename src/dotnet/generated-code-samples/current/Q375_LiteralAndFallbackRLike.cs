@@ -47,7 +47,7 @@ ExecutionPlan [compiled]
       AppendRecord [resultOrderRecords <- ResultRow0WithSortKeys(Name: name, IsExact: STRING_MATCH(name, pattern='\AAlex\z', needle='Alex', kind=Exact, comparison=Ordinal, strategy=direct-ordinal, anchors=StartAndEnd, literal-span=2:4, fallback=none), UsesRegex: PREPARED_RLIKE(name, __rlikeMatcher0))]
     OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by Name ASC]
     TransferOwnedRows [resultOrderRecords -> result: ResultRow0WithSortKeys]
-    ReturnRows [result: ResultRow0WithSortKeys from owned buffer resultOrderRecords]
+    CompleteResult [result: ResultRow0WithSortKeys from owned buffer resultOrderRecords]
 */
 
 // === Generated C# ===
@@ -92,19 +92,20 @@ namespace GeneratedSample_Q375_LiteralAndFallbackRLike
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0WithSortKeys> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0WithSortKeys> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0WithSortKeys> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0WithSortKeys> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -112,8 +113,7 @@ namespace GeneratedSample_Q375_LiteralAndFallbackRLike
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 Musoq.Runtime.PreparedRLikeMatcher __rlikeMatcher0 = Operators.PrepareRLike("^[A-Z]", TimeSpan.FromTicks(20000000L));
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
@@ -207,66 +207,6 @@ namespace GeneratedSample_Q375_LiteralAndFallbackRLike
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
-        private sealed class ResultRow0 : Row
-        {
-            public ResultRow0(string __value0, bool __value1, bool __value2)
-            {
-                Name = __value0;
-                IsExact = __value1;
-                UsesRegex = __value2;
-            }
-
-            public override int Count => 3;
-            public bool IsExact { get; private set; }
-            public string Name { get; private set; }
-            public bool UsesRegex { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.IsExact = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.UsesRegex = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
-
-            public override T GetValue<T>(int columnIndex) => columnIndex switch
-            {
-                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name),
-                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.IsExact),
-                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.UsesRegex),
-                _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Name" => true,
-                "IsExact" => true,
-                "UsesRegex" => true,
-                _ => false
-
-            };
-            public override void VisitColumns<TVisitor>(ref TVisitor visitor)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Name, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.IsExact, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.UsesRegex, ref visitor);
-            }
-        }
-
         private sealed class ResultRow0WithSortKeys : Row
         {
             public ResultRow0WithSortKeys(string Name, bool IsExact, bool UsesRegex, int __ordinal)
@@ -278,21 +218,10 @@ namespace GeneratedSample_Q375_LiteralAndFallbackRLike
             }
 
             public override int Count => 3;
-            public bool IsExact { get; private set; }
-            public string Name { get; private set; }
-            public bool UsesRegex { get; private set; }
-            public int __ordinal { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.IsExact = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.UsesRegex = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public bool IsExact { get; }
+            public string Name { get; }
+            public bool UsesRegex { get; }
+            public int __ordinal { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -300,14 +229,6 @@ namespace GeneratedSample_Q375_LiteralAndFallbackRLike
                 1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.IsExact),
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.UsesRegex),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Name" => true,
-                "IsExact" => true,
-                "UsesRegex" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

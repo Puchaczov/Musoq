@@ -39,15 +39,15 @@ ExecutionPlan [compiled]
     Let [__rlikeMatcher1: PreparedRLikeMatcher = PREPARE_RLIKE('^$', strategy=regex, anchors=none, literal-span=none, fallback=RegexMetacharacter)]
     PhaseBoundary [From]
     SourceScan [ko3iko: BasicEntity] -> ko3ikoRows
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     PhaseBoundary [Where]
     PhaseBoundary [Select]
     ChunkedForEach [ko3iko in ko3ikoRows]
       Let [name: string = ko3iko.Name]
       Let [city: string = ko3iko.City]
       If [((STRING_MATCH(name, pattern='%a%', needle='a', kind=Contains, comparison=LikeIgnoreCase) OR STRING_MATCH(city, pattern='%a%', needle='a', kind=Contains, comparison=LikeIgnoreCase)) AND (NOT STRING_MATCH(name, pattern='%z%', needle='z', kind=Contains, comparison=LikeIgnoreCase) AND NOT STRING_MATCH(city, pattern='%z%', needle='z', kind=Contains, comparison=LikeIgnoreCase)))]
-        AppendShape [result <- ResultRow0(Name: name, IsLike: STRING_MATCH(name, pattern='A%', needle='A', kind=Prefix, comparison=LikeIgnoreCase), IsNotLike: NOT STRING_MATCH(name, pattern='Z%', needle='Z', kind=Prefix, comparison=LikeIgnoreCase), IsRlike: PREPARED_RLIKE(name, __rlikeMatcher0), IsNotRlike: NOT PREPARED_RLIKE(name, __rlikeMatcher1))]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+        EmitRow [result <- ResultRow0(Name: name, IsLike: STRING_MATCH(name, pattern='A%', needle='A', kind=Prefix, comparison=LikeIgnoreCase), IsNotLike: NOT STRING_MATCH(name, pattern='Z%', needle='Z', kind=Prefix, comparison=LikeIgnoreCase), IsRlike: PREPARED_RLIKE(name, __rlikeMatcher0), IsNotRlike: NOT PREPARED_RLIKE(name, __rlikeMatcher1))]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -94,19 +94,20 @@ namespace GeneratedSample_Q269_SpecCorePatternPredicates
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -114,8 +115,7 @@ namespace GeneratedSample_Q269_SpecCorePatternPredicates
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 Musoq.Runtime.PreparedRLikeMatcher __rlikeMatcher0 = Operators.PrepareRLike("^[A-Z]", TimeSpan.FromTicks(20000000L));
                 Musoq.Runtime.PreparedRLikeMatcher __rlikeMatcher1 = Operators.PrepareRLike("^$", TimeSpan.FromTicks(20000000L));
                 OnPhaseChanged("compiled", QueryPhase.Begin);
@@ -204,18 +204,6 @@ namespace GeneratedSample_Q269_SpecCorePatternPredicates
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
         private sealed class ResultRow0 : Row
         {
             public ResultRow0(string __value0, bool __value1, bool __value2, bool __value3, bool __value4)
@@ -228,24 +216,11 @@ namespace GeneratedSample_Q269_SpecCorePatternPredicates
             }
 
             public override int Count => 5;
-            public bool IsLike { get; private set; }
-            public bool IsNotLike { get; private set; }
-            public bool IsNotRlike { get; private set; }
-            public bool IsRlike { get; private set; }
-            public string Name { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.IsLike = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.IsNotLike = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.IsRlike = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool, T>(value)),
-                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.IsNotRlike = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public bool IsLike { get; }
+            public bool IsNotLike { get; }
+            public bool IsNotRlike { get; }
+            public bool IsRlike { get; }
+            public string Name { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -255,16 +230,6 @@ namespace GeneratedSample_Q269_SpecCorePatternPredicates
                 3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.IsRlike),
                 4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.IsNotRlike),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Name" => true,
-                "IsLike" => true,
-                "IsNotLike" => true,
-                "IsRlike" => true,
-                "IsNotRlike" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

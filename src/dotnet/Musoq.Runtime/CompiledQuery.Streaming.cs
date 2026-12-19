@@ -35,11 +35,11 @@ public partial class CompiledQuery
         if (description != null)
             return new QueryResult<IReadOnlyRow>(
                 description.Columns,
-                () => OpenReader(description, static (rows, _) => rows, context)
+                OpenReader(description, static (rows, _) => rows, context)
             );
         return new QueryResult<IReadOnlyRow>(
             stream.ResultColumns,
-            () => OpenReader(stream, static (entry, run) => entry.Stream(run), context)
+            OpenReader(stream, static (entry, run) => entry.Stream(run), context)
         );
     }
 
@@ -81,7 +81,7 @@ public partial class CompiledQuery
         {
             if (description != null)
                 return AsyncQueryResult<IReadOnlyRow>.Inline(description);
-            var run = (context with { CancellationToken = linked }).ToRunContext();
+            var run = context.ToRunContext(linked);
             var asyncRows = (stream as IAsyncStreamRunnable<IReadOnlyRow>)?.StreamAsync(run);
             return asyncRows?.GetAsyncEnumerator(linked) ?? AsyncQueryResult<IReadOnlyRow>.Inline(stream.Stream(run));
         }
@@ -127,31 +127,12 @@ public partial class CompiledQuery
         QueryExecutionContext context
     )
     {
-        context.CancellationToken.ThrowIfCancellationRequested();
-        AcquireReader();
-
-        CancellationTokenSource? cancellation = null;
-        try
-        {
-            cancellation = CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken);
-            var run = context with { CancellationToken = cancellation.Token };
-            var rows = stream(state, run.ToRunContext());
-            var scope = new QueryRowsScope<T>(rows, cancellation, null, null, null, ReleaseReader);
-            return new QueryRowsEnumerator<T>(rows.GetEnumerator(), scope);
-        }
-        catch (Exception exception)
-        {
-            cancellation?.Dispose();
-            try
-            {
-                ReleaseReader();
-            }
-            catch (Exception cleanup)
-            {
-                exception.Data["RowEnumeration.ReleaseReader"] = cleanup;
-            }
-            throw ExecutionFailureConverter.Convert("RowEnumeration", exception);
-        }
+        return new QueryRowsEnumerator<T>(
+            token => stream(state, context.ToRunContext(token)).GetEnumerator(),
+            context.CancellationToken,
+            AcquireReader,
+            ReleaseReader
+        );
     }
 
     private void ReleaseReader()

@@ -13,8 +13,8 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("rename (Name as EntityName, Population as WeightedPopulation)", sample.Content);
         Assert.Contains("new Column(\"EntityName\", typeof(string), 0)", sample.Content);
         Assert.Contains("new Column(\"WeightedPopulation\", typeof(decimal), 3)", sample.Content);
-        Assert.Contains("public string EntityName { get; private set; }", sample.Content);
-        Assert.Contains("public decimal WeightedPopulation { get; private set; }", sample.Content);
+        Assert.Contains("public string EntityName { get; }", sample.Content);
+        Assert.Contains("public decimal WeightedPopulation { get; }", sample.Content);
         Assert.IsFalse(sample.Content.Contains("System.Reflection", StringComparison.Ordinal), sample.FileName);
         Assert.IsFalse(sample.Content.Contains(GetColumnValuePattern, StringComparison.Ordinal), sample.FileName);
         Assert.IsFalse(sample.Content.Contains(ObjectResolverPattern, StringComparison.Ordinal), sample.FileName);

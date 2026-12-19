@@ -8,7 +8,7 @@ internal static class FinalProjectionPostOperationAnalyzer
 {
     public static FinalProjectionSinkPlan Analyze(
         ExecutionPlan plan,
-        TableViaRowsResultInfo resultInfo,
+        StreamResultInfo resultInfo,
         FinalProjectionSinkTarget target
     )
     {

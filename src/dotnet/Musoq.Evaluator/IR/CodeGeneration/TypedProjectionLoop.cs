@@ -10,7 +10,7 @@ internal sealed record TypedProjectionLoop(
     bool CanUseParallel,
     int Threshold,
     int MaxDegreeOfParallelism,
+    ExecutionBlock Body,
     ExecutionBlock? OptionalProjectionBody = null,
-    ExecutionBlock? SerialProjectionBody = null,
-    ExecutionBlock? AsyncProjectionBody = null
+    ExecutionBlock? SerialProjectionBody = null
 );

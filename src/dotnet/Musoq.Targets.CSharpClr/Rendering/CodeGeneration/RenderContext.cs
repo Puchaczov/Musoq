@@ -38,7 +38,7 @@ public sealed class RenderContext
 
     public bool IsMetadataOnly { get; }
 
-    public TableViaRowsResultInfo? TableViaRowsResult { get; private set; }
+    public StreamResultInfo? StreamResult { get; private set; }
 
     public RenderContext(SyntaxGenerator generator, RenderContextOptions? options = null)
     {
@@ -89,8 +89,8 @@ public sealed class RenderContext
         _classMembers.Add(member);
     }
 
-    public void SetTableViaRowsResult(TableViaRowsResultInfo result)
+    public void SetStreamResult(StreamResultInfo result)
     {
-        TableViaRowsResult = result ?? throw new ArgumentNullException(nameof(result));
+        StreamResult = result ?? throw new ArgumentNullException(nameof(result));
     }
 }

@@ -52,16 +52,16 @@ ExecutionPlan [compiled]
     PhaseBoundary [Select]
     SourceScan [d: NamedDatasourceSampleEntity] -> dRows
     SourceScan [p: NamedDatasourceSampleEntity] -> pRows
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     MaterializeChunked [pRows -> pRowsBuffer]
     ChunkedForEach [d in dRows]
       Let [dFirst: string = d.First]
       Let [dSecond: int = d.Second]
       Let [dValue: int = d.Value]
       ForEach [p in pRowsBuffer]
-        AppendShape [result <- ResultRow0(Value: dValue, First: dFirst, Second: dSecond, Value: p.Value, First: p.First, Second: p.Second)]
+        EmitRow [result <- ResultRow0(Value: dValue, First: dFirst, Second: dSecond, Value: p.Value, First: p.First, Second: p.Second)]
     PhaseBoundary [End:cte0]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -115,19 +115,20 @@ namespace GeneratedSample_Q277_SpecCoreNamedDatasourceArguments
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -241,18 +242,6 @@ namespace GeneratedSample_Q277_SpecCoreNamedDatasourceArguments
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
         private sealed class ResultRow0 : Row
         {
             public ResultRow0(int __value0, string __value1, int __value2, int __value3, string __value4, int __value5)
@@ -266,26 +255,12 @@ namespace GeneratedSample_Q277_SpecCoreNamedDatasourceArguments
             }
 
             public override int Count => 6;
-            public string First { get; private set; }
-            public string First_1 { get; private set; }
-            public int Second { get; private set; }
-            public int Second_1 { get; private set; }
-            public int Value { get; private set; }
-            public int Value_1 { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Value = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.First = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Second = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Value_1 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.First_1 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Second_1 = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public string First { get; }
+            public string First_1 { get; }
+            public int Second { get; }
+            public int Second_1 { get; }
+            public int Value { get; }
+            public int Value_1 { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -296,17 +271,6 @@ namespace GeneratedSample_Q277_SpecCoreNamedDatasourceArguments
                 4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.First_1),
                 5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Second_1),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Value" => true,
-                "First" => true,
-                "Second" => true,
-                "Value_1" => true,
-                "First_1" => true,
-                "Second_1" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

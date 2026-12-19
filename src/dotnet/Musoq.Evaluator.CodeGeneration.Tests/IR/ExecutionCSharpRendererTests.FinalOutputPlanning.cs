@@ -11,11 +11,32 @@ namespace Musoq.Evaluator.Tests.IR;
 public sealed partial class ExecutionCSharpRendererTests
 {
     [TestMethod]
+    public void ResultStream_BindsOnlyFinalWritesAndElidesTheTerminalCollection()
+    {
+        var plan = CreatePlan();
+        var stream = plan.ResultStream;
+        Assert.IsNotNull(stream);
+        Assert.IsFalse(stream.RequiresBuffer);
+        Assert.AreSame(plan.FinalResult!.ColumnMetadata, stream.CompleteResult.Columns);
+        Assert.IsTrue(stream.EmitRow.Accepts(plan.FinalResult.TableName));
+        Assert.IsFalse(stream.EmitRow.Accepts("innerBuffer"));
+        Assert.IsFalse(
+            stream.Body.Nodes.Any(node =>
+                node is ExecutionCreateTable or ExecutionEnsureTableCapacity or ExecutionReturnTable
+            )
+        );
+        Assert.AreSame(stream, plan.ResultStream);
+        Assert.AreNotSame(stream, (plan with { Body = new ExecutionBlock(plan.Body.Nodes) }).ResultStream);
+    }
+
+    [TestMethod]
     public void FinalOutputPlanning_FreshExclusiveSortBuffer_TransfersOwnership()
     {
         var plan = CreateOwnedSortPlan();
 
-        Assert.IsTrue(TableViaRowsResultInfoResolver.TryResolveRenderPlan(plan, out var render));
+        Assert.IsTrue(StreamResultInfoResolver.TryResolveRenderPlan(plan, out var render));
+        Assert.AreEqual("result", plan.ResultStream!.CompleteResult.OwnedBuffer);
+        Assert.IsTrue(plan.ResultStream.Body.Nodes.Any(node => node is ExecutionCreateTable { Table.Name: "result" }));
         var owned = render.FinalSinkPlans.TypedOutput.OwnedBuffer;
         Assert.IsNotNull(owned);
         Assert.AreEqual("result", owned.SourceName);
@@ -23,9 +44,9 @@ public sealed partial class ExecutionCSharpRendererTests
         Assert.AreEqual(FinalOutputRowRepresentation.SelectShape, render.FinalSinkPlans.TypedOutput.RowRepresentation);
         Assert.AreEqual(
             FinalOutputRowRepresentation.OwnedBufferRow,
-            render.FinalSinkPlans.TableOutput.RowRepresentation
+            render.FinalSinkPlans.StreamOutput.RowRepresentation
         );
-        Assert.IsTrue(render.FinalSinkPlans.TableOutput.PreserveEnumerationBoundary);
+        Assert.IsFalse(render.FinalSinkPlans.StreamOutput.RequiresRowConversion);
     }
 
     [TestMethod]
@@ -40,9 +61,9 @@ public sealed partial class ExecutionCSharpRendererTests
         nodes.Insert(position, new ExecutionStoreTable(source, 0));
         plan = plan with { Body = new ExecutionBlock(nodes) };
 
-        Assert.IsTrue(TableViaRowsResultInfoResolver.TryResolveRenderPlan(plan, out var render));
+        Assert.IsTrue(StreamResultInfoResolver.TryResolveRenderPlan(plan, out var render));
         Assert.IsNull(render.FinalSinkPlans.TypedOutput.OwnedBuffer);
-        Assert.IsNull(render.FinalSinkPlans.TableOutput.OwnedBuffer);
+        Assert.IsNull(render.FinalSinkPlans.StreamOutput.OwnedBuffer);
     }
 
     private static ExecutionPlan CreateOwnedSortPlan()
@@ -64,8 +85,8 @@ public sealed partial class ExecutionCSharpRendererTests
     public void FinalOutputPlanning_ExclusiveRecordBuffer_ShouldReuseOnlyReferenceCarriers(bool valueType, bool reuse)
     {
         var plan = CreateOwnedRecordPlan(valueType);
-        Assert.IsTrue(TableViaRowsResultInfoResolver.TryResolveRenderPlan(plan, out var render));
-        Assert.AreEqual(reuse, render.FinalSinkPlans.TableOutput.ReturnsOwnedRows);
+        Assert.IsTrue(StreamResultInfoResolver.TryResolveRenderPlan(plan, out var render));
+        Assert.AreEqual(reuse, render.FinalSinkPlans.StreamOutput.ReturnsOwnedRows);
         Assert.IsFalse(render.FinalSinkPlans.TypedOutput.ReturnsOwnedRows);
     }
 
@@ -98,9 +119,10 @@ public sealed partial class ExecutionCSharpRendererTests
             "HiddenKey",
             methods.Single(method => method.Identifier.ValueText == "VisitColumns").ToString()
         );
+        Assert.IsFalse(methods.Any(method => method.Identifier.ValueText is "HasColumn" or "AssignValue"));
         Assert.DoesNotContain(
             "HiddenKey",
-            methods.Single(method => method.Identifier.ValueText == "HasColumn").ToString()
+            methods.Single(method => method.Identifier.ValueText == "GetValue").ToString()
         );
     }
 
@@ -149,13 +171,13 @@ public sealed partial class ExecutionCSharpRendererTests
     {
         var plan = CreatePlan();
 
-        Assert.IsTrue(TableViaRowsResultInfoResolver.TryResolveRenderPlan(plan, out var first));
-        Assert.IsTrue(TableViaRowsResultInfoResolver.TryResolveRenderPlan(plan, out var second));
+        Assert.IsTrue(StreamResultInfoResolver.TryResolveRenderPlan(plan, out var first));
+        Assert.IsTrue(StreamResultInfoResolver.TryResolveRenderPlan(plan, out var second));
 
         Assert.AreSame(first, second);
-        Assert.IsTrue(first.FinalSinkPlans.TableOutput.IsSupported);
-        Assert.IsFalse(first.FinalSinkPlans.TableOutput.BufferFinalRows);
-        Assert.IsFalse(first.FinalSinkPlans.TableOutput.ReuseStoredRows);
+        Assert.IsTrue(first.FinalSinkPlans.StreamOutput.IsSupported);
+        Assert.IsFalse(first.FinalSinkPlans.StreamOutput.BufferFinalRows);
+        Assert.IsFalse(first.FinalSinkPlans.StreamOutput.ReuseStoredRows);
     }
 
     [TestMethod]
@@ -164,26 +186,27 @@ public sealed partial class ExecutionCSharpRendererTests
         var original = CreatePlan();
         var copy = original with { Body = new ExecutionBlock([]) };
 
-        Assert.IsTrue(TableViaRowsResultInfoResolver.TryResolveRenderPlan(original, out var first));
-        Assert.IsTrue(TableViaRowsResultInfoResolver.TryResolveRenderPlan(copy, out var second));
+        Assert.IsTrue(StreamResultInfoResolver.TryResolveRenderPlan(original, out var first));
+        Assert.IsTrue(StreamResultInfoResolver.TryResolveRenderPlan(copy, out var second));
 
         Assert.AreNotSame(first, second);
-        Assert.IsTrue(first.FinalSinkPlans.TableOutput.IsSupported);
-        Assert.IsFalse(second.FinalSinkPlans.TableOutput.IsSupported);
+        Assert.IsTrue(first.FinalSinkPlans.StreamOutput.IsSupported);
+        Assert.IsFalse(second.FinalSinkPlans.StreamOutput.IsSupported);
     }
 
     [TestMethod]
     public void FinalOutputPlanning_PostOperationsShareImmutableSourceBufferMappings()
     {
         var plan = CreateProjectionPostOperationPlan();
-        Assert.IsTrue(TableViaRowsResultInfoResolver.TryResolveRenderPlan(plan, out var renderPlan));
-        var output = renderPlan.FinalSinkPlans.TableOutput;
+        Assert.IsTrue(StreamResultInfoResolver.TryResolveRenderPlan(plan, out var renderPlan));
+        var output = renderPlan.FinalSinkPlans.StreamOutput;
 
         CollectionAssert.AreEquivalent(
             new[] { "result", "resultDistinct", "resultSorted", "resultSkipped" },
             new List<string>(output.SourceBuffers.Keys)
         );
-        Assert.IsTrue(output.BufferFinalRows);
+        Assert.IsFalse(output.BufferFinalRows);
+        Assert.IsFalse(plan.ResultStream!.RequiresBuffer);
         Assert.IsFalse(output.ReuseStoredRows);
         Assert.AreEqual(FinalOutputRowRepresentation.SelectShape, output.RowRepresentation);
         Assert.Throws<NotSupportedException>(() =>
@@ -195,19 +218,19 @@ public sealed partial class ExecutionCSharpRendererTests
     public void FinalOutputPlanning_SerialTableRowsKeepTypedAdaptationAndOwnershipIndependent()
     {
         var plan = CreatePlan();
-        Assert.IsTrue(TableViaRowsResultInfoResolver.TryResolveRenderPlan(plan, out var renderPlan));
+        Assert.IsTrue(StreamResultInfoResolver.TryResolveRenderPlan(plan, out var renderPlan));
 
         Assert.AreEqual(
             FinalOutputRowRepresentation.GeneratedRow,
-            renderPlan.FinalSinkPlans.TableOutput.RowRepresentation
+            renderPlan.FinalSinkPlans.StreamOutput.RowRepresentation
         );
         Assert.AreEqual(
             FinalOutputRowRepresentation.SelectShape,
             renderPlan.FinalSinkPlans.TypedOutput.RowRepresentation
         );
-        Assert.IsTrue(renderPlan.FinalSinkPlans.TableOutput.PreserveEnumerationBoundary);
-        Assert.IsFalse(renderPlan.FinalSinkPlans.TableOutput.ReuseStoredRows);
-        Assert.IsFalse(renderPlan.FinalSinkPlans.TableOutput.BufferFinalRows);
+        Assert.IsFalse(renderPlan.FinalSinkPlans.StreamOutput.RequiresRowConversion);
+        Assert.IsFalse(renderPlan.FinalSinkPlans.StreamOutput.ReuseStoredRows);
+        Assert.IsFalse(renderPlan.FinalSinkPlans.StreamOutput.BufferFinalRows);
     }
 
     [TestMethod]
@@ -222,11 +245,11 @@ public sealed partial class ExecutionCSharpRendererTests
             },
         };
 
-        Assert.IsTrue(TableViaRowsResultInfoResolver.TryResolveRenderPlan(plan, out var renderPlan));
+        Assert.IsTrue(StreamResultInfoResolver.TryResolveRenderPlan(plan, out var renderPlan));
 
         Assert.AreEqual(
             FinalOutputRowRepresentation.SelectShape,
-            renderPlan.FinalSinkPlans.TableOutput.RowRepresentation
+            renderPlan.FinalSinkPlans.StreamOutput.RowRepresentation
         );
     }
 
@@ -252,12 +275,12 @@ public sealed partial class ExecutionCSharpRendererTests
             ]),
         };
 
-        Assert.IsTrue(TableViaRowsResultInfoResolver.TryResolveRenderPlan(plan, out var renderPlan));
+        Assert.IsTrue(StreamResultInfoResolver.TryResolveRenderPlan(plan, out var renderPlan));
 
         Assert.AreEqual(
             FinalOutputRowRepresentation.SelectShape,
-            renderPlan.FinalSinkPlans.TableOutput.RowRepresentation
+            renderPlan.FinalSinkPlans.StreamOutput.RowRepresentation
         );
-        Assert.IsFalse(renderPlan.FinalSinkPlans.TableOutput.ReuseStoredRows);
+        Assert.IsFalse(renderPlan.FinalSinkPlans.StreamOutput.ReuseStoredRows);
     }
 }

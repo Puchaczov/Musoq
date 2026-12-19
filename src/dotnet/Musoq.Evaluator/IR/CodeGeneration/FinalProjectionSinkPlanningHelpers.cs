@@ -9,7 +9,7 @@ internal static class FinalProjectionSinkPlanningHelpers
     public static bool TryCreateProjectionLoop(
         ExecutionNode loopNode,
         ExecutionVariable table,
-        TableViaRowsResultInfo resultInfo,
+        StreamResultInfo resultInfo,
         out TypedProjectionLoop projectionLoop,
         bool allowSerialFieldReads = false
     )
@@ -30,12 +30,11 @@ internal static class FinalProjectionSinkPlanningHelpers
                     false,
                     0,
                     1,
-                    AsyncProjectionBody: sourceLoop.Body
+                    sourceLoop.Body
                 );
                 return true;
 
-            // Keep the row-local reads inside the projector. The batch writer can then
-            // consume each chunk directly without changing read order or multiplicity.
+            // Preserve the order and multiplicity of row-local field reads.
             case ExecutionSourceLoop sourceLoop
                 when allowSerialFieldReads
                     && ExecutionRowStreams.IsChunked(sourceLoop.Source)
@@ -60,8 +59,8 @@ internal static class FinalProjectionSinkPlanningHelpers
                     false,
                     0,
                     1,
-                    SerialProjectionBody: sourceLoop.Body,
-                    AsyncProjectionBody: sourceLoop.Body
+                    sourceLoop.Body,
+                    SerialProjectionBody: sourceLoop.Body
                 );
                 return true;
 
@@ -80,7 +79,7 @@ internal static class FinalProjectionSinkPlanningHelpers
                     0,
                     1,
                     sourceLoop.Body,
-                    AsyncProjectionBody: sourceLoop.Body
+                    sourceLoop.Body
                 );
                 return true;
 
@@ -97,8 +96,8 @@ internal static class FinalProjectionSinkPlanningHelpers
                     true,
                     parallel.Threshold,
                     parallel.MaxDegreeOfParallelism,
-                    useOptionalProjector ? parallel.ProjectionBody : null,
-                    AsyncProjectionBody: parallel.ProjectionBody
+                    parallel.ProjectionBody,
+                    useOptionalProjector ? parallel.ProjectionBody : null
                 );
                 return true;
 
@@ -186,13 +185,13 @@ internal static class FinalProjectionSinkPlanningHelpers
         return target switch
         {
             FinalProjectionSinkTarget.TypedRows => new QueryMethodRenderMetadata(
-                canUseParallel ? FinalResultSinkKind.TypedParallelShards : FinalResultSinkKind.TypedSerialEnumerable,
-                canUseParallel ? QueryResultRowPathKind.ShardRows : QueryResultRowPathKind.DirectRows,
+                canUseParallel ? FinalResultSinkKind.TypedParallelStream : FinalResultSinkKind.TypedSerialEnumerable,
+                canUseParallel ? QueryResultRowPathKind.OrderedParallelRows : QueryResultRowPathKind.DirectRows,
                 false
             ),
             _ => new QueryMethodRenderMetadata(
-                canUseParallel ? FinalResultSinkKind.GeneratedRowParallelShards : FinalResultSinkKind.RowEnumerable,
-                canUseParallel ? QueryResultRowPathKind.ShardRows : QueryResultRowPathKind.DirectRows,
+                canUseParallel ? FinalResultSinkKind.GeneratedRowParallelStream : FinalResultSinkKind.RowEnumerable,
+                canUseParallel ? QueryResultRowPathKind.OrderedParallelRows : QueryResultRowPathKind.DirectRows,
                 false
             ),
         };
@@ -231,7 +230,7 @@ internal static class FinalProjectionSinkPlanningHelpers
 
     private static bool IsProjectionAppend(
         ExecutionVariable table,
-        TableViaRowsResultInfo resultInfo,
+        StreamResultInfo resultInfo,
         ExecutionAppendRow appendRow
     )
     {

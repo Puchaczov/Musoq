@@ -8,7 +8,7 @@ public static partial class ExecutionPlanPrinter
     private static IReadOnlyDictionary<string, string> CreateTypedRowBuffers(ExecutionPlan plan)
     {
         return ExecutionTypedRowBufferResolver
-            .Resolve(plan.Body, plan.FinalResult?.TableName)
+            .Resolve(plan, plan.FinalResult?.TableName)
             .ToDictionary(static pair => pair.Key, static pair => pair.Value.TypeName, StringComparer.Ordinal);
     }
 

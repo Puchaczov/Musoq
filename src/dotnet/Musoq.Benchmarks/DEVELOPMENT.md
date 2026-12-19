@@ -160,3 +160,25 @@ separately. Record an outcome for each affected case in the implementation repor
 Keep required comparisons open until resolved. Use a per-case decision so that improvements elsewhere
 cannot mask a regression. Retain the run directories, selection, report and any candidate patch under
 `.artifacts/` for reproducibility.
+
+### Compare first-row latency and full consumption
+
+Use the repository's [streaming probe](../../../scripts/benchmarks/StreamingProbe/Program.cs)
+to compare the same Release builds with a fixed input size. From the repository
+root, run `dotnet run --project scripts/benchmarks/StreamingProbe -c Release -v q -- 100000`.
+Keep standard output and standard error separate under `.artifacts/`. Standard output
+contains CSV. Standard error reports compilation time, source size and whether
+ordered CTEs still contain a cast or a copy loop.
+
+Compare like cases, modes and limits. Limits 1 and 10 include reader disposal.
+Limit 2147483647 drains the query. The read loop observes each current row
+without visiting every cell. The collected control builds its test table when
+opened. For Q01 the benchmark fixture supplies the decimal Amount as Population.
+
+The probe reports the median total-time pass after six warmups and a separate
+median for process-wide allocation. Sum `openNs`, `readNs` and `disposeNs` for the
+consumer cost. A separate read samples managed memory after forced collections
+and checks row count. The samples can miss transient peaks and include unrelated
+managed activity. Repeat noisy results with matched warmups. Use the benchmark
+runner for comparable full-consumption controls and keep probe results outside
+the benchmark history.

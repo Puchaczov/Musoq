@@ -47,11 +47,11 @@ ExecutionPlan [compiled]
     ComputeNthValueWindow [resultNthValues3 <- resultWindowRows value ko3iko.Name order by ko3iko.Name ASC frame range between unbounded preceding and current row args 1] shared values resultFirstValues1Values
     ComputeMinWindowKernel[BoundedRows] [resultMins4 <- resultWindowRows value ko3iko.Population order by ko3iko.Name ASC frame range between unbounded preceding and current row]
     ComputeMaxWindowKernel[BoundedRows] [resultMaxs5 <- resultWindowRows value ko3iko.Population order by ko3iko.Name ASC frame range between unbounded preceding and current row]
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     PhaseBoundary [Select]
     ForEachIndexed [windowIndex, ko3iko in resultWindowRows]
-      AppendShape [result <- ResultRow0(Name: ko3iko.Name, Bucket: resultNtiles0[windowIndex], FirstName: resultFirstValues1[windowIndex], LastName: resultLastValues2[windowIndex], NthName: resultNthValues3[windowIndex], MinPopulation: resultMins4[windowIndex], MaxPopulation: resultMaxs5[windowIndex])]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+      EmitRow [result <- ResultRow0(Name: ko3iko.Name, Bucket: resultNtiles0[windowIndex], FirstName: resultFirstValues1[windowIndex], LastName: resultLastValues2[windowIndex], NthName: resultNthValues3[windowIndex], MinPopulation: resultMins4[windowIndex], MaxPopulation: resultMaxs5[windowIndex])]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -100,19 +100,20 @@ namespace GeneratedSample_Q290_SpecCoreNamedWindowAnalytics
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -120,8 +121,7 @@ namespace GeneratedSample_Q290_SpecCoreNamedWindowAnalytics
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 var __ko3ikoSchema = provider.GetSchema("#A");
@@ -308,18 +308,6 @@ namespace GeneratedSample_Q290_SpecCoreNamedWindowAnalytics
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
         private sealed class ResultRow0 : Row
         {
             public ResultRow0(string __value0, long __value1, string __value2, string __value3, string __value4, decimal? __value5, decimal? __value6)
@@ -333,29 +321,14 @@ namespace GeneratedSample_Q290_SpecCoreNamedWindowAnalytics
                 MaxPopulation = __value6;
             }
 
-            public long Bucket { get; private set; }
+            public long Bucket { get; }
             public override int Count => 7;
-            public string FirstName { get; private set; }
-            public string LastName { get; private set; }
-            public decimal? MaxPopulation { get; private set; }
-            public decimal? MinPopulation { get; private set; }
-            public string Name { get; private set; }
-            public string NthName { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Bucket = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.FirstName = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.LastName = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.NthName = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.MinPopulation = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    6 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.MaxPopulation = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public string FirstName { get; }
+            public string LastName { get; }
+            public decimal? MaxPopulation { get; }
+            public decimal? MinPopulation { get; }
+            public string Name { get; }
+            public string NthName { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -367,18 +340,6 @@ namespace GeneratedSample_Q290_SpecCoreNamedWindowAnalytics
                 5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.MinPopulation),
                 6 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.MaxPopulation),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Name" => true,
-                "Bucket" => true,
-                "FirstName" => true,
-                "LastName" => true,
-                "NthName" => true,
-                "MinPopulation" => true,
-                "MaxPopulation" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

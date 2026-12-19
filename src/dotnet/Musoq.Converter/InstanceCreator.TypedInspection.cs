@@ -126,7 +126,7 @@ public static partial class InstanceCreator
             )
             {
                 RowPathKind = metadata.RowPathKind,
-                RequiresComputeTableMethod = metadata.RequiresComputeTableMethod,
+                BuffersFinalRows = metadata.BuffersFinalRows,
                 FinalSinkRejectionKind = metadata.FinalSinkRejectionKind,
                 FinalSinkRejectionReason = metadata.FinalSinkRejectionReason,
             };
@@ -184,8 +184,8 @@ public static partial class InstanceCreator
         return rowPathKind switch
         {
             QueryResultRowPathKind.DirectRows => TypedGeneratedRowsKind.DirectRows,
-            QueryResultRowPathKind.ShardRows => TypedGeneratedRowsKind.ShardRows,
-            QueryResultRowPathKind.MaterializedTableRows => TypedGeneratedRowsKind.MaterializedTableRows,
+            QueryResultRowPathKind.OrderedParallelRows => TypedGeneratedRowsKind.OrderedParallelRows,
+            QueryResultRowPathKind.BufferedRows => TypedGeneratedRowsKind.BufferedRows,
             _ => TypedGeneratedRowsKind.Unknown,
         };
     }

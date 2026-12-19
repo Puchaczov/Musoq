@@ -8,8 +8,6 @@ namespace Musoq.Targets.CSharpClr;
 
 public sealed partial class ExecutionCSharpRenderer
 {
-    private const int WideGeneratedRowColumnMapThreshold = 16;
-
     private MemberDeclarationSyntax RenderGeneratedRowClass(
         GeneratedRowShape shape,
         IReadOnlySet<GeneratedRowContextConstructor>? usedConstructors,
@@ -32,10 +30,11 @@ public sealed partial class ExecutionCSharpRenderer
         if (!shape.RequiresRowBase)
             return RenderGeneratedRowCarrierClass(shape, usedConstructors);
 
+        var renumber = context.Session.RenumberedRowTypes.Contains(shape.TypeName);
         var members = new List<MemberDeclarationSyntax>();
         members.AddRange(
             shape.Fields.Select(field =>
-                CreateRowCarrierProperty(field, GetGeneratedFieldName, includePrivateSetter: true)
+                CreateRowCarrierProperty(field, GetGeneratedFieldName, includePrivateSetter: renumber)
             )
         );
         members.AddRange(CreateGeneratedRowContextFields(usedConstructors, shape.Contexts));
@@ -43,54 +42,15 @@ public sealed partial class ExecutionCSharpRenderer
             CreateGeneratedRowConstructors(shape.TypeName, shape.Fields, usedConstructors, shape.Contexts)
         );
         members.AddRange(CreateResultRowContractMembers(shape.Fields));
-        return CreateResultRowClass(shape.TypeName, members);
-    }
-
-    private static IEnumerable<MemberDeclarationSyntax> CreateResultRowContractMembers(
-        IReadOnlyList<FieldBinding> fields
-    )
-    {
-        yield return CreateGeneratedRowCountProperty(fields.Count);
-        yield return GeneratedRowColumnVisitation.Create(fields, GetGeneratedFieldName, CreateGeneratedFieldTypeSyntax);
-        yield return GeneratedRowColumnVisitation.CreateRead(
-            fields,
-            GetGeneratedFieldName,
-            CreateGeneratedFieldTypeSyntax
-        );
-        if (RequiresWideGeneratedRowColumnMap(fields))
-        {
-            foreach (var member in CreateWideGeneratedRowColumnMapMembers(fields))
-                yield return member;
-            yield return CreateWideGeneratedRowHasColumnMethod();
-        }
-        else
-        {
-            yield return CreateGeneratedRowHasColumnMethod(fields);
-        }
-
-        yield return GeneratedRowColumnVisitation.CreateWrite(
-            fields,
-            GetGeneratedFieldName,
-            CreateGeneratedFieldTypeSyntax
-        );
-    }
-
-    private static ClassDeclarationSyntax CreateResultRowClass(
-        string typeName,
-        IEnumerable<MemberDeclarationSyntax> members
-    )
-    {
-        return SyntaxFactory
-            .ClassDeclaration(typeName)
-            .AddModifiers(SyntaxFactory.Token(SyntaxKind.PrivateKeyword), SyntaxFactory.Token(SyntaxKind.SealedKeyword))
-            .WithBaseList(
-                SyntaxFactory.BaseList(
-                    SyntaxFactory.SingletonSeparatedList<BaseTypeSyntax>(
-                        SyntaxFactory.SimpleBaseType(SyntaxFactory.IdentifierName(nameof(Row)))
-                    )
+        if (renumber)
+            members.Add(
+                GeneratedRowColumnVisitation.CreateWrite(
+                    shape.Fields,
+                    GetGeneratedFieldName,
+                    CreateGeneratedFieldTypeSyntax
                 )
-            )
-            .WithMembers(SyntaxFactory.List(members));
+            );
+        return CreateResultRowClass(shape.TypeName, members);
     }
 
     private static string GetGeneratedFieldName(FieldBinding field)

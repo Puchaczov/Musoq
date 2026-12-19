@@ -448,7 +448,7 @@ public partial class QueryInspectionTests
             _schemaProvider,
             _loggerResolver
         );
-        var appendRow = AssertActualOperator(select, "AppendShape");
+        var appendRow = AssertActualOperator(select, "EmitRow");
         var forEach = AssertActualOperator(select, "ChunkedForEach");
 
         Assert.AreEqual(select.Profile.Sources.Single().RowsRead, forEach.InputRows);
@@ -481,7 +481,7 @@ public partial class QueryInspectionTests
 
         var forEach = AssertActualOperator(result, "ChunkedForEach");
         var appendRow = result.Profile.Operators.FirstOrDefault(static operation =>
-            operation.Name.Equals("AppendShape", StringComparison.Ordinal)
+            operation.Name.Equals("EmitRow", StringComparison.Ordinal)
         );
 
         Assert.AreEqual(0, result.RowCount);
@@ -563,10 +563,10 @@ public partial class QueryInspectionTests
             _loggerResolver
         );
 
-        var lookup = AssertActualOperator(result, "AppendShape");
+        var lookup = AssertActualOperator(result, "EmitRow");
 
         Assert.IsFalse(lookup.HasElapsedTime);
-        StringAssert.Contains(result.ExplainAnalyzeText, "AppendShape");
+        StringAssert.Contains(result.ExplainAnalyzeText, "EmitRow");
         StringAssert.Contains(result.ExplainAnalyzeText, "elapsed=n/a");
     }
 

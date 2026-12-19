@@ -78,6 +78,16 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     }
 
     [TestMethod]
+    [DataRow("K22_CustomScalarSubqueryEmptyReset.cs")]
+    [DataRow("Q271_SpecCoreAnySomeSubqueries.cs")]
+    public void DirectProjection_SubqueryHelpersReceiveTheProgressCallback(string file)
+    {
+        var sample = ReadSample(file).Content;
+        Assert.Contains("__ExecuteSubquery0(", sample);
+        Assert.Contains("QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;", sample);
+    }
+
+    [TestMethod]
     public void SubquerySamples_WhenCheckedIn_ShouldShowDecorrelatedGeneratedCodeShapes()
     {
         var samples = ReadNamedSamples(SubquerySampleFileNames)
@@ -233,14 +243,10 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             samples[CorrelatedApplyDerivedTableSampleFileName]
                 .Contains("private static void AppendHashJoinRows(", StringComparison.Ordinal)
         );
-        Assert.IsGreaterThanOrEqualTo(
-            2,
-            CountOccurrences(
-                samples[CorrelatedApplyDerivedTableSampleFileName],
-                "[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]"
-            ),
-            "Q143 hash join helper methods should be aggressively inlined."
-        );
+        var join = samples[CorrelatedApplyDerivedTableSampleFileName];
+        Assert.Contains("dHash.TryGetValue(key, out var dHashMatches)", join);
+        Assert.Contains("foreach (var d in dHashMatches)", join);
+        Assert.DoesNotContain("private void OnPhaseChanged", join);
         Assert.IsFalse(
             ExtractGeneratedCodeSection(samples[CorrelatedApplyDerivedTableSampleFileName])
                 .Contains("EvaluationHelper.CastGeneratedRows<", StringComparison.Ordinal),

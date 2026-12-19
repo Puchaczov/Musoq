@@ -40,6 +40,15 @@ internal static class TypedStoredTableResultResolver
         )
             AddTypedStoredTableResult(results, result);
 
+        foreach (var result in OrderedStoredRows.Discover(plan.Body))
+        {
+            if (
+                usageShapes.ContainsKey(result.TableIndex)
+                && IsTypedStoredTableResultCompatibleWithUsages(result, usageShapes)
+            )
+                AddTypedStoredTableResult(results, result);
+        }
+
         // Set-operation producers do not have an ExecutionCreateTable node
         // for their result: the set renderer creates the result buffer while
         // rendering ExecutionSetOperation.  Discover those stored results

@@ -17,9 +17,9 @@ public partial class QueryInspectionTests
             new CompilationOptions()
         );
 
-        Assert.Contains("CreateShapeRows [result: ResultRow0 from ResultRow0]", result.ExecutionPlanText);
-        Assert.Contains("AppendShape [result <- ResultRow0(Dummy: d.Dummy)]", result.ExecutionPlanText);
-        Assert.Contains("AppendShape [result <- ResultRow0(Dummy: e.Dummy)]", result.ExecutionPlanText);
+        Assert.Contains("BeginResult [result: ResultRow0 from ResultRow0]", result.ExecutionPlanText);
+        Assert.Contains("EmitRow [result <- ResultRow0(Dummy: d.Dummy)]", result.ExecutionPlanText);
+        Assert.Contains("EmitRow [result <- ResultRow0(Dummy: e.Dummy)]", result.ExecutionPlanText);
         Assert.Contains("yield return new ResultRow0(d.Dummy);", result.GeneratedCSharpCode);
         Assert.Contains("yield return new ResultRow0(e.Dummy);", result.GeneratedCSharpCode);
         Assert.IsFalse(
@@ -41,8 +41,8 @@ public partial class QueryInspectionTests
     {
         var result = Inspect(CreateFilteredUnionAllQuery(), new CompilationOptions());
 
-        Assert.Contains("CreateShapeRows [result: ResultRow0 from ResultRow0]", result.ExecutionPlanText);
-        Assert.Contains("AppendShape [result <- ResultRow0(Dummy: dummy)]", result.ExecutionPlanText);
+        Assert.Contains("BeginResult [result: ResultRow0 from ResultRow0]", result.ExecutionPlanText);
+        Assert.Contains("EmitRow [result <- ResultRow0(Dummy: dummy)]", result.ExecutionPlanText);
         Assert.Contains("If [", result.ExecutionPlanText);
         Assert.IsFalse(
             result.ExecutionPlanText.Contains("SetOperation [result = left UnionAll right]", StringComparison.Ordinal)
@@ -60,9 +60,9 @@ public partial class QueryInspectionTests
         );
 
         AssertUsesExecutionBackend(result);
-        Assert.Contains("CreateShapeRows [result: ResultRow0 from ResultRow0]", result.ExecutionPlanText);
-        Assert.Contains("AppendShape [result <- ResultRow0(Dummy: d.Dummy)]", result.ExecutionPlanText);
-        Assert.Contains("AppendShape [result <- ResultRow0(Dummy: e.Dummy)]", result.ExecutionPlanText);
+        Assert.Contains("BeginResult [result: ResultRow0 from ResultRow0]", result.ExecutionPlanText);
+        Assert.Contains("EmitRow [result <- ResultRow0(Dummy: d.Dummy)]", result.ExecutionPlanText);
+        Assert.Contains("EmitRow [result <- ResultRow0(Dummy: e.Dummy)]", result.ExecutionPlanText);
         Assert.IsFalse(
             result.ExecutionPlanText.Contains("SetOperation [result = left UnionAll right]", StringComparison.Ordinal)
         );
@@ -105,11 +105,11 @@ public partial class QueryInspectionTests
         Assert.Contains("ParallelBlock [cte-level-0, tasks 2, maxDegree 2]", result.ExecutionPlanText);
         Assert.Contains("StoreTable [__parallelCteLevel0Task0Result -> _cteRowResults.Slot0", result.ExecutionPlanText);
         Assert.Contains("StoreTable [__parallelCteLevel0Task1Result -> _cteRowResults.Slot1", result.ExecutionPlanText);
-        Assert.Contains("CreateShapeRows [result: ResultRow0 from ResultRow0]", result.ExecutionPlanText);
+        Assert.Contains("BeginResult [result: ResultRow0 from ResultRow0]", result.ExecutionPlanText);
         Assert.Contains("ForEach [l in _cteRowResults.Slot0]", result.ExecutionPlanText);
-        Assert.Contains("AppendShape [result <- ResultRow0(Dummy: l.Dummy)]", result.ExecutionPlanText);
+        Assert.Contains("EmitRow [result <- ResultRow0(Dummy: l.Dummy)]", result.ExecutionPlanText);
         Assert.Contains("ForEach [r in _cteRowResults.Slot1]", result.ExecutionPlanText);
-        Assert.Contains("AppendShape [result <- ResultRow0(Dummy: r.Dummy)]", result.ExecutionPlanText);
+        Assert.Contains("EmitRow [result <- ResultRow0(Dummy: r.Dummy)]", result.ExecutionPlanText);
         Assert.IsFalse(
             result.ExecutionPlanText.Contains("SetOperation [result = left UnionAll right]", StringComparison.Ordinal)
         );

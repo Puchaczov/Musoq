@@ -99,7 +99,7 @@ public static partial class ExecutionPlanPrinter
                 {
                     builder.AppendLine(
                         CultureInfo.InvariantCulture,
-                        $"{prefix}CreateShapeRows [{createTable.Table.Name}: {createShapeContext.ShapeTypeName} from {createTable.RowShape.TypeName}]"
+                        $"{prefix}BeginResult [{createTable.Table.Name}: {createShapeContext.ShapeTypeName} from {createTable.RowShape.TypeName}]"
                     );
                     break;
                 }
@@ -299,9 +299,13 @@ public static partial class ExecutionPlanPrinter
             case ExecutionAppendRow appendRow:
                 if (IsFinalShapeAppendTarget(appendRow.Table.Name, out var appendShapeTypeName))
                 {
+                    var operation =
+                        FinalShapeContext.Value?.Stream?.EmitRow.Accepts(appendRow.Table.Name) == true
+                            ? "EmitRow"
+                            : "AppendShape";
                     builder.AppendLine(
                         CultureInfo.InvariantCulture,
-                        $"{prefix}AppendShape [{appendRow.Table.Name} <- {appendShapeTypeName}({FormatRowValues(appendRow.Values)})]"
+                        $"{prefix}{operation} [{appendRow.Table.Name} <- {appendShapeTypeName}({FormatRowValues(appendRow.Values)})]"
                     );
                     break;
                 }
@@ -889,7 +893,7 @@ public static partial class ExecutionPlanPrinter
                         : $"{finalShapeContext.RowTypeName} <- {finalShapeContext.ShapeTypeName}";
                     builder.AppendLine(
                         CultureInfo.InvariantCulture,
-                        $"{prefix}ReturnRows [{finalShapeContext.FinalTableName}: {rows}]"
+                        $"{prefix}CompleteResult [{finalShapeContext.FinalTableName}: {rows}]"
                     );
                     break;
                 }

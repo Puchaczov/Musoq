@@ -161,7 +161,7 @@ public class PublicInMemoryApiTests
         Assert.AreEqual(QueryResultMode.TypedEnumerable, diagnostics.ResultMode);
         Assert.AreEqual(FinalResultSinkKind.TypedSerialEnumerable, diagnostics.SelectedResultSinkKind);
         Assert.AreEqual(QueryResultRowPathKind.DirectRows, diagnostics.RowPathKind);
-        Assert.IsFalse(diagnostics.RequiresComputeTableMethod);
+        Assert.IsFalse(diagnostics.BuffersFinalRows);
         Assert.IsFalse(diagnostics.HasFinalSinkRejectionDiagnostics);
         Assert.AreEqual(FinalProjectionSinkRejectionKind.None, diagnostics.FinalSinkRejectionKind);
         Assert.IsNull(diagnostics.FinalSinkRejectionReason);
@@ -182,7 +182,7 @@ public class PublicInMemoryApiTests
 
         Assert.AreEqual(FinalResultSinkKind.TypedSerialEnumerable, diagnostics.SelectedResultSinkKind);
         Assert.AreEqual(QueryResultRowPathKind.DirectRows, diagnostics.RowPathKind);
-        Assert.IsFalse(diagnostics.RequiresComputeTableMethod);
+        Assert.IsFalse(diagnostics.BuffersFinalRows);
         Assert.IsFalse(diagnostics.HasFinalSinkRejectionDiagnostics);
         Assert.AreEqual(FinalProjectionSinkRejectionKind.None, diagnostics.FinalSinkRejectionKind);
         Assert.IsNull(diagnostics.FinalSinkRejectionReason);

@@ -46,8 +46,8 @@ ExecutionPlan [compiled]
     PhaseBoundary [Select]
     ChunkedForEach [r in rRows]
       AppendRecord [resultOrderRecords <- ResultRow0WithSortKeys(Id: r.Id, Name: r.Name, __sortKey0: r.Amount)]
-    MaterializeRecordListToShapeRows [resultOrderRecords -> result: ResultShape0 fields 0, 1]
-    ReturnRows [result: ResultRow0 <- ResultShape0]
+    MaterializeRecordListToShapeRows [resultOrderRecords -> result: ResultRow0 fields 0, 1]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -91,11 +91,15 @@ namespace GeneratedSample_B20_TopOffset_BenchmarkTable
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -103,8 +107,7 @@ namespace GeneratedSample_B20_TopOffset_BenchmarkTable
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 var __rSchema = provider.GetSchema("#bench");
@@ -165,7 +168,7 @@ namespace GeneratedSample_B20_TopOffset_BenchmarkTable
 
                 foreach (var resultRecord in resultOrderRecords)
                 {
-                    yield return new ResultShape0(resultRecord.Id, resultRecord.Name);
+                    yield return new ResultRow0(resultRecord.Id, resultRecord.Name);
                 }
             }
             finally
@@ -181,24 +184,9 @@ namespace GeneratedSample_B20_TopOffset_BenchmarkTable
             }
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return new ResultRow0(__musoqShapeRow.Id, __musoqShapeRow.Name);
-            }
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
         private readonly struct ResultRow0WithSortKeys
@@ -219,8 +207,8 @@ namespace GeneratedSample_B20_TopOffset_BenchmarkTable
 
         private sealed class ResultRow0 : Row
         {
-            public int Id { get; private set; }
-            public string Name { get; private set; }
+            public int Id { get; }
+            public string Name { get; }
 
             public ResultRow0(int __value0, string __value1)
             {
@@ -241,32 +229,6 @@ namespace GeneratedSample_B20_TopOffset_BenchmarkTable
                 0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Id),
                 1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
-            public override bool HasColumn(string name) => name switch
-            {
-                "Id" => true,
-                "Name" => true,
-                _ => false
-            };
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Id = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))});
-            }
-        }
-
-        private sealed class ResultShape0
-        {
-            public ResultShape0(int Id, string Name)
-            {
-                this.Id = Id;
-                this.Name = Name;
-            }
-
-            public int Id { get; }
-            public string Name { get; }
         }
 
         private sealed class ResultRow0WithSortKeysComparer : IComparer<ResultRow0WithSortKeys>

@@ -157,6 +157,17 @@ internal static class PortableSubsetInterpreter
                 return ExecutionSignal.Continue;
             case PortableContinueIfInstruction condition:
                 return IsTrue(Evaluate(condition.Condition, state)) ? ExecutionSignal.Continue : ExecutionSignal.None;
+            case PortableEmitRowInstruction emit:
+                state.Output.Add(CreateRow(emit.Values, state));
+                return ExecutionSignal.None;
+            case PortableCompleteResultInstruction complete:
+                // The conformance harness collects emitted rows for comparison. An order
+                // operator may also transfer its already ordered storage at completion.
+                return ExecutionSignal.Return(
+                    new PortableTable(
+                        state.Tables.TryGetValue(complete.Output, out var completed) ? completed : state.Output
+                    )
+                );
             case PortableAppendRowInstruction append:
                 GetTable(state, append.TableVariable).Add(CreateRow(append.Values, state));
                 return ExecutionSignal.None;
@@ -589,6 +600,7 @@ internal static class PortableSubsetInterpreter
 
         public Dictionary<string, PortableRow> Rows { get; } = new(StringComparer.Ordinal);
 
+        public List<PortableRow> Output { get; } = [];
         public Dictionary<string, List<PortableRow>> Tables { get; } = new(StringComparer.Ordinal);
     }
 

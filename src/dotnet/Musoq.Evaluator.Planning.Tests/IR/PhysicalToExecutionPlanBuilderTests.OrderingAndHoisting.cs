@@ -39,10 +39,10 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             string.Empty,
             "  Body",
             "    SourceScan [p: Person] -> pRows",
-            "    CreateShapeRows [result: ResultRow0 from ResultRow0]",
+            "    BeginResult [result: ResultRow0 from ResultRow0]",
             "    ChunkedForEach [p in pRows]",
-            "      AppendShape [result <- ResultRow0(FirstName: p.Name, SecondName: p.Name)]",
-            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
+            "      EmitRow [result <- ResultRow0(FirstName: p.Name, SecondName: p.Name)]",
+            "    CompleteResult [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -80,11 +80,11 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             string.Empty,
             "  Body",
             "    SourceScan [p: Person] -> pRows",
-            "    CreateShapeRows [result: ResultRow0 from ResultRow0]",
+            "    BeginResult [result: ResultRow0 from ResultRow0]",
             "    ChunkedForEach [p in pRows]",
             "      If [(p.Age > 18)]",
-            "        AppendShape [result <- ResultRow0(Age: p.Age)]",
-            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
+            "        EmitRow [result <- ResultRow0(Age: p.Age)]",
+            "    CompleteResult [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -126,7 +126,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "      AppendShape [result <- ResultShape0(Name: p.Name)]",
             "    SortShapeRows [result -> resultSorted by Name DESC; capacity: Candidate(resultSorted <- result.Count)]",
             "    SliceShapeRows [resultSorted -> resultSortedSliced, skip 1, take 2; capacity: Candidate(resultSortedSliced <- Min(Max(resultSorted.Count - 1, 0), 2))]",
-            "    ReturnRows [resultSortedSliced: ResultRow0 <- ResultShape0]"
+            "    CompleteResult [resultSortedSliced: ResultRow0 <- ResultShape0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -170,9 +170,9 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
         StringAssert.Contains(printed, "AppendRecord [resultOrderRecords <- ResultRow0WithSortKeys(Name: p.Name)]");
         StringAssert.Contains(
             printed,
-            "MaterializeRecordListToShapeRows [resultOrderRecords -> result: ResultShape0 fields 0; capacity: Candidate(result <- 2)]"
+            "MaterializeRecordListToShapeRows [resultOrderRecords -> result: ResultRow0 fields 0; capacity: Candidate(result <- 2)]"
         );
-        StringAssert.Contains(printed, "ReturnRows [result: ResultRow0 <- ResultShape0]");
+        StringAssert.Contains(printed, "CompleteResult [result: ResultRow0 <- ResultRow0]");
     }
 
     [TestMethod]
@@ -204,7 +204,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
         );
         StringAssert.Contains(
             printed,
-            "MaterializeRecordListToShapeRows [resultOrderRecords -> result: ResultShape0 fields 0; capacity: Candidate(result <- 2)]"
+            "MaterializeRecordListToShapeRows [resultOrderRecords -> result: ResultRow0 fields 0; capacity: Candidate(result <- 2)]"
         );
     }
 

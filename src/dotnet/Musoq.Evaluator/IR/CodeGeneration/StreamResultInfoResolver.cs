@@ -4,9 +4,9 @@ using Musoq.Evaluator.IR.Execution;
 
 namespace Musoq.Evaluator.IR.CodeGeneration;
 
-internal static class TableViaRowsResultInfoResolver
+internal static class StreamResultInfoResolver
 {
-    private static readonly ConditionalWeakTable<ExecutionPlan, TableViaRowsRenderPlan> Plans = new();
+    private static readonly ConditionalWeakTable<ExecutionPlan, StreamRenderPlan> Plans = new();
 
     // Standalone IR can return a declared buffer without a separate final shape.
     // Bind that declaration before selecting sinks so the buffer stays internal.
@@ -32,8 +32,10 @@ internal static class TableViaRowsResultInfoResolver
         return plan with { FinalResult = new FinalShapeResult(returned.Table.Name, returned.Table, shape, metadata) };
     }
 
-    public static bool TryResolveRenderPlan(ExecutionPlan plan, out TableViaRowsRenderPlan renderPlan)
+    public static bool TryResolveRenderPlan(ExecutionPlan plan, out StreamRenderPlan renderPlan)
     {
+        if (Plans.TryGetValue(plan, out renderPlan!))
+            return true;
         if (!TryResolve(plan, out var resultInfo))
         {
             renderPlan = null!;
@@ -43,12 +45,12 @@ internal static class TableViaRowsResultInfoResolver
         // Plans are immutable. Identity-based storage also keeps record copies with a new body independent.
         renderPlan = Plans.GetValue(
             plan,
-            key => new TableViaRowsRenderPlan(resultInfo, FinalProjectionSinkPlanner.Plan(key, resultInfo))
+            key => new StreamRenderPlan(resultInfo, FinalProjectionSinkPlanner.Plan(key, resultInfo))
         );
         return true;
     }
 
-    public static bool TryResolve(ExecutionPlan plan, out TableViaRowsResultInfo resultInfo)
+    public static bool TryResolve(ExecutionPlan plan, out StreamResultInfo resultInfo)
     {
         if (plan.FinalResult == null)
         {
@@ -56,7 +58,7 @@ internal static class TableViaRowsResultInfoResolver
             return false;
         }
 
-        resultInfo = new TableViaRowsResultInfo(
+        resultInfo = new StreamResultInfo(
             plan.FinalResult.TableName,
             plan.FinalResult.Shape.TypeName,
             FinalSelectShapeNaming.CreateTypeName(plan.FinalResult),

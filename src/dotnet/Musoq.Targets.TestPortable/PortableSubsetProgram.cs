@@ -283,6 +283,10 @@ internal sealed record PortableContinueInstruction : PortableInstruction;
 
 internal sealed record PortableContinueIfInstruction(PortableExpression Condition) : PortableInstruction;
 
+internal sealed record PortableEmitRowInstruction(IReadOnlyList<PortableRowValue> Values) : PortableInstruction;
+
+internal sealed record PortableCompleteResultInstruction(string Output) : PortableInstruction;
+
 internal sealed record PortableAppendRowInstruction(string TableVariable, IReadOnlyList<PortableRowValue> Values)
     : PortableInstruction;
 
@@ -373,6 +377,8 @@ internal sealed record PortableSubsetProgram
             PortableIfInstruction branch => $"if {FormatExpression(branch.Condition)}",
             PortableContinueInstruction => "continue",
             PortableContinueIfInstruction condition => $"continue-if {FormatExpression(condition.Condition)}",
+            PortableEmitRowInstruction emit => $"emit ({FormatValues(emit.Values)})",
+            PortableCompleteResultInstruction result => $"complete {result.Output}",
             PortableAppendRowInstruction append => $"append {append.TableVariable} ({FormatValues(append.Values)})",
             PortableCreateRowInstruction row => $"row {row.RowVariable} ({FormatValues(row.Values)})",
             PortableOrderSliceInstruction order =>

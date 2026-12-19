@@ -132,7 +132,7 @@ public sealed class GeneratedCodePerformanceBaselineInventoryTests
         Assert.Contains("resultSortedRows = result.OrderBy", source);
         Assert.Contains("yield return resultSortedRowsRow", source);
         Assert.Contains("MaterializeChunkedRowsList", source);
-        Assert.Contains("ReturnRows [resultSorted: LeftRow0 <- LeftShape0]", source);
+        Assert.Contains("CompleteResult [resultSorted: LeftRow0 <- LeftShape0]", source);
     }
 
     [TestMethod]

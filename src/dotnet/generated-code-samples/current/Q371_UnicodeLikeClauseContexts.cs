@@ -65,7 +65,7 @@ ExecutionPlan [compiled]
       If [PREPARED_LIKE(finalGroup.City, __likeMatcher1)]
         AppendShape [result <- ResultShape0(City: finalGroup.City, IsPolish: PREPARED_LIKE(finalGroup.City, __likeMatcher1), MatchingNames: ko3iko.Count(ko3iko.Name) filter (where ko3iko.Name like 'Ż%'))]
     SortOwnedBuffer [result by City ASC, stable sequence __musoqSequence]
-    ReturnRows [resultSorted: ResultShape0 from owned buffer result]
+    CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
 // === Generated C# ===
@@ -110,19 +110,20 @@ namespace GeneratedSample_Q371_UnicodeLikeClauseContexts
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultShape0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -130,8 +131,7 @@ namespace GeneratedSample_Q371_UnicodeLikeClauseContexts
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 Musoq.Runtime.PreparedLikeMatcher __likeMatcher0 = Operators.PrepareLike("%ó%", TimeSpan.FromTicks(20000000L));
                 Musoq.Runtime.PreparedLikeMatcher __likeMatcher1 = Operators.PrepareLike("Ł%", TimeSpan.FromTicks(20000000L));
                 Musoq.Runtime.PreparedLikeMatcher __likeMatcher2 = Operators.PrepareLike("Ż%", TimeSpan.FromTicks(20000000L));
@@ -335,18 +335,6 @@ namespace GeneratedSample_Q371_UnicodeLikeClauseContexts
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
         private sealed class ResultAggregateGroup
         {
             public Musoq.Plugins.CountReferenceAggregateKernel<string>.State __agg0;
@@ -363,54 +351,6 @@ namespace GeneratedSample_Q371_UnicodeLikeClauseContexts
             }
         }
 
-        private sealed class ResultRow0 : Row
-        {
-            public ResultRow0(string __value0, bool __value1, long __value2)
-            {
-                City = __value0;
-                IsPolish = __value1;
-                MatchingNames = __value2;
-            }
-
-            public string City { get; private set; }
-            public override int Count => 3;
-            public bool IsPolish { get; private set; }
-            public long MatchingNames { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.City = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.IsPolish = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.MatchingNames = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
-
-            public override T GetValue<T>(int columnIndex) => columnIndex switch
-            {
-                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.City),
-                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.IsPolish),
-                2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.MatchingNames),
-                _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "City" => true,
-                "IsPolish" => true,
-                "MatchingNames" => true,
-                _ => false
-
-            };
-            public override void VisitColumns<TVisitor>(ref TVisitor visitor)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.City, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.IsPolish, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.MatchingNames, ref visitor);
-            }
-        }
-
         private sealed class ResultShape0 : Row
         {
             public ResultShape0(string City, bool IsPolish, long MatchingNames)
@@ -420,22 +360,11 @@ namespace GeneratedSample_Q371_UnicodeLikeClauseContexts
                 this.MatchingNames = MatchingNames;
             }
 
-            public string City { get; private set; }
+            public string City { get; }
             public override int Count => 3;
-            public bool IsPolish { get; private set; }
-            public long MatchingNames { get; private set; }
+            public bool IsPolish { get; }
+            public long MatchingNames { get; }
             public int __musoqSequence { get; init; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.City = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.IsPolish = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.MatchingNames = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -443,14 +372,6 @@ namespace GeneratedSample_Q371_UnicodeLikeClauseContexts
                 1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.IsPolish),
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.MatchingNames),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "City" => true,
-                "IsPolish" => true,
-                "MatchingNames" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

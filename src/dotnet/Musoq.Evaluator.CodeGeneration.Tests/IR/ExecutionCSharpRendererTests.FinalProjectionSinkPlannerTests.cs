@@ -22,7 +22,7 @@ public sealed partial class ExecutionCSharpRendererTests
         AssertAccepted(sinkPlan);
         Assert.AreEqual(QueryResultRowPathKind.DirectRows, sinkPlan.ResultMetadata.RowPathKind);
         Assert.AreEqual(FinalResultSinkKind.RowEnumerable, sinkPlan.ResultMetadata.FinalResultSinkKind);
-        Assert.IsFalse(sinkPlan.ResultMetadata.RequiresComputeTableMethod);
+        Assert.IsFalse(sinkPlan.ResultMetadata.BuffersFinalRows);
         Assert.IsNull(sinkPlan.ProjectionLoop!.Predicate);
         Assert.AreEqual(0, sinkPlan.PostOperations.Count);
         Assert.AreEqual(FinalProjectionSinkRejectionKind.None, sinkPlan.RejectionKind);
@@ -52,13 +52,13 @@ public sealed partial class ExecutionCSharpRendererTests
     }
 
     [TestMethod]
-    public void FinalProjectionSinkPlanner_WhenProjectionIsParallel_ShouldAcceptShardRows()
+    public void FinalProjectionSinkPlanner_WhenProjectionIsParallel_ShouldAcceptOrderedParallelRows()
     {
         var sinkPlan = AnalyzeDirectProjection(CreateParallelProjectionPlan());
 
         AssertAccepted(sinkPlan);
-        Assert.AreEqual(QueryResultRowPathKind.ShardRows, sinkPlan.ResultMetadata.RowPathKind);
-        Assert.AreEqual(FinalResultSinkKind.GeneratedRowParallelShards, sinkPlan.ResultMetadata.FinalResultSinkKind);
+        Assert.AreEqual(QueryResultRowPathKind.OrderedParallelRows, sinkPlan.ResultMetadata.RowPathKind);
+        Assert.AreEqual(FinalResultSinkKind.GeneratedRowParallelStream, sinkPlan.ResultMetadata.FinalResultSinkKind);
         Assert.IsTrue(sinkPlan.ProjectionLoop!.CanUseParallel);
     }
 
@@ -68,7 +68,7 @@ public sealed partial class ExecutionCSharpRendererTests
         var sinkPlan = AnalyzeDirectProjection(CreateParallelProjectionPlanWithRowLocalMethodCse());
 
         AssertAccepted(sinkPlan);
-        Assert.AreEqual(QueryResultRowPathKind.ShardRows, sinkPlan.ResultMetadata.RowPathKind);
+        Assert.AreEqual(QueryResultRowPathKind.OrderedParallelRows, sinkPlan.ResultMetadata.RowPathKind);
         Assert.IsTrue(sinkPlan.ProjectionLoop!.CanUseParallel);
         Assert.IsNotNull(sinkPlan.ProjectionLoop.OptionalProjectionBody);
     }
@@ -144,7 +144,7 @@ public sealed partial class ExecutionCSharpRendererTests
     }
 
     [TestMethod]
-    public void TableViaRowsResultInfoResolver_WhenFinalResultExists_ShouldIgnoreReturnTable()
+    public void StreamResultInfoResolver_WhenFinalResultExists_ShouldIgnoreReturnTable()
     {
         var plan = CreatePlan();
         var staleTable = new ExecutionVariable("staleResult", typeof(object));
@@ -153,19 +153,19 @@ public sealed partial class ExecutionCSharpRendererTests
             .ToArray();
         var rewritten = plan with { Body = new ExecutionBlock(nodes) };
 
-        Assert.IsTrue(TableViaRowsResultInfoResolver.TryResolve(rewritten, out var resultInfo));
+        Assert.IsTrue(StreamResultInfoResolver.TryResolve(rewritten, out var resultInfo));
         Assert.AreEqual("result", resultInfo.TableName);
         Assert.AreEqual("ResultRow0", resultInfo.RowTypeName);
         Assert.AreEqual("Name", resultInfo.Columns.Single().Name);
     }
 
     [TestMethod]
-    public void TableViaRowsResultInfoResolver_WhenOnlyReturnTableExists_ShouldReject()
+    public void StreamResultInfoResolver_WhenOnlyReturnTableExists_ShouldReject()
     {
         var plan = CreatePlan();
         var legacyOnly = new ExecutionPlan(plan.Identifier, plan.Shapes, plan.Body);
 
-        Assert.IsFalse(TableViaRowsResultInfoResolver.TryResolve(legacyOnly, out _));
+        Assert.IsFalse(StreamResultInfoResolver.TryResolve(legacyOnly, out _));
     }
 
     private static FinalProjectionSinkPlan AnalyzeDirectProjection(ExecutionPlan plan)
@@ -173,7 +173,7 @@ public sealed partial class ExecutionCSharpRendererTests
         return FinalProjectionSinkPlanner.AnalyzeDirectProjection(
             plan,
             ResolveResultInfo(plan),
-            FinalProjectionSinkTarget.TableRows
+            FinalProjectionSinkTarget.DynamicRows
         );
     }
 
@@ -186,9 +186,9 @@ public sealed partial class ExecutionCSharpRendererTests
         );
     }
 
-    private static TableViaRowsResultInfo ResolveResultInfo(ExecutionPlan plan)
+    private static StreamResultInfo ResolveResultInfo(ExecutionPlan plan)
     {
-        Assert.IsTrue(TableViaRowsResultInfoResolver.TryResolve(plan, out var resultInfo));
+        Assert.IsTrue(StreamResultInfoResolver.TryResolve(plan, out var resultInfo));
         return resultInfo;
     }
 

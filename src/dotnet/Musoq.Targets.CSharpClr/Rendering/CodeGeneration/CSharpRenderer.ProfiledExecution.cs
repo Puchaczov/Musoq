@@ -27,7 +27,7 @@ public sealed partial class CSharpRenderer
         _context.AddClassMember(classMember);
     }
 
-    private bool TryCreateTableShapeStreamingMethods(
+    private bool TryCreateShapeStreamingMethods(
         ExecutionPlan plan,
         ExecutionCSharpRenderer profiledRenderer,
         ExecutionCSharpRenderer unprofiledRenderer,
@@ -118,7 +118,7 @@ public sealed partial class CSharpRenderer
         if (!output.ReturnsOwnedRows)
             return;
 
-        var result = _context.TableViaRowsResult ?? output.Result;
-        _context.SetTableViaRowsResult(result with { RowTypeName = output.TableRowTypeName });
+        var result = _context.StreamResult ?? output.Result;
+        _context.SetStreamResult(result with { RowTypeName = output.ResultRowTypeName });
     }
 }

@@ -59,6 +59,11 @@ public sealed partial class ExecutionCSharpRenderer
         statements.AddRange(
             CreateQueryRunContextAliasStatements(
                 context.Session.UseQueryRunContext,
+                // Subquery calls pass the progress callback through the shared helper signature.
+                includeProgressAlias: !context.Session.UseQueryRunContext
+                    || ExecutionIrAnalysis
+                        .FlattenExpressions(plan.Body)
+                        .Any(static expression => expression is ExecutionSubquery),
                 queryIdentifier: plan.Identifier,
                 usesTolerantInterpretation: context.Session.UsesTolerantInterpretation
             )
@@ -67,7 +72,7 @@ public sealed partial class ExecutionCSharpRenderer
         statements.AddRange(CreateExecutionStateDeclarations(plan, context));
         if (!_renderOptions.IsMetadataOnly)
         {
-            statements.AddRange(CreateScriptParameterBindingStatements(plan));
+            statements.AddRange(CreateScriptParameterBindingStatements(plan, context));
             statements.AddRange(CreateScriptVariableBindingStatements());
         }
         statements.AddRange(CreateLikeMatcherStateDeclarations(plan, context));
@@ -227,7 +232,7 @@ public sealed partial class ExecutionCSharpRenderer
                 session.TypedStoredTableResults
             );
             session.StoredGeneratedRowsLoopNameCounts = [];
-            session.TypedRowBufferVariables = CreateTypedRowBufferVariables(plan.Body);
+            session.TypedRowBufferVariables = CreateTypedRowBufferVariables(plan);
             session.RegexMatchTimeout = plan.RegexMatchTimeout;
             session.OperatorCatalog = ExecutionPlanOperatorCatalog.Create(plan);
             session.ProfileRecorderInScope = renderer.IsInstrumentationEnabled;

@@ -13,7 +13,7 @@ public sealed partial class ExecutionCSharpRenderer
     {
         if (
             context.Session.FinalShapeYieldSink is { } finalShapeYieldSink
-            && string.Equals(appendRow.Table.Name, finalShapeYieldSink.TableName, StringComparison.Ordinal)
+            && context.Session.ResultStream?.EmitRow.Accepts(appendRow.Table.Name) == true
         )
         {
             var value = finalShapeYieldSink.ScalarField is { } field
@@ -63,7 +63,7 @@ public sealed partial class ExecutionCSharpRenderer
     {
         if (
             context.Session.FinalShapeYieldSink is { } finalShapeYieldSink
-            && string.Equals(appendRow.Table.Name, finalShapeYieldSink.TableName, StringComparison.Ordinal)
+            && context.Session.ResultStream?.EmitRow.Accepts(appendRow.Table.Name) == true
         )
         {
             return CreateFinalShapeOutputStatement(

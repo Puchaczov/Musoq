@@ -30,7 +30,7 @@ public class TypedInspectionTests
         Assert.AreEqual(FinalResultSinkKind.TypedSerialEnumerable, result.SelectedResultSinkKind);
         Assert.AreEqual(TypedGeneratedRowsKind.DirectRows, result.RowsKind);
         Assert.AreEqual(QueryResultRowPathKind.DirectRows, result.RowPathKind);
-        Assert.IsFalse(result.RequiresComputeTableMethod);
+        Assert.IsFalse(result.BuffersFinalRows);
         Assert.AreEqual(typeof(NameDto), result.OutputType);
         Assert.IsFalse(result.HasOutputBindingDiagnostics);
         Assert.IsFalse(result.HasFinalSinkRejectionDiagnostics);
@@ -55,7 +55,7 @@ public class TypedInspectionTests
         Assert.AreEqual(QueryResultMode.TypedEnumerable, result.ResultMode);
         Assert.AreEqual(TypedGeneratedRowsKind.DirectRows, result.RowsKind);
         Assert.AreEqual(QueryResultRowPathKind.DirectRows, result.RowPathKind);
-        Assert.IsFalse(result.RequiresComputeTableMethod);
+        Assert.IsFalse(result.BuffersFinalRows);
         Assert.IsFalse(result.HasOutputBindingDiagnostics);
         Assert.IsFalse(result.HasFinalSinkRejectionDiagnostics);
         StringAssert.Contains(result.GeneratedCSharpCode, "ITypedRunnable<");
@@ -74,7 +74,7 @@ public class TypedInspectionTests
         Assert.AreEqual(FinalResultSinkKind.TypedSerialEnumerable, result.SelectedResultSinkKind);
         Assert.AreEqual(TypedGeneratedRowsKind.DirectRows, result.RowsKind);
         Assert.AreEqual(QueryResultRowPathKind.DirectRows, result.RowPathKind);
-        Assert.IsFalse(result.RequiresComputeTableMethod);
+        Assert.IsFalse(result.BuffersFinalRows);
         Assert.IsFalse(result.HasOutputBindingDiagnostics);
         Assert.IsFalse(result.HasFinalSinkRejectionDiagnostics);
         Assert.AreEqual(FinalProjectionSinkRejectionKind.None, result.FinalSinkRejectionKind);
@@ -101,7 +101,7 @@ public class TypedInspectionTests
         Assert.AreEqual(FinalResultSinkKind.TypedSerialEnumerable, result.SelectedResultSinkKind);
         Assert.AreEqual(TypedGeneratedRowsKind.Unknown, result.RowsKind);
         Assert.AreEqual(QueryResultRowPathKind.Unknown, result.RowPathKind);
-        Assert.IsFalse(result.RequiresComputeTableMethod);
+        Assert.IsFalse(result.BuffersFinalRows);
         Assert.IsTrue(result.HasOutputBindingDiagnostics);
         Assert.IsFalse(result.HasFinalSinkRejectionDiagnostics);
         Assert.AreEqual(string.Empty, result.GeneratedCSharpCode);

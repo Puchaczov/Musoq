@@ -8,10 +8,11 @@ namespace Musoq.Evaluator.IR.Execution;
 internal static class ExecutionTypedRowBufferResolver
 {
     public static IReadOnlyDictionary<string, GeneratedRowShape> Resolve(
-        ExecutionBlock block,
+        ExecutionPlan plan,
         string? finalShapeTableName = null
     )
     {
+        var block = plan.Body;
         var result = new Dictionary<string, GeneratedRowShape>(
             ResolveSetOperationTypedRowBuffers(block, finalShapeTableName),
             StringComparer.Ordinal
@@ -19,6 +20,14 @@ internal static class ExecutionTypedRowBufferResolver
 
         foreach (var (name, rowShape) in ResolveMaterializedGeneratedRowTypedBuffers(block))
             result.TryAdd(name, rowShape);
+
+        foreach (var representation in plan.StoredTableRepresentations)
+        {
+            if (representation.OrderedRows is not { } ordered)
+                continue;
+            result.Add(ordered.Source, representation.RowShape);
+            result.Add(ordered.Target, representation.RowShape);
+        }
 
         return result;
     }

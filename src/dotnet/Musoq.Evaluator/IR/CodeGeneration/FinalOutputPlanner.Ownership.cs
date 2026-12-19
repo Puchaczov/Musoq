@@ -6,13 +6,13 @@ namespace Musoq.Evaluator.IR.CodeGeneration;
 
 internal static partial class FinalOutputPlanner
 {
-    public static FinalOutputPlan SelectTableRows(ExecutionPlan plan, FinalOutputPlan output)
+    public static FinalOutputPlan SelectDynamicRows(ExecutionPlan plan, FinalOutputPlan output)
     {
         if (!output.IsSupported || output.UsesGeneratedRow)
             return output;
         if (output.OwnedBuffer is { SupportsResultRows: true })
             return output with { RowRepresentation = FinalOutputRowRepresentation.OwnedBufferRow };
-        if (!HasFreshTerminalWrites(plan.Body, output.Result))
+        if (!HasFreshTerminalWrites(plan.Body, output.Result) && !CanProjectTerminalRecords(plan.Body, output.Result))
             return output;
 
         return output with
@@ -30,7 +30,7 @@ internal static partial class FinalOutputPlanner
         if (!output.IsSupported || !output.BufferFinalRows || output.OwnedBuffer != null)
             return output;
 
-        if (direct.ProjectionLoop is { CanUseParallel: true } loop && ExecutionRowStreams.IsChunked(loop.SourceRows))
+        if (direct.ProjectionLoop is { CanUseParallel: true })
             return output with { BufferFinalRows = false };
 
         if (
@@ -59,7 +59,21 @@ internal static partial class FinalOutputPlanner
         return canYield ? output with { BufferFinalRows = false } : output;
     }
 
-    private static bool HasFreshTerminalWrites(ExecutionBlock body, TableViaRowsResultInfo result)
+    // A terminal record projection already selects the visible fields in result order.
+    // Construct its public row once, after ordering and paging have finished.
+    private static bool CanProjectTerminalRecords(ExecutionBlock body, StreamResultInfo result)
+    {
+        var records = body
+            .Nodes.OfType<ExecutionMaterializeRecordListToTable>()
+            .LastOrDefault(node => node.Target.Name == result.TableName);
+        return records != null
+            && records.RowShape.TypeName == result.RowTypeName
+            && records.FieldIndexes.Count == result.ShapeFields.Count
+            && CanUseFinalShapeSourceBuffer(records.RowShape, result.ShapeFields)
+            && HasTerminalResultUse(body, records, result.TableName);
+    }
+
+    private static bool HasFreshTerminalWrites(ExecutionBlock body, StreamResultInfo result)
     {
         var foundAppend = false;
         foreach (var node in ExecutionIrAnalysis.FlattenNodes(body))

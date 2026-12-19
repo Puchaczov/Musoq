@@ -5,7 +5,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Musoq.Targets.CSharpClr;
 
-internal static class ChunkedLoopSyntaxFactory
+internal static partial class ChunkedLoopSyntaxFactory
 {
     public static StatementSyntax Create(
         ExecutionVariable item,
@@ -14,7 +14,8 @@ internal static class ChunkedLoopSyntaxFactory
         Func<ExpressionSyntax, string, List<StatementSyntax>> createBodyStatements,
         Func<string, string, StatementSyntax, StatementSyntax>? prepareChunk = null,
         bool specializeChunkViews = true,
-        bool asynchronous = false
+        bool asynchronous = false,
+        bool singleProjectionBody = false
     )
     {
         var chunkVariableName = CreateIdentifierCandidate($"{item.Name}Chunk", 0);
@@ -22,7 +23,9 @@ internal static class ChunkedLoopSyntaxFactory
 
         StatementSyntax body =
             specializeChunkViews && TryCreateFastPathItemType(item, out var itemType)
-                ? CreateChunkFastPathStatement(itemType, chunkVariableName, indexVariableName, createBodyStatements)
+                ? singleProjectionBody
+                    ? CreateProjectionChunkLoop(itemType, chunkVariableName, indexVariableName, createBodyStatements)
+                    : CreateChunkFastPathStatement(itemType, chunkVariableName, indexVariableName, createBodyStatements)
                 : CreateGenericChunkLoop(chunkVariableName, indexVariableName, createBodyStatements);
         var inputName = chunkVariableName;
         if (prepareChunk != null)
@@ -47,18 +50,6 @@ internal static class ChunkedLoopSyntaxFactory
             loop,
             SyntaxFactory.LabeledStatement(breakTarget, SyntaxFactory.EmptyStatement())
         );
-    }
-
-    private static bool TryCreateFastPathItemType(ExecutionVariable item, out TypeSyntax itemType)
-    {
-        if (item.Type.RequireClrType() != typeof(object) || !string.IsNullOrWhiteSpace(item.GeneratedRowTypeName))
-        {
-            itemType = CreateVariableTypeSyntax(item);
-            return true;
-        }
-
-        itemType = SyntaxFactory.IdentifierName("object");
-        return false;
     }
 
     private static StatementSyntax CreateChunkFastPathStatement(

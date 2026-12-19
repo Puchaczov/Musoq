@@ -46,14 +46,14 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains(ParallelFilterProjectLoopPattern, cseNoDuplicate);
         Assert.Contains(ParallelProjectionRowsPattern, cseNoDuplicate);
         Assert.Contains(TableParallelProjectRowsPattern, cseNoDuplicate);
-        Assert.Contains(AddRowsDirectPattern, cseNoDuplicate);
+        Assert.Contains(ParallelRowYieldPattern, cseNoDuplicate);
         Assert.DoesNotContain("SequentialKernel", cseNoDuplicate);
         Assert.DoesNotContain("TableProjectionRows.ProjectRowsSerial", cseNoDuplicate);
 
         Assert.Contains(ParallelFilterProjectLoopPattern, stringFilter);
         Assert.Contains(ParallelProjectionRowsPattern, stringFilter);
         Assert.Contains(TableParallelProjectRowsPattern, stringFilter);
-        Assert.Contains(AddRowsDirectPattern, stringFilter);
+        Assert.Contains(ParallelRowYieldPattern, stringFilter);
         Assert.Contains("new ResultRow0(ko3iko.FirstName, ko3iko.LastName, ko3iko.Email)", stringFilter);
         Assert.DoesNotContain("SequentialKernel", stringFilter);
         Assert.DoesNotContain("TableProjectionRows.ProjectRowsSerial", stringFilter);
@@ -61,7 +61,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains(ParallelFilterProjectLoopPattern, heavyProjection);
         Assert.Contains(ParallelProjectionRowsPattern, heavyProjection);
         Assert.Contains(TableParallelProjectRowsPattern, heavyProjection);
-        Assert.Contains(AddRowsDirectPattern, heavyProjection);
+        Assert.Contains(ParallelRowYieldPattern, heavyProjection);
         Assert.DoesNotContain("SequentialKernel", heavyProjection);
         Assert.DoesNotContain("TableProjectionRows.ProjectRowsSerial", heavyProjection);
     }

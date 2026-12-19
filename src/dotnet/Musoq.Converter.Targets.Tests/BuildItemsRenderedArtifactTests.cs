@@ -41,8 +41,8 @@ public sealed class BuildItemsRenderedArtifactTests
         var artifact = new CSharpRenderedQueryArtifact(compilation, "StageSync.CompiledQuery");
         var metadata = new QueryMethodRenderMetadata(
             FinalResultSinkKind.RowEnumerable,
-            QueryResultRowPathKind.MaterializedTableRows,
-            RequiresComputeTableMethod: true
+            QueryResultRowPathKind.BufferedRows,
+            BuffersFinalRows: true
         );
         var items = new BuildItems
         {

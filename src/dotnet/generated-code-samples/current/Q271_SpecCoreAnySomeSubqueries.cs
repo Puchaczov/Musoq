@@ -42,11 +42,11 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin]
     PhaseBoundary [From]
     SourceScan [a: BasicEntity] -> aRows
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     PhaseBoundary [Select]
     ChunkedForEach [a in aRows]
-      AppendShape [result <- ResultRow0(City: a.City, AnyMatch: ApplyIn[Subquery0](), SomeMatch: ApplyAny<GreaterThan>(a.Population)[Subquery1]())]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+      EmitRow [result <- ResultRow0(City: a.City, AnyMatch: ApplyIn[Subquery0](), SomeMatch: ApplyAny<GreaterThan>(a.Population)[Subquery1]())]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 
   Subquery
 ExecutionPlan [Subquery0]
@@ -60,11 +60,11 @@ ExecutionPlan [Subquery0]
     PhaseBoundary [Begin]
     PhaseBoundary [From]
     SourceScan [b: BasicEntity] -> bRows
-    CreateShapeRows [result: Subquery0ResultRow0 from Subquery0ResultRow0]
+    BeginResult [result: Subquery0ResultRow0 from Subquery0ResultRow0]
     PhaseBoundary [Select]
     ChunkedForEach [b in bRows]
-      AppendShape [result <- Subquery0ResultRow0(Country: b.Country)]
-    ReturnRows [result: Subquery0ResultRow0 <- Subquery0ResultRow0]
+      EmitRow [result <- Subquery0ResultRow0(Country: b.Country)]
+    CompleteResult [result: Subquery0ResultRow0 <- Subquery0ResultRow0]
 
   Subquery
 ExecutionPlan [Subquery1]
@@ -78,11 +78,11 @@ ExecutionPlan [Subquery1]
     PhaseBoundary [Begin]
     PhaseBoundary [From]
     SourceScan [c: BasicEntity] -> cRows
-    CreateShapeRows [result: Subquery1ResultRow0 from Subquery1ResultRow0]
+    BeginResult [result: Subquery1ResultRow0 from Subquery1ResultRow0]
     PhaseBoundary [Select]
     ChunkedForEach [c in cRows]
-      AppendShape [result <- Subquery1ResultRow0(Population: c.Population)]
-    ReturnRows [result: Subquery1ResultRow0 <- Subquery1ResultRow0]
+      EmitRow [result <- Subquery1ResultRow0(Population: c.Population)]
+    CompleteResult [result: Subquery1ResultRow0 <- Subquery1ResultRow0]
 */
 
 // === Generated C# ===
@@ -137,7 +137,7 @@ namespace GeneratedSample_Q271_SpecCoreAnySomeSubqueries
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
         public async IAsyncEnumerable<IReadOnlyRow> StreamAsync(QueryRunContext queryContext)
@@ -151,8 +151,7 @@ namespace GeneratedSample_Q271_SpecCoreAnySomeSubqueries
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
             DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
-            var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-            ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+            ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
             try
             {
                 OnPhaseChanged("compiled", QueryPhase.Begin);
@@ -188,65 +187,55 @@ namespace GeneratedSample_Q271_SpecCoreAnySomeSubqueries
             }
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
             DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
-            var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-            ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
-            OnPhaseChanged("compiled", QueryPhase.Begin);
-            OnPhaseChanged("compiled", QueryPhase.From);
-            var __aSchema = provider.GetSchema("#A");
-            var aRowsSource = SourceInvocation<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>.Open(__aSchema, "entities", new SourceExecutionContext("a:3", sourceExecutionPlans["a:3"], token, __schemaColumns_compiled_a_0, sourceRuntimeSettingsBySourceContextId["a:3"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["a:3"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
-            var aRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>(aRowsSource.Chunks, __musoqProgressContext, "a:3") : aRowsSource.Chunks;
-            var __musoqTableSourceRows = aRows;
-            OnPhaseChanged("compiled", QueryPhase.Select);
-            return new QueryEnumerable<ResultRow0>((_) => TableProjectionRows.ProjectRowsSerial<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity, ResultRow0>(__musoqTableSourceRows, (a) => new ResultRow0(a.City, global::Musoq.Runtime.SubqueryExecution.In<string, string, string>(a.Country, __ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged), static value => value, static (left, right) => Operators.SqlCompare<string, string>(left, right, (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)), token), global::Musoq.Runtime.SubqueryExecution.Any<decimal, decimal, decimal>(a.Population, __ExecuteSubquery1(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged), static value => value, static (left, right) => (left > right), token)), token), token, onCompleted: () =>
+            ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
+            try
             {
-                try
+                OnPhaseChanged("compiled", QueryPhase.Begin);
+                OnPhaseChanged("compiled", QueryPhase.From);
+                var __aSchema = provider.GetSchema("#A");
+                var aRowsSource = SourceInvocation<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>.Open(__aSchema, "entities", new SourceExecutionContext("a:3", sourceExecutionPlans["a:3"], token, __schemaColumns_compiled_a_0, sourceRuntimeSettingsBySourceContextId["a:3"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["a:3"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
+                var aRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>(aRowsSource.Chunks, __musoqProgressContext, "a:3") : aRowsSource.Chunks;
+                OnPhaseChanged("compiled", QueryPhase.Select);
+                foreach (var aChunk in aRows)
                 {
-                    __musoqProgressContext?.CompleteQueryProgress();
-                }
-                finally
-                {
-                    OnPhaseChanged("compiled", QueryPhase.End);
-                }
-            }, onException: (Exception _) =>
-            {
-                try
-                {
-                    __musoqProgressContext?.CompleteQueryProgress();
-                }
-                finally
-                {
-                    OnPhaseChanged("compiled", QueryPhase.End);
-                }
-            }, onDisposed: () =>
-            {
-                try
-                {
-                    __musoqProgressContext?.CompleteQueryProgress();
-                }
-                finally
-                {
-                    OnPhaseChanged("compiled", QueryPhase.End);
-                }
-            });
-        }
+                    var aChunkView = aChunk as global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>;
+                    var aChunkStorage = aChunkView is null ? aChunk : aChunkView.Source;
+                    var aChunkOffset = aChunkView is null ? 0 : aChunkView.Offset;
+                    var aChunkArray = aChunkStorage as Musoq.Evaluator.Tests.Schema.Basic.BasicEntity[];
+                    for (int aIndex = 0, aIndexCount = aChunk.Count; aIndex < aIndexCount; ++aIndex)
+                    {
+                        if ((aIndex & 1023) == 0)
+                        {
+                            token.ThrowIfCancellationRequested();
+                        }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
+                        var a = (aChunkArray != null ? aChunkArray[aChunkOffset + aIndex] : aChunkStorage[aChunkOffset + aIndex]);
+                        yield return new ResultRow0(a.City, global::Musoq.Runtime.SubqueryExecution.In<string, string, string>(a.Country, __ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged), static value => value, static (left, right) => Operators.SqlCompare<string, string>(left, right, (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)), token), global::Musoq.Runtime.SubqueryExecution.Any<decimal, decimal, decimal>(a.Population, __ExecuteSubquery1(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged), static value => value, static (left, right) => (left > right), token));
+                    }
+                }
+            }
+            finally
+            {
+                try
+                {
+                    __musoqProgressContext?.CompleteQueryProgress();
+                }
+                finally
+                {
+                    OnPhaseChanged("compiled", QueryPhase.End);
+                }
+            }
         }
 
         private static IEnumerable<string> __ExecuteSubquery0(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Runtime.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged)
@@ -406,21 +395,10 @@ namespace GeneratedSample_Q271_SpecCoreAnySomeSubqueries
                 SomeMatch = __value2;
             }
 
-            public bool? AnyMatch { get; private set; }
-            public string City { get; private set; }
+            public bool? AnyMatch { get; }
+            public string City { get; }
             public override int Count => 3;
-            public bool? SomeMatch { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.City = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool?>(this.AnyMatch = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool?, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool?>(this.SomeMatch = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool?, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public bool? SomeMatch { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -429,91 +407,11 @@ namespace GeneratedSample_Q271_SpecCoreAnySomeSubqueries
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool?>(this.SomeMatch),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
-            public override bool HasColumn(string name) => name switch
-            {
-                "City" => true,
-                "AnyMatch" => true,
-                "SomeMatch" => true,
-                _ => false
-
-            };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
                 global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.City, ref visitor);
                 global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.AnyMatch, ref visitor);
                 global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.SomeMatch, ref visitor);
-            }
-        }
-
-        private sealed class Subquery0ResultRow0 : Row
-        {
-            public Subquery0ResultRow0(string __value0)
-            {
-                Country = __value0;
-            }
-
-            public override int Count => 1;
-            public string Country { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Country = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
-
-            public override T GetValue<T>(int columnIndex) => columnIndex switch
-            {
-                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Country),
-                _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Country" => true,
-                _ => false
-
-            };
-            public override void VisitColumns<TVisitor>(ref TVisitor visitor)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Country, ref visitor);
-            }
-        }
-
-        private sealed class Subquery1ResultRow0 : Row
-        {
-            public Subquery1ResultRow0(decimal __value0)
-            {
-                Population = __value0;
-            }
-
-            public override int Count => 1;
-            public decimal Population { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.Population = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
-
-            public override T GetValue<T>(int columnIndex) => columnIndex switch
-            {
-                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.Population),
-                _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Population" => true,
-                _ => false
-
-            };
-            public override void VisitColumns<TVisitor>(ref TVisitor visitor)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Population, ref visitor);
             }
         }
     }

@@ -18,8 +18,14 @@ public sealed partial class ExecutionCSharpRenderer
     {
         if (useQueryRunContext)
         {
-            return
+            List<StatementSyntax> aliases =
             [
+                SyntaxFactory.ParseStatement("var provider = queryContext.Provider!;"),
+                SyntaxFactory.ParseStatement(
+                    "var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;"
+                ),
+                SyntaxFactory.ParseStatement("var sourceExecutionPlans = queryContext.SourceExecutionPlans;"),
+                SyntaxFactory.ParseStatement("var logger = queryContext.Logger!;"),
                 SyntaxFactory.ParseStatement("var token = queryContext.CancellationToken;"),
                 SyntaxFactory.ParseStatement(
                     usesTolerantInterpretation
@@ -32,8 +38,14 @@ public sealed partial class ExecutionCSharpRenderer
                 SyntaxFactory.ParseStatement(
                     "DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;"
                 ),
-                SyntaxFactory.ParseStatement("QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;"),
             ];
+            if (includeProgressAlias)
+                aliases.Add(
+                    SyntaxFactory.ParseStatement(
+                        "QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;"
+                    )
+                );
+            return aliases;
         }
 
         var sender = useInstanceSender ? "this" : "null";

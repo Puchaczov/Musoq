@@ -30,7 +30,7 @@ public sealed class StringMatchTargetContractTests
         var operations = ExecutionTargetOperationAnalyzer.Analyze(plan);
         var features = ExecutionTargetFeatureAnalyzer.Analyze(plan);
 
-        Assert.AreEqual(15, plan.ExecutionIrVersion);
+        Assert.AreEqual(16, plan.ExecutionIrVersion);
         Assert.IsTrue(ExecutionTargetCapabilities.CSharpClr.Validate(operations).IsSupported);
         Assert.IsTrue(ExecutionTargetCapabilities.CSharpClr.Validate(features).IsSupported);
 

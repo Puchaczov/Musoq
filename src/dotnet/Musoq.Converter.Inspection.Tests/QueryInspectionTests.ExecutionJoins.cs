@@ -51,7 +51,7 @@ public partial class QueryInspectionTests
         AssertExecutionPlanContains("CreateHash [eHash: string -> DualEntity]", result.ExecutionPlanText);
         AssertExecutionPlanContains("HashProbe [eHash[d.Dummy] -> eHashMatches]", result.ExecutionPlanText);
         Assert.Contains("HashProbeNoMatch", result.ExecutionPlanText);
-        Assert.Contains("AppendShape [result <- ResultRow0(Dummy: d.Dummy, Dummy: NULL)]", result.ExecutionPlanText);
+        Assert.Contains("EmitRow [result <- ResultRow0(Dummy: d.Dummy, Dummy: NULL)]", result.ExecutionPlanText);
         AssertGeneratedCSharpContains("eHash.TryGetValue", result.GeneratedCSharpCode);
         AssertGeneratedCSharpDoesNotContain("EvaluationHelper.SmartForEach", result.GeneratedCSharpCode);
         AssertGeneratedCSharpDoesNotContain("EvaluationHelper.GetColumnValue", result.GeneratedCSharpCode);
@@ -68,7 +68,7 @@ public partial class QueryInspectionTests
         AssertExecutionPlanContains("CreateHash [dHash: string -> DualEntity]", result.ExecutionPlanText);
         AssertExecutionPlanContains("HashProbe [dHash[e.Dummy] -> dHashMatches]", result.ExecutionPlanText);
         Assert.Contains("HashProbeNoMatch", result.ExecutionPlanText);
-        Assert.Contains("AppendShape [result <- ResultRow0(Dummy: NULL, Dummy: e.Dummy)]", result.ExecutionPlanText);
+        Assert.Contains("EmitRow [result <- ResultRow0(Dummy: NULL, Dummy: e.Dummy)]", result.ExecutionPlanText);
         AssertGeneratedCSharpContains("dHash.TryGetValue", result.GeneratedCSharpCode);
         AssertGeneratedCSharpDoesNotContain("EvaluationHelper.SmartForEach", result.GeneratedCSharpCode);
         AssertGeneratedCSharpDoesNotContain("EvaluationHelper.GetColumnValue", result.GeneratedCSharpCode);
@@ -195,7 +195,7 @@ public partial class QueryInspectionTests
             result.ExecutionPlanText
         );
         AssertExecutionPlanContains("HashProbe [rHash[l.Dummy] -> rHashMatches]", result.ExecutionPlanText);
-        Assert.Contains("AppendShape [result <- ResultRow0(Dummy: l.Dummy, Dummy: r.Dummy)]", result.ExecutionPlanText);
+        Assert.Contains("EmitRow [result <- ResultRow0(Dummy: l.Dummy, Dummy: r.Dummy)]", result.ExecutionPlanText);
         Assert.IsFalse(
             result.ExecutionPlanText.Contains("StoreTable [statement0 -> _tableResults[2]]", StringComparison.Ordinal)
         );
@@ -306,7 +306,7 @@ public partial class QueryInspectionTests
         Assert.Contains("Let [dummy: string = l.Dummy]", result.ExecutionPlanText);
         Assert.Contains("Let [dummy1: string = r.Dummy]", result.ExecutionPlanText);
         Assert.Contains("If [(dummy <> dummy1)]", result.ExecutionPlanText);
-        Assert.Contains("AppendShape [result <- ResultRow0(Dummy: dummy, Dummy: dummy1)]", result.ExecutionPlanText);
+        Assert.Contains("EmitRow [result <- ResultRow0(Dummy: dummy, Dummy: dummy1)]", result.ExecutionPlanText);
         Assert.IsFalse(
             result.ExecutionPlanText.Contains("StoreTable [statement0 -> _tableResults[2]]", StringComparison.Ordinal)
         );

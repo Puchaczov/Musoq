@@ -79,11 +79,11 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin]
     PhaseBoundary [From]
     CreateValuesRows [literalsRows: literalsValuesDE6D03F2Row0 x 1]
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     PhaseBoundary [Select]
     ForEach [literals in literalsRows]
-      AppendShape [result <- ResultRow0(PlainInt: literals.PlainInt, UIntValue: literals.UIntValue, LongValue: literals.LongValue, ULongValue: literals.ULongValue, ShortValue: literals.ShortValue, UShortValue: literals.UShortValue, SByteValue: literals.SByteValue, ByteValue: literals.ByteValue, DecimalValue: literals.DecimalValue, HexValue: literals.HexValue, BinaryValue: literals.BinaryValue, OctalValue: literals.OctalValue)]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+      EmitRow [result <- ResultRow0(PlainInt: literals.PlainInt, UIntValue: literals.UIntValue, LongValue: literals.LongValue, ULongValue: literals.ULongValue, ShortValue: literals.ShortValue, UShortValue: literals.UShortValue, SByteValue: literals.SByteValue, ByteValue: literals.ByteValue, DecimalValue: literals.DecimalValue, HexValue: literals.HexValue, BinaryValue: literals.BinaryValue, OctalValue: literals.OctalValue)]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -136,19 +136,20 @@ namespace GeneratedSample_Q119_ValuesNumericLiterals
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -156,8 +157,7 @@ namespace GeneratedSample_Q119_ValuesNumericLiterals
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 literalsValuesDE6D03F2Row0[] literalsRows = new literalsValuesDE6D03F2Row0[]
@@ -184,18 +184,6 @@ namespace GeneratedSample_Q119_ValuesNumericLiterals
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
         private sealed class ResultRow0 : Row
         {
             public ResultRow0(int __value0, uint __value1, long __value2, ulong __value3, short __value4, ushort __value5, sbyte __value6, byte __value7, decimal __value8, long __value9, long __value10, long __value11)
@@ -214,39 +202,19 @@ namespace GeneratedSample_Q119_ValuesNumericLiterals
                 OctalValue = __value11;
             }
 
-            public long BinaryValue { get; private set; }
-            public byte ByteValue { get; private set; }
+            public long BinaryValue { get; }
+            public byte ByteValue { get; }
             public override int Count => 12;
-            public decimal DecimalValue { get; private set; }
-            public long HexValue { get; private set; }
-            public long LongValue { get; private set; }
-            public long OctalValue { get; private set; }
-            public int PlainInt { get; private set; }
-            public sbyte SByteValue { get; private set; }
-            public short ShortValue { get; private set; }
-            public uint UIntValue { get; private set; }
-            public ulong ULongValue { get; private set; }
-            public ushort UShortValue { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.PlainInt = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, uint>(this.UIntValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<uint, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.LongValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, ulong>(this.ULongValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<ulong, T>(value)),
-                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, short>(this.ShortValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<short, T>(value)),
-                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, ushort>(this.UShortValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<ushort, T>(value)),
-                    6 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, sbyte>(this.SByteValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<sbyte, T>(value)),
-                    7 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.ByteValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<byte, T>(value)),
-                    8 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.DecimalValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    9 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.HexValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    10 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.BinaryValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    11 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.OctalValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public decimal DecimalValue { get; }
+            public long HexValue { get; }
+            public long LongValue { get; }
+            public long OctalValue { get; }
+            public int PlainInt { get; }
+            public sbyte SByteValue { get; }
+            public short ShortValue { get; }
+            public uint UIntValue { get; }
+            public ulong ULongValue { get; }
+            public ushort UShortValue { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -263,23 +231,6 @@ namespace GeneratedSample_Q119_ValuesNumericLiterals
                 10 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.BinaryValue),
                 11 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.OctalValue),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "PlainInt" => true,
-                "UIntValue" => true,
-                "LongValue" => true,
-                "ULongValue" => true,
-                "ShortValue" => true,
-                "UShortValue" => true,
-                "SByteValue" => true,
-                "ByteValue" => true,
-                "DecimalValue" => true,
-                "HexValue" => true,
-                "BinaryValue" => true,
-                "OctalValue" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
@@ -316,39 +267,19 @@ namespace GeneratedSample_Q119_ValuesNumericLiterals
                 OctalValue = __value11;
             }
 
-            public long BinaryValue { get; private set; }
-            public byte ByteValue { get; private set; }
+            public long BinaryValue { get; }
+            public byte ByteValue { get; }
             public override int Count => 12;
-            public decimal DecimalValue { get; private set; }
-            public long HexValue { get; private set; }
-            public long LongValue { get; private set; }
-            public long OctalValue { get; private set; }
-            public int PlainInt { get; private set; }
-            public sbyte SByteValue { get; private set; }
-            public short ShortValue { get; private set; }
-            public uint UIntValue { get; private set; }
-            public ulong ULongValue { get; private set; }
-            public ushort UShortValue { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.PlainInt = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, uint>(this.UIntValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<uint, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.LongValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, ulong>(this.ULongValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<ulong, T>(value)),
-                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, short>(this.ShortValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<short, T>(value)),
-                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, ushort>(this.UShortValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<ushort, T>(value)),
-                    6 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, sbyte>(this.SByteValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<sbyte, T>(value)),
-                    7 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.ByteValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<byte, T>(value)),
-                    8 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.DecimalValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    9 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.HexValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    10 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.BinaryValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    11 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.OctalValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public decimal DecimalValue { get; }
+            public long HexValue { get; }
+            public long LongValue { get; }
+            public long OctalValue { get; }
+            public int PlainInt { get; }
+            public sbyte SByteValue { get; }
+            public short ShortValue { get; }
+            public uint UIntValue { get; }
+            public ulong ULongValue { get; }
+            public ushort UShortValue { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -365,23 +296,6 @@ namespace GeneratedSample_Q119_ValuesNumericLiterals
                 10 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.BinaryValue),
                 11 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.OctalValue),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "PlainInt" => true,
-                "UIntValue" => true,
-                "LongValue" => true,
-                "ULongValue" => true,
-                "ShortValue" => true,
-                "UShortValue" => true,
-                "SByteValue" => true,
-                "ByteValue" => true,
-                "DecimalValue" => true,
-                "HexValue" => true,
-                "BinaryValue" => true,
-                "OctalValue" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

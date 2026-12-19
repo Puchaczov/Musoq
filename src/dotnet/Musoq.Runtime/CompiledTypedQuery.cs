@@ -3,7 +3,6 @@ using System.Diagnostics;
 using System.Threading;
 using Musoq.Runtime.Exceptions;
 using Musoq.Schema;
-using Musoq.Schema.Exceptions;
 
 namespace Musoq.Runtime;
 
@@ -68,8 +67,20 @@ public class CompiledTypedQuery<TOut> : IQueryProgressSource
         if (token.IsCancellationRequested)
             throw new OperationCanceledException("Query execution was cancelled before it started.", token);
 
-        var preparedOptions = CaptureOptions(options);
-        return new QueryResult<TOut>(_runnable.ResultColumns, () => OpenTyped(preparedOptions));
+        var context = CaptureContext(options, guardAsyncSource: false);
+        QueryRunContext? run = null;
+        return new QueryResult<TOut>(
+            _runnable.ResultColumns,
+            new QueryRowsEnumerator<TOut>(
+                linked =>
+                {
+                    run = context.ToRunContext(linked);
+                    return _runnable.Stream(run).GetEnumerator();
+                },
+                token,
+                release: context.QueryProgress == null ? null : () => run?.CompleteQueryProgress()
+            )
+        );
     }
 
     public IAsyncQueryResult<TOut> RunAsync(CancellationToken token = default) =>
@@ -79,34 +90,29 @@ public class CompiledTypedQuery<TOut> : IQueryProgressSource
     {
         ArgumentNullException.ThrowIfNull(options);
         options.CancellationToken.ThrowIfCancellationRequested();
-        var captured = CaptureOptions(options);
-        var context = _runnable is IAsyncStreamRunnable<TOut> ? CaptureAsyncContext(captured) : null;
-        return new AsyncQueryResult<TOut>(_runnable.ResultColumns, captured.CancellationToken, Open);
+        var context = CaptureContext(options, guardAsyncSource: _runnable is IAsyncStreamRunnable<TOut>);
+        QueryRunContext? run = null;
+        return new AsyncQueryResult<TOut>(
+            _runnable.ResultColumns,
+            context.CancellationToken,
+            Open,
+            release: context.QueryProgress == null ? null : () => run?.CompleteQueryProgress()
+        );
 
         IAsyncEnumerator<TOut> Open(CancellationToken linked)
         {
-            if (context != null && _runnable is IAsyncStreamRunnable<TOut> native)
+            run = context.ToRunContext(linked);
+            if (_runnable is IAsyncStreamRunnable<TOut> native && native.StreamAsync(run) is { } rows)
             {
-                var run = (context with { CancellationToken = linked }).ToRunContext();
-                if (native.StreamAsync(run) is { } rows)
-                    return rows.GetAsyncEnumerator(linked);
+                // A native iterator owns its progress finally.
+                run = null;
+                return rows.GetAsyncEnumerator(linked);
             }
-            var invocation = new TypedQueryRunOptions(
-                linked,
-                captured.TypedParameters,
-                captured.PhaseChanged,
-                captured.DataSourceProgress,
-                captured.QueryProgress,
-                captured.QueryProgressOptions
-            )
-            {
-                DataSourceWarnings = captured.DataSourceWarnings,
-            };
-            return AsyncQueryResult<TOut>.Inline(_runnable.Run(invocation));
+            return AsyncQueryResult<TOut>.Inline(_runnable.Stream(run));
         }
     }
 
-    private QueryExecutionContext CaptureAsyncContext(TypedQueryRunOptions options)
+    private QueryExecutionContext CaptureContext(TypedQueryRunOptions options, bool guardAsyncSource)
     {
         var context = QueryExecutionContext.Capture(
             _runnable,
@@ -117,122 +123,11 @@ public class CompiledTypedQuery<TOut> : IQueryProgressSource
             options.QueryProgress,
             options.QueryProgressOptions
         );
-        return context with
-        {
-            Binding = context.Binding with
-            {
-                Provider = Musoq.Schema.DataSources.DataSourceLifecycle.WrapProvider(context.Binding.Provider),
-            },
-            DataSourceWarnings = options.DataSourceWarnings,
-        };
-    }
-
-    private TypedQueryRunOptions CaptureOptions(TypedQueryRunOptions options)
-    {
-        ArgumentNullException.ThrowIfNull(options.TypedParameters);
-        return options;
-    }
-
-    private IEnumerator<TOut> OpenTyped(TypedQueryRunOptions options)
-    {
-        options.CancellationToken.ThrowIfCancellationRequested();
-        try
-        {
-            var rows =
-                _runnable.Run(options) ?? throw new InvalidOperationException("Query execution returned null result.");
-            return new ConfiguredTypedRunEnumerator(rows.GetEnumerator());
-        }
-        catch (Exception error)
-        {
-            throw ExecutionFailureConverter.Convert("Execution", error);
-        }
-    }
-
-    private sealed class ConfiguredTypedRunEnumerator(IEnumerator<TOut> inner) : IEnumerator<TOut>
-    {
-        private int _disposed;
-
-        public TOut Current => inner.Current;
-
-        object? System.Collections.IEnumerator.Current => Current;
-
-        public bool MoveNext()
-        {
-            try
-            {
-                return inner.MoveNext();
-            }
-            catch (ScriptParameterBindingException ex)
-            {
-                throw QueryExecutionException.ForScriptParameterBinding(ex);
-            }
-            catch (DataSourceLifecycleException ex)
-            {
-                throw QueryExecutionException.ForDataSourceFailure(ex);
-            }
-            catch (OperationCanceledException)
-            {
-                throw;
-            }
-            catch (QueryExecutionException)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                throw ExecutionFailureConverter.Convert("RowEnumeration", ex);
-            }
-        }
-
-        public void Reset()
-        {
-            try
-            {
-                inner.Reset();
-            }
-            catch (DataSourceLifecycleException ex)
-            {
-                throw QueryExecutionException.ForDataSourceFailure(ex);
-            }
-            catch (OperationCanceledException)
-            {
-                throw;
-            }
-            catch (QueryExecutionException)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                throw ExecutionFailureConverter.Convert("RowEnumeration", ex);
-            }
-        }
-
-        public void Dispose()
-        {
-            if (Interlocked.Exchange(ref _disposed, 1) != 0)
-                return;
-
-            try
-            {
-                inner.Dispose();
-            }
-            catch (DataSourceLifecycleException ex)
-            {
-                throw QueryExecutionException.ForDataSourceFailure(ex);
-            }
-            catch (OperationCanceledException)
-            {
-                throw;
-            }
-            catch (QueryExecutionException)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                throw ExecutionFailureConverter.Convert("RowEnumeration", ex);
-            }
-        }
+        var binding = context.Binding;
+        // Preserve the supplied synchronous source's diagnostic boundary. Native async sources
+        // need the lifecycle adapter that forwards cancellation into a pending chunk read.
+        if (guardAsyncSource && binding.Provider is { } provider)
+            binding = binding with { Provider = Musoq.Schema.DataSources.DataSourceLifecycle.WrapProvider(provider) };
+        return context with { Binding = binding, DataSourceWarnings = options.DataSourceWarnings };
     }
 }

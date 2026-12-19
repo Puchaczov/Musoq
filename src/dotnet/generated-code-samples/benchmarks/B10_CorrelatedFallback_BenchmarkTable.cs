@@ -60,7 +60,7 @@ ExecutionPlan [compiled]
       AppendRecord [resultOrderRecords <- ResultRow0WithSortKeys(Id: id, Match: ApplyScalar[Subquery0](r.Id))]
     OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by Id ASC]
     TransferOwnedRows [resultOrderRecords -> result: ResultRow0WithSortKeys]
-    ReturnRows [result: ResultRow0WithSortKeys from owned buffer resultOrderRecords]
+    CompleteResult [result: ResultRow0WithSortKeys from owned buffer resultOrderRecords]
 
   Subquery
 ExecutionPlan [Subquery0]
@@ -84,8 +84,8 @@ ExecutionPlan [Subquery0]
       Let [id: int = d.Id]
       If [(id <= __outer0)]
         AppendRecord [resultOrderRecords <- Subquery0ResultRow0WithSortKeys(Id: id)]
-    MaterializeRecordListToShapeRows [resultOrderRecords -> result: Subquery0ResultShape0 fields 0]
-    ReturnRows [result: Subquery0ResultRow0 <- Subquery0ResultShape0]
+    MaterializeRecordListToShapeRows [resultOrderRecords -> result: Subquery0ResultRow0 fields 0]
+    CompleteResult [result: Subquery0ResultRow0 <- Subquery0ResultRow0]
 */
 
 // === Generated C# ===
@@ -134,11 +134,15 @@ namespace GeneratedSample_B10_CorrelatedFallback_BenchmarkTable
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0WithSortKeys> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0WithSortKeys> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -146,8 +150,7 @@ namespace GeneratedSample_B10_CorrelatedFallback_BenchmarkTable
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 var __rSchema = provider.GetSchema("#bench");
@@ -171,7 +174,7 @@ namespace GeneratedSample_B10_CorrelatedFallback_BenchmarkTable
 
                                 var r = rChunkViewArray[rChunkViewOffset + rIndex];
                                 int id = r.Id;
-                                resultOrderRecords.Add(new ResultRow0WithSortKeys(id, global::Musoq.Runtime.SubqueryExecution.Scalar<Subquery0ResultShape0, int?>(__ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, r.Id), static row => (int?)row.Id, token), resultOrderRecords.Count));
+                                resultOrderRecords.Add(new ResultRow0WithSortKeys(id, global::Musoq.Runtime.SubqueryExecution.Scalar<Subquery0ResultRow0, int?>(__ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, r.Id), static row => (int?)row.Id, token), resultOrderRecords.Count));
                             }
 
                             continue;
@@ -189,7 +192,7 @@ namespace GeneratedSample_B10_CorrelatedFallback_BenchmarkTable
 
                                 var r = rChunkViewList[rChunkViewOffset + rIndex];
                                 int id = r.Id;
-                                resultOrderRecords.Add(new ResultRow0WithSortKeys(id, global::Musoq.Runtime.SubqueryExecution.Scalar<Subquery0ResultShape0, int?>(__ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, r.Id), static row => (int?)row.Id, token), resultOrderRecords.Count));
+                                resultOrderRecords.Add(new ResultRow0WithSortKeys(id, global::Musoq.Runtime.SubqueryExecution.Scalar<Subquery0ResultRow0, int?>(__ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, r.Id), static row => (int?)row.Id, token), resultOrderRecords.Count));
                             }
 
                             continue;
@@ -205,7 +208,7 @@ namespace GeneratedSample_B10_CorrelatedFallback_BenchmarkTable
 
                         var r = rChunk[rIndex];
                         int id = r.Id;
-                        resultOrderRecords.Add(new ResultRow0WithSortKeys(id, global::Musoq.Runtime.SubqueryExecution.Scalar<Subquery0ResultShape0, int?>(__ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, r.Id), static row => (int?)row.Id, token), resultOrderRecords.Count));
+                        resultOrderRecords.Add(new ResultRow0WithSortKeys(id, global::Musoq.Runtime.SubqueryExecution.Scalar<Subquery0ResultRow0, int?>(__ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, r.Id), static row => (int?)row.Id, token), resultOrderRecords.Count));
                     }
                 }
 
@@ -225,31 +228,15 @@ namespace GeneratedSample_B10_CorrelatedFallback_BenchmarkTable
             }
         }
 
-        private IEnumerable<ResultRow0WithSortKeys> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0WithSortKeys> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        private static IEnumerable<Subquery0ResultShape0> __ExecuteSubquery0(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Runtime.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged, int __outer0)
+        private static IEnumerable<Subquery0ResultRow0> __ExecuteSubquery0(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Runtime.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged, int __outer0)
         {
             try
             {
-                var __musoqFinalShapeRows = new List<Subquery0ResultShape0>();
                 OnPhaseChanged("Subquery0", QueryPhase.Begin);
                 OnPhaseChanged("Subquery0", QueryPhase.From);
                 var __dSchema = provider.GetSchema("#bench");
@@ -323,10 +310,8 @@ namespace GeneratedSample_B10_CorrelatedFallback_BenchmarkTable
 
                 foreach (var resultRecord in resultOrderRecords)
                 {
-                    __musoqFinalShapeRows.Add(new Subquery0ResultShape0(resultRecord.Id));
+                    yield return new Subquery0ResultRow0(resultRecord.Id);
                 }
-
-                return __musoqFinalShapeRows;
             }
             finally
             {
@@ -355,7 +340,7 @@ namespace GeneratedSample_B10_CorrelatedFallback_BenchmarkTable
 
         private sealed class Subquery0ResultRow0 : Row
         {
-            public int Id { get; private set; }
+            public int Id { get; }
 
             public Subquery0ResultRow0(int __value0)
             {
@@ -373,28 +358,6 @@ namespace GeneratedSample_B10_CorrelatedFallback_BenchmarkTable
             {
                 0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Id),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
-            public override bool HasColumn(string name) => name switch
-            {
-                "Id" => true,
-                _ => false
-            };
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Id = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))});
-            }
-        }
-
-        private sealed class Subquery0ResultShape0
-        {
-            public Subquery0ResultShape0(int Id)
-            {
-                this.Id = Id;
-            }
-
-            public int Id { get; }
         }
 
         private sealed class Subquery0ResultRow0WithSortKeysComparer : IComparer<Subquery0ResultRow0WithSortKeys>
@@ -450,9 +413,9 @@ namespace GeneratedSample_B10_CorrelatedFallback_BenchmarkTable
                 this.__ordinal = __ordinal;
             }
 
-            public int Id { get; private set; }
-            public int? Match { get; private set; }
-            public int __ordinal { get; private set; }
+            public int Id { get; }
+            public int? Match { get; }
+            public int __ordinal { get; }
             public override int Count => 2;
 
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
@@ -466,60 +429,6 @@ namespace GeneratedSample_B10_CorrelatedFallback_BenchmarkTable
                 0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Id),
                 1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.Match),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
-            public override bool HasColumn(string name) => name switch
-            {
-                "Id" => true,
-                "Match" => true,
-                _ => false
-            };
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Id = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.Match = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int?, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))});
-            }
-        }
-
-        private sealed class ResultRow0 : Row
-        {
-            public int Id { get; private set; }
-            public int? Match { get; private set; }
-
-            public ResultRow0(int __value0, int? __value1)
-            {
-                Id = __value0;
-                Match = __value1;
-            }
-
-            public override int Count => 2;
-
-            public override void VisitColumns<TVisitor>(ref TVisitor visitor)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Id, ref visitor);
-                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.Match, ref visitor);
-            }
-
-            public override T GetValue<T>(int columnIndex) => columnIndex switch
-            {
-                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Id),
-                1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.Match),
-                _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
-            public override bool HasColumn(string name) => name switch
-            {
-                "Id" => true,
-                "Match" => true,
-                _ => false
-            };
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Id = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.Match = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int?, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))});
-            }
         }
 
         private sealed class ResultRow0WithSortKeysComparer : IComparer<ResultRow0WithSortKeys>

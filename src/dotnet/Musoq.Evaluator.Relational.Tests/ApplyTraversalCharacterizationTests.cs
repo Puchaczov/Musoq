@@ -266,8 +266,8 @@ public sealed class ApplyTraversalCharacterizationTests : MSTestContextTestBase
         Assert.IsTrue(parentGuard >= 0 && parentGuard < childSource, planText);
         Assert.IsTrue(childGuard >= 0 && childGuard < grandchildSource, planText);
         Assert.Contains("If [(c_Value = 11)]", planText);
-        Assert.IsFalse(planText.Contains("a.Name = 'keep')]\n        AppendShape", StringComparison.Ordinal), planText);
-        Assert.IsFalse(planText.Contains("b.X = 1)]\n        AppendShape", StringComparison.Ordinal), planText);
+        Assert.IsFalse(planText.Contains("a.Name = 'keep')]\n        EmitRow", StringComparison.Ordinal), planText);
+        Assert.IsFalse(planText.Contains("b.X = 1)]\n        EmitRow", StringComparison.Ordinal), planText);
     }
 
     [TestMethod]

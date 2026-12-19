@@ -61,7 +61,7 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin]
     PhaseBoundary [From]
     SourceScan [ko3iko: BasicEntity] -> ko3ikoRows
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     CreateObject [__resultLibraryBase0: LibraryBase]
     PhaseBoundary [Where]
     PhaseBoundary [Select]
@@ -69,8 +69,8 @@ ExecutionPlan [compiled]
       If [(Match('\d+', ko3iko.Name) = TRUE)]
         Let [population: decimal = ko3iko.Population]
         Let [id: int = ko3iko.Id]
-        AppendShape [result <- ResultRow0(RawPath: 'C:\new\test', Escaped: ''', UnaryValue: (-1 * population), ArithmeticValue: (population + 0), BitwiseValue: ((id & 3) | (id << 2)), ShiftedValue: (id >> 1), HexValue: 16, BinaryValue: 10, OctalValue: 15, DecimalValue: 18,5, InRange: ((population >= 1) AND (population <= 2000000)), CaseValue: CASE WHEN (population > 0) THEN 'positive' ELSE 'zero' END, NullPropagation: (NULL + population), NullFallback: population)]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+        EmitRow [result <- ResultRow0(RawPath: 'C:\new\test', Escaped: ''', UnaryValue: (-1 * population), ArithmeticValue: (population + 0), BitwiseValue: ((id & 3) | (id << 2)), ShiftedValue: (id >> 1), HexValue: 16, BinaryValue: 10, OctalValue: 15, DecimalValue: 18,5, InRange: ((population >= 1) AND (population <= 2000000)), CaseValue: CASE WHEN (population > 0) THEN 'positive' ELSE 'zero' END, NullPropagation: (NULL + population), NullFallback: population)]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -126,7 +126,7 @@ namespace GeneratedSample_Q268_SpecCoreOperatorsAndRawLiterals
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
         public async IAsyncEnumerable<IReadOnlyRow> StreamAsync(QueryRunContext queryContext)
@@ -139,9 +139,7 @@ namespace GeneratedSample_Q268_SpecCoreOperatorsAndRawLiterals
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
             DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
-            QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
-            var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-            ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+            ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
             try
             {
                 OnPhaseChanged("compiled", QueryPhase.Begin);
@@ -184,35 +182,51 @@ namespace GeneratedSample_Q268_SpecCoreOperatorsAndRawLiterals
             }
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
             DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
-            QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
-            var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-            ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
-            OnPhaseChanged("compiled", QueryPhase.Begin);
-            OnPhaseChanged("compiled", QueryPhase.From);
-            var __ko3ikoSchema = provider.GetSchema("#A");
-            var ko3ikoRowsSource = SourceInvocation<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>.Open(__ko3ikoSchema, "entities", new SourceExecutionContext("ko3iko:1", sourceExecutionPlans["ko3iko:1"], token, __schemaColumns_compiled_ko3iko_0, sourceRuntimeSettingsBySourceContextId["ko3iko:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["ko3iko:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
-            var ko3ikoRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>(ko3ikoRowsSource.Chunks, __musoqProgressContext, "ko3iko:1") : ko3ikoRowsSource.Chunks;
-            var __resultLibraryBase0 = new Musoq.Plugins.LibraryBase();
-            var __musoqTableSourceRows = ko3ikoRows;
-            OnPhaseChanged("compiled", QueryPhase.Where);
-            OnPhaseChanged("compiled", QueryPhase.Select);
-            return new QueryEnumerable<ResultRow0>((_) => TableProjectionRows.ProjectOptionalRowsSerial<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity, ResultRow0>(__musoqTableSourceRows, (ko3iko) =>
+            ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
+            try
             {
-                if ((Operators.SqlCompare<bool?, bool>((bool?)__resultLibraryBase0.Match("\\d+", ko3iko.Name), true, (bool? __sqlLeft, bool __sqlRight) => (__sqlLeft == __sqlRight))) == true)
+                OnPhaseChanged("compiled", QueryPhase.Begin);
+                OnPhaseChanged("compiled", QueryPhase.From);
+                var __ko3ikoSchema = provider.GetSchema("#A");
+                var ko3ikoRowsSource = SourceInvocation<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>.Open(__ko3ikoSchema, "entities", new SourceExecutionContext("ko3iko:1", sourceExecutionPlans["ko3iko:1"], token, __schemaColumns_compiled_ko3iko_0, sourceRuntimeSettingsBySourceContextId["ko3iko:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["ko3iko:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
+                var ko3ikoRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>(ko3ikoRowsSource.Chunks, __musoqProgressContext, "ko3iko:1") : ko3ikoRowsSource.Chunks;
+                var __resultLibraryBase0 = new Musoq.Plugins.LibraryBase();
+                OnPhaseChanged("compiled", QueryPhase.Where);
+                OnPhaseChanged("compiled", QueryPhase.Select);
+                foreach (var ko3ikoChunk in ko3ikoRows)
                 {
-                    decimal population = ko3iko.Population;
-                    int id = ko3iko.Id;
-                    return new ResultRow0("C:\\new\\test", "'", (-1 * population), (population + 0), ((id & 3) | (id << 2)), (id >> 1), 16L, 10L, 15L, 18.5m, ((population >= 1) && (population <= 2000000)), (population > 0) ? (string)"positive" : (string)"zero", (decimal?)(null + population), population);
-                }
+                    var ko3ikoChunkView = ko3ikoChunk as global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>;
+                    var ko3ikoChunkStorage = ko3ikoChunkView is null ? ko3ikoChunk : ko3ikoChunkView.Source;
+                    var ko3ikoChunkOffset = ko3ikoChunkView is null ? 0 : ko3ikoChunkView.Offset;
+                    var ko3ikoChunkArray = ko3ikoChunkStorage as Musoq.Evaluator.Tests.Schema.Basic.BasicEntity[];
+                    for (int ko3ikoIndex = 0, ko3ikoIndexCount = ko3ikoChunk.Count; ko3ikoIndex < ko3ikoIndexCount; ++ko3ikoIndex)
+                    {
+                        if ((ko3ikoIndex & 1023) == 0)
+                        {
+                            token.ThrowIfCancellationRequested();
+                        }
 
-                return null;
-            }, token), token, onCompleted: () =>
+                        var ko3iko = (ko3ikoChunkArray != null ? ko3ikoChunkArray[ko3ikoChunkOffset + ko3ikoIndex] : ko3ikoChunkStorage[ko3ikoChunkOffset + ko3ikoIndex]);
+                        if ((Operators.SqlCompare<bool?, bool>((bool?)__resultLibraryBase0.Match("\\d+", ko3iko.Name), true, (bool? __sqlLeft, bool __sqlRight) => (__sqlLeft == __sqlRight))) == true)
+                        {
+                            decimal population = ko3iko.Population;
+                            int id = ko3iko.Id;
+                            yield return new ResultRow0("C:\\new\\test", "'", (-1 * population), (population + 0), ((id & 3) | (id << 2)), (id >> 1), 16L, 10L, 15L, 18.5m, ((population >= 1) && (population <= 2000000)), (population > 0) ? (string)"positive" : (string)"zero", (decimal?)(null + population), population);
+                        }
+                    }
+                }
+            }
+            finally
             {
                 try
                 {
@@ -222,39 +236,7 @@ namespace GeneratedSample_Q268_SpecCoreOperatorsAndRawLiterals
                 {
                     OnPhaseChanged("compiled", QueryPhase.End);
                 }
-            }, onException: (Exception _) =>
-            {
-                try
-                {
-                    __musoqProgressContext?.CompleteQueryProgress();
-                }
-                finally
-                {
-                    OnPhaseChanged("compiled", QueryPhase.End);
-                }
-            }, onDisposed: () =>
-            {
-                try
-                {
-                    __musoqProgressContext?.CompleteQueryProgress();
-                }
-                finally
-                {
-                    OnPhaseChanged("compiled", QueryPhase.End);
-                }
-            });
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
+            }
         }
 
         private sealed class ResultRow0 : Row
@@ -277,43 +259,21 @@ namespace GeneratedSample_Q268_SpecCoreOperatorsAndRawLiterals
                 NullFallback = __value13;
             }
 
-            public decimal ArithmeticValue { get; private set; }
-            public long BinaryValue { get; private set; }
-            public int BitwiseValue { get; private set; }
-            public string CaseValue { get; private set; }
+            public decimal ArithmeticValue { get; }
+            public long BinaryValue { get; }
+            public int BitwiseValue { get; }
+            public string CaseValue { get; }
             public override int Count => 14;
-            public decimal DecimalValue { get; private set; }
-            public string Escaped { get; private set; }
-            public long HexValue { get; private set; }
-            public bool InRange { get; private set; }
-            public decimal NullFallback { get; private set; }
-            public decimal? NullPropagation { get; private set; }
-            public long OctalValue { get; private set; }
-            public string RawPath { get; private set; }
-            public int ShiftedValue { get; private set; }
-            public decimal UnaryValue { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.RawPath = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Escaped = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.UnaryValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.ArithmeticValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.BitwiseValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.ShiftedValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    6 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.HexValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    7 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.BinaryValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    8 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.OctalValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<long, T>(value)),
-                    9 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.DecimalValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    10 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.InRange = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool, T>(value)),
-                    11 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.CaseValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    12 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.NullPropagation = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal?, T>(value)),
-                    13 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.NullFallback = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public decimal DecimalValue { get; }
+            public string Escaped { get; }
+            public long HexValue { get; }
+            public bool InRange { get; }
+            public decimal NullFallback { get; }
+            public decimal? NullPropagation { get; }
+            public long OctalValue { get; }
+            public string RawPath { get; }
+            public int ShiftedValue { get; }
+            public decimal UnaryValue { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -332,25 +292,6 @@ namespace GeneratedSample_Q268_SpecCoreOperatorsAndRawLiterals
                 12 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.NullPropagation),
                 13 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.NullFallback),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "RawPath" => true,
-                "Escaped" => true,
-                "UnaryValue" => true,
-                "ArithmeticValue" => true,
-                "BitwiseValue" => true,
-                "ShiftedValue" => true,
-                "HexValue" => true,
-                "BinaryValue" => true,
-                "OctalValue" => true,
-                "DecimalValue" => true,
-                "InRange" => true,
-                "CaseValue" => true,
-                "NullPropagation" => true,
-                "NullFallback" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

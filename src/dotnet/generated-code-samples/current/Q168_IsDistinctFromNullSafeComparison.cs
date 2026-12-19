@@ -42,13 +42,13 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin]
     PhaseBoundary [From]
     CreateValuesRows [pairsRows: pairsValues691436E3Row0 x 4]
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     PhaseBoundary [Select]
     ForEach [pairs in pairsRows]
       Let [leftValue: int? = pairs.LeftValue]
       Let [rightValue: int? = pairs.RightValue]
-      AppendShape [result <- ResultRow0(Label: pairs.Label, IsDifferent: (leftValue IS DISTINCT FROM rightValue), IsSame: (leftValue IS NOT DISTINCT FROM rightValue))]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+      EmitRow [result <- ResultRow0(Label: pairs.Label, IsDifferent: (leftValue IS DISTINCT FROM rightValue), IsSame: (leftValue IS NOT DISTINCT FROM rightValue))]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -92,19 +92,20 @@ namespace GeneratedSample_Q168_IsDistinctFromNullSafeComparison
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -112,8 +113,7 @@ namespace GeneratedSample_Q168_IsDistinctFromNullSafeComparison
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 pairsValues691436E3Row0[] pairsRows = new pairsValues691436E3Row0[]
@@ -145,18 +145,6 @@ namespace GeneratedSample_Q168_IsDistinctFromNullSafeComparison
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
         private sealed class ResultRow0 : Row
         {
             public ResultRow0(string __value0, bool __value1, bool __value2)
@@ -167,20 +155,9 @@ namespace GeneratedSample_Q168_IsDistinctFromNullSafeComparison
             }
 
             public override int Count => 3;
-            public bool IsDifferent { get; private set; }
-            public bool IsSame { get; private set; }
-            public string Label { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Label = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.IsDifferent = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.IsSame = global::Musoq.Runtime.Tables.TypedColumnRead.Read<bool, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public bool IsDifferent { get; }
+            public bool IsSame { get; }
+            public string Label { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -188,14 +165,6 @@ namespace GeneratedSample_Q168_IsDistinctFromNullSafeComparison
                 1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.IsDifferent),
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, bool>(this.IsSame),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Label" => true,
-                "IsDifferent" => true,
-                "IsSame" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
@@ -215,20 +184,9 @@ namespace GeneratedSample_Q168_IsDistinctFromNullSafeComparison
             }
 
             public override int Count => 3;
-            public string Label { get; private set; }
-            public int? LeftValue { get; private set; }
-            public int? RightValue { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Label = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.LeftValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int?, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.RightValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int?, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public string Label { get; }
+            public int? LeftValue { get; }
+            public int? RightValue { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -236,14 +194,6 @@ namespace GeneratedSample_Q168_IsDistinctFromNullSafeComparison
                 1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.LeftValue),
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.RightValue),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Label" => true,
-                "LeftValue" => true,
-                "RightValue" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

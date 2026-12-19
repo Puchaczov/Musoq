@@ -64,7 +64,6 @@ namespace GeneratedSample_Q368_StructuredPrimitiveEmptyContext
             QueryProgressEventHandler OnQueryProgress = QueryProgress;
             var __musoqProgressContext = OnQueryProgress == null ? null : new QueryRunContext(token, queryProgress: OnQueryProgress, sender: this, queryId: "compiled");
             Action<string, QueryPhase> OnPhaseChanged = this.OnPhaseChanged;
-            var __musoqExecutionState = ExecutionState.Capture(TypedParameters);
             OnPhaseChanged("compiled", QueryPhase.Begin);
             var descSchema = provider.GetSchema("#inputs");
             var emptyInferred = Array.Empty<ISchemaColumn>();

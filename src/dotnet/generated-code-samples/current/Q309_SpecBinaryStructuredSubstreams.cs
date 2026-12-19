@@ -67,13 +67,13 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin:cte0]
     PhaseBoundary [Select]
     SourceScan [src: BinaryEntity] -> srcRows
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     ChunkedForEach [src in srcRows]
       InterpretSource [Frame.Interpret(src.Content) -> fRows]
       ScalarForEach [f in fRows]
-        AppendShape [result <- ResultRow0(f.Exact.A: f.Exact.A, f.Exact.B: f.Exact.B, f.Lax.A: f.Lax.A, f.Lax.B: f.Lax.B, f.Inline.A: f.Inline.A, f.Inline.B: f.Inline.B)]
+        EmitRow [result <- ResultRow0(f.Exact.A: f.Exact.A, f.Exact.B: f.Exact.B, f.Lax.A: f.Lax.A, f.Lax.B: f.Lax.B, f.Inline.A: f.Inline.A, f.Inline.B: f.Inline.B)]
     PhaseBoundary [End:cte0]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -121,19 +121,20 @@ namespace GeneratedSample_Q309_SpecBinaryStructuredSubstreams
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -141,8 +142,7 @@ namespace GeneratedSample_Q309_SpecBinaryStructuredSubstreams
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 OnPhaseChanged("compiled:cte0", QueryPhase.Begin);
@@ -242,18 +242,6 @@ namespace GeneratedSample_Q309_SpecBinaryStructuredSubstreams
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
         private sealed class ResultRow0 : Row
         {
             public ResultRow0(byte __value0, byte __value1, byte __value2, byte __value3, byte __value4, byte __value5)
@@ -267,25 +255,12 @@ namespace GeneratedSample_Q309_SpecBinaryStructuredSubstreams
             }
 
             public override int Count => 6;
-            public byte f_Exact_A { get; private set; }
-            public byte f_Exact_B { get; private set; }
-            public byte f_Inline_A { get; private set; }
-            public byte f_Inline_B { get; private set; }
-            public byte f_Lax_A { get; private set; }
-            public byte f_Lax_B { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.f_Exact_A = global::Musoq.Runtime.Tables.TypedColumnRead.Read<byte, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.f_Exact_B = global::Musoq.Runtime.Tables.TypedColumnRead.Read<byte, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.f_Lax_A = global::Musoq.Runtime.Tables.TypedColumnRead.Read<byte, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.f_Lax_B = global::Musoq.Runtime.Tables.TypedColumnRead.Read<byte, T>(value)),
-                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.f_Inline_A = global::Musoq.Runtime.Tables.TypedColumnRead.Read<byte, T>(value)),
-                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.f_Inline_B = global::Musoq.Runtime.Tables.TypedColumnRead.Read<byte, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))});
-            }
+            public byte f_Exact_A { get; }
+            public byte f_Exact_B { get; }
+            public byte f_Inline_A { get; }
+            public byte f_Inline_B { get; }
+            public byte f_Lax_A { get; }
+            public byte f_Lax_B { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -296,22 +271,6 @@ namespace GeneratedSample_Q309_SpecBinaryStructuredSubstreams
                 4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.f_Inline_A),
                 5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, byte>(this.f_Inline_B),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
-            public override bool HasColumn(string name) => name switch
-            {
-                "f.Exact.A" => true,
-                "f_Exact_A" => true,
-                "f.Exact.B" => true,
-                "f_Exact_B" => true,
-                "f.Lax.A" => true,
-                "f_Lax_A" => true,
-                "f.Lax.B" => true,
-                "f_Lax_B" => true,
-                "f.Inline.A" => true,
-                "f_Inline_A" => true,
-                "f.Inline.B" => true,
-                "f_Inline_B" => true,
-                _ => false
-            };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
                 global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.f_Exact_A, ref visitor);

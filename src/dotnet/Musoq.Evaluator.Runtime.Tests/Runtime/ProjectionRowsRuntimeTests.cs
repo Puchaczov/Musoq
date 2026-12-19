@@ -142,6 +142,28 @@ public sealed class ProjectionRowsRuntimeTests : MSTestContextTestBase
     }
 
     [TestMethod]
+    public void ProjectChunkedValuesParallel_PreservesThePrefixBeforeALaterRangeFails()
+    {
+        IReadOnlyList<int>[] chunks = [Enumerable.Range(0, 32_768).ToArray()];
+        var error = new InvalidOperationException("second range");
+        using var rows = TypedProjectionRows
+            .ProjectChunkedValuesParallel(
+                chunks,
+                2,
+                static value => value >= 5,
+                value => value == 530 ? throw error : value,
+                TestContext.CancellationToken
+            )
+            .GetEnumerator();
+        for (var expected = 5; expected < 530; expected++)
+        {
+            Assert.IsTrue(rows.MoveNext());
+            Assert.AreEqual(expected, rows.Current);
+        }
+        Assert.AreSame(error, Assert.Throws<InvalidOperationException>(() => rows.MoveNext()));
+    }
+
+    [TestMethod]
     public void ProjectChunkedValuesParallel_UnknownSourceMayReuseTheFirstBuffer()
     {
         var actual = TypedProjectionRows
@@ -184,8 +206,8 @@ public sealed class ProjectionRowsRuntimeTests : MSTestContextTestBase
         Assert.IsTrue(rows.MoveNext());
         Assert.IsTrue(rows.MoveNext());
         Assert.AreEqual(1, rows.Current);
-        Assert.IsTrue(chunks[1].Accessed);
-        Assert.IsFalse(chunks.Skip(4).Any(chunk => chunk.Accessed));
+        Assert.IsTrue(chunks[0].Accessed);
+        Assert.IsFalse(chunks.Skip(1).Any(chunk => chunk.Accessed));
         cancellation.Cancel();
         Assert.Throws<OperationCanceledException>(() => rows.MoveNext());
     }
@@ -239,7 +261,7 @@ public sealed class ProjectionRowsRuntimeTests : MSTestContextTestBase
             CancellationToken.None
         );
 
-        var projected = QueryRows.FromRowShards(shards).Select(static row => (int)row.ReadValue(0)).ToArray();
+        var projected = shards.SelectMany(static shard => shard).Select(static row => (int)row.ReadValue(0)).ToArray();
         var expected = rows.Where(static value => value % 3 == 0).Select(static value => value * 2).ToArray();
 
         CollectionAssert.AreEqual(expected, projected);
@@ -277,7 +299,7 @@ public sealed class ProjectionRowsRuntimeTests : MSTestContextTestBase
     }
 
     [TestMethod]
-    public void ProjectValuesParallel_WithEmptyAndUnevenChunks_ShouldPreserveOrderAcrossWorkerBoundaries()
+    public void ProjectChunkedValuesParallel_WithEmptyAndUnevenChunks_ShouldPreserveOrderAcrossWorkerBoundaries()
     {
         IReadOnlyList<int>[] chunks =
         [
@@ -290,11 +312,10 @@ public sealed class ProjectionRowsRuntimeTests : MSTestContextTestBase
             Enumerable.Range(4_496, 505).ToArray(),
             [],
         ];
-        var rows = EvaluationHelper.GetParallelProjectionRowsOrEmpty(chunks, threshold: 4_096);
         var visits = new int[5_001];
 
-        var shards = TypedProjectionRows.ProjectValuesParallel(
-            rows,
+        var projected = TypedProjectionRows.ProjectChunkedValuesParallel(
+            chunks,
             maxDegreeOfParallelism: 4,
             value => Interlocked.Increment(ref visits[value]) == 1 && value % 3 == 0,
             static value => value * 2,
@@ -307,7 +328,7 @@ public sealed class ProjectionRowsRuntimeTests : MSTestContextTestBase
                 .Where(static value => value % 3 == 0)
                 .Select(static value => value * 2)
                 .ToArray(),
-            shards.SelectMany(static shard => shard).ToArray()
+            projected.ToArray()
         );
         CollectionAssert.AreEqual(Enumerable.Repeat(1, visits.Length).ToArray(), visits);
     }
@@ -369,23 +390,23 @@ public sealed class ProjectionRowsRuntimeTests : MSTestContextTestBase
             CancellationToken.None
         );
 
-        var projected = QueryRows.FromRowShards(shards).Select(static row => (int)row.ReadValue(0)).ToArray();
+        var projected = shards.SelectMany(static shard => shard).Select(static row => (int)row.ReadValue(0)).ToArray();
 
         CollectionAssert.AreEqual(new[] { 1, 3 }, projected);
     }
 
     [TestMethod]
-    public void ProjectValuesParallel_WhenRowsAreEmpty_ShouldReturnNoShards()
+    public void ProjectChunkedValuesParallel_WhenRowsAreEmpty_ShouldReturnNoRows()
     {
-        var shards = TypedProjectionRows.ProjectValuesParallel(
-            Array.Empty<int>(),
+        var projected = TypedProjectionRows.ProjectChunkedValuesParallel<int, int>(
+            [Array.Empty<int>()],
             maxDegreeOfParallelism: 4,
             static _ => true,
             static value => value,
             CancellationToken.None
         );
 
-        Assert.AreEqual(0, shards.Length);
+        Assert.AreEqual(0, projected.Count());
     }
 
     [TestMethod]
@@ -403,7 +424,7 @@ public sealed class ProjectionRowsRuntimeTests : MSTestContextTestBase
                 static _ => true,
                 value =>
                 {
-                    if (value is 1 or 2_048)
+                    if (value is 1 or 513)
                     {
                         Interlocked.Increment(ref startedWorkers);
                         bothWorkersStarted.Signal();
@@ -550,10 +571,12 @@ public sealed class ProjectionRowsRuntimeTests : MSTestContextTestBase
             .ProjectChunkedValuesParallel(
                 CreateRangeChunks(2_048, 0, 2_048).ToArray(),
                 maxDegreeOfParallelism: 2,
-                static _ => true,
+                // Leave one full worker range in the first chunk after initial demand.
+                static value =>
+                    value >= 1_535,
                 value =>
                 {
-                    if (value == 1)
+                    if (value == 1_536)
                         secondChunkStarted.Wait(watchdog.Token);
 
                     if (value == 2_048)
@@ -565,7 +588,7 @@ public sealed class ProjectionRowsRuntimeTests : MSTestContextTestBase
             )
             .ToArray();
 
-        CollectionAssert.AreEqual(Enumerable.Range(0, 4_096).ToArray(), projected);
+        CollectionAssert.AreEqual(Enumerable.Range(1_535, 4_096 - 1_535).ToArray(), projected);
     }
 
     [TestMethod]

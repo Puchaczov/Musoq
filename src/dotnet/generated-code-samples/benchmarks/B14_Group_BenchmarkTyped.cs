@@ -64,7 +64,7 @@ ExecutionPlan [compiled]
       If [(r.Sum(r.Amount) > 0)]
         AppendShape [result <- ResultShape0(Id: finalGroup.r.Key, Total: r.Sum(r.Amount), Present: r.Count(distinct r.Optional) filter (where r.Id % 2 = 0))]
     SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence]
-    ReturnRows [resultSorted: ResultShape0 from owned buffer result]
+    CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
 // === Generated C# ===
@@ -107,20 +107,11 @@ namespace GeneratedSample_B14_Group_BenchmarkTyped
         public event QueryPhaseEventHandler PhaseChanged;
         public event DataSourceEventHandler DataSourceProgress;
         public event QueryProgressEventHandler QueryProgress;
+        public IEnumerable<Musoq.Benchmarks.GroupOutput> Stream(QueryRunContext queryContext) => ComputeRows_compiled_0(queryContext);
         public IEnumerable<Musoq.Benchmarks.GroupOutput> Run(TypedQueryRunOptions options)
         {
             ArgumentNullException.ThrowIfNull(options);
-            QueryRunContext? __musoqEnumerationRunContext = null;
-            var __musoqInitialRunContext = QueryRunContext.Capture(options, this);
-            return new QueryEnumerable<Musoq.Benchmarks.GroupOutput>((queryToken) =>
-            {
-                var queryContext = new QueryRunContext(queryToken, __musoqInitialRunContext.TypedParameters, __musoqInitialRunContext.PhaseChanged, __musoqInitialRunContext.DataSourceProgress, __musoqInitialRunContext.Sender, queryId: __musoqInitialRunContext.QueryId, queryProgress: __musoqInitialRunContext.QueryProgress, queryProgressOptions: __musoqInitialRunContext.QueryProgress == null ? null : __musoqInitialRunContext.QueryProgressOptions)
-                {
-                    TypedParameters = __musoqInitialRunContext.TypedParameters
-                };
-                __musoqEnumerationRunContext = queryContext;
-                return ComputeRows_compiled_0(__musoqInitialRunContext.Provider, __musoqInitialRunContext.SourceRuntimeSettingsBySourceContextId, __musoqInitialRunContext.SourceExecutionPlans, __musoqInitialRunContext.Logger, queryContext);
-            }, options.CancellationToken, onCompleted: __musoqInitialRunContext.QueryProgress == null ? null : (Action)(() => __musoqEnumerationRunContext?.CompleteQueryProgress()), onException: __musoqInitialRunContext.QueryProgress == null ? null : (Action<Exception>)(_ => __musoqEnumerationRunContext?.CompleteQueryProgress()), onDisposed: __musoqInitialRunContext.QueryProgress == null ? null : (Action)(() => __musoqEnumerationRunContext?.CompleteQueryProgress()));
+            return new CompiledTypedQuery<Musoq.Benchmarks.GroupOutput>(this).Run(options);
         }
 
         public IEnumerable<Musoq.Benchmarks.GroupOutput> Run(CancellationToken token)
@@ -128,8 +119,12 @@ namespace GeneratedSample_B14_Group_BenchmarkTyped
             return Run(new TypedQueryRunOptions(token, TypedParameters, PhaseChanged, DataSourceProgress, QueryProgress, null));
         }
 
-        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -137,8 +132,7 @@ namespace GeneratedSample_B14_Group_BenchmarkTyped
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 var __rSchema = provider.GetSchema("#bench");
@@ -301,24 +295,12 @@ namespace GeneratedSample_B14_Group_BenchmarkTyped
             }
         }
 
-        private IEnumerable<Musoq.Benchmarks.GroupOutput> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<Musoq.Benchmarks.GroupOutput> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
+            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(queryContext))
             {
                 yield return new Musoq.Benchmarks.GroupOutput((int)__musoqShapeRow.Id, (decimal?)__musoqShapeRow.Total, (long)__musoqShapeRow.Present);
             }
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
         }
 
         private sealed class ResultAggregateGroup

@@ -43,16 +43,16 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin]
     PhaseBoundary [From]
     SourceScan [s: BasicEntity] -> sRows
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     PhaseBoundary [Select]
     ChunkedForEach [s in sRows]
       ScopedBlock
         CreateGeneratedRow [__unpivot <- __unpivotUnpivot529449A3Row0(Country: s.Country, Metric: 'Population', Amount: s.Population)]
-        AppendShape [result <- ResultRow0(Country: __unpivot.Country, Metric: __unpivot.Metric, Amount: __unpivot.Amount)]
+        EmitRow [result <- ResultRow0(Country: __unpivot.Country, Metric: __unpivot.Metric, Amount: __unpivot.Amount)]
       ScopedBlock
         CreateGeneratedRow [__unpivot <- __unpivotUnpivot529449A3Row0(Country: s.Country, Metric: 'Money', Amount: s.Money)]
-        AppendShape [result <- ResultRow0(Country: __unpivot.Country, Metric: __unpivot.Metric, Amount: __unpivot.Amount)]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+        EmitRow [result <- ResultRow0(Country: __unpivot.Country, Metric: __unpivot.Metric, Amount: __unpivot.Amount)]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -97,19 +97,20 @@ namespace GeneratedSample_Q159_UnpivotBasicStreaming
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -117,8 +118,7 @@ namespace GeneratedSample_Q159_UnpivotBasicStreaming
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 var __sSchema = provider.GetSchema("#A");
@@ -213,18 +213,6 @@ namespace GeneratedSample_Q159_UnpivotBasicStreaming
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
         private sealed class ResultRow0 : Row
         {
             public ResultRow0(string __value0, string __value1, decimal __value2)
@@ -234,21 +222,10 @@ namespace GeneratedSample_Q159_UnpivotBasicStreaming
                 Amount = __value2;
             }
 
-            public decimal Amount { get; private set; }
+            public decimal Amount { get; }
             public override int Count => 3;
-            public string Country { get; private set; }
-            public string Metric { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Country = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Metric = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.Amount = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public string Country { get; }
+            public string Metric { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -256,14 +233,6 @@ namespace GeneratedSample_Q159_UnpivotBasicStreaming
                 1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Metric),
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.Amount),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Country" => true,
-                "Metric" => true,
-                "Amount" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
@@ -282,21 +251,10 @@ namespace GeneratedSample_Q159_UnpivotBasicStreaming
                 Amount = __value2;
             }
 
-            public decimal Amount { get; private set; }
+            public decimal Amount { get; }
             public override int Count => 3;
-            public string Country { get; private set; }
-            public string Metric { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Country = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Metric = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.Amount = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public string Country { get; }
+            public string Metric { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -304,14 +262,6 @@ namespace GeneratedSample_Q159_UnpivotBasicStreaming
                 1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Metric),
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.Amount),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Country" => true,
-                "Metric" => true,
-                "Amount" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

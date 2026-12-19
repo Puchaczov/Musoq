@@ -192,7 +192,7 @@ public partial class QueryInspectionTests
 
         AssertUsesExecutionBackend(result);
         Assert.Contains("Let [iName: string = i.Name]", result.ExecutionPlanText);
-        Assert.Contains("AppendShape [result <- ResultRow0(Name: iName, NextValue: NULL)]", result.ExecutionPlanText);
+        Assert.Contains("EmitRow [result <- ResultRow0(Name: iName, NextValue: NULL)]", result.ExecutionPlanText);
         Assert.Contains("NextValue: int? <- field NextValue", result.ExecutionPlanText);
         Assert.Contains("(n.Value + 1)", result.ExecutionPlanText);
         AssertGeneratedCSharpDoesNotContain("EvaluationHelper.SmartForEach", result.GeneratedCSharpCode);

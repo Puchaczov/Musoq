@@ -276,6 +276,7 @@ public static class ClassEmitter
     )
     {
         ArgumentNullException.ThrowIfNull(compilationUnit);
+        compilationUnit = UnreferencedRowDeclarationCleanup.Apply(compilationUnit);
         if (profile == TargetRenderProfile.ExecutionFast)
         {
             using (TargetRenderTelemetry.BeginPhase("render.syntax-tree-direct"))
@@ -286,10 +287,7 @@ public static class ClassEmitter
                 // contextual-keyword classification. We deliberately omit
                 // the workspace formatter and redundant-parenthesis pass.
                 return CSharpSyntaxTree.ParseText(
-                    UnreferencedRowDeclarationCleanup
-                        .Apply(compilationUnit)
-                        .NormalizeWhitespace(indentation: string.Empty, eol: "\n")
-                        .ToFullString(),
+                    compilationUnit.NormalizeWhitespace(indentation: string.Empty, eol: "\n").ToFullString(),
                     new CSharpParseOptions(LanguageVersion.CSharp13),
                     path ?? string.Empty,
                     Encoding.UTF8
@@ -318,11 +316,11 @@ public static class ClassEmitter
         IList<SyntaxNode> members,
         IReadOnlyList<ScriptParameterDefinition> parameterDefinitions,
         string computeMethodName,
-        TableViaRowsResultInfo? result,
+        StreamResultInfo? result,
         string? profileMethod
     )
     {
-        AddRunnableMembersCore(members, [], parameterDefinitions);
+        AddRunnableMembersCore(members, [], parameterDefinitions, useInstanceCallbacks: result == null);
         if (result != null)
         {
             AddStreamMembers(members, computeMethodName, result);
@@ -364,11 +362,7 @@ public static class ClassEmitter
         );
     }
 
-    internal static void AddStreamMembers(
-        IList<SyntaxNode> members,
-        string rowsMethodName,
-        TableViaRowsResultInfo result
-    )
+    internal static void AddStreamMembers(IList<SyntaxNode> members, string rowsMethodName, StreamResultInfo result)
     {
         var columns = CreateResultColumns(result);
         members.Add(
@@ -390,7 +384,7 @@ public static class ClassEmitter
         );
     }
 
-    internal static ExpressionSyntax CreateResultColumns(TableViaRowsResultInfo resultInfo) =>
+    internal static ExpressionSyntax CreateResultColumns(StreamResultInfo resultInfo) =>
         resultInfo.ColumnsFieldName != null
             ? SyntaxFactory.IdentifierName(resultInfo.ColumnsFieldName)
             : LegacyCodeGenerationSyntaxFactory.CreateArrayCreation(
@@ -405,12 +399,6 @@ public static class ClassEmitter
     {
         var rowsArguments = new List<ArgumentSyntax>
         {
-            SyntaxFactory.Argument(SyntaxFactory.ParseExpression("queryContext.Provider!")),
-            SyntaxFactory.Argument(
-                SyntaxFactory.ParseExpression("queryContext.SourceRuntimeSettingsBySourceContextId")
-            ),
-            SyntaxFactory.Argument(SyntaxFactory.ParseExpression("queryContext.SourceExecutionPlans")),
-            SyntaxFactory.Argument(SyntaxFactory.ParseExpression("queryContext.Logger!")),
             SyntaxFactory.Argument(SyntaxFactory.IdentifierName("queryContext")),
         };
         if (profileRecorderArgument != null)
@@ -432,152 +420,16 @@ public static class ClassEmitter
         ArgumentException.ThrowIfNullOrWhiteSpace(rowsMethodName);
         ArgumentNullException.ThrowIfNull(outputType);
 
-        const string initialContextName = "__musoqInitialRunContext";
-        const string enumerationContextName = "__musoqEnumerationRunContext";
-        const string localContextName = "queryContext";
-        var rowsFactoryBody = SyntaxFactory.Block(
-            CreateLocalDeclaration(
-                SyntaxFactory.IdentifierName("var"),
-                localContextName,
-                CreatePerEnumerationRunContext(initialContextName)
-            ),
-            SyntaxFactory.ExpressionStatement(
-                SyntaxFactory.AssignmentExpression(
-                    SyntaxKind.SimpleAssignmentExpression,
-                    SyntaxFactory.IdentifierName(enumerationContextName),
-                    SyntaxFactory.IdentifierName(localContextName)
-                )
-            ),
-            SyntaxFactory.ReturnStatement(
-                SyntaxFactory
-                    .InvocationExpression(SyntaxFactory.IdentifierName(rowsMethodName))
-                    .WithArgumentList(
-                        SyntaxFactory.ArgumentList(
-                            SyntaxFactory.SeparatedList([
-                                SyntaxFactory.Argument(
-                                    SyntaxFactory.MemberAccessExpression(
-                                        SyntaxKind.SimpleMemberAccessExpression,
-                                        SyntaxFactory.IdentifierName(initialContextName),
-                                        SyntaxFactory.IdentifierName(nameof(QueryRunContext.Provider))
-                                    )
-                                ),
-                                SyntaxFactory.Argument(
-                                    SyntaxFactory.MemberAccessExpression(
-                                        SyntaxKind.SimpleMemberAccessExpression,
-                                        SyntaxFactory.IdentifierName(initialContextName),
-                                        SyntaxFactory.IdentifierName(
-                                            nameof(QueryRunContext.SourceRuntimeSettingsBySourceContextId)
-                                        )
-                                    )
-                                ),
-                                SyntaxFactory.Argument(
-                                    SyntaxFactory.MemberAccessExpression(
-                                        SyntaxKind.SimpleMemberAccessExpression,
-                                        SyntaxFactory.IdentifierName(initialContextName),
-                                        SyntaxFactory.IdentifierName(nameof(QueryRunContext.SourceExecutionPlans))
-                                    )
-                                ),
-                                SyntaxFactory.Argument(
-                                    SyntaxFactory.MemberAccessExpression(
-                                        SyntaxKind.SimpleMemberAccessExpression,
-                                        SyntaxFactory.IdentifierName(initialContextName),
-                                        SyntaxFactory.IdentifierName(nameof(QueryRunContext.Logger))
-                                    )
-                                ),
-                                SyntaxFactory.Argument(SyntaxFactory.IdentifierName(localContextName)),
-                            ])
-                        )
-                    )
-            )
+        var type = LegacyCodeGenerationSyntaxFactory.CreateTypeSyntax(outputType).NormalizeWhitespace();
+        members.Add(
+            SyntaxFactory.ParseMemberDeclaration(
+                $"public IEnumerable<{type}> Stream(QueryRunContext queryContext) => {CreateRowsCall(rowsMethodName, null).NormalizeWhitespace()};"
+            )!
         );
-        var rowsFactory = SyntaxFactory
-            .ParenthesizedLambdaExpression()
-            .WithParameterList(
-                SyntaxFactory.ParameterList(
-                    SyntaxFactory.SingletonSeparatedList(
-                        SyntaxFactory.Parameter(SyntaxFactory.Identifier("queryToken"))
-                    )
-                )
-            )
-            .WithBody(rowsFactoryBody);
-        var rowEnumerable = SyntaxFactory
-            .ObjectCreationExpression(
-                SyntaxFactory
-                    .GenericName(nameof(QueryEnumerable<object>))
-                    .WithTypeArgumentList(
-                        SyntaxFactory.TypeArgumentList(
-                            SyntaxFactory.SingletonSeparatedList<TypeSyntax>(
-                                LegacyCodeGenerationSyntaxFactory.CreateTypeSyntax(outputType)
-                            )
-                        )
-                    )
-            )
-            .WithArgumentList(
-                SyntaxFactory.ArgumentList(
-                    SyntaxFactory.SeparatedList([
-                        SyntaxFactory.Argument(rowsFactory),
-                        SyntaxFactory.Argument(
-                            SyntaxFactory.MemberAccessExpression(
-                                SyntaxKind.SimpleMemberAccessExpression,
-                                SyntaxFactory.IdentifierName("options"),
-                                SyntaxFactory.IdentifierName(nameof(TypedQueryRunOptions.CancellationToken))
-                            )
-                        ),
-                        SyntaxFactory
-                            .Argument(
-                                SyntaxFactory.ParseExpression(
-                                    $"{initialContextName}.{nameof(QueryRunContext.QueryProgress)} == null ? null : "
-                                        + $"(Action)(() => {enumerationContextName}?.{nameof(QueryRunContext.CompleteQueryProgress)}())"
-                                )
-                            )
-                            .WithNameColon(SyntaxFactory.NameColon("onCompleted")),
-                        SyntaxFactory
-                            .Argument(
-                                SyntaxFactory.ParseExpression(
-                                    $"{initialContextName}.{nameof(QueryRunContext.QueryProgress)} == null ? null : "
-                                        + $"(Action<Exception>)(_ => {enumerationContextName}?.{nameof(QueryRunContext.CompleteQueryProgress)}())"
-                                )
-                            )
-                            .WithNameColon(SyntaxFactory.NameColon("onException")),
-                        SyntaxFactory
-                            .Argument(
-                                SyntaxFactory.ParseExpression(
-                                    $"{initialContextName}.{nameof(QueryRunContext.QueryProgress)} == null ? null : "
-                                        + $"(Action)(() => {enumerationContextName}?.{nameof(QueryRunContext.CompleteQueryProgress)}())"
-                                )
-                            )
-                            .WithNameColon(SyntaxFactory.NameColon("onDisposed")),
-                    ])
-                )
-            );
+        // Direct standalone callers receive the same single-pass owner as a compiled query.
         var body = SyntaxFactory.Block(
             SyntaxFactory.ParseStatement("ArgumentNullException.ThrowIfNull(options);"),
-            CreateLocalDeclaration(
-                SyntaxFactory.ParseTypeName("QueryRunContext?"),
-                enumerationContextName,
-                SyntaxFactory.LiteralExpression(SyntaxKind.NullLiteralExpression)
-            ),
-            CreateLocalDeclaration(
-                SyntaxFactory.IdentifierName("var"),
-                initialContextName,
-                SyntaxFactory
-                    .InvocationExpression(
-                        SyntaxFactory.MemberAccessExpression(
-                            SyntaxKind.SimpleMemberAccessExpression,
-                            SyntaxFactory.IdentifierName(nameof(QueryRunContext)),
-                            SyntaxFactory.IdentifierName(nameof(QueryRunContext.Capture))
-                        )
-                    )
-                    .WithArgumentList(
-                        SyntaxFactory.ArgumentList(
-                            SyntaxFactory.SeparatedList([
-                                SyntaxFactory.Argument(SyntaxFactory.IdentifierName("options")),
-                                SyntaxFactory.Argument(SyntaxFactory.ThisExpression()),
-                            ])
-                        )
-                    )
-            ),
-            SyntaxFactory.ReturnStatement(rowEnumerable)
+            SyntaxFactory.ParseStatement($"return new CompiledTypedQuery<{type}>(this).Run(options);")
         );
         var runOptionsMethod = MethodDeclarationHelper.CreateTypedRunOptionsMethodWithBody(outputType, body);
         var runTokenMethod = MethodDeclarationHelper.CreateTypedRunTokenShim(outputType);
@@ -588,7 +440,8 @@ public static class ClassEmitter
     private static void AddRunnableMembersCore(
         IList<SyntaxNode> members,
         IReadOnlyList<MethodDeclarationSyntax> runMethods,
-        IReadOnlyList<ScriptParameterDefinition>? parameterDefinitions
+        IReadOnlyList<ScriptParameterDefinition>? parameterDefinitions,
+        bool useInstanceCallbacks = false
     )
     {
         var providerParam = MethodDeclarationHelper.CreatePublicProperty(
@@ -603,9 +456,7 @@ public static class ClassEmitter
         var parameterDefinitionsParam = CreateParameterDefinitionsProperty(parameterDefinitions);
         var parameterContractsParam = CreateParameterContractsProperty(parameterDefinitions);
         var phaseChangedEvent = MethodDeclarationHelper.CreatePhaseChangedEvent();
-        var onPhaseChangedMethod = MethodDeclarationHelper.CreateOnPhaseChangedMethod();
         var dataSourceProgressEvent = MethodDeclarationHelper.CreateDataSourceProgressEvent();
-        var onDataSourceProgressMethod = MethodDeclarationHelper.CreateOnDataSourceProgressMethod();
         var queryProgressEvent = MethodDeclarationHelper.CreateQueryProgressEvent();
 
         foreach (var runMethod in runMethods)
@@ -623,110 +474,14 @@ public static class ClassEmitter
         members.Add(parameterDefinitionsParam);
         members.Add(parameterContractsParam);
         members.Add(phaseChangedEvent);
-        members.Add(onPhaseChangedMethod);
+
         members.Add(dataSourceProgressEvent);
-        members.Add(onDataSourceProgressMethod);
+        if (useInstanceCallbacks)
+        {
+            members.Add(MethodDeclarationHelper.CreateOnPhaseChangedMethod());
+            members.Add(MethodDeclarationHelper.CreateOnDataSourceProgressMethod());
+        }
         members.Add(queryProgressEvent);
-    }
-
-    private static ObjectCreationExpressionSyntax CreatePerEnumerationRunContext(string initialContextName)
-    {
-        return SyntaxFactory
-            .ObjectCreationExpression(SyntaxFactory.IdentifierName(nameof(QueryRunContext)))
-            .WithArgumentList(
-                SyntaxFactory.ArgumentList(
-                    SyntaxFactory.SeparatedList([
-                        SyntaxFactory.Argument(SyntaxFactory.IdentifierName("queryToken")),
-                        SyntaxFactory.Argument(
-                            SyntaxFactory.MemberAccessExpression(
-                                SyntaxKind.SimpleMemberAccessExpression,
-                                SyntaxFactory.IdentifierName(initialContextName),
-                                SyntaxFactory.IdentifierName(nameof(QueryRunContext.TypedParameters))
-                            )
-                        ),
-                        SyntaxFactory.Argument(
-                            SyntaxFactory.MemberAccessExpression(
-                                SyntaxKind.SimpleMemberAccessExpression,
-                                SyntaxFactory.IdentifierName(initialContextName),
-                                SyntaxFactory.IdentifierName(nameof(QueryRunContext.PhaseChanged))
-                            )
-                        ),
-                        SyntaxFactory.Argument(
-                            SyntaxFactory.MemberAccessExpression(
-                                SyntaxKind.SimpleMemberAccessExpression,
-                                SyntaxFactory.IdentifierName(initialContextName),
-                                SyntaxFactory.IdentifierName(nameof(QueryRunContext.DataSourceProgress))
-                            )
-                        ),
-                        SyntaxFactory.Argument(
-                            SyntaxFactory.MemberAccessExpression(
-                                SyntaxKind.SimpleMemberAccessExpression,
-                                SyntaxFactory.IdentifierName(initialContextName),
-                                SyntaxFactory.IdentifierName(nameof(QueryRunContext.Sender))
-                            )
-                        ),
-                        SyntaxFactory
-                            .Argument(
-                                SyntaxFactory.MemberAccessExpression(
-                                    SyntaxKind.SimpleMemberAccessExpression,
-                                    SyntaxFactory.IdentifierName(initialContextName),
-                                    SyntaxFactory.IdentifierName(nameof(QueryRunContext.QueryId))
-                                )
-                            )
-                            .WithNameColon(SyntaxFactory.NameColon(SyntaxFactory.IdentifierName("queryId"))),
-                        SyntaxFactory
-                            .Argument(
-                                SyntaxFactory.MemberAccessExpression(
-                                    SyntaxKind.SimpleMemberAccessExpression,
-                                    SyntaxFactory.IdentifierName(initialContextName),
-                                    SyntaxFactory.IdentifierName(nameof(QueryRunContext.QueryProgress))
-                                )
-                            )
-                            .WithNameColon(SyntaxFactory.NameColon(SyntaxFactory.IdentifierName("queryProgress"))),
-                        SyntaxFactory
-                            .Argument(
-                                SyntaxFactory.ParseExpression(
-                                    $"{initialContextName}.{nameof(QueryRunContext.QueryProgress)} == null ? null : "
-                                        + $"{initialContextName}.{nameof(QueryRunContext.QueryProgressOptions)}"
-                                )
-                            )
-                            .WithNameColon(
-                                SyntaxFactory.NameColon(SyntaxFactory.IdentifierName("queryProgressOptions"))
-                            ),
-                    ])
-                )
-            )
-            .WithInitializer(
-                SyntaxFactory.InitializerExpression(
-                    SyntaxKind.ObjectInitializerExpression,
-                    SyntaxFactory.SingletonSeparatedList<ExpressionSyntax>(
-                        SyntaxFactory.AssignmentExpression(
-                            SyntaxKind.SimpleAssignmentExpression,
-                            SyntaxFactory.IdentifierName(nameof(QueryRunContext.TypedParameters)),
-                            SyntaxFactory.ParseExpression($"{initialContextName}.TypedParameters")
-                        )
-                    )
-                )
-            );
-    }
-
-    private static LocalDeclarationStatementSyntax CreateLocalDeclaration(
-        TypeSyntax type,
-        string name,
-        ExpressionSyntax initializer
-    )
-    {
-        return SyntaxFactory.LocalDeclarationStatement(
-            SyntaxFactory
-                .VariableDeclaration(type)
-                .WithVariables(
-                    SyntaxFactory.SingletonSeparatedList(
-                        SyntaxFactory
-                            .VariableDeclarator(SyntaxFactory.Identifier(name))
-                            .WithInitializer(SyntaxFactory.EqualsValueClause(initializer))
-                    )
-                )
-        );
     }
 
     private static PropertyDeclarationSyntax CreateParameterDefinitionsProperty(

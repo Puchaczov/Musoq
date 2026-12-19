@@ -52,8 +52,8 @@ ExecutionPlan [compiled]
     PhaseBoundary [Select]
     ChunkedForEach [ko3iko in ko3ikoRows]
       AppendRecord [resultOrderRecords <- ResultRow0WithSortKeys(Name: ko3iko.Name, City: ko3iko.City, Country: ko3iko.Country, Population: ko3iko.Population, Money: ko3iko.Money)]
-    MaterializeRecordListToShapeRows [resultOrderRecords -> result: ResultShape0 fields 0, 1, 2, 3, 4]
-    ReturnRows [result: ResultRow0 <- ResultShape0]
+    MaterializeRecordListToShapeRows [resultOrderRecords -> result: ResultRow0 fields 0, 1, 2, 3, 4]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -100,19 +100,20 @@ namespace GeneratedSample_Q264_BoundaryRowShapeNarrowing
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return new ResultRow0(__musoqShapeRow.Name, __musoqShapeRow.City, __musoqShapeRow.Country, __musoqShapeRow.Population, __musoqShapeRow.Money);
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -120,8 +121,7 @@ namespace GeneratedSample_Q264_BoundaryRowShapeNarrowing
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 var __ko3ikoSchema = provider.GetSchema("#A");
@@ -182,7 +182,7 @@ namespace GeneratedSample_Q264_BoundaryRowShapeNarrowing
 
                 foreach (var resultRecord in resultOrderRecords)
                 {
-                    yield return new ResultShape0(resultRecord.Name, resultRecord.City, resultRecord.Country, resultRecord.Population, resultRecord.Money);
+                    yield return new ResultRow0(resultRecord.Name, resultRecord.City, resultRecord.Country, resultRecord.Population, resultRecord.Money);
                 }
             }
             finally
@@ -198,18 +198,6 @@ namespace GeneratedSample_Q264_BoundaryRowShapeNarrowing
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
         private sealed class ResultRow0 : Row
         {
             public ResultRow0(string __value0, string __value1, string __value2, decimal __value3, decimal __value4)
@@ -221,25 +209,12 @@ namespace GeneratedSample_Q264_BoundaryRowShapeNarrowing
                 Money = __value4;
             }
 
-            public string City { get; private set; }
+            public string City { get; }
             public override int Count => 5;
-            public string Country { get; private set; }
-            public decimal Money { get; private set; }
-            public string Name { get; private set; }
-            public decimal Population { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.City = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Country = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.Population = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.Money = global::Musoq.Runtime.Tables.TypedColumnRead.Read<decimal, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public string Country { get; }
+            public decimal Money { get; }
+            public string Name { get; }
+            public decimal Population { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -249,16 +224,6 @@ namespace GeneratedSample_Q264_BoundaryRowShapeNarrowing
                 3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.Population),
                 4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal>(this.Money),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Name" => true,
-                "City" => true,
-                "Country" => true,
-                "Population" => true,
-                "Money" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
@@ -301,24 +266,6 @@ namespace GeneratedSample_Q264_BoundaryRowShapeNarrowing
                     return comparison;
                 return left.__ordinal.CompareTo(right.__ordinal);
             }
-        }
-
-        private sealed class ResultShape0
-        {
-            public ResultShape0(string Name, string City, string Country, decimal Population, decimal Money)
-            {
-                this.Name = Name;
-                this.City = City;
-                this.Country = Country;
-                this.Population = Population;
-                this.Money = Money;
-            }
-
-            public string City { get; }
-            public string Country { get; }
-            public decimal Money { get; }
-            public string Name { get; }
-            public decimal Population { get; }
         }
     }
 }

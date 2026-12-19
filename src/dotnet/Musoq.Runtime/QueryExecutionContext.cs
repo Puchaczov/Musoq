@@ -106,12 +106,12 @@ internal sealed record QueryExecutionContext(
         );
     }
 
-    internal QueryRunContext ToRunContext()
+    internal QueryRunContext ToRunContext(CancellationToken? cancellationToken = null)
     {
         var context = QueryRunContext.Create(
             Binding,
             TypedParameters,
-            CancellationToken,
+            cancellationToken ?? CancellationToken,
             PhaseChanged,
             DataSourceProgress,
             QueryProgress,

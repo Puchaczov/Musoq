@@ -28,8 +28,8 @@ public sealed class TerminalOutputRowsTests
         row.VisitColumns(ref visitor);
 
         Assert.AreEqual(3, row.Count);
-        Assert.IsTrue(row.HasColumn("Value"));
-        Assert.IsFalse(row.HasColumn("__musoqSequence"));
+        Assert.IsTrue(result.Columns.Any(c => c.ColumnName == "Value"));
+        Assert.IsFalse(result.Columns.Any(c => c.ColumnName == "__musoqSequence"));
         CollectionAssert.AreEqual(new[] { typeof(string), typeof(int?), typeof(int) }, visitor.Types);
     }
 
@@ -38,7 +38,7 @@ public sealed class TerminalOutputRowsTests
     {
         using var query = Compile();
         using var first = query.RunTable();
-        var retained = first.First();
+        var retained = first.EditRow(0);
         retained.AssignValue<int?>(1, 42);
         using var second = query.RunTable();
 

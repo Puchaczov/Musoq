@@ -415,7 +415,7 @@ select d.Dummy as Name from #system.dual() d where d.Dummy = $expected";
         Assert.AreEqual(expected.Diagnostics.ResultMode, actual.Diagnostics.ResultMode);
         Assert.AreEqual(expected.Diagnostics.SelectedResultSinkKind, actual.Diagnostics.SelectedResultSinkKind);
         Assert.AreEqual(expected.Diagnostics.RowPathKind, actual.Diagnostics.RowPathKind);
-        Assert.AreEqual(expected.Diagnostics.RequiresComputeTableMethod, actual.Diagnostics.RequiresComputeTableMethod);
+        Assert.AreEqual(expected.Diagnostics.BuffersFinalRows, actual.Diagnostics.BuffersFinalRows);
         Assert.AreEqual(expected.Diagnostics.FinalSinkRejectionKind, actual.Diagnostics.FinalSinkRejectionKind);
         Assert.AreEqual(expected.Diagnostics.FinalSinkRejectionReason, actual.Diagnostics.FinalSinkRejectionReason);
     }
@@ -442,7 +442,7 @@ select d.Dummy as Name from #system.dual() d where d.Dummy = $expected";
         Assert.AreEqual(expected.OutputType, actual.OutputType);
         Assert.AreEqual(expected.RowsKind, actual.RowsKind);
         Assert.AreEqual(expected.RowPathKind, actual.RowPathKind);
-        Assert.AreEqual(expected.RequiresComputeTableMethod, actual.RequiresComputeTableMethod);
+        Assert.AreEqual(expected.BuffersFinalRows, actual.BuffersFinalRows);
         Assert.AreEqual(expected.FinalSinkRejectionKind, actual.FinalSinkRejectionKind);
         Assert.AreEqual(expected.FinalSinkRejectionReason, actual.FinalSinkRejectionReason);
         CollectionAssert.AreEqual(

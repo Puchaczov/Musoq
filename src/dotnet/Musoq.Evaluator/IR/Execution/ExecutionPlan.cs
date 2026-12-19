@@ -59,6 +59,12 @@ public sealed record ExecutionPlan
 
     public FinalShapeResult? FinalResult { get; init; }
 
+    /// <summary>The executable result boundary after planning, absent for metadata-only statements.</summary>
+    public ExecutionResultStream? ResultStream =>
+        CodeGeneration.StreamResultInfoResolver.TryResolveRenderPlan(this, out var output)
+            ? output.FinalSinkPlans.StreamOutput.Stream
+            : null;
+
     public ExecutionSemanticsContract SemanticsContract { get; init; }
 
     public int ExecutionIrVersion { get; init; }

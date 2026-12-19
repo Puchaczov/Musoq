@@ -60,8 +60,8 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             )
         );
         Assert.Contains("StringTransform(name)", mixedColumnMethod);
-        Assert.Contains("QueryRows.FromRowShards(", mixedColumnMethod);
-        Assert.Contains("EvaluationHelper.ProjectRowsParallel<", mixedColumnMethod);
+        Assert.DoesNotContain("QueryRows.FromRowShards(", mixedColumnMethod);
+        Assert.Contains("EvaluationHelper.ProjectChunkedRowsParallel<", mixedColumnMethod);
         Assert.DoesNotContain("TableProjectionRows.ProjectOptionalRowsSerial<", mixedColumnMethod);
         Assert.IsFalse(
             mixedColumnMethod.Contains("TypedProjectionRows.ProjectOptionalValuesParallel<", StringComparison.Ordinal)
@@ -87,14 +87,14 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         {
             Assert.Contains("IEnumerable<IReadOnlyRow> Stream(QueryRunContext", sample);
             Assert.DoesNotContain("QueryRows.DeferredTable", sample);
-            Assert.Contains("CreateShapeRows [result: ResultRow0 from ResultRow0]", sample);
+            Assert.Contains("BeginResult [result: ResultRow0 from ResultRow0]", sample);
             Assert.Contains("InterpretSource [", sample);
             Assert.Contains("ScalarForEach [", sample);
             Assert.IsFalse(sample.Contains("EvaluationHelper.WrapScalarForCrossApply", StringComparison.Ordinal));
             Assert.IsFalse(
                 sample.Contains("EvaluationHelper.ConvertEnumerableOutputToChunks", StringComparison.Ordinal)
             );
-            Assert.Contains("ReturnRows [result: ResultRow0 <- ResultRow0]", sample);
+            Assert.Contains("CompleteResult [result: ResultRow0 <- ResultRow0]", sample);
         }
 
         Assert.Contains("binary SimpleHeader", multipleFiles);
@@ -145,8 +145,8 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             sample
         );
         Assert.Contains("expensiveCompute > 50", sample);
-        Assert.Contains("QueryRows.FromRowShards(", sample);
-        Assert.Contains("EvaluationHelper.ProjectRowsParallel<", sample);
+        Assert.DoesNotContain("QueryRows.FromRowShards(", sample);
+        Assert.Contains("EvaluationHelper.ProjectChunkedRowsParallel<", sample);
         Assert.DoesNotContain("TableProjectionRows.ProjectOptionalRowsSerial<", sample);
         Assert.IsFalse(sample.Contains("__musoqFinalShapeRows", StringComparison.Ordinal));
         Assert.IsFalse(sample.Contains("private IEnumerable<ResultShape0> ComputeShapeRows", StringComparison.Ordinal));

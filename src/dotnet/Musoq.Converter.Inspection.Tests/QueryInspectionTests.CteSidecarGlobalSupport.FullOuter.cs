@@ -112,6 +112,6 @@ public partial class QueryInspectionTests
 
         AssertUsesExecutionBackend(result);
         AssertExecutionPlanDoesNotContain("Sidecar join pipeline failed", result.ExecutionPlanText);
-        AssertExecutionPlanContains("ReturnRows", result.ExecutionPlanText);
+        AssertExecutionPlanContains("CompleteResult", result.ExecutionPlanText);
     }
 }

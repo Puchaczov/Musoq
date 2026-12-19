@@ -62,7 +62,7 @@ public sealed class FinalOutputOwnershipTests : GenericEntityTestBase
         for (var index = 0; index < 3; index++)
         {
             Assert.AreEqual(7, table[0].GetValue<int>(index));
-            table[0].AssignValue(index, 11);
+            table.EditRow(0).AssignValue(index, 11);
             Assert.AreEqual(11, table[0].GetValue<int>(index));
         }
     }
@@ -77,13 +77,17 @@ public sealed class FinalOutputOwnershipTests : GenericEntityTestBase
         using var table = query.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)), ("Optional", typeof(int?)));
-        var row = table[0];
+        var original = table[0];
+        Assert.Throws<NotSupportedException>(() => original.AssignValue(0, 99));
+        var row = table.EditRow(0);
         Assert.Throws<InvalidOperationException>(() => row.AssignValue(0, 99L));
         Assert.AreEqual(1, row.GetValue<int>(0));
         row.AssignValue<int?>(1, null);
         Assert.IsNull(row.GetValue<int?>(1));
         row.AssignValue(0, 99);
         Assert.AreEqual(99, row.GetValue<int>(0));
+        Assert.AreEqual(1, original.GetValue<int>(0));
+        Assert.AreSame(row, table.EditRow(0));
     }
 
     [TestMethod]
@@ -95,7 +99,7 @@ public sealed class FinalOutputOwnershipTests : GenericEntityTestBase
             new[] { entity, entity }
         );
         using var first = query.RunTable(TestContext.CancellationToken);
-        first[0].AssignValue(0, 99);
+        first.EditRow(0).AssignValue(0, 99);
 
         TableMaterializationTestHelper.AssertRowsInOrder(first, [99, 7], [1, 7]);
         TableMaterializationTestHelper.AssertRowsInOrder(query.RunTable(TestContext.CancellationToken), [1, 7], [1, 7]);

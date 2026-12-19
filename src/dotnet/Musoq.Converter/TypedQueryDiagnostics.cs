@@ -7,7 +7,7 @@ public sealed record TypedQueryDiagnostics(
     QueryResultMode ResultMode,
     FinalResultSinkKind SelectedResultSinkKind,
     QueryResultRowPathKind RowPathKind,
-    bool RequiresComputeTableMethod,
+    bool BuffersFinalRows,
     FinalProjectionSinkRejectionKind FinalSinkRejectionKind,
     string? FinalSinkRejectionReason,
     TypedQueryProfileMode ProfileMode
@@ -29,7 +29,7 @@ public sealed record TypedQueryDiagnostics(
             resultMode,
             metadata.FinalResultSinkKind,
             metadata.RowPathKind,
-            metadata.RequiresComputeTableMethod,
+            metadata.BuffersFinalRows,
             metadata.FinalSinkRejectionKind,
             metadata.FinalSinkRejectionReason,
             profileMode

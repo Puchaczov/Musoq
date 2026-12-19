@@ -67,6 +67,18 @@ public sealed class PortableSubsetConformanceTests
     );
 
     [TestMethod]
+    public void PortableSubset_ProjectionEmitsDirectlyAndCompletesOnce()
+    {
+        using var registration = RegisterPortableTarget();
+        var program = CompilePortable("select 1 as Value from #system.dual() d").Program;
+        var manifest = program.CreateManifest();
+        StringAssert.Contains(manifest, "emit (");
+        Assert.IsFalse(manifest.Contains("table result", StringComparison.Ordinal));
+        Assert.IsInstanceOfType<PortableCompleteResultInstruction>(program.Body.Instructions.Last());
+        Assert.AreEqual(1, program.Body.Instructions.OfType<PortableCompleteResultInstruction>().Count());
+    }
+
+    [TestMethod]
     [DataRow("select 1 as Value from #system.dual() d", DisplayName = "literal projection")]
     [DataRow(
         "select d.Dummy as Value from #system.dual() d where d.Dummy = 'single'",

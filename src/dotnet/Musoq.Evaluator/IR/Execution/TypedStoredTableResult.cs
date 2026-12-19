@@ -4,5 +4,6 @@ internal sealed record TypedStoredTableResult(
     int TableIndex,
     GeneratedRowShape RowShape,
     ExecutionStoredTableRepresentationKind Kind = ExecutionStoredTableRepresentationKind.GeneratedRowList,
-    StoredNumericConsumer? NumericConsumer = null
+    StoredNumericConsumer? NumericConsumer = null,
+    OrderedStoredRows? OrderedRows = null
 );

@@ -29,7 +29,7 @@ public sealed partial class CSharpRenderer
         metadata = default;
         if (!sinkPlan.IsAccepted)
         {
-            metadata = CreateMaterializedTableRowsMetadata(sinkPlan);
+            metadata = CreateRejectedSinkMetadata(sinkPlan);
             return false;
         }
 
@@ -62,11 +62,11 @@ public sealed partial class CSharpRenderer
         ExecutionRenderContext? renderContext = null
     )
     {
-        return CreateLocalDeclaration(
-            SyntaxFactory.IdentifierName("var"),
-            sourceRowsName,
-            RenderFinalSinkExpression(executionRenderer, projectionLoop.SourceRows, renderContext)
-        );
+        var rows = RenderFinalSinkExpression(executionRenderer, projectionLoop.SourceRows, renderContext);
+        // Replay storage already owns its list. Present it as a single retained chunk.
+        if (projectionLoop.CanUseParallel)
+            rows = ExecutionCSharpRenderer.CreateParallelSourceChunks(projectionLoop.SourceRows, rows);
+        return CreateLocalDeclaration(SyntaxFactory.IdentifierName("var"), sourceRowsName, rows);
     }
 
     private static ExpressionSyntax RenderFinalSinkExpression(
@@ -84,50 +84,4 @@ public sealed partial class CSharpRenderer
         ExecutionVariable source,
         ExecutionRenderContext renderContext
     ) => executionRenderer.RenderFinalSinkOptionalGeneratedRowProjection(optionalProjectionBody, source, renderContext);
-
-    private static LocalDeclarationStatementSyntax CreateParallelRowsProbeDeclaration(
-        TypedProjectionLoop projectionLoop,
-        string sourceRowsName,
-        string parallelRowsName
-    )
-    {
-        return CreateLocalDeclaration(
-            SyntaxFactory.IdentifierName("var"),
-            parallelRowsName,
-            CreateGetParallelRowsInvocation(projectionLoop, sourceRowsName)
-        );
-    }
-
-    private static bool CanUseChunkedParallelProjection(TypedProjectionLoop projectionLoop)
-    {
-        return ExecutionRowStreams.IsChunked(projectionLoop.SourceRows);
-    }
-
-    private static ExpressionSyntax CreateStreamingChunkedRowsCondition(
-        TypedProjectionLoop projectionLoop,
-        string sourceRowsName
-    )
-    {
-        var sourceType = CreateSourceTypeSyntax(projectionLoop.Source);
-        var reusableChunksType = SyntaxFactory
-            .GenericName(nameof(IReadOnlyList<object>))
-            .WithTypeArgumentList(
-                SyntaxFactory.TypeArgumentList(
-                    SyntaxFactory.SingletonSeparatedList<TypeSyntax>(
-                        SyntaxFactory
-                            .GenericName(nameof(IReadOnlyList<object>))
-                            .WithTypeArgumentList(
-                                SyntaxFactory.TypeArgumentList(SyntaxFactory.SingletonSeparatedList(sourceType))
-                            )
-                    )
-                )
-            );
-
-        return SyntaxFactory.IsPatternExpression(
-            SyntaxFactory.IdentifierName(sourceRowsName),
-            SyntaxFactory.UnaryPattern(
-                SyntaxFactory.DeclarationPattern(reusableChunksType, SyntaxFactory.DiscardDesignation())
-            )
-        );
-    }
 }

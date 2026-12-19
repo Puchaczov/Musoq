@@ -44,11 +44,11 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             string.Empty,
             "  Body",
             "    SourceScan [p: Person] -> pRows",
-            "    CreateShapeRows [result: ResultRow0 from ResultRow0]",
+            "    BeginResult [result: ResultRow0 from ResultRow0]",
             "    ChunkedForEach [p in pRows]",
             "      If [(p.Age > 18)]",
-            "        AppendShape [result <- ResultRow0(Name: p.Name)]",
-            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
+            "        EmitRow [result <- ResultRow0(Name: p.Name)]",
+            "    CompleteResult [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -96,7 +96,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
         Assert.IsEmpty(parallelProjects);
         StringAssert.Contains(planText, "ChunkedForEach [p in pRows]");
         StringAssert.Contains(planText, "If [(p.Age > 18)]");
-        StringAssert.Contains(planText, "AppendShape [result <- ResultRow0(Name: p.Name)]");
+        StringAssert.Contains(planText, "EmitRow [result <- ResultRow0(Name: p.Name)]");
     }
 
     [TestMethod]
@@ -136,7 +136,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
         StringAssert.Contains(planText, "ParallelProject");
         Assert.IsFalse(planText.Contains("SequentialKernel", StringComparison.Ordinal));
         Assert.IsFalse(planText.Contains("CreateObjectCandidate", StringComparison.Ordinal));
-        StringAssert.Contains(planText, "AppendShape [result <- ResultShape0(Name: ToUpper(p.Name))]");
+        StringAssert.Contains(planText, "EmitRow [result <- ResultShape0(Name: ToUpper(p.Name))]");
     }
 
     [TestMethod]
@@ -205,9 +205,9 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
         );
         StringAssert.Contains(
             printed,
-            "MaterializeRecordListToShapeRows [resultOrderRecords -> result: ResultShape0 fields 0; capacity: Candidate(result <- 2)]"
+            "MaterializeRecordListToShapeRows [resultOrderRecords -> result: ResultRow0 fields 0; capacity: Candidate(result <- 2)]"
         );
-        StringAssert.Contains(printed, "ReturnRows [result: ResultRow0 <- ResultShape0]");
+        StringAssert.Contains(printed, "CompleteResult [result: ResultRow0 <- ResultRow0]");
     }
 
     [TestMethod]

@@ -43,6 +43,8 @@ public sealed record ExecutionStoredTableRepresentationPlan
 
     public ExecutionStructuralPreparationLifetime Lifetime { get; }
 
+    internal OrderedStoredRows? OrderedRows { get; init; }
+
     internal StoredNumericConsumer? NumericConsumer { get; init; }
 
     public string Fingerprint =>
@@ -50,6 +52,7 @@ public sealed record ExecutionStoredTableRepresentationPlan
         + $"fields={string.Join(',', RowShape.Fields.Select(static rowField =>
             $"{rowField.Name}:{rowField.Type.StableId}:{rowField.Nullability}:{rowField.AccessStrategy}"))};"
         + $"ownership={Ownership};lifetime={Lifetime}"
+        + (OrderedRows is { } rows ? $";order={rows.Source}->{rows.Target}" : string.Empty)
         + (
             NumericConsumer switch
             {

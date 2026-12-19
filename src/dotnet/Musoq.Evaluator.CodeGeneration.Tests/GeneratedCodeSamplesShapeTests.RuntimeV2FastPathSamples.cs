@@ -13,8 +13,8 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         var sample = ReadSample(CompilationCseDisabledSampleFileName).Content;
 
         Assert.Contains("If [(ko3iko.Population = ko3iko.Population)]", sample);
-        Assert.Contains("(ko3iko) => (ko3iko.Population == ko3iko.Population)", sample);
-        Assert.Contains("TableProjectionRows.ProjectRowsSerial<", sample);
+        Assert.Contains("if ((ko3iko.Population == ko3iko.Population))", sample);
+        Assert.DoesNotContain("TableProjectionRows.", sample);
         Assert.Contains("new ResultRow0(ko3iko.Population, ko3iko.Population)", sample);
         Assert.IsFalse(sample.Contains("Let [population:", StringComparison.Ordinal));
         Assert.IsFalse(sample.Contains("decimal population = ko3iko.Population;", StringComparison.Ordinal));
@@ -47,10 +47,10 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("Let [value: int = ko3iko.Value]", sample);
         Assert.Contains("If [(ExpensiveMethod(value) > 100)]", sample);
         Assert.Contains(
-            "EvaluationHelper.ProjectRowsParallel<Musoq.Evaluator.Tests.Schema.RuntimeV2.RuntimeV2RegressionEntity, ResultRow0>",
+            "EvaluationHelper.ProjectChunkedRowsParallel<Musoq.Evaluator.Tests.Schema.RuntimeV2.RuntimeV2RegressionEntity, ResultRow0>",
             sample
         );
-        Assert.Contains("QueryRows.FromRowShards(", sample);
+        Assert.DoesNotContain("QueryRows.FromRowShards(", sample);
         Assert.Contains("__resultRuntimeV2RegressionLibrary0.ExpensiveMethod(ko3iko.Value)", sample);
         Assert.Contains("new ResultRow0((ko3iko.Value * 2), ko3iko.Name)", sample);
         Assert.IsFalse(sample.Contains("GetOrAddCachedMethod", StringComparison.Ordinal));
@@ -270,7 +270,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains(ParallelFilterProjectLoopPattern, parallelTableAdd);
         Assert.Contains(ParallelProjectionRowsPattern, parallelTableAdd);
         Assert.Contains(TableParallelProjectRowsPattern, parallelTableAdd);
-        Assert.Contains(AddRowsDirectPattern, parallelTableAdd);
+        Assert.Contains(ParallelRowYieldPattern, parallelTableAdd);
     }
 
     [TestMethod]
@@ -292,9 +292,9 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("CreateValuesRows [packagesRows:", rowLiteralSample);
         Assert.Contains("packagesRows = new packagesValues", rowLiteralSample);
         Assert.Contains("private sealed class packagesValues", rowLiteralSample);
-        Assert.Contains("public string Name { get; private set; }", rowLiteralSample);
-        Assert.Contains("public bool Approved { get; private set; }", rowLiteralSample);
-        Assert.Contains("public uint Score { get; private set; }", rowLiteralSample);
+        Assert.Contains("public string Name { get; }", rowLiteralSample);
+        Assert.Contains("public bool Approved { get; }", rowLiteralSample);
+        Assert.Contains("public uint Score { get; }", rowLiteralSample);
         Assert.IsFalse(rowLiteralSample.Contains("TableRowSource", StringComparison.Ordinal));
         Assert.IsFalse(rowLiteralSample.Contains("EvaluationHelper.GetColumnValue(", StringComparison.Ordinal));
 
@@ -316,18 +316,18 @@ public sealed partial class GeneratedCodeSamplesShapeTests
 
         Assert.Contains("ValuesScan [1 rows as literals]", numericLiteralSample);
         Assert.Contains("private sealed class literalsValues", numericLiteralSample);
-        Assert.Contains("public int PlainInt { get; private set; }", numericLiteralSample);
-        Assert.Contains("public uint UIntValue { get; private set; }", numericLiteralSample);
-        Assert.Contains("public long LongValue { get; private set; }", numericLiteralSample);
-        Assert.Contains("public ulong ULongValue { get; private set; }", numericLiteralSample);
-        Assert.Contains("public short ShortValue { get; private set; }", numericLiteralSample);
-        Assert.Contains("public ushort UShortValue { get; private set; }", numericLiteralSample);
-        Assert.Contains("public sbyte SByteValue { get; private set; }", numericLiteralSample);
-        Assert.Contains("public byte ByteValue { get; private set; }", numericLiteralSample);
-        Assert.Contains("public decimal DecimalValue { get; private set; }", numericLiteralSample);
-        Assert.Contains("public long HexValue { get; private set; }", numericLiteralSample);
-        Assert.Contains("public long BinaryValue { get; private set; }", numericLiteralSample);
-        Assert.Contains("public long OctalValue { get; private set; }", numericLiteralSample);
+        Assert.Contains("public int PlainInt { get; }", numericLiteralSample);
+        Assert.Contains("public uint UIntValue { get; }", numericLiteralSample);
+        Assert.Contains("public long LongValue { get; }", numericLiteralSample);
+        Assert.Contains("public ulong ULongValue { get; }", numericLiteralSample);
+        Assert.Contains("public short ShortValue { get; }", numericLiteralSample);
+        Assert.Contains("public ushort UShortValue { get; }", numericLiteralSample);
+        Assert.Contains("public sbyte SByteValue { get; }", numericLiteralSample);
+        Assert.Contains("public byte ByteValue { get; }", numericLiteralSample);
+        Assert.Contains("public decimal DecimalValue { get; }", numericLiteralSample);
+        Assert.Contains("public long HexValue { get; }", numericLiteralSample);
+        Assert.Contains("public long BinaryValue { get; }", numericLiteralSample);
+        Assert.Contains("public long OctalValue { get; }", numericLiteralSample);
     }
 
     [TestMethod]
@@ -346,7 +346,8 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("Break", sample);
         Assert.DoesNotContain("result.EnsureCapacity(100);", sample);
         Assert.Contains("yield return new ResultRow0(ko3iko.FirstName, ko3iko.LastName, ko3iko.Email);", sample);
-        Assert.Contains("yield return __musoqShapeRow;", sample);
+        Assert.Contains("return ComputeShapeRows_compiled_0(", sample);
+        Assert.DoesNotContain("yield return __musoqShapeRow;", sample);
         Assert.Contains("__resultTakeRemaining = (__resultTakeRemaining - 1);", sample);
         var shapeYield = sample.LastIndexOf("yield return new ResultRow0", StringComparison.Ordinal);
         var preAppendStop = sample.IndexOf("if ((__resultTakeRemaining <= 0))", StringComparison.Ordinal);
@@ -379,8 +380,8 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("Contains(\"gmail\", StringComparison.OrdinalIgnoreCase)", sample);
         Assert.Contains("StartsWith(\"A\", StringComparison.OrdinalIgnoreCase)", sample);
         Assert.Contains("new ResultRow0(ko3iko.FirstName, ko3iko.LastName, ko3iko.Email)", sample);
-        Assert.Contains("QueryRows.FromRowShards(", sample);
-        Assert.Contains("EvaluationHelper.ProjectRowsParallel<", sample);
+        Assert.DoesNotContain("QueryRows.FromRowShards(", sample);
+        Assert.Contains("EvaluationHelper.ProjectChunkedRowsParallel<", sample);
         Assert.DoesNotContain("TableProjectionRows.ProjectOptionalRowsSerial<", sample);
         Assert.IsFalse(sample.Contains("CreateObject [__resultLibraryBase", StringComparison.Ordinal));
         Assert.IsFalse(sample.Contains("new Musoq.Plugins.LibraryBase()", StringComparison.Ordinal));
@@ -424,12 +425,13 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             "new ResultRow0(expensiveCompute, (expensiveCompute + 10), (expensiveCompute > 300) ? (string)\"High\" : (string)\"Low\")",
             sample
         );
-        Assert.Contains("QueryRows.FromRowShards(", sample);
+        Assert.DoesNotContain("QueryRows.FromRowShards(", sample);
         Assert.Contains("EvaluationHelper.ProjectChunkedRowsParallel<", sample);
-        Assert.Contains("EvaluationHelper.ProjectRowsParallel<", sample);
+        Assert.DoesNotContain("EvaluationHelper.ProjectRowsParallel<", sample);
         Assert.DoesNotContain("TableProjectionRows.ProjectOptionalRowsSerial<", sample);
+        // One projection in each of the synchronous and asynchronous loops.
         Assert.AreEqual(
-            3,
+            2,
             CountOccurrences(
                 sample,
                 "int expensiveCompute = (int)__resultRuntimeV2RegressionLibrary0.ExpensiveCompute(value);"

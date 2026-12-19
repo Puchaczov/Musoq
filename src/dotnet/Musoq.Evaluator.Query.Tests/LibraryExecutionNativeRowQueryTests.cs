@@ -126,7 +126,7 @@ public sealed partial class LibraryExecutionNativeRowQueryTests : GenericEntityT
         using var compiled = CreateAndRunVirtualMachine<NativeKeyInput>(query, Rows());
         using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)));
-        var row = table.Single();
+        var row = table.EditRow(0);
         row.AssignValue(0, 31);
         Assert.AreEqual(31, row.GetValue<int>(0));
         Assert.Throws<InvalidOperationException>(() => row.AssignValue(0, 2.5d));

@@ -63,7 +63,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("skip 1, take 3", globalSet);
 
         var branchSet = ExecutionPlan("Q292_SpecCoreSetBranchLocalSlice.cs");
-        Assert.Contains("TopNTable [cte0 -> cte0TopN", branchSet);
+        Assert.Contains("TopNRowBuffer [cte0 -> cte0TopN", branchSet);
         Assert.Contains("SortOwnedBuffer [result by", branchSet);
     }
 

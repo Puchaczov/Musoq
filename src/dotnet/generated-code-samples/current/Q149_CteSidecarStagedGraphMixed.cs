@@ -162,7 +162,7 @@ ExecutionPlan [compiled]
     PhaseBoundary [Select]
     PhaseBoundary [Begin:cte4]
     SourceScan [b: BasicEntity] -> bRows
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     LoadCteIndex [bnNHash <- _cteIndexResults.Slot0 Hash: int]
     LoadCteIndex [bncCHash <- _cteIndexResults.Slot1 Hash: int]
     LoadCteIndex [eKeys <- _cteIndexResults.Slot2 KeySet: int]
@@ -172,9 +172,9 @@ ExecutionPlan [compiled]
           ForEach [n in bnNHashMatches]
             HashProbe [bncCHash[b.Id] -> bncCHashMatches]
               ForEach [c in bncCHashMatches]
-                AppendShape [result <- ResultRow0(Id: b.Id, Name: n.Name, City: c.City)]
+                EmitRow [result <- ResultRow0(Id: b.Id, Name: n.Name, City: c.City)]
     PhaseBoundary [End:cte4]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -220,19 +220,20 @@ namespace GeneratedSample_Q149_CteSidecarStagedGraphMixed
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -241,8 +242,7 @@ namespace GeneratedSample_Q149_CteSidecarStagedGraphMixed
             try
             {
                 var _cteIndexResults = new CteIndexResults();
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 var __cte0_ko3ikoSchema = provider.GetSchema("#A");
@@ -574,18 +574,6 @@ namespace GeneratedSample_Q149_CteSidecarStagedGraphMixed
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
         private readonly struct Cte1HashPayload0
         {
             public readonly int Id;
@@ -624,21 +612,10 @@ namespace GeneratedSample_Q149_CteSidecarStagedGraphMixed
                 City = __value2;
             }
 
-            public string City { get; private set; }
+            public string City { get; }
             public override int Count => 3;
-            public int Id { get; private set; }
-            public string Name { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Id = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.City = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public int Id { get; }
+            public string Name { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -646,14 +623,6 @@ namespace GeneratedSample_Q149_CteSidecarStagedGraphMixed
                 1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.Name),
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.City),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "Id" => true,
-                "Name" => true,
-                "City" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {

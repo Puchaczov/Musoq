@@ -12,22 +12,26 @@ internal enum FinalOutputRowRepresentation
 
 /// <summary>Independent final-output decisions shared by method emission, class emission and plan printing.</summary>
 internal sealed record FinalOutputPlan(
-    TableViaRowsResultInfo Result,
+    StreamResultInfo Result,
     bool IsSupported,
     FinalOutputRowRepresentation RowRepresentation,
     bool BufferFinalRows,
-    bool PreserveEnumerationBoundary,
     bool ReuseStoredRows,
     FrozenDictionary<string, string> SourceBuffers,
     FrozenDictionary<string, string> SortedRowBufferSources
 )
 {
+    public bool UsesResultBuffer => BufferFinalRows && OwnedBuffer == null;
+    public bool EmitsNoRows { get; init; }
+    public Execution.ExecutionResultStream? Stream { get; init; }
+
     public OwnedTerminalBuffer? OwnedBuffer { get; init; }
     public bool UsesGeneratedRow => RowRepresentation == FinalOutputRowRepresentation.GeneratedRow;
+    public bool RequiresRowConversion => !UsesGeneratedRow && !ReturnsOwnedRows;
     public bool ReturnsOwnedRows => RowRepresentation == FinalOutputRowRepresentation.OwnedBufferRow;
     public string RowTypeName =>
         OwnedBuffer?.CarrierTypeName ?? (UsesGeneratedRow ? Result.RowTypeName : Result.ShapeTypeName);
-    public string TableRowTypeName => ReturnsOwnedRows ? RowTypeName : Result.RowTypeName;
+    public string ResultRowTypeName => ReturnsOwnedRows ? RowTypeName : Result.RowTypeName;
 }
 
 internal sealed record OwnedTerminalBuffer(

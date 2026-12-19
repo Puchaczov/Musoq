@@ -39,14 +39,14 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin]
     PhaseBoundary [From]
     SourceScan [ko3iko: BasicEntity] -> ko3ikoRows
-    CreateShapeRows [result: ResultRow0 from ResultRow0]
+    BeginResult [result: ResultRow0 from ResultRow0]
     CreateObject [__resultLibraryBase0: LibraryBase]
     PhaseBoundary [Select]
     ChunkedForEach [ko3iko in ko3ikoRows]
       Let [array: int[] = ko3iko.Array]
       Let [self: BasicEntity = ko3iko.Self]
-      AppendShape [result <- ResultRow0(RowNo: RowNumber(), FirstItem: GetTypedReadOnlyListElement(array, 0), LastItem: GetTypedReadOnlyListElement(array, -1), MissingItem: GetTypedReadOnlyListElement(array, 10), FirstCharacter: GetTypedStringCharacter(ko3iko.Name, 0), DictionaryValue: GetTypedDictionaryValue(self?.Dictionary, 'A'), NestedName: self?.Self?.Name, EntityText: ToString(self))]
-    ReturnRows [result: ResultRow0 <- ResultRow0]
+      EmitRow [result <- ResultRow0(RowNo: RowNumber(), FirstItem: GetTypedReadOnlyListElement(array, 0), LastItem: GetTypedReadOnlyListElement(array, -1), MissingItem: GetTypedReadOnlyListElement(array, 10), FirstCharacter: GetTypedStringCharacter(ko3iko.Name, 0), DictionaryValue: GetTypedDictionaryValue(self?.Dictionary, 'A'), NestedName: self?.Self?.Name, EntityText: ToString(self))]
+    CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -96,19 +96,20 @@ namespace GeneratedSample_Q276_SpecCoreRowAndMemberAccess
         public event QueryProgressEventHandler QueryProgress;
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+            return ComputeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
-            {
-                yield return __musoqShapeRow;
-            }
+            return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
         {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
             var token = queryContext.CancellationToken;
             var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
@@ -117,8 +118,7 @@ namespace GeneratedSample_Q276_SpecCoreRowAndMemberAccess
             var stats = new Musoq.Runtime.AmendableQueryStats();
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
-                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 var __ko3ikoSchema = provider.GetSchema("#A");
@@ -196,18 +196,6 @@ namespace GeneratedSample_Q276_SpecCoreRowAndMemberAccess
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnDataSourceProgress(object sender, DataSourceEventArgs e)
-        {
-            DataSourceProgress?.Invoke(this, e);
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private void OnPhaseChanged(string queryId, QueryPhase phase)
-        {
-            PhaseChanged?.Invoke(this, new QueryPhaseEventArgs(queryId, phase));
-        }
-
         private sealed class ResultRow0 : Row
         {
             public ResultRow0(int __value0, int __value1, int __value2, int __value3, char __value4, string __value5, string __value6, string __value7)
@@ -223,30 +211,14 @@ namespace GeneratedSample_Q276_SpecCoreRowAndMemberAccess
             }
 
             public override int Count => 8;
-            public string DictionaryValue { get; private set; }
-            public string EntityText { get; private set; }
-            public char FirstCharacter { get; private set; }
-            public int FirstItem { get; private set; }
-            public int LastItem { get; private set; }
-            public int MissingItem { get; private set; }
-            public string NestedName { get; private set; }
-            public int RowNo { get; private set; }
-
-            public override void AssignValue<T>(int columnNumber, T value)
-            {
-                global::Musoq.Runtime.Tables.TypedColumnRead.Discard<T>(columnNumber switch
-                {
-                    0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.RowNo = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.FirstItem = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.LastItem = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    3 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.MissingItem = global::Musoq.Runtime.Tables.TypedColumnRead.Read<int, T>(value)),
-                    4 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, char>(this.FirstCharacter = global::Musoq.Runtime.Tables.TypedColumnRead.Read<char, T>(value)),
-                    5 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.DictionaryValue = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    6 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.NestedName = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    7 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.EntityText = global::Musoq.Runtime.Tables.TypedColumnRead.Read<string, T>(value)),
-                    _ => throw new ArgumentOutOfRangeException(nameof(columnNumber))
-                });
-            }
+            public string DictionaryValue { get; }
+            public string EntityText { get; }
+            public char FirstCharacter { get; }
+            public int FirstItem { get; }
+            public int LastItem { get; }
+            public int MissingItem { get; }
+            public string NestedName { get; }
+            public int RowNo { get; }
 
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
@@ -259,19 +231,6 @@ namespace GeneratedSample_Q276_SpecCoreRowAndMemberAccess
                 6 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.NestedName),
                 7 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.EntityText),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
-            };
-            public override bool HasColumn(string name) => name switch
-            {
-                "RowNo" => true,
-                "FirstItem" => true,
-                "LastItem" => true,
-                "MissingItem" => true,
-                "FirstCharacter" => true,
-                "DictionaryValue" => true,
-                "NestedName" => true,
-                "EntityText" => true,
-                _ => false
-
             };
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
