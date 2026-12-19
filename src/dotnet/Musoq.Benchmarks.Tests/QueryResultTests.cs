@@ -158,13 +158,21 @@ public static class ResultAssertions
 {
     public static void Execution(ExpectedResult expected, Musoq.Runtime.CompiledQuery query, Scenario scenario)
     {
-        using var table = query.RunTable();
-        Table(expected, table, scenario);
+        var rows = query.Run();
+        Check(expected, rows.Columns, rows, scenario);
     }
 
-    public static void Table(ExpectedResult expected, Musoq.Testing.Results.Table table, Scenario scenario)
+    public static void Table(ExpectedResult expected, Musoq.Testing.Results.Table table, Scenario scenario) =>
+        Check(expected, table.Columns, table, scenario);
+
+    private static void Check(
+        ExpectedResult expected,
+        IEnumerable<ISchemaColumn> metadata,
+        IEnumerable<IReadOnlyRow> rows,
+        Scenario scenario
+    )
     {
-        var columns = table.Columns.OrderBy(column => column.ColumnIndex).ToArray();
+        var columns = metadata.OrderBy(column => column.ColumnIndex).ToArray();
         Assert.HasCount(expected.Columns.Length, columns, scenario.Id);
         for (var index = 0; index < columns.Length; index++)
         {
@@ -172,10 +180,10 @@ public static class ResultAssertions
             Assert.AreEqual(expected.Columns[index].Name, columns[index].ColumnName, scenario.Id);
             Assert.AreEqual(expected.Columns[index].Type, columns[index].ColumnType, scenario.Id);
         }
-        Rows(expected.Rows, table.Select(Values).ToArray(), scenario.Ordered, scenario.Id);
+        Rows(expected.Rows, rows.Select(Values).ToArray(), scenario.Ordered, scenario.Id);
     }
 
-    public static object?[] Values(Musoq.Runtime.Tables.Row row)
+    public static object?[] Values(IReadOnlyRow row)
     {
         var values = new object?[row.Count];
         var visitor = new AssertionVisitor(values);

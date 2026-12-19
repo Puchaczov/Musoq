@@ -19,16 +19,17 @@ public static class ReadmeComparison
             BenchmarkLogger.Instance,
             new CompilationOptions(usePrimitiveTypeValidation: false)
         );
-        using var table = query.RunTable();
-        var rows = table.Rows.Select(row => new Comparison(
-            row.GetValue<int?>(0) ?? throw new InvalidDataException("Missing comparison sequence."),
-            row.GetValue<string>(1),
-            row.GetValue<string>(2),
-            row.GetValue<double?>(3) ?? throw new InvalidDataException("Missing comparison mean."),
-            row.GetValue<double?>(4) ?? throw new InvalidDataException("Missing comparison allocation."),
-            row.GetValue<double?>(5),
-            row.GetValue<double?>(6)
-        ));
+        var rows = query
+            .Run()
+            .Select(row => new Comparison(
+                row.GetValue<int?>(0) ?? throw new InvalidDataException("Missing comparison sequence."),
+                row.GetValue<string>(1),
+                row.GetValue<string>(2),
+                row.GetValue<double?>(3) ?? throw new InvalidDataException("Missing comparison mean."),
+                row.GetValue<double?>(4) ?? throw new InvalidDataException("Missing comparison allocation."),
+                row.GetValue<double?>(5),
+                row.GetValue<double?>(6)
+            ));
         output.WriteLine(JsonSerializer.Serialize(rows));
     }
 

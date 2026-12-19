@@ -4,7 +4,6 @@ using Musoq.Benchmarks;
 using Musoq.Benchmarks.Scenarios;
 using Musoq.Converter;
 using Musoq.Schema;
-using Musoq.Testing;
 
 // Exploratory prefix reads are deliberately separate from full-consumption campaign measurements.
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
@@ -17,7 +16,7 @@ if (args.Length != 0 && args[0].StartsWith("--", StringComparison.Ordinal))
 var size = args.Length == 0 ? 100_000 : int.Parse(args[0], CultureInfo.InvariantCulture);
 ArgumentOutOfRangeException.ThrowIfNegativeOrZero(size);
 var log = BenchmarkLogger.Instance;
-Console.WriteLine("case,mode,limit,rows,openNs,readNs,disposeNs,allocatedBytes,sampledLiveBytes");
+Console.WriteLine("case,mode,limit,rows,openNs,readNs,disposeNs,allocatedBytes,sampledLiveBytes,firstRowNs");
 foreach (
     var id in new[]
     {
@@ -57,7 +56,6 @@ foreach (
         var typed = InstanceCreator.CompileForTypedExecution<ProjectionOutput>(sql, "typed", provider, log, options);
         var data = FixtureData.Rows(size);
         Measure<ProjectionOutput>(id, "typed", () => typed.Run());
-        Measure<IReadOnlyRow>(id, "collected", () => query.RunTable());
         Measure<ProjectionOutput>(id, "reference", () => Project(data));
     }
 }
@@ -100,10 +98,18 @@ static void Measure<T>(string id, string mode, Func<IEnumerable<T>> open)
             if (pass >= 6)
                 times.Add((Ns(a, b), Ns(b, c), Ns(c, d), bytes));
         }
+        var firstRow =
+            limit == 1 && count == 1
+                ? times
+                    .Select(t => t.Open + t.Read)
+                    .Order()
+                    .ElementAt(times.Count / 2)
+                    .ToString("F0", CultureInfo.InvariantCulture)
+                : "";
         var live = SampleLive(open, limit, count);
         var median = times.OrderBy(t => t.Open + t.Read + t.Dispose).ElementAt(times.Count / 2);
         Console.WriteLine(
-            $"{id},{mode},{limit},{count},{median.Open:F0},{median.Read:F0},{median.Dispose:F0},{times.Select(t => t.Bytes).Order().ElementAt(times.Count / 2)},{live}"
+            $"{id},{mode},{limit},{count},{median.Open:F0},{median.Read:F0},{median.Dispose:F0},{times.Select(t => t.Bytes).Order().ElementAt(times.Count / 2)},{live},{firstRow}"
         );
     }
 }

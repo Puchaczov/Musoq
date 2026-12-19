@@ -6,7 +6,7 @@ namespace Musoq.Benchmarks.Tests;
 [TestClass]
 public sealed class CaseLifecycleTests
 {
-    private const string RetiredId = "B01_Scan-execution-Table-Large";
+    private const string RetiredId = "B01_Scan-execution-Stream-Large";
 
     [TestMethod]
     public void RetiringOneSize_PreservesOtherSizesTypedAndCompilationCases()
@@ -16,9 +16,9 @@ public sealed class CaseLifecycleTests
         var selected = CampaignCases.Select(complete, new CampaignOptions(), catalog);
         Assert.AreEqual(complete.Length - 1, selected.Length);
         Assert.IsFalse(selected.Any(item => item.Definition.Id == RetiredId));
-        Assert.IsTrue(selected.Any(item => item.Definition.Id == "B01_Scan-execution-Table-Small"));
+        Assert.IsTrue(selected.Any(item => item.Definition.Id == "B01_Scan-execution-Stream-Small"));
         Assert.IsTrue(selected.Any(item => item.Definition.Id == "B01_Scan-execution-Typed-Large"));
-        Assert.IsTrue(selected.Any(item => item.Definition.Id == "B01_Scan-compilation-cold-Table-ContractFixture"));
+        Assert.IsTrue(selected.Any(item => item.Definition.Id == "B01_Scan-compilation-cold-Stream-ContractFixture"));
     }
 
     [TestMethod]

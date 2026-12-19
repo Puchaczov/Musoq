@@ -1,10 +1,13 @@
 # Musoq.Benchmarks
 
-The complete catalog has **104 SQL scenarios / 339 canonical cases**, initially all active.
+The complete catalog has **357 canonical cases**. The 104 full-read scenarios supply 312 dynamic
+executions. Nine typed, 18 compilation and artifact-load, and 18 preview measurements
+complete the catalog. The previews include two basic projection scenarios outside the
+104 full-read scenarios.
 
 The suite measures 34 feature families and ten composed pipelines. Results are individual elapsed times
 and allocations, with separate execution, first-compilation, warmed-compilation, artifact-load and typed-output
-cases. There is no overall score. All projects are non-packable and independent of existing engine test projects.
+cases. There is no overall score. The runner and tests are non-packable. The shared scenarios ship as a separate package.
 
 ## Projects
 
@@ -56,7 +59,16 @@ For optimizer work, use the [benchmark verification workflow](DEVELOPMENT.md#ver
 ## Local basic query workloads
 
 The Local filter `BQ_*` measures basic projection, filter selectivity, bounded ordering, paging and counting.
-Projection cases have matching Table and typed outputs. Use `BQ_*-execution-Table-*` for Table-only runs.
+Projection cases have matching stream and typed outputs. Use `BQ_*-execution-Stream-*` for full dynamic reads.
+Use `*-first-row-Stream-*` and `*-first-100-Stream-*` for previews on `BQ_Project`, `BQ_Filter1` and
+`B01_Scan`. Each includes opening the reader, visiting the returned columns and disposing the reader.
+The query is unchanged. For example, the small sparse scan ends after ten matching rows.
+The exported arguments give the requested limit and expected result count.
+
+Use an explicit Local filter containing `StreamAsync` to time asynchronous enumeration.
+`*-execution-StreamAsync-*` covers the preview scenarios plus `B14_Group` and `B16_RowsFrame`.
+The two preview filters also accept `StreamAsync`. These fixtures supply synchronous chunks and
+can block during an asynchronous read. The `sourceRead` argument identifies this fallback.
 
 ## Local vectorization workloads
 
@@ -102,9 +114,11 @@ compilation. The two compilation controls use the fixed four-row fixture.
 the expected `MQ7021` diagnostic separately from successful execution. Use
 `EP_IntervalSparse*` at 16 rows to check overhead on small inputs.
 
-- Execution prepares data and compilation in setup. `Table` cases collect the entire stream in
-  the benchmark fixture before visiting each row and column. `Stream` cases visit each row as it arrives.
-  Typed cases enumerate the typed projection. Compare measurements within the same result kind.
+- Execution prepares data and compilation in setup. Full `Stream` cases
+  visit each projected column once as the rows arrive. Typed cases consume each typed value.
+  Both include enumeration and reader disposal. Preview cases stop at the requested row or end of input.
+  Compare like measurements within a suite. For the specific 17.1.0 to 18.x upgrade comparison,
+  see [native execution comparisons](DEVELOPMENT.md#compare-native-execution-across-versions).
 - Structured sources forward the records materialized by SQL argument binding; they generate no synthetic
   fixture data during execution. Source construction and argument conversion remain part of query execution.
 - First compilation prepares inputs without compiling and measures one compile-and-dispose operation per
@@ -152,7 +166,9 @@ the read-only Verify/Latest actions themselves do not modify the README or gener
 1. Use the runner's Latest receipt to identify the selected campaign for the new engine version. Retain
    the Verify receipt and campaign path. Local, Dry, incomplete, or unverified runs are not chart points.
 2. Choose two to four distinct recorded engine versions in chronological order, including the new train.
-   Keep the existing baseline when compatible and use recent compatible versions for the remaining
+   Use a single suite for the overview and all release panels. The generator selects `Table` for
+   `engine-v3` and `Stream` for `engine-v4`. Keep the historical charts until at least two
+   comparable Official v4 campaigns are available. Keep the existing baseline when compatible and use recent compatible versions for the remaining
    points. Compare the same exported case definitions, inputs, consumption and job settings, hardware,
    and runtime environment. The generator allows only SQL line-ending differences outside string
    literals; do not weaken its compatibility checks or normalize away meaningful differences. If the
@@ -212,7 +228,7 @@ small contract fixture; custom execution size does not multiply them. Use List t
 
 ## Suite identity and expensive workloads
 
-The current suite is `engine-v3`. Its non-equality workload uses N main rows and a fixed three-row lookup
+The current suite is `engine-v4`. Campaign files still use schema version 3. Its non-equality workload uses N main rows and a fixed three-row lookup
 with `r.Key < d.Key`, bounding both candidate comparisons and output per main row. Packet analytics
 widens binary values to `long` before SUM; its nullable total has type `long?`. The optional fixture payload
 value offset defaults to zero and exists for deterministic small overflow regression tests, without adding
@@ -302,7 +318,7 @@ these commands. It never commits or pushes collected results.
 1. Establish the real query workflow and its runtime cost within the complete overnight budget. Add SQL,
    description, input unit, specification reference and fixtures in the shared scenario project.
 2. Add independently authored small expected columns/rows in the test project. The normal catalog automatically
-   participates in mirrored tests and table benchmarks. Register specialized benchmark types in `BenchmarkRegistrations`.
+   participates in mirrored tests and streaming benchmarks. Register specialized benchmark types in `BenchmarkRegistrations`.
 3. Run its small test and a filtered Dry check, then proper measurements when needed.
 4. Regenerate the [benchmark snapshot collection](DEVELOPMENT.md#verifying-performance-changes) and review the new case mappings.
 

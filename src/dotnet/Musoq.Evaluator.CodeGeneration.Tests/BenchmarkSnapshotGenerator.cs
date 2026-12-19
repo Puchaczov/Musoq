@@ -102,7 +102,7 @@ internal static class BenchmarkSnapshotGenerator
         var inspection = workload.Path switch
         {
             CompilationPath.Artifact => InspectArtifact(input),
-            CompilationPath.Table => InspectTable(input),
+            CompilationPath.Stream => InspectStream(input),
             CompilationPath.Typed => InspectTyped(workload.OutputType, input),
             _ => throw new InvalidOperationException($"Unsupported benchmark compilation path {workload.Path}."),
         };
@@ -115,7 +115,7 @@ internal static class BenchmarkSnapshotGenerator
         );
     }
 
-    private static QueryInspectionResult InspectTable(CompilationInput input)
+    private static QueryInspectionResult InspectStream(CompilationInput input)
     {
         var result = InstanceCreator.CompileWithDiagnostics(
             input.Sql,
@@ -129,7 +129,7 @@ internal static class BenchmarkSnapshotGenerator
         using var query = result.CompiledQuery;
         if (!result.Succeeded || result.BuildItems is not { } items)
             throw new InvalidOperationException(
-                $"Table inspection failed for {input.Assembly}: {string.Join(Environment.NewLine, result.Diagnostics)}",
+                $"Stream inspection failed for {input.Assembly}: {string.Join(Environment.NewLine, result.Diagnostics)}",
                 result.CaughtException
             );
         return InspectBuild(items, ExecutionTargetCatalog.InspectArtifact(items.RenderingArtifact));
@@ -208,13 +208,13 @@ internal static class BenchmarkSnapshotGenerator
         var path =
             definition.Phase == "artifact-load" ? CompilationPath.Artifact
             : definition.ResultApi == "Typed" ? CompilationPath.Typed
-            : CompilationPath.Table;
+            : CompilationPath.Stream;
         return new(definition.ScenarioId, path, registration.OutputType);
     }
 
     private enum CompilationPath
     {
-        Table,
+        Stream,
         Typed,
         Artifact,
     }

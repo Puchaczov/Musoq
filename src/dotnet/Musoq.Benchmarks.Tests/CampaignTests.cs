@@ -24,13 +24,19 @@ public sealed class CampaignTests
     {
         var options = CampaignOptions.Parse(["--size", "1_007"]);
         var cases = CampaignCases.Create(options, Path.GetTempPath());
+        Assert.AreEqual(
+            6,
+            cases.Count(item =>
+                item.Definition.Phase is "first-row" or "first-100" && item.Definition.InputCount == 1007
+            )
+        );
         Assert.AreEqual(107, cases.Count(item => item.Definition.Phase == "execution"));
         Assert.IsTrue(
             cases.Where(item => item.Definition.Phase == "execution").All(item => item.Definition.InputCount == 1007)
         );
         Assert.IsTrue(
             cases
-                .Where(item => item.Definition.Phase != "execution")
+                .Where(item => item.Definition.Phase is not ("execution" or "first-row" or "first-100"))
                 .All(item => item.Definition.InputCount == FixtureData.TestSize)
         );
         Assert.Throws<ArgumentException>(() => CampaignOptions.Parse(["--size", "0"]));
@@ -98,6 +104,8 @@ public sealed class CampaignTests
         Type[] actual =
         [
             typeof(QueryExecutionBenchmark),
+            typeof(FirstRowBenchmark),
+            typeof(FirstHundredBenchmark),
             typeof(ColdCompilationBenchmark),
             typeof(WarmCompilationBenchmark),
             typeof(ArtifactLoadBenchmark),
@@ -110,7 +118,15 @@ public sealed class CampaignTests
         Assert.AreEqual(cases.Length, cases.Select(item => item.Definition.Id).Distinct().Count());
         Assert.AreEqual(8, cases.Count(item => item.Definition.Phase == "compilation-cold"));
         Assert.AreEqual(9, cases.Count(item => item.Definition.ResultApi == "Typed"));
-        Assert.IsTrue(cases.All(item => Expectations.Ids.Contains(item.Definition.ScenarioId)));
+        Assert.IsTrue(
+            cases.All(item =>
+                Expectations.Ids.Contains(item.Definition.ScenarioId)
+                || (
+                    item.Definition.Phase is "first-row" or "first-100"
+                    && item.Definition.ScenarioId is "BQ_Project" or "BQ_Filter1"
+                )
+            )
+        );
         var cold = cases.First(item => item.Definition.Phase == "compilation-cold");
         Assert.AreEqual(1, cold.Benchmark.Job.Run.InvocationCount);
         Assert.AreEqual(1, cold.Benchmark.Job.Run.IterationCount);

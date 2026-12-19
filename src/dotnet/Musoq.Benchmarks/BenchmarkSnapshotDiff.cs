@@ -34,6 +34,9 @@ internal static class BenchmarkSnapshotChanges
         "src/dotnet/Musoq.Benchmarks/CampaignCases.cs",
         "src/dotnet/Musoq.Benchmarks/ExecutionSettings.cs",
         "src/dotnet/Musoq.Benchmarks/LifecycleBenchmarks.cs",
+        "src/dotnet/Musoq.Benchmarks/DynamicQueryFixture.cs",
+        "src/dotnet/Musoq.Benchmarks/PreviewBenchmarks.cs",
+        "src/dotnet/Musoq.Benchmarks/AsyncQueryBenchmark.cs",
         "src/dotnet/Musoq.Benchmarks/QueryExecutionBenchmark.cs",
         "src/dotnet/Musoq.Benchmarks/TypedOutputBenchmarks.cs",
     ];

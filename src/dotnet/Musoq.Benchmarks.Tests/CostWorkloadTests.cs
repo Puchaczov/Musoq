@@ -135,7 +135,7 @@ public sealed class CostWorkloadTests
     public void AddedWorkloads_HaveExactlyFiftyFourNewCasesAndNoSortInProjectionControls()
     {
         Assert.HasCount(104, ScenarioCatalog.All);
-        Assert.HasCount(339, CampaignCases.CreateComplete(new CampaignOptions(), Path.GetTempPath()));
+        Assert.HasCount(357, CampaignCases.CreateComplete(new CampaignOptions(), Path.GetTempPath()));
         Assert.DoesNotContain("order by", ScenarioCatalog.Get("B01_Scan_Unordered").Sql);
         Assert.DoesNotContain("order by", ScenarioCatalog.Get("B01_Wide_Unordered").Sql);
     }

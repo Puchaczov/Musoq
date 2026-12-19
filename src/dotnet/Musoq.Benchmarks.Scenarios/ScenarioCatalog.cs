@@ -2,7 +2,7 @@ namespace Musoq.Benchmarks.Scenarios;
 
 public static partial class ScenarioCatalog
 {
-    public const string SuiteVersion = "engine-v3";
+    public const string SuiteVersion = "engine-v4";
     public static string PackageVersion => ScenarioBuildInfo.PackageVersion;
     public static string InformationalVersion => ScenarioBuildInfo.InformationalVersion;
     public static IReadOnlyList<string> CompilationIds { get; } =

@@ -15,11 +15,11 @@ public sealed class CampaignPathsTests
             Repository,
             "benchmarks",
             "history",
-            "engine-v3",
+            Musoq.Benchmarks.Scenarios.ScenarioCatalog.SuiteVersion,
             "20261028T235933572Z-507c7340ade4"
         );
         CampaignPaths.Validate(Repository, directory, cases);
-        Assert.AreEqual(339, cases.Length);
+        Assert.AreEqual(357, cases.Length);
     }
 
     [TestMethod]
@@ -53,7 +53,7 @@ public sealed class CampaignPathsTests
                 "--job",
                 "Dry",
                 "--filter",
-                "*B01_Scan-execution-Table*",
+                "*B01_Scan-execution-Stream*",
                 "--output",
                 output,
                 "--size",

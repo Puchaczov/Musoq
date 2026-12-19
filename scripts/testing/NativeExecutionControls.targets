@@ -1,0 +1,6 @@
+<Project>
+    <!-- Let a historical checkout run the exact same independent assertions without editing its sources. -->
+    <ItemGroup Condition="'$(MSBuildProjectName)' == 'Musoq.Benchmarks.Tests'">
+        <Compile Include="$(MSBuildThisFileDirectory)..\..\src\dotnet\Musoq.Benchmarks.Tests\NativeExecutionControlTests.cs" />
+    </ItemGroup>
+</Project>

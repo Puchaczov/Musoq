@@ -72,13 +72,7 @@ public static class CampaignCases
             !options.Official
             && options.Filter.StartsWith(BasicQueryScenarios.Prefix, StringComparison.OrdinalIgnoreCase)
         )
-            types =
-            [
-                .. types,
-                BenchmarkRegistrations.BasicQueries.Type,
-                BenchmarkRegistrations.BasicTyped.Type,
-                BenchmarkRegistrations.BasicStreaming.Type,
-            ];
+            types = [.. types, BenchmarkRegistrations.BasicQueries.Type, BenchmarkRegistrations.BasicTyped.Type];
         if (
             !options.Official
             && options.Filter.StartsWith(VectorizationScenarios.Prefix, StringComparison.OrdinalIgnoreCase)
@@ -94,6 +88,8 @@ public static class CampaignCases
                 BenchmarkRegistrations.ExecutionPlans.Type,
                 .. BenchmarkRegistrations.IntervalControls.Select(r => r.Type),
             ];
+        if (!options.Official && options.Filter.Contains("Async", StringComparison.OrdinalIgnoreCase))
+            types = [.. types, .. BenchmarkRegistrations.AsyncQueries.Select(r => r.Type)];
         foreach (var type in types)
         {
             var job = CreateJob(options, type);
@@ -152,19 +148,41 @@ public static class CampaignCases
         var api = registration.ResultApi;
         var count = phase switch
         {
-            "execution" => BenchmarkSizes.Count(size),
+            "execution" or "first-row" or "first-100" => BenchmarkSizes.Count(size),
             _ => FixtureData.TestSize,
         };
         var key = $"{scenario.Id}-{phase}-{api}-{size}";
         var consumption = phase switch
         {
+            "first-row" => "Open, consume every column of at most one row, and dispose the reader.",
+            "first-100" => "Open, consume every column of up to 100 rows, and dispose the reader.",
+            "execution" when api == "StreamAsync" => "Await each row once and consume every projected column.",
             "execution" when api == "Stream" => "Read each row once and consume every projected column.",
-            "execution" => "Enumerate every row and consume typed projected values; dispose table results.",
+            "execution" => "Read each typed row once and consume the complete projected value.",
             "diagnostic" => "Execute through the first reversed interval and construct its structured diagnostic.",
             "artifact-load" => "Load a prepared in-memory artifact and dispose the executable; no Run.",
             _ =>
                 "Compile and dispose an executable; no Run; provider and inputs prepared outside measurement. Warm means warmed process, not guaranteed cache hit.",
         };
+        var arguments = ExecutionSettings.Arguments(scenario, count);
+        if (api == "StreamAsync")
+        {
+            // All selected fixtures supply FixtureRows through the synchronous chunk contract.
+            arguments.Add("sourceRead", "synchronous-fallback");
+            if (phase != "execution")
+                consumption += " Await enumeration and disposal.";
+        }
+        if (phase is "first-row" or "first-100")
+        {
+            var limit = phase == "first-row" ? 1 : 100;
+            var available = id == "BQ_Filter1" ? 1 + (count - 1) / 100 : count;
+            arguments.Add("rowLimit", limit.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            arguments.Add(
+                "expectedRows",
+                Math.Min(limit, available).ToString(System.Globalization.CultureInfo.InvariantCulture)
+            );
+        }
+
         return new CaseDefinition(
             key,
             scenario.Id,
@@ -178,7 +196,7 @@ public static class CampaignCases
             consumption,
             Distribution: FixtureCatalog.GetDistribution(scenario),
             InputUnit: scenario.InputUnit,
-            Arguments: ExecutionSettings.Arguments(scenario, count)
+            Arguments: arguments
         );
     }
 

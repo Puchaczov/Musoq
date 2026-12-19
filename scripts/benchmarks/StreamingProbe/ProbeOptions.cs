@@ -44,8 +44,8 @@ internal sealed record ProbeOptions(
                 throw new ArgumentException("Worker overrides apply only to query probes.");
             return parsed;
         }
-        if (parsed.Mode is not ("stream" or "typed" or "collected" or "raw" or "reader"))
-            throw new ArgumentException("Expected stream, typed, collected, raw or reader.");
+        if (parsed.Mode is not ("stream" or "typed" or "raw" or "reader"))
+            throw new ArgumentException("Expected stream, typed, raw or reader.");
         if (parsed.Consumer is not ("hash" or "sum" or "count"))
             throw new ArgumentException("Expected hash, sum or count.");
         return parsed;

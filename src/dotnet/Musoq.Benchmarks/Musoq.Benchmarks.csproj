@@ -18,9 +18,4 @@
         <ProjectReference Include="..\Musoq.Benchmarks.Scenarios\Musoq.Benchmarks.Scenarios.csproj" />
         <ProjectReference Include="..\examples\data-sources\csv\Musoq.Examples.DataSources.Csv.csproj" />
     </ItemGroup>
-    <ItemGroup>
-        <Using Include="Musoq.Testing" />
-        <Using Include="Musoq.Testing.Results" />
-        <ProjectReference Include="..\Musoq.Testing.Results\Musoq.Testing.Results.csproj" />
-    </ItemGroup>
 </Project>

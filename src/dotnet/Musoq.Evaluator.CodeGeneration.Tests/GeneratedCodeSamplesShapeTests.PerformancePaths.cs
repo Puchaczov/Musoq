@@ -12,21 +12,21 @@ public sealed partial class GeneratedCodeSamplesShapeTests
 {
     private static readonly string[] BenchmarkShapeFiles =
     [
-        "B01_Scan_BenchmarkTable.cs",
+        "B01_Scan_BenchmarkStream.cs",
         "B01_Scan_BenchmarkTyped.cs",
-        "B01_Wide_BenchmarkTable.cs",
-        "B13_Apply_BenchmarkTable.cs",
-        "B16_RowsFrame_BenchmarkTable.cs",
+        "B01_Wide_BenchmarkStream.cs",
+        "B13_Apply_BenchmarkStream.cs",
+        "B16_RowsFrame_BenchmarkStream.cs",
         "B16_RowsFrame_BenchmarkTyped.cs",
-        "B20_TopOffset_BenchmarkTable.cs",
-        "B22_Recursive_BenchmarkTable.cs",
-        "B30_TextDelimited_BenchmarkTable.cs",
-        "B31_TextCaptures_BenchmarkTable.cs",
-        "B32_Partial_BenchmarkTable.cs",
-        "B32_TryParse_BenchmarkTable.cs",
-        "X05_CollectionPivot_BenchmarkTable.cs",
-        "X08_PacketAnalytics_BenchmarkTable.cs",
-        "X09_RecursiveChunks_BenchmarkTable.cs",
+        "B20_TopOffset_BenchmarkStream.cs",
+        "B22_Recursive_BenchmarkStream.cs",
+        "B30_TextDelimited_BenchmarkStream.cs",
+        "B31_TextCaptures_BenchmarkStream.cs",
+        "B32_Partial_BenchmarkStream.cs",
+        "B32_TryParse_BenchmarkStream.cs",
+        "X05_CollectionPivot_BenchmarkStream.cs",
+        "X08_PacketAnalytics_BenchmarkStream.cs",
+        "X09_RecursiveChunks_BenchmarkStream.cs",
     ];
 
     private static readonly Lazy<GeneratedCodeSampleFile[]> BenchmarkShapeSamples = new(LoadBenchmarkShapeSamples);
@@ -54,15 +54,15 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [TestMethod]
     public void OrderedPage_CreatesOnlyTheVisibleResultRow()
     {
-        var code = ReadBenchmarkSample("B20_TopOffset_BenchmarkTable.cs").Content;
+        var code = ReadBenchmarkSample("B20_TopOffset_BenchmarkStream.cs").Content;
         Assert.Contains("yield return new ResultRow0(resultRecord.Id, resultRecord.Name);", code);
         Assert.DoesNotContain("new ResultShape0(", code);
         Assert.DoesNotContain("foreach (var __musoqShapeRow in", code);
     }
 
     [TestMethod]
-    [DataRow("B13_Apply_BenchmarkTable.cs")]
-    [DataRow("X05_CollectionPivot_BenchmarkTable.cs")]
+    [DataRow("B13_Apply_BenchmarkStream.cs")]
+    [DataRow("X05_CollectionPivot_BenchmarkStream.cs")]
     public void ScalarBenchmarkSamples_UseDirectTypedOrdinalityWithoutWrapperChunks(string file)
     {
         var code = ReadBenchmarkSample(file).Content;
@@ -74,7 +74,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     }
 
     [TestMethod]
-    [DataRow("B16_RowsFrame_BenchmarkTable.cs")]
+    [DataRow("B16_RowsFrame_BenchmarkStream.cs")]
     [DataRow("B16_RowsFrame_BenchmarkTyped.cs")]
     public void WindowBenchmarkSamples_SortAndReturnOwnedBufferWithStableTies(string file)
     {
@@ -90,7 +90,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [TestMethod]
     public void WideBenchmarkSample_ReturnsSortCarrierWithoutAnotherFullWidthShape()
     {
-        var code = ReadBenchmarkSample("B01_Wide_BenchmarkTable.cs").Content;
+        var code = ReadBenchmarkSample("B01_Wide_BenchmarkStream.cs").Content;
         Assert.Contains("TransferOwnedRows [resultOrderRecords -> result: ResultRow0WithSortKeys]", code);
         Assert.Contains(
             "EvaluationHelper.SortRecordsIfUnordered(resultOrderRecords, ResultRow0WithSortKeysComparer.Instance);",
@@ -108,7 +108,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [TestMethod]
     public void TolerantBenchmarkSample_UsesStatementCatchWithoutCapturingDelegate()
     {
-        var code = ReadBenchmarkSample("B32_TryParse_BenchmarkTable.cs").Content;
+        var code = ReadBenchmarkSample("B32_TryParse_BenchmarkStream.cs").Content;
         Assert.Contains("catch (global::Musoq.Schema.Interpreters.ParseException)", code);
         Assert.DoesNotContain("new Func<", code);
         Assert.Contains("Valid? statement0_pRows = null;", code);
@@ -120,7 +120,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [DataRow("Statement2Row0", "t_Level,r_Count___,r_Sum_p_Body_Value__Int64_")]
     public void PacketBenchmarkSample_CarriesOnlyLivePassthroughFields(string carrier, string expected)
     {
-        var code = ReadBenchmarkSample("X08_PacketAnalytics_BenchmarkTable.cs").Content;
+        var code = ReadBenchmarkSample("X08_PacketAnalytics_BenchmarkStream.cs").Content;
         var declaration = CSharpSyntaxTree
             .ParseText(code)
             .GetRoot()

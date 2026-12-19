@@ -44,8 +44,8 @@ public class IntervalFailureBenchmark : CompilationCase
     {
         try
         {
-            using var result = _query.RunTable();
-            _ = result.Count;
+            foreach (var row in _query.Run())
+                _ = row.Count;
         }
         catch (Exception ex) when (ex.GetBaseException() is ReversedIntervalException)
         {

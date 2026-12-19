@@ -71,7 +71,7 @@ public sealed class BasicQueryWorkloadTests
             );
             CollectionAssert.AreEquivalent(expected, typed.Run().ToArray());
 
-            var streaming = new BasicStreamingBenchmark();
+            var streaming = new BasicQueryBenchmark();
             streaming.Prepare(scenario, Count);
             try
             {

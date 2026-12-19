@@ -4,7 +4,6 @@ using Musoq.Converter;
 using Musoq.Evaluator;
 using Musoq.Runtime;
 using Musoq.Schema;
-using Musoq.Testing;
 
 internal static class FocusedProbe
 {
@@ -22,28 +21,17 @@ internal static class FocusedProbe
             ConsumerMeasurements.Run(options, size);
             return;
         }
-        var id = options.Scenario;
-        var scenario = ScenarioCatalog.Get(id is "Parallel" or "Q01" ? "BQ_Project" : id);
-        if (id == "Q01" && options.Consumer == "sum")
-            throw new ArgumentException("ID sums require a projection with an integer ID.");
-        if (!BasicQueryScenarios.Projections.Any(item => item.Id == scenario.Id) && id != "BQ_ProjectSmallChunks")
-            throw new ArgumentException("Select a basic projection, Q01 or Parallel.");
-        var sql = ProbeQuery.Sql(id, scenario);
-        var provider = FixtureCatalog.Prepare(scenario, size).CreateSchemaProvider();
+        var (sql, provider, settings) = Prepare(options, size);
         if (options.Mode is "reader" or "raw")
         {
             MeasurePrepared(options, size, provider);
             return;
         }
-        var settings = new CompilationOptions(
-            usePrimitiveTypeValidation: FixtureCatalog.GetRequirements(scenario, size).ValidatePrimitiveTypes,
-            maxDegreeOfParallelismOverride: options.Workers
-        );
         var log = BenchmarkLogger.Instance;
         if (options.Mode == "typed")
         {
-            if (id == "Q01")
-                throw new ArgumentException("Q01 projects Name and Population. Select stream or collected.");
+            if (options.Scenario == "Q01")
+                throw new ArgumentException("Q01 projects Name and Population. Select stream.");
             var typed = InstanceCreator.CompileForTypedExecution<ProjectionOutput>(
                 sql,
                 "typed",
@@ -57,21 +45,30 @@ internal static class FocusedProbe
         }
         using var query = InstanceCreator.CompileForExecution(sql, "probe", provider, log, settings);
         foreach (var limit in options.Limits)
-        {
-            if (options.Mode == "collected")
-                ProbeTiming.Measure(
-                    options,
-                    size,
-                    limit,
-                    () =>
-                    {
-                        using var table = query.RunTable();
-                        return Read(table, options.Consumer, limit);
-                    }
-                );
-            else
-                ProbeTiming.Measure(options, size, limit, () => Read(query.Run(), options.Consumer, limit));
-        }
+            ProbeTiming.Measure(options, size, limit, () => Read(query.Run(), options.Consumer, limit));
+    }
+
+    internal static (string Sql, ISchemaProvider Provider, CompilationOptions Settings) Prepare(
+        ProbeOptions options,
+        int size
+    )
+    {
+        var id = options.Scenario;
+        var scenario = ScenarioCatalog.Get(id is "Parallel" or "Q01" ? "BQ_Project" : id);
+        if (id == "Q01" && options.Consumer == "sum")
+            throw new ArgumentException("ID sums require a projection with an integer ID.");
+        if (
+            !BasicQueryScenarios.Projections.Any(item => item.Id == scenario.Id)
+            && id is not ("BQ_ProjectSmallChunks" or "B01_Scan")
+        )
+            throw new ArgumentException("Select a basic projection, B01_Scan, Q01 or Parallel.");
+        var sql = ProbeQuery.Sql(id, scenario);
+        var provider = FixtureCatalog.Prepare(scenario, size).CreateSchemaProvider();
+        var settings = new CompilationOptions(
+            usePrimitiveTypeValidation: FixtureCatalog.GetRequirements(scenario, size).ValidatePrimitiveTypes,
+            maxDegreeOfParallelismOverride: options.Workers
+        );
+        return (sql, provider, settings);
     }
 
     private static void MeasurePrepared(ProbeOptions options, int size, ISchemaProvider provider)
@@ -118,7 +115,7 @@ internal static class FocusedProbe
         return new(count, sum);
     }
 
-    private static Observation Read(IEnumerable<IReadOnlyRow> rows, string consumer, int limit)
+    internal static Observation Read(IEnumerable<IReadOnlyRow> rows, string consumer, int limit)
     {
         if (consumer == "count")
             return Count(rows, limit);

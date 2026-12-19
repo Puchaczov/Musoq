@@ -1,0 +1,351 @@
+﻿// === Parsed Query ===
+/*
+select r.Key as Id
+from bench.rows() r except select d.Key as Id
+from bench.lookup() d
+order by Id
+*/
+
+// === Logical Plan ===
+/*
+Sort [Id]
+  SetOp [Except]
+    MultiStatement
+      Project [r.Key as Id]
+        SchemaScan [#bench.rows() as r]
+    MultiStatement
+      Project [d.Key as Id]
+        SchemaScan [#bench.lookup() as d]
+*/
+
+// === Physical Plan ===
+/*
+PhysicalSort [Id]
+  PhysicalSetOp [Except]
+    PhysicalMultiStatement
+      PhysicalProject [r.Key as Id]
+        PhysicalSchemaScan [#bench.rows() as r]
+    PhysicalMultiStatement
+      PhysicalProject [d.Key as Id]
+        PhysicalSchemaScan [#bench.lookup() as d]
+*/
+
+// === Execution Plan ===
+/*
+ExecutionPlan [compiled]
+  Shapes
+    SourceEntity [r: FixtureRow]
+      Key: int <- property Key
+    Generated [LeftRow0]
+      Id: int <- field Id
+    SourceEntity [d: FixtureRow]
+      Key: int <- property Key
+    Generated [RightRow0]
+      Id: int <- field Id
+
+  Body
+    PhaseBoundary [Begin]
+    PhaseBoundary [Begin:left]
+    PhaseBoundary [From:left]
+    PhaseBoundary [From]
+    SourceScan [r: FixtureRow] -> left_rRows
+    CreateRowBuffer [left: List<LeftRow0>]
+    PhaseBoundary [Select:left]
+    PhaseBoundary [Select]
+    ChunkedForEach [r in left_rRows]
+      AppendRowBuffer [left <- LeftRow0(Id: r.Key)]
+    PhaseBoundary [End:left]
+    PhaseBoundary [Begin:right]
+    PhaseBoundary [From:right]
+    SourceScan [d: FixtureRow] -> right_dRows
+    CreateRowBuffer [right: List<RightRow0>]
+    PhaseBoundary [Select:right]
+    ChunkedForEach [d in right_dRows]
+      AppendRowBuffer [right <- RightRow0(Id: d.Key)]
+    PhaseBoundary [End:right]
+    SetOperation [result = left Except right, HashSet]
+    SortRowBuffer [result -> resultSorted by Id ASC]
+    CompleteResult [resultSorted: LeftRow0 <- LeftShape0]
+*/
+
+// === Generated C# ===
+
+// === SyntaxTree:  ===
+namespace GeneratedSample_B19_Except_BenchmarkStream
+{
+    using System;
+    using System.Collections.Generic;
+    using System.Threading;
+    using System.Threading.Tasks;
+    using Microsoft.Extensions.Logging;
+    using Musoq.Schema;
+    using Musoq.Schema.Optimization;
+    using Musoq.Runtime;
+    using Musoq.Runtime.Tables;
+    using Musoq.Runtime.Helpers;
+    using Musoq.Schema.DataSources;
+    using System.Linq;
+
+    public sealed class CompiledQuery : BaseOperations, IRowRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable
+    {
+        private static readonly IReadOnlyCollection<ISchemaColumn> __schemaColumns_compiled_r_0 = Array.AsReadOnly(new ISchemaColumn[] { new Column("Key", typeof(int), 0) });
+        private static readonly Column[] __columns_compiled_left_1 = new Column[]
+        {
+            new Column("Id", typeof(int), 0)
+        };
+        public ISchemaProvider Provider { get; set; }
+        public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> SourceRuntimeSettingsBySourceContextId { get; set; }
+        public IReadOnlyDictionary<string, IReadOnlyList<SourceRuntimeSettingDescription>> SourceRuntimeSettingDescriptionsBySourceContextId { get; set; }
+        public IReadOnlyDictionary<string, SourceExecutionPlan> SourceExecutionPlans { get; set; }
+        public ILogger Logger { get; set; }
+        public TypedParameterSnapshot TypedParameters { get; set; } = TypedParameterSnapshot.Empty;
+        public IReadOnlyList<ScriptParameterDefinition> ParameterDefinitions { get; } = Array.Empty<ScriptParameterDefinition>();
+        public IReadOnlyList<ScriptParameterContract> ParameterContracts { get; } = Array.Empty<ScriptParameterContract>();
+        public ResultColumns ResultColumns { get; } = new ResultColumns(__columns_compiled_left_1);
+
+        public event QueryPhaseEventHandler PhaseChanged;
+        public event DataSourceEventHandler DataSourceProgress;
+        public event QueryProgressEventHandler QueryProgress;
+        public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
+        {
+            return ComputeRows_compiled_0(queryContext);
+        }
+
+        private IEnumerable<LeftShape0> ComputeShapeRows_compiled_0(QueryRunContext queryContext)
+        {
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
+            var token = queryContext.CancellationToken;
+            var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
+            Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
+            DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
+            QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
+            try
+            {
+                ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
+                OnPhaseChanged("compiled", QueryPhase.Begin);
+                OnPhaseChanged("compiled:left", QueryPhase.Begin);
+                OnPhaseChanged("compiled:left", QueryPhase.From);
+                OnPhaseChanged("compiled", QueryPhase.From);
+                var __left_rSchema = provider.GetSchema("#bench");
+                var left_rRowsSource = SourceInvocation<Musoq.Benchmarks.Scenarios.FixtureRow>.Open(__left_rSchema, "rows", new SourceExecutionContext("r:1", sourceExecutionPlans["r:1"], token, __schemaColumns_compiled_r_0, sourceRuntimeSettingsBySourceContextId["r:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["r:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
+                var left_rRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.FixtureRow>(left_rRowsSource.Chunks, __musoqProgressContext, "r:1") : left_rRowsSource.Chunks;
+                var left = new List<LeftRow0>();
+                OnPhaseChanged("compiled:left", QueryPhase.Select);
+                OnPhaseChanged("compiled", QueryPhase.Select);
+                foreach (var rChunk in left_rRows)
+                {
+                    if (rChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Benchmarks.Scenarios.FixtureRow> rChunkView)
+                    {
+                        if (rChunkView.Source is Musoq.Benchmarks.Scenarios.FixtureRow[] rChunkViewArray)
+                        {
+                            int rChunkViewOffset = rChunkView.Offset;
+                            for (int rIndex = 0, rIndexCount = rChunkView.Count; rIndex < rIndexCount; ++rIndex)
+                            {
+                                if ((rIndex & 1023) == 0)
+                                {
+                                    token.ThrowIfCancellationRequested();
+                                }
+
+                                var r = rChunkViewArray[rChunkViewOffset + rIndex];
+                                left.Add(new LeftRow0(r.Key));
+                            }
+
+                            continue;
+                        }
+
+                        if (rChunkView.Source is List<Musoq.Benchmarks.Scenarios.FixtureRow> rChunkViewList)
+                        {
+                            int rChunkViewOffset = rChunkView.Offset;
+                            for (int rIndex = 0, rIndexCount = rChunkView.Count; rIndex < rIndexCount; ++rIndex)
+                            {
+                                if ((rIndex & 1023) == 0)
+                                {
+                                    token.ThrowIfCancellationRequested();
+                                }
+
+                                var r = rChunkViewList[rChunkViewOffset + rIndex];
+                                left.Add(new LeftRow0(r.Key));
+                            }
+
+                            continue;
+                        }
+                    }
+
+                    for (int rIndex = 0, rIndexCount = rChunk.Count; rIndex < rIndexCount; ++rIndex)
+                    {
+                        if ((rIndex & 1023) == 0)
+                        {
+                            token.ThrowIfCancellationRequested();
+                        }
+
+                        var r = rChunk[rIndex];
+                        left.Add(new LeftRow0(r.Key));
+                    }
+                }
+
+                OnPhaseChanged("compiled:left", QueryPhase.End);
+                OnPhaseChanged("compiled:right", QueryPhase.Begin);
+                OnPhaseChanged("compiled:right", QueryPhase.From);
+                var __right_dSchema = provider.GetSchema("#bench");
+                var right_dRowsSource = SourceInvocation<Musoq.Benchmarks.Scenarios.FixtureRow>.Open(__right_dSchema, "lookup", new SourceExecutionContext("d:2", sourceExecutionPlans["d:2"], token, __schemaColumns_compiled_r_0, sourceRuntimeSettingsBySourceContextId["d:2"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["d:2"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
+                var right_dRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.FixtureRow>(right_dRowsSource.Chunks, __musoqProgressContext, "d:2") : right_dRowsSource.Chunks;
+                var right = new List<RightRow0>();
+                OnPhaseChanged("compiled:right", QueryPhase.Select);
+                foreach (var dChunk in right_dRows)
+                {
+                    if (dChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Benchmarks.Scenarios.FixtureRow> dChunkView)
+                    {
+                        if (dChunkView.Source is Musoq.Benchmarks.Scenarios.FixtureRow[] dChunkViewArray)
+                        {
+                            int dChunkViewOffset = dChunkView.Offset;
+                            for (int dIndex = 0, dIndexCount = dChunkView.Count; dIndex < dIndexCount; ++dIndex)
+                            {
+                                if ((dIndex & 1023) == 0)
+                                {
+                                    token.ThrowIfCancellationRequested();
+                                }
+
+                                var d = dChunkViewArray[dChunkViewOffset + dIndex];
+                                right.Add(new RightRow0(d.Key));
+                            }
+
+                            continue;
+                        }
+
+                        if (dChunkView.Source is List<Musoq.Benchmarks.Scenarios.FixtureRow> dChunkViewList)
+                        {
+                            int dChunkViewOffset = dChunkView.Offset;
+                            for (int dIndex = 0, dIndexCount = dChunkView.Count; dIndex < dIndexCount; ++dIndex)
+                            {
+                                if ((dIndex & 1023) == 0)
+                                {
+                                    token.ThrowIfCancellationRequested();
+                                }
+
+                                var d = dChunkViewList[dChunkViewOffset + dIndex];
+                                right.Add(new RightRow0(d.Key));
+                            }
+
+                            continue;
+                        }
+                    }
+
+                    for (int dIndex = 0, dIndexCount = dChunk.Count; dIndex < dIndexCount; ++dIndex)
+                    {
+                        if ((dIndex & 1023) == 0)
+                        {
+                            token.ThrowIfCancellationRequested();
+                        }
+
+                        var d = dChunk[dIndex];
+                        right.Add(new RightRow0(d.Key));
+                    }
+                }
+
+                OnPhaseChanged("compiled:right", QueryPhase.End);
+                var result = new List<LeftShape0>();
+                var resultRightKeys = new HashSet<int>(right.Count);
+                foreach (var resultRightRow in right)
+                {
+                    resultRightKeys.Add((int)resultRightRow.Id);
+                }
+
+                foreach (var resultLeftRow in left)
+                {
+                    if (!resultRightKeys.Contains((int)resultLeftRow.Id))
+                    {
+                        result.Add(new LeftShape0((int)resultLeftRow.Id));
+                    }
+                }
+
+                var resultSortedRows = result.OrderBy(static __musoqOrderRow => __musoqOrderRow, Comparer<LeftShape0>.Create((left, right) =>
+                {
+                    var comparison = left.Id.CompareTo(right.Id);
+                    if (comparison != 0)
+                        return comparison;
+                    return 0;
+                }));
+                foreach (var resultSortedRowsRow in resultSortedRows)
+                {
+                    yield return resultSortedRowsRow;
+                }
+            }
+            finally
+            {
+                try
+                {
+                    __musoqProgressContext?.CompleteQueryProgress();
+                }
+                finally
+                {
+                    OnPhaseChanged("compiled", QueryPhase.End);
+                }
+            }
+        }
+
+        private IEnumerable<LeftRow0> ComputeRows_compiled_0(QueryRunContext queryContext)
+        {
+            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(queryContext))
+            {
+                yield return new LeftRow0(__musoqShapeRow.Id);
+            }
+        }
+
+        private sealed class LeftRow0 : Row
+        {
+            public int Id { get; }
+
+            public LeftRow0(int __value0)
+            {
+                Id = __value0;
+            }
+
+            public override int Count => 1;
+
+            public override void VisitColumns<TVisitor>(ref TVisitor visitor)
+            {
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Id, ref visitor);
+            }
+
+            public override T GetValue<T>(int columnIndex) => columnIndex switch
+            {
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Id),
+                _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
+        }
+
+        private sealed class RightRow0 : Row
+        {
+            public int Id { get; }
+
+            public RightRow0(int __value0)
+            {
+                Id = __value0;
+            }
+
+            public override int Count => 1;
+
+            public override void VisitColumns<TVisitor>(ref TVisitor visitor)
+            {
+                global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.Id, ref visitor);
+            }
+
+            public override T GetValue<T>(int columnIndex) => columnIndex switch
+            {
+                0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Id),
+                _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
+        }
+
+        private sealed class LeftShape0
+        {
+            public LeftShape0(int Id)
+            {
+                this.Id = Id;
+            }
+
+            public int Id { get; }
+        }
+    }
+}

@@ -123,7 +123,7 @@ public sealed class FixtureProfileTests
             .Where(item => variants.Contains(item.Definition.ScenarioId))
             .ToArray();
         Assert.HasCount(9, cases);
-        Assert.IsTrue(cases.All(item => item.Definition.Phase == "execution" && item.Definition.ResultApi == "Table"));
+        Assert.IsTrue(cases.All(item => item.Definition.Phase == "execution" && item.Definition.ResultApi == "Stream"));
         CollectionAssert.AreEqual(
             new[] { 1_000, 10_000, 100_000 },
             cases.Select(item => item.Definition.InputCount).Distinct().Order().ToArray()

@@ -6,6 +6,7 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
     <ItemGroup>
+        <InternalsVisibleTo Include="CollectionProbe" />
         <ProjectReference Include="../../../src/dotnet/Musoq.Benchmarks/Musoq.Benchmarks.csproj" />
     </ItemGroup>
 </Project>

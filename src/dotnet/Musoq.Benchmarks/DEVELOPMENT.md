@@ -8,11 +8,11 @@ Follow the repository-wide guide and the measurement contract in README.md.
 - Qualify the overnight budget with a complete Official campaign. Local timings or case removal alone do not certify it. Preserve measurement profiles and sizes; the budget does not authorize truncating or marking an incomplete campaign complete.
 - Musoq.Benchmarks.Tests independently asserts complete small resultsets.
 - Neither shared scenarios nor benchmarks may reference existing engine test projects.
-- Compile and generate data outside execution measurement. Consume every result row and dispose owned resources.
+- Compile and generate data outside execution measurement. Consume every result row for full reads. Stop at the declared limit for previews. Dispose owned resources.
 - Keep framework behavior in ordinary C# and retain raw BenchmarkDotNet reports.
 - Correctness tests must never assert elapsed times. Dry validates execution, not performance.
 - Do not overlap measurements with builds or tests.
-- Keep all three projects non-packable. Do not change production versions.
+- Keep the runner and tests non-packable. Preserve the shared scenario package and production versions.
 
 - Official campaigns use clean source, the complete catalog and fixed out-of-process parallel measurement.
 - Local runs allow filters, dirty source and Short/Dry jobs. Neither starts the full solution test suite.
@@ -60,7 +60,7 @@ Use an isolated checkout of the pinned revision for additional cases identified 
 
 ```powershell
 $baselineRef = (git rev-parse HEAD)
-$caseId = 'B01_Scan-execution-Table-Small'
+$caseId = 'B01_Scan-execution-Stream-Small'
 $review = '.artifacts/benchmark-review'
 ./scripts/benchmarks/Run-Benchmarks.ps1 -Action List -Filter $caseId -Json
 ./scripts/benchmarks/Run-Benchmarks.ps1 -Mode Local -Job Short -Filter $caseId -Output "$review/base" -Json
@@ -161,6 +161,38 @@ Keep required comparisons open until resolved. Use a per-case decision so that i
 cannot mask a regression. Retain the run directories, selection, report and any candidate patch under
 `.artifacts/` for reproducibility.
 
+### Compare native execution across versions
+
+Use the unmodified `v17.1.0` runner and an 18.x runner from clean checkouts.
+Run matching Local Short cases on the same machine and SDK, one process at a time.
+For example, select `BQ_Project-execution-*-Large` on each side. Verify both runs.
+The 17.1.0 dynamic result is already materialized when `Run()` returns. The 18.x
+runner enumerates `Run()` directly. Both visit every projected field. Typed
+cases consume the same typed result. This comparison measures the end-to-end
+read cost experienced by a caller upgrading between versions.
+
+Check the Large control outputs with the `NativeExecutionControlTests` filter.
+In the 17.1.0 checkout pass the absolute path of the 18.x
+[MSBuild import](../../../scripts/testing/NativeExecutionControls.targets) as
+`-p:CustomAfterMicrosoftCommonTargets=<path>` to `dotnet test` on the benchmark test project.
+The import adds the same independent value checks without modifying the checkout.
+The controls cover `BQ_Project`, the four basic selectivity cases, `B01_Scan`,
+`B14_Group` and `B16_RowsFrame`. The two projections, group and window also check typed output.
+
+Save a JSON object with a `runs` array of `baseline` and `candidate` directory pairs.
+Paths may be absolute or relative to the input file. Include each repeated pair separately.
+Run `./scripts/benchmarks/Run-Benchmarks.ps1 -Action CompareNative -ComparisonInput <path> -Json`
+from the 18.x checkout. Each pair reports provenance, suite names, both case IDs,
+timing intervals, allocation differences and reasons for unavailable cases.
+Only full synchronous native reads are eligible. Prefix measurements start with 18.
+Incompatible settings or missing counterparts yield no speed ratio.
+Invalid campaign receipts fail verification. When either side records zero bytes
+per operation alongside garbage collections, the comparison keeps timing and
+withholds the allocation delta. Check process-wide allocations independently.
+Review overlapping intervals and
+repeat large or inconsistent changes in reverse order. A Local comparison cannot
+supply chart points. Use ordinary `Compare` for regressions within a suite.
+
 ### Compare first-row latency and full consumption
 
 Use the repository's [streaming probe](../../../scripts/benchmarks/StreamingProbe/Program.cs)
@@ -172,8 +204,9 @@ ordered CTEs still contain a cast or a copy loop.
 
 Compare like cases, modes and limits. Limits 1 and 10 include reader disposal.
 Limit 2147483647 drains the query. The read loop observes each current row
-without visiting every cell. The collected control builds its test table when
-opened. For Q01 the benchmark fixture supplies the decimal Amount as Population.
+without visiting every cell. For a successful one-row read, `firstRowNs` reports the
+median time through the first current value before disposal. The field is
+empty when no first row was observed or the limit differs from one. For Q01 the benchmark fixture supplies the decimal Amount as Population.
 
 The probe reports the median total-time pass after six warmups and a separate
 median for process-wide allocation. Sum `openNs`, `readNs` and `disposeNs` for the
@@ -194,15 +227,16 @@ Compilation and input generation happen before timing.
 dotnet build scripts/benchmarks/StreamingProbe -c Release --nologo -v q
 $probe = 'scripts/benchmarks/StreamingProbe/bin/Release/net10.0/StreamingProbe.dll'
 dotnet $probe --case BQ_Project --mode typed --consumer sum --limits all
-dotnet $probe --case Q01 --mode collected --consumer hash --sizes 4095,4096,4097,65536,65537,100000 --limits all
+dotnet run --project scripts/testing/CollectionProbe -c Release -v q -- --case Q01 --consumer hash --sizes 4095,4096,4097,65536,65537,100000 --limits all
 dotnet $probe --case Parallel --workers 2 --limits 1,10,100,128,129,all
 ```
 
-Choose a basic two-column projection, `BQ_ProjectSmallChunks`, `Q01` or `Parallel`.
-Query modes are `stream` (default), `typed` and `collected`. The latter builds the whole
-snapshot before the requested read. Use `--consumer hash` (default) to visit all
+Choose a basic two-column projection, `B01_Scan`, `BQ_ProjectSmallChunks`, `Q01` or `Parallel`.
+Query modes are `stream` (default) and `typed`. To measure test-only snapshots, use the
+[collection tool](../../../scripts/testing/CollectionProbe/Program.cs) shown above.
+Omit `--mode`. It builds the entire test snapshot before reading the requested prefix. Use `--consumer hash` (default) to visit all
 columns in order, `sum` to add IDs or `count` to observe each row. Q01 has no ID
-and supports stream or collected with hash or count. The default size is 100,000
+and supports streaming and test snapshots with hash or count. The default size is 100,000
 and the default limits are shown in the parallel example. Set `--warmup-ms`
 (default 1500) and `--samples` (default 55) identically on both revisions.
 

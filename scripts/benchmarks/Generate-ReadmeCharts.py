@@ -1,4 +1,4 @@
-"""Generate README SVGs from retained engine-v3 campaigns (Python 3 and the .NET SDK).
+"""Generate README SVGs from retained engine-v3 or engine-v4 campaigns (Python 3 and the .NET SDK).
 
 Run from any directory: python scripts/benchmarks/Generate-ReadmeCharts.py
 Use --run-directory to select another campaign containing the same scenarios.
@@ -50,6 +50,23 @@ def read_json(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
+def result_api(campaign):
+    suite = campaign["manifest"]["suiteVersion"]
+    if suite not in ("engine-v3", "engine-v4"):
+        raise ValueError(f"Unknown benchmark suite: {suite}")
+    return "Stream" if suite == "engine-v4" else "Table"
+
+
+def execution_id(campaign, scenario, size):
+    api = result_api(campaign)
+    key = f"{scenario}-execution-{api}-{size}"
+    case = campaign["cases"].get(key)
+    if (case is None or case["phase"] != "execution" or case["resultApi"] != api
+            or case["scenarioId"] != scenario or case["size"] != size):
+        raise ValueError(f"Expected a matching full-consumption definition: {key}")
+    return key
+
+
 def observed_time_range(campaign, case_id):
     measurement = campaign["measurements"][case_id]
     reports = [path for path in measurement["rawReports"] if path.endswith("-report-full.json")]
@@ -93,9 +110,9 @@ def vertical_whisker(x, lower, upper, color):
     ]
 
 
-def frame(title, description, version, *, height=560, subtitle=None):
+def frame(title, description, version, *, height=560, api=None, subtitle=None):
     if subtitle is None:
-        subtitle = f"Musoq {version} | Synthetic in-memory inputs | Table results fully consumed"
+        subtitle = f"Musoq {version} | Synthetic in-memory inputs | {api} results fully consumed"
     return [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="960" height="{height}" '
         f'viewBox="0 0 960 {height}" role="img" aria-labelledby="title description">',
@@ -121,7 +138,7 @@ def execution_chart(campaign):
     cases, measurements, provenance = campaign["cases"], campaign["measurements"], campaign["manifest"]["provenance"]
     rows = []
     for scenario, label, detail, color in WORKLOADS:
-        case_id = f"{scenario}-execution-Table-Large"
+        case_id = execution_id(campaign, scenario, "Large")
         case, result = cases[case_id], measurements[case_id]
         assert case["inputCount"] == 100000 and case["inputUnit"] == "rows", case_id
         lower, upper = observed_time_range(campaign, case_id)
@@ -133,7 +150,7 @@ def execution_chart(campaign):
         f"({lower:.2f}–{upper:.2f} ms observed), with {result['allocatedBytesPerOperation'] / 1048576:.2f} MiB allocated"
         for label, _, _, result, lower, upper in rows
     )
-    parts = frame("Analytics workloads at 100,000 rows", description, provenance["build"]["engineVersion"])
+    parts = frame("Analytics workloads at 100,000 rows", description, provenance["build"]["engineVersion"], api=result_api(campaign))
     parts.extend([
         text(32, 96, "Mean execution time | Lower is better | Whiskers show observed min–max", size=12),
         text(912, 124, "Allocated / query", size=12, anchor="end"),
@@ -170,7 +187,7 @@ def scaling_chart(campaign):
     for scenario, label, _, color in SCALING:
         points = []
         for size in ("Small", "Medium", "Large"):
-            case_id = f"{scenario}-execution-Table-{size}"
+            case_id = execution_id(campaign, scenario, size)
             count = cases[case_id]["inputCount"]
             mean = measurements[case_id]["meanNanoseconds"] / 1e6
             assert count in (1000, 10000, 100000) and mean > 0, case_id
@@ -183,7 +200,7 @@ def scaling_chart(campaign):
             for count, mean, lower, upper in points
         ) + ". "
         series.append((label, color, points))
-    parts = frame("How execution time scales with input size", description, provenance["build"]["engineVersion"])
+    parts = frame("How execution time scales with input size", description, provenance["build"]["engineVersion"], api=result_api(campaign))
     parts.append(text(32, 96, "Mean milliseconds | Both axes logarithmic | Whiskers show observed min–max", size=12))
     minimum = math.floor(math.log10(min(lower for _, _, points in series for _, _, lower, _ in points)))
     maximum = math.ceil(math.log10(max(upper for _, _, points in series for _, _, _, upper in points)))
@@ -247,6 +264,8 @@ def validate_history(campaigns):
     if timestamps != sorted(timestamps) or len(set(timestamps)) != len(timestamps):
         raise ValueError("Campaigns must be ordered by their recording time")
     baseline = campaigns[0]
+    if any(result_api(item) != result_api(baseline) for item in campaigns):
+        raise ValueError("Release panels require a single benchmark suite and result API")
     reference = baseline["manifest"]["provenance"]
     versions = []
     for campaign in campaigns:
@@ -260,7 +279,7 @@ def validate_history(campaigns):
         if provenance["environment"]["mode"] != "Official" or provenance["source"]["dirty"]:
             raise ValueError(f"Require an Official campaign from a clean source tree: {version}")
         for scenario, *_ in TREND_WORKLOADS:
-            case_id = f"{scenario}-execution-Table-Large"
+            case_id = execution_id(campaign, scenario, "Large")
             case = campaign["cases"][case_id]
             if comparable_definition(case) != comparable_definition(baseline["cases"][case_id]):
                 raise ValueError(f"Workflow definition changed: {version}, {case_id}")
@@ -370,7 +389,7 @@ def release_chart(campaigns, metric, comparisons):
         description += "Timing whiskers show the observed minimum and maximum. "
     panels = []
     for index, workload in enumerate(TREND_WORKLOADS):
-        case_id = f"{workload[0]}-execution-Table-Large"
+        case_id = execution_id(campaigns[-1], workload[0], "Large")
         series = trend_values(comparisons, case_id, metric)
         values, unit = series["values"], series["unit"]
         if timing:
@@ -418,10 +437,15 @@ def main():
     measurements = campaign["measurements"]
     history = [load_campaign(directory) for directory in args.history_directories]
     validate_history(history)
-    for case in [f"{scenario}-execution-Table-{size}" for scenario, *_ in WORKLOADS for size in ("Small", "Medium", "Large")]:
+    if result_api(campaign) != result_api(history[-1]):
+        raise ValueError("Use the same benchmark suite for the overview and release panels")
+    provenance = campaign["manifest"]["provenance"]
+    if provenance["environment"]["mode"] != "Official" or provenance["source"]["dirty"]:
+        raise ValueError("The overview requires an Official campaign from a clean source tree")
+    for case in [execution_id(campaign, scenario, size) for scenario, *_ in WORKLOADS for size in ("Small", "Medium", "Large")]:
         assert measurements[case]["status"] == "complete", case
     comparisons = prepare_comparisons(
-        history, [f"{scenario}-execution-Table-Large" for scenario, *_ in TREND_WORKLOADS],
+        history, [execution_id(campaign, scenario, "Large") for scenario, *_ in TREND_WORKLOADS],
         work_directory=args.work_directory,
     )
     charts = {

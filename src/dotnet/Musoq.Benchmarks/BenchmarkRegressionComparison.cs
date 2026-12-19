@@ -57,7 +57,7 @@ internal sealed record AllocationComparison(
     double? ChangePercent
 );
 
-internal static class BenchmarkRegressionComparison
+internal static partial class BenchmarkRegressionComparison
 {
     internal static BenchmarkComparisonReport Read(string inputPath)
     {

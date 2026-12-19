@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Run', 'List', 'Status', 'Verify', 'Latest', 'SnapshotDiff', 'Compare')][string] $Action = 'Run',
+    [ValidateSet('Run', 'List', 'Status', 'Verify', 'Latest', 'SnapshotDiff', 'Compare', 'CompareNative')][string] $Action = 'Run',
     [ValidateSet('Official', 'Local')][string] $Mode = 'Local',
     [ValidateSet('Short', 'Dry', 'Default')][string] $Job = 'Short',
     [string] $Filter = '*',
@@ -21,7 +21,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $repoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $runnerPath = Join-Path $repoRoot 'src/dotnet/Musoq.Benchmarks/bin/Release/net10.0/Musoq.Benchmarks.dll'
-$inspection = $Action -in @('Status', 'Verify', 'Latest', 'SnapshotDiff', 'Compare')
+$inspection = $Action -in @('Status', 'Verify', 'Latest', 'SnapshotDiff', 'Compare', 'CompareNative')
 
 if ($inspection -and !(Test-Path -LiteralPath $runnerPath)) {
     [Console]::Error.WriteLine('Build prerequisite: dotnet build src/dotnet/Musoq.Benchmarks -c Release --nologo --verbosity quiet')

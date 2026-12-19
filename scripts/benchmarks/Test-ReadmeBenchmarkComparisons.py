@@ -1,6 +1,8 @@
 """Check comparison evidence; pass --integration to also execute the SQL through Musoq."""
 
 import copy
+import runpy
+from pathlib import Path
 import sys
 import unittest
 from unittest.mock import patch
@@ -9,6 +11,46 @@ sys.dont_write_bytecode = True
 from ReadmeBenchmarkComparisons import index_comparisons, prepare_comparisons
 
 RUN_INTEGRATION = "--integration" in sys.argv
+
+
+class CampaignSeriesTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.charts = runpy.run_path(str(Path(__file__).with_name("Generate-ReadmeCharts.py")))
+        cls.originals = [cls.charts["load_campaign"](p) for p in cls.charts["DEFAULT_HISTORY"][-2:]]
+
+    @staticmethod
+    def streaming_copy(original):
+        # Adapt only in-memory fixtures, including the references to the observed raw timings.
+        item = copy.deepcopy(original)
+        item["manifest"]["suiteVersion"] = "engine-v4"
+        for key in list(item["cases"]):
+            if "-execution-Table-" not in key:
+                continue
+            new_key = key.replace("-Table-", "-Stream-")
+            case = item["cases"].pop(key)
+            case.update(id=new_key, resultApi="Stream", consumption="Visit every cell once")
+            item["cases"][new_key] = case
+            measurement = item["measurements"].pop(key)
+            measurement["caseId"] = new_key
+            item["measurements"][new_key] = measurement
+        return item
+
+    def test_both_suites_render_separately(self):
+        for history, api in [(self.originals, "Table"), ([self.streaming_copy(x) for x in self.originals], "Stream")]:
+            self.charts["validate_history"](history)
+            for name in ("execution_chart", "scaling_chart"):
+                self.assertIn(f"{api} results fully consumed", self.charts[name](history[-1]))
+
+    def test_mixed_suites_and_wrong_output_are_rejected(self):
+        first, last = self.originals
+        with self.assertRaisesRegex(ValueError, "single benchmark suite"):
+            self.charts["validate_history"]([first, self.streaming_copy(last)])
+        invalid = self.streaming_copy(last)
+        scenario = self.charts["WORKLOADS"][0][0]
+        invalid["cases"][f"{scenario}-execution-Stream-Large"]["resultApi"] = "Typed"
+        with self.assertRaisesRegex(ValueError, "full-consumption definition"):
+            self.charts["execution_chart"](invalid)
 
 
 class ComparisonEvidenceTests(unittest.TestCase):
