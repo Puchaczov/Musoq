@@ -40,7 +40,7 @@ public partial class SubqueryTests
             { "#B", [new BasicEntity("Germany") { Country = "DE" }, new BasicEntity("Poland") { Country = "PL" }] },
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

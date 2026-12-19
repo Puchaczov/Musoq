@@ -42,7 +42,7 @@ public partial class MalformedQueryErrorTests
     public void WhenOrderByOnAliasedColumnCorrectly_ShouldSucceed()
     {
         var vm = CompileQuery("SELECT Name AS PersonName FROM #test.people() ORDER BY PersonName");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(5, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("PersonName", typeof(string)));
@@ -69,7 +69,7 @@ public partial class MalformedQueryErrorTests
     public void WhenCteWithSameNameAsSchemaSource_ShouldCompileSuccessfully()
     {
         var vm = CompileQuery("WITH people AS (SELECT Name FROM #test.people()) SELECT Name FROM people");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(5, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -80,7 +80,7 @@ public partial class MalformedQueryErrorTests
     public void WhenJoinOnConditionAlwaysFalse_ShouldSucceedWithEmptyResult()
     {
         var vm = CompileQuery("SELECT a.Name FROM #test.people() a INNER JOIN #test.orders() o ON 1 = 0");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(0, table.Count);
     }
@@ -179,7 +179,7 @@ public partial class MalformedQueryErrorTests
         var vm = CompileQuery(
             "SELECT ToUpper(Name) FROM #test.people() a INNER JOIN #test.orders() o ON a.Id = o.PersonId"
         );
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(5, table.Count);
         Assert.AreEqual(typeof(string), table.Columns.Single().ColumnType);
@@ -190,7 +190,7 @@ public partial class MalformedQueryErrorTests
     public void WhenColumnWithoutAliasPrefixInJoin_WhenUnambiguous_ShouldSucceed()
     {
         var vm = CompileQuery("SELECT Name FROM #test.people() a INNER JOIN #test.orders() o ON a.Id = o.PersonId");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(5, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));

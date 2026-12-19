@@ -23,7 +23,9 @@ public sealed class DiagnosticCore007ScriptParameterTests : EnvironmentVariables
         var provider = new CountingSchemaProvider();
         var vm = CompileWithProvider(query, provider);
 
-        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var exception = Assert.Throws<QueryExecutionException>(() =>
+            _ = vm.RunTable(TestContext.CancellationToken).Count
+        );
 
         AssertRuntimeEnvelope(
             exception,
@@ -46,7 +48,9 @@ public sealed class DiagnosticCore007ScriptParameterTests : EnvironmentVariables
             null
         );
 
-        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var exception = Assert.Throws<QueryExecutionException>(() =>
+            _ = vm.RunTable(TestContext.CancellationToken).Count
+        );
 
         AssertRuntimeEnvelope(
             exception,
@@ -69,7 +73,9 @@ public sealed class DiagnosticCore007ScriptParameterTests : EnvironmentVariables
             new[] { 1, 2 }
         );
 
-        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var exception = Assert.Throws<QueryExecutionException>(() =>
+            _ = vm.RunTable(TestContext.CancellationToken).Count
+        );
 
         AssertRuntimeEnvelope(
             exception,

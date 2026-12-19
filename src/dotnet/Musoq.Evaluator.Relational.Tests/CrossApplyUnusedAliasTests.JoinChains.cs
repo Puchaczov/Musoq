@@ -47,7 +47,7 @@ public partial class CrossApplyUnusedAliasTests
 
         var vm = CreateAndRunVirtualMachine(query, firstSource, secondSource, thirdSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Country", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["City1", "Country1"]);
@@ -98,7 +98,7 @@ public partial class CrossApplyUnusedAliasTests
 
         var vm = CreateAndRunVirtualMachine(query, firstSource, secondSource, thirdSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -166,7 +166,7 @@ public partial class CrossApplyUnusedAliasTests
 
         var vm = CreateAndRunVirtualMachine(query, firstSource, secondSource, thirdSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -234,7 +234,7 @@ public partial class CrossApplyUnusedAliasTests
 
         var vm = CreateAndRunVirtualMachine(query, firstSource, secondSource, thirdSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -290,7 +290,7 @@ public partial class CrossApplyUnusedAliasTests
 
         var vm = CreateAndRunVirtualMachine(query, firstSource, secondSource, thirdSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

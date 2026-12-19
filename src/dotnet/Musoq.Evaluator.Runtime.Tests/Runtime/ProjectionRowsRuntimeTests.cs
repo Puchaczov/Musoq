@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Evaluator.Helpers;
 using Musoq.Runtime;
@@ -15,6 +16,180 @@ namespace Musoq.Evaluator.Tests.Runtime;
 [global::Musoq.Tests.Common.CultureTestClass]
 public sealed class ProjectionRowsRuntimeTests : MSTestContextTestBase
 {
+    private sealed class ObservedChunk(int start) : IReadOnlyList<int>
+    {
+        private int _accessed;
+        public bool Accessed => Volatile.Read(ref _accessed) != 0;
+        public int Count
+        {
+            get
+            {
+                Volatile.Write(ref _accessed, 1);
+                return 2048;
+            }
+        }
+        public int this[int index] => start + index;
+
+        public IEnumerator<int> GetEnumerator() => Enumerable.Range(start, Count).GetEnumerator();
+
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+    }
+
+    [TestMethod]
+    public void ProjectChunkedValuesParallel_PreservesOffsetsAndLengthsOfRetainedViews()
+    {
+        var source = Enumerable.Range(0, 10000).ToArray();
+        IReadOnlyList<int>[] chunks = [new RowChunk<int>(source, 23, 4096), new RowChunk<int>(source, 4500, 2800)];
+        var actual = TypedProjectionRows
+            .ProjectChunkedValuesParallel(
+                chunks,
+                2,
+                static value => value % 2 == 0,
+                static value => value,
+                TestContext.CancellationToken
+            )
+            .ToArray();
+        CollectionAssert.AreEqual(
+            source[23..4119].Concat(source[4500..7300]).Where(value => value % 2 == 0).ToArray(),
+            actual
+        );
+    }
+
+    [TestMethod]
+    public async Task ProjectChunkedValuesParallel_CancellationStopsWaitingForBlockedWorker()
+    {
+        using var watchdog = new TestWatchdog(TestContext.CancellationToken);
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.CancellationToken);
+        var started = TestWatchdog.Signal();
+        var finished = TestWatchdog.Signal();
+        using var release = new ManualResetEventSlim();
+        IReadOnlyList<int>[] chunks = Enumerable.Range(0, 8192).Chunk(2048).ToArray();
+        using var rows = TypedProjectionRows
+            .ProjectChunkedValuesParallel(
+                chunks,
+                2,
+                static _ => true,
+                value =>
+                {
+                    if (value == 1)
+                    {
+                        started.TrySetResult();
+                        try
+                        {
+                            watchdog.Wait(release, "worker release");
+                        }
+                        finally
+                        {
+                            finished.TrySetResult();
+                        }
+                    }
+                    return value;
+                },
+                cancellation.Token
+            )
+            .GetEnumerator();
+
+        Assert.IsTrue(rows.MoveNext());
+        var next = TestWatchdog.StartWorker(() => Assert.Throws<OperationCanceledException>(() => rows.MoveNext()));
+        try
+        {
+            await watchdog.ReachedBeforeCompletionAsync(started.Task, next, "blocked projection");
+            cancellation.Cancel();
+            await watchdog.WaitAsync(next, "cancellation before worker release");
+        }
+        finally
+        {
+            release.Set();
+            await watchdog.WaitAsync(finished.Task, "worker cleanup");
+        }
+    }
+
+    [TestMethod]
+    public void ProjectChunkedValuesParallel_FirstDoesNotReadAheadOrProjectLaterValues()
+    {
+        var calls = 0;
+        var rows = TypedProjectionRows.ProjectChunkedValuesParallel(
+            ThrowingChunks(new InvalidOperationException("Unexpected source read.")),
+            2,
+            static _ => true,
+            value =>
+            {
+                calls++;
+                return value;
+            },
+            TestContext.CancellationToken
+        );
+        Assert.AreEqual(0, rows.First());
+        Assert.AreEqual(1, calls);
+
+        IReadOnlyList<int>[] chunks = Enumerable.Range(0, 8192).Chunk(2048).ToArray();
+        calls = 0;
+        var first = TypedProjectionRows
+            .ProjectChunkedValuesParallel(
+                chunks,
+                2,
+                static value => value >= 3,
+                value =>
+                {
+                    Interlocked.Increment(ref calls);
+                    return value;
+                },
+                TestContext.CancellationToken
+            )
+            .First();
+        Assert.AreEqual(3, first);
+        Assert.AreEqual(1, calls);
+    }
+
+    [TestMethod]
+    public void ProjectChunkedValuesParallel_UnknownSourceMayReuseTheFirstBuffer()
+    {
+        var actual = TypedProjectionRows
+            .ProjectChunkedValuesParallel(
+                Read(),
+                2,
+                static _ => true,
+                static value => value,
+                TestContext.CancellationToken
+            )
+            .ToArray();
+        CollectionAssert.AreEqual(Enumerable.Range(0, 8192).ToArray(), actual);
+
+        static IEnumerable<IReadOnlyList<int>> Read()
+        {
+            var buffer = new int[2048];
+            for (var start = 0; start < 8192; start += buffer.Length)
+            {
+                for (var i = 0; i < buffer.Length; i++)
+                    buffer[i] = start + i;
+                yield return buffer;
+            }
+        }
+    }
+
+    [TestMethod]
+    public void ProjectChunkedValuesParallel_BoundedWhenConsumerPausesAndCancels()
+    {
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.CancellationToken);
+        var chunks = Enumerable.Range(0, 64).Select(index => new ObservedChunk(index * 2048)).ToArray();
+        using var rows = TypedProjectionRows
+            .ProjectChunkedValuesParallel<int, int>(
+                chunks,
+                2,
+                static _ => true,
+                static value => value,
+                cancellation.Token
+            )
+            .GetEnumerator();
+        Assert.IsTrue(rows.MoveNext());
+        Assert.IsTrue(rows.MoveNext());
+        Assert.AreEqual(1, rows.Current);
+        Assert.IsTrue(chunks[1].Accessed);
+        Assert.IsFalse(chunks.Skip(4).Any(chunk => chunk.Accessed));
+        cancellation.Cancel();
+        Assert.Throws<OperationCanceledException>(() => rows.MoveNext());
+    }
+
     [TestMethod]
     public void TypedProjectionRows_ProjectValuesSerial_WhenCancelled_ShouldThrow()
     {
@@ -223,12 +398,12 @@ public sealed class ProjectionRowsRuntimeTests : MSTestContextTestBase
 
         var projected = TypedProjectionRows
             .ProjectChunkedValuesParallel(
-                CreateRangeChunks(2_048, 0, 2_048),
+                CreateRangeChunks(2_048, 0, 2_048).ToArray(),
                 maxDegreeOfParallelism: 2,
                 static _ => true,
                 value =>
                 {
-                    if (value is 0 or 2_048)
+                    if (value is 1 or 2_048)
                     {
                         Interlocked.Increment(ref startedWorkers);
                         bothWorkersStarted.Signal();
@@ -373,12 +548,12 @@ public sealed class ProjectionRowsRuntimeTests : MSTestContextTestBase
 
         var projected = TypedProjectionRows
             .ProjectChunkedValuesParallel(
-                CreateRangeChunks(2_048, 0, 2_048),
+                CreateRangeChunks(2_048, 0, 2_048).ToArray(),
                 maxDegreeOfParallelism: 2,
                 static _ => true,
                 value =>
                 {
-                    if (value == 0)
+                    if (value == 1)
                         secondChunkStarted.Wait(watchdog.Token);
 
                     if (value == 2_048)

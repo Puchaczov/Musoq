@@ -71,10 +71,10 @@ public sealed class DiagnosticREC092MeaningPreservationTests : BasicEntityTestBa
         };
 
         var strict = CreateAndRunVirtualMachine("select Name::int as Result from #A.Entities()", sources);
-        Assert.Throws<QueryExecutionException>(() => _ = strict.Run(TestContext.CancellationToken).Count);
+        Assert.Throws<QueryExecutionException>(() => _ = strict.RunTable(TestContext.CancellationToken).Count);
 
         var soft = CreateAndRunVirtualMachine("select ToInt32(Name) as Result from #A.Entities()", sources);
-        var softTable = TableMaterializationTestHelper.Materialize(soft.Run(TestContext.CancellationToken));
+        var softTable = TableMaterializationTestHelper.Materialize(soft.RunTable(TestContext.CancellationToken));
         TableMaterializationTestHelper.AssertColumns(softTable, ("Result", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(softTable, new object?[] { null }, [7]);
     }
@@ -90,8 +90,8 @@ public sealed class DiagnosticREC092MeaningPreservationTests : BasicEntityTestBa
         var strict = CreateAndRunVirtualMachine("select Name::int as Result from #A.Entities()", sources);
         var soft = CreateAndRunVirtualMachine("select ToInt32(Name) as Result from #A.Entities()", sources);
 
-        var strictTable = TableMaterializationTestHelper.Materialize(strict.Run(TestContext.CancellationToken));
-        var softTable = TableMaterializationTestHelper.Materialize(soft.Run(TestContext.CancellationToken));
+        var strictTable = TableMaterializationTestHelper.Materialize(strict.RunTable(TestContext.CancellationToken));
+        var softTable = TableMaterializationTestHelper.Materialize(soft.RunTable(TestContext.CancellationToken));
         TableMaterializationTestHelper.AssertColumns(strictTable, ("Result", typeof(int?)));
         TableMaterializationTestHelper.AssertColumns(softTable, ("Result", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(strictTable, [7], [8]);
@@ -107,13 +107,13 @@ public sealed class DiagnosticREC092MeaningPreservationTests : BasicEntityTestBa
             declaration + " select a.Id, p.Key from #A.Entities() a cross apply Parse<Pair>(a.Name) p",
             sources
         );
-        Assert.Throws<ParseException>(() => _ = strict.Run(TestContext.CancellationToken).Count);
+        Assert.Throws<ParseException>(() => _ = strict.RunTable(TestContext.CancellationToken).Count);
 
         var soft = CreateAndRunVirtualMachine(
             declaration + " select a.Id, p.Key from #A.Entities() a outer apply TryParse<Pair>(a.Name) p",
             sources
         );
-        var softTable = TableMaterializationTestHelper.Materialize(soft.Run(TestContext.CancellationToken));
+        var softTable = TableMaterializationTestHelper.Materialize(soft.RunTable(TestContext.CancellationToken));
         TableMaterializationTestHelper.AssertColumns(softTable, ("Id", typeof(int)), ("Key", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(
             softTable,
@@ -136,8 +136,8 @@ public sealed class DiagnosticREC092MeaningPreservationTests : BasicEntityTestBa
             sources
         );
 
-        var strictTable = TableMaterializationTestHelper.Materialize(strict.Run(TestContext.CancellationToken));
-        var softTable = TableMaterializationTestHelper.Materialize(soft.Run(TestContext.CancellationToken));
+        var strictTable = TableMaterializationTestHelper.Materialize(strict.RunTable(TestContext.CancellationToken));
+        var softTable = TableMaterializationTestHelper.Materialize(soft.RunTable(TestContext.CancellationToken));
         TableMaterializationTestHelper.AssertColumns(strictTable, ("Id", typeof(int)), ("Key", typeof(string)));
         TableMaterializationTestHelper.AssertColumns(softTable, ("Id", typeof(int)), ("Key", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(
@@ -713,7 +713,7 @@ public sealed class DiagnosticREC092MeaningPreservationTests : BasicEntityTestBa
                 candidate.ParameterValue
             );
 
-        var table = TableMaterializationTestHelper.Materialize(vm.Run(TestContext.CancellationToken));
+        var table = TableMaterializationTestHelper.Materialize(vm.RunTable(TestContext.CancellationToken));
         return new QuerySnapshot(
             table.Columns.Select(static column => new ExpectedColumn(column.ColumnName, column.ColumnType)).ToArray(),
             table.Select(static row => row.ReadValues().ToArray()).ToArray()

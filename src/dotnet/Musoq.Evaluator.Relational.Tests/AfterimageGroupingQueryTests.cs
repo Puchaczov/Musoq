@@ -31,7 +31,7 @@ public sealed class AfterimageGroupingQueryTests
             new GenericSchemaProvider(new Dictionary<string, ISchema>()),
             new TestsLoggerResolver()
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [0, 1L], [1, 1L]);
     }
@@ -77,7 +77,7 @@ public sealed class AfterimageGroupingQueryTests
             new GenericSchemaProvider(new Dictionary<string, ISchema>()),
             new TestsLoggerResolver()
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, ["left", 1L], ["both", 1L], ["right", 1L]);
     }
@@ -100,7 +100,7 @@ public sealed class AfterimageGroupingQueryTests
             new GenericSchemaProvider(new Dictionary<string, ISchema>()),
             new TestsLoggerResolver()
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, ["left", 1L], ["both", 1L]);
     }

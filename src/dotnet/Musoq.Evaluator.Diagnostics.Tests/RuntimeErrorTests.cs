@@ -30,7 +30,7 @@ public class RuntimeErrorTests : NegativeTestsBase
     public void RE001_ToInt32OnNonNumericString_ReturnsNullInsteadOfThrowing()
     {
         using var vm = CompileQuery("SELECT ToInt32('not_a_number') FROM #test.single()");
-        using var table = vm.Run(CancellationToken.None);
+        using var table = vm.RunTable(CancellationToken.None);
         Assert.AreEqual(1, table.Count);
         Assert.IsNull(table[0].ReadValue(0));
     }
@@ -39,7 +39,7 @@ public class RuntimeErrorTests : NegativeTestsBase
     public void RE002_ToDecimalOnGarbageString_ReturnsNullInsteadOfThrowing()
     {
         using var vm = CompileQuery("SELECT ToDecimal('abc') FROM #test.single()");
-        using var table = vm.Run(CancellationToken.None);
+        using var table = vm.RunTable(CancellationToken.None);
         Assert.AreEqual(1, table.Count);
         Assert.IsNull(table[0].ReadValue(0));
     }

@@ -50,17 +50,17 @@ public class CompiledTypedQuery<TOut> : IQueryProgressSource
 
     public IReadOnlyList<ScriptParameterDefinition> RequiredParameters => _runState.RequiredParameters;
 
-    public IEnumerable<TOut> Run()
+    public IQueryResult<TOut> Run()
     {
         return Run(CancellationToken.None);
     }
 
-    public IEnumerable<TOut> Run(CancellationToken token)
+    public IQueryResult<TOut> Run(CancellationToken token)
     {
         return Run(_runState.CreateOptions(token));
     }
 
-    public IEnumerable<TOut> Run(TypedQueryRunOptions options)
+    public IQueryResult<TOut> Run(TypedQueryRunOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
 
@@ -69,7 +69,62 @@ public class CompiledTypedQuery<TOut> : IQueryProgressSource
             throw new OperationCanceledException("Query execution was cancelled before it started.", token);
 
         var preparedOptions = CaptureOptions(options);
-        return new ConfiguredTypedRunEnumerable(_runnable, preparedOptions);
+        return new QueryResult<TOut>(_runnable.ResultColumns, () => OpenTyped(preparedOptions));
+    }
+
+    public IAsyncQueryResult<TOut> RunAsync(CancellationToken token = default) =>
+        RunAsync(_runState.CreateOptions(token));
+
+    public IAsyncQueryResult<TOut> RunAsync(TypedQueryRunOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        options.CancellationToken.ThrowIfCancellationRequested();
+        var captured = CaptureOptions(options);
+        var context = _runnable is IAsyncStreamRunnable<TOut> ? CaptureAsyncContext(captured) : null;
+        return new AsyncQueryResult<TOut>(_runnable.ResultColumns, captured.CancellationToken, Open);
+
+        IAsyncEnumerator<TOut> Open(CancellationToken linked)
+        {
+            if (context != null && _runnable is IAsyncStreamRunnable<TOut> native)
+            {
+                var run = (context with { CancellationToken = linked }).ToRunContext();
+                if (native.StreamAsync(run) is { } rows)
+                    return rows.GetAsyncEnumerator(linked);
+            }
+            var invocation = new TypedQueryRunOptions(
+                linked,
+                captured.TypedParameters,
+                captured.PhaseChanged,
+                captured.DataSourceProgress,
+                captured.QueryProgress,
+                captured.QueryProgressOptions
+            )
+            {
+                DataSourceWarnings = captured.DataSourceWarnings,
+            };
+            return AsyncQueryResult<TOut>.Inline(_runnable.Run(invocation));
+        }
+    }
+
+    private QueryExecutionContext CaptureAsyncContext(TypedQueryRunOptions options)
+    {
+        var context = QueryExecutionContext.Capture(
+            _runnable,
+            options.TypedParameters,
+            options.CancellationToken,
+            options.PhaseChanged,
+            options.DataSourceProgress,
+            options.QueryProgress,
+            options.QueryProgressOptions
+        );
+        return context with
+        {
+            Binding = context.Binding with
+            {
+                Provider = Musoq.Schema.DataSources.DataSourceLifecycle.WrapProvider(context.Binding.Provider),
+            },
+            DataSourceWarnings = options.DataSourceWarnings,
+        };
     }
 
     private TypedQueryRunOptions CaptureOptions(TypedQueryRunOptions options)
@@ -78,85 +133,18 @@ public class CompiledTypedQuery<TOut> : IQueryProgressSource
         return options;
     }
 
-    private sealed class ConfiguredTypedRunEnumerable(ITypedRunnable<TOut> runnable, TypedQueryRunOptions options)
-        : IEnumerable<TOut>
+    private IEnumerator<TOut> OpenTyped(TypedQueryRunOptions options)
     {
-        private int _started;
-
-        public IEnumerator<TOut> GetEnumerator()
+        options.CancellationToken.ThrowIfCancellationRequested();
+        try
         {
-            if (Interlocked.Exchange(ref _started, 1) != 0)
-                throw new InvalidOperationException("Query result enumerable can be enumerated only once.");
-
-            var rows = RunConfiguredQuery();
-            var enumerator = GetConfiguredEnumerator(rows);
-
-            return new ConfiguredTypedRunEnumerator(enumerator);
+            var rows =
+                _runnable.Run(options) ?? throw new InvalidOperationException("Query execution returned null result.");
+            return new ConfiguredTypedRunEnumerator(rows.GetEnumerator());
         }
-
-        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+        catch (Exception error)
         {
-            return GetEnumerator();
-        }
-
-        private IEnumerable<TOut> RunConfiguredQuery()
-        {
-            try
-            {
-                var rows = runnable.Run(options);
-                if (rows == null)
-                    throw new InvalidOperationException("Query execution returned null result.");
-
-                return rows;
-            }
-            catch (ScriptParameterBindingException ex)
-            {
-                throw QueryExecutionException.ForScriptParameterBinding(ex);
-            }
-            catch (DataSourceLifecycleException ex)
-            {
-                throw QueryExecutionException.ForDataSourceFailure(ex);
-            }
-            catch (OperationCanceledException)
-            {
-                throw;
-            }
-            catch (QueryExecutionException)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                throw ExecutionFailureConverter.Convert("Execution", ex);
-            }
-        }
-
-        private static IEnumerator<TOut> GetConfiguredEnumerator(IEnumerable<TOut> rows)
-        {
-            try
-            {
-                return rows.GetEnumerator();
-            }
-            catch (ScriptParameterBindingException ex)
-            {
-                throw QueryExecutionException.ForScriptParameterBinding(ex);
-            }
-            catch (DataSourceLifecycleException ex)
-            {
-                throw QueryExecutionException.ForDataSourceFailure(ex);
-            }
-            catch (OperationCanceledException)
-            {
-                throw;
-            }
-            catch (QueryExecutionException)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                throw ExecutionFailureConverter.Convert("RowEnumeration", ex);
-            }
+            throw ExecutionFailureConverter.Convert("Execution", error);
         }
     }
 

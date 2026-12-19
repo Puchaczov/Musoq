@@ -19,7 +19,7 @@ public class CaseWhenTests : BasicEntityTestBase
             from values {(K:1),(K:1),(K:null)} v
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1, 0], [1, 0], [null, 1]);
     }
 
@@ -34,7 +34,7 @@ public class CaseWhenTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(1, table[0].ReadValues()[0]);
@@ -51,7 +51,7 @@ public class CaseWhenTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(0, table[0].ReadValues()[0]);
@@ -68,7 +68,7 @@ public class CaseWhenTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(1, table[0].ReadValues()[0]);
@@ -86,7 +86,7 @@ public class CaseWhenTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("TEST", table[0].ReadValues()[0]);
@@ -104,7 +104,7 @@ public class CaseWhenTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("TEST", table[0].ReadValues()[0]);
@@ -122,7 +122,7 @@ public class CaseWhenTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("TEST", table[0].ReadValues()[0]);
@@ -141,7 +141,9 @@ public class CaseWhenTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var exception = Assert.Throws<QueryExecutionException>(() =>
+            _ = vm.RunTable(TestContext.CancellationToken).Count
+        );
 
         Assert.IsNotNull(exception.Envelope);
         Assert.AreEqual(DiagnosticCode.MQ9002_InternalExecutionError, exception.Envelope.Code);

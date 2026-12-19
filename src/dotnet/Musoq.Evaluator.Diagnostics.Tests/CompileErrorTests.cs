@@ -62,7 +62,7 @@ public class CompileErrorTests : NegativeTestsBase
     public void CE010_SelectAliasUsedInWhere_ShouldCompileAndFilterByAlias()
     {
         var vm = CompileQuery("SELECT Name AS FileName FROM #test.people() WHERE FileName = 'Alice'");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Alice", table[0].ReadValue(0));
@@ -72,7 +72,7 @@ public class CompileErrorTests : NegativeTestsBase
     public void CE011_SelectAliasUsedInGroupBy_ShouldCompileAndGroupByAlias()
     {
         var vm = CompileQuery("SELECT Length(Name) AS NameLen, Count(1) FROM #test.people() GROUP BY NameLen");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(3, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("NameLen", typeof(int?)), ("Count(1)", typeof(long)));

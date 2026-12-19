@@ -32,7 +32,7 @@ public class SingleSchemaQueriesAndAggregationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count, "Table should have 2 entries");
 
@@ -47,7 +47,7 @@ public class SingleSchemaQueriesAndAggregationTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("001")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("05|00", table[0].ReadValue(0));
@@ -73,7 +73,7 @@ public class SingleSchemaQueriesAndAggregationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count, "Table should have 2 entries");
 
@@ -101,7 +101,7 @@ public class SingleSchemaQueriesAndAggregationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(0, table.Count);
     }
@@ -126,7 +126,7 @@ public class SingleSchemaQueriesAndAggregationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(6, table.Count);
         Assert.AreEqual("001", table[0].ReadValues()[0]);
@@ -157,7 +157,7 @@ public class SingleSchemaQueriesAndAggregationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(0, table.Count);
     }
@@ -169,7 +169,7 @@ public class SingleSchemaQueriesAndAggregationTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(4, table.Columns.Count());
         Assert.AreEqual("TestName", table.Columns.ElementAt(0).ColumnName);
@@ -192,7 +192,7 @@ public class SingleSchemaQueriesAndAggregationTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("ABBA", 200)] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
         Assert.AreEqual("Concat(Country, ToString(Population))", table.Columns.ElementAt(0).ColumnName);
@@ -213,7 +213,7 @@ public class SingleSchemaQueriesAndAggregationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
         Assert.AreEqual("Time", table.Columns.ElementAt(0).ColumnName);
@@ -242,7 +242,7 @@ public class SingleSchemaQueriesAndAggregationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(6, table.Count, "Table should have 6 entries");
 
@@ -262,7 +262,7 @@ public class SingleSchemaQueriesAndAggregationTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("xX")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Columns.Count());
         Assert.AreEqual("1.0", table.Columns.ElementAt(0).ColumnName);
@@ -283,7 +283,7 @@ public class SingleSchemaQueriesAndAggregationTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("xX")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Columns.Count());
 
@@ -336,7 +336,7 @@ public class SingleSchemaQueriesAndAggregationTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("xX")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
         Assert.AreEqual(1, table.Count);
@@ -351,7 +351,7 @@ public class SingleSchemaQueriesAndAggregationTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("xX")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
         Assert.AreEqual(2, table.Count);
@@ -371,7 +371,7 @@ public class SingleSchemaQueriesAndAggregationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count, "Table should contain 2 rows");
 
@@ -392,7 +392,7 @@ public class SingleSchemaQueriesAndAggregationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual("A,B", table[0].ReadValue(0));
     }
@@ -408,7 +408,7 @@ public class SingleSchemaQueriesAndAggregationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Alice, Bob, Carol", table[0].ReadValue(0));
@@ -425,7 +425,7 @@ public class SingleSchemaQueriesAndAggregationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("X | Y | Z", table[0].ReadValue(0));
@@ -449,7 +449,7 @@ public class SingleSchemaQueriesAndAggregationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
 
@@ -468,7 +468,7 @@ public class SingleSchemaQueriesAndAggregationTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("Alice")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Alice", table[0].ReadValue(0));
@@ -482,7 +482,7 @@ public class SingleSchemaQueriesAndAggregationTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("A")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual("a", table[0].ReadValue(0));
     }
@@ -495,7 +495,7 @@ public class SingleSchemaQueriesAndAggregationTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("A")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual("c", table[0].ReadValue(0));
     }

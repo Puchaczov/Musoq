@@ -27,7 +27,7 @@ public sealed partial class IsDistinctFromTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, EmptySources());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Label", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["different"], ["left-null"], ["right-null"]);
@@ -51,7 +51,7 @@ public sealed partial class IsDistinctFromTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, EmptySources());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Label", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["both-null"], ["equal"]);
@@ -73,7 +73,7 @@ public sealed partial class IsDistinctFromTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, EmptySources());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Label", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["alpha"], ["both-null"]);

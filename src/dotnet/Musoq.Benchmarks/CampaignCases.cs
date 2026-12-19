@@ -72,7 +72,13 @@ public static class CampaignCases
             !options.Official
             && options.Filter.StartsWith(BasicQueryScenarios.Prefix, StringComparison.OrdinalIgnoreCase)
         )
-            types = [.. types, BenchmarkRegistrations.BasicQueries.Type, BenchmarkRegistrations.BasicTyped.Type];
+            types =
+            [
+                .. types,
+                BenchmarkRegistrations.BasicQueries.Type,
+                BenchmarkRegistrations.BasicTyped.Type,
+                BenchmarkRegistrations.BasicStreaming.Type,
+            ];
         if (
             !options.Official
             && options.Filter.StartsWith(VectorizationScenarios.Prefix, StringComparison.OrdinalIgnoreCase)
@@ -152,6 +158,7 @@ public static class CampaignCases
         var key = $"{scenario.Id}-{phase}-{api}-{size}";
         var consumption = phase switch
         {
+            "execution" when api == "Stream" => "Read each row once and consume every projected column.",
             "execution" => "Enumerate every row and consume typed projected values; dispose table results.",
             "diagnostic" => "Execute through the first reversed interval and construct its structured diagnostic.",
             "artifact-load" => "Load a prepared in-memory artifact and dispose the executable; no Run.",

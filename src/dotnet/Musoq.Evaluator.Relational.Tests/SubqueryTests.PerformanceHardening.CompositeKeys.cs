@@ -20,7 +20,7 @@ public partial class SubqueryTests
             + "            )"
         );
         var sources = CreateCompositeKeySources();
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
         var inspection = CompileSubqueryForInspection(query);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -44,7 +44,8 @@ public partial class SubqueryTests
             + "                  AND b.Population = a.Population\n"
             + "            )"
         );
-        var table = CreateAndRunVirtualMachine(query, CreateCompositeKeySources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateCompositeKeySources())
+            .RunTable(TestContext.CancellationToken);
         var inspection = CompileSubqueryForInspection(query);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));

@@ -30,7 +30,7 @@ public sealed partial class LibraryExecutionNativeRowQueryTests : GenericEntityT
     {
         var query = $"select s.Position as Position from #schema.first() s where {predicate} order by Position";
         using var compiled = CreateAndRunVirtualMachine<NativeKeyInput>(query, Rows());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)));
         var actual = table.Select(row => row.GetValue<int>(0)).ToArray();
         var expected =
@@ -46,7 +46,7 @@ public sealed partial class LibraryExecutionNativeRowQueryTests : GenericEntityT
             "select s.Number as Number, s.Text as Text, Count(s.Position) as Total "
             + "from #schema.first() s group by s.Number, s.Text";
         using var compiled = CreateAndRunVirtualMachine<NativeKeyInput>(query, Rows());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             table,
             ("Number", typeof(int?)),
@@ -78,7 +78,7 @@ public sealed partial class LibraryExecutionNativeRowQueryTests : GenericEntityT
         using var compiled = CreateAndRunVirtualMachine<NativeKeyInput>(query, Rows());
         for (var iteration = 0; iteration < 3; iteration++)
         {
-            using var table = compiled.Run(TestContext.CancellationToken);
+            using var table = compiled.RunTable(TestContext.CancellationToken);
             TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)));
             CollectionAssert.AreEqual(
                 new[] { 1, 2, 3, 4, 5, 6, 7 },
@@ -92,7 +92,7 @@ public sealed partial class LibraryExecutionNativeRowQueryTests : GenericEntityT
     public void NativeJoin_WhenCompositeKeysHaveDuplicates_ShouldReturnEveryMatchingOccurrence()
     {
         using var compiled = CreateAndRunVirtualMachine<NativeKeyInput>(CompositeJoinQuery, Rows());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             table,
             ("LeftPosition", typeof(int)),
@@ -111,7 +111,7 @@ public sealed partial class LibraryExecutionNativeRowQueryTests : GenericEntityT
             "select s.Number as Number, s.Text as Text from #schema.first() s "
             + "union select t.Number as Number, t.Text as Text from #schema.first() t";
         using var compiled = CreateAndRunVirtualMachine<NativeKeyInput>(query, Rows());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Number", typeof(int?)), ("Text", typeof(string)));
         var actual = table.Select(row => (row.GetValue<int?>(0), row.GetValue<string>(1))).ToArray();
         (int?, string?)[] expected = [(1, "A"), (2, "A"), (null, "A"), (1, "B"), (1, "a"), (null, null)];
@@ -124,7 +124,7 @@ public sealed partial class LibraryExecutionNativeRowQueryTests : GenericEntityT
     {
         const string query = "select p.Position as Position from #schema.first() p where p.Position = 1";
         using var compiled = CreateAndRunVirtualMachine<NativeKeyInput>(query, Rows());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)));
         var row = table.Single();
         row.AssignValue(0, 31);
@@ -170,7 +170,7 @@ public sealed partial class LibraryExecutionNativeRowQueryTests : GenericEntityT
     {
         const string query = "select s.Position as Position from #schema.first() s where s.Position = 1";
         using var compiled = CreateAndRunVirtualMachine<NativeKeyInput>(query, Rows());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)));
         var row = table.Single();
         var visitor = new NumericVisitor();
@@ -184,7 +184,7 @@ public sealed partial class LibraryExecutionNativeRowQueryTests : GenericEntityT
     {
         const string query = "select p.Payload.Value as Value from #schema.first() p";
         using var compiled = CreateAndRunVirtualMachine<OpaqueInput>(query, [new(new OpaquePayload("typed", 42))]);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(string)));
         Assert.AreEqual("typed", table.Single().GetValue<string>(0));
     }
@@ -209,7 +209,7 @@ public sealed partial class LibraryExecutionNativeRowQueryTests : GenericEntityT
         const string query = NativeSignalQuery;
         var inputs = NativeSignalRows();
         using var compiled = CreateAndRunVirtualMachine<NativeSignalInput>(query, inputs);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             table,
             ("Position", typeof(int)),
@@ -238,7 +238,7 @@ public sealed partial class LibraryExecutionNativeRowQueryTests : GenericEntityT
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(string)));
         Assert.AreEqual("typed scalar", table.Single().GetValue<string>(0));
     }
@@ -257,7 +257,7 @@ public sealed partial class LibraryExecutionNativeRowQueryTests : GenericEntityT
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(string)));
         Assert.AreEqual("typed apply", table.Single().GetValue<string>(0));
     }
@@ -294,7 +294,7 @@ public sealed partial class LibraryExecutionNativeRowQueryTests : GenericEntityT
             PayloadProvider(),
             LoggerResolver
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)), ("Value", typeof(decimal?)));
         var rows = table.ToArray();
         Assert.HasCount(2, rows);

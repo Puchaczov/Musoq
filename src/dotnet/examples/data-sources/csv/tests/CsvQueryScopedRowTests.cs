@@ -37,11 +37,11 @@ public sealed class CsvQueryScopedRowTests : CsvExampleTestBase
         var provider = new CsvSchemaProvider(recorder);
         var parameterizedQuery = $"param(path: string = {SqlString(path)}) {queryBody}";
         using var parameterized = Compile(parameterizedQuery, provider);
-        using var parameterizedTable = parameterized.Run();
+        using var parameterizedTable = parameterized.RunTable();
 
         var letQuery = $"let path: string = {SqlString(path)} {queryBody}";
         using var letCompiled = Compile(letQuery);
-        using var letTable = letCompiled.Run();
+        using var letTable = letCompiled.RunTable();
 
         Assert.AreEqual(2, parameterizedTable.Count);
         Assert.AreEqual(parameterizedTable.Count, letTable.Count);

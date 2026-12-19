@@ -56,7 +56,7 @@ ExecutionPlan [compiled]
         If [TRUE]
           AppendShape [result <- ResultShape0(EventId: g.Id, QueryId: q.Id)]
     SortOwnedBuffer [result by EventId ASC, QueryId ASC, stable sequence __musoqSequence]
-    ReturnDeferredTable [resultSorted: ResultShape0 from owned buffer result]
+    ReturnRows [resultSorted: ResultShape0 from owned buffer result]
 */
 
 // === Generated C# ===
@@ -77,7 +77,7 @@ namespace GeneratedSample_B33_PointInRange_BenchmarkTable
     using Musoq.Schema.DataSources;
     using System.Linq;
 
-    public sealed class CompiledQuery : BaseOperations, ITableRunnable, IContextTableRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable
+    public sealed class CompiledQuery : BaseOperations, IRowRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable
     {
         private static readonly IReadOnlyCollection<ISchemaColumn> __schemaColumns_compiled_g_0 = Array.AsReadOnly(new ISchemaColumn[] { new Column("Id", typeof(int), 0), new Column("EndTime", typeof(int), 1) });
         private static readonly IReadOnlyCollection<ISchemaColumn> __schemaColumns_compiled_q_1 = Array.AsReadOnly(new ISchemaColumn[] { new Column("Id", typeof(int), 0), new Column("StartTime", typeof(int), 1), new Column("EndTime", typeof(int), 2) });
@@ -94,19 +94,14 @@ namespace GeneratedSample_B33_PointInRange_BenchmarkTable
         public TypedParameterSnapshot TypedParameters { get; set; } = TypedParameterSnapshot.Empty;
         public IReadOnlyList<ScriptParameterDefinition> ParameterDefinitions { get; } = Array.Empty<ScriptParameterDefinition>();
         public IReadOnlyList<ScriptParameterContract> ParameterContracts { get; } = Array.Empty<ScriptParameterContract>();
+        public ResultColumns ResultColumns { get; } = new ResultColumns(__columns_compiled_result_2);
 
         public event QueryPhaseEventHandler PhaseChanged;
         public event DataSourceEventHandler DataSourceProgress;
         public event QueryProgressEventHandler QueryProgress;
-        public Table Run(CancellationToken token)
+        public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            var queryContext = new QueryRunContext(token, TypedParameters, PhaseChanged, DataSourceProgress, this, queryId: "compiled", provider: Provider, sourceRuntimeSettingsBySourceContextId: SourceRuntimeSettingsBySourceContextId, sourceRuntimeSettingDescriptionsBySourceContextId: SourceRuntimeSettingDescriptionsBySourceContextId, sourceExecutionPlans: SourceExecutionPlans, logger: Logger, queryProgress: QueryProgress);
-            return QueryRows.DeferredTable<ResultShape0>("resultSorted", __columns_compiled_result_2, (queryToken) => ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext), queryContext.CancellationToken);
-        }
-
-        public Table Run(QueryRunContext queryContext)
-        {
-            return QueryRows.DeferredTable<ResultShape0>("resultSorted", __columns_compiled_result_2, (queryToken) => ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext), queryContext.CancellationToken);
+            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
         }
 
         private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)

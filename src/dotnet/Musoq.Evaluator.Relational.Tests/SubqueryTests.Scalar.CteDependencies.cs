@@ -24,7 +24,7 @@ public partial class SubqueryTests
             new Dictionary<string, IEnumerable<BasicEntity>>(),
             new CompilationOptions(useCteParallelization: parallelCtes)
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1, 1L], [2, 3L], [2, 3L], [null, 0L]);
     }
 }

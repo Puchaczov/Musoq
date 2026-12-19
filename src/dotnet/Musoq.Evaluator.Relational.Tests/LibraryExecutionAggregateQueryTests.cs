@@ -49,7 +49,7 @@ public sealed partial class LibraryExecutionAggregateQueryTests : GenericEntityT
         const string query = "select Avg(Value) as Average, Avg(distinct Value) as UniqueAverage from #schema.first()";
         NumericValue<int>[] input = [new(int.MaxValue, int.MaxValue), new(int.MaxValue, int.MaxValue)];
         using var compiled = CreateAndRunVirtualMachine(query, input);
-        var result = compiled.Run(TestContext.CancellationToken);
+        var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(
@@ -74,8 +74,8 @@ public sealed partial class LibraryExecutionAggregateQueryTests : GenericEntityT
             LibraryExecutionFixture.CreateRows()
         );
 
-        AssertSeededGroups(compiled.Run(TestContext.CancellationToken));
-        AssertSeededGroups(compiled.Run(TestContext.CancellationToken));
+        AssertSeededGroups(compiled.RunTable(TestContext.CancellationToken));
+        AssertSeededGroups(compiled.RunTable(TestContext.CancellationToken));
     }
 
     [TestMethod]
@@ -83,7 +83,7 @@ public sealed partial class LibraryExecutionAggregateQueryTests : GenericEntityT
     {
         const string query = "select SeededTotal(Amount) as Total from #schema.first()";
         using var compiled = CreateAndRunVirtualMachine<LibraryExecutionEntity, LibraryExecutionLibrary>(query, []);
-        var result = compiled.Run(TestContext.CancellationToken);
+        var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(result, ("Total", typeof(decimal)));
@@ -102,7 +102,7 @@ public sealed partial class LibraryExecutionAggregateQueryTests : GenericEntityT
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        var result = compiled.Run(TestContext.CancellationToken);
+        var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(result, ("Total", typeof(decimal?)));
@@ -121,7 +121,7 @@ public sealed partial class LibraryExecutionAggregateQueryTests : GenericEntityT
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        var result = compiled.Run(TestContext.CancellationToken);
+        var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(result, ("Partition", typeof(string)), ("Positive", typeof(long)));
@@ -141,7 +141,7 @@ public sealed partial class LibraryExecutionAggregateQueryTests : GenericEntityT
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        var result = compiled.Run(TestContext.CancellationToken);
+        var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(
@@ -162,7 +162,7 @@ public sealed partial class LibraryExecutionAggregateQueryTests : GenericEntityT
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        var result = compiled.Run(TestContext.CancellationToken);
+        var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(
@@ -189,7 +189,7 @@ public sealed partial class LibraryExecutionAggregateQueryTests : GenericEntityT
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        var result = compiled.Run(TestContext.CancellationToken);
+        var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(
@@ -219,7 +219,7 @@ public sealed partial class LibraryExecutionAggregateQueryTests : GenericEntityT
             """;
         NumericValue<T>[] input = [new(T.One, T.One), new(T.CreateChecked(2), null)];
         using var compiled = CreateAndRunVirtualMachine(query, input);
-        var result = compiled.Run(TestContext.CancellationToken);
+        var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(
@@ -261,7 +261,7 @@ public sealed partial class LibraryExecutionAggregateQueryTests : GenericEntityT
             from #schema.first()
             """;
         using var compiled = CreateAndRunVirtualMachine(query, input);
-        var result = compiled.Run(TestContext.CancellationToken);
+        var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(

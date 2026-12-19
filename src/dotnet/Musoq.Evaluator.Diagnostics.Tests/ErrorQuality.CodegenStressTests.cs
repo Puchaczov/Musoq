@@ -50,7 +50,7 @@ select 1 from #A.Entities()";
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, table.Count);
     }
 
@@ -83,7 +83,7 @@ select 1 from #A.Entities()";
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, table.Count);
     }
 
@@ -116,7 +116,7 @@ select 1 from #A.Entities()";
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, table.Count);
     }
 
@@ -143,7 +143,7 @@ select 1 from #A.Entities()";
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, table.Count);
     }
 
@@ -170,7 +170,7 @@ select 1 from #A.Entities()";
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, table.Count);
     }
 
@@ -196,7 +196,7 @@ select 1 from #A.Entities()";
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, table.Count);
     }
 
@@ -222,7 +222,7 @@ select 1 from #A.Entities()";
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, table.Count);
     }
 
@@ -247,7 +247,7 @@ select 1 from #A.Entities()";
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, table.Count);
     }
 
@@ -327,7 +327,7 @@ select 1 from #A.Entities()";
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, table.Count);
     }
 
@@ -355,7 +355,7 @@ select 1 from #A.Entities()";
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, table.Count);
     }
 
@@ -380,7 +380,7 @@ select 1 from #A.Entities()";
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, table.Count);
     }
 
@@ -405,7 +405,7 @@ select 1 from #A.Entities()";
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, table.Count);
     }
 
@@ -430,7 +430,7 @@ select 1 from #A.Entities()";
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, table.Count);
     }
 
@@ -507,7 +507,7 @@ select s.Name from source s";
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, table.Count);
     }
 
@@ -532,7 +532,7 @@ select City, Count(1) as Cnt from #A.Entities() group by City";
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, table.Count);
     }
 
@@ -559,7 +559,7 @@ select a.Name, b.Name from #A.Entities() a inner join #B.Entities() b on a.City 
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(0, table.Count);
     }
 
@@ -585,7 +585,7 @@ select Name from #B.Entities()";
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, table.Count);
     }
 
@@ -609,7 +609,7 @@ select Name, Population from #A.Entities() order by Population desc skip 0 take 
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, table.Count);
     }
 
@@ -635,7 +635,7 @@ from #A.Entities()";
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, table.Count);
     }
 
@@ -659,7 +659,7 @@ select City, Count(1) as Cnt from #A.Entities() group by City having Count(1) > 
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, table.Count);
     }
 

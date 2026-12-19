@@ -116,7 +116,7 @@ internal sealed record TargetArtifactSemanticFacts
 
     public static TargetArtifactSemanticFacts Empty { get; } =
         new(
-            QueryResultMode.Table,
+            QueryResultMode.Rows,
             null,
             [],
             [],

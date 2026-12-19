@@ -99,7 +99,7 @@ ExecutionPlan [compiled]
     PhaseBoundary [Select]
     ForEach [finalGroup in groupsToFinalize]
       AppendShape [result <- ResultRow0(Busy: p.CoveredDuration(p.Occupied), ActiveProcesses: p.PeakConcurrency(p.Occupied))]
-    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]
+    ReturnRows [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -120,7 +120,7 @@ namespace GeneratedSample_B34_GroupedPeakConcurrency_BenchmarkTable
     using Musoq.Schema.DataSources;
     using System.Linq;
 
-    public sealed class CompiledQuery : BaseOperations, ITableRunnable, IContextTableRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable
+    public sealed class CompiledQuery : BaseOperations, IRowRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable
     {
         private static readonly IReadOnlyCollection<ISchemaColumn> __schemaColumns_compiled_q_0 = Array.AsReadOnly(new ISchemaColumn[] { new Column("ProcessId", typeof(int), 0), new Column("StartTime", typeof(int), 1), new Column("EndTime", typeof(int), 2) });
         private static readonly Column[] __columns_compiled_cte0_1 = new Column[]
@@ -141,19 +141,14 @@ namespace GeneratedSample_B34_GroupedPeakConcurrency_BenchmarkTable
         public TypedParameterSnapshot TypedParameters { get; set; } = TypedParameterSnapshot.Empty;
         public IReadOnlyList<ScriptParameterDefinition> ParameterDefinitions { get; } = Array.Empty<ScriptParameterDefinition>();
         public IReadOnlyList<ScriptParameterContract> ParameterContracts { get; } = Array.Empty<ScriptParameterContract>();
+        public ResultColumns ResultColumns { get; } = new ResultColumns(__columns_compiled_result_2);
 
         public event QueryPhaseEventHandler PhaseChanged;
         public event DataSourceEventHandler DataSourceProgress;
         public event QueryProgressEventHandler QueryProgress;
-        public Table Run(CancellationToken token)
+        public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            var queryContext = new QueryRunContext(token, TypedParameters, PhaseChanged, DataSourceProgress, this, queryId: "compiled", provider: Provider, sourceRuntimeSettingsBySourceContextId: SourceRuntimeSettingsBySourceContextId, sourceRuntimeSettingDescriptionsBySourceContextId: SourceRuntimeSettingDescriptionsBySourceContextId, sourceExecutionPlans: SourceExecutionPlans, logger: Logger, queryProgress: QueryProgress);
-            return QueryRows.DeferredTable<ResultRow0>("result", __columns_compiled_result_2, (queryToken) => ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext), queryContext.CancellationToken);
-        }
-
-        public Table Run(QueryRunContext queryContext)
-        {
-            return QueryRows.DeferredTable<ResultRow0>("result", __columns_compiled_result_2, (queryToken) => ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext), queryContext.CancellationToken);
+            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
         }
 
         private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
@@ -168,7 +163,6 @@ namespace GeneratedSample_B34_GroupedPeakConcurrency_BenchmarkTable
                 var _cteRowResults = new CteRowResults();
                 var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
                 ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
-                var __musoqFinalShapeRows = new List<ResultRow0>();
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 _cteRowResults.Slot0 = BuildCte0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, _cteRowResults);
                 var groupsToFinalize = new List<ResultAggregateGroup>();
@@ -196,15 +190,12 @@ namespace GeneratedSample_B34_GroupedPeakConcurrency_BenchmarkTable
                     Musoq.Plugins.CoveredDurationSetKernel<int, long, Musoq.Plugins.IntIntervalMeasure>.Set(ref group.__agg1, (Musoq.Plugins.IntervalSet<int>?)occupied1);
                 }
 
-                __musoqFinalShapeRows.EnsureCapacity(groupsToFinalize.Count);
                 OnPhaseChanged("compiled", QueryPhase.Select);
                 foreach (var finalGroup in groupsToFinalize)
                 {
                     token.ThrowIfCancellationRequested();
-                    __musoqFinalShapeRows.Add(new ResultRow0(Musoq.Plugins.CoveredDurationSetKernel<int, long, Musoq.Plugins.IntIntervalMeasure>.Get(in finalGroup.__agg1), Musoq.Plugins.PeakConcurrencySetKernel<int>.Get(in finalGroup.__agg0)));
+                    yield return new ResultRow0(Musoq.Plugins.CoveredDurationSetKernel<int, long, Musoq.Plugins.IntIntervalMeasure>.Get(in finalGroup.__agg1), Musoq.Plugins.PeakConcurrencySetKernel<int>.Get(in finalGroup.__agg0));
                 }
-
-                return __musoqFinalShapeRows;
             }
             finally
             {

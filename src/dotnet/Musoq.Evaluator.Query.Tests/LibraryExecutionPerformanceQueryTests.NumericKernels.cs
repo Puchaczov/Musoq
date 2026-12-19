@@ -54,7 +54,7 @@ public sealed partial class LibraryExecutionPerformanceQueryTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(table, ("Total", typeof(T?)));
         Assert.HasCount(1, rows);

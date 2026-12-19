@@ -51,7 +51,7 @@ ExecutionPlan [compiled]
       AppendRecord [resultOrderRecords <- ResultRow0WithSortKeys(Id: id, Larger: ApplyAll<GreaterThan>(r.Id)[Subquery0]())]
     OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by Id ASC]
     TransferOwnedRows [resultOrderRecords -> result: ResultRow0WithSortKeys]
-    ReturnDeferredTable [result: ResultRow0WithSortKeys from owned buffer resultOrderRecords]
+    ReturnRows [result: ResultRow0WithSortKeys from owned buffer resultOrderRecords]
 
   Subquery
 ExecutionPlan [Subquery0]
@@ -69,7 +69,7 @@ ExecutionPlan [Subquery0]
     PhaseBoundary [Select]
     ChunkedForEach [d in dRows]
       AppendShape [result <- Subquery0ResultRow0(Id: d.Id)]
-    ReturnDeferredTable [result: Subquery0ResultRow0 <- Subquery0ResultRow0]
+    ReturnRows [result: Subquery0ResultRow0 <- Subquery0ResultRow0]
 */
 
 // === Generated C# ===
@@ -90,7 +90,7 @@ namespace GeneratedSample_B12_Quantified_BenchmarkTable
     using Musoq.Schema.DataSources;
     using System.Linq;
 
-    public sealed class CompiledQuery : BaseOperations, ITableRunnable, IContextTableRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable
+    public sealed class CompiledQuery : BaseOperations, IRowRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable
     {
         private static readonly IReadOnlyCollection<ISchemaColumn> __schemaColumns_Subquery0_d_0 = Array.AsReadOnly(new ISchemaColumn[] { new Column("Id", typeof(int), 0) });
         private static readonly Column[] __columns_Subquery0_result_1 = new Column[]
@@ -111,19 +111,14 @@ namespace GeneratedSample_B12_Quantified_BenchmarkTable
         public TypedParameterSnapshot TypedParameters { get; set; } = TypedParameterSnapshot.Empty;
         public IReadOnlyList<ScriptParameterDefinition> ParameterDefinitions { get; } = Array.Empty<ScriptParameterDefinition>();
         public IReadOnlyList<ScriptParameterContract> ParameterContracts { get; } = Array.Empty<ScriptParameterContract>();
+        public ResultColumns ResultColumns { get; } = new ResultColumns(__columns_compiled_result_1);
 
         public event QueryPhaseEventHandler PhaseChanged;
         public event DataSourceEventHandler DataSourceProgress;
         public event QueryProgressEventHandler QueryProgress;
-        public Table Run(CancellationToken token)
+        public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            var queryContext = new QueryRunContext(token, TypedParameters, PhaseChanged, DataSourceProgress, this, queryId: "compiled", provider: Provider, sourceRuntimeSettingsBySourceContextId: SourceRuntimeSettingsBySourceContextId, sourceRuntimeSettingDescriptionsBySourceContextId: SourceRuntimeSettingDescriptionsBySourceContextId, sourceExecutionPlans: SourceExecutionPlans, logger: Logger, queryProgress: QueryProgress);
-            return QueryRows.DeferredTable<ResultRow0WithSortKeys>("result", __columns_compiled_result_1, (queryToken) => ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext), queryContext.CancellationToken);
-        }
-
-        public Table Run(QueryRunContext queryContext)
-        {
-            return QueryRows.DeferredTable<ResultRow0WithSortKeys>("result", __columns_compiled_result_1, (queryToken) => ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext), queryContext.CancellationToken);
+            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
         }
 
         private IEnumerable<ResultRow0WithSortKeys> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)

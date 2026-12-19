@@ -19,7 +19,7 @@ public sealed partial class Core025WindowTests : BasicEntityTestBase
             "select Name, Ntile(3) over (order by Name) as Bucket from values { (Name: 'A'), (Name: 'B'), (Name: 'C'), (Name: 'D'), (Name: 'E') } v order by Name";
 
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Bucket", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["A", 1L], ["B", 1L], ["C", 2L], ["D", 2L], ["E", 3L]);
@@ -48,7 +48,7 @@ public sealed partial class Core025WindowTests : BasicEntityTestBase
                     new BasicEntity("Diana") { Population = 300 }
                 )
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -109,7 +109,7 @@ public sealed partial class Core025WindowTests : BasicEntityTestBase
                     }
                 )
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
@@ -138,7 +138,7 @@ public sealed partial class Core025WindowTests : BasicEntityTestBase
                     new BasicEntity("Bob") { Population = 200 }
                 )
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

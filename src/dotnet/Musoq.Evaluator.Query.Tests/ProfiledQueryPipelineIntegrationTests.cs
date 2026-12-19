@@ -24,8 +24,8 @@ public sealed class ProfiledQueryPipelineIntegrationTests : BasicEntityTestBase
             CreateSingleSource(),
             TestCompilationOptions.WithInstrumentationMode(mode)
         );
-        using var regular = compiled.Run(TestContext.CancellationToken);
-        using var profiled = compiled.RunWithProfile(TestContext.CancellationToken).Result;
+        using var regular = compiled.RunTable(TestContext.CancellationToken);
+        using var profiled = compiled.RunWithProfile(TestContext.CancellationToken).Rows.ToTestTable();
 
         TableMaterializationTestHelper.AssertRowsUnordered(regular, [1, 1L], [2, 3L], [2, 3L], [null, 0L]);
         TableMaterializationTestHelper.AssertRowsUnordered(profiled, [1, 1L], [2, 3L], [2, 3L], [null, 0L]);
@@ -54,11 +54,12 @@ public sealed class ProfiledQueryPipelineIntegrationTests : BasicEntityTestBase
 
         var profileResult = vm.RunWithProfile(CancellationToken.None);
 
-        Assert.AreEqual(2, profileResult.Result.Count);
-        Assert.AreEqual("A", profileResult.Result[0].ReadValue(0));
-        Assert.AreEqual(10m, profileResult.Result[0].ReadValue(1));
-        Assert.AreEqual("C", profileResult.Result[1].ReadValue(0));
-        Assert.AreEqual(20m, profileResult.Result[1].ReadValue(1));
+        using var table = profileResult.Rows.ToTestTable();
+        Assert.AreEqual(2, table.Count);
+        Assert.AreEqual("A", table[0].ReadValue(0));
+        Assert.AreEqual(10m, table[0].ReadValue(1));
+        Assert.AreEqual("C", table[1].ReadValue(0));
+        Assert.AreEqual(20m, table[1].ReadValue(1));
 
         var source = profileResult.Profile.Sources.Single();
         Assert.AreEqual(3, source.RowsRead);
@@ -91,7 +92,7 @@ public sealed class ProfiledQueryPipelineIntegrationTests : BasicEntityTestBase
             new QueryProgressOptions { RowsPerUpdate = 1, MinimumInterval = TimeSpan.FromDays(1) }
         );
 
-        Assert.AreEqual(2, profileResult.Result.Count);
+        Assert.AreEqual(2, System.Linq.Enumerable.Count(profileResult.Rows));
         Assert.IsTrue(snapshots.Count > 0);
         Assert.IsTrue(snapshots[^1].IsFinal);
         Assert.AreEqual(2, snapshots[^1].QueryRowsProcessed);

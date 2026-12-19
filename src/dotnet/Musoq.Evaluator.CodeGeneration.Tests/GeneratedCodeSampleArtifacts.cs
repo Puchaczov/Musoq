@@ -196,8 +196,7 @@ internal static class GeneratedCodeSampleArtifacts
             options.UseCteSidecarIndexes,
             options.SourceRuntimeSettingsResolver,
             options.InstrumentationMode,
-            SnapshotMaxDegreeOfParallelism,
-            options.ForceTableResultMaterialization
+            SnapshotMaxDegreeOfParallelism
         )
             .WithLoopInvariantCodeMotion(options.UseLoopInvariantCodeMotion)
             .WithStabilityAwareScalarReuse(options.UseStabilityAwareScalarReuse)

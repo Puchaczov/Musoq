@@ -6,7 +6,7 @@ internal static class QueryMethodNameResolver
 {
     public static string Resolve(RenderContext context, string queryIdentifier)
     {
-        return context.ResultMode == QueryResultMode.Table && context.TableViaRowsResult == null
+        return context.ResultMode == QueryResultMode.Rows && context.TableViaRowsResult == null
             ? ResolveTable(context, queryIdentifier)
             : ResolveRows(context, queryIdentifier);
     }

@@ -28,7 +28,7 @@ public partial class SubqueryTests
         var ex = Assert.Throws<MusoqQueryException>(() =>
         {
             var vm = CreateAndRunVirtualMachine(query, sources);
-            vm.Run(TestContext.CancellationToken);
+            vm.RunTable(TestContext.CancellationToken);
         });
 
         Assert.AreEqual(DiagnosticCode.MQ3005_TypeMismatch, ex.PrimaryEnvelope.Code);
@@ -65,7 +65,7 @@ public partial class SubqueryTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["WARSAW"]);
@@ -96,7 +96,7 @@ public partial class SubqueryTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["WARSAW"]);
@@ -128,7 +128,7 @@ public partial class SubqueryTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["WARSAW"]);
@@ -158,7 +158,7 @@ public partial class SubqueryTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["BERLIN"]);
@@ -190,7 +190,7 @@ public partial class SubqueryTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["BERLIN"], ["PARIS"]);

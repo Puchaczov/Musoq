@@ -41,7 +41,7 @@ public sealed class ScriptVariableNumericExpressionTests : BasicEntityTestBase
     {
         var sql = $"let e: {type} = {expression}; select $e as E from values {{(I:1)}} v";
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [expected]);
     }
@@ -55,7 +55,7 @@ public sealed class ScriptVariableNumericExpressionTests : BasicEntityTestBase
     {
         var sql = $"{declarations} let e: bool = {expression}; select $e as E from values {{(I:1)}} v";
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [true]);
     }

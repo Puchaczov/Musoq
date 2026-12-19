@@ -24,7 +24,7 @@ public sealed partial class LibraryExecutionCoverageQueryTests
         using var compiled = CreateAndRunVirtualMachine(SetAggregateWindowQuery, input);
         for (var execution = 0; execution < 2; execution++)
         {
-            using var table = compiled.Run(TestContext.CancellationToken);
+            using var table = compiled.RunTable(TestContext.CancellationToken);
             TableMaterializationTestHelper.AssertColumns(
                 table,
                 ("Partition", typeof(int?)),

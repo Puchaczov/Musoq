@@ -17,7 +17,7 @@ public partial class SubqueryTests
             from values { (G:1) } a
             """;
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [expected]);
     }
 
@@ -32,7 +32,7 @@ public partial class SubqueryTests
             from values { (G:2) } a
             """;
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1L]);
     }
 
@@ -47,7 +47,7 @@ public partial class SubqueryTests
             ) else null end as N from values { (G:2) } a
             """;
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1L]);
     }
 
@@ -59,7 +59,7 @@ public partial class SubqueryTests
             from values { (K: 1), (K: 2) } a
             """;
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [true], [false]);
     }
 
@@ -73,7 +73,7 @@ public partial class SubqueryTests
             select 1 from v a where a.X {{comparison}} (select b.Y from v b)
             """;
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1]);
     }
 
@@ -87,7 +87,7 @@ public partial class SubqueryTests
             ) then 1 else 0 end as V from values { (N: 3) } a
             """;
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1]);
     }
 
@@ -101,7 +101,7 @@ public partial class SubqueryTests
     {
         var sql = $"select a.N > any ({first} union all {second} skip 1) as V from values {{ (N: 3) }} a";
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [true]);
     }
@@ -116,7 +116,7 @@ public partial class SubqueryTests
             ) then 1 else 0 end as V from values { (K: 1) } a
             """;
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1]);
     }
@@ -135,7 +135,7 @@ public partial class SubqueryTests
             ) then 1 else 0 end as V from values { (N:1) } a
             """;
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1]);
     }
 
@@ -147,7 +147,7 @@ public partial class SubqueryTests
     {
         var sql = $"select exists ({body}) as V from values {{ (N: 1) }} a";
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [expected]);
     }
@@ -160,7 +160,7 @@ public partial class SubqueryTests
             where a.K in (select Count(*) from values { (G: 1) } b where b.G = a.G)
             """;
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [0]);
     }

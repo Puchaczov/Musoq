@@ -17,7 +17,7 @@ public partial class SubqueryTests
         var query =
             $"\n            SELECT a.Name\n            FROM #A.entities() a\n            WHERE a.NullableValue {comparison} SOME (\n                SELECT b.NullableValue FROM #B.entities() b\n                WHERE b.Country = a.Country\n            )\n            ORDER BY a.Name";
         var table = CreateAndRunVirtualMachine(query, CreateQuantifiedBoundarySources())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ExpectedSomeRows(comparison));
@@ -105,7 +105,7 @@ public partial class SubqueryTests
             ],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -198,7 +198,7 @@ public partial class SubqueryTests
             ],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Empty"]);
@@ -237,7 +237,7 @@ public partial class SubqueryTests
             ],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Country", typeof(string)), ("Total", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["DE", 10m], ["PL", 100m]);
@@ -415,7 +415,7 @@ public partial class SubqueryTests
             },
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

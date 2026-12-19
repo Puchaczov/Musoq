@@ -24,7 +24,7 @@ public partial class ScriptParameterExecutionTests
         );
         Assert.AreEqual(2, Regex.Matches(code, @"PagingCountValidator\.Validate<int>").Count);
         using var query = CreateAndRunVirtualMachine(sql, CreateEnvironmentVariableSources());
-        Assert.AreEqual(1, query.Run(TestContext.CancellationToken).Count);
+        Assert.AreEqual(1, query.RunTable(TestContext.CancellationToken).Count);
         Assert.IsFalse(
             GeneratedExecutionIlInspection
                 .GetGeneratedComputeMethods(query)
@@ -45,7 +45,7 @@ public partial class ScriptParameterExecutionTests
             $"params(offset: int = 1, limit: int = 1) {sql}",
             CreateEnvironmentVariableSources()
         );
-        var table = query.Run(TestContext.CancellationToken);
+        var table = query.RunTable(TestContext.CancellationToken);
         Assert.AreEqual("KEY_2", table[0].ReadValue(0));
         Assert.AreEqual(2L, Convert.ToInt64(table[0].ReadValue(1)));
     }
@@ -90,6 +90,6 @@ public partial class ScriptParameterExecutionTests
             "params(offset: int = 1, limit: int = 2) select Key from #EnvironmentVariables.All() order by Key skip $offset take $limit",
             sources
         );
-        Assert.AreEqual(0, query.Run(TestContext.CancellationToken).Count);
+        Assert.AreEqual(0, query.RunTable(TestContext.CancellationToken).Count);
     }
 }

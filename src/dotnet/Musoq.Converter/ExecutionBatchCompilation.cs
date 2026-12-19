@@ -209,7 +209,6 @@ public static partial class InstanceCreator
         items.EmitPdb = false;
         items.EmitExecutionPlanText = false;
         items.CompilationOptions = request.CompilationOptions;
-        items.EnableContextualExecution = true;
 
         Build(items, CreateInspectionBuildChain(request.LoggerResolver));
         cancellationToken.ThrowIfCancellationRequested();
@@ -359,7 +358,7 @@ public static partial class InstanceCreator
     {
         foreach (var item in group)
         {
-            ITableRunnable? runnable = null;
+            IRowRunnable? runnable = null;
             CompiledQuery? compiledQuery = null;
             ExecutableQueryArtifact? artifact = null;
             try
@@ -382,7 +381,7 @@ public static partial class InstanceCreator
                     cancellationToken
                 );
                 var activator = ExecutionTargetCatalog.ResolveActivator(item.Items.ExecutionTarget);
-                runnable = activator.ActivateTable(
+                runnable = activator.ActivateRows(
                     artifact,
                     new QueryRuntimeBinding(
                         item.Items.SchemaProvider,

@@ -55,7 +55,7 @@ public class BugProbeComputedBitwiseTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count);
         // 0x02 = bit 1 only
@@ -105,7 +105,7 @@ public class BugProbeComputedBitwiseTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)0xA3, table[0].ReadValue(0));
@@ -147,7 +147,7 @@ public class BugProbeComputedBitwiseTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)0x34, table[0].ReadValue(0));

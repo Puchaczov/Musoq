@@ -44,7 +44,7 @@ public sealed class PartialInterpretationScalarSourceTests
             new TestsLoggerResolver(),
             options
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1]);
         Assert.IsFalse(
             GeneratedExecutionIlInspection

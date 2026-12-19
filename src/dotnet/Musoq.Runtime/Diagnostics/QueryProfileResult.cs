@@ -1,5 +1,24 @@
+using System.Collections.Generic;
 using Musoq.Runtime.Tables;
+using Musoq.Schema;
 
 namespace Musoq.Runtime.Diagnostics;
 
-public sealed record QueryProfileResult(Table Result, QueryProfileSnapshot Profile, string ProfileText);
+public sealed class QueryProfileResult : TypedQueryProfileResult<IReadOnlyRow>
+{
+    internal QueryProfileResult(
+        IReadOnlyList<ISchemaColumn> columns,
+        string? queryId,
+        Func<QueryProfileRecorder, IEnumerator<Row>> open,
+        bool emitTelemetry,
+        IDisposable? owned
+    )
+        : base(columns, queryId, open, static row => row, emitTelemetry, owned) { }
+
+    internal QueryProfileResult Drain()
+    {
+        using var reader = Rows.GetEnumerator();
+        while (reader.MoveNext()) { }
+        return this;
+    }
+}

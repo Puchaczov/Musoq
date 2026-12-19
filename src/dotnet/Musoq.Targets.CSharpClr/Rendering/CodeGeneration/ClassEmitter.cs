@@ -13,84 +13,10 @@ using Musoq.Schema;
 namespace Musoq.Targets.CSharpClr.Rendering.CodeGeneration;
 
 /// <summary>
-///     Emitter for generating the final C# class that implements ITableRunnable.
+///     Emitter for generating the final C# class that implements IRowRunnable.
 /// </summary>
 public static class ClassEmitter
 {
-    /// <summary>
-    ///     Creates the in-memory table results field declaration.
-    /// </summary>
-    /// <param name="tableCount">The number of in-memory tables.</param>
-    /// <returns>A field declaration for the _tableResults array.</returns>
-    public static FieldDeclarationSyntax CreateInMemoryTablesField(int tableCount)
-    {
-        ExpressionSyntax initializer;
-
-        if (tableCount == 0)
-        {
-            initializer = SyntaxFactory.InvocationExpression(
-                SyntaxFactory.MemberAccessExpression(
-                    SyntaxKind.SimpleMemberAccessExpression,
-                    SyntaxFactory.IdentifierName("Array"),
-                    SyntaxFactory
-                        .GenericName(SyntaxFactory.Identifier("Empty"))
-                        .WithTypeArgumentList(
-                            SyntaxFactory.TypeArgumentList(
-                                SyntaxFactory.SingletonSeparatedList<TypeSyntax>(
-                                    SyntaxFactory.IdentifierName(nameof(Table))
-                                )
-                            )
-                        )
-                )
-            );
-        }
-        else
-        {
-            initializer = SyntaxFactory.ArrayCreationExpression(
-                SyntaxFactory
-                    .ArrayType(SyntaxFactory.IdentifierName(nameof(Table)))
-                    .WithRankSpecifiers(
-                        SyntaxFactory.SingletonList(
-                            SyntaxFactory.ArrayRankSpecifier(
-                                SyntaxFactory.SingletonSeparatedList<ExpressionSyntax>(
-                                    SyntaxFactory.LiteralExpression(
-                                        SyntaxKind.NumericLiteralExpression,
-                                        SyntaxFactory.Literal(tableCount)
-                                    )
-                                )
-                            )
-                        )
-                    )
-            );
-        }
-
-        return SyntaxFactory
-            .FieldDeclaration(
-                SyntaxFactory
-                    .VariableDeclaration(
-                        SyntaxFactory
-                            .ArrayType(SyntaxFactory.IdentifierName(nameof(Table)))
-                            .WithRankSpecifiers(
-                                SyntaxFactory.SingletonList(
-                                    SyntaxFactory.ArrayRankSpecifier(
-                                        SyntaxFactory.SingletonSeparatedList<ExpressionSyntax>(
-                                            SyntaxFactory.OmittedArraySizeExpression()
-                                        )
-                                    )
-                                )
-                            )
-                    )
-                    .WithVariables(
-                        SyntaxFactory.SingletonSeparatedList(
-                            SyntaxFactory
-                                .VariableDeclarator(SyntaxFactory.Identifier("_tableResults"))
-                                .WithInitializer(SyntaxFactory.EqualsValueClause(initializer))
-                        )
-                    )
-            )
-            .WithModifiers(SyntaxFactory.TokenList(SyntaxFactory.Token(SyntaxKind.PrivateKeyword)));
-    }
-
     /// <summary>
     ///     Creates the CTE sidecar index results field declaration.
     /// </summary>
@@ -172,8 +98,6 @@ public static class ClassEmitter
         string className,
         IList<SyntaxNode> members,
         bool implementsProfiledRunnable = false,
-        bool implementsContextualRunnable = false,
-        bool implementsContextualProfiledRunnable = false,
         bool isMetadataOnly = false
     )
     {
@@ -182,20 +106,14 @@ public static class ClassEmitter
         var baseTypes = new List<SyntaxNode>
         {
             SyntaxFactory.IdentifierName(nameof(BaseOperations)),
-            SyntaxFactory.IdentifierName(nameof(ITableRunnable)),
+            SyntaxFactory.IdentifierName(nameof(IRowRunnable)),
             SyntaxFactory.IdentifierName(nameof(IQueryProgressSource)),
             SyntaxFactory.IdentifierName(nameof(IParameterizedRunnable)),
             SyntaxFactory.IdentifierName(nameof(ITypedParameterizedRunnable)),
         };
 
-        if (implementsContextualRunnable)
-            baseTypes.Insert(2, SyntaxFactory.IdentifierName(nameof(IContextTableRunnable)));
-
         if (implementsProfiledRunnable)
             baseTypes.Add(SyntaxFactory.IdentifierName(nameof(IProfiledRunnable)));
-
-        if (implementsContextualProfiledRunnable)
-            baseTypes.Add(SyntaxFactory.IdentifierName(nameof(IContextProfiledRunnable)));
 
         if (isMetadataOnly)
             baseTypes.Add(SyntaxFactory.IdentifierName(nameof(IMetadataOnlyRunnable)));
@@ -396,383 +314,111 @@ public static class ClassEmitter
             );
     }
 
-    /// <summary>
-    ///     Adds the standard table runnable members (properties and Run method).
-    /// </summary>
-    public static void AddRunnableMembers(
+    internal static void AddRowRunnableMembers(
         IList<SyntaxNode> members,
-        string methodCallExpression,
-        IReadOnlyList<ScriptParameterDefinition>? parameterDefinitions = null,
-        string? contextMethodCallExpression = null,
-        bool enableContextualExecution = false
+        IReadOnlyList<ScriptParameterDefinition> parameterDefinitions,
+        string computeMethodName,
+        TableViaRowsResultInfo? result,
+        string? profileMethod
     )
     {
-        ArgumentNullException.ThrowIfNull(members);
-        var method = MethodDeclarationHelper.CreateRunMethod(methodCallExpression);
-        AddRunnableMembersCore(members, method, parameterDefinitions);
-        if (enableContextualExecution && contextMethodCallExpression != null)
-            members.Add(
-                MethodDeclarationHelper.CreateContextRunMethodWithBody(
-                    SyntaxFactory.Block(SyntaxFactory.ParseStatement($"return {contextMethodCallExpression};"))
-                )
-            );
-    }
-
-    public static void AddProfiledRunnableMembers(
-        IList<SyntaxNode> members,
-        string methodCallExpression,
-        string profiledMethodCallExpression,
-        IReadOnlyList<ScriptParameterDefinition>? parameterDefinitions = null,
-        string? contextMethodCallExpression = null,
-        bool enableContextualExecution = false,
-        string? contextProfiledMethodCallExpression = null
-    )
-    {
-        ArgumentNullException.ThrowIfNull(members);
-        var method = MethodDeclarationHelper.CreateRunMethod(methodCallExpression);
-        AddRunnableMembersCore(members, method, parameterDefinitions);
-        if (enableContextualExecution && contextMethodCallExpression != null)
-            members.Add(
-                MethodDeclarationHelper.CreateContextRunMethodWithBody(
-                    SyntaxFactory.Block(SyntaxFactory.ParseStatement($"return {contextMethodCallExpression};"))
-                )
-            );
-        members.Add(MethodDeclarationHelper.CreateProfiledRunMethod(profiledMethodCallExpression));
-        if (enableContextualExecution && contextProfiledMethodCallExpression != null)
+        AddRunnableMembersCore(members, [], parameterDefinitions);
+        if (result != null)
+        {
+            AddStreamMembers(members, computeMethodName, result);
+            if (profileMethod == null)
+                return;
+            members.Add(SyntaxFactory.ParseMemberDeclaration("public ResultColumns ProfileColumns => ResultColumns;")!);
             members.Add(
                 MethodDeclarationHelper.CreateContextProfiledRunMethodWithBody(
-                    SyntaxFactory.Block(SyntaxFactory.ParseStatement($"return {contextProfiledMethodCallExpression};"))
-                )
-            );
-    }
-
-    /// <summary>
-    ///     Adds the standard table runnable members (properties and Run method) with a custom run body.
-    /// </summary>
-    public static void AddRunnableMembers(
-        IList<SyntaxNode> members,
-        BlockSyntax runBody,
-        IReadOnlyList<ScriptParameterDefinition>? parameterDefinitions = null
-    )
-    {
-        ArgumentNullException.ThrowIfNull(members);
-        var method = MethodDeclarationHelper.CreateRunMethodWithBody(runBody);
-        AddRunnableMembersCore(members, method, parameterDefinitions);
-    }
-
-    public static void AddTableViaRowsRunnableMembers(
-        IList<SyntaxNode> members,
-        string rowsMethodName,
-        TableViaRowsResultInfo resultInfo,
-        IReadOnlyList<ScriptParameterDefinition>? parameterDefinitions = null,
-        bool useLifecycleWrapper = true,
-        bool forceTableResultMaterialization = false,
-        bool enableContextualExecution = false
-    )
-    {
-        ArgumentNullException.ThrowIfNull(members);
-        ArgumentException.ThrowIfNullOrWhiteSpace(rowsMethodName);
-        ArgumentNullException.ThrowIfNull(resultInfo);
-
-        var method = MethodDeclarationHelper.CreateRunMethodWithBody(
-            CreateTableViaRowsRunBody(
-                rowsMethodName,
-                resultInfo,
-                null,
-                forceTableResultMaterialization,
-                useContext: enableContextualExecution,
-                createContext: enableContextualExecution
-            )
-        );
-
-        AddRunnableMembersCore(members, method, parameterDefinitions);
-        if (enableContextualExecution)
-            members.Add(
-                MethodDeclarationHelper.CreateContextRunMethodWithBody(
-                    CreateTableViaRowsRunBody(
-                        rowsMethodName,
-                        resultInfo,
-                        null,
-                        forceTableResultMaterialization,
-                        useContext: true,
-                        createContext: false
-                    )
-                )
-            );
-    }
-
-    public static void AddProfiledTableViaRowsRunnableMembers(
-        IList<SyntaxNode> members,
-        string rowsMethodName,
-        string profiledRowsMethodName,
-        TableViaRowsResultInfo resultInfo,
-        IReadOnlyList<ScriptParameterDefinition>? parameterDefinitions = null,
-        bool forceTableResultMaterialization = false,
-        bool enableContextualExecution = false
-    )
-    {
-        ArgumentNullException.ThrowIfNull(members);
-        ArgumentException.ThrowIfNullOrWhiteSpace(rowsMethodName);
-        ArgumentNullException.ThrowIfNull(resultInfo);
-
-        var method = MethodDeclarationHelper.CreateRunMethodWithBody(
-            CreateTableViaRowsRunBody(
-                rowsMethodName,
-                resultInfo,
-                null,
-                forceTableResultMaterialization,
-                useContext: enableContextualExecution,
-                createContext: enableContextualExecution
-            )
-        );
-        AddRunnableMembersCore(members, method, parameterDefinitions);
-        if (enableContextualExecution)
-            members.Add(
-                MethodDeclarationHelper.CreateContextRunMethodWithBody(
-                    CreateTableViaRowsRunBody(
-                        rowsMethodName,
-                        resultInfo,
-                        null,
-                        forceTableResultMaterialization,
-                        useContext: true,
-                        createContext: false
-                    )
-                )
-            );
-
-        members.Add(
-            CreateProfiledTableViaRowsRunMethod(
-                profiledRowsMethodName,
-                resultInfo,
-                forceTableResultMaterialization,
-                useContext: enableContextualExecution,
-                createContext: enableContextualExecution,
-                methodUsesContext: false
-            )
-        );
-        if (enableContextualExecution)
-            members.Add(
-                CreateProfiledTableViaRowsRunMethod(
-                    profiledRowsMethodName,
-                    resultInfo,
-                    forceTableResultMaterialization,
-                    useContext: true,
-                    createContext: false,
-                    methodUsesContext: true
-                )
-            );
-    }
-
-    private static MethodDeclarationSyntax CreateProfiledTableViaRowsRunMethod(
-        string rowsMethodName,
-        TableViaRowsResultInfo resultInfo,
-        bool forceTableResultMaterialization,
-        bool useContext,
-        bool createContext,
-        bool methodUsesContext
-    )
-    {
-        var statements = new List<StatementSyntax>
-        {
-            SyntaxFactory.ParseStatement("ArgumentNullException.ThrowIfNull(profileRecorder);"),
-        };
-        statements.AddRange(
-            CreateTableViaRowsRunBody(
-                rowsMethodName,
-                resultInfo,
-                SyntaxFactory.IdentifierName("profileRecorder"),
-                forceTableResultMaterialization,
-                useContext,
-                createContext
-            ).Statements
-        );
-
-        var parameterList = methodUsesContext
-            ? SyntaxFactory.ParameterList(
-                SyntaxFactory.SeparatedList([
-                    SyntaxFactory
-                        .Parameter(SyntaxFactory.Identifier("queryContext"))
-                        .WithType(SyntaxFactory.IdentifierName(nameof(QueryRunContext))),
-                    SyntaxFactory
-                        .Parameter(SyntaxFactory.Identifier("profileRecorder"))
-                        .WithType(SyntaxFactory.IdentifierName("QueryProfileRecorder")),
-                ])
-            )
-            : SyntaxFactory.ParameterList(
-                SyntaxFactory.SeparatedList([
-                    SyntaxFactory
-                        .Parameter(SyntaxFactory.Identifier("token"))
-                        .WithType(SyntaxFactory.IdentifierName(nameof(CancellationToken))),
-                    SyntaxFactory
-                        .Parameter(SyntaxFactory.Identifier("profileRecorder"))
-                        .WithType(SyntaxFactory.IdentifierName("QueryProfileRecorder")),
-                ])
-            );
-
-        return SyntaxFactory
-            .MethodDeclaration(
-                SyntaxFactory.IdentifierName(nameof(Table)),
-                SyntaxFactory.Identifier(nameof(IProfiledRunnable.RunWithProfile))
-            )
-            .WithModifiers(SyntaxFactory.TokenList(SyntaxFactory.Token(SyntaxKind.PublicKeyword)))
-            .WithParameterList(parameterList)
-            .WithBody(SyntaxFactory.Block(statements));
-    }
-
-    private static BlockSyntax CreateTableViaRowsRunBody(
-        string rowsMethodName,
-        TableViaRowsResultInfo resultInfo,
-        ExpressionSyntax? profileRecorderArgument,
-        bool forceTableResultMaterialization,
-        bool useContext,
-        bool createContext
-    )
-    {
-        var tableExpression = CreateDeferredTableExpression(
-            rowsMethodName,
-            resultInfo,
-            profileRecorderArgument,
-            useContext
-        );
-        var statements = new List<StatementSyntax>();
-        if (createContext)
-        {
-            statements.Add(
-                SyntaxFactory.ParseStatement(
-                    "var queryContext = new QueryRunContext(token, TypedParameters, PhaseChanged, DataSourceProgress, this, queryId: \"compiled\", provider: Provider, sourceRuntimeSettingsBySourceContextId: SourceRuntimeSettingsBySourceContextId, sourceRuntimeSettingDescriptionsBySourceContextId: SourceRuntimeSettingDescriptionsBySourceContextId, sourceExecutionPlans: SourceExecutionPlans, logger: Logger, queryProgress: QueryProgress);"
-                )
-            );
-        }
-
-        if (!forceTableResultMaterialization)
-        {
-            statements.Add(SyntaxFactory.ReturnStatement(tableExpression));
-            return SyntaxFactory.Block(statements);
-        }
-
-        const string materializedTableName = "__musoqMaterializedTable";
-        statements.Add(
-            SyntaxFactory.LocalDeclarationStatement(
-                SyntaxFactory
-                    .VariableDeclaration(SyntaxFactory.IdentifierName("var"))
-                    .WithVariables(
-                        SyntaxFactory.SingletonSeparatedList(
-                            SyntaxFactory
-                                .VariableDeclarator(SyntaxFactory.Identifier(materializedTableName))
-                                .WithInitializer(SyntaxFactory.EqualsValueClause(tableExpression))
+                    SyntaxFactory.Block(
+                        SyntaxFactory.ParseStatement("ArgumentNullException.ThrowIfNull(profileRecorder);"),
+                        SyntaxFactory.ReturnStatement(
+                            CreateRowsCall(profileMethod, SyntaxFactory.IdentifierName("profileRecorder"))
                         )
                     )
+                )
+            );
+            return;
+        }
+        members.Add(
+            SyntaxFactory.ParseMemberDeclaration("public ResultColumns ResultColumns { get; } = new ResultColumns();")!
+        );
+        members.Add(
+            SyntaxFactory.ParseMemberDeclaration(
+                $"public IQueryResult<Row> Describe(QueryRunContext queryContext) => {computeMethodName}(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext.CancellationToken);"
+            )!
+        );
+        members.Add(
+            SyntaxFactory.ParseMemberDeclaration(
+                "public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext) => Describe(queryContext);"
+            )!
+        );
+        if (profileMethod == null)
+            return;
+        members.Add(SyntaxFactory.ParseMemberDeclaration("public ResultColumns ProfileColumns => ResultColumns;")!);
+        members.Add(
+            MethodDeclarationHelper.CreateProfiledRunMethod(
+                $"{profileMethod}(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext.CancellationToken, profileRecorder)"
             )
         );
-        statements.Add(SyntaxFactory.ParseStatement($"_ = {materializedTableName}.Count;"));
-        statements.Add(SyntaxFactory.ReturnStatement(SyntaxFactory.IdentifierName(materializedTableName)));
-        return SyntaxFactory.Block(statements);
     }
 
-    private static InvocationExpressionSyntax CreateDeferredTableExpression(
+    internal static void AddStreamMembers(
+        IList<SyntaxNode> members,
         string rowsMethodName,
-        TableViaRowsResultInfo resultInfo,
-        ExpressionSyntax? profileRecorderArgument,
-        bool useContext
+        TableViaRowsResultInfo result
     )
     {
-        ExpressionSyntax columns =
-            resultInfo.ColumnsFieldName != null
-                ? SyntaxFactory.IdentifierName(resultInfo.ColumnsFieldName)
-                : LegacyCodeGenerationSyntaxFactory.CreateArrayCreation(
-                    nameof(Column),
-                    resultInfo.Columns.Select(LegacyCodeGenerationSyntaxFactory.CreateColumnCreation)
-                );
+        var columns = CreateResultColumns(result);
+        members.Add(
+            SyntaxFactory.ParseMemberDeclaration(
+                $"public ResultColumns ResultColumns {{ get; }} = new ResultColumns({columns.NormalizeWhitespace()});"
+            )!
+        );
+        var call = CreateRowsCall(rowsMethodName, null);
+        members.Add(
+            SyntaxFactory
+                .MethodDeclaration(SyntaxFactory.ParseTypeName("IEnumerable<IReadOnlyRow>"), "Stream")
+                .AddModifiers(SyntaxFactory.Token(SyntaxKind.PublicKeyword))
+                .AddParameterListParameters(
+                    SyntaxFactory
+                        .Parameter(SyntaxFactory.Identifier("queryContext"))
+                        .WithType(SyntaxFactory.IdentifierName(nameof(QueryRunContext)))
+                )
+                .WithBody(SyntaxFactory.Block(SyntaxFactory.ReturnStatement(call)))
+        );
+    }
+
+    internal static ExpressionSyntax CreateResultColumns(TableViaRowsResultInfo resultInfo) =>
+        resultInfo.ColumnsFieldName != null
+            ? SyntaxFactory.IdentifierName(resultInfo.ColumnsFieldName)
+            : LegacyCodeGenerationSyntaxFactory.CreateArrayCreation(
+                nameof(Column),
+                resultInfo.Columns.Select(LegacyCodeGenerationSyntaxFactory.CreateColumnCreation)
+            );
+
+    private static InvocationExpressionSyntax CreateRowsCall(
+        string rowsMethodName,
+        ExpressionSyntax? profileRecorderArgument
+    )
+    {
         var rowsArguments = new List<ArgumentSyntax>
         {
+            SyntaxFactory.Argument(SyntaxFactory.ParseExpression("queryContext.Provider!")),
             SyntaxFactory.Argument(
-                useContext
-                    ? SyntaxFactory.ParseExpression("queryContext.Provider!")
-                    : SyntaxFactory.IdentifierName(nameof(IQueryRunnable.Provider))
+                SyntaxFactory.ParseExpression("queryContext.SourceRuntimeSettingsBySourceContextId")
             ),
-            SyntaxFactory.Argument(
-                useContext
-                    ? SyntaxFactory.MemberAccessExpression(
-                        SyntaxKind.SimpleMemberAccessExpression,
-                        SyntaxFactory.IdentifierName("queryContext"),
-                        SyntaxFactory.IdentifierName(nameof(QueryRunContext.SourceRuntimeSettingsBySourceContextId))
-                    )
-                    : SyntaxFactory.IdentifierName(nameof(IQueryRunnable.SourceRuntimeSettingsBySourceContextId))
-            ),
-            SyntaxFactory.Argument(
-                useContext
-                    ? SyntaxFactory.MemberAccessExpression(
-                        SyntaxKind.SimpleMemberAccessExpression,
-                        SyntaxFactory.IdentifierName("queryContext"),
-                        SyntaxFactory.IdentifierName(nameof(QueryRunContext.SourceExecutionPlans))
-                    )
-                    : SyntaxFactory.IdentifierName(nameof(IQueryRunnable.SourceExecutionPlans))
-            ),
-            SyntaxFactory.Argument(
-                useContext
-                    ? SyntaxFactory.ParseExpression("queryContext.Logger!")
-                    : SyntaxFactory.IdentifierName(nameof(IQueryRunnable.Logger))
-            ),
-            SyntaxFactory.Argument(
-                useContext ? SyntaxFactory.IdentifierName("queryContext") : SyntaxFactory.IdentifierName("queryToken")
-            ),
+            SyntaxFactory.Argument(SyntaxFactory.ParseExpression("queryContext.SourceExecutionPlans")),
+            SyntaxFactory.Argument(SyntaxFactory.ParseExpression("queryContext.Logger!")),
+            SyntaxFactory.Argument(SyntaxFactory.IdentifierName("queryContext")),
         };
         if (profileRecorderArgument != null)
             rowsArguments.Add(SyntaxFactory.Argument(profileRecorderArgument));
 
-        var rowsCall = SyntaxFactory
+        return SyntaxFactory
             .InvocationExpression(SyntaxFactory.IdentifierName(rowsMethodName))
             .WithArgumentList(SyntaxFactory.ArgumentList(SyntaxFactory.SeparatedList(rowsArguments)));
-        var rowsFactory = SyntaxFactory
-            .ParenthesizedLambdaExpression()
-            .WithParameterList(
-                SyntaxFactory.ParameterList(
-                    SyntaxFactory.SingletonSeparatedList(
-                        SyntaxFactory.Parameter(SyntaxFactory.Identifier("queryToken"))
-                    )
-                )
-            )
-            .WithExpressionBody(rowsCall);
-
-        return SyntaxFactory
-            .InvocationExpression(
-                SyntaxFactory.MemberAccessExpression(
-                    SyntaxKind.SimpleMemberAccessExpression,
-                    SyntaxFactory.IdentifierName(nameof(QueryRows)),
-                    SyntaxFactory
-                        .GenericName(nameof(QueryRows.DeferredTable))
-                        .WithTypeArgumentList(
-                            SyntaxFactory.TypeArgumentList(
-                                SyntaxFactory.SingletonSeparatedList<TypeSyntax>(
-                                    SyntaxFactory.ParseTypeName(resultInfo.RowTypeName)
-                                )
-                            )
-                        )
-                )
-            )
-            .WithArgumentList(
-                SyntaxFactory.ArgumentList(
-                    SyntaxFactory.SeparatedList([
-                        SyntaxFactory.Argument(
-                            SyntaxFactory.LiteralExpression(
-                                SyntaxKind.StringLiteralExpression,
-                                SyntaxFactory.Literal(resultInfo.TableName)
-                            )
-                        ),
-                        SyntaxFactory.Argument(columns),
-                        SyntaxFactory.Argument(rowsFactory),
-                        SyntaxFactory.Argument(
-                            useContext
-                                ? SyntaxFactory.MemberAccessExpression(
-                                    SyntaxKind.SimpleMemberAccessExpression,
-                                    SyntaxFactory.IdentifierName("queryContext"),
-                                    SyntaxFactory.IdentifierName(nameof(QueryRunContext.CancellationToken))
-                                )
-                                : SyntaxFactory.IdentifierName("token")
-                        ),
-                    ])
-                )
-            );
     }
 
     public static void AddTypedRunnableMembers(
@@ -937,15 +583,6 @@ public static class ClassEmitter
         var runTokenMethod = MethodDeclarationHelper.CreateTypedRunTokenShim(outputType);
 
         AddRunnableMembersCore(members, [runOptionsMethod, runTokenMethod], parameterDefinitions);
-    }
-
-    private static void AddRunnableMembersCore(
-        IList<SyntaxNode> members,
-        MethodDeclarationSyntax runMethod,
-        IReadOnlyList<ScriptParameterDefinition>? parameterDefinitions
-    )
-    {
-        AddRunnableMembersCore(members, [runMethod], parameterDefinitions);
     }
 
     private static void AddRunnableMembersCore(

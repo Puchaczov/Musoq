@@ -26,23 +26,11 @@ public sealed partial class ExecutionCSharpRenderer
 
         if (TryGetTypedRowBufferShape(createTable.Table.Name, context, out var rowShape))
         {
-            yield return CreateTypedRowBufferDeclaration(createTable, rowShape, context);
+            yield return CreateTypedRowBufferDeclaration(createTable, rowShape.TypeName, context);
             yield break;
         }
 
-        var metadata = ResolveTableColumnMetadata(createTable);
-        ExpressionSyntax columns = TryGetStaticMetadataFieldName(metadata, context, out var fieldName)
-            ? SyntaxFactory.IdentifierName(fieldName)
-            : CreateColumnArrayCreation(metadata.Fields);
-        var tableCreation = CreateObjectCreation("Table", CreateStringLiteral(createTable.Table.Name), columns);
-
-        yield return CreateLocalDeclaration(SyntaxFactory.IdentifierName("var"), createTable.Table.Name, tableCreation);
-
-        if (createTable.CapacityHint is not null)
-            yield return CreateEnsureCapacityStatement(
-                createTable.Table.Name,
-                RenderCapacityHint(createTable.CapacityHint, context)
-            );
+        yield return CreateTypedRowBufferDeclaration(createTable, nameof(Musoq.Runtime.Tables.Row), context);
     }
 
     private LocalDeclarationStatementSyntax CreateColumnarBufferDeclaration(
@@ -81,11 +69,11 @@ public sealed partial class ExecutionCSharpRenderer
 
     private LocalDeclarationStatementSyntax CreateTypedRowBufferDeclaration(
         ExecutionCreateTable createTable,
-        GeneratedRowShape rowShape,
+        string rowTypeName,
         ExecutionRenderContext context
     )
     {
-        var listType = CreateListTypeSyntax(rowShape.TypeName);
+        var listType = CreateListTypeSyntax(rowTypeName);
         var arguments =
             createTable.CapacityHint == null
                 ? SyntaxFactory.ArgumentList()

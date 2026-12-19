@@ -23,7 +23,7 @@ internal sealed class PortableSubsetRenderedQueryFinalizer : IRenderedQueryFinal
         var export = TargetExportArtifact.Create(
             TargetId,
             sourceFiles: [new TargetExportSourceFile("program.musoq-portable", "musoq-portable-subset", manifest)],
-            entrypoints: [new TargetRuntimeEntrypoint("run", TargetRuntimeEntrypointKind.TableQuery, "run")],
+            entrypoints: [new TargetRuntimeEntrypoint("run", TargetRuntimeEntrypointKind.RowQuery, "run")],
             runtimeServices: runtimeServices,
             hostAbiInventory: portable.HostAbiInventory,
             diagnosticsMetadata: new Dictionary<string, string>(StringComparer.Ordinal)

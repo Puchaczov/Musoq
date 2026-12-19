@@ -18,7 +18,7 @@ public partial class SubqueryTests
             + "            FROM #A.entities() a"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
@@ -42,7 +42,7 @@ public partial class SubqueryTests
             + "            FROM #A.entities() a"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,

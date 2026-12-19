@@ -77,7 +77,7 @@ public partial class CrossApplyUnusedAliasTests : GenericEntityTestBase
                 source.Filter(f => (string)f.Country == RequireParameter<string>(parameters, 0)).ToArray()
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["City1"], ["City1"], ["City2"], ["City2"], ["City3"]);
@@ -123,7 +123,7 @@ public partial class CrossApplyUnusedAliasTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource, secondSource, thirdSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Money", typeof(decimal)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["City1", 1000m]);
@@ -145,7 +145,7 @@ public partial class CrossApplyUnusedAliasTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["City1"], ["City1"], ["City1"], ["City2"], ["City2"]);
@@ -213,7 +213,7 @@ public partial class CrossApplyUnusedAliasTests : GenericEntityTestBase
                 source.Filter(f => (string)f.Country == RequireParameter<string>(parameters, 0)).ToArray()
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["City1"], ["City2"]);
@@ -258,7 +258,7 @@ public partial class CrossApplyUnusedAliasTests : GenericEntityTestBase
                 source.Filter(f => (string)f.Country == RequireParameter<string>(parameters, 0)).ToArray()
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Money", typeof(decimal)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1000m]);
@@ -303,7 +303,7 @@ public partial class CrossApplyUnusedAliasTests : GenericEntityTestBase
                 source.Filter(f => (string)f.Country == RequireParameter<string>(parameters, 0)).ToArray()
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1]);
@@ -354,7 +354,7 @@ public partial class CrossApplyUnusedAliasTests : GenericEntityTestBase
                 source.Filter(f => (string)f.Country == RequireParameter<string>(parameters, 0)).ToArray()
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["City1"]);
@@ -384,7 +384,7 @@ public partial class CrossApplyUnusedAliasTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["City1,City2"], ["City1,City2"]);
@@ -408,7 +408,7 @@ public partial class CrossApplyUnusedAliasTests : GenericEntityTestBase
 
         var firstSource = new EmptySourceEntity[1] { new() };
         var vm = CreateAndRunVirtualMachine(query, firstSource);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Text", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["hello world"], ["hello world"]);
@@ -453,7 +453,7 @@ public partial class CrossApplyUnusedAliasTests : GenericEntityTestBase
                 source.Filter(f => (string)f.Country == RequireParameter<string>(parameters, 0)).ToArray()
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -509,7 +509,7 @@ public partial class CrossApplyUnusedAliasTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource, secondSource, thirdSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Money", typeof(decimal)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["City1", 5000m]);
@@ -559,7 +559,7 @@ public partial class CrossApplyUnusedAliasTests : GenericEntityTestBase
                 source.Filter(f => (string)f.Country == RequireParameter<string>(parameters, 0)).ToArray()
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["City1"]);
@@ -610,7 +610,7 @@ public partial class CrossApplyUnusedAliasTests : GenericEntityTestBase
                 source.Filter(f => (string)f.Country == RequireParameter<string>(parameters, 0)).ToArray()
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["City1"], ["City2"]);
@@ -666,7 +666,7 @@ public partial class CrossApplyUnusedAliasTests : GenericEntityTestBase
                 source.Filter(f => (string)f.Country == RequireParameter<string>(parameters, 0)).ToArray()
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Cnt", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["City1", 2L]);
@@ -693,7 +693,7 @@ public partial class CrossApplyUnusedAliasTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["City1"], ["City1"], ["City1"]);

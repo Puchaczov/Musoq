@@ -15,7 +15,7 @@ public partial class BinaryOrTextualCoreBinaryTests
         const string query =
             "binary Utf8ComputedPacket { PayloadLength: byte, Payload: byte[PayloadLength], Text: string[4] utf8, TextCopy: (Text), Tail: byte }; select p.Text as Text, p.TextCopy as TextCopy, p.Tail as Tail from #test.bytes() b cross apply Interpret<Utf8ComputedPacket>(b.Content) p";
         using var compiled = CompileComputedStringCopy(query);
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             result,
@@ -35,7 +35,7 @@ public partial class BinaryOrTextualCoreBinaryTests
         const string query =
             "binary CopyPacket { PayloadLength: byte, Payload: byte[PayloadLength], Text: string[4] utf8, TextCopy: (Text), TextChain: (TextCopy), Tail: byte, TailCopy: (Tail), TailChain: (TailCopy) }; select p.TextChain as Text, p.TailCopy as TailCopy, p.TailChain as TailChain from #test.bytes() b cross apply Interpret<CopyPacket>(b.Content) p";
         using var compiled = CompileComputedStringCopy(query);
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             result,
@@ -93,7 +93,7 @@ public partial class BinaryOrTextualCoreBinaryTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(result, ("Copied", typeof(byte)), ("Marker", typeof(byte)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { (byte)5, (byte)42 });
@@ -116,7 +116,7 @@ public partial class BinaryOrTextualCoreBinaryTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(result, ("C", typeof(byte)));
         Assert.AreEqual(0, result.Count);

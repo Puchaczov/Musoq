@@ -30,14 +30,14 @@ public sealed class StructuredInputOwnershipTests
         );
 
         string firstMatch;
-        using (var first = compiled.Run())
+        using (var first = compiled.RunTable())
         {
             firstMatch = (string)first.Rows.Single().ReadValue(1)!;
         }
         record["Pattern"] = "FIXME";
         compiled.TypedParameters.SetJson("patterns", System.Text.Json.JsonSerializer.SerializeToElement(host));
         string secondMatch;
-        using (var second = compiled.Run())
+        using (var second = compiled.RunTable())
         {
             secondMatch = (string)second.Rows.Single().ReadValue(1)!;
         }
@@ -124,7 +124,7 @@ public sealed class StructuredInputOwnershipTests
         );
         StructuredInputSourceCounters.Reset();
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(0, table.Rows.Count);
         Assert.AreEqual(1, StructuredInputSourceCounters.NumbersConstructed);
@@ -139,9 +139,9 @@ public sealed class StructuredInputOwnershipTests
         );
         StructuredInputSourceCounters.Reset();
 
-        using (var first = compiled.Run())
+        using (var first = compiled.RunTable())
             Assert.AreEqual(2, first.Rows.Single().ReadValue(0));
-        using (var second = compiled.Run())
+        using (var second = compiled.RunTable())
             Assert.AreEqual(2, second.Rows.Single().ReadValue(0));
 
         Assert.AreEqual(2, StructuredInputSourceCounters.MutableConstructed);
@@ -149,7 +149,7 @@ public sealed class StructuredInputOwnershipTests
 
     private static void RunAndMaterialize(CompiledQuery compiled)
     {
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
         _ = table.Count;
     }
 

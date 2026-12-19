@@ -121,7 +121,7 @@ public sealed partial class ExecutionCSharpRenderer
             )
         );
 
-        statements.Add(CreateAddDirectDeferredRowsStatement(appendRow.Table.Name, rowShardName, rowCountName));
+        statements.Add(SyntaxFactory.ParseStatement($"{appendRow.Table.Name}.AddRange({rowShardName});"));
 
         shardFunction = SyntaxFactory
             .MethodDeclaration(
@@ -134,30 +134,6 @@ public sealed partial class ExecutionCSharpRenderer
             .WithBody(StatementEmitter.CreateBlock(statements));
 
         return true;
-    }
-
-    private static ExpressionStatementSyntax CreateAddDirectDeferredRowsStatement(
-        string tableName,
-        string rowShardName,
-        string rowCountName
-    )
-    {
-        return SyntaxFactory.ExpressionStatement(
-            SyntaxFactory
-                .InvocationExpression(
-                    SyntaxFactory.MemberAccessExpression(
-                        SyntaxKind.SimpleMemberAccessExpression,
-                        SyntaxFactory.IdentifierName(tableName),
-                        SyntaxFactory.IdentifierName(nameof(Table.AddDirectDeferred))
-                    )
-                )
-                .WithArgumentList(
-                    CreateArgumentList(
-                        SyntaxFactory.IdentifierName(rowShardName),
-                        SyntaxFactory.IdentifierName(rowCountName)
-                    )
-                )
-        );
     }
 
     private static ExpressionStatementSyntax CreateWindowAppendRowsInvocation(WindowAppendRowsHelper helper)
@@ -194,7 +170,7 @@ public sealed partial class ExecutionCSharpRenderer
 
         return TryGetTypedRowBufferShape(target.Name, context, out var rowShape)
             ? CreateListTypeSyntax(rowShape.TypeName)
-            : CreateTypeSyntax(typeof(Table));
+            : CreateTypeSyntax(typeof(List<Row>));
     }
 
     private static List<ExpressionSyntax> CreateWindowAppendRowsArguments(WindowAppendRowsHelper helper)

@@ -18,7 +18,7 @@ public sealed partial class LibraryExecutionPerformanceQueryTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Total", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [12m]);
         AssertNoExecutionBoxes(query);

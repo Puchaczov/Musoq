@@ -137,7 +137,7 @@ public sealed partial class ExecutionCSharpRenderer
                     "_tableResults",
                     "_tableResults",
                     SyntaxFactory
-                        .ArrayType(CreateTypeSyntax(typeof(Table)))
+                        .ArrayType(CreateTypeSyntax(typeof(List<Row>)))
                         .WithRankSpecifiers(
                             SyntaxFactory.SingletonList(
                                 SyntaxFactory.ArrayRankSpecifier(

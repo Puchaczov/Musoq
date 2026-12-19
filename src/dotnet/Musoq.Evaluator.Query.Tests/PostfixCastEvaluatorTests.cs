@@ -20,7 +20,7 @@ public sealed class PostfixCastEvaluatorTests : GenericEntityTestBase
         const string query = "select '42'::Int32 as Value from values { (N: 0) } v";
 
         using var compiled = CreateAndRunVirtualMachine(query, new[] { CreateFullCastEntity() });
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [42]);
@@ -54,7 +54,7 @@ public sealed class PostfixCastEvaluatorTests : GenericEntityTestBase
             + "            from #schema.first()"
         );
 
-        var table = CreateAndRunVirtualMachine(query, source).Run();
+        var table = CreateAndRunVirtualMachine(query, source).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -128,7 +128,7 @@ public sealed class PostfixCastEvaluatorTests : GenericEntityTestBase
                 ),
                 [CreateFullCastEntity()]
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -176,7 +176,7 @@ public sealed class PostfixCastEvaluatorTests : GenericEntityTestBase
                 "select Int32Text::INT as IntValue, SingleText::Float as FloatValue, NumericValue::STRING as StringValue from #schema.first()",
                 [CreateFullCastEntity()]
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -203,7 +203,7 @@ public sealed class PostfixCastEvaluatorTests : GenericEntityTestBase
                     "select NumericValue::string as TextValue, NullText::string as NullValue from #schema.first()",
                     [new CastEntity { NumericValue = 1234.5m, NullText = null }]
                 )
-                .Run();
+                .RunTable();
 
             TableMaterializationTestHelper.AssertColumns(
                 table,
@@ -232,7 +232,7 @@ public sealed class PostfixCastEvaluatorTests : GenericEntityTestBase
                 "select Int32Text::int::string as Value from #schema.first() where Int32Text::int > 1",
                 rows
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["2"]);
@@ -245,7 +245,7 @@ public sealed class PostfixCastEvaluatorTests : GenericEntityTestBase
                 "select Int32Text::int32 as Value from #schema.first()",
                 [CreateFullCastEntity()]
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [-123456]);
@@ -258,7 +258,7 @@ public sealed class PostfixCastEvaluatorTests : GenericEntityTestBase
                 "select NullText::Int32 as IntValue, NullText::Guid as GuidValue, NullText::String as TextValue from #schema.first()",
                 [new CastEntity { NullText = null }]
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -277,7 +277,7 @@ public sealed class PostfixCastEvaluatorTests : GenericEntityTestBase
             [new CastEntity { InvalidText = "not_a_number" }]
         );
 
-        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.Run().Count);
+        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.RunTable().Count);
         AssertRuntimeError(exception, DiagnosticCode.MQ9002_InternalExecutionError);
     }
 
@@ -289,7 +289,7 @@ public sealed class PostfixCastEvaluatorTests : GenericEntityTestBase
             [new CastEntity { InvalidText = "not_a_number" }]
         );
 
-        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.Run().Count);
+        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.RunTable().Count);
         AssertRuntimeError(exception, DiagnosticCode.MQ9002_InternalExecutionError);
     }
 
@@ -301,7 +301,7 @@ public sealed class PostfixCastEvaluatorTests : GenericEntityTestBase
             [new CastEntity { OverflowText = "256" }]
         );
 
-        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.Run().Count);
+        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.RunTable().Count);
         AssertRuntimeError(exception, DiagnosticCode.MQ7018_NumericOverflow);
     }
 
@@ -313,7 +313,7 @@ public sealed class PostfixCastEvaluatorTests : GenericEntityTestBase
             [new CastEntity { NumericValue = 42 }]
         );
 
-        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.Run().Count);
+        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.RunTable().Count);
         AssertRuntimeError(exception, DiagnosticCode.MQ9002_InternalExecutionError);
     }
 
@@ -331,7 +331,7 @@ public sealed class PostfixCastEvaluatorTests : GenericEntityTestBase
                 "select Int32Text::Int32 as Value from #schema.first() where Int32Text::Int32 > 1",
                 rows
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [2]);
@@ -359,7 +359,7 @@ public sealed class PostfixCastEvaluatorTests : GenericEntityTestBase
                 "select Int32Text::Int32::String as TextValue, (PrefixText + SuffixText)::Int32 as NumericValue from #schema.first()",
                 [CreateFullCastEntity()]
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -401,7 +401,7 @@ public sealed class PostfixCastEvaluatorTests : GenericEntityTestBase
             + "            order by Int32Text::Int32 desc"
         );
 
-        var table = CreateAndRunVirtualMachine(query, rows).Run();
+        var table = CreateAndRunVirtualMachine(query, rows).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [200], [2]);
@@ -446,8 +446,8 @@ public sealed class PostfixCastEvaluatorTests : GenericEntityTestBase
             + "            order by Int32Text::Int32"
         );
 
-        var aggregateTable = CreateAndRunVirtualMachine(aggregateQuery, rows).Run();
-        var groupByTable = CreateAndRunVirtualMachine(groupByQuery, rows).Run();
+        var aggregateTable = CreateAndRunVirtualMachine(aggregateQuery, rows).RunTable();
+        var groupByTable = CreateAndRunVirtualMachine(groupByQuery, rows).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             aggregateTable,

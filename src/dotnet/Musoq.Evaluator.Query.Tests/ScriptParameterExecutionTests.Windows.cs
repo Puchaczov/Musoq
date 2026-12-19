@@ -36,7 +36,7 @@ public partial class ScriptParameterExecutionTests
             _ => $"{ranking} order by Position",
         };
         var vm = CompileWithProvider($"{declaration} {query}", new ParameterizedEnvironmentSchemaProvider());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(queryShape == "plain" ? 2 : 1, table.Count);
         Assert.AreEqual("KEY_1", table[0].ReadValue(0));
@@ -57,7 +57,7 @@ public partial class ScriptParameterExecutionTests
                 "key",
                 "KEY_2"
             );
-            var rebound = vm.Run(TestContext.CancellationToken);
+            var rebound = vm.RunTable(TestContext.CancellationToken);
             Assert.AreEqual(table.Count, rebound.Count);
             Assert.AreEqual("KEY_2", rebound[0].ReadValue(0));
             Assert.AreEqual("KEY_1", rebound[0].ReadValue(1));

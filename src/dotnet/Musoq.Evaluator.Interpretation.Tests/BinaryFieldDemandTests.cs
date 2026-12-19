@@ -38,7 +38,7 @@ public sealed class BinaryFieldDemandTests
             new TestsLoggerResolver(),
             options
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         var row = table.Single();
         Assert.AreEqual(expected, expression == "p.Tail" ? row.GetValue<byte>(0) : row.GetValue<int?>(0));
     }
@@ -63,7 +63,7 @@ public sealed class BinaryFieldDemandTests
             new TestsLoggerResolver(),
             new CompilationOptions(usePrimitiveTypeValidation: false)
         );
-        using var rows = query.Run();
+        using var rows = query.RunTable();
         CollectionAssert.AreEqual(new byte[] { 9, 8 }, rows.Single().GetValue<byte[]>(0));
         Assert.AreEqual(2, rows.Single().GetValue<int?>(1));
     }
@@ -84,7 +84,7 @@ public sealed class BinaryFieldDemandTests
             new TestsLoggerResolver(),
             new CompilationOptions(usePrimitiveTypeValidation: false)
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         CollectionAssert.AreEquivalent(new int?[] { null, 0, 1 }, table.Select(row => row.GetValue<int?>(0)).ToArray());
     }
 
@@ -102,7 +102,7 @@ public sealed class BinaryFieldDemandTests
         );
         var error = Assert.Throws<ParseException>(() =>
         {
-            using var table = query.Run();
+            using var table = query.RunTable();
             _ = table.Count;
         });
         Assert.AreEqual("Packet", error.SchemaName);
@@ -124,7 +124,7 @@ public sealed class BinaryFieldDemandTests
             new TestsLoggerResolver(),
             new CompilationOptions(usePrimitiveTypeValidation: false)
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         var row = table.Single();
         if (indexed)
             Assert.AreEqual((byte)8, row.GetValue<byte>(0));
@@ -145,7 +145,7 @@ public sealed class BinaryFieldDemandTests
             new TestsLoggerResolver(),
             new CompilationOptions(usePrimitiveTypeValidation: false)
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         var row = table.Single();
         CollectionAssert.AreEqual(new byte[] { 9, 8 }, row.GetValue<byte[]>(0));
         Assert.AreEqual(2, row.GetValue<int?>(1));
@@ -165,7 +165,7 @@ public sealed class BinaryFieldDemandTests
             new TestsLoggerResolver(),
             new CompilationOptions(usePrimitiveTypeValidation: false)
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         var row = table.Single();
         Assert.IsNull(row.GetValue<int?>(0));
         CollectionAssert.AreEqual(new byte[] { 9, 8 }, row.GetValue<byte[]>(1));

@@ -31,7 +31,7 @@ public sealed class CountedBinaryArrayTests
             new CompilationOptions(usePrimitiveTypeValidation: false)
         );
 
-        using var result = query.Run();
+        using var result = query.RunTable();
         var row = result.Single();
         Assert.AreEqual(success, row.GetValue<bool>(0));
         Assert.AreEqual(consumed, row.GetValue<int>(1));

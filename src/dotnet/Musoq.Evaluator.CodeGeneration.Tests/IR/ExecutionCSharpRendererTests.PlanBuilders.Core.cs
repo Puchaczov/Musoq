@@ -1034,10 +1034,16 @@ public sealed partial class ExecutionCSharpRendererTests
                 ),
             ]
         );
-        var cte0 = new ExecutionVariable("cte0", typeof(Table));
-        var cte1 = new ExecutionVariable("cte1", typeof(Table));
-        var output0 = new ExecutionVariable("__parallelCteLevel0Task0Result", typeof(Table));
-        var output1 = new ExecutionVariable("__parallelCteLevel0Task1Result", typeof(Table));
+        var cte0 = new ExecutionVariable("cte0", typeof(System.Collections.Generic.List<Musoq.Runtime.Tables.Row>));
+        var cte1 = new ExecutionVariable("cte1", typeof(System.Collections.Generic.List<Musoq.Runtime.Tables.Row>));
+        var output0 = new ExecutionVariable(
+            "__parallelCteLevel0Task0Result",
+            typeof(System.Collections.Generic.List<Musoq.Runtime.Tables.Row>)
+        );
+        var output1 = new ExecutionVariable(
+            "__parallelCteLevel0Task1Result",
+            typeof(System.Collections.Generic.List<Musoq.Runtime.Tables.Row>)
+        );
 
         return new ExecutionPlan(
             "Q_ParallelBlock",
@@ -1088,8 +1094,8 @@ public sealed partial class ExecutionCSharpRendererTests
                 ),
             ]
         );
-        var cte0 = new ExecutionVariable("cte0", typeof(Table));
-        var cte1 = new ExecutionVariable("cte1", typeof(Table));
+        var cte0 = new ExecutionVariable("cte0", typeof(System.Collections.Generic.List<Musoq.Runtime.Tables.Row>));
+        var cte1 = new ExecutionVariable("cte1", typeof(System.Collections.Generic.List<Musoq.Runtime.Tables.Row>));
         var output0 = new ExecutionVariable("__parallelCteLevel0Task0Result", typeof(object), "List<CteRow0>");
         var output1 = new ExecutionVariable("__parallelCteLevel0Task1Result", typeof(object), "List<CteRow0>");
 

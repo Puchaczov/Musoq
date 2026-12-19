@@ -20,7 +20,7 @@ public partial class SetsOperatorsTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreateSameNameDifferentCitySources())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         AssertNameCityRows(table, ["001", "Warsaw"], ["001", "Berlin"]);
     }
@@ -36,7 +36,7 @@ public partial class SetsOperatorsTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreateSameNameDifferentCitySources())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         AssertNameCityRows(table, ["001", "Warsaw"], ["001", "Berlin"]);
     }
@@ -52,7 +52,7 @@ public partial class SetsOperatorsTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreateSameNameDifferentCitySources())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         AssertNameCityRows(table, ["001", "Warsaw"], ["001", "Berlin"]);
     }
@@ -68,7 +68,7 @@ public partial class SetsOperatorsTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreateSameNameDifferentCitySources())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         AssertNameCityRows(table, ["001", "Warsaw"], ["001", "Berlin"]);
     }
@@ -89,7 +89,7 @@ public partial class SetsOperatorsTests
             { "#B", [new BasicEntity("001") { City = "Warsaw" }] },
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         AssertNameCityRows(table, ["001", "Warsaw"], ["001", "Warsaw"]);
     }
@@ -105,7 +105,7 @@ public partial class SetsOperatorsTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreateSameNameDifferentCitySources())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         AssertNameCityRows(table, ["001", "Warsaw"]);
     }
@@ -121,7 +121,7 @@ public partial class SetsOperatorsTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreateSameNameDifferentCitySources())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         AssertNameCityRows(table, ["001", "Warsaw"]);
     }
@@ -137,7 +137,7 @@ public partial class SetsOperatorsTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreateSameNameDifferentCitySources())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         AssertNameCityRows(table);
     }
@@ -153,7 +153,7 @@ public partial class SetsOperatorsTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreateSameNameDifferentCitySources())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         AssertNameCityRows(table);
     }
@@ -169,7 +169,7 @@ public partial class SetsOperatorsTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreateSameNameDifferentCitySources())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         AssertNameCityRows(table, ["001", "Warsaw"]);
     }
@@ -189,7 +189,7 @@ public partial class SetsOperatorsTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreateSingleSource(new BasicEntity("001")))
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)), ("Tag", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1, "A"]);
@@ -228,7 +228,7 @@ public partial class SetsOperatorsTests
             { "#B", [new BasicEntity("001") { City = "Warsaw" }] },
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Extra", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, new object?[] { "001", null }, ["001", "Warsaw"]);
@@ -243,7 +243,7 @@ public partial class SetsOperatorsTests
         };
     }
 
-    private static void AssertNameCityRows(Musoq.Runtime.Tables.Table table, params object?[][] rows)
+    private static void AssertNameCityRows(Musoq.Testing.Results.Table table, params object?[][] rows)
     {
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, rows);

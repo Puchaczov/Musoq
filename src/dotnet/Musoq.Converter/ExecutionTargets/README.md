@@ -59,7 +59,7 @@ Do not add partial backend/finalizer/activator/inspector override hooks or regis
 - `TargetExportArtifact` is the target-neutral portable export shape for future JavaScript, WASM, Python, or bytecode outputs: source files, binary blobs, host imports, runtime entrypoints, runtime services, diagnostics metadata, and profiling metadata.
 - `TargetArtifactSemanticFacts` is built once from `BuildItems` before packaging. `TargetArtifactPackagingContext` carries those explicit immutable facts rather than the full converter build bag. Future export targets should consume portable semantic views such as `PortableOutputTypeName`, `PortableScriptParameters`, `PortableScriptVariables`, `PortableUsedColumns`, `PortablePipelineInferredColumns`, and `PortableSourcePlanSignatures`; CLR/schema-shaped compatibility fields exist only for current C# artifact compatibility and hash stability.
 - `TargetArtifactPackagingContext` and `TargetArtifactPackage` are converter-owned reusable artifact packaging contracts. CSharp CLR packages contain DLL/PDB blobs and legacy metadata; export-only targets can package source files, binary blobs, entrypoints, runtime services, diagnostics metadata, and a structured `TargetHostAbiInventory` without pretending to be loadable CLR assemblies.
-- `TargetArtifactPackage` has a private constructor. `CreateValidated(...)` owns universal container invariants, `CSharpClrTargetPackageFactory.CreateClrAssemblyPackage(...)` owns CSharpClr reusable artifact validation, and `TargetArtifactPackage.CreatePortableExportPackage(...)` owns portable export validation. Portable exports may expose either `TableQuery` or `TypedQuery` entrypoints and may declare zero host runtime services when the target provides everything internally.
+- `TargetArtifactPackage` has a private constructor. `CreateValidated(...)` owns universal container invariants, `CSharpClrTargetPackageFactory.CreateClrAssemblyPackage(...)` owns CSharpClr reusable artifact validation, and `TargetArtifactPackage.CreatePortableExportPackage(...)` owns portable export validation. Portable exports may expose either `RowQuery` or `TypedQuery` entrypoints and may declare zero host runtime services when the target provides everything internally.
 - Compatibility, runtime-contract, and readiness reports are built once during render request creation, stored with render artifacts, and reused during package creation. Packaging must not recompute target analysis from `ExecutionPlan`.
 - `InstanceCreator.CompileTargetPackageWithDiagnostics` is the internal package compiler used by public CSharp artifact compilation and the fake non-CLR pressure harness. It drives render, finalization/export, optional inspection, and packaging through the same descriptor path, including a typed-output overload; public `CompileArtifactWithDiagnostics` delegates to it with `CSharpClr` and then converts only CSharp CLR packages into `CompiledQueryArtifact`.
 - Public compiled-artifact APIs currently convert only `CSharpClr` CLR assembly packages into `CompiledQueryArtifact`. Non-CLR packages must fail before DLL/PDB assumptions, CLR type lookup, assembly loading, or activation.
@@ -73,7 +73,7 @@ Do not add partial backend/finalizer/activator/inspector override hooks or regis
 
 `CSharpClrRenderedQueryFinalizer` is the only production finalization phase. It emits the Roslyn compilation into CLR DLL/PDB bytes and produces `ClrAssemblyExecutableArtifact`.
 
-`ClrAssemblyExecutableActivator` is the only production activation phase. It owns CLR assembly loading, `Activator.CreateInstance`, loaded CLR executable artifacts, and runtime binding to `ITableRunnable` / `ITypedRunnable<TOut>`. Future export-only targets must not fake this phase just to participate in rendering or export.
+`ClrAssemblyExecutableActivator` is the only production activation phase. It owns CLR assembly loading, `Activator.CreateInstance`, loaded CLR executable artifacts, and runtime binding to `IRowRunnable` / `ITypedRunnable<TOut>`. Future export-only targets must not fake this phase just to participate in rendering or export.
 
 `CSharpRenderedQueryInspector` is the only inspector. It owns generated C# formatting for `QueryInspectionResult.GeneratedCSharpCode` and debug source dumping.
 
@@ -83,7 +83,7 @@ The target boundary deliberately keeps generated-query C# lowering and executabl
 
 - `CSharpRenderer`, `ExecutionCSharpRenderer`, generated C# syntax lowering, and query-artifact Roslyn emit belong in `Musoq.Targets.CSharpClr`.
 - CLR executable activation belongs in `ClrAssemblyExecutableActivator`.
-- Target-neutral contracts must not expose `bool emitPdb`, `EmitPdb`, `ITableRunnable`, or `ITypedRunnable<T>`.
+- Target-neutral contracts must not expose `bool emitPdb`, `EmitPdb`, `IRowRunnable`, or `ITypedRunnable<T>`.
 - `Musoq.Converter` may reference Roslyn only through current C# compatibility shims: `BuildItems`, `RenderingBuildArtifacts`, `CompilationBuildArtifacts`, and `BuildItems.Rendering`.
 - `Musoq.Targets.Abstractions` must not reference Roslyn, evaluator/schema contracts, CLR reflection `Type`/`Assembly`, `Assembly.Load`, or `Activator.CreateInstance`.
 - `Musoq.Evaluator` still has intentional legacy C# compiler seams for interpreter compiler services, syntax bridge metadata consumed by planning/lowering, and visitor code-generation helpers.

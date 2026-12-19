@@ -52,7 +52,7 @@ public partial class BinaryOrTextualCoreBinaryTests
                 TestCompilationOptions
             );
 
-            var table = compiled.Run(CancellationToken.None);
+            var table = compiled.RunTable(CancellationToken.None);
             TableMaterializationTestHelper.AssertColumns(
                 table,
                 ("Version", typeof(byte)),

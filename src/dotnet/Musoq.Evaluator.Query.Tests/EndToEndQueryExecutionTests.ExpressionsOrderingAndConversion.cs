@@ -17,7 +17,7 @@ public partial class EndToEndQueryExecutionTests
             { "#A", [new BasicEntity { Name = "A", Population = 100 }] },
         };
         using var vm = CreateAndRunVirtualMachine(query, sources);
-        using var table = vm.Run();
+        using var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [42m]);
     }
@@ -32,7 +32,7 @@ public partial class EndToEndQueryExecutionTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("TEST", table[0].ReadValue(0));
@@ -49,7 +49,7 @@ public partial class EndToEndQueryExecutionTests
             { "#A", [new BasicEntity("A") { NullableValue = 5 }, new BasicEntity("B") { NullableValue = null }] },
         };
         using var vm = CreateAndRunVirtualMachine(query, sources);
-        using var table = vm.Run();
+        using var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [5], [-1]);
     }
@@ -70,7 +70,7 @@ public partial class EndToEndQueryExecutionTests
             },
         };
         using var vm = CreateAndRunVirtualMachine(query, sources);
-        using var table = vm.Run();
+        using var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["C", "LA"], ["B", "NYC"], ["A", "NYC"]);
     }
@@ -91,7 +91,7 @@ public partial class EndToEndQueryExecutionTests
             },
         };
         using var vm = CreateAndRunVirtualMachine(query, sources);
-        using var table = vm.Run();
+        using var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["B", null], ["C", 5], ["A", 10]);
     }
@@ -112,7 +112,7 @@ public partial class EndToEndQueryExecutionTests
             },
         };
         using var vm = CreateAndRunVirtualMachine(query, sources);
-        using var table = vm.Run();
+        using var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["C", 50m], ["A", 100m], ["B", 200m]);
     }
@@ -126,7 +126,7 @@ public partial class EndToEndQueryExecutionTests
             { "#A", [new BasicEntity { Name = "A", Population = 100 }] },
         };
         using var vm = CreateAndRunVirtualMachine(query, sources);
-        using var table = vm.Run();
+        using var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [101.5m]);
     }
@@ -141,7 +141,7 @@ public partial class EndToEndQueryExecutionTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("100", table[0].ReadValue(0));
@@ -154,7 +154,7 @@ public partial class EndToEndQueryExecutionTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("A")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(123, table[0].ReadValue(0));
@@ -167,7 +167,7 @@ public partial class EndToEndQueryExecutionTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("A")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(0, table.Count);
     }
@@ -179,7 +179,7 @@ public partial class EndToEndQueryExecutionTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(0, table.Count);
     }
@@ -195,7 +195,7 @@ public partial class EndToEndQueryExecutionTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("25", table[0].ReadValue(0));
@@ -213,7 +213,7 @@ public partial class EndToEndQueryExecutionTests
             },
         };
         using var vm = CreateAndRunVirtualMachine(query, sources);
-        using var table = vm.Run();
+        using var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [false], [true]);
     }
@@ -238,7 +238,7 @@ public partial class EndToEndQueryExecutionTests
             { "#A", [new BasicEntity { Name = "A", Population = 100 }] },
         };
         using var vm = CreateAndRunVirtualMachine(query, sources);
-        using var table = vm.Run();
+        using var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [false, true, false, true, true, false]);
     }
@@ -252,7 +252,7 @@ public partial class EndToEndQueryExecutionTests
             { "#A", [new BasicEntity("A"), new BasicEntity("B"), new BasicEntity("C"), new BasicEntity("D")] },
         };
         using var vm = CreateAndRunVirtualMachine(query, sources);
-        using var table = vm.Run();
+        using var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["C"], ["D"]);
     }
@@ -266,7 +266,7 @@ public partial class EndToEndQueryExecutionTests
             { "#A", [new BasicEntity("A"), new BasicEntity("B"), new BasicEntity("C"), new BasicEntity("D")] },
         };
         using var vm = CreateAndRunVirtualMachine(query, sources);
-        using var table = vm.Run();
+        using var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["A"], ["B"]);
     }
@@ -281,7 +281,7 @@ public partial class EndToEndQueryExecutionTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(0, table.Count);
     }
@@ -295,7 +295,7 @@ public partial class EndToEndQueryExecutionTests
             { "#A", [new BasicEntity("A"), new BasicEntity("B"), new BasicEntity("C"), new BasicEntity("D")] },
         };
         using var vm = CreateAndRunVirtualMachine(query, sources);
-        using var table = vm.Run();
+        using var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["B"], ["C"]);
     }

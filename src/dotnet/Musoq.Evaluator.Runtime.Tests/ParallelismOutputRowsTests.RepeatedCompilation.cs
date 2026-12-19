@@ -29,7 +29,7 @@ public partial class ParallelismOutputRowsTests
                 LoggerResolver,
                 options
             );
-            var table = TableMaterializationTestHelper.Materialize(vm.Run());
+            var table = TableMaterializationTestHelper.Materialize(vm.RunTable());
 
             Assert.AreEqual(rowCount, table.Count, $"Iteration {i}: Expected {rowCount} rows but got {table.Count}");
         }
@@ -57,7 +57,7 @@ public partial class ParallelismOutputRowsTests
                 LoggerResolver,
                 options
             );
-            var table = TableMaterializationTestHelper.Materialize(vm.Run());
+            var table = TableMaterializationTestHelper.Materialize(vm.RunTable());
 
             Assert.AreEqual(
                 expectedCount,

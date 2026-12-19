@@ -104,7 +104,7 @@ public partial class AutomaticDateTimeComparisonTests
             + "select Name from Events() where EventDate <> '2023-01-01'";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestData(testData));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         var results = table.Select(row => row.ReadValues()[0]).Cast<string>().OrderBy(x => x).ToList();
@@ -125,7 +125,7 @@ public partial class AutomaticDateTimeComparisonTests
             + "select Name from Events() where EventDate > '2023-01-01'";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestData(testData));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         var results = table.Select(row => row.ReadValues()[0]).Cast<string>().OrderBy(x => x).ToList();
@@ -146,7 +146,7 @@ public partial class AutomaticDateTimeComparisonTests
             + "select Name from Events() where EventDate < '2023-06-15'";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestData(testData));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         var results = table.Select(row => row.ReadValues()[0]).Cast<string>().OrderBy(x => x).ToList();
@@ -167,7 +167,7 @@ public partial class AutomaticDateTimeComparisonTests
             + "select Name from Events() where EventDate >= '2023-03-15'";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestData(testData));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         var results = table.Select(row => row.ReadValues()[0]).Cast<string>().OrderBy(x => x).ToList();
@@ -188,7 +188,7 @@ public partial class AutomaticDateTimeComparisonTests
             + "select Name from Events() where EventDate <= '2023-03-15'";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestData(testData));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         var results = table.Select(row => row.ReadValues()[0]).Cast<string>().OrderBy(x => x).ToList();
@@ -225,7 +225,7 @@ public partial class AutomaticDateTimeComparisonTests
             + "select Name from Events() where Duration >= '02:00:00'";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestData(testData, "Duration"));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         var results = table.Select(row => row.ReadValues()[0]).Cast<string>().OrderBy(x => x).ToList();

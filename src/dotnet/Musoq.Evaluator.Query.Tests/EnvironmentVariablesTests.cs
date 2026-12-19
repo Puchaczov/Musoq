@@ -17,7 +17,7 @@ public class EnvironmentVariablesTests : EnvironmentVariablesTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("Key", table[0].ReadValue(0));
@@ -39,7 +39,7 @@ public class EnvironmentVariablesTests : EnvironmentVariablesTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count, "Table should contain 2 rows");
 
@@ -71,7 +71,7 @@ public class EnvironmentVariablesTests : EnvironmentVariablesTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count, "Table should have 2 entries");
 
@@ -112,7 +112,7 @@ public class EnvironmentVariablesTests : EnvironmentVariablesTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(4, table.Count, "Table should have 4 entries");
 
@@ -173,7 +173,7 @@ public class EnvironmentVariablesTests : EnvironmentVariablesTestBase
             environmentVariablesSource
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count, "Table should have 2 entries");
 

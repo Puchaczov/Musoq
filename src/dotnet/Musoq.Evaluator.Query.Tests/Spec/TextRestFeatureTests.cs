@@ -53,7 +53,7 @@ public class TextRestFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Type", typeof(string)), ("Data", typeof(string)));
@@ -98,7 +98,7 @@ public class TextRestFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("This is the entire content", table[0].ReadValue(0));
@@ -135,7 +135,7 @@ public class TextRestFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Hello", table[0].ReadValue(0));
@@ -173,7 +173,7 @@ public class TextRestFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("key", table[0].ReadValue(0));
@@ -214,7 +214,7 @@ public class TextRestFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("trimmed content", table[0].ReadValue(0));
@@ -250,7 +250,7 @@ public class TextRestFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("  content", table[0].ReadValue(0));
@@ -286,7 +286,7 @@ public class TextRestFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("content  ", table[0].ReadValue(0));
@@ -329,7 +329,7 @@ public class TextRestFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("ERROR", table[0].ReadValue(0));
@@ -370,7 +370,7 @@ public class TextRestFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("Alice", table[0].ReadValue(0));
@@ -414,7 +414,7 @@ public class TextRestFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("1234567890", table[0].ReadValue(0));
@@ -452,7 +452,7 @@ public class TextRestFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(">>>", table[0].ReadValue(0));

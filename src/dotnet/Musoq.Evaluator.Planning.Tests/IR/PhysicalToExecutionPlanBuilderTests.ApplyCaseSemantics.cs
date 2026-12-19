@@ -64,7 +64,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "      If [NOT oHasMatch]",
             "        If [('missing' = 'missing')]",
             "          AppendShape [result <- ResultRow0(Name: p.Name, Description: NULL)]",
-            "    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]"
+            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -208,7 +208,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "        AppendShape [result <- ResultRow0(Name: p.Name, Value: b.Value)]",
             "      If [NOT bHasMatch]",
             "        AppendShape [result <- ResultRow0(Name: p.Name, Value: NULL)]",
-            "    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]"
+            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));

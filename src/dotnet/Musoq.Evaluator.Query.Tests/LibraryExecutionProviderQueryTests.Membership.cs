@@ -52,7 +52,7 @@ public sealed partial class LibraryExecutionProviderQueryTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         Assert.HasCount(1, rows);
         var columnType = operation == "in" ? typeof(bool?) : typeof(bool);

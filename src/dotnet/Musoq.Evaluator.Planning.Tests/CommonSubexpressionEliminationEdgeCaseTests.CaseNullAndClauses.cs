@@ -27,7 +27,7 @@ public partial class CommonSubexpressionEliminationEdgeCaseTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count);
 
@@ -62,7 +62,7 @@ public partial class CommonSubexpressionEliminationEdgeCaseTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count);
         Assert.IsTrue(table.Any(row => (string)row.ReadValues()[0] == "Short"));
@@ -86,7 +86,7 @@ public partial class CommonSubexpressionEliminationEdgeCaseTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.IsTrue(table.All(row => Convert.ToInt32(row.ReadValue(1)) > 2));
@@ -115,7 +115,7 @@ public partial class CommonSubexpressionEliminationEdgeCaseTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count);
         Assert.IsTrue(table.Any(row => (string)row.ReadValues()[0] == "Short"));
@@ -143,7 +143,7 @@ public partial class CommonSubexpressionEliminationEdgeCaseTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("ABCD", (string)table[0].ReadValue(0));
@@ -165,7 +165,7 @@ public partial class CommonSubexpressionEliminationEdgeCaseTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.IsTrue(table.Any(row => (string)row.ReadValue(0) == "AB"));
@@ -201,7 +201,7 @@ public partial class CommonSubexpressionEliminationEdgeCaseTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
 
@@ -235,7 +235,7 @@ public partial class CommonSubexpressionEliminationEdgeCaseTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
 
@@ -267,7 +267,7 @@ public partial class CommonSubexpressionEliminationEdgeCaseTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
 
@@ -301,7 +301,7 @@ public partial class CommonSubexpressionEliminationEdgeCaseTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.IsTrue(

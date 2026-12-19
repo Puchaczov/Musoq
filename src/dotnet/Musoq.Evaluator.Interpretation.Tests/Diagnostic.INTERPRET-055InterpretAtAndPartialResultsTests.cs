@@ -37,7 +37,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Magic", typeof(int)), ("Version", typeof(byte)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [0x12345678, (byte)9]);
@@ -103,7 +103,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count);
         var successfulFields = PartialPayloadAssertions.CompletedValues(table[0].ReadValue(1)!);
@@ -161,7 +161,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count);
         var successfulFields = PartialPayloadAssertions.CompletedValues(table[0].ReadValue(1)!);
@@ -211,7 +211,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         var parsedFields = PartialPayloadAssertions.CompletedValues(table[0].ReadValue(0)!);
@@ -256,7 +256,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         var parsedFields = PartialPayloadAssertions.CompletedValues(table[0].ReadValue(0)!);
@@ -288,7 +288,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
         );
         return Assert.ThrowsExactly<ParseException>(() =>
         {
-            var table = vm.Run(CancellationToken.None);
+            var table = vm.RunTable(CancellationToken.None);
             _ = table.Count;
         });
     }

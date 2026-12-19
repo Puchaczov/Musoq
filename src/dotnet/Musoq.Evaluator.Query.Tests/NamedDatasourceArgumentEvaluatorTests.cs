@@ -164,7 +164,7 @@ public sealed partial class NamedDatasourceArgumentEvaluatorTests
             NullLogger.Instance
         );
 
-        var table = EvaluationHelper.GetConstructorsForSpecificMethod(schema, "any", context);
+        var table = EvaluationHelper.GetConstructorsForSpecificMethod(schema, "any", context).ToTestTable();
 
         Assert.AreEqual("first: System.String", table[0].ReadValue(1));
         Assert.AreEqual("second: System.Int32 = 7", table[0].ReadValue(2));
@@ -186,7 +186,7 @@ public sealed partial class NamedDatasourceArgumentEvaluatorTests
             new TestsLoggerResolver()
         );
 
-        var result = vm.Run(CancellationToken.None);
+        var result = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, result.Count);
         CollectionAssert.AreEqual(new object?[] { "value", expectedSecond }, captured);
@@ -229,7 +229,7 @@ public sealed partial class NamedDatasourceArgumentEvaluatorTests
             "value",
             "first"
         );
-        var result = vm.Run(CancellationToken.None);
+        var result = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, result.Count);
         Assert.IsNotEmpty(metadata);
@@ -250,7 +250,7 @@ public sealed partial class NamedDatasourceArgumentEvaluatorTests
         );
 
         global::Musoq.Tests.Common.NativeParameterFixture.Set(vm.TypedParameters, vm.ParameterDefinitions, "value", 7);
-        var result = vm.Run(CancellationToken.None);
+        var result = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, result.Count);
         CollectionAssert.AreEqual(new object?[] { "first", 7, "last" }, runtime.Single());
@@ -302,7 +302,7 @@ public sealed partial class NamedDatasourceArgumentEvaluatorTests
             "value",
             "value"
         );
-        var result = vm.Run(CancellationToken.None);
+        var result = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, result.Count);
         Assert.IsNotEmpty(metadata);

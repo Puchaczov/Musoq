@@ -60,7 +60,7 @@ public partial class InvalidQueryOutputTypeTests
         };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
     }
@@ -75,7 +75,7 @@ public partial class InvalidQueryOutputTypeTests
         };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
     }
@@ -87,7 +87,7 @@ public partial class InvalidQueryOutputTypeTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(0, table.Count);
     }

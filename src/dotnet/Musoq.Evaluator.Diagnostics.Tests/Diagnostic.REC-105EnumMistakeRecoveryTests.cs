@@ -136,9 +136,9 @@ public sealed class DiagnosticREC105EnumMistakeRecoveryTests : GenericEntityTest
             Rows
         );
 
-        Assert.HasCount(1, equality.Run(TestContext.CancellationToken));
-        Assert.HasCount(1, membership.Run(TestContext.CancellationToken));
-        Assert.AreEqual(true, flags.Run(TestContext.CancellationToken)[0].ReadValues()[0]);
+        Assert.HasCount(1, equality.RunTable(TestContext.CancellationToken));
+        Assert.HasCount(1, membership.RunTable(TestContext.CancellationToken));
+        Assert.AreEqual(true, flags.RunTable(TestContext.CancellationToken)[0].ReadValues()[0]);
     }
 
     [TestMethod]
@@ -152,8 +152,8 @@ public sealed class DiagnosticREC105EnumMistakeRecoveryTests : GenericEntityTest
             "select RowNumber() over (partition by e.Status order by e.Number) as Position " + "from #schema.first() e",
             Rows
         );
-        using var table = bridges.Run(TestContext.CancellationToken);
-        using var partitionTable = partition.Run(TestContext.CancellationToken);
+        using var table = bridges.RunTable(TestContext.CancellationToken);
+        using var partitionTable = partition.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         Assert.HasCount(1, partitionTable);

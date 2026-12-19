@@ -15,7 +15,7 @@ public sealed partial class LibraryExecutionProviderQueryTests
         var query = $"select Position, Value from #schema.first() where {predicate}";
         NullableArithmeticInput[] input = [new(1, null), new(2, value)];
         using var compiled = CreateAndRunVirtualMachine<NullableArithmeticInput, LibraryBase>(query, input);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)), ("Value", typeof(long?)));
         Assert.HasCount(1, rows);
@@ -31,7 +31,7 @@ public sealed partial class LibraryExecutionProviderQueryTests
             + "from #schema.first() order by Position";
         NullableArithmeticInput[] input = [new(1, null), new(2, null), new(3, 42)];
         using var compiled = CreateAndRunVirtualMachine<NullableArithmeticInput, LibraryBase>(query, input);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)), ("Result", typeof(long?)));
         Assert.HasCount(3, rows);
@@ -47,7 +47,7 @@ public sealed partial class LibraryExecutionProviderQueryTests
             + "ToDouble(Text) + 1 as DoubleValue from #schema.first() order by Position";
         NullableConversionInput[] input = [new(1, "10"), new(2, null)];
         using var compiled = CreateAndRunVirtualMachine<NullableConversionInput, LibraryBase>(query, input);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(
             table,

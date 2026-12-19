@@ -48,7 +48,7 @@ public class SchemaRegistryInjectionTests
             }
         );
 
-        var result = compiled.Run();
+        var result = compiled.RunTable();
 
         Assert.IsNotNull(result);
         capturedVisitor = capturedVisitor ?? throw new AssertFailedException("Expected visitor to be captured.");

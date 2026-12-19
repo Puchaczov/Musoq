@@ -363,7 +363,7 @@ public sealed partial class DiagnosticREC103NativeEnumSourcePlanningTests : Gene
         using var compiled = CompileDynamic(
             DynamicEnumPrefix + "select Status as Status, Access as Access from Rows()"
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         CollectionAssert.AreEqual(new object?[] { (short)20, 3u }, table[0].ReadValues());
@@ -435,7 +435,7 @@ public sealed partial class DiagnosticREC103NativeEnumSourcePlanningTests : Gene
     private void AssertNativeStatusProjection(string query, REC103NativeEntity[] rows)
     {
         using var compiled = CreateAndRunVirtualMachine(query, rows);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         Assert.AreEqual((short)20, table[0].ReadValues()[0]);
@@ -445,7 +445,7 @@ public sealed partial class DiagnosticREC103NativeEnumSourcePlanningTests : Gene
     private void AssertNativeAccessProjection(string query, REC103NativeEntity[] rows)
     {
         using var compiled = CreateAndRunVirtualMachine(query, rows);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         Assert.AreEqual(3u, table[0].ReadValues()[0]);
@@ -455,7 +455,7 @@ public sealed partial class DiagnosticREC103NativeEnumSourcePlanningTests : Gene
     private void AssertNativeNullableProjection(string query)
     {
         using var compiled = CreateAndRunVirtualMachine(query, OptionalNullRows);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         Assert.IsNull(table[0].ReadValues()[0]);
@@ -465,7 +465,7 @@ public sealed partial class DiagnosticREC103NativeEnumSourcePlanningTests : Gene
     private void AssertNativeUnknownProjection(string query)
     {
         using var compiled = CreateAndRunVirtualMachine(query, UnknownRows);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         CollectionAssert.AreEqual(new object?[] { (short)99, null, false }, table[0].ReadValues());
@@ -475,7 +475,7 @@ public sealed partial class DiagnosticREC103NativeEnumSourcePlanningTests : Gene
     private void AssertNativeUnknownFlagsProjection(string query)
     {
         using var compiled = CreateAndRunVirtualMachine(query, UnknownRows);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         CollectionAssert.AreEqual(new object?[] { 8u, null, false, false, false }, table[0].ReadValues());
@@ -484,7 +484,7 @@ public sealed partial class DiagnosticREC103NativeEnumSourcePlanningTests : Gene
     private void AssertNativeCteProjection(string query)
     {
         using var compiled = CreateAndRunVirtualMachine(query, KnownRows);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         Assert.AreEqual((short)20, table[0].ReadValues()[0]);
@@ -494,7 +494,7 @@ public sealed partial class DiagnosticREC103NativeEnumSourcePlanningTests : Gene
     private void AssertNativeJoinProjection(string query)
     {
         using var compiled = CreateAndRunVirtualMachine(query, KnownRows, MatchingRows);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         Assert.AreEqual((short)20, table[0].ReadValues()[0]);
@@ -504,7 +504,7 @@ public sealed partial class DiagnosticREC103NativeEnumSourcePlanningTests : Gene
     private void AssertNativeMixedProjection(string query)
     {
         using var compiled = CreateAndRunVirtualMachine(query, KnownRows);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         CollectionAssert.AreEqual(new object?[] { (short)20, 7 }, table[0].ReadValues());
@@ -515,7 +515,7 @@ public sealed partial class DiagnosticREC103NativeEnumSourcePlanningTests : Gene
     private void AssertDynamicStatus(string query)
     {
         using var compiled = CompileDynamic(query);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         Assert.AreEqual((short)20, table[0].ReadValues()[0]);
@@ -525,7 +525,7 @@ public sealed partial class DiagnosticREC103NativeEnumSourcePlanningTests : Gene
     private void AssertDynamicAccess(string query)
     {
         using var compiled = CompileDynamic(query);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         CollectionAssert.AreEqual(new object?[] { 3u, "ReadWrite", true }, table[0].ReadValues());
@@ -535,7 +535,7 @@ public sealed partial class DiagnosticREC103NativeEnumSourcePlanningTests : Gene
     private void AssertDynamicNullableCarrier(string query)
     {
         using var compiled = CompileDynamic(query);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         CollectionAssert.AreEqual(new object?[] { (short)20, 3u }, table[0].ReadValues());
@@ -546,7 +546,7 @@ public sealed partial class DiagnosticREC103NativeEnumSourcePlanningTests : Gene
     private void AssertDynamicCaseInsensitiveType(string query)
     {
         using var compiled = CompileDynamic(query);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         Assert.AreEqual((short)20, table[0].ReadValues()[0]);
@@ -556,7 +556,7 @@ public sealed partial class DiagnosticREC103NativeEnumSourcePlanningTests : Gene
     private void AssertDynamicCte(string query)
     {
         using var compiled = CompileDynamic(query);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         Assert.AreEqual((short)20, table[0].ReadValues()[0]);
@@ -566,7 +566,7 @@ public sealed partial class DiagnosticREC103NativeEnumSourcePlanningTests : Gene
     private void AssertDynamicFilter(string query)
     {
         using var compiled = CompileDynamic(query);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         Assert.AreEqual((short)20, table[0].ReadValues()[0]);
@@ -576,7 +576,7 @@ public sealed partial class DiagnosticREC103NativeEnumSourcePlanningTests : Gene
     private void AssertDynamicIntrinsics(string query)
     {
         using var compiled = CompileDynamic(query);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         CollectionAssert.AreEqual(new object?[] { (short)20, "Running", true, true }, table[0].ReadValues());
@@ -687,7 +687,7 @@ public sealed partial class DiagnosticREC103NativeEnumSourcePlanningTests : Gene
     }
 
     private static void AssertNativeOutputColumn(
-        Musoq.Runtime.Tables.Table table,
+        Musoq.Testing.Results.Table table,
         string columnName,
         Type carrierType,
         Type sourceEnumType
@@ -700,7 +700,7 @@ public sealed partial class DiagnosticREC103NativeEnumSourcePlanningTests : Gene
     }
 
     private static void AssertQueryLocalOutputColumn(
-        Musoq.Runtime.Tables.Table table,
+        Musoq.Testing.Results.Table table,
         string columnName,
         Type carrierType,
         string displayName

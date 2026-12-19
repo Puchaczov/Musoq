@@ -19,7 +19,7 @@ public partial class GroupByTests
             $"select {projection},Count(*) from values {{(K:1),(K:1),(K:2),(K:null)}} o group by {grouping} "
             + "having exists (select 1 from values {(J:1),(J:1)} i where i.J=o.K)";
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [1, 2L]);
     }
@@ -32,7 +32,7 @@ public partial class GroupByTests
     {
         var sql = "select o.K,Count(*) from values {(K:1),(K:1),(K:2),(K:null)} o group by o.K having " + predicate;
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [1, 2L]);
     }
@@ -45,7 +45,7 @@ public partial class GroupByTests
     {
         var sql = "select o.K,Count(*) from values {(K:1),(K:1),(K:null)} o group by o.K having " + predicate;
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         if (present)
             TableMaterializationTestHelper.AssertRowsUnordered(result, [1, 2L], [null, 1L]);
@@ -63,7 +63,7 @@ public partial class GroupByTests
             + operand
             + " in (select 1 from values {(I:1)} i)";
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [1, 2L]);
     }
@@ -88,7 +88,7 @@ public partial class GroupByTests
         const string sql =
             "select o.K,Count(*) from values {(K:1),(K:1),(K:2),(K:null)} o group by o.K having (o.K ?? 1)=1";
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [1, 2L], [null, 1L]);
     }

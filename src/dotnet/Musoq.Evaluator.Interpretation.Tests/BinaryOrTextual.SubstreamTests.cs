@@ -240,6 +240,6 @@ public partial class BinaryOrTextualSubstreamTests : BinaryOrTextualEvaluatorTes
             TestCompilationOptions
         );
 
-        return TableMaterializationTestHelper.Materialize(vm.Run(CancellationToken.None));
+        return TableMaterializationTestHelper.Materialize(vm.RunTable(CancellationToken.None));
     }
 }

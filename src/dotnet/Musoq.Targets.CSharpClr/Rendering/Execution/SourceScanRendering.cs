@@ -8,7 +8,11 @@ namespace Musoq.Targets.CSharpClr;
 
 public sealed partial class ExecutionCSharpRenderer
 {
-    private List<StatementSyntax> RenderSourceScan(ExecutionSourceScan sourceScan, ExecutionRenderContext context)
+    private List<StatementSyntax> RenderSourceScan(
+        ExecutionSourceScan sourceScan,
+        ExecutionRenderContext context,
+        bool asynchronous = false
+    )
     {
         ValidateSourceScan(sourceScan);
 
@@ -35,7 +39,9 @@ public sealed partial class ExecutionCSharpRenderer
         }
 
         statements.Add(CreateSchemaDeclaration(schemaName, sourceScan.Binding.SchemaName));
-        statements.AddRange(CreateRowSourceDeclarations(sourceScan, schemaName, infoTableExpressionName, arguments));
+        statements.AddRange(
+            CreateRowSourceDeclarations(sourceScan, schemaName, infoTableExpressionName, arguments, asynchronous)
+        );
 
         return statements;
     }

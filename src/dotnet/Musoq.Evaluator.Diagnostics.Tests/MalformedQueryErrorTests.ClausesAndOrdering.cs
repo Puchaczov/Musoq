@@ -38,7 +38,7 @@ public partial class MalformedQueryErrorTests
     public void WhenFromFirstValid_ShouldSucceed()
     {
         var vm = CompileQuery("FROM #test.people() WHERE Age > 25 SELECT Name");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(4, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -87,7 +87,7 @@ public partial class MalformedQueryErrorTests
     public void WhenDescWithValidSchema_ShouldSucceed()
     {
         var vm = CompileQuery("DESC #test");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.IsGreaterThanOrEqualTo(0, table.Count, "DESC #test should compile and execute");
     }
@@ -96,7 +96,7 @@ public partial class MalformedQueryErrorTests
     public void WhenDescWithValidSchemaTable_ShouldSucceed()
     {
         var vm = CompileQuery("DESC #test.people");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.IsGreaterThanOrEqualTo(0, table.Count, "DESC #test.people should compile and execute");
     }
@@ -175,7 +175,7 @@ public partial class MalformedQueryErrorTests
     public void WhenDistinctWithGroupBy_ShouldCompileSuccessfully()
     {
         var vm = CompileQuery("SELECT DISTINCT City, Count(1) FROM #test.people() GROUP BY City");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(3, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Count(1)", typeof(long)));
@@ -190,7 +190,7 @@ public partial class MalformedQueryErrorTests
     public void WhenDescWithMethodForm_ShouldSucceed()
     {
         var vm = CompileQuery("DESC #test.people()");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.IsGreaterThanOrEqualTo(0, table.Count, "DESC method form should compile and execute");
     }

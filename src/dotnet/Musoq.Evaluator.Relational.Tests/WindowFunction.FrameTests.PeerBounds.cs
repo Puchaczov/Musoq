@@ -62,7 +62,7 @@ public partial class WindowFunctionFrameTests
                 Population = 16,
             }
         );
-        var result = CreateAndRunVirtualMachine(sql, rows).Run(TestContext.CancellationToken);
+        var result = CreateAndRunVirtualMachine(sql, rows).RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(
             result,
             ["a", 12m, 2L],

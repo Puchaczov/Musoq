@@ -60,7 +60,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "      If [NOT oHasMatch]",
             "        If [FALSE]",
             "          AppendShape [result <- ResultRow0(Name: p.Name, Description: NULL)]",
-            "    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]"
+            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -127,7 +127,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "      If [NOT oHasMatch]",
             "        If [(((p.Name = 'Ada') OR NULL) = TRUE)]",
             "          AppendShape [result <- ResultRow0(Name: p.Name, Description: NULL)]",
-            "    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]"
+            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -182,7 +182,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "      If [NOT oHasMatch]",
             "        If [TRUE]",
             "          AppendShape [result <- ResultRow0(Name: p.Name, Description: NULL)]",
-            "    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]"
+            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -259,7 +259,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "      If [NOT oHasMatch]",
             "        If [((NULL OR (FALSE OR NULL IN ('paid'))) = TRUE)]",
             "          AppendShape [result <- ResultRow0(Name: p.Name, Description: NULL)]",
-            "    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]"
+            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));

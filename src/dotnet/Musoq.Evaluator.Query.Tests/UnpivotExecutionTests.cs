@@ -29,7 +29,7 @@ public sealed class UnpivotExecutionTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -57,7 +57,7 @@ public sealed class UnpivotExecutionTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -82,7 +82,7 @@ public sealed class UnpivotExecutionTests : BasicEntityTestBase
         var sources = CreateSingleSource(new BasicEntity { Country = "PL", Population = 10m });
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -114,7 +114,7 @@ public sealed class UnpivotExecutionTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,

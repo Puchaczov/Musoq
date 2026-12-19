@@ -61,8 +61,6 @@ internal sealed record CSharpClrRenderInputs : TargetBackendRenderInputs
         init => _referenceAssemblies = Freeze(value);
     }
 
-    public bool EnableContextualExecution { get; init; }
-
     private static IReadOnlyList<T> Freeze<T>(IEnumerable<T>? values)
     {
         return Array.AsReadOnly(values?.ToArray() ?? []);

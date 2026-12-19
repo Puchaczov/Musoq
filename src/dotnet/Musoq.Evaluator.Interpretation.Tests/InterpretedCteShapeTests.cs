@@ -27,7 +27,7 @@ public sealed class InterpretedCteShapeTests
     public void DecodedRecordThroughCte_ShouldPreserveNestedConcreteFields(string before, string after)
     {
         using var query = Compile(Schemas + before + Source + after);
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertColumns(table, ("X", typeof(byte)), ("Y", typeof(byte)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)1, (byte)2]);
         Assert.IsFalse(
@@ -44,7 +44,7 @@ public sealed class InterpretedCteShapeTests
             Schemas + "with c as (select s.Inner.X as X " + Source + ") select c.X from c c",
             true
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)1]);
     }
 
@@ -70,7 +70,7 @@ public sealed class InterpretedCteShapeTests
             + $"with {declaration} as (select s.Items as Items {Source}) "
             + $"select i.X, i.Y from c c cross apply c.{column} i";
         using var query = Compile(sql, bytes: [1, 2, 3, 4]);
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)1, (byte)2], [(byte)3, (byte)4]);
     }
 
@@ -83,7 +83,7 @@ public sealed class InterpretedCteShapeTests
             "binary Inner { X: byte, Y: byte } binary Outer { Items: Inner[2] } "
             + $"with c as (select s.Items[{index}] as Item {Source}) select c.Item.X as X, c.Item.Y as Y from c c";
         using var query = Compile(sql, bytes: [1, 2, 3, 4]);
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)3, (byte)4]);
         Assert.IsFalse(
             GeneratedExecutionIlInspection
@@ -101,7 +101,7 @@ public sealed class InterpretedCteShapeTests
             "binary Inner { Flag: byte, X: byte when Flag = 1, Y: byte } binary Outer { Inner: Inner } "
             + $"with c as (select s.Inner as Inner {Source}) select c.Inner.X as X, c.Inner.Y as Y from c c";
         using var query = Compile(sql, bytes: Convert.FromHexString(hex));
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertColumns(table, ("X", typeof(byte?)), ("Y", typeof(byte)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [expected, (byte)2]);
     }
@@ -115,9 +115,9 @@ public sealed class InterpretedCteShapeTests
                 + Source
                 + ") select c.Inner.X as X, c.Inner.Y as Y from c c"
         );
-        using var first = query.Run();
+        using var first = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(first, [(byte)1, (byte)2]);
-        using var second = query.Run();
+        using var second = query.RunTable();
         TableMaterializationTestHelper.AssertColumns(second, ("X", typeof(byte)), ("Y", typeof(byte)));
         TableMaterializationTestHelper.AssertRowsInOrder(second, [(byte)1, (byte)2]);
     }
@@ -135,7 +135,7 @@ public sealed class InterpretedCteShapeTests
             $"binary Inner {{ X: {type} }} binary Outer {{ Inner: Inner }} "
             + $"with c as (select s.Inner as Inner {Source}) select c.Inner.X as X from c c";
         using var query = Compile(sql);
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertColumns(table, ("X", clrType));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [Convert.ChangeType(expected, clrType)]);
     }
@@ -168,7 +168,7 @@ public sealed class InterpretedCteShapeTests
         );
         Assert.IsTrue(loaded.Succeeded, string.Join("\n", loaded.Diagnostics));
         using var query = loaded.CompiledQuery!;
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)1, (byte)2]);
     }
 

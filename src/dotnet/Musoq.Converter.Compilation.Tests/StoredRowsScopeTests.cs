@@ -46,9 +46,9 @@ public sealed class StoredRowsScopeTests
             nameof(RecursiveWalksCanShareStoredInputsAcrossScopedPipelines),
             new SystemSchemaProvider(),
             new TestsLoggerResolver(),
-            new CompilationOptions(instrumentationMode: instrumentation, forceTableResultMaterialization: true)
+            new CompilationOptions(instrumentationMode: instrumentation)
         );
-        using var rows = query.Run();
+        using var rows = query.RunTable();
 
         CollectionAssert.AreEquivalent(
             root == 2 ? new[] { 2, 3 } : [],

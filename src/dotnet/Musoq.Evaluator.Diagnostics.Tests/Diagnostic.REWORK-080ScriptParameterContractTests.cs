@@ -37,7 +37,7 @@ public sealed class DiagnosticRework080ScriptParameterContractTests : Environmen
             "label",
             "defaulted"
         );
-        var defaults = vm.Run(TestContext.CancellationToken);
+        var defaults = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, defaults.Count);
         Assert.AreEqual("defaulted", defaults[0].ReadValue(0));
@@ -86,7 +86,7 @@ public sealed class DiagnosticRework080ScriptParameterContractTests : Environmen
             TimeSpan.FromMinutes(5)
         );
 
-        var overrides = vm.Run(TestContext.CancellationToken);
+        var overrides = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, overrides.Count);
         Assert.AreEqual("defaulted", overrides[0].ReadValue(0));
@@ -120,7 +120,7 @@ public sealed class DiagnosticRework080ScriptParameterContractTests : Environmen
             null
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.IsNull(table[0].ReadValue(0));
@@ -141,7 +141,9 @@ public sealed class DiagnosticRework080ScriptParameterContractTests : Environmen
             10L
         );
 
-        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var exception = Assert.Throws<QueryExecutionException>(() =>
+            _ = vm.RunTable(TestContext.CancellationToken).Count
+        );
 
         AssertRuntimeEnvelope(
             exception,
@@ -158,7 +160,9 @@ public sealed class DiagnosticRework080ScriptParameterContractTests : Environmen
         var provider = new CountingParameterSchemaProvider();
         var vm = CompileWithProvider(query, provider);
 
-        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var exception = Assert.Throws<QueryExecutionException>(() =>
+            _ = vm.RunTable(TestContext.CancellationToken).Count
+        );
 
         AssertRuntimeEnvelope(
             exception,
@@ -181,7 +185,9 @@ public sealed class DiagnosticRework080ScriptParameterContractTests : Environmen
             null
         );
 
-        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var exception = Assert.Throws<QueryExecutionException>(() =>
+            _ = vm.RunTable(TestContext.CancellationToken).Count
+        );
 
         AssertRuntimeEnvelope(
             exception,
@@ -204,7 +210,7 @@ public sealed class DiagnosticRework080ScriptParameterContractTests : Environmen
             new List<string> { "KEY_2" }
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("KEY_2", table[0].ReadValue(0));
@@ -224,7 +230,7 @@ public sealed class DiagnosticRework080ScriptParameterContractTests : Environmen
             new[] { "KEY_1" }
         );
 
-        var arrayTable = vm.Run(TestContext.CancellationToken);
+        var arrayTable = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, arrayTable.Count);
         Assert.AreEqual("KEY_2", arrayTable[0].ReadValue(0));
@@ -235,7 +241,7 @@ public sealed class DiagnosticRework080ScriptParameterContractTests : Environmen
             "keys",
             new ReadOnlyCollection<string>(["KEY_2"])
         );
-        var readOnlyTable = vm.Run(TestContext.CancellationToken);
+        var readOnlyTable = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, readOnlyTable.Count);
         Assert.AreEqual("KEY_1", readOnlyTable[0].ReadValue(0));
@@ -249,7 +255,9 @@ public sealed class DiagnosticRework080ScriptParameterContractTests : Environmen
         var provider = new CountingParameterSchemaProvider();
         var vm = CompileWithProvider(query, provider);
 
-        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var exception = Assert.Throws<QueryExecutionException>(() =>
+            _ = vm.RunTable(TestContext.CancellationToken).Count
+        );
 
         AssertRuntimeEnvelope(
             exception,
@@ -272,7 +280,9 @@ public sealed class DiagnosticRework080ScriptParameterContractTests : Environmen
             new List<int> { 1 }
         );
 
-        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var exception = Assert.Throws<QueryExecutionException>(() =>
+            _ = vm.RunTable(TestContext.CancellationToken).Count
+        );
 
         AssertRuntimeEnvelope(
             exception,
@@ -295,7 +305,7 @@ public sealed class DiagnosticRework080ScriptParameterContractTests : Environmen
             "KEY_2"
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("KEY_2", table[0].ReadValue(0));
@@ -309,7 +319,7 @@ public sealed class DiagnosticRework080ScriptParameterContractTests : Environmen
         const string query = "param(key: string = 'KEY') select Key from #ParameterRows.Items($key + '_2')";
         var provider = new CountingParameterSchemaProvider();
         using var compiled = CompileWithProvider(query, provider);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("KEY_2", table[0].ReadValue(0));
         Assert.AreEqual("KEY_2", provider.LastKey);

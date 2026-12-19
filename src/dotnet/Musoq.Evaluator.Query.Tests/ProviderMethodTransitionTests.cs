@@ -23,7 +23,7 @@ public sealed class ProviderMethodTransitionTests : BasicEntityTestBase
         };
 
         var table = TableMaterializationTestHelper.Materialize(
-            CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken)
+            CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken)
         );
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)), ("b.GetCountry()", typeof(string)));
@@ -43,7 +43,7 @@ public sealed class ProviderMethodTransitionTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { ["#A"] = [new BasicEntity { Id = 1 }] };
 
         var table = TableMaterializationTestHelper.Materialize(
-            CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken)
+            CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken)
         );
 
         TableMaterializationTestHelper.AssertColumns(table, ("child.Name()", typeof(string)), ("Ordinal", typeof(int)));

@@ -21,7 +21,7 @@ public sealed class RawStringLiteralExecutionTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [@"C:\new\test"], [@"\\server\share"]);
     }
@@ -39,7 +39,7 @@ public sealed class RawStringLiteralExecutionTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [@"C:\A"]);
     }

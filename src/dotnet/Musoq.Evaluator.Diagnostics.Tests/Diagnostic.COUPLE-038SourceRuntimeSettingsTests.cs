@@ -77,7 +77,7 @@ public sealed class DiagnosticCouple038SourceRuntimeSettingsTests
             options
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Token", typeof(string)), ("Token", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [new object?[] { "prod-token", "staging-token" }]);
@@ -143,7 +143,7 @@ public sealed class DiagnosticCouple038SourceRuntimeSettingsTests
             new CompilationOptions(sourceRuntimeSettingsResolver: resolver)
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,

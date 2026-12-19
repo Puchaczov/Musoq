@@ -87,7 +87,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [TestMethod]
     public void CteDistinctJoinByCountrySample_WhenCompiledForExecution_ShouldRunExecutableQuery()
     {
-        var table = CompileSampleForExecution(CteDistinctJoinByCountrySampleFileName).Run();
+        var table = CompileSampleForExecution(CteDistinctJoinByCountrySampleFileName).RunTable();
 
         Assert.AreEqual(0, table.Count);
     }
@@ -144,7 +144,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [TestMethod]
     public void InSubqueryBasicSample_WhenCompiledForExecution_ShouldRunExecutableQuery()
     {
-        var table = CompileSampleForExecution(InSubqueryBasicSampleFileName).Run();
+        var table = CompileSampleForExecution(InSubqueryBasicSampleFileName).RunTable();
 
         Assert.AreEqual(0, table.Count);
     }
@@ -158,7 +158,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("private sealed class ResultRow0", sample.Content);
         Assert.Contains("var _sq_1Keys = new HashSet<string>();", sample.Content);
         Assert.Contains("foreach (var bChunk in cte0_bRows)", sample.Content);
-        Assert.Contains("__musoqFinalShapeRows.Add(new ResultRow0(a.City));", sample.Content);
+        Assert.Contains("yield return new ResultRow0(a.City);", sample.Content);
         Assert.IsFalse(
             sample.Content.Contains("AppendHashJoinRows(aRows, _sq_1Keys, result, token);", StringComparison.Ordinal)
         );
@@ -211,7 +211,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [DataRow(UnionWithGroupBySidesSampleFileName)]
     public void GroupedSetOperationSample_WhenCompiledForExecution_ShouldRunExecutableQuery(string fileName)
     {
-        var table = CompileSampleForExecution(fileName).Run();
+        var table = CompileSampleForExecution(fileName).RunTable();
 
         Assert.AreEqual(0, table.Count);
     }

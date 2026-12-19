@@ -27,7 +27,7 @@ public sealed class InterpretationSetOutputTests : BasicEntityTestBase
             + $"P as ({branches}) select p.D.V as V from P p";
 
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("V", binary ? typeof(byte?) : typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [null], [null], [binary ? (object)(byte)42 : "x"]);
     }
@@ -62,7 +62,7 @@ public sealed class InterpretationSetOutputTests : BasicEntityTestBase
             """;
 
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         object value = binary ? (byte)42 : "a";
         TableMaterializationTestHelper.AssertRowsUnordered(table, [value], [value]);
     }
@@ -93,7 +93,7 @@ public sealed class InterpretationSetOutputTests : BasicEntityTestBase
             """;
 
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("V", onlyOneArm ? typeof(object) : typeof(string)));
         string? other = onlyOneArm ? null : "b";
         object?[][] expected = mode switch
@@ -141,7 +141,7 @@ public sealed class InterpretationSetOutputTests : BasicEntityTestBase
             );
 
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("L", optional ? typeof(int?) : typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [2], [0]);
     }
@@ -168,7 +168,7 @@ public sealed class InterpretationSetOutputTests : BasicEntityTestBase
         var sql = $"{definition} with X as ({branches}) select x.D{(array ? "[0]" : "")}.V as V from X x";
 
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("V", binary ? typeof(byte?) : typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [binary ? (object)(byte)65 : "A"], [null], [null]);
     }
@@ -188,7 +188,7 @@ public sealed class InterpretationSetOutputTests : BasicEntityTestBase
         var sql = $"{definitions} with X as ({item} union all {item}) select {path} as V from X x";
 
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         object value = binary ? (byte)65 : "A";
         TableMaterializationTestHelper.AssertRowsUnordered(table, [value], [value]);
     }
@@ -213,7 +213,7 @@ public sealed class InterpretationSetOutputTests : BasicEntityTestBase
             """;
 
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("L", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [2], [0], [null], [null]);
     }

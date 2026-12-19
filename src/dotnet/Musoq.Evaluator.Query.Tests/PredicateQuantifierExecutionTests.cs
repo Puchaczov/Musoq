@@ -128,7 +128,7 @@ public partial class PredicateQuantifierExecutionTests : BasicEntityTestBase
     )
     {
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(

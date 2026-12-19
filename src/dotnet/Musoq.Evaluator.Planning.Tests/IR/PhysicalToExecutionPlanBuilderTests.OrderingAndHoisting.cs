@@ -42,7 +42,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "    CreateShapeRows [result: ResultRow0 from ResultRow0]",
             "    ChunkedForEach [p in pRows]",
             "      AppendShape [result <- ResultRow0(FirstName: p.Name, SecondName: p.Name)]",
-            "    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]"
+            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -84,7 +84,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "    ChunkedForEach [p in pRows]",
             "      If [(p.Age > 18)]",
             "        AppendShape [result <- ResultRow0(Age: p.Age)]",
-            "    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]"
+            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -126,7 +126,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "      AppendShape [result <- ResultShape0(Name: p.Name)]",
             "    SortShapeRows [result -> resultSorted by Name DESC; capacity: Candidate(resultSorted <- result.Count)]",
             "    SliceShapeRows [resultSorted -> resultSortedSliced, skip 1, take 2; capacity: Candidate(resultSortedSliced <- Min(Max(resultSorted.Count - 1, 0), 2))]",
-            "    ReturnDeferredTable [resultSortedSliced: ResultRow0 <- ResultShape0]"
+            "    ReturnRows [resultSortedSliced: ResultRow0 <- ResultShape0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -172,7 +172,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             printed,
             "MaterializeRecordListToShapeRows [resultOrderRecords -> result: ResultShape0 fields 0; capacity: Candidate(result <- 2)]"
         );
-        StringAssert.Contains(printed, "ReturnDeferredTable [result: ResultRow0 <- ResultShape0]");
+        StringAssert.Contains(printed, "ReturnRows [result: ResultRow0 <- ResultShape0]");
     }
 
     [TestMethod]

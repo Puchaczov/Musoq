@@ -29,7 +29,7 @@ public partial class SetsOperatorsTests
         };
 
         var compiled = CreateAndRunVirtualMachine(query, sources);
-        var table = compiled.Run(TestContext.CancellationToken);
+        var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Result", typeof(string)));
         var expected = setOperator switch
@@ -76,7 +76,7 @@ public partial class SetsOperatorsTests
         };
 
         var compiled = CreateAndRunVirtualMachine(query, sources);
-        var table = compiled.Run(TestContext.CancellationToken);
+        var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["delta"], ["charlie"], ["bravo"]);
     }
@@ -99,7 +99,7 @@ public partial class SetsOperatorsTests
         };
 
         var compiled = CreateAndRunVirtualMachine(query, sources);
-        var table = compiled.Run(TestContext.CancellationToken);
+        var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["mike"], ["alpha"]);
     }

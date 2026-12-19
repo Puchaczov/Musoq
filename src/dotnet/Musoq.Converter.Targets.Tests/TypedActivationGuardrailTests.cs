@@ -20,7 +20,7 @@ public sealed class TypedActivationGuardrailTests
         Assert.IsFalse(profileFactory.Contains("Activator.CreateInstance", StringComparison.Ordinal));
         Assert.IsFalse(factoryCore.Contains("Activator.CreateInstance", StringComparison.Ordinal));
         StringAssert.Contains(typedFactory, "TypedRunnableFactoryCore<ITypedRunnable<TOut>>");
-        StringAssert.Contains(profileFactory, "TypedRunnableFactoryCore<ITableRunnable>");
+        StringAssert.Contains(profileFactory, "TypedRunnableFactoryCore<IRowRunnable>");
         StringAssert.Contains(factoryCore, "RunnableActivator.Create<TRunnable>");
     }
 

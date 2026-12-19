@@ -5,5 +5,6 @@ internal sealed record FinalProjectionSinkPlans(
     FinalProjectionSinkPlan TypedDirectProjection,
     FinalProjectionSinkPlan TypedPostOperations,
     FinalOutputPlan TableOutput,
+    FinalOutputPlan StreamOutput,
     FinalOutputPlan TypedOutput
 );

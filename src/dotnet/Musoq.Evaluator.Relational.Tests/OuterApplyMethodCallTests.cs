@@ -21,7 +21,7 @@ public class OuterApplyMethodCallTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, new object?[] { null });
@@ -39,7 +39,7 @@ public class OuterApplyMethodCallTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -67,7 +67,7 @@ public class OuterApplyMethodCallTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -95,7 +95,7 @@ public class OuterApplyMethodCallTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -122,7 +122,7 @@ public class OuterApplyMethodCallTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["consectetur"], ["adipiscing"]);
@@ -141,7 +141,7 @@ public class OuterApplyMethodCallTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -163,7 +163,7 @@ public class OuterApplyMethodCallTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(string)), ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(

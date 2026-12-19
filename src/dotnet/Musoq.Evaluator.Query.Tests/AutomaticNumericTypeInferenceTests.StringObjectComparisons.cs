@@ -18,7 +18,7 @@ public partial class AutomaticNumericTypeInferenceTests
             + "select Name from Items() where Size > 1000";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestDataWithStringColumn());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         var results = table.Select(row => row.ReadValues()[0]).Cast<string>().OrderBy(x => x).ToList();
@@ -38,7 +38,7 @@ public partial class AutomaticNumericTypeInferenceTests
             + "select Name from Items() where Size < 1000";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestDataWithStringColumn());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Small", table[0].ReadValues()[0]);
@@ -56,7 +56,7 @@ public partial class AutomaticNumericTypeInferenceTests
             + "select Name from Items() where Size = 1500";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestDataWithStringColumn());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Medium", table[0].ReadValues()[0]);
@@ -74,7 +74,7 @@ public partial class AutomaticNumericTypeInferenceTests
             + "select Name from Items() where Size <> 1500";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestDataWithStringColumn());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         var results = table.Select(row => row.ReadValues()[0]).Cast<string>().OrderBy(x => x).ToList();
@@ -94,7 +94,7 @@ public partial class AutomaticNumericTypeInferenceTests
             + "select Name from Items() where Size >= 1500";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestDataWithStringColumn());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         var results = table.Select(row => row.ReadValues()[0]).Cast<string>().OrderBy(x => x).ToList();
@@ -114,7 +114,7 @@ public partial class AutomaticNumericTypeInferenceTests
             + "select Name from Items() where Size <= 1500";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestDataWithStringColumn());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         var results = table.Select(row => row.ReadValues()[0]).Cast<string>().OrderBy(x => x).ToList();
@@ -134,7 +134,7 @@ public partial class AutomaticNumericTypeInferenceTests
             + "select Name from Items() where Value > 1000";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestDataWithDoubleValues());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         var results = table.Select(row => row.ReadValues()[0]).Cast<string>().OrderBy(x => x).ToList();
@@ -154,7 +154,7 @@ public partial class AutomaticNumericTypeInferenceTests
             + "select Name from Items() where Value = 1500";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestDataWithDoubleValues());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Medium", table[0].ReadValues()[0]);
@@ -180,7 +180,7 @@ public partial class AutomaticNumericTypeInferenceTests
         item2.Name = "NonZero";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Zero", table[0].ReadValues()[0]);
@@ -198,7 +198,7 @@ public partial class AutomaticNumericTypeInferenceTests
             + "select Name from Items() where Price < 19.99";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestDataWithDecimalPriceColumn());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(0, table.Count);
     }
@@ -215,7 +215,7 @@ public partial class AutomaticNumericTypeInferenceTests
             + "select Name from Items() where Price = 30.00";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestDataWithDecimalPriceColumn());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Item C", table[0].ReadValues()[0]);
@@ -241,7 +241,7 @@ public partial class AutomaticNumericTypeInferenceTests
         item2.Name = "Int";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Int", table[0].ReadValues()[0]);
@@ -259,7 +259,7 @@ public partial class AutomaticNumericTypeInferenceTests
             + "select Name from Items() where Price >= 19.99";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestDataWithDecimalPriceColumn());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -278,7 +278,7 @@ public partial class AutomaticNumericTypeInferenceTests
             + "select Name from Items() where 1000 < Size";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestDataWithStringColumn());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         var results = table.Select(row => row.ReadValues()[0]).Cast<string>().OrderBy(x => x).ToList();
@@ -298,7 +298,7 @@ public partial class AutomaticNumericTypeInferenceTests
             + "select Name from Items() where 1500 = Value";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestDataWithDoubleValues());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Medium", table[0].ReadValues()[0]);

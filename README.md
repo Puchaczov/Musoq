@@ -945,6 +945,10 @@ I want to ask a question, let an agent work through the data, and keep the SQL i
 
 ## How a query runs
 
+For .NET hosts, [read the result streaming guide](docs/runtime-migration-v18.md#replace-table-results)
+to choose a typed projection, inspect columns before the first row, or consume rows with
+`await foreach`.
+
 The diagram shows how Musoq generates C# from a new SQL query, compiles it into a .NET assembly, and runs it to return rows. Cached queries can reuse earlier compilation work. The engine uses provider metadata to bind and plan the query; finding a source's columns and types can itself require reading the input.
 
 ```mermaid
@@ -980,7 +984,7 @@ flowchart TD
     IROpt --> TargetChecks
     Schemas -.->|Interpreter source| CSharp
     Activate --> Run["CompiledQuery.Run()<br/>.NET runtime execution"]
-    Run --> Results[/Tabular results/]
+    Run --> Results[/Single-pass result rows/]
 
     Contracts[("Provider metadata<br/>and capabilities")] -.->|Columns, types, functions| Binding
     Contracts -.->|Source planning| Planner

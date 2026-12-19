@@ -137,10 +137,10 @@ public sealed class EnumColumnContractTests
     [TestMethod]
     public void RuntimeContract_ShouldAdvertiseBreakingSchemaGeneration()
     {
-        Assert.AreEqual("3", ReadRuntimeContractConstant(nameof(RuntimeV2Contract.RuntimeContractVersion)));
-        Assert.AreEqual("3", ReadRuntimeContractConstant(nameof(RuntimeV2Contract.SchemaContractVersion)));
+        Assert.AreEqual("4", ReadRuntimeContractConstant(nameof(RuntimeV2Contract.RuntimeContractVersion)));
+        Assert.AreEqual("4", ReadRuntimeContractConstant(nameof(RuntimeV2Contract.SchemaContractVersion)));
         Assert.AreEqual(
-            "runtime-v2=3;schema=3;parameters=2",
+            "runtime-v2=4;schema=4;parameters=2",
             ReadRuntimeContractConstant(nameof(RuntimeV2Contract.ContractSignature))
         );
     }

@@ -35,7 +35,7 @@ public partial class QueryInspectionTests
             ])
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual("arrays", table[0].ReadValue(0));
@@ -74,7 +74,7 @@ public partial class QueryInspectionTests
             ])
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual("string-arrays", table[0].ReadValue(0));
@@ -113,7 +113,7 @@ public partial class QueryInspectionTests
             ])
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("inline-arrays", table[0].ReadValue(0));
@@ -154,7 +154,7 @@ public partial class QueryInspectionTests
             ])
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(4, table.Count);
         Assert.AreEqual("repeat-primitives", table[0].ReadValue(0));
@@ -192,7 +192,7 @@ public partial class QueryInspectionTests
             ])
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("repeat-bits", table[0].ReadValue(0));
@@ -230,7 +230,7 @@ public partial class QueryInspectionTests
             ])
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual("repeat-strings", table[0].ReadValue(0));
@@ -268,7 +268,7 @@ public partial class QueryInspectionTests
             ])
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual("repeat-inline", table[0].ReadValue(0));
@@ -310,7 +310,7 @@ public partial class QueryInspectionTests
             ])
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual("schema-arrays", table[0].ReadValue(0));
@@ -352,7 +352,7 @@ public partial class QueryInspectionTests
             ])
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual("repeat-schemas", table[0].ReadValue(0));

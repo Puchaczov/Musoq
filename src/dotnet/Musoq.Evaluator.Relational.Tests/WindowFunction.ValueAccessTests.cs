@@ -17,7 +17,7 @@ public class WindowFunctionValueAccessTests : BasicEntityTestBase
             $"select N, {function} over (order by N rows between 1 following and 1 following) as Value from values {{ (N: 1), (N: 2) }} v order by N";
 
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 2], [2, null]);
         TableMaterializationTestHelper.AssertColumns(table, ("N", typeof(int)), ("Value", typeof(int?)));
@@ -30,7 +30,7 @@ public class WindowFunctionValueAccessTests : BasicEntityTestBase
             "select Id, NthValue(N, 2) over (order by N) as Value from values { (Id: 1, N: 10), (Id: 2, N: 10), (Id: 3, N: 20) } v order by Id";
 
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 10], [2, 10], [3, 10]);
     }
@@ -43,7 +43,7 @@ public class WindowFunctionValueAccessTests : BasicEntityTestBase
             "select N, FirstValue(N) over (order by N) as FirstN from values { (N: 1), (N: 2), (N: 3) } v order by N";
 
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 1], [2, 1], [3, 1]);
         TableMaterializationTestHelper.AssertColumns(table, ("N", typeof(int)), ("FirstN", typeof(int?)));
@@ -57,7 +57,7 @@ public class WindowFunctionValueAccessTests : BasicEntityTestBase
         var sources = CreateSingleSource(new BasicEntity("Charlie"), new BasicEntity("Alice"), new BasicEntity("Bob"));
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("FV", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -85,7 +85,7 @@ public class WindowFunctionValueAccessTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -118,7 +118,7 @@ public class WindowFunctionValueAccessTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("FV", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice", 100m], ["Bob", 100m], ["Charlie", 100m]);
@@ -132,7 +132,7 @@ public class WindowFunctionValueAccessTests : BasicEntityTestBase
         var sources = CreateSingleSource(new BasicEntity("Charlie"), new BasicEntity("Alice"), new BasicEntity("Bob"));
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("LV", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -160,7 +160,7 @@ public class WindowFunctionValueAccessTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -191,7 +191,7 @@ public class WindowFunctionValueAccessTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("LV", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice", 200m], ["Bob", 200m], ["Charlie", 200m]);
@@ -209,7 +209,7 @@ public class WindowFunctionValueAccessTests : BasicEntityTestBase
         var sources = CreateSingleSource(new BasicEntity("Charlie"), new BasicEntity("Alice"), new BasicEntity("Bob"));
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("NV", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice", null], ["Bob", "Bob"], ["Charlie", "Bob"]);
@@ -232,7 +232,7 @@ public class WindowFunctionValueAccessTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -261,7 +261,7 @@ public class WindowFunctionValueAccessTests : BasicEntityTestBase
         var sources = CreateSingleSource(new BasicEntity("Alice"), new BasicEntity("Bob"), new BasicEntity("Charlie"));
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("NV", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice", null], ["Bob", null], ["Charlie", null]);
@@ -275,7 +275,7 @@ public class WindowFunctionValueAccessTests : BasicEntityTestBase
         var sources = CreateSingleSource(new BasicEntity("Charlie"), new BasicEntity("Alice"), new BasicEntity("Bob"));
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("FV", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -294,7 +294,7 @@ public class WindowFunctionValueAccessTests : BasicEntityTestBase
         var sources = CreateSingleSource(new BasicEntity("Charlie"), new BasicEntity("Alice"), new BasicEntity("Bob"));
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("LV", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -313,7 +313,7 @@ public class WindowFunctionValueAccessTests : BasicEntityTestBase
         var sources = CreateSingleSource(new BasicEntity("Charlie"), new BasicEntity("Alice"), new BasicEntity("Bob"));
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("NV", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice", null], ["Bob", "Bob"], ["Charlie", "Bob"]);
@@ -333,7 +333,7 @@ public class WindowFunctionValueAccessTests : BasicEntityTestBase
         var sources = CreateSingleSource(new BasicEntity("Charlie"), new BasicEntity("Alice"), new BasicEntity("Bob"));
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -366,7 +366,7 @@ public class WindowFunctionValueAccessTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("FV", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -395,7 +395,7 @@ public class WindowFunctionValueAccessTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("LV", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -424,7 +424,7 @@ public class WindowFunctionValueAccessTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("NV", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -455,7 +455,7 @@ public class WindowFunctionValueAccessTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -492,7 +492,7 @@ public class WindowFunctionValueAccessTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

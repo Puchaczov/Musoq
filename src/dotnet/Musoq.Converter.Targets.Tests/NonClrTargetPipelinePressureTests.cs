@@ -259,9 +259,7 @@ public sealed class NonClrTargetPipelinePressureTests
             )
         );
         Assert.IsFalse(
-            result.Package.Entrypoints.Any(static entrypoint =>
-                entrypoint.Kind == TargetRuntimeEntrypointKind.TableQuery
-            )
+            result.Package.Entrypoints.Any(static entrypoint => entrypoint.Kind == TargetRuntimeEntrypointKind.RowQuery)
         );
         Assert.IsNull(result.Inspection);
     }
@@ -308,9 +306,7 @@ public sealed class NonClrTargetPipelinePressureTests
         Assert.IsEmpty(result.Package.RuntimeServices.RequiredServices);
         Assert.IsEmpty(result.Package.HostAbiInventory.Imports);
         Assert.IsTrue(
-            result.Package.Entrypoints.Any(static entrypoint =>
-                entrypoint.Kind == TargetRuntimeEntrypointKind.TableQuery
-            )
+            result.Package.Entrypoints.Any(static entrypoint => entrypoint.Kind == TargetRuntimeEntrypointKind.RowQuery)
         );
     }
 
@@ -924,7 +920,7 @@ public sealed class NonClrTargetPipelinePressureTests
                         "run",
                         rendered.ResultMode == QueryResultMode.TypedEnumerable
                             ? TargetRuntimeEntrypointKind.TypedQuery
-                            : TargetRuntimeEntrypointKind.TableQuery,
+                            : TargetRuntimeEntrypointKind.RowQuery,
                         "run"
                     ),
                 ],
@@ -949,7 +945,7 @@ public sealed class NonClrTargetPipelinePressureTests
             var export = TargetExportArtifact.Create(
                 TargetId,
                 sourceFiles: [new TargetExportSourceFile("query.js", "javascript", rendered.Source)],
-                entrypoints: [new TargetRuntimeEntrypoint("run", TargetRuntimeEntrypointKind.TableQuery, "run")],
+                entrypoints: [new TargetRuntimeEntrypoint("run", TargetRuntimeEntrypointKind.RowQuery, "run")],
                 runtimeServices: TargetRuntimeServiceRequirements.Empty,
                 diagnosticsMetadata: new Dictionary<string, string>(StringComparer.Ordinal) { ["language"] = "fake-js" }
             );
@@ -977,7 +973,7 @@ public sealed class NonClrTargetPipelinePressureTests
 
     private static QueryResultMode ResolveResultMode(TargetRenderRequest request)
     {
-        return request.BackendInputs is FakeTargetRenderInputs inputs ? inputs.QueryResultMode : QueryResultMode.Table;
+        return request.BackendInputs is FakeTargetRenderInputs inputs ? inputs.QueryResultMode : QueryResultMode.Rows;
     }
 
     private sealed class FakeTypedOutput

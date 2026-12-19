@@ -12,7 +12,7 @@ public sealed partial class LibraryExecutionProviderQueryTests
     {
         PartialBytes[] input = [new(2, [42, 0, 0, 0]), new(1, [42, 0, 0, 0, 7])];
         using var compiled = CreateAndRunVirtualMachine<PartialBytes, LibraryBase>(PartialPayloadQuery, input);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         var payloadType = PartialPayloadAssertions.ColumnType(table, "Packet");
         TableMaterializationTestHelper.AssertColumns(
@@ -50,7 +50,7 @@ public sealed partial class LibraryExecutionProviderQueryTests
             + "cross apply PartialInterpret<Packet>(s.Data) p order by s.Position";
         PartialBytes[] input = [new(1, [42, 0, 0, 0, 7]), new(2, [42, 0, 0, 0])];
         using var compiled = CreateAndRunVirtualMachine<PartialBytes, LibraryBase>(query, input);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)), ("Json", typeof(string)));
         Assert.HasCount(2, rows);
@@ -67,7 +67,7 @@ public sealed partial class LibraryExecutionProviderQueryTests
             "binary Packet { fieldValue: int le, options: byte }; "
             + "select ToJson(p.ParsedFields) as Json from #schema.first() s cross apply PartialInterpret<Packet>(s.Data) p";
         using var compiled = CreateAndRunVirtualMachine<PartialBytes, LibraryBase>(query, [new(1, [42, 0, 0, 0, 7])]);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var row = table.Single();
         TableMaterializationTestHelper.AssertColumns(table, ("Json", typeof(string)));
         Assert.AreEqual("{\"fieldValue\":42,\"options\":7}", row.GetValue<string>(0));

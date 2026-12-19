@@ -19,7 +19,7 @@ public sealed class BinaryIndexedRecordAliasTests : BasicEntityTestBase
             """;
 
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         AssertColumn(table, 0, "V", typeof(string));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["a"], ["b"]);
     }
@@ -41,7 +41,7 @@ public sealed class BinaryIndexedRecordAliasTests : BasicEntityTestBase
             );
 
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         AssertColumn(table, 0, "V", typeof(byte?));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [(byte)42], [null], [null]);
     }
@@ -60,7 +60,7 @@ public sealed class BinaryIndexedRecordAliasTests : BasicEntityTestBase
             """;
 
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         AssertColumn(table, 0, "E", optional ? typeof(byte?) : typeof(byte));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [(byte)42], [optional ? (byte?)null : (byte)42]);
     }

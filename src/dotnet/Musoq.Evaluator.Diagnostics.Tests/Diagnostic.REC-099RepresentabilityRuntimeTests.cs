@@ -15,7 +15,7 @@ public sealed class DiagnosticREC099RepresentabilityRuntimeTests : GenericEntity
                 "select e.Status as Status, EnumValue(e.Status) as StatusValue, EnumName(e.Status) as StatusName, IsDefined(e.Status) as StatusDefined from #schema.first() e",
                 [new RuntimeEnumEntity((RuntimeStatus)99)]
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         CollectionAssert.AreEqual(new object?[] { (short)99, (short)99, null, false }, table[0].ReadValues());

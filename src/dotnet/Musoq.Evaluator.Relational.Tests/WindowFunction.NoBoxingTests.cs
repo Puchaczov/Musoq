@@ -136,7 +136,7 @@ public sealed class WindowFunctionNoBoxingTests : BasicEntityTestBase
 
     private static void AssertWindowResults(CompiledQuery query, ExpectedWindowRows expected)
     {
-        using var table = query.Run();
+        using var table = query.RunTable();
         var rows = table.ToArray();
         Assert.HasCount(3, rows);
         var names = rows.Select(row => row.GetValue<string>(0)).ToArray();

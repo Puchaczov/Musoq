@@ -14,7 +14,7 @@ public partial class RowAndKeyEqualityTests
             "select s.ContextOne() as One, s.ContextText() as Text, s.ContextFraction() as Fraction "
             + "from #schema.first() s where s.Position = 1";
         using var compiled = CreateAndRunVirtualMachine<ContextInput, ContextLibrary>(query, ContextRows());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var row = table.Single();
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -55,7 +55,7 @@ public partial class RowAndKeyEqualityTests
             + "b.ContextTwo() as B2, b.ContextThree() as B3 from #schema.first() a "
             + "inner join #schema.first() b on a.Position = 1 and b.Position = 2";
         using var compiled = CreateAndRunVirtualMachine<ContextInput, ContextLibrary>(query, ContextRows());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var row = table.Single();
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -76,7 +76,7 @@ public partial class RowAndKeyEqualityTests
             "select a.ContextOne() as A1, a.ContextTwo() as A2, b.ContextOne() as Missing "
             + "from #schema.first() a left join #schema.first() b on b.Position = 99 where a.Position = 1";
         using var compiled = CreateAndRunVirtualMachine<ContextInput, ContextLibrary>(query, ContextRows());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var row = table.Single();
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -99,7 +99,7 @@ public partial class RowAndKeyEqualityTests
                     ? new[] { System.Array.Empty<ContextInput>() }
                     : new[] { ContextRows() }
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var row = table.Single();
         TableMaterializationTestHelper.AssertColumns(
             table,

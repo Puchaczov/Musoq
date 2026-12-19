@@ -36,11 +36,7 @@ internal static class GeneratedIndexSyntaxFactory
     {
         return SyntaxFactory.MemberAccessExpression(
             SyntaxKind.SimpleMemberAccessExpression,
-            SyntaxFactory.MemberAccessExpression(
-                SyntaxKind.SimpleMemberAccessExpression,
-                SyntaxFactory.IdentifierName(rowsOwnerName),
-                SyntaxFactory.IdentifierName("Rows")
-            ),
+            SyntaxFactory.IdentifierName(rowsOwnerName),
             SyntaxFactory.IdentifierName("Count")
         );
     }

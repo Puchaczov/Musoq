@@ -28,7 +28,7 @@ public sealed class Core019FunctionOwnerResolutionTests : BasicEntityTestBase
                     MethodOwnerAutoResolutionTestsFixtures.SharedOnlyLibraryB
                 >([new BasicEntity("Warsaw", "Poland", 100)], [new BasicEntity("Warsaw", "Poland", 200)])
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(400m, table[0].ReadValues()[0]);
@@ -49,7 +49,7 @@ public sealed class Core019FunctionOwnerResolutionTests : BasicEntityTestBase
                     MethodOwnerAutoResolutionTestsFixtures.SharedOnlyLibraryB
                 >([new BasicEntity("Warsaw", "Poland", 100)], [new BasicEntity("Warsaw", "Poland", 200)])
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Warsaw", table[0].ReadValues()[0]);
@@ -70,7 +70,7 @@ public sealed class Core019FunctionOwnerResolutionTests : BasicEntityTestBase
                     MethodOwnerAutoResolutionTestsFixtures.AmbiguousMethodLibraryB
                 >([new BasicEntity("Warsaw", "Poland", 100)], [new BasicEntity("Warsaw", "Poland", 200)])
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(20m, table[0].ReadValues()[0]);

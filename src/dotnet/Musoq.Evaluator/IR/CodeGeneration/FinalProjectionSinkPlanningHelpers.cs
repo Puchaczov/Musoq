@@ -29,7 +29,8 @@ internal static class FinalProjectionSinkPlanningHelpers
                     appendRow,
                     false,
                     0,
-                    1
+                    1,
+                    AsyncProjectionBody: sourceLoop.Body
                 );
                 return true;
 
@@ -59,7 +60,8 @@ internal static class FinalProjectionSinkPlanningHelpers
                     false,
                     0,
                     1,
-                    SerialProjectionBody: sourceLoop.Body
+                    SerialProjectionBody: sourceLoop.Body,
+                    AsyncProjectionBody: sourceLoop.Body
                 );
                 return true;
 
@@ -77,7 +79,8 @@ internal static class FinalProjectionSinkPlanningHelpers
                     false,
                     0,
                     1,
-                    sourceLoop.Body
+                    sourceLoop.Body,
+                    AsyncProjectionBody: sourceLoop.Body
                 );
                 return true;
 
@@ -94,7 +97,8 @@ internal static class FinalProjectionSinkPlanningHelpers
                     true,
                     parallel.Threshold,
                     parallel.MaxDegreeOfParallelism,
-                    useOptionalProjector ? parallel.ProjectionBody : null
+                    useOptionalProjector ? parallel.ProjectionBody : null,
+                    AsyncProjectionBody: parallel.ProjectionBody
                 );
                 return true;
 
@@ -187,9 +191,7 @@ internal static class FinalProjectionSinkPlanningHelpers
                 false
             ),
             _ => new QueryMethodRenderMetadata(
-                canUseParallel
-                    ? FinalResultSinkKind.GeneratedRowParallelShards
-                    : FinalResultSinkKind.TableRowsMaterialized,
+                canUseParallel ? FinalResultSinkKind.GeneratedRowParallelShards : FinalResultSinkKind.RowEnumerable,
                 canUseParallel ? QueryResultRowPathKind.ShardRows : QueryResultRowPathKind.DirectRows,
                 false
             ),

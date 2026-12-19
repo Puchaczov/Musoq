@@ -16,7 +16,7 @@ public partial class SpecExplorationCoreLanguageTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("\\", table[0].ReadValue(0));
@@ -29,7 +29,7 @@ public partial class SpecExplorationCoreLanguageTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("'", table[0].ReadValue(0));
@@ -42,7 +42,7 @@ public partial class SpecExplorationCoreLanguageTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("\n", table[0].ReadValue(0));
@@ -55,7 +55,7 @@ public partial class SpecExplorationCoreLanguageTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("A", table[0].ReadValue(0));
@@ -68,7 +68,7 @@ public partial class SpecExplorationCoreLanguageTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("A", table[0].ReadValue(0));
@@ -81,7 +81,7 @@ public partial class SpecExplorationCoreLanguageTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Hello\nWorld\t\u0394\\test", table[0].ReadValue(0));

@@ -34,7 +34,7 @@ public class WindowFunctionRowsSemanticsTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("RunSum", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -65,7 +65,7 @@ public class WindowFunctionRowsSemanticsTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("RunCount", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -95,7 +95,7 @@ public class WindowFunctionRowsSemanticsTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("RunAvg", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -123,7 +123,7 @@ public class WindowFunctionRowsSemanticsTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("RunMin", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice", 50m], ["Bob", 50m], ["Charlie", 50m]);
@@ -146,7 +146,7 @@ public class WindowFunctionRowsSemanticsTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("RunMax", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice", 50m], ["Bob", 300m], ["Charlie", 300m]);
@@ -198,7 +198,7 @@ public class WindowFunctionRowsSemanticsTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -238,7 +238,7 @@ public class WindowFunctionRowsSemanticsTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("PrevPop", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice", null], ["Bob", 100m], ["Charlie", 200m]);
@@ -260,7 +260,7 @@ public class WindowFunctionRowsSemanticsTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("NextPop", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice", 200m], ["Bob", 300m], ["Charlie", null]);
@@ -289,7 +289,7 @@ public class WindowFunctionRowsSemanticsTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("LV", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice", 100m], ["Bob", 200m], ["Charlie", 300m]);
@@ -313,7 +313,7 @@ public class WindowFunctionRowsSemanticsTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("NV", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice", null], ["Bob", 200m], ["Charlie", 200m]);
@@ -339,7 +339,7 @@ public class WindowFunctionRowsSemanticsTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("R", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -368,7 +368,7 @@ public class WindowFunctionRowsSemanticsTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("DR", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -396,7 +396,7 @@ public class WindowFunctionRowsSemanticsTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("RN", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice", 1L], ["Bob", 2L], ["Charlie", 3L]);
@@ -422,7 +422,7 @@ public class WindowFunctionRowsSemanticsTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("RN", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Bob", 1L], ["Charlie", 2L], ["Alice", 3L]);
@@ -444,7 +444,7 @@ public class WindowFunctionRowsSemanticsTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("RN", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice", 1L], ["Charlie", 2L], ["Bob", 3L]);
@@ -467,7 +467,7 @@ public class WindowFunctionRowsSemanticsTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("RunSum", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice", 100m], ["Bob", 300m], ["Charlie", 600m]);
@@ -487,7 +487,7 @@ public class WindowFunctionRowsSemanticsTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("R", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice", 1L], ["Bob", 1L], ["Charlie", 3L]);
@@ -512,7 +512,7 @@ public class WindowFunctionRowsSemanticsTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Total", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice", 500m], ["Bob", 500m], ["Charlie", 500m]);
@@ -528,7 +528,7 @@ public class WindowFunctionRowsSemanticsTests : BasicEntityTestBase
         var sources = CreateSingleSource(new BasicEntity("Alice"), new BasicEntity("Bob"), new BasicEntity("Charlie"));
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Total", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice", 3L], ["Bob", 3L], ["Charlie", 3L]);

@@ -58,7 +58,7 @@ public class BinaryNestedSchemaFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual(100, table[0].ReadValue(0));
@@ -108,7 +108,7 @@ public class BinaryNestedSchemaFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual(10, table[0].ReadValue(0));
@@ -164,7 +164,7 @@ public class BinaryNestedSchemaFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count);
 
@@ -216,7 +216,7 @@ public class BinaryNestedSchemaFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(0, table[0].ReadValue(0));
@@ -262,7 +262,7 @@ public class BinaryNestedSchemaFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(100, table[0].ReadValue(0));
@@ -305,7 +305,7 @@ public class BinaryNestedSchemaFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(0, table[0].ReadValue(0));
@@ -345,7 +345,7 @@ public class BinaryNestedSchemaFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(42, table[0].ReadValue(0));
@@ -394,7 +394,7 @@ public class BinaryNestedSchemaFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual((short)1, table[0].ReadValue(0));
@@ -439,7 +439,7 @@ public class BinaryNestedSchemaFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(0, table.Count);
     }

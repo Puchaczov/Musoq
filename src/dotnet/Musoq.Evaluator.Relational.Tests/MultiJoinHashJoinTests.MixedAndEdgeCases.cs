@@ -42,7 +42,7 @@ public partial class MultiJoinHashJoinTests
             new CompilationOptions(useHashJoin: true, useSortMergeJoin: false)
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -87,7 +87,7 @@ public partial class MultiJoinHashJoinTests
             new CompilationOptions(useHashJoin: true, useSortMergeJoin: false)
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -136,7 +136,7 @@ public partial class MultiJoinHashJoinTests
             new CompilationOptions(useHashJoin: true, useSortMergeJoin: false)
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -185,7 +185,7 @@ public partial class MultiJoinHashJoinTests
             new CompilationOptions(useHashJoin: true, useSortMergeJoin: false)
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -235,7 +235,7 @@ public partial class MultiJoinHashJoinTests
             new CompilationOptions(useHashJoin: true, useSortMergeJoin: false)
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -282,7 +282,7 @@ public partial class MultiJoinHashJoinTests
             new CompilationOptions(useHashJoin: true, useSortMergeJoin: false)
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -324,7 +324,7 @@ public partial class MultiJoinHashJoinTests
             new CompilationOptions(useHashJoin: true, useSortMergeJoin: false)
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -369,7 +369,7 @@ public partial class MultiJoinHashJoinTests
             new CompilationOptions(useHashJoin: true, useSortMergeJoin: false)
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

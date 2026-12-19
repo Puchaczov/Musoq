@@ -58,30 +58,15 @@ public sealed partial class ExecutionCSharpRenderer
         return SyntaxFactory.LiteralExpression(SyntaxKind.NumericLiteralExpression, SyntaxFactory.Literal(value));
     }
 
-    private static MemberAccessExpressionSyntax CreateTableRowsRead(string tableName)
-    {
-        return SyntaxFactory.MemberAccessExpression(
-            SyntaxKind.SimpleMemberAccessExpression,
-            SyntaxFactory.IdentifierName(tableName),
-            SyntaxFactory.IdentifierName("Rows")
-        );
-    }
-
-    private ExpressionSyntax CreateRowsRead(ExecutionVariable rowsOwner, ExecutionRenderContext context)
-    {
-        return TryGetTypedRowBufferShape(rowsOwner.Name, context, out _)
-            ? SyntaxFactory.IdentifierName(rowsOwner.Name)
-            : CreateTableRowsRead(rowsOwner.Name);
-    }
+    private static IdentifierNameSyntax CreateTableRowsRead(string tableName) =>
+        SyntaxFactory.IdentifierName(tableName);
 
     private ExpressionSyntax CreateRowsCountRead(ExecutionVariable rowsOwner, ExecutionRenderContext context)
     {
         if (context.Session.DirectSortedRowBufferSources.TryGetValue(rowsOwner.Name, out var sourceName))
             return CreateRowsCountRead(new ExecutionVariable(sourceName, rowsOwner.Type), context);
 
-        var rowsExpression = TryGetTypedRowBufferShape(rowsOwner.Name, context, out _)
-            ? (ExpressionSyntax)SyntaxFactory.IdentifierName(rowsOwner.Name)
-            : CreateTableRowsRead(rowsOwner.Name);
+        var rowsExpression = CreateTableRowsRead(rowsOwner.Name);
 
         return SyntaxFactory.MemberAccessExpression(
             SyntaxKind.SimpleMemberAccessExpression,

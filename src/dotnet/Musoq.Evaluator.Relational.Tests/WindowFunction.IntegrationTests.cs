@@ -27,7 +27,7 @@ public class WindowFunctionIntegrationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("RowNum", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice", 1L], ["Bob", 2L]);
@@ -57,7 +57,7 @@ public class WindowFunctionIntegrationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -99,7 +99,7 @@ public class WindowFunctionIntegrationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -146,7 +146,7 @@ public class WindowFunctionIntegrationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -196,7 +196,7 @@ public class WindowFunctionIntegrationTests : BasicEntityTestBase
             var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", entities } };
 
             var vm = CreateAndRunVirtualMachine(query, sources);
-            var table = vm.Run(TestContext.CancellationToken);
+            var table = vm.RunTable(TestContext.CancellationToken);
 
             TableMaterializationTestHelper.AssertColumns(
                 table,
@@ -248,7 +248,7 @@ public class WindowFunctionIntegrationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -278,7 +278,7 @@ public class WindowFunctionIntegrationTests : BasicEntityTestBase
         var sources = CreateSingleSource(new BasicEntity("Alice"), new BasicEntity("Bob"), new BasicEntity("Charlie"));
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("RowNum", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Charlie", 3L], ["Bob", 2L], ["Alice", 1L]);
@@ -297,7 +297,7 @@ public class WindowFunctionIntegrationTests : BasicEntityTestBase
         var sources = CreateSingleSource(new BasicEntity("Alice"), new BasicEntity("Bob"), new BasicEntity("Charlie"));
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("RowNum", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Bob", 2L], ["Charlie", 3L]);
@@ -316,7 +316,7 @@ public class WindowFunctionIntegrationTests : BasicEntityTestBase
         var sources = CreateSingleSource(new BasicEntity("Alice"), new BasicEntity("Bob"), new BasicEntity("Charlie"));
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("RowNum", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Alice", 1L], ["Bob", 2L]);
@@ -337,7 +337,7 @@ public class WindowFunctionIntegrationTests : BasicEntityTestBase
         var sources = CreateSingleSource(new BasicEntity("Alice"), new BasicEntity("Bob"), new BasicEntity("Charlie"));
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("RowNum", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Bob", 2L]);
@@ -361,7 +361,7 @@ public class WindowFunctionIntegrationTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("CityCount", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["LA", 2L], ["NYC", 3L]);
@@ -386,7 +386,7 @@ public class WindowFunctionIntegrationTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -411,7 +411,7 @@ public class WindowFunctionIntegrationTests : BasicEntityTestBase
         var sources = CreateSingleSource(new BasicEntity("Charlie"), new BasicEntity("Alice"), new BasicEntity("Bob"));
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("RowNum", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice", 1L], ["Bob", 2L], ["Charlie", 3L]);
@@ -437,7 +437,7 @@ public class WindowFunctionIntegrationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -482,7 +482,7 @@ public class WindowFunctionIntegrationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("RunSum", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsInOrder(
@@ -523,7 +523,7 @@ public class WindowFunctionIntegrationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -573,7 +573,7 @@ public class WindowFunctionIntegrationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

@@ -49,7 +49,7 @@ public class TextBetweenFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("", table[0].ReadValue(0));
@@ -90,7 +90,7 @@ public class TextBetweenFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("alpha", table[0].ReadValue(0));
@@ -134,7 +134,7 @@ public class TextBetweenFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("div", table[0].ReadValue(0));
@@ -175,7 +175,7 @@ public class TextBetweenFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(" this is a comment ", table[0].ReadValue(0));
@@ -217,7 +217,7 @@ public class TextBetweenFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count);
         var timestamps = new HashSet<string> { (string)table[0].ReadValue(0), (string)table[1].ReadValue(0) };
@@ -262,7 +262,7 @@ public class TextBetweenFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("hello world", table[0].ReadValue(0));
@@ -298,7 +298,7 @@ public class TextBetweenFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("arg1, arg2", table[0].ReadValue(0));
@@ -334,7 +334,7 @@ public class TextBetweenFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("quoted text", table[0].ReadValue(0));
@@ -374,7 +374,7 @@ public class TextBetweenFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("html", table[0].ReadValue(0));
@@ -410,7 +410,7 @@ public class TextBetweenFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("username", table[0].ReadValue(0));
@@ -452,7 +452,7 @@ public class TextBetweenFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("prefix", table[0].ReadValue(0));
@@ -490,7 +490,7 @@ public class TextBetweenFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("content", table[0].ReadValue(0));

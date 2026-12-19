@@ -52,7 +52,7 @@ public class BinaryBitFieldsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)5, table[0].ReadValue(0));
@@ -98,7 +98,7 @@ public class BinaryBitFieldsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)4, table[0].ReadValue(0));
@@ -147,7 +147,7 @@ public class BinaryBitFieldsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count);
         TableMaterializationTestHelper.AssertColumns(
@@ -196,7 +196,7 @@ public class BinaryBitFieldsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)1, table[0].ReadValue(0));
@@ -231,7 +231,7 @@ public class BinaryBitFieldsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)0, table[0].ReadValue(0));
@@ -273,7 +273,7 @@ public class BinaryBitFieldsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)0x0B, table[0].ReadValue(0));
@@ -322,7 +322,7 @@ public class BinaryBitFieldsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)3, table[0].ReadValue(0));

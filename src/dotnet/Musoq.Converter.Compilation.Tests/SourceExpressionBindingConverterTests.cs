@@ -112,7 +112,7 @@ public sealed class SourceExpressionBindingConverterTests
             new TestsLoggerResolver()
         );
         Assert.IsEmpty(provider.Inputs);
-        using (var first = compiled.Run(CancellationToken.None))
+        using (var first = compiled.RunTable(CancellationToken.None))
             Assert.AreEqual(1, first.Count);
         global::Musoq.Tests.Common.NativeParameterFixture.Set(
             compiled.TypedParameters,
@@ -120,7 +120,7 @@ public sealed class SourceExpressionBindingConverterTests
             "hex",
             "2B000000"
         );
-        using (var second = compiled.Run(CancellationToken.None))
+        using (var second = compiled.RunTable(CancellationToken.None))
             Assert.AreEqual(1, second.Count);
         Assert.HasCount(2, provider.Inputs);
         CollectionAssert.AreEqual(new byte[] { 42, 0, 0, 0 }, provider.Inputs[0]);
@@ -182,7 +182,7 @@ public sealed class SourceExpressionBindingConverterTests
             new TestsLoggerResolver()
         );
 
-        var table = compiled.Run(CancellationToken.None);
+        var table = compiled.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(42, table[0].ReadValue(0));

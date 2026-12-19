@@ -34,7 +34,7 @@ public sealed class DiagnosticRuntime057InterpretationErrorTaxonomyTests : Binar
             TestCompilationOptions
         );
 
-        var exception = Assert.ThrowsExactly<ParseException>(() => _ = compiled.Run(CancellationToken.None).Count);
+        var exception = Assert.ThrowsExactly<ParseException>(() => _ = compiled.RunTable(CancellationToken.None).Count);
         var envelope = MusoqErrorEnvelope.FromException(exception);
 
         Assert.AreEqual(ParseErrorCode.ExpectedWhitespace, exception.ErrorCode);
@@ -68,7 +68,7 @@ public sealed class DiagnosticRuntime057InterpretationErrorTaxonomyTests : Binar
             TestCompilationOptions
         );
 
-        var exception = Assert.ThrowsExactly<ParseException>(() => _ = compiled.Run(CancellationToken.None).Count);
+        var exception = Assert.ThrowsExactly<ParseException>(() => _ = compiled.RunTable(CancellationToken.None).Count);
         var envelope = MusoqErrorEnvelope.FromException(exception);
 
         Assert.AreEqual(ParseErrorCode.InsufficientData, exception.ErrorCode);
@@ -106,7 +106,7 @@ public sealed class DiagnosticRuntime057InterpretationErrorTaxonomyTests : Binar
 
         var exception = Assert.ThrowsExactly<ParseException>(() =>
         {
-            var table = compiled.Run(CancellationToken.None);
+            var table = compiled.RunTable(CancellationToken.None);
             _ = table.Count;
         });
 
@@ -148,7 +148,7 @@ public sealed class DiagnosticRuntime057InterpretationErrorTaxonomyTests : Binar
 
         var exception = Assert.ThrowsExactly<ParseException>(() =>
         {
-            var table = compiled.Run(CancellationToken.None);
+            var table = compiled.RunTable(CancellationToken.None);
             _ = table.Count;
         });
 
@@ -183,7 +183,7 @@ public sealed class DiagnosticRuntime057InterpretationErrorTaxonomyTests : Binar
             TestCompilationOptions
         );
 
-        var table = compiled.Run(CancellationToken.None);
+        var table = compiled.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         var parsedFields = PartialPayloadAssertions.CompletedValues(table[0].ReadValue(0)!);
@@ -222,7 +222,7 @@ public sealed class DiagnosticRuntime057InterpretationErrorTaxonomyTests : Binar
 
         var exception = Assert.ThrowsExactly<ParseException>(() =>
         {
-            var table = compiled.Run(CancellationToken.None);
+            var table = compiled.RunTable(CancellationToken.None);
             _ = table.Count;
         });
 
@@ -253,7 +253,7 @@ public sealed class DiagnosticRuntime057InterpretationErrorTaxonomyTests : Binar
             TestCompilationOptions
         );
 
-        var safeTable = safeCompiled.Run(CancellationToken.None);
+        var safeTable = safeCompiled.RunTable(CancellationToken.None);
         Assert.AreEqual(1, safeTable.Count);
         Assert.AreEqual("invalid.txt", safeTable[0].ReadValue(0));
         Assert.IsNull(safeTable[0].ReadValue(1));

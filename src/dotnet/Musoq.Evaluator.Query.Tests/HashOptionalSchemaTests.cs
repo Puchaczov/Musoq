@@ -22,7 +22,7 @@ public class HashOptionalSchemaTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(2, table.Count);
         var values = new HashSet<string> { (string)table[0].ReadValue(0), (string)table[1].ReadValue(0) };
@@ -40,7 +40,7 @@ public class HashOptionalSchemaTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Test1", table[0].ReadValue(0));
@@ -53,7 +53,7 @@ public class HashOptionalSchemaTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("Test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(7, Convert.ToInt32(table[0].ReadValue(0)));
@@ -69,7 +69,7 @@ public class HashOptionalSchemaTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual("C", table[0].ReadValue(0));
@@ -87,7 +87,7 @@ public class HashOptionalSchemaTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(2, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -111,7 +111,7 @@ public class HashOptionalSchemaTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(2, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Count(City)", typeof(long)));
@@ -125,7 +125,7 @@ public class HashOptionalSchemaTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("Test1")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Test1", table[0].ReadValue(0));
@@ -141,7 +141,7 @@ public class HashOptionalSchemaTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("B", table[0].ReadValue(0));
@@ -159,7 +159,7 @@ public class HashOptionalSchemaTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Common", table[0].ReadValue(0));
@@ -176,7 +176,7 @@ public class HashOptionalSchemaTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Common", table[0].ReadValue(0));
@@ -192,7 +192,7 @@ public class HashOptionalSchemaTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(2, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -209,7 +209,7 @@ public class HashOptionalSchemaTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(2, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -227,7 +227,7 @@ public class HashOptionalSchemaTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(2, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -244,7 +244,7 @@ public class HashOptionalSchemaTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Test", table[0].ReadValue(0));

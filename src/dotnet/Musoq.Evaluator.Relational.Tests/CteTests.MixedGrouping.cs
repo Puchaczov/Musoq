@@ -29,7 +29,7 @@ public partial class CteTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("c.GetBytes(c.Name)", typeof(byte[])));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [Encoding.UTF8.GetBytes("First")]);
@@ -59,7 +59,7 @@ public partial class CteTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("c.GetBytes(c.Name)", typeof(byte[])));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [Encoding.UTF8.GetBytes("First")]);
@@ -91,7 +91,7 @@ public partial class CteTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -133,7 +133,7 @@ public partial class CteTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["First"]);

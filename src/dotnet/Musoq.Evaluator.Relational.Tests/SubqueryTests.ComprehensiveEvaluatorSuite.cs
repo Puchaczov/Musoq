@@ -43,7 +43,8 @@ public partial class SubqueryTests
             SKIP 1
             TAKE 2";
 
-        var table = CreateAndRunVirtualMachine(query, CreateComprehensiveSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateComprehensiveSources())
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["GDANSK"], ["PARIS"]);
@@ -90,7 +91,7 @@ public partial class SubqueryTests
             200m
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Verdict", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(
@@ -116,7 +117,8 @@ public partial class SubqueryTests
             )
             ORDER BY a.Country DESC";
 
-        var table = CreateAndRunVirtualMachine(query, CreateComprehensiveSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateComprehensiveSources())
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -148,7 +150,8 @@ public partial class SubqueryTests
             )
             ORDER BY a.City";
 
-        var table = CreateAndRunVirtualMachine(query, CreateComprehensiveSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateComprehensiveSources())
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("RankInCountry", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["BERLIN", 1L], ["WARSAW", 1L]);
@@ -181,7 +184,8 @@ public partial class SubqueryTests
             ) applied
             ORDER BY a.City, j.City";
 
-        var table = CreateAndRunVirtualMachine(query, CreateComprehensiveSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateComprehensiveSources())
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -238,7 +242,7 @@ public partial class SubqueryTests
 
         var vm = CreateAndRunVirtualMachine(query, CreateComprehensiveSources());
 
-        Assert.Throws<InvalidOperationException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        Assert.Throws<InvalidOperationException>(() => _ = vm.RunTable(TestContext.CancellationToken).Count);
     }
 
     private void AssertDiagnostic(string query, DiagnosticCode expectedCode)

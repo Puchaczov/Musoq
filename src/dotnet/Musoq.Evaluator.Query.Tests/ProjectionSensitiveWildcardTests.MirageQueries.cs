@@ -22,7 +22,7 @@ public sealed partial class ProjectionSensitiveWildcardTests
             """;
         using var query = Compile(sql, recorder);
 
-        using var rows = query.Run();
+        using var rows = query.RunTable();
 
         TableMaterializationTestHelper.AssertRowsInOrder(rows, ["first", "Ada"], ["second", "source-column"]);
         CollectionAssert.AreEquivalent(
@@ -56,7 +56,7 @@ public sealed partial class ProjectionSensitiveWildcardTests
             """;
         using var query = Compile(sql, recorder);
 
-        using var rows = query.Run();
+        using var rows = query.RunTable();
 
         TableMaterializationTestHelper.AssertRowsInOrder(rows, [1, 1L, 1L, 10]);
         CollectionAssert.AreEquivalent(

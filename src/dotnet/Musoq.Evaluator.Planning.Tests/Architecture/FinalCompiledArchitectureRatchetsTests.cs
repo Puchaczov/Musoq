@@ -148,10 +148,12 @@ public sealed class FinalCompiledArchitectureRatchetsTests
     public void OperatorCatalog_ShouldCarryTheRegisteredOperationForEachPlanNode()
     {
         var table = new ExecutionCreateTable(
-            new ExecutionVariable("results", typeof(Table)),
+            new ExecutionVariable("results", typeof(System.Collections.Generic.List<Musoq.Runtime.Tables.Row>)),
             new GeneratedRowShape("ResultRow", [])
         );
-        var returned = new ExecutionReturnTable(new ExecutionVariable("results", typeof(Table)));
+        var returned = new ExecutionReturnTable(
+            new ExecutionVariable("results", typeof(System.Collections.Generic.List<Musoq.Runtime.Tables.Row>))
+        );
         var plan = new ExecutionPlan("catalog", [], new ExecutionBlock([table, returned]));
 
         var catalog = ExecutionPlanOperatorCatalog.Create(plan);
@@ -193,12 +195,11 @@ public sealed class FinalCompiledArchitectureRatchetsTests
     [TestMethod]
     public void RuntimeContracts_ShouldExposeContextualRunsAndOwnedLifetime()
     {
-        var contextRun = CompilerContractSymbols
-            .For(typeof(IContextTableRunnable))
-            .GetMethod(nameof(IContextTableRunnable.Run));
+        var contextRun = CompilerContractSymbols.For(typeof(IRowRunnable)).GetMethod(nameof(IRowRunnable.Stream));
         var asyncContextRun = CompilerContractSymbols
-            .For(typeof(IContextAsyncTableRunnable))
-            .GetMethod(nameof(IContextAsyncTableRunnable.RunAsync));
+            .For(typeof(IAsyncStreamRunnable<>))
+            .Construct(CompilerContractSymbols.For(typeof(Musoq.Schema.IReadOnlyRow)))
+            .GetMethod(nameof(IAsyncStreamRunnable<Musoq.Schema.IReadOnlyRow>.StreamAsync));
 
         Assert.IsNotNull(contextRun);
         Assert.IsTrue(
@@ -208,7 +209,12 @@ public sealed class FinalCompiledArchitectureRatchetsTests
             )
         );
         Assert.IsTrue(
-            SymbolEqualityComparer.Default.Equals(CompilerContractSymbols.For(typeof(Table)), contextRun.ReturnType)
+            SymbolEqualityComparer.Default.Equals(
+                CompilerContractSymbols
+                    .For(typeof(System.Collections.Generic.IEnumerable<>))
+                    .Construct(CompilerContractSymbols.For(typeof(Musoq.Schema.IReadOnlyRow))),
+                contextRun.ReturnType
+            )
         );
         Assert.IsNotNull(asyncContextRun);
         Assert.IsTrue(
@@ -220,8 +226,8 @@ public sealed class FinalCompiledArchitectureRatchetsTests
         Assert.IsTrue(
             SymbolEqualityComparer.Default.Equals(
                 CompilerContractSymbols
-                    .For(typeof(System.Threading.Tasks.ValueTask<>))
-                    .Construct(CompilerContractSymbols.For(typeof(Table))),
+                    .For(typeof(System.Collections.Generic.IAsyncEnumerable<>))
+                    .Construct(CompilerContractSymbols.For(typeof(Musoq.Schema.IReadOnlyRow))),
                 asyncContextRun.ReturnType
             )
         );

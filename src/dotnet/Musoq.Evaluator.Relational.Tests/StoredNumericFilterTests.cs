@@ -29,7 +29,7 @@ public sealed class StoredNumericFilterTests : GenericEntityTestBase
             Source
             + "select r.Id as Id, r.Value as Value from samples r where (r.Value <> r.Bound or r.Value is null) and (r.Id >= 0 and r.Bound is not null)";
         using var query = CreateAndRunVirtualMachine(sql, rows, rows.Reverse().ToArray());
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
         var actual = result.ToArray();
         var expected = rows.Where(r => r.Bound.HasValue && (!r.Value.HasValue || r.Value.Value != r.Bound.Value))
             .ToArray();

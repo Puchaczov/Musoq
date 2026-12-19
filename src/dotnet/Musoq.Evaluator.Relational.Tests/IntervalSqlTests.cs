@@ -63,7 +63,7 @@ public sealed class IntervalSqlTests : BasicEntityTestBase
     public void Predicate_ShouldUseHalfOpenEndpoints(string expression, object? expected)
     {
         using var compiled = Compile(expression);
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { expected });
     }
 
@@ -115,7 +115,7 @@ public sealed class IntervalSqlTests : BasicEntityTestBase
         Assert.IsTrue(build.Diagnostics.Any(d => d.CodeString == code), string.Join(" ", build.Diagnostics));
         if (code == "MQ5011")
         {
-            using var table = compiled!.Run();
+            using var table = compiled!.RunTable();
             TableMaterializationTestHelper.AssertRowsInOrder(table, new object?[] { false });
         }
         else
@@ -141,7 +141,7 @@ public sealed class IntervalSqlTests : BasicEntityTestBase
             build.Diagnostics.Count(d => d.CodeString == "MQ5028"),
             string.Join(" ", build.Diagnostics)
         );
-        using var result = compiled!.Run();
+        using var result = compiled!.RunTable();
         Assert.AreEqual(1, result.Count);
     }
 
@@ -151,7 +151,7 @@ public sealed class IntervalSqlTests : BasicEntityTestBase
         using var compiled = Compile("(a.Id+1,a.Id) overlaps (3,4)");
         var error = Assert.Throws<Exception>(() =>
         {
-            using var result = compiled.Run();
+            using var result = compiled.RunTable();
             _ = result.Count;
         });
         var reversal = Assert.IsInstanceOfType<Musoq.Runtime.Exceptions.ReversedIntervalException>(
@@ -205,7 +205,7 @@ public sealed class IntervalSqlTests : BasicEntityTestBase
         using var compiled = Compile(
             "OverlapDuration(-2147483647,2147483647,-2147483647,2147483647),OverlapDuration(1L,5L,2L,4L),OverlapDuration(1,4.5d,2,6)"
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { 4294967294L, 2m, 2.5m });
     }
 
@@ -215,7 +215,7 @@ public sealed class IntervalSqlTests : BasicEntityTestBase
         using var compiled = Compile(
             "OverlapDuration(ToDateTime('2020-01-01'),ToDateTime('2020-01-04'),ToDateTime('2020-01-02'),ToDateTime('2020-01-03'))"
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { TimeSpan.FromDays(1) });
     }
 

@@ -43,7 +43,7 @@ public sealed partial class LibraryExecutionAggregateQueryTests
         const string query = "select Sum(Value) as Total from #schema.first()";
         NumericValue<long>[] input = [new(long.MaxValue, null), new(-long.MaxValue, null), new(1, null)];
         using var compiled = CreateAndRunVirtualMachine(query, input);
-        var result = compiled.Run(TestContext.CancellationToken);
+        var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(result, ("Total", typeof(long?)));
@@ -57,7 +57,7 @@ public sealed partial class LibraryExecutionAggregateQueryTests
         const string query = "select Sum(Value) as Total, Avg(Value) as Average from #schema.first()";
         NumericValue<double>[] input = [new(1e16, null), new(1d, null), new(-1e16, null)];
         using var compiled = CreateAndRunVirtualMachine(query, input);
-        var result = compiled.Run(TestContext.CancellationToken);
+        var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(result, ("Total", typeof(double?)), ("Average", typeof(double?)));
@@ -83,7 +83,7 @@ public sealed partial class LibraryExecutionAggregateQueryTests
             ))
             .ToArray();
         using var compiled = CreateAndRunVirtualMachine(query, input);
-        var result = compiled.Run(TestContext.CancellationToken);
+        var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
         var expected = input.GroupBy(static row => row.Key).OrderBy(static group => group.Key).ToArray();
 

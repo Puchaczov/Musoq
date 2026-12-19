@@ -49,7 +49,7 @@ public partial class StressTestsInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Text", typeof(string)));
@@ -88,7 +88,7 @@ public partial class StressTestsInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(testText, table[0].ReadValue(0));
@@ -131,7 +131,7 @@ public partial class StressTestsInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Hello", table[0].ReadValue(0));
@@ -168,7 +168,7 @@ public partial class StressTestsInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Hello", table[0].ReadValue(0));
@@ -207,7 +207,7 @@ public partial class StressTestsInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)1, table[0].ReadValue(0));
@@ -253,7 +253,7 @@ public partial class StressTestsInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Hello", table[0].ReadValue(0));
@@ -302,7 +302,7 @@ public partial class StressTestsInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Hello", table[0].ReadValue(0)); // trim both sides
@@ -342,7 +342,7 @@ public partial class StressTestsInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Hello", table[0].ReadValue(0));
@@ -380,7 +380,7 @@ public partial class StressTestsInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Hello", table[0].ReadValue(0));
@@ -431,7 +431,7 @@ public partial class StressTestsInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("host", table[0].ReadValue(0));
@@ -475,7 +475,7 @@ public partial class StressTestsInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)0, table[0].ReadValue(0));
@@ -526,7 +526,7 @@ public partial class StressTestsInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("key1", table[0].ReadValue(0));
@@ -580,7 +580,7 @@ public partial class StressTestsInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(0xCAFE, table[0].ReadValue(0));

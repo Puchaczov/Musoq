@@ -44,7 +44,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)0, table[0].ReadValue(0));
@@ -91,7 +91,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)0x42, table[0].ReadValue(0));
@@ -140,7 +140,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)0x01, table[0].ReadValue(0));
@@ -186,7 +186,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("2024-01-15T10:30:00", table[0].ReadValue(0));
@@ -229,7 +229,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count);
         var names = new HashSet<string> { (string)table[0].ReadValue(0), (string)table[1].ReadValue(0) };

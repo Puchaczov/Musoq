@@ -49,14 +49,16 @@ public sealed partial class ExecutionCSharpRenderer
                             .GenericName(nameof(Array.Empty))
                             .WithTypeArgumentList(
                                 SyntaxFactory.TypeArgumentList(
-                                    SyntaxFactory.SingletonSeparatedList<TypeSyntax>(CreateTypeSyntax(typeof(Table)))
+                                    SyntaxFactory.SingletonSeparatedList<TypeSyntax>(
+                                        CreateTypeSyntax(typeof(List<Row>))
+                                    )
                                 )
                             )
                     )
                 )
                 : SyntaxFactory.ArrayCreationExpression(
                     SyntaxFactory
-                        .ArrayType(CreateTypeSyntax(typeof(Table)))
+                        .ArrayType(CreateTypeSyntax(typeof(List<Row>)))
                         .WithRankSpecifiers(
                             SyntaxFactory.SingletonList(
                                 SyntaxFactory.ArrayRankSpecifier(

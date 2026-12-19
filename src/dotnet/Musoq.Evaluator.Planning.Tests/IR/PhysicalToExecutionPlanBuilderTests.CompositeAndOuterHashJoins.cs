@@ -63,7 +63,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "          AppendShape [result <- ResultRow0(Name: p.Name, Description: o.Description)]",
             "      HashProbeNoMatch",
             "        AppendShape [result <- ResultRow0(Name: p.Name, Description: NULL)]",
-            "    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]"
+            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -160,7 +160,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "      HashProbeNoMatch",
             "        If [TRUE]",
             "          AppendShape [result <- ResultRow0(Name: p.Name, Description: NULL)]",
-            "    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]"
+            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));

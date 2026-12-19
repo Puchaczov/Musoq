@@ -56,7 +56,7 @@ public sealed class RawStringLiteralPipelineTests
             _loggerResolver
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.HasCount(1, table);
         Assert.AreEqual(expectedPath, table[0].ReadValue(0));
@@ -86,7 +86,7 @@ public sealed class RawStringLiteralPipelineTests
             _loggerResolver
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.HasCount(1, table);
         Assert.AreEqual(@"C:\A", table[0].ReadValue(0));
@@ -115,7 +115,7 @@ public sealed class RawStringLiteralPipelineTests
             _loggerResolver
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.HasCount(1, table);
         Assert.AreEqual(@"C:\A", table[0].ReadValue(0));
@@ -138,7 +138,7 @@ public sealed class RawStringLiteralPipelineTests
             _loggerResolver
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.HasCount(1, table);
         Assert.AreEqual(@"C:\A", table[0].ReadValue(0));
@@ -154,7 +154,7 @@ public sealed class RawStringLiteralPipelineTests
             _loggerResolver
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.HasCount(1, table);
         Assert.AreEqual(@"\n", table[0].ReadValue(0));

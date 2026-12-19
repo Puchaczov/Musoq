@@ -21,7 +21,7 @@ public sealed class Core013NullComparisonSemanticsTests : BasicEntityTestBase
             { "#A", [new BasicEntity { Name = null }, new BasicEntity { Name = "value" }] },
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(0, table.Count);
     }
@@ -35,7 +35,7 @@ public sealed class Core013NullComparisonSemanticsTests : BasicEntityTestBase
             { "#A", [new BasicEntity { Name = null }, new BasicEntity { Name = "value" }] },
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.IsNull(table[0].ReadValues()[0]);
@@ -52,7 +52,7 @@ public sealed class Core013NullComparisonSemanticsTests : BasicEntityTestBase
             { "#A", [new BasicEntity { Name = null }, new BasicEntity { Name = "value" }] },
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         CollectionAssert.AreEqual(new object?[] { null, null }, table[0].ReadValues());
@@ -71,12 +71,12 @@ public sealed class Core013NullComparisonSemanticsTests : BasicEntityTestBase
                 "select Name, Name is null as IsNull from #A.Entities() where Name is null",
                 sources
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
         var nonNullRows = CreateAndRunVirtualMachine(
                 "select Name, Name is not null as IsNotNull from #A.Entities() where Name is not null",
                 sources
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, nullRows.Count);
         Assert.IsNull(nullRows[0].ReadValues()[0]);
@@ -97,7 +97,7 @@ public sealed class Core013NullComparisonSemanticsTests : BasicEntityTestBase
             { "#A", [new BasicEntity { Name = null }, new BasicEntity { Name = "value" }] },
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         foreach (var row in table)
@@ -118,7 +118,7 @@ public sealed class Core013NullComparisonSemanticsTests : BasicEntityTestBase
                 query,
                 new Dictionary<string, IEnumerable<BasicEntity>> { ["#A"] = [new BasicEntity()] }
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         CollectionAssert.AreEqual(
@@ -145,7 +145,7 @@ public sealed class Core013NullComparisonSemanticsTests : BasicEntityTestBase
             },
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(4, table.Count);
         CollectionAssert.AreEqual(new object?[] { true, true }, table[0].ReadValues());
@@ -211,7 +211,7 @@ public sealed class Core013NullComparisonSemanticsTests : BasicEntityTestBase
 
         var queryObject = CreateAndRunVirtualMachine(query, sources);
         var exception = Assert.Throws<QueryExecutionException>(() =>
-            _ = queryObject.Run(TestContext.CancellationToken).Count
+            _ = queryObject.RunTable(TestContext.CancellationToken).Count
         );
         var envelope = exception.Envelope;
 

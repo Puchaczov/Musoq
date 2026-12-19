@@ -27,7 +27,7 @@ public sealed partial class RecursiveInterpretationTests
             new Components.TestsLoggerResolver(),
             new CompilationOptions(usePrimitiveTypeValidation: false)
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [0, 0], [0, 6], [6, 6]);
     }
 
@@ -35,7 +35,7 @@ public sealed partial class RecursiveInterpretationTests
     public void RecursiveInterpretation_WithNullFrontierBytes_ShouldRejectTheRowBeforeInterpretation()
     {
         using var query = Compile(Query(false, Slice), null);
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [0, 0]);
     }
 
@@ -54,7 +54,7 @@ public sealed partial class RecursiveInterpretationTests
         );
         Assert.Contains("PhysicalCteRef [oh as oh]", inspection.PhysicalPlanText);
         using var query = Compile(sql, "0400000004000000");
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [0, 0], [0, 4], [4, 4]);
     }
 
@@ -87,7 +87,7 @@ public sealed partial class RecursiveInterpretationTests
             new Components.TestsLoggerResolver(),
             new CompilationOptions(usePrimitiveTypeValidation: false)
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(
             table,
             ["a", 0, 0, 0],
@@ -111,7 +111,7 @@ public sealed partial class RecursiveInterpretationTests
     {
         var sql = Query(false, Slice).Replace(" union all ", " " + operation + " ", StringComparison.Ordinal);
         using var query = Compile(sql, copies: copies);
-        using var table = query.Run();
+        using var table = query.RunTable();
         Assert.AreEqual(expected, table.Count);
         Assert.AreEqual(expected / 3 * 18, table.Sum(row => row.GetValue<int>(0) + row.GetValue<int>(1)));
     }
@@ -125,7 +125,7 @@ public sealed partial class RecursiveInterpretationTests
             + "select o.Bytes, o.Off + o.Used, p.Used from offs o cross apply InterpretAt<SampleAdvance>(o.Bytes, o.Off + o.Used) p "
             + "where o.Off + o.Used < Length(o.Bytes)) select o.Off, o.Used from offs o order by o.Off, o.Used";
         using var query = Compile(sql, "0400000004000000");
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [0, 0], [0, 4], [4, 4]);
     }
 
@@ -140,7 +140,7 @@ public sealed partial class RecursiveInterpretationTests
             + $"cross apply PartialInterpret<SampleBatch>({Slice}) p where o.Off + o.Used < Length(o.Bytes)) "
             + "select o.Off, o.Used, o.ErrorText from offs o order by o.Off, o.Used";
         using var query = Compile(sql, "02491302172B023D4102");
-        using var table = query.Run();
+        using var table = query.RunTable();
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual(6, table[2].GetValue<int>(0));
         Assert.AreEqual(4, table[2].GetValue<int>(1));
@@ -162,7 +162,7 @@ public sealed partial class RecursiveInterpretationTests
             new CompilationOptions(ParallelizationMode.None, usePrimitiveTypeValidation: false)
         );
         var exception = Assert.Throws<Musoq.Schema.Interpreters.ParseException>(() =>
-            TableMaterializationTestHelper.Materialize(query.Run())
+            TableMaterializationTestHelper.Materialize(query.RunTable())
         );
         Assert.AreEqual(DiagnosticCode.MQ7101_InterpretationInsufficientData, exception.ToDiagnostic().Code);
         Assert.AreEqual("Used", exception.FieldName);
@@ -184,7 +184,7 @@ public sealed partial class RecursiveInterpretationTests
         ).WithRecursiveCteLimits(new(iterations, rows));
         using var query = Compile(Query(false, Slice), options: options);
         var exception = Assert.Throws<Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException>(() =>
-            TableMaterializationTestHelper.Materialize(query.Run())
+            TableMaterializationTestHelper.Materialize(query.RunTable())
         );
         Assert.AreEqual(code, exception.Code);
     }
@@ -193,7 +193,7 @@ public sealed partial class RecursiveInterpretationTests
     public void RecursiveInterpretation_ShouldHonorTheConfiguredRepeatBoundary()
     {
         using var query = CompileRepeatingChunk(4);
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [0], [4]);
     }
 
@@ -202,7 +202,7 @@ public sealed partial class RecursiveInterpretationTests
     {
         using var query = CompileRepeatingChunk(3);
         var exception = Assert.Throws<Musoq.Schema.Interpreters.ParseException>(() =>
-            TableMaterializationTestHelper.Materialize(query.Run())
+            TableMaterializationTestHelper.Materialize(query.RunTable())
         );
         Assert.AreEqual(DiagnosticCode.MQ7109_InterpretationMaxIterationsExceeded, exception.ToDiagnostic().Code);
         Assert.AreEqual(3, exception.Position);
@@ -240,7 +240,7 @@ public sealed partial class RecursiveInterpretationTests
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
         Assert.Throws<OperationCanceledException>(() =>
-            TableMaterializationTestHelper.Materialize(query.Run(cancellation.Token))
+            TableMaterializationTestHelper.Materialize(query.RunTable(cancellation.Token))
         );
     }
 
@@ -268,7 +268,7 @@ public sealed partial class RecursiveInterpretationTests
         );
         Assert.IsTrue(loaded.Succeeded, string.Join(";", loaded.Diagnostics));
         using var query = loaded.CompiledQuery!;
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [0, 0], [0, 6], [6, 6]);
     }
 

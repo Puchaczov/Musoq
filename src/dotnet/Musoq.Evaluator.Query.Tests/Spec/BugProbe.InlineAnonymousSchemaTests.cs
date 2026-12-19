@@ -64,7 +64,7 @@ public class BugProbeInlineAnonymousSchemaTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(0x12345678, table[0].ReadValue(0));

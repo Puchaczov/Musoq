@@ -24,7 +24,7 @@ public class WindowFunctionMultipleWindowTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -60,7 +60,7 @@ public class WindowFunctionMultipleWindowTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -96,7 +96,7 @@ public class WindowFunctionMultipleWindowTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -131,7 +131,7 @@ public class WindowFunctionMultipleWindowTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -163,7 +163,7 @@ public class WindowFunctionMultipleWindowTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -190,7 +190,7 @@ public class WindowFunctionMultipleWindowTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("RunSum", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Charlie", 600m], ["Bob", 300m], ["Alice", 100m]);
@@ -213,7 +213,7 @@ public class WindowFunctionMultipleWindowTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

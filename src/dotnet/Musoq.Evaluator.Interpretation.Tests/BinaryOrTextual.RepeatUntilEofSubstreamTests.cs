@@ -144,6 +144,6 @@ public partial class BinaryOrTextualRepeatUntilEofSubstreamTests : BinaryOrTextu
             TestCompilationOptions
         );
 
-        return TableMaterializationTestHelper.Materialize(vm.Run(CancellationToken.None));
+        return TableMaterializationTestHelper.Materialize(vm.RunTable(CancellationToken.None));
     }
 }

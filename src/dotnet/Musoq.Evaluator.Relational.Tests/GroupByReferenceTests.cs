@@ -18,7 +18,7 @@ public sealed class GroupByReferenceTests : BasicEntityTestBase
             "select City as c, Count(*) as cnt from values { (City: 'A'), (City: 'A'), (City: 'B') } v group by c having cnt > 1 and c is not null";
 
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("c", typeof(string)), ("cnt", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["A", 2L]);
@@ -33,7 +33,7 @@ public sealed class GroupByReferenceTests : BasicEntityTestBase
             $"select City as c, Count(*) as cnt from values {{ (City: 'A'), (City: null) }} v group by c having c {predicate}";
 
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("c", typeof(string)), ("cnt", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [expectedCity, 1L]);
@@ -44,7 +44,7 @@ public sealed class GroupByReferenceTests : BasicEntityTestBase
     {
         const string query = "select City, Count(Name) as C from #A.Entities() group by 1 order by City";
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("C", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Berlin", 2L], ["Paris", 2L], ["Warsaw", 2L]);
@@ -66,7 +66,7 @@ public sealed class GroupByReferenceTests : BasicEntityTestBase
         const string query =
             "select Country, City, Count(Name) as C from #A.Entities() group by 1, 2 order by Country, City";
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -88,7 +88,7 @@ public sealed class GroupByReferenceTests : BasicEntityTestBase
         const string query =
             "select * like 'C%', Count(Name) as C from #A.Entities() group by 1, 2 order by Country, City";
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -129,7 +129,7 @@ public sealed class GroupByReferenceTests : BasicEntityTestBase
     {
         const string query = "select City as c, Count(Name) as cnt from #A.Entities() group by c order by c";
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable(TokenSource.Token);
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual("Berlin", table[0].ReadValue(0));
@@ -145,7 +145,7 @@ public sealed class GroupByReferenceTests : BasicEntityTestBase
     {
         const string query = "select Population + 1 as p, Name from #A.Entities() where p > 101 order by Name";
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable(TokenSource.Token);
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual(151m, table[0].ReadValue(0));
@@ -162,7 +162,7 @@ public sealed class GroupByReferenceTests : BasicEntityTestBase
         const string query =
             "select City, Count(Name) as cnt from #A.Entities() group by City having cnt > 1 order by City";
 
-        var table = CreateAndRunVirtualMachine(query, CreateSourcesWithSingleCity()).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, CreateSourcesWithSingleCity()).RunTable(TokenSource.Token);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("Berlin", table[0].ReadValue(0));
@@ -176,7 +176,7 @@ public sealed class GroupByReferenceTests : BasicEntityTestBase
     {
         const string query = "select City as c, Count(Name) as cnt from #A.Entities() group by c having c = 'Warsaw'";
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Warsaw", table[0].ReadValue(0));
@@ -188,7 +188,7 @@ public sealed class GroupByReferenceTests : BasicEntityTestBase
     {
         const string query = "select Country as City, Name from #A.Entities() where City = 'Warsaw' order by Name";
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable(TokenSource.Token);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("PL", table[0].ReadValue(0));
@@ -238,7 +238,7 @@ public sealed class GroupByReferenceTests : BasicEntityTestBase
             + "            order by c, p"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

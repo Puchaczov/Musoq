@@ -28,7 +28,7 @@ public class AliasCteBugProbeTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, CreateSources());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
         Assert.AreEqual("City", table.Columns.ElementAt(0).ColumnName);
@@ -67,7 +67,7 @@ public class AliasCteBugProbeTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, CreateSources());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
         Assert.AreEqual("a.City", table.Columns.ElementAt(0).ColumnName);
@@ -93,7 +93,7 @@ public class AliasCteBugProbeTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, CreateSources());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Columns.Count());
         CollectionAssert.AreEquivalent(
@@ -120,7 +120,7 @@ public class AliasCteBugProbeTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, CreateSources());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
         Assert.AreEqual("cte", table.Columns.ElementAt(0).ColumnName);
@@ -144,7 +144,7 @@ public class AliasCteBugProbeTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, CreateSources());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
         CollectionAssert.AreEquivalent(
@@ -165,7 +165,7 @@ public class AliasCteBugProbeTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, CreateSources());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
         CollectionAssert.AreEquivalent(

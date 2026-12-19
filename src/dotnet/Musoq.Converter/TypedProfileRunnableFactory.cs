@@ -8,7 +8,7 @@ namespace Musoq.Converter;
 
 internal sealed class TypedProfileRunnableFactory<TOut>
 {
-    private readonly TypedRunnableFactoryCore<ITableRunnable> _core;
+    private readonly TypedRunnableFactoryCore<IRowRunnable> _core;
 
     public TypedProfileRunnableFactory(
         Type runnableType,
@@ -23,7 +23,7 @@ internal sealed class TypedProfileRunnableFactory<TOut>
         ILoggerResolver loggerResolver
     )
     {
-        _core = new TypedRunnableFactoryCore<ITableRunnable>(
+        _core = new TypedRunnableFactoryCore<IRowRunnable>(
             runnableType,
             sourceRuntimeSettingsBySourceContextId,
             sourceRuntimeSettingDescriptionsBySourceContextId,
@@ -40,7 +40,7 @@ internal sealed class TypedProfileRunnableFactory<TOut>
 
     internal Type RunnableType => _core.RunnableType;
 
-    public required TableTypedRowProjector<TOut> Projector { get; init; }
+    public required ProfileRowProjector<TOut> Projector { get; init; }
 
     public TypedQueryDiagnostics Diagnostics => _core.Diagnostics;
 

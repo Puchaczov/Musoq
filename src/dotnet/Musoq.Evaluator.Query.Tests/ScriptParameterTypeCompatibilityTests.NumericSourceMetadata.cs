@@ -34,7 +34,7 @@ public sealed partial class ScriptParameterTypeCompatibilityTests
             10
         );
 
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual((short)20, result[0].ReadValue(0));

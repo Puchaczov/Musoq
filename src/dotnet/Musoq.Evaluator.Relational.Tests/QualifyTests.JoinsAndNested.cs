@@ -26,7 +26,7 @@ public partial class QualifyTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -55,7 +55,7 @@ public partial class QualifyTests
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -94,7 +94,7 @@ public partial class QualifyTests
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             table,
             ("Name", typeof(string)),
@@ -119,7 +119,7 @@ public partial class QualifyTests
         var ex = Assert.Throws<MusoqQueryException>(() =>
         {
             var vm = CreateAndRunVirtualMachine(query, sources);
-            vm.Run(TestContext.CancellationToken);
+            vm.RunTable(TestContext.CancellationToken);
         });
 
         Assert.AreEqual(DiagnosticCode.MQ3050_QualifyRequiresWindowFunction, ex.PrimaryEnvelope.Code);

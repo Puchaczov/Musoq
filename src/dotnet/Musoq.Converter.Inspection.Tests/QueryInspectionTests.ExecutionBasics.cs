@@ -23,7 +23,7 @@ public partial class QueryInspectionTests
         Assert.Contains("SourceInvocation<", result.GeneratedCSharpCode);
         Assert.Contains("private sealed class ResultRow0", result.GeneratedCSharpCode);
         Assert.Contains("private IEnumerable<ResultRow0> ComputeRows_compiled_0(", result.GeneratedCSharpCode);
-        Assert.Contains("QueryTableEnumerable<ResultRow0>", result.GeneratedCSharpCode);
+        Assert.Contains("QueryEnumerable<ResultRow0>", result.GeneratedCSharpCode);
         Assert.Contains("TableProjectionRows.ProjectRowsSerial<", result.GeneratedCSharpCode);
         Assert.Contains("new ResultRow0(d.Dummy", result.GeneratedCSharpCode);
         Assert.Contains("Dummy = __value0;", result.GeneratedCSharpCode);
@@ -141,7 +141,7 @@ public partial class QueryInspectionTests
     {
         var compiled = CompileForExecution(CreateCteBackedAsOfJoinQuery());
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("single", table[0].ReadValue(0));
@@ -170,7 +170,7 @@ public partial class QueryInspectionTests
     {
         var compiled = CompileForExecution(CreateDynamicAsOfJoinQuery(), CreateDynamicRowsSchemaProvider());
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual("ada", table[0].ReadValue(0));
@@ -207,7 +207,7 @@ public partial class QueryInspectionTests
     {
         var compiled = CompileForExecution(CreateDynamicCteBackedAsOfJoinQuery(), CreateDynamicRowsSchemaProvider());
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual("ada", table[0].ReadValue(0));
@@ -364,7 +364,7 @@ public partial class QueryInspectionTests
     {
         var code = GetGeneratedCSharpCode("select d.Dummy from #system.dual() d");
 
-        Assert.Contains("ITableRunnable", code);
+        Assert.Contains("IRowRunnable", code);
     }
 
     [TestMethod]
@@ -372,7 +372,7 @@ public partial class QueryInspectionTests
     {
         var compiled = CompileForExecution("select 1 from #system.dual()");
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
     }
@@ -382,7 +382,7 @@ public partial class QueryInspectionTests
     {
         var compiled = CompileForExecution("select d.Dummy from #system.dual() d", new CompilationOptions());
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual("single", table[0].ReadValue(0));
     }
@@ -395,7 +395,7 @@ public partial class QueryInspectionTests
             new CompilationOptions()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual("single", table[0].ReadValue(0));
     }
@@ -408,7 +408,7 @@ public partial class QueryInspectionTests
             new CompilationOptions()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual("single", table[0].ReadValue(0));
     }
@@ -463,7 +463,7 @@ public partial class QueryInspectionTests
             new CompilationOptions()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual("single", table[0].ReadValue(0));
     }
@@ -530,7 +530,7 @@ public partial class QueryInspectionTests
             "with p as (select d.Dummy as Dummy from #system.dual() d), q as (select Dummy from p where Dummy is not null) select Dummy from q"
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("single", table[0].ReadValue(0));
@@ -595,7 +595,7 @@ public partial class QueryInspectionTests
             new CompilationOptions(useCteParallelization: true)
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("single", table[0].ReadValue(0));

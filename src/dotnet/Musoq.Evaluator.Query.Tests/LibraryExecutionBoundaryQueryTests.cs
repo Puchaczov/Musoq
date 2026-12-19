@@ -28,7 +28,7 @@ public sealed partial class LibraryExecutionBoundaryQueryTests : GenericEntityTe
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        var result = compiled.Run(TestContext.CancellationToken);
+        var result = compiled.RunTable(TestContext.CancellationToken);
         var visitor = new NumericVisitor();
         foreach (var row in result)
             row.VisitColumns(ref visitor);
@@ -51,7 +51,11 @@ public sealed partial class LibraryExecutionBoundaryQueryTests : GenericEntityTe
             LibraryExecutionFixture.CreateProvider(),
             LoggerResolver
         );
-        var rows = compiled.RunWithProfile(TestContext.CancellationToken).Rows.ToArray();
+        var result = compiled.RunWithProfile(TestContext.CancellationToken);
+        Assert.AreEqual("Method", result.Rows.Columns[0].ColumnName);
+        Assert.IsFalse(result.IsFinalized);
+        var rows = result.Rows.ToArray();
+        Assert.IsTrue(result.IsComplete);
 
         Assert.IsTrue(rows.Length > 500);
         Assert.IsTrue(rows.Any(static row => row.Method.Contains("PositiveTotal(")));
@@ -66,7 +70,7 @@ public sealed partial class LibraryExecutionBoundaryQueryTests : GenericEntityTe
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        var result = compiled.Run(TestContext.CancellationToken);
+        var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(result, ("Total", typeof(decimal?)));
@@ -326,7 +330,7 @@ public sealed partial class LibraryExecutionBoundaryQueryTests : GenericEntityTe
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
         var visitor = VisitColumnValues(rows);
 
@@ -427,7 +431,7 @@ public sealed partial class LibraryExecutionBoundaryQueryTests : GenericEntityTe
         );
         compiled.TypedParameters.Set("factor", 10);
         compiled.TypedParameters.Set<decimal?>("bonus", 1m);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)));
         CollectionAssert.AreEqual(
             new[] { 11, 12, 13, 14, 15 },
@@ -445,7 +449,7 @@ public sealed partial class LibraryExecutionBoundaryQueryTests : GenericEntityTe
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         var visitor = new NumericVisitor();
         foreach (var row in result)
             row.VisitColumns(ref visitor);
@@ -470,7 +474,7 @@ public sealed partial class LibraryExecutionBoundaryQueryTests : GenericEntityTe
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         var positions = result.Select(static row => row.GetValue<int>(0)).ToArray();
 
         TableMaterializationTestHelper.AssertColumns(result, (alias, typeof(int)));

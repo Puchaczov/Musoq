@@ -24,7 +24,7 @@ public sealed class DiagnosticTable034TableContractTests : UnknownQueryTestsBase
             ["Payload"] = "payload",
         };
 
-        var table = CreateAndRunVirtualMachine(query, new dynamic[] { row }).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, new dynamic[] { row }).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -44,7 +44,7 @@ public sealed class DiagnosticTable034TableContractTests : UnknownQueryTestsBase
             + "select source.Name, source.name from Source() source";
         var row = new Dictionary<string, object?> { ["Name"] = "upper", ["name"] = 42 };
 
-        var table = CreateAndRunVirtualMachine(query, new dynamic[] { row }).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, new dynamic[] { row }).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("name", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["upper", 42]);
@@ -62,7 +62,7 @@ public sealed class DiagnosticTable034TableContractTests : UnknownQueryTestsBase
             + "cross join LowerSource() lower";
         var row = new Dictionary<string, object?> { ["UpperValue"] = "upper", ["LowerValue"] = 42 };
 
-        var table = CreateAndRunVirtualMachine(query, new dynamic[] { row }).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, new dynamic[] { row }).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

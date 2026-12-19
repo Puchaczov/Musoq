@@ -51,7 +51,7 @@ public partial class BugProbeInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(42, table[0].ReadValue(0));
@@ -99,7 +99,7 @@ public partial class BugProbeInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)3, table[0].ReadValue(0));
@@ -139,7 +139,7 @@ public partial class BugProbeInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)0xFF, table[0].ReadValue(0));
@@ -187,7 +187,7 @@ public partial class BugProbeInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)2, table[0].ReadValue(0));
@@ -236,7 +236,7 @@ public partial class BugProbeInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)4, table[0].ReadValue(0));
@@ -285,7 +285,7 @@ public partial class BugProbeInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((ushort)1000, table[0].ReadValue(0));
@@ -332,7 +332,7 @@ public partial class BugProbeInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((sbyte)-42, table[0].ReadValue(0));
@@ -378,7 +378,7 @@ public partial class BugProbeInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(3.14f, (float)table[0].ReadValue(0), 0.001f);
@@ -435,7 +435,7 @@ public partial class BugProbeInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((short)10, table[0].ReadValue(0));
@@ -489,7 +489,7 @@ public partial class BugProbeInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(1, table[0].ReadValue(0));
@@ -554,7 +554,7 @@ public partial class BugProbeInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)0x01, table[0].ReadValue(0));

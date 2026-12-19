@@ -29,7 +29,8 @@ public class PredicateQuantifierInspectionTests
             result.ExecutionPlanText
         );
         AssertNoResidualQuantifier(result);
-        Assert.AreEqual(2, CountOccurrences(result.GeneratedCSharpCode, ".StartsWith("));
+        Assert.Contains("StreamAsync(", result.GeneratedCSharpCode);
+        Assert.AreEqual(4, CountOccurrences(result.GeneratedCSharpCode, ".StartsWith("));
         Assert.Contains("STRING_MATCH", result.ExecutionPlanText);
     }
 

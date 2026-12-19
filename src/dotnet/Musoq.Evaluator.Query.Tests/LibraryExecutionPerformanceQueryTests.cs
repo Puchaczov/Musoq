@@ -24,7 +24,7 @@ public sealed partial class LibraryExecutionPerformanceQueryTests : GenericEntit
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             table,
             ("Partition", typeof(string)),
@@ -49,7 +49,7 @@ public sealed partial class LibraryExecutionPerformanceQueryTests : GenericEntit
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             table,
             ("Partition", typeof(string)),

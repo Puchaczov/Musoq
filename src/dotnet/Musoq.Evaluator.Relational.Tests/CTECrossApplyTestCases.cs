@@ -25,7 +25,7 @@ public class CteCrossApplyTestCases : GenericEntityTestBase
 
         var firstSource = new EmptySourceEntity[1] { new() };
         var vm = CreateAndRunVirtualMachine(query, firstSource);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsNotNull(table);
         Assert.AreEqual(2, table.Columns.Count());
@@ -61,7 +61,7 @@ public class CteCrossApplyTestCases : GenericEntityTestBase
 
         var firstSource = new EmptySourceEntity[1] { new() };
         var vm = CreateAndRunVirtualMachine(query, firstSource);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsNotNull(table);
         Assert.AreEqual(2, table.Columns.Count());

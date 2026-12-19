@@ -20,7 +20,7 @@ public partial class StringComparisonConsistencyTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count, "GROUP BY should treat different cases as different groups");
 
@@ -42,7 +42,7 @@ public partial class StringComparisonConsistencyTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count, "GROUP BY ToLower should merge case variants");
 
@@ -67,7 +67,7 @@ public partial class StringComparisonConsistencyTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count, "LIKE should match Greek text case-insensitively");
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -96,7 +96,7 @@ public partial class StringComparisonConsistencyTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count, "LIKE should match Istanbul text case-insensitively");
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -126,7 +126,7 @@ public partial class StringComparisonConsistencyTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count, "LIKE should match all case variants");
 
@@ -159,7 +159,7 @@ public partial class StringComparisonConsistencyTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count, "Should have 2 city groups");
         Assert.IsTrue(table.Any(row => (string)row.ReadValues()[0] == "Warsaw" && (long)row.ReadValues()[1] == 2L));
@@ -190,7 +190,7 @@ public partial class StringComparisonConsistencyTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count, "LIKE and query should match 3 rows");
 
@@ -210,7 +210,7 @@ public partial class StringComparisonConsistencyTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count);
         Assert.IsTrue(
@@ -232,7 +232,7 @@ public partial class StringComparisonConsistencyTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count, "DISTINCT should treat different cases as different values (ordinal)");
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -252,7 +252,7 @@ public partial class StringComparisonConsistencyTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count, "DISTINCT ToLower should merge case variants");
         Assert.IsTrue(table.Any(row => (string)row.ReadValues()[0] == "hello"));

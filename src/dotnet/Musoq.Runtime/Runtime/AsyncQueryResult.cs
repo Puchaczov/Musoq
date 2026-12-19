@@ -1,0 +1,144 @@
+using System.Collections.Generic;
+using System.Runtime.ExceptionServices;
+using System.Threading;
+using System.Threading.Tasks;
+using Musoq.Schema;
+
+namespace Musoq.Runtime;
+
+internal sealed class AsyncQueryResult<T>(
+    IReadOnlyList<ISchemaColumn> columns,
+    CancellationToken invocationToken,
+    Func<CancellationToken, IAsyncEnumerator<T>> open,
+    Action? acquire = null,
+    Action? release = null
+) : IAsyncQueryResult<T>
+{
+    private Func<CancellationToken, IAsyncEnumerator<T>>? _open = open;
+    public IReadOnlyList<ISchemaColumn> Columns => columns;
+
+    public IAsyncEnumerator<T> GetAsyncEnumerator(CancellationToken cancellationToken = default)
+    {
+        var factory =
+            Interlocked.Exchange(ref _open, null)
+            ?? throw new InvalidOperationException("Query results can be enumerated only once.");
+        return new Reader(factory, invocationToken, cancellationToken, acquire, release);
+    }
+
+    internal static IAsyncEnumerator<T> Inline(IEnumerable<T> rows) => new InlineReader(rows.GetEnumerator());
+
+    private sealed class InlineReader(IEnumerator<T> reader) : IAsyncEnumerator<T>
+    {
+        public T Current => reader.Current;
+
+        public ValueTask<bool> MoveNextAsync() => ValueTask.FromResult(reader.MoveNext());
+
+        public ValueTask DisposeAsync()
+        {
+            reader.Dispose();
+            return ValueTask.CompletedTask;
+        }
+    }
+
+    private sealed class Reader(
+        Func<CancellationToken, IAsyncEnumerator<T>> factory,
+        CancellationToken invocation,
+        CancellationToken enumeration,
+        Action? acquire,
+        Action? release
+    ) : IAsyncEnumerator<T>
+    {
+        private CancellationTokenSource? _cancellation;
+        private IAsyncEnumerator<T>? _inner;
+        private bool _acquired;
+        private bool _finished;
+        public T Current { get; private set; } = default!;
+
+        public async ValueTask<bool> MoveNextAsync()
+        {
+            if (_finished)
+                return false;
+            try
+            {
+                if (_inner == null)
+                {
+                    invocation.ThrowIfCancellationRequested();
+                    enumeration.ThrowIfCancellationRequested();
+                    acquire?.Invoke();
+                    _acquired = true;
+                    _cancellation = CancellationTokenSource.CreateLinkedTokenSource(invocation, enumeration);
+                    _inner = factory(_cancellation.Token);
+                }
+                _cancellation!.Token.ThrowIfCancellationRequested();
+                if (await _inner.MoveNextAsync().ConfigureAwait(false))
+                {
+                    _cancellation.Token.ThrowIfCancellationRequested();
+                    Current = _inner.Current;
+                    return true;
+                }
+            }
+            catch (Exception error)
+            {
+                await FinishAsync(true, error).ConfigureAwait(false);
+                if (!_acquired && error is ObjectDisposedException)
+                    throw;
+                var converted = ExecutionFailureConverter.Convert("AsyncRowEnumeration", error);
+                if (ReferenceEquals(converted, error))
+                    throw;
+                throw converted;
+            }
+            await FinishAsync(false, null).ConfigureAwait(false);
+            return false;
+        }
+
+        public ValueTask DisposeAsync() => FinishAsync(true, null);
+
+        private async ValueTask FinishAsync(bool cancel, Exception? primary)
+        {
+            if (_finished)
+                return;
+            _finished = true;
+            Current = default!;
+            Exception? error = primary;
+            try
+            {
+                if (cancel && _cancellation != null)
+                    await _cancellation.CancelAsync().ConfigureAwait(false);
+            }
+            catch (Exception failure)
+            {
+                Capture(ref error, failure, "Cancel");
+            }
+            try
+            {
+                if (_inner != null)
+                    await _inner.DisposeAsync().ConfigureAwait(false);
+            }
+            catch (Exception failure)
+            {
+                Capture(ref error, failure, "Dispose");
+            }
+            _inner = null;
+            _cancellation?.Dispose();
+            try
+            {
+                if (_acquired)
+                    release?.Invoke();
+            }
+            catch (Exception failure)
+            {
+                Capture(ref error, failure, "Release");
+            }
+            if (primary == null && error != null)
+                ExceptionDispatchInfo.Throw(ExecutionFailureConverter.Convert("AsyncRowEnumeration", error));
+        }
+
+        private static void Capture(ref Exception? error, Exception failure, string name)
+        {
+            if (error == null)
+                error = failure;
+            else
+                error.Data["AsyncRowEnumeration." + name] = failure;
+        }
+    }
+}

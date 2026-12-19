@@ -30,7 +30,7 @@ public partial class OuterApplyTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(
             result,
             ("LeftKey", typeof(string)),

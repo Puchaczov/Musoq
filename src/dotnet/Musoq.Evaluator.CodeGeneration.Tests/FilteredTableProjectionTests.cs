@@ -12,9 +12,7 @@ namespace Musoq.Evaluator.Tests;
 [TestClass]
 public sealed class FilteredTableProjectionTests
 {
-    private static readonly CompilationOptions Options = new CompilationOptions()
-        .WithTableResultMaterialization()
-        .WithStabilityAwareScalarReuse();
+    private static readonly CompilationOptions Options = new CompilationOptions().WithStabilityAwareScalarReuse();
 
     [TestMethod]
     [DataRow(EvaluatorPerformanceQueries.Q230, "Name", "City", "Population")]
@@ -61,7 +59,7 @@ public sealed class FilteredTableProjectionTests
         Assert.IsNotNull(plan.FinalSinkPlans.TableDirectProjection.ProjectionLoop?.OptionalProjectionBody);
 
         using var query = InstanceCreator.CompileForExecution(sql, "query", provider, logger, Options);
-        using var table = query.Run();
+        using var table = query.RunTable();
         var numberFirst = first == "Population";
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -75,7 +73,7 @@ public sealed class FilteredTableProjectionTests
             TableMaterializationTestHelper.AssertRowsInOrder(table, ["A", null, 7m], ["B", "Lodz", 2m]);
 
         rows.RemoveRange(1, 2);
-        using var empty = query.Run();
+        using var empty = query.RunTable();
         Assert.AreEqual(0, empty.Count);
     }
 
@@ -89,7 +87,7 @@ public sealed class FilteredTableProjectionTests
         var logger = new TestsLoggerResolver();
         using var query = InstanceCreator.CompileForExecution(sql, "shared", provider, logger, Options);
         LoopInvariantSampleCounters.Reset();
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [10, 11, 9], [20, 21, 19]);
         Assert.AreEqual(2, LoopInvariantSampleCounters.OuterStableValueReads);
         var inspection = InstanceCreator.CompileForInspection(sql, "inspect", provider, logger, Options);
@@ -109,7 +107,7 @@ public sealed class FilteredTableProjectionTests
             Options
         );
         LoopInvariantSampleCounters.Reset();
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [20]);
         Assert.AreEqual(2, LoopInvariantSampleCounters.OuterStableValueReads);
     }

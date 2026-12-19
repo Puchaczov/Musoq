@@ -27,7 +27,7 @@ public partial class ValuesFromTests
             TAKE 1;
             """;
         using var compiled = CreateAndRunVirtualMachine(query, EmptySources());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(result, ("Val", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(result, [expected]);
     }
@@ -42,7 +42,7 @@ public partial class ValuesFromTests
             ORDER BY l.K - r.K
             """;
         using var compiled = CreateAndRunVirtualMachine(query, EmptySources());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(result, ("Val", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(result, [20], [10]);
     }
@@ -55,7 +55,7 @@ public partial class ValuesFromTests
     public void DistinctHiddenOrdering_Controls_ShouldReturnLargestRightKey(string query)
     {
         using var compiled = CreateAndRunVirtualMachine(query, EmptySources());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(result, [20]);
     }
 
@@ -71,7 +71,7 @@ public partial class ValuesFromTests
             ORDER BY l.K
             """;
         using var compiled = CreateAndRunVirtualMachine(query, EmptySources());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(result, [20], [10]);
     }
 }

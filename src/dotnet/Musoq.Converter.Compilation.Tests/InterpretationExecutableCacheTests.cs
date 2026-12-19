@@ -42,8 +42,8 @@ public sealed class InterpretationExecutableCacheTests
             InstanceCreator.HasExecutionCompilationCacheEntryForTests(sql, secondProvider, new CompilationOptions())
         );
 
-        using var firstTable = firstQuery.Run();
-        using var secondTable = secondQuery.Run();
+        using var firstTable = firstQuery.RunTable();
+        using var secondTable = secondQuery.RunTable();
         Assert.AreEqual("first", firstTable[0].ReadValue(0));
         Assert.AreEqual("second", secondTable[0].ReadValue(0));
     }
@@ -66,8 +66,8 @@ public sealed class InterpretationExecutableCacheTests
         using var repeatedLimit = Compile(sql, provider, limited).CompiledQuery!;
 
         Assert.AreEqual(3, loads);
-        using var originalTable = original.Run();
-        using var changedTable = changedSchema.Run();
+        using var originalTable = original.RunTable();
+        using var changedTable = changedSchema.RunTable();
         Assert.AreEqual("body", originalTable[0].ReadValue(0));
         Assert.AreEqual("  body  ", changedTable[0].ReadValue(0));
     }
@@ -104,7 +104,7 @@ public sealed class InterpretationExecutableCacheTests
                     Task.Run(() =>
                     {
                         using var query = Compile(sql, Provider($"value {index}")).CompiledQuery!;
-                        using var table = query.Run();
+                        using var table = query.RunTable();
                         return table[0].ReadValue(0);
                     })
                 )
@@ -156,7 +156,7 @@ public sealed class InterpretationExecutableCacheTests
         using var recompiled = Compile(sql, provider).CompiledQuery!;
 
         Assert.AreEqual(3, loads);
-        using var table = active.Run();
+        using var table = active.RunTable();
         Assert.AreEqual("active", table[0].ReadValue(0));
     }
 

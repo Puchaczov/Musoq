@@ -45,7 +45,7 @@ public partial class StressTestsRound2InterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(value, (double)table[0].ReadValue(0), 1e-15);
@@ -81,7 +81,7 @@ public partial class StressTestsRound2InterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((sbyte)-128, table[0].ReadValue(0));
@@ -118,7 +118,7 @@ public partial class StressTestsRound2InterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(uint.MaxValue, table[0].ReadValue(0));
@@ -154,7 +154,7 @@ public partial class StressTestsRound2InterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(float.PositiveInfinity, table[0].ReadValue(0));
@@ -198,7 +198,7 @@ public partial class StressTestsRound2InterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)200, table[0].ReadValue(0));
@@ -247,7 +247,7 @@ public partial class StressTestsRound2InterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)1, table[0].ReadValue(0)); // A

@@ -39,7 +39,7 @@ public sealed class UnpivotRegressionTests : BasicEntityTestBase
                     ],
                 }
             )
-            .Run();
+            .RunTable();
 
         Assert.AreEqual(1, table.Count);
         AssertColumn(table, 0, "City", typeof(string));
@@ -62,7 +62,7 @@ public sealed class UnpivotRegressionTests : BasicEntityTestBase
             + "order by v.Score"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateSingleSource()).Run();
+        var table = CreateAndRunVirtualMachine(query, CreateSingleSource()).RunTable();
 
         Assert.AreEqual(2, table.Count);
         AssertColumn(table, 0, "Name", typeof(string));
@@ -106,7 +106,7 @@ public sealed class UnpivotRegressionTests : BasicEntityTestBase
                     ],
                 }
             )
-            .Run();
+            .RunTable();
 
         Assert.AreEqual(1, table.Count);
         AssertColumn(table, 0, "City", typeof(string));
@@ -129,7 +129,7 @@ public sealed class UnpivotRegressionTests : BasicEntityTestBase
             + "order by v.Name"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateSingleSource()).Run();
+        var table = CreateAndRunVirtualMachine(query, CreateSingleSource()).RunTable();
 
         Assert.AreEqual(2, table.Count);
         AssertColumn(table, 0, "Name", typeof(string));

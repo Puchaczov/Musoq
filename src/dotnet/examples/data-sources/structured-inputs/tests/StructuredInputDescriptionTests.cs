@@ -15,7 +15,7 @@ public sealed class StructuredInputDescriptionTests
         StructuredInputSourceCounters.Reset();
         using var compiled = Compile("desc arguments #inputs.match", "structured-input-desc-inventory");
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         CollectionAssert.AreEqual(
             new[]
@@ -63,7 +63,7 @@ public sealed class StructuredInputDescriptionTests
         const string query = "desc arguments #inputs.match('TODO', patterns: array { (Id: 'todo', Pattern: 'TODO') })";
         using var compiled = Compile(query, "structured-input-desc-concrete");
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(6, table.Rows.Count);
         Assert.AreEqual(0, StructuredInputSourceCounters.MatchConstructed);
@@ -84,7 +84,7 @@ public sealed class StructuredInputDescriptionTests
             + "desc arguments Matches";
         using var compiled = Compile(query, "structured-input-desc-coupled");
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.IsTrue(table.Rows.Any(row => Equals(row.ReadValue(1), "patterns[].Mode")));
         Assert.AreEqual(0, StructuredInputSourceCounters.MatchConstructed);
@@ -99,7 +99,7 @@ public sealed class StructuredInputDescriptionTests
             + "desc arguments #inputs.match('TODO', patterns: $patterns)";
         using var compiled = Compile(query, "structured-input-desc-parameter");
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.IsTrue(table.Rows.Any(row => Equals(row.ReadValue(1), "patterns[].Id")));
         Assert.AreEqual(0, StructuredInputSourceCounters.MatchConstructed);

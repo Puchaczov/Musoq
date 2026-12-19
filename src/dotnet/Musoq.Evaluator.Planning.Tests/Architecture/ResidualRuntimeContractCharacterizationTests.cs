@@ -14,11 +14,14 @@ namespace Musoq.Evaluator.Tests.Architecture;
 public sealed class ResidualRuntimeContractCharacterizationTests
 {
     [TestMethod]
-    public async Task SynchronousTableRunnable_RunAsync_ShouldPreserveTheSynchronousResultContract()
+    public async Task SynchronousRowRunnable_RunAsync_ShouldPreserveTheSynchronousResultContract()
     {
         var runnable = new CharacterizationRunnable();
 
-        var result = await ((ITableRunnable)runnable).RunAsync(CancellationToken.None);
+        using var query = new CompiledQuery(runnable);
+        var rows = query.RunAsync();
+        Assert.AreEqual(0, runnable.RunCount);
+        var result = await rows.ToTestTableAsync();
 
         Assert.IsNotNull(result);
         Assert.AreEqual(1, runnable.RunCount);
@@ -36,7 +39,7 @@ public sealed class ResidualRuntimeContractCharacterizationTests
         CollectionAssert.AreEqual(first, second);
     }
 
-    private sealed class CharacterizationRunnable : ITableRunnable
+    private sealed class CharacterizationRunnable : IRowRunnable
     {
         public int RunCount { get; private set; }
 
@@ -71,10 +74,13 @@ public sealed class ResidualRuntimeContractCharacterizationTests
             remove { }
         }
 
-        public Table Run(CancellationToken token)
+        public ResultColumns ResultColumns { get; } = new();
+
+        public IEnumerable<IReadOnlyRow> Stream(QueryRunContext context)
         {
+            var token = context.CancellationToken;
             RunCount++;
-            return new Table("empty", []);
+            return [];
         }
     }
 

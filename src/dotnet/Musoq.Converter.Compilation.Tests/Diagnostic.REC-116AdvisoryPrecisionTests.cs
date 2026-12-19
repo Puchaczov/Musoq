@@ -99,7 +99,7 @@ public sealed class DiagnosticREC116AdvisoryPrecisionTests
                 candidate.Id
             );
 
-            using var table = build.CompiledQuery!.Run();
+            using var table = build.CompiledQuery!.RunTable();
             Assert.IsNotNull(table, candidate.Id);
         }
     }
@@ -181,7 +181,7 @@ public sealed class DiagnosticREC116AdvisoryPrecisionTests
         );
 
         Assert.IsTrue(build.Succeeded, FormatDiagnostics(build.Diagnostics, candidate.Query));
-        using var table = build.CompiledQuery!.Run();
+        using var table = build.CompiledQuery!.RunTable();
         Assert.HasCount(1, table);
         Assert.AreEqual("some\text", table[0].ReadValue(0));
     }

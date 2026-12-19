@@ -24,7 +24,7 @@ public partial class QualifyTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("rn", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Alice", 1L], ["Bob", 2L]);
@@ -48,7 +48,7 @@ public partial class QualifyTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -77,7 +77,7 @@ public partial class QualifyTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("dr", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Alice", 1L], ["Charlie", 1L]);
@@ -96,7 +96,7 @@ public partial class QualifyTests : BasicEntityTestBase
         var sources = CreateSingleSource(new BasicEntity("Alice"), new BasicEntity("Bob"));
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("rn", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table);
@@ -115,7 +115,7 @@ public partial class QualifyTests : BasicEntityTestBase
         var sources = CreateSingleSource(new BasicEntity("Alice"), new BasicEntity("Bob"), new BasicEntity("Charlie"));
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("rn", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Alice", 1L], ["Bob", 2L], ["Charlie", 3L]);
@@ -141,7 +141,7 @@ public partial class QualifyTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("rn", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Bob", 2L]);
@@ -166,7 +166,7 @@ public partial class QualifyTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("rn", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Alice", 1L], ["Bob", 2L]);

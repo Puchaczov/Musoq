@@ -39,9 +39,9 @@ internal static partial class EvaluatorSampleFixtures
                     cross apply Interpret<EncodedRecord>(f.Content) r"
             ) with
             {
-                CompilationOptions = new CompilationOptions(usePrimitiveTypeValidation: false)
-                    .WithTableResultMaterialization()
-                    .WithStabilityAwareScalarReuse(),
+                CompilationOptions = new CompilationOptions(
+                    usePrimitiveTypeValidation: false
+                ).WithStabilityAwareScalarReuse(),
             },
             BinaryInterpretationSample(
                 "Q304_SpecBinaryBitsAlignmentAbsolute",
@@ -69,9 +69,9 @@ internal static partial class EvaluatorSampleFixtures
                     cross apply Interpret<ValidatedRecord>(f.Content) r"
             ) with
             {
-                CompilationOptions = new CompilationOptions(usePrimitiveTypeValidation: false)
-                    .WithTableResultMaterialization()
-                    .WithStabilityAwareScalarReuse(),
+                CompilationOptions = new CompilationOptions(
+                    usePrimitiveTypeValidation: false
+                ).WithStabilityAwareScalarReuse(),
             },
             BinaryInterpretationSample(
                 "Q306_SpecBinaryDiscardRepeatUntilEof",
@@ -107,9 +107,9 @@ internal static partial class EvaluatorSampleFixtures
                     cross apply Interpret<Packet>(f.Content) p"
             ) with
             {
-                CompilationOptions = new CompilationOptions(usePrimitiveTypeValidation: false)
-                    .WithTableResultMaterialization()
-                    .WithStabilityAwareScalarReuse(),
+                CompilationOptions = new CompilationOptions(
+                    usePrimitiveTypeValidation: false
+                ).WithStabilityAwareScalarReuse(),
             },
             BinaryInterpretationSample(
                 "Q308_SpecBinaryRawSubstream",
@@ -125,9 +125,9 @@ internal static partial class EvaluatorSampleFixtures
                     cross apply Interpret<Packet>(f.Content) p"
             ) with
             {
-                CompilationOptions = new CompilationOptions(usePrimitiveTypeValidation: false)
-                    .WithTableResultMaterialization()
-                    .WithStabilityAwareScalarReuse(),
+                CompilationOptions = new CompilationOptions(
+                    usePrimitiveTypeValidation: false
+                ).WithStabilityAwareScalarReuse(),
             },
             BinaryInterpretationSample(
                 "Q309_SpecBinaryStructuredSubstreams",
@@ -146,9 +146,9 @@ internal static partial class EvaluatorSampleFixtures
                     cross apply Interpret<Frame>(src.Content) f"
             ) with
             {
-                CompilationOptions = new CompilationOptions(usePrimitiveTypeValidation: false)
-                    .WithTableResultMaterialization()
-                    .WithStabilityAwareScalarReuse(),
+                CompilationOptions = new CompilationOptions(
+                    usePrimitiveTypeValidation: false
+                ).WithStabilityAwareScalarReuse(),
             },
             BinaryInterpretationSample(
                 "Q310_SpecBinaryTryInterpretAndInterpretAt",
@@ -161,9 +161,9 @@ internal static partial class EvaluatorSampleFixtures
                     cross apply InterpretAt<Payload>(f.Content, h.Offset) p"
             ) with
             {
-                CompilationOptions = new CompilationOptions(usePrimitiveTypeValidation: false)
-                    .WithTableResultMaterialization()
-                    .WithStabilityAwareScalarReuse(),
+                CompilationOptions = new CompilationOptions(
+                    usePrimitiveTypeValidation: false
+                ).WithStabilityAwareScalarReuse(),
             },
             BinaryInterpretationSample(
                 "Q311_SpecBinaryPartialInterpret",
@@ -174,9 +174,9 @@ internal static partial class EvaluatorSampleFixtures
                     cross apply PartialInterpret<DebugPacket>(f.Content) p"
             ) with
             {
-                CompilationOptions = new CompilationOptions(usePrimitiveTypeValidation: false)
-                    .WithTableResultMaterialization()
-                    .WithStabilityAwareScalarReuse(),
+                CompilationOptions = new CompilationOptions(
+                    usePrimitiveTypeValidation: false
+                ).WithStabilityAwareScalarReuse(),
             },
             BinaryInterpretationSample(
                 "Q312_SpecBinaryInheritance",

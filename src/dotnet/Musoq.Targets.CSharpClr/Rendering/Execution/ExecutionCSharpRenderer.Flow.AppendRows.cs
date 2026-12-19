@@ -31,14 +31,7 @@ public sealed partial class ExecutionCSharpRenderer
         if (TryGetColumnarStoredTableResult(appendRow.Table.Name, context, out var columnarResult))
             return CreateColumnarBufferAddStatement(appendRow, columnarResult, context);
 
-        if (TryGetTypedRowBufferShape(appendRow.Table.Name, context, out _))
-            return CreateRowBufferAddStatement(appendRow.Table.Name, CreateGeneratedRowCreation(appendRow, context));
-
-        return CreateTableAddStatement(
-            appendRow.Table.Name,
-            CreateGeneratedRowCreation(appendRow, context),
-            appendRow.AppendMode
-        );
+        return CreateRowBufferAddStatement(appendRow.Table.Name, CreateGeneratedRowCreation(appendRow, context));
     }
 
     private StatementSyntax CreateColumnarBufferAddStatement(
@@ -85,14 +78,7 @@ public sealed partial class ExecutionCSharpRenderer
                 CreateFinalShapeCreationFromRow(appendRow.Row.Name, context)
             );
 
-        if (TryGetTypedRowBufferShape(appendRow.Table.Name, context, out _))
-            return CreateRowBufferAddStatement(appendRow.Table.Name, SyntaxFactory.IdentifierName(appendRow.Row.Name));
-
-        return CreateTableAddStatement(
-            appendRow.Table.Name,
-            SyntaxFactory.IdentifierName(appendRow.Row.Name),
-            appendRow.AppendMode
-        );
+        return CreateRowBufferAddStatement(appendRow.Table.Name, SyntaxFactory.IdentifierName(appendRow.Row.Name));
     }
 
     private ObjectCreationExpressionSyntax CreateGeneratedRowCreation(
@@ -201,25 +187,6 @@ public sealed partial class ExecutionCSharpRenderer
         return RenderExpression(value, context);
     }
 
-    private static ExpressionStatementSyntax CreateTableAddStatement(
-        string tableName,
-        ExpressionSyntax rowCreation,
-        ExecutionAppendMode appendMode
-    )
-    {
-        var addInvocation = SyntaxFactory
-            .InvocationExpression(
-                SyntaxFactory.MemberAccessExpression(
-                    SyntaxKind.SimpleMemberAccessExpression,
-                    SyntaxFactory.IdentifierName(tableName),
-                    SyntaxFactory.IdentifierName(GetAppendMethodName(appendMode))
-                )
-            )
-            .WithArgumentList(CreateArgumentList(rowCreation));
-
-        return SyntaxFactory.ExpressionStatement(addInvocation);
-    }
-
     private static ExpressionStatementSyntax CreateRowBufferAddStatement(
         string bufferName,
         ExpressionSyntax rowCreation
@@ -236,16 +203,5 @@ public sealed partial class ExecutionCSharpRenderer
             .WithArgumentList(CreateArgumentList(rowCreation));
 
         return SyntaxFactory.ExpressionStatement(addInvocation);
-    }
-
-    private static string GetAppendMethodName(ExecutionAppendMode appendMode)
-    {
-        return appendMode switch
-        {
-            ExecutionAppendMode.Checked => nameof(Table.Add),
-            ExecutionAppendMode.Unchecked => nameof(Table.AddUnchecked),
-            ExecutionAppendMode.Direct => nameof(Table.AddDirect),
-            _ => throw UnsupportedShape.Of($"Append mode {appendMode}"),
-        };
     }
 }

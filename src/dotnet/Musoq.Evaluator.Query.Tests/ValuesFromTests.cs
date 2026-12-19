@@ -22,7 +22,7 @@ public partial class ValuesFromTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, EmptySources());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Score", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Legacy.Package", 20]);
@@ -54,7 +54,7 @@ public partial class ValuesFromTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Columns.Count());
         Assert.AreEqual(1, table.Count);
@@ -81,7 +81,7 @@ public partial class ValuesFromTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, EmptySources());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Columns.Count());
         Assert.AreEqual(1, table.Count);
@@ -106,7 +106,7 @@ public partial class ValuesFromTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, EmptySources());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Legacy.Package", table[0].ReadValue(0));
@@ -127,7 +127,7 @@ public partial class ValuesFromTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, EmptySources());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         AssertColumn(table, 1, "Score", typeof(int?));
         Assert.AreEqual("Legacy.Package", table[0].ReadValue(0));
@@ -150,7 +150,7 @@ public partial class ValuesFromTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, EmptySources());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         AssertColumn(table, 1, "Score", typeof(uint));
         Assert.AreEqual(10u, table[0].ReadValue(1));
@@ -209,7 +209,7 @@ public partial class ValuesFromTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, EmptySources());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         AssertColumn(table, 0, "PlainInt", typeof(int));

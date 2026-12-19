@@ -435,7 +435,7 @@ public class IrPipelineValidationTests
             options
         );
 
-        return compiled.Run(CancellationToken.None);
+        return compiled.RunTable(CancellationToken.None);
     }
 
     private static void AssertTablesEqual(Table expected, Table actual, string query)

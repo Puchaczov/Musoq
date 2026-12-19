@@ -22,7 +22,7 @@ public partial class NullInSetOperatorsTests
     public void NullableSetOperands_ShouldPreserveNullableOutputAndValues(string query)
     {
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(result, ("Value", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(
             result,
@@ -38,7 +38,7 @@ public partial class NullInSetOperatorsTests
         const string query =
             "select 2 as Value from values { (Marker: 0) } w union all select v.Value as Value from values { (Value: null), (Value: 1) } v union all select 3 as Value from values { (Marker: 0) } x";
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(result, ("Value", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(
             result,

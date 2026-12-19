@@ -48,7 +48,7 @@ public class BugProbeTextPatternTokenWhitespaceTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("123", table[0].ReadValue(0));
@@ -87,7 +87,7 @@ public class BugProbeTextPatternTokenWhitespaceTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("192.168.1.1", table[0].ReadValue(0));
@@ -129,7 +129,7 @@ public class BugProbeTextPatternTokenWhitespaceTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("hello", table[0].ReadValue(0));
@@ -170,7 +170,7 @@ public class BugProbeTextPatternTokenWhitespaceTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("key", table[0].ReadValue(0));
@@ -210,7 +210,7 @@ public class BugProbeTextPatternTokenWhitespaceTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("hello", table[0].ReadValue(0));

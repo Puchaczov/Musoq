@@ -25,7 +25,7 @@ public sealed class RLikeRuntimeDiagnosticTests : BasicEntityTestBase
             "[secret-rec129("
         );
         var failure = Assert.Throws<QueryExecutionException>(() =>
-            _ = compiled.Run(TestContext.CancellationToken).Count
+            _ = compiled.RunTable(TestContext.CancellationToken).Count
         );
         AssertPatternEnvelope(failure);
 
@@ -35,7 +35,7 @@ public sealed class RLikeRuntimeDiagnosticTests : BasicEntityTestBase
             "pattern",
             "^Alpha$"
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(true, result[0].ReadValues()[0]);
     }
 
@@ -51,7 +51,7 @@ public sealed class RLikeRuntimeDiagnosticTests : BasicEntityTestBase
         );
         var failure = await Assert.ThrowsAsync<QueryExecutionException>(async () =>
         {
-            using var result = await compiled.RunAsync(TestContext.CancellationToken);
+            using var result = await compiled.RunAsync(TestContext.CancellationToken).ToTestTableAsync();
             _ = result.Count;
         });
         AssertPatternEnvelope(failure);
@@ -64,7 +64,7 @@ public sealed class RLikeRuntimeDiagnosticTests : BasicEntityTestBase
     {
         using var compiled = CreateAndRunVirtualMachine(query, Rows());
         AssertPatternEnvelope(
-            Assert.Throws<QueryExecutionException>(() => _ = compiled.Run(TestContext.CancellationToken).Count)
+            Assert.Throws<QueryExecutionException>(() => _ = compiled.RunTable(TestContext.CancellationToken).Count)
         );
     }
 
@@ -81,7 +81,7 @@ public sealed class RLikeRuntimeDiagnosticTests : BasicEntityTestBase
             "pattern",
             "["
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(0, result.Count);
     }
 

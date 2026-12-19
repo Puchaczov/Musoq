@@ -33,12 +33,11 @@ public sealed class AppliedCollectionStorageTests
             new TestsLoggerResolver(),
             new CompilationOptions(
                 usePrimitiveTypeValidation: false,
-                instrumentationMode: QueryInstrumentationMode.SourceBoundaries,
-                forceTableResultMaterialization: true
+                instrumentationMode: QueryInstrumentationMode.SourceBoundaries
             )
         );
         NativeParameterFixture.Set(query.TypedParameters, query.ParameterDefinitions, "columns", columns);
-        using var rows = query.Run();
+        using var rows = query.RunTable();
 
         CollectionAssert.AreEqual(columns, rows.Select(row => row.GetValue<string>(0)).ToArray());
     }

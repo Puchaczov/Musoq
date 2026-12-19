@@ -15,7 +15,7 @@ public class RowNumberGuardTests : GenericEntityTestBase
     {
         var sql = $"select {expression} as S from #schema.first() a{order}";
         using var compiled = CreateAndRunVirtualMachine(sql, new[] { new GuardedRow(1) });
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(result, [expected]);
     }
@@ -30,7 +30,7 @@ public class RowNumberGuardTests : GenericEntityTestBase
             sql,
             new[] { new GuardedRow(3), new GuardedRow(1), new GuardedRow(2) }
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(result, [2, 1], [3, 2]);
     }
 

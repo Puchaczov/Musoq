@@ -1,10 +1,12 @@
 using System.Collections;
 using System.Collections.Generic;
+using Musoq.Runtime.Tables;
 using Musoq.Schema;
 
-namespace Musoq.Runtime.Tables;
+namespace Musoq.Testing.Results;
 
-public partial class Table : IReadOnlyCollection<Row>, IReadOnlyTable, IDisposable
+/// <summary>Repeatable, indexable snapshot for tests and explicitly collected benchmarks.</summary>
+public sealed partial class Table : IReadOnlyList<Row>, IDisposable
 {
     private readonly List<Row> _rows = [];
     private readonly Dictionary<int, Column> _columnsByIndex;
@@ -26,6 +28,35 @@ public partial class Table : IReadOnlyCollection<Row>, IReadOnlyTable, IDisposab
             ArgumentNullException.ThrowIfNull(column.ColumnName);
         }
     }
+
+    public Table(IEnumerable<ISchemaColumn> columns, IEnumerable<IReadOnlyRow> rows)
+        : this(
+            "result",
+            columns
+                .Select(static c =>
+                    c as Column ?? new Column(c.ColumnName, c.ColumnType, c.ColumnIndex, c.SourceReadType, c.EnumType)
+                )
+                .ToArray()
+        )
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        foreach (var row in rows)
+            AddSnapshotRow(row);
+    }
+
+    internal void AddSnapshotRow(IReadOnlyRow row) => _rows.Add(row as Row ?? new ReadOnlyRow(row));
+
+    private sealed class ReadOnlyRow(IReadOnlyRow row) : Row
+    {
+        public override int Count => row.Count;
+
+        public override T GetValue<T>(int columnIndex) => row.GetValue<T>(columnIndex);
+
+        public override void VisitColumns<TVisitor>(ref TVisitor visitor) => row.VisitColumns(ref visitor);
+    }
+
+    // Existing fixtures use using declarations. Readers are already closed by the constructor.
+    public void Dispose() { }
 
     public string Name { get; }
 
@@ -60,15 +91,6 @@ public partial class Table : IReadOnlyCollection<Row>, IReadOnlyTable, IDisposab
     IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
-    }
-
-    IReadOnlyList<IReadOnlyRow> IReadOnlyTable.Rows
-    {
-        get
-        {
-            FlushPendingRows();
-            return _rows;
-        }
     }
 
     public int Count

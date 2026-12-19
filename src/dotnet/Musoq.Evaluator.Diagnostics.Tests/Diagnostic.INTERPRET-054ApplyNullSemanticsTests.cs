@@ -53,7 +53,7 @@ public sealed class DiagnosticInterpret054ApplyNullSemanticsTests : BinaryOrText
                 LoggerResolver,
                 TestCompilationOptions
             )
-            .Run(CancellationToken.None);
+            .RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(crossApplyTable, ("Name", typeof(string)), ("Value", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(crossApplyTable, ["valid.bin", 42]);
@@ -65,7 +65,7 @@ public sealed class DiagnosticInterpret054ApplyNullSemanticsTests : BinaryOrText
                 LoggerResolver,
                 TestCompilationOptions
             )
-            .Run(CancellationToken.None);
+            .RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             outerApplyTable,
@@ -114,7 +114,7 @@ public sealed class DiagnosticInterpret054ApplyNullSemanticsTests : BinaryOrText
                 LoggerResolver,
                 TestCompilationOptions
             )
-            .Run(CancellationToken.None);
+            .RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

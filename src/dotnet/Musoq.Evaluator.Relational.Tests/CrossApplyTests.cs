@@ -70,7 +70,7 @@ public class CrossApplyTests : GenericEntityTestBase
                 source.Filter(f => (string)f.Country == RequireParameter<string>(parameters, 0)).ToArray()
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -152,7 +152,7 @@ public class CrossApplyTests : GenericEntityTestBase
                 source.Filter(f => (string)f.Country == RequireParameter<string>(parameters, 0)).ToArray()
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -231,7 +231,7 @@ public class CrossApplyTests : GenericEntityTestBase
                 source.Filter(f => (string)f.Country == RequireParameter<string>(parameters, 0)).ToArray()
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -314,7 +314,7 @@ public class CrossApplyTests : GenericEntityTestBase
                 source.Filter(f => (string)f.Country == RequireParameter<string>(parameters, 0)).ToArray()
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -408,7 +408,7 @@ public class CrossApplyTests : GenericEntityTestBase
                 source.Filter(f => (string)f.Country == RequireParameter<string>(parameters, 0)).ToArray()
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Country", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Country1"], ["Country2"]);
@@ -486,7 +486,7 @@ public class CrossApplyTests : GenericEntityTestBase
                 source.Filter(f => (string)f.Country == RequireParameter<string>(parameters, 0)).ToArray()
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Country", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Country1"]);
@@ -557,7 +557,7 @@ public class CrossApplyTests : GenericEntityTestBase
                 source.Filter(f => (string)f.Country == RequireParameter<string>(parameters, 0)).ToArray()
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

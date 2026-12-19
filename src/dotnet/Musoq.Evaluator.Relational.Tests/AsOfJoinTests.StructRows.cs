@@ -19,7 +19,7 @@ public partial class AsOfJoinTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(result, ("LeftId", typeof(int)), ("MatchedId", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(result, new object?[] { 1, 12 }, new object?[] { 3, 14 });
     }
@@ -36,7 +36,7 @@ public partial class AsOfJoinTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(
             result,
             ("LeftId", typeof(int)),
@@ -73,7 +73,7 @@ public partial class AsOfJoinTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = TableMaterializationTestHelper.Materialize(compiled.Run());
+        using var result = TableMaterializationTestHelper.Materialize(compiled.RunTable());
 
         AssertTypedTieResult(result);
         const string outerQuery =
@@ -85,7 +85,7 @@ public partial class AsOfJoinTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var outerResult = outerCompiled.Run();
+        using var outerResult = outerCompiled.RunTable();
         AssertTypedTieResult(outerResult);
     }
 

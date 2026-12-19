@@ -98,7 +98,7 @@ public sealed class DiagnosticREC118ProofAndTemporalTests
             );
 
             ConfigureParameters(build.CompiledQuery!, candidate.Parameters);
-            using var table = build.CompiledQuery!.Run();
+            using var table = build.CompiledQuery!.RunTable();
             Assert.IsNotNull(table, candidate.Id);
         }
     }
@@ -130,7 +130,7 @@ public sealed class DiagnosticREC118ProofAndTemporalTests
             expectedMoment,
             diagnosticBuild.CompiledQuery!.TypedParameters.Capture().GetRequired<DateTime>("moment")
         );
-        using var diagnosticTable = diagnosticBuild.CompiledQuery.Run();
+        using var diagnosticTable = diagnosticBuild.CompiledQuery.RunTable();
 
         var convenienceQuery = InstanceCreator.CompileForExecution(
             query,
@@ -140,7 +140,7 @@ public sealed class DiagnosticREC118ProofAndTemporalTests
         );
         ConfigureParameters(convenienceQuery, ParameterKind.DateTime);
         Assert.AreEqual(expectedMoment, convenienceQuery.TypedParameters.Capture().GetRequired<DateTime>("moment"));
-        using var convenienceTable = convenienceQuery.Run();
+        using var convenienceTable = convenienceQuery.RunTable();
 
         Assert.AreEqual(convenienceTable.Count, diagnosticTable.Count);
         Assert.HasCount(convenienceTable.Columns.Count(), diagnosticTable.Columns);

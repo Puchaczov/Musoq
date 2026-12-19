@@ -141,7 +141,7 @@ public sealed class CountDistinctAllOverloadsTests : BasicEntityTestBase
             LoggerResolver,
             TestCompilationOptions
         );
-        return vm.Run(CancellationToken.None);
+        return vm.RunTable(CancellationToken.None);
     }
 
     private static CountDistinctEntity[] CreateRows()

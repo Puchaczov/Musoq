@@ -19,7 +19,7 @@ public sealed partial class LibraryExecutionProviderQueryTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)));
         Assert.HasCount(2, rows);
@@ -40,7 +40,7 @@ public sealed partial class LibraryExecutionProviderQueryTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)));
         Assert.HasCount(2, rows);
@@ -58,7 +58,7 @@ public sealed partial class LibraryExecutionProviderQueryTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(table, ("Present", typeof(long)));
         Assert.HasCount(1, rows);
@@ -75,7 +75,7 @@ public sealed partial class LibraryExecutionProviderQueryTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(table, ("Present", typeof(long)));
         Assert.HasCount(1, rows);

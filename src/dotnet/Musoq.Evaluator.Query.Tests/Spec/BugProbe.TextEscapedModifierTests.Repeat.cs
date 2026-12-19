@@ -44,7 +44,7 @@ public partial class BugProbeTextEscapedModifierTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(
             result,
             ("PacketName", typeof(System.String)),

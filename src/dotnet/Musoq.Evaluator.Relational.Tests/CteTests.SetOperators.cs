@@ -26,7 +26,7 @@ public partial class CteTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Country", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -59,7 +59,7 @@ public partial class CteTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Country", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -99,7 +99,7 @@ public partial class CteTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Country", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["HELSINKI", "FINLAND"]);
@@ -133,7 +133,7 @@ public partial class CteTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Country", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["HELSINKI", "FINLAND"], ["WARSAW", "POLAND"]);
@@ -173,7 +173,7 @@ public partial class CteTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Country", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["HELSINKI", "FINLAND"], ["WARSAW", "POLAND"]);
@@ -215,7 +215,7 @@ public partial class CteTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Country", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(

@@ -148,41 +148,22 @@ public static partial class EvaluationHelper
         );
     }
 
-    public static void AddRowsDirect<TRow>(Table target, IReadOnlyCollection<TRow> rows)
+    public static void AddRowsDirect<TRow>(List<Row> target, IReadOnlyCollection<TRow> rows)
+        where TRow : Row => target.AddRange(rows);
+
+    public static void AddRowsDirect<TRow>(List<Row> target, RowShard<TRow>[] shards)
         where TRow : Row
     {
-        ArgumentNullException.ThrowIfNull(target);
-        ArgumentNullException.ThrowIfNull(rows);
-        if (rows.Count == 0)
-            return;
-
-        target.EnsureCapacity(target.Count + rows.Count);
-        if (rows is IReadOnlyList<TRow> indexedRows)
-        {
-            foreach (var row in indexedRows)
-                target.AddDirect(row);
-
-            return;
-        }
-
-        foreach (var row in rows)
-            target.AddDirect(row);
+        foreach (var shard in shards)
+            for (var index = 0; index < shard.Count; index++)
+                target.Add(shard[index]);
     }
 
-    public static void AddRowsDirect<TRow>(Table target, RowShard<TRow>[] shards)
+    public static void AddRowsDirect<TRow>(List<Row> target, IReadOnlyList<TRow>[] shards)
         where TRow : Row
     {
-        ArgumentNullException.ThrowIfNull(target);
-        ArgumentNullException.ThrowIfNull(shards);
-        target.AddDirectDeferred(shards);
-    }
-
-    public static void AddRowsDirect<TRow>(Table target, IReadOnlyList<TRow>[] shards)
-        where TRow : Row
-    {
-        ArgumentNullException.ThrowIfNull(target);
-        ArgumentNullException.ThrowIfNull(shards);
-        target.AddDirectDeferred(shards);
+        foreach (var shard in shards)
+            target.AddRange(shard);
     }
 
     private static RowShard<TRow> PublishShard<TRow>(TRow[] shard, int count)

@@ -103,7 +103,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("EvaluationHelper.ProjectRowsParallel<", sample);
         Assert.DoesNotContain("TableProjectionRows.ProjectOptionalRowsSerial<", sample);
         Assert.AreEqual(
-            2,
+            3,
             CountOccurrences(sample, "decimal? toDecimal = (decimal?)__resultLibraryBase0.ToDecimal(amount);")
         );
         Assert.IsFalse(sample.Contains("ToDecimal((object)", StringComparison.Ordinal));

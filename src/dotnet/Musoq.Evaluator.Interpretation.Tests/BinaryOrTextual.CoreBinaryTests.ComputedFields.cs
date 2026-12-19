@@ -47,7 +47,7 @@ public partial class BinaryOrTextualCoreBinaryTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert
         TableMaterializationTestHelper.AssertColumns(
@@ -99,7 +99,7 @@ public partial class BinaryOrTextualCoreBinaryTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Size", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["huge.bin", 5000], ["large.bin", 2000]);
@@ -149,7 +149,7 @@ public partial class BinaryOrTextualCoreBinaryTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert
         TableMaterializationTestHelper.AssertColumns(

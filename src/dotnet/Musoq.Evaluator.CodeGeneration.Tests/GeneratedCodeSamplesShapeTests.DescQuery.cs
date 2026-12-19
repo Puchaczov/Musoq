@@ -32,7 +32,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [TestMethod]
     public void DescQuerySample_WhenCompiledForExecution_ShouldReturnProjectedDescription()
     {
-        var table = CompileSampleForExecution(DescQuerySampleFileName).Run();
+        var table = CompileSampleForExecution(DescQuerySampleFileName).RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("PersonName", table[0].ReadValue(0));

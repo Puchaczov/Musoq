@@ -19,7 +19,7 @@ public class AliasTests : MultiSchemaTestBase
     {
         var sql = $"select N as [{alias}], N + 1 as B from values {{ (N: 7) }} v";
         using var compiled = CreateAndRunVirtualMachine(sql, [], []);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, (alias, typeof(int)), ("B", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, [7, 8]);
@@ -32,7 +32,7 @@ public class AliasTests : MultiSchemaTestBase
 
         var vm = CreateAndRunVirtualMachine(query, [new FirstEntity()], [new SecondEntity()]);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
 
@@ -59,7 +59,7 @@ public class AliasTests : MultiSchemaTestBase
 
         var vm = CreateAndRunVirtualMachine(query, [new FirstEntity()], [new SecondEntity()]);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Columns.Count());
 
@@ -84,7 +84,7 @@ public class AliasTests : MultiSchemaTestBase
 
         var vm = CreateAndRunVirtualMachine(query, [new FirstEntity()], [new SecondEntity()]);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Columns.Count());
 
@@ -110,7 +110,7 @@ public class AliasTests : MultiSchemaTestBase
 
         var vm = CreateAndRunVirtualMachine(query, [new FirstEntity()], [new SecondEntity()]);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Columns.Count());
 
@@ -137,7 +137,7 @@ public class AliasTests : MultiSchemaTestBase
 
         var vm = CreateAndRunVirtualMachine(query, [new FirstEntity()], [new SecondEntity()]);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Columns.Count());
 
@@ -165,7 +165,7 @@ public class AliasTests : MultiSchemaTestBase
 
         var vm = CreateAndRunVirtualMachine(query, [new FirstEntity()], [new SecondEntity()]);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Columns.Count());
 
@@ -192,7 +192,7 @@ public class AliasTests : MultiSchemaTestBase
 
         var vm = CreateAndRunVirtualMachine(query, [new FirstEntity()], [new SecondEntity()]);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
 

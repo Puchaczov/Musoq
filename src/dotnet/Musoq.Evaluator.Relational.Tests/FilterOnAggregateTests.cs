@@ -17,7 +17,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
     {
         var sql = $"select {expression} as S from values {{ (N: 1), (N: 2), (N: null) }} v";
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [expected]);
     }
@@ -29,7 +29,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
             "select AggregateValues(Name) filter (where Name = 'a') as Value from values { (Name: 'a'), (Name: 'b') } v";
 
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["a"]);
     }
@@ -47,7 +47,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
             new Dictionary<string, IEnumerable<BasicEntity>>(),
             TestCompilationOptions.WithStabilityAwareScalarReuse(stabilityAwareReuse)
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [7]);
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(int?)));
@@ -60,7 +60,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
             "select Sum(TextValue::int) filter (where TextValue = null) as Value from values { (TextValue: 'invalid') } v";
 
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, new object?[] { null });
     }
@@ -72,7 +72,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
             "select Sum(TextValue::int) filter (where Admit) over () as Value from values { (TextValue: '7', Admit: true), (TextValue: 'invalid', Admit: false) } v";
 
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [7], [7]);
     }
@@ -85,7 +85,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
             "select Count(N) filter (where N > 1) as FilteredCount from values { (N: 1), (N: 2), (N: 3) } v";
 
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("FilteredCount", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [2L]);
@@ -117,7 +117,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
         var sources = CreateCitySources();
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("C", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [4L]);
@@ -130,7 +130,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
         var sources = CreateCitySources();
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("C", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [4L]);
@@ -143,7 +143,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
         var sources = CreateCitySources();
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("C", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [4L]);
@@ -156,7 +156,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
         var sources = CreateCitySources();
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("C", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [2L]);
@@ -169,7 +169,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
         var sources = CreateCitySources();
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("C", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [7L]);
@@ -182,7 +182,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
         var sources = CreateCitySources();
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("C", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [2L]);
@@ -206,7 +206,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
         var sources = CreateCitySources();
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Country", typeof(string)), ("C", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Poland", 2L], ["Germany", 1L], ["France", 1L]);
@@ -219,7 +219,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
         var sources = CreateCitySources();
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("C", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [0L]);
@@ -238,7 +238,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
         var sources = CreateCitySources();
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -256,7 +256,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
         var sources = CreateCitySources();
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("C", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [3L]);
@@ -269,7 +269,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
         var sources = CreateCitySources();
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Total", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [900m]);
@@ -282,7 +282,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
         var sources = CreateCitySources();
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Minimum", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [200m]);
@@ -295,7 +295,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
         var sources = CreateCitySources();
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Maximum", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [600m]);
@@ -308,7 +308,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
         var sources = CreateCitySources();
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Average", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [300m]);
@@ -322,7 +322,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
         var sources = CreateCitySources();
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Country", typeof(string)), ("C", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Poland", 2L], ["Germany", 1L], ["France", 1L]);
@@ -336,7 +336,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
         var sources = CreateCitySources();
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Country", typeof(string)), ("S", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -359,7 +359,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
         var sources = CreateCitySources();
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -381,7 +381,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
         var sources = CreateCitySources();
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("TotalCount", typeof(long)), ("LargeCount", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [7L, 3L]);
@@ -394,7 +394,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
         var sources = CreateCitySources();
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("C", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [0L]);
@@ -407,7 +407,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
         var sources = CreateCitySources();
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("C", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [2L]);
@@ -421,7 +421,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
         var sources = CreateCitySources();
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("C", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [5L]);
@@ -439,7 +439,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
         var sources = CreateCitySources();
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Country", typeof(string)), ("C", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Poland", 2L]);
@@ -461,7 +461,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
         var sources = CreateCitySources();
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -486,7 +486,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
         var sources = CreateCitySources();
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("C", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [4L]);
@@ -502,7 +502,7 @@ public class FilterOnAggregateTests : BasicEntityTestBase
         var ex = Assert.Throws<MusoqQueryException>(() =>
         {
             var vm = CreateAndRunVirtualMachine(query, sources);
-            vm.Run(TestContext.CancellationToken);
+            vm.RunTable(TestContext.CancellationToken);
         });
 
         Assert.AreEqual(DiagnosticCode.MQ3051_FilterOnNonAggregate, ex.PrimaryEnvelope.Code);

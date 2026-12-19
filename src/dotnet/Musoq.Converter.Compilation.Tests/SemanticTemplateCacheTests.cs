@@ -97,7 +97,7 @@ public sealed class SemanticTemplateCacheTests
         );
 
         using var query = InstanceCreator.CompileForExecution(sql, "ChangingSchema", provider, logger);
-        using var rows = query.Run();
+        using var rows = query.RunTable();
         Assert.AreEqual(42, rows.Single().GetValue<int>(0));
     }
 
@@ -126,7 +126,7 @@ public sealed class SemanticTemplateCacheTests
         );
         Assert.IsTrue(first.Succeeded, string.Join(Environment.NewLine, first.Errors));
         using var loaded = first.CompiledQuery!;
-        using var rows = loaded.Run();
+        using var rows = loaded.RunTable();
         Assert.AreEqual("load", rows.Single().GetValue<string>(0));
         var previousPlanCount = provider.Schema.PlanCount;
 
@@ -182,7 +182,7 @@ public sealed class SemanticTemplateCacheTests
                         );
                         Assert.IsTrue(loaded.Succeeded, string.Join(Environment.NewLine, loaded.Errors));
                         using var query = loaded.CompiledQuery!;
-                        using var rows = query.Run(
+                        using var rows = query.RunTable(
                             new TypedQueryRunOptions(
                                 cancellation.Token,
                                 NativeParameterFixture.Capture(

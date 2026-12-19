@@ -69,7 +69,7 @@ public partial class CteTests
         Assert.Contains("KeySetAdd", inspection.ExecutionPlanText);
 
         var compiled = CreateAndRunVirtualMachine(query, sources, options);
-        var table = compiled.Run(TestContext.CancellationToken);
+        var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

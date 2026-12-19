@@ -34,7 +34,7 @@ public sealed partial class Core026WindowTests
             ["#A"] = entities,
         };
         using var compiled = CreateAndRunVirtualMachine(query, sources);
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(
             result,
             ("Score", typeof(System.Int32)),
@@ -58,7 +58,7 @@ public sealed partial class Core026WindowTests
         var query =
             $"select v.Id as Score, {ranking}() over (order by v.Id) as Position, Sum(v.Id) over (order by v.Id range between unbounded preceding and current row) as Total from #A.Entities() v";
         using var compiled = CreateAndRunVirtualMachine(query, SharedWindowSources());
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(
             result,
             ("Score", typeof(int)),
@@ -80,7 +80,7 @@ public sealed partial class Core026WindowTests
         const string query =
             "select v.Id as Score, Sum(v.Id) over (order by v.Id desc rows between unbounded preceding and current row) as RowsTotal, Sum(v.Id) over (order by v.Id desc range between unbounded preceding and current row) as RangeTotal from #A.Entities() v";
         using var compiled = CreateAndRunVirtualMachine(query, SharedWindowSources());
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(
             result,
             ("Score", typeof(int)),

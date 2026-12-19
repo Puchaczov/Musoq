@@ -20,7 +20,7 @@ public partial class ValuesFromTests
             + "order by leftRows.Id"
         );
         var vm = CreateAndRunVirtualMachine(query, EmptySources());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)), ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, "keep"]);
@@ -38,7 +38,7 @@ public partial class ValuesFromTests
             + "order by rows.Score"
         );
         var vm = CreateAndRunVirtualMachine(query, EmptySources());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Position", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["first", 1L], ["second", 2L]);

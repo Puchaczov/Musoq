@@ -10,7 +10,7 @@ public sealed partial class LibraryExecutionCoverageQueryTests
     public void RecursiveTypedStorageAndFrames_ShouldMatchIndependentArithmeticReference()
     {
         using var compiled = CreateAndRunVirtualMachine(RecursiveFrameQuery, new[] { new CoverageRow(0, null, null) });
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(
             table,

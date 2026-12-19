@@ -33,4 +33,9 @@
             Link="Fixtures\NativeParameterFixture.cs"
         />
     </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\..\..\..\Musoq.Testing.Results\Musoq.Testing.Results.csproj" />
+        <Using Include="Musoq.Testing" />
+        <Using Include="Musoq.Testing.Results" />
+    </ItemGroup>
 </Project>

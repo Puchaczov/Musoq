@@ -16,7 +16,7 @@ public sealed class QuotedColumnExpressionBindingTests : BasicEntityTestBase
             + "RowNumber() over (order by v.X is null) as B"
             + Source;
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1, 1L, 2L], [2, 2L, 1L]);
     }
@@ -33,7 +33,7 @@ public sealed class QuotedColumnExpressionBindingTests : BasicEntityTestBase
             + " as B"
             + Source;
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1, 0L, 1L], [2, 1L, 1L]);
     }
@@ -43,7 +43,7 @@ public sealed class QuotedColumnExpressionBindingTests : BasicEntityTestBase
     {
         const string sql = "select v.Id,v.[X IS NULL] as A" + Source + " order by v.X is null";
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [2, true], [1, false]);
     }

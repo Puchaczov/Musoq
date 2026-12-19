@@ -19,7 +19,7 @@ public partial class ScriptParameterExecutionTests
 
         var exception = Assert.Throws<QueryExecutionException>(() =>
         {
-            using var result = compiled.Run(TestContext.CancellationToken);
+            using var result = compiled.RunTable(TestContext.CancellationToken);
             _ = result.Count;
         });
 
@@ -47,7 +47,7 @@ public partial class ScriptParameterExecutionTests
 
         var exception = Assert.Throws<QueryExecutionException>(() =>
         {
-            using var result = compiled.Run(TestContext.CancellationToken);
+            using var result = compiled.RunTable(TestContext.CancellationToken);
             _ = result.Count;
         });
 
@@ -72,7 +72,7 @@ public partial class ScriptParameterExecutionTests
             "keys",
             new List<string> { "KEY_2" }
         );
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("KEY_2", table[0].ReadValue(0));
@@ -87,7 +87,9 @@ public partial class ScriptParameterExecutionTests
         var provider = new ParameterizedEnvironmentSchemaProvider();
         var vm = CompileWithProvider(query, provider);
 
-        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var exception = Assert.Throws<QueryExecutionException>(() =>
+            _ = vm.RunTable(TestContext.CancellationToken).Count
+        );
 
         AssertRuntimeEnvelope(
             exception,
@@ -110,7 +112,9 @@ public partial class ScriptParameterExecutionTests
             null
         );
 
-        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var exception = Assert.Throws<QueryExecutionException>(() =>
+            _ = vm.RunTable(TestContext.CancellationToken).Count
+        );
 
         AssertRuntimeEnvelope(
             exception,
@@ -133,7 +137,9 @@ public partial class ScriptParameterExecutionTests
             new[] { 1 }
         );
 
-        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var exception = Assert.Throws<QueryExecutionException>(() =>
+            _ = vm.RunTable(TestContext.CancellationToken).Count
+        );
 
         AssertRuntimeEnvelope(
             exception,

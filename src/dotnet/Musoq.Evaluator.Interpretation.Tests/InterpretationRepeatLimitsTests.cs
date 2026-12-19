@@ -33,7 +33,7 @@ public sealed class InterpretationRepeatLimitsTests : BasicEntityTestBase
     public void RepetitionAtConfiguredBoundary_ShouldReadEveryRecord(bool text, int records, int maximum)
     {
         using var query = Compile(text ? TextQuery : BinaryQuery, Provider(text, records), maximum);
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(long)records]);
     }
@@ -63,7 +63,7 @@ public sealed class InterpretationRepeatLimitsTests : BasicEntityTestBase
     {
         var sql = BinaryQuery.Replace("Rec repeat until eof", "Rec[10001]", StringComparison.Ordinal);
         using var query = Compile(sql, Provider(false, 10_001), 1);
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [10_001L]);
     }
@@ -92,7 +92,7 @@ public sealed class InterpretationRepeatLimitsTests : BasicEntityTestBase
             "binary S { Records: byte repeat until Records[-1] = 0 } select Count(*) as N "
             + "from #test.files() f cross apply Interpret<S>(f.Content) s cross apply s.Records r";
         using var query = Compile(sql, BinaryProvider([1, 1, 0]), 3);
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [3L]);
     }
@@ -120,7 +120,7 @@ public sealed class InterpretationRepeatLimitsTests : BasicEntityTestBase
             "binary S { Prefix: byte, Tail: byte repeat until eof } "
             + "select s.Prefix, s.Tail.Length from #test.files() f cross apply Interpret<S>(f.Content) s";
         using var query = Compile(sql, BinaryProvider([7, .. Enumerable.Repeat((byte)42, tailLength)]), 3);
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)7, tailLength]);
     }
@@ -133,7 +133,7 @@ public sealed class InterpretationRepeatLimitsTests : BasicEntityTestBase
             + "binary S { A: substream[2] as Inner, B: substream[2] as Inner } "
             + "select s.A.Values.Length as A, s.B.Values.Length as B from #test.files() f cross apply Interpret<S>(f.Content) s";
         using var query = Compile(sql, BinaryProvider([1, 2, 3, 4]), 2);
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [2, 2]);
     }
@@ -161,7 +161,7 @@ public sealed class InterpretationRepeatLimitsTests : BasicEntityTestBase
 
         Assert.Throws<OperationCanceledException>(() =>
         {
-            using var table = query.Run(cancellation.Token);
+            using var table = query.RunTable(cancellation.Token);
             _ = table.Count;
         });
     }
@@ -172,9 +172,10 @@ public sealed class InterpretationRepeatLimitsTests : BasicEntityTestBase
             Guid.NewGuid().ToString(),
             provider,
             LoggerResolver,
-            new CompilationOptions(ParallelizationMode.None, usePrimitiveTypeValidation: false)
-                .WithTableResultMaterialization()
-                .WithInterpretationLimits(new(maximum))
+            new CompilationOptions(
+                ParallelizationMode.None,
+                usePrimitiveTypeValidation: false
+            ).WithInterpretationLimits(new(maximum))
         );
 
     private static ISchemaProvider Provider(bool text, int records) =>
@@ -196,7 +197,7 @@ public sealed class InterpretationRepeatLimitsTests : BasicEntityTestBase
     {
         try
         {
-            using var table = query.Run();
+            using var table = query.RunTable();
             _ = table.Count;
         }
         catch (Exception exception)

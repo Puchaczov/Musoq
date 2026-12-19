@@ -53,7 +53,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "    EnsureShapeCapacity [result <- Candidate(result <- groupsToFinalize.Count)]",
             "    ForEach [finalGroup in groupsToFinalize]",
             "      AppendShape [result <- ResultRow0(Name: finalGroup.p.Name, CountName: Count('p.CountName'))]",
-            "    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]"
+            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -114,7 +114,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "    EnsureShapeCapacity [result <- Candidate(result <- groupsToFinalize.Count)]",
             "    ForEach [finalGroup in groupsToFinalize]",
             "      AppendShape [result <- ResultRow0(Name: finalGroup.p.Name, CountPlusOne: (Count('p.Count') + 1))]",
-            "    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]"
+            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));

@@ -47,7 +47,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Magic", typeof(int)), ("Version", typeof(byte)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [0x12345678, (byte)1]);
@@ -90,7 +90,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Value", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, new object?[] { "invalid.bin", null });
@@ -136,7 +136,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Magic", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["valid.bin", unchecked((int)0xDEADBEEF)]);
@@ -183,7 +183,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Magic", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(
@@ -227,7 +227,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Magic", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, new object?[] { "empty.bin", null });
@@ -265,7 +265,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(table);
@@ -305,7 +305,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("ValidCount", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [2L]);

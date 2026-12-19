@@ -35,7 +35,7 @@ public sealed class StringPredicateEvaluationTests
     )
     {
         using var query = Compile($"select {function}({value}, {pattern}) as P from #schema.first() d");
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, new object?[] { expected });
     }
 
@@ -47,7 +47,7 @@ public sealed class StringPredicateEvaluationTests
         using var query = Compile(
             $"select d.Dummy from #schema.first() d where {function}(FromBytesToString(FromHexToBytes('414243')), {pattern})"
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["x"]);
     }
 
@@ -70,7 +70,7 @@ public sealed class StringPredicateEvaluationTests
         var left = trace.Argument("left", nullReceiver ? null : "AB");
         var right = trace.Argument("right", nullPattern ? null : "A");
         using var query = Compile($"select {function}({left}, {right}) as P from #schema.first() d");
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(
             table,
             new object?[] { nullReceiver || nullPattern ? null : (bool?)true }
@@ -87,7 +87,7 @@ public sealed class StringPredicateEvaluationTests
         using var query = Compile(
             $"select d.Dummy from #schema.first() d where {function}({trace.Argument("left", null)}, {trace.Argument("right", "A")})"
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         Assert.HasCount(0, table);
         CollectionAssert.AreEqual(new[] { "left", "right" }, trace.Values);
     }
@@ -102,7 +102,7 @@ public sealed class StringPredicateEvaluationTests
         using var query = Compile(
             $"select case when {(selected ? "1 = 1" : "1 = 0")} then {expression} else false end as P from #schema.first() d"
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [selected]);
         CollectionAssert.AreEqual(selected ? new[] { "left", "right" } : Array.Empty<string>(), trace.Values);
     }
@@ -116,7 +116,7 @@ public sealed class StringPredicateEvaluationTests
         using var query = Compile(
             $"select Contains({value}, {trace.Argument("outer-right", "B")}) as P from #schema.first() d"
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [true]);
         CollectionAssert.AreEqual(new[] { "inner-left", "inner-right", "chosen", "outer-right" }, trace.Values);
     }
@@ -134,7 +134,7 @@ public sealed class StringPredicateEvaluationTests
             () => new CreateTree(new TransformTree(new TurnQueryIntoRunnableCode(null), logger)),
             items => items.CompilationOptions = new CompilationOptions()
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [true]);
         Assert.IsFalse(
             GeneratedExecutionIlInspection
@@ -149,7 +149,7 @@ public sealed class StringPredicateEvaluationTests
     public void CaptureNames_ShouldNotReserveLegalSourceAliases(string alias)
     {
         using var query = Compile($"select Contains(ToString(1), '1') as P from #schema.first() {alias}");
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [true]);
     }
 
@@ -161,7 +161,7 @@ public sealed class StringPredicateEvaluationTests
         using var query = Compile(
             $"select Contains({arguments}) as A, StartsWith({arguments}) as B from #schema.first() d"
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [true, true]);
         CollectionAssert.AreEqual(new[] { "left", "right", "left", "right" }, trace.Values);
     }

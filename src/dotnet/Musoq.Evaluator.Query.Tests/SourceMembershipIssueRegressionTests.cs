@@ -20,7 +20,7 @@ public sealed class SourceMembershipIssueRegressionTests : BasicEntityTestBase
             $"SELECT l.X AS X FROM VALUES {{(X: 1), (X: 2), (X: 3)}} l WHERE (CASE WHEN l.X <> 1 THEN l.X ELSE NULL END) NOT IN (SELECT r.Y FROM VALUES {{{rows}}} r{filter}) ORDER BY X",
             new Dictionary<string, IEnumerable<BasicEntity>>()
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(expected, string.Join(",", result.Select(row => row.GetValue<int>(0))));
     }
 
@@ -41,7 +41,7 @@ public sealed class SourceMembershipIssueRegressionTests : BasicEntityTestBase
             $"SELECT l.X AS X FROM VALUES {{(X: 1), (X: 2), (X: 3)}} l WHERE ({expression}) NOT IN (SELECT r.Id FROM #json.items() r) ORDER BY X",
             schemaProvider: provider
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(
             result,
             nullable

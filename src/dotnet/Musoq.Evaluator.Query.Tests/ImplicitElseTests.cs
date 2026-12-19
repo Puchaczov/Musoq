@@ -19,7 +19,7 @@ public sealed class ImplicitElseTests : BasicEntityTestBase
     public void OmittedElse_ShouldReturnMatchingValueOrContextualNull(string expression)
     {
         using var query = CreateAndRunVirtualMachine($"select {expression} as A from #A.Entities() e", Sources());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("A", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1], [null], [null]);
@@ -30,7 +30,7 @@ public sealed class ImplicitElseTests : BasicEntityTestBase
     {
         const string sql = "select case when e.Id = 0 then 1 / (e.Id - e.Id) end as A from #A.Entities() e";
         using var query = CreateAndRunVirtualMachine(sql, Sources());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("A", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [null], [null], [null]);
@@ -43,7 +43,7 @@ public sealed class ImplicitElseTests : BasicEntityTestBase
             "select Trim(Max(case when e.Id = 1 then ' a ' end)) as A, "
             + "Trim(Max(case when e.Id = 2 then ' b ' end)) as B from #A.Entities() e";
         using var query = CreateAndRunVirtualMachine(sql, Sources());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["a", "b"]);
     }

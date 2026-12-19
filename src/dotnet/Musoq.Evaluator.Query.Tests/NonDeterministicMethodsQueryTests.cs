@@ -25,7 +25,7 @@ public class NonDeterministicMethodsQueryTests : BasicEntityTestBase
             WHERE NextTestValue() >= 0";
         var fixture = new EvaluationFixture("A", "B", "C");
         using var compiled = CreateAndRunVirtualMachine(query, schemaProvider: fixture.Provider);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [2, "A"], [12, "B"], [22, "C"]);
         Assert.AreEqual(6, fixture.Calls);
@@ -46,7 +46,7 @@ public class NonDeterministicMethodsQueryTests : BasicEntityTestBase
             FROM #A.Entities()";
         var fixture = new EvaluationFixture("A", "B", "C", "D");
         using var compiled = CreateAndRunVirtualMachine(query, schemaProvider: fixture.Provider);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
@@ -72,7 +72,7 @@ public class NonDeterministicMethodsQueryTests : BasicEntityTestBase
             WHERE Name IN (SELECT Name FROM #A.Entities() WHERE Name IN ('A', 'B'))";
         var fixture = new EvaluationFixture("A", "B", "C", "D");
         using var compiled = CreateAndRunVirtualMachine(query, schemaProvider: fixture.Provider);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["A", 1], ["B", 11]);
         Assert.AreEqual(2, fixture.Calls);
@@ -88,7 +88,7 @@ public class NonDeterministicMethodsQueryTests : BasicEntityTestBase
         const string query = "SELECT NextTestValue(), Name FROM #A.Entities()";
         var fixture = new EvaluationFixture("A", "B", "C", "D", "E");
         using var compiled = CreateAndRunVirtualMachine(query, schemaProvider: fixture.Provider);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1, "A"], [11, "B"], [21, "C"], [31, "D"], [41, "E"]);
         Assert.AreEqual(5, fixture.Calls);
@@ -100,7 +100,7 @@ public class NonDeterministicMethodsQueryTests : BasicEntityTestBase
         const string query = "SELECT NextTestValue() as R1, NextTestValue() as R2, Name FROM #A.Entities()";
         var fixture = new EvaluationFixture("Test1", "Test2", "Test3");
         using var compiled = CreateAndRunVirtualMachine(query, schemaProvider: fixture.Provider);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
@@ -121,7 +121,7 @@ public class NonDeterministicMethodsQueryTests : BasicEntityTestBase
         const string query = "SELECT NextTestValue() + 100 as Shifted, Name FROM #A.Entities()";
         var fixture = new EvaluationFixture("A", "B");
         using var compiled = CreateAndRunVirtualMachine(query, schemaProvider: fixture.Provider);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [101, "A"], [111, "B"]);
         Assert.AreEqual(2, fixture.Calls);
@@ -139,7 +139,7 @@ public class NonDeterministicMethodsQueryTests : BasicEntityTestBase
             FROM #A.Entities()";
         var fixture = new EvaluationFixture("A", "B");
         using var compiled = CreateAndRunVirtualMachine(query, schemaProvider: fixture.Provider);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [101, 4, "A"], [111, 24, "B"]);
         Assert.AreEqual(4, fixture.Calls);
@@ -155,7 +155,7 @@ public class NonDeterministicMethodsQueryTests : BasicEntityTestBase
         const string query = "SELECT Length(Name) as Len1, Length(Name) as Len2, Name FROM #A.Entities()";
         var fixture = new EvaluationFixture("ABC", "DEFGH");
         using var compiled = CreateAndRunVirtualMachine(query, schemaProvider: fixture.Provider);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [3, 3, "ABC"], [5, 5, "DEFGH"]);
         Assert.AreEqual(0, fixture.Calls);
@@ -175,7 +175,7 @@ public class NonDeterministicMethodsQueryTests : BasicEntityTestBase
             FROM #A.Entities()";
         var fixture = new EvaluationFixture("Test", "Hello");
         using var compiled = CreateAndRunVirtualMachine(query, schemaProvider: fixture.Provider);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [4, 14, 1, 2, "Test"], [5, 15, 11, 12, "Hello"]);
         Assert.AreEqual(4, fixture.Calls);
@@ -214,7 +214,7 @@ public class NonDeterministicMethodsQueryTests : BasicEntityTestBase
 
         var fixture = new EvaluationFixture(sources["#A"].Select(entity => entity.Name!).ToArray());
         var vm = CreateAndRunVirtualMachine(query, schemaProvider: fixture.Provider);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual(0, fixture.Calls);
@@ -249,7 +249,7 @@ public class NonDeterministicMethodsQueryTests : BasicEntityTestBase
 
         var fixture = new EvaluationFixture(sources["#A"].Select(entity => entity.Name!).ToArray());
         var vm = CreateAndRunVirtualMachine(query, schemaProvider: fixture.Provider);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(0, fixture.Calls);

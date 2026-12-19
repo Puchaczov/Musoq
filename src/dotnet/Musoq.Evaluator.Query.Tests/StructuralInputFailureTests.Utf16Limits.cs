@@ -31,7 +31,7 @@ public sealed partial class StructuralInputFailureTests
 
         var exception = Assert.Throws<QueryExecutionException>(() =>
         {
-            using var result = compiled.Run(TestContext.CancellationToken);
+            using var result = compiled.RunTable(TestContext.CancellationToken);
             _ = result.Count;
         });
 
@@ -53,7 +53,7 @@ public sealed partial class StructuralInputFailureTests
             value
         );
 
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(0, result[0].ReadValue(0));
@@ -68,7 +68,7 @@ public sealed partial class StructuralInputFailureTests
 
         var exception = Assert.Throws<QueryExecutionException>(() =>
         {
-            using var result = compiled.Run(TestContext.CancellationToken);
+            using var result = compiled.RunTable(TestContext.CancellationToken);
             _ = result.Count;
         });
 

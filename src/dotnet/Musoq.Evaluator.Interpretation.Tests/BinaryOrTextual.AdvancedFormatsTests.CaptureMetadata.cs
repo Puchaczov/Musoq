@@ -24,7 +24,7 @@ public partial class BinaryOrTextualAdvancedFormatsTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(result, ("Number", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, [expected]);
     }
@@ -51,7 +51,7 @@ public partial class BinaryOrTextualAdvancedFormatsTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { "-52.2297", "21.0122" });
         TableMaterializationTestHelper.AssertColumns(result, ("Lat", typeof(string)), ("Lon", typeof(string)));
     }

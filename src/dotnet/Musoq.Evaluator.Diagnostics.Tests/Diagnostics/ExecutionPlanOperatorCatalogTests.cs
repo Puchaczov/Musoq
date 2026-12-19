@@ -16,10 +16,12 @@ public sealed class ExecutionPlanOperatorCatalogTests
             [],
             new ExecutionBlock([
                 new ExecutionCreateTable(
-                    new ExecutionVariable("results", typeof(Table)),
+                    new ExecutionVariable("results", typeof(System.Collections.Generic.List<Musoq.Runtime.Tables.Row>)),
                     new GeneratedRowShape("ResultRow", [])
                 ),
-                new ExecutionReturnTable(new ExecutionVariable("results", typeof(Table))),
+                new ExecutionReturnTable(
+                    new ExecutionVariable("results", typeof(System.Collections.Generic.List<Musoq.Runtime.Tables.Row>))
+                ),
             ])
         );
 
@@ -36,10 +38,12 @@ public sealed class ExecutionPlanOperatorCatalogTests
     public void Create_FromPlan_ShouldMapNodesThroughStructuredChildBlocks()
     {
         var first = new ExecutionCreateTable(
-            new ExecutionVariable("results", typeof(Table)),
+            new ExecutionVariable("results", typeof(System.Collections.Generic.List<Musoq.Runtime.Tables.Row>)),
             new GeneratedRowShape("ResultRow", [])
         );
-        var second = new ExecutionReturnTable(new ExecutionVariable("results", typeof(Table)));
+        var second = new ExecutionReturnTable(
+            new ExecutionVariable("results", typeof(System.Collections.Generic.List<Musoq.Runtime.Tables.Row>))
+        );
         var plan = new ExecutionPlan("structured", [], new ExecutionBlock([first, second]));
 
         var catalog = ExecutionPlanOperatorCatalog.Create(plan);

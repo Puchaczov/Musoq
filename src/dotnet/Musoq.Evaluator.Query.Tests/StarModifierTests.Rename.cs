@@ -16,7 +16,7 @@ public partial class StarModifierTests
         const string query = "select * rename (Name as EntityName) from #A.entities()";
 
         var vm = CreateAndRunVirtualMachine(query, CreateSingleEntitySource(new BasicEntity { Name = "january" }));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         var columnNames = table.Columns.Select(c => c.ColumnName).ToArray();
         Assert.Contains("EntityName", columnNames);
@@ -34,7 +34,7 @@ public partial class StarModifierTests
 
         var source = new BasicEntity("january", 50m) { Population = 100m };
         var vm = CreateAndRunVirtualMachine(query, CreateSingleEntitySource(source));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         var columnNames = table.Columns.Select(c => c.ColumnName).ToArray();
         Assert.Contains("Pop2", columnNames);
@@ -52,7 +52,7 @@ public partial class StarModifierTests
 
         var source = new BasicEntity("january", 50m) { City = "London", Country = "UK" };
         var vm = CreateAndRunVirtualMachine(query, CreateSingleEntitySource(source));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Location", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["London-x"]);
@@ -64,7 +64,7 @@ public partial class StarModifierTests
         const string query = "select a.* rename (a.Name as EntityName) from #A.entities() a";
 
         var vm = CreateAndRunVirtualMachine(query, CreateSingleEntitySource(new BasicEntity { Name = "january" }));
-        using var table = vm.Run(TestContext.CancellationToken);
+        using var table = vm.RunTable(TestContext.CancellationToken);
 
         var columnNames = table.Columns.Select(c => c.ColumnName).ToArray();
         Assert.Contains("EntityName", columnNames);

@@ -131,7 +131,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             window
         );
         Assert.Contains(
-            "__musoqFinalShapeRows.Add(new ResultRow0(ko3iko.Name, (long)resultRowNumbers[windowIndex], letLabel));",
+            "yield return new ResultRow0(ko3iko.Name, (long)resultRowNumbers[windowIndex], letLabel);",
             window
         );
         Assert.IsFalse(
@@ -180,10 +180,11 @@ public sealed partial class GeneratedCodeSamplesShapeTests
 
     private static void AssertScriptVariableBindingCount(string fileName, string content, int expectedCount)
     {
-        Assert.AreEqual(
-            expectedCount,
-            CountOccurrences(content, "const string let") + CountOccurrences(content, "const int let"),
-            $"{fileName}: script variables should be emitted once as top-level generated locals."
-        );
+        foreach (var body in ExecutionPaths(content))
+            Assert.AreEqual(
+                expectedCount,
+                CountOccurrences(body, "const string let") + CountOccurrences(body, "const int let"),
+                $"{fileName}: script variables should be emitted once as top-level generated locals."
+            );
     }
 }

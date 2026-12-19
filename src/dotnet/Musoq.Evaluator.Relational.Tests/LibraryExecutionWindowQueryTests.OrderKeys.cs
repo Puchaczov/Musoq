@@ -18,7 +18,7 @@ public sealed partial class LibraryExecutionWindowQueryTests
             "select Position, KeyWeighted(Value) over (order by Position rows between 1 preceding and current row) as Total from #schema.first() order by Position";
         NumericRow<int>[] input = [new(4, 40), new(1, 10), new(3, null), new(2, 20)];
         using var compiled = CreateAndRunVirtualMachine<NumericRow<int>, OrderKeyLibrary>(query, input);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)), ("Total", typeof(decimal?)));
         Assert.HasCount(4, rows);
@@ -36,7 +36,7 @@ public sealed partial class LibraryExecutionWindowQueryTests
             "select Position, KeyWeighted(Value) over (order by Position desc rows between 1 following and 1 following) as Total from #schema.first() order by Position";
         NumericRow<int>[] input = [new(1, 10), new(2, 20), new(3, 30)];
         using var compiled = CreateAndRunVirtualMachine<NumericRow<int>, OrderKeyLibrary>(query, input);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)), ("Total", typeof(decimal?)));
         Assert.HasCount(3, rows);
@@ -53,7 +53,7 @@ public sealed partial class LibraryExecutionWindowQueryTests
             "select Position, KeyWeighted(Value) over (order by Position range between unbounded preceding and current row) as Total from #schema.first() order by Position, Value";
         NumericRow<int>[] input = [new(2, 30), new(1, 10), new(1, 20)];
         using var compiled = CreateAndRunVirtualMachine<NumericRow<int>, OrderKeyLibrary>(query, input);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)), ("Total", typeof(decimal?)));
         Assert.HasCount(3, rows);
@@ -71,7 +71,7 @@ public sealed partial class LibraryExecutionWindowQueryTests
         NumericRow<int>[] input = [new(1, 10), new(2, 20), new(3, 30)];
         OrderKeyLibrary.RangeKeyCalls = 0;
         using var compiled = CreateAndRunVirtualMachine<NumericRow<int>, OrderKeyLibrary>(query, input);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)), ("Total", typeof(decimal?)));
         Assert.HasCount(3, rows);
@@ -90,7 +90,7 @@ public sealed partial class LibraryExecutionWindowQueryTests
         NumericRow<int>[] input = [new(1, 10), new(2, 20), new(3, 30)];
         OrderKeyLibrary.KeyCalls = 0;
         using var compiled = CreateAndRunVirtualMachine<NumericRow<int>, OrderKeyLibrary>(query, input);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)), ("Total", typeof(decimal?)));
         Assert.HasCount(3, rows);
@@ -108,7 +108,7 @@ public sealed partial class LibraryExecutionWindowQueryTests
             "select Partition, Position, FirstLabel(Value) over (partition by Partition order by Position, Label rows between unbounded preceding and current row) as Label from #schema.first() order by Partition, Position, Label";
         OrderKeyRow[] input = [new(2, 1, 1, "z"), new(1, 2, 2, "b"), new(1, 1, 1, "a"), new(2, 2, 2, "y")];
         using var compiled = CreateAndRunVirtualMachine<OrderKeyRow, OrderKeyLibrary>(query, input);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -127,7 +127,7 @@ public sealed partial class LibraryExecutionWindowQueryTests
             "select Position, NullableKeyTotal(Value) over (order by Key rows between unbounded preceding and current row) as Total from #schema.first() order by Position";
         NullableOrderKeyRow[] input = [new(3, 2, 30), new(1, null, 10), new(2, 1, 20)];
         using var compiled = CreateAndRunVirtualMachine<NullableOrderKeyRow, OrderKeyLibrary>(query, input);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)), ("Total", typeof(decimal?)));
         Assert.HasCount(3, rows);

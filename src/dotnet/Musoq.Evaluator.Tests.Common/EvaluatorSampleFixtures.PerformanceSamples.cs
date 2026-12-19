@@ -33,7 +33,7 @@ internal static partial class EvaluatorSampleFixtures
                 "Q230_PerformanceTableProjection",
                 EvaluatorPerformanceQueries.Q230,
                 CreateBasicSchemaProvider,
-                new CompilationOptions().WithTableResultMaterialization().WithStabilityAwareScalarReuse()
+                new CompilationOptions().WithStabilityAwareScalarReuse()
             ),
         ];
     }

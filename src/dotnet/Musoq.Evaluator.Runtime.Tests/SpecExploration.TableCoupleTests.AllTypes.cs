@@ -76,7 +76,7 @@ public partial class SpecExplorationTableCoupleTests
         nulls.ConcreteCol = null;
 
         var vm = CreateAndRunVirtualMachine(query, [populated, populated, nulls]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -202,7 +202,7 @@ public partial class SpecExplorationTableCoupleTests
         item.Label = "qualified";
 
         var vm = CreateAndRunVirtualMachine(query, [item]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

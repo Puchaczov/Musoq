@@ -485,7 +485,7 @@ public static partial class InstanceCreator
         return CanReuseExecutableArtifact(items)
             && !Debugger.IsAttached
             && items.ExecutionTarget == ExecutionTargetIds.CSharpClr
-            && items.QueryResultMode == QueryResultMode.Table
+            && items.QueryResultMode == QueryResultMode.Rows
             && items.OutputType is null
             && !items.EmitPdb;
     }

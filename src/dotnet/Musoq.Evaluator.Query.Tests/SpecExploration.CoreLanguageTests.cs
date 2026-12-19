@@ -23,7 +23,7 @@ public partial class SpecExplorationCoreLanguageTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("Alice")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Alice", table[0].ReadValue(0));
@@ -50,7 +50,7 @@ public partial class SpecExplorationCoreLanguageTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(2, table.Count);
 
@@ -73,7 +73,7 @@ public partial class SpecExplorationCoreLanguageTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(3, table.Count);
 
@@ -97,7 +97,7 @@ public partial class SpecExplorationCoreLanguageTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count, "= should be case-sensitive per spec");
         Assert.AreEqual("alice", table[0].ReadValue(0));
@@ -117,7 +117,7 @@ public partial class SpecExplorationCoreLanguageTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("test123", table[0].ReadValue(0));

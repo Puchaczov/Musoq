@@ -19,7 +19,7 @@ public class MultipleSchemasEvaluatorTests : MultiSchemaTestBase
 
         var vm = CreateAndRunVirtualMachine(query, [new FirstEntity()], [new SecondEntity()]);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
 
@@ -34,7 +34,7 @@ public class MultipleSchemasEvaluatorTests : MultiSchemaTestBase
 
         var vm = CreateAndRunVirtualMachine(query, [new FirstEntity()], [new SecondEntity()]);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
 
@@ -49,7 +49,7 @@ public class MultipleSchemasEvaluatorTests : MultiSchemaTestBase
 
         var vm = CreateAndRunVirtualMachine(query, [new FirstEntity()], [new SecondEntity()]);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
 
@@ -64,7 +64,7 @@ public class MultipleSchemasEvaluatorTests : MultiSchemaTestBase
 
         var vm = CreateAndRunVirtualMachine(query, [new FirstEntity()], [new SecondEntity()]);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
 
@@ -79,7 +79,7 @@ public class MultipleSchemasEvaluatorTests : MultiSchemaTestBase
 
         var vm = CreateAndRunVirtualMachine(query, [new FirstEntity()], [new SecondEntity()]);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
 
@@ -93,7 +93,7 @@ public class MultipleSchemasEvaluatorTests : MultiSchemaTestBase
 
         var vm = CreateAndRunVirtualMachine(query, [new FirstEntity()], []);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
     }
@@ -114,7 +114,7 @@ public class MultipleSchemasEvaluatorTests : MultiSchemaTestBase
             [new SecondEntity { FirstItem = "group-a" }]
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("group-a", table[0].ReadValues()[0]);
@@ -128,7 +128,7 @@ public class MultipleSchemasEvaluatorTests : MultiSchemaTestBase
 
         var vm = CreateAndRunVirtualMachine(query, [new FirstEntity()], []);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
 

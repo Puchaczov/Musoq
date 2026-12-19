@@ -6,32 +6,14 @@ namespace Musoq.Runtime.Helpers;
 
 public static partial class EvaluationHelper
 {
-    public static Table ToDistinctTable<TKey>(Table table, Func<Row, TKey> key)
+    public static List<Row> DistinctRows<TKey>(IEnumerable<Row> rows, Func<Row, TKey> key)
     {
-        ArgumentNullException.ThrowIfNull(table);
+        ArgumentNullException.ThrowIfNull(rows);
         ArgumentNullException.ThrowIfNull(key);
-        var result = new Table(table.Name, table.Columns.ToArray());
-        var seen = new HashSet<TKey>();
-        using var rows = table.GetRowEnumerator();
-        while (rows.MoveNext())
-            if (seen.Add(key(rows.Current)))
-                result.AddUnchecked(rows.Current);
-        return result;
+        return rows.DistinctBy(key).ToList();
     }
 
-    public static Table ToDistinctTable(Table table)
-    {
-        ArgumentNullException.ThrowIfNull(table);
-        var distinctTable = new Table(table.Name, table.Columns.ToArray());
-        var seenRows = new HashSet<Row>(table.Count);
-
-        using var rows = table.GetRowEnumerator();
-        while (rows.MoveNext())
-            if (seenRows.Add(rows.Current))
-                distinctTable.AddUnchecked(rows.Current);
-
-        return distinctTable;
-    }
+    public static List<Row> DistinctRows(IEnumerable<Row> rows) => DistinctRows(rows, static row => row);
 
     public static IReadOnlyList<Row> SelectTopOffsetRows(
         IEnumerable<Row> rows,
@@ -58,7 +40,7 @@ public static partial class EvaluationHelper
 
     public static void AppendTopOffsetRowsDirect(
         IEnumerable<Row> rows,
-        Table target,
+        List<Row> target,
         int skipCount,
         int takeCount,
         IReadOnlyList<RowOrderKey> orderKeys

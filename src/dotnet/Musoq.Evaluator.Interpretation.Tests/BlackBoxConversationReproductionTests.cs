@@ -71,7 +71,7 @@ public sealed partial class BlackBoxConversationReproductionTests : BinaryOrText
             LoggerResolver,
             new CompilationOptions(usePrimitiveTypeValidation: false, instrumentationMode: mode)
         );
-        var table = TableMaterializationTestHelper.Materialize(query.Run());
+        var table = TableMaterializationTestHelper.Materialize(query.RunTable());
 
         TestContext.WriteLine(
             $"COLUMNS: {JsonSerializer.Serialize(table.Columns.Select(column => new { Name = column.ColumnName, Type = column.ColumnType.FullName }))}"

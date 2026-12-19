@@ -21,20 +21,20 @@ public sealed class QueryFeatureInteractionTests : BasicEntityTestBase
             """;
         using var query = CreateAndRunVirtualMachine(sql, FullJoinSources());
         NativeParameterFixture.Set(query.TypedParameters, query.ParameterDefinitions, "enabled", true);
-        using var first = TableMaterializationTestHelper.Materialize(query.Run(TestContext.CancellationToken));
+        using var first = TableMaterializationTestHelper.Materialize(query.RunTable(TestContext.CancellationToken));
 
         TableMaterializationTestHelper.AssertColumns(first, ("LeftId", typeof(int?)), ("RightId", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(first, [1, null], [2, 2], [null, 3]);
 
         NativeParameterFixture.Set(query.TypedParameters, query.ParameterDefinitions, "enabled", false);
-        using var second = TableMaterializationTestHelper.Materialize(query.Run(TestContext.CancellationToken));
+        using var second = TableMaterializationTestHelper.Materialize(query.RunTable(TestContext.CancellationToken));
 
         TableMaterializationTestHelper.AssertColumns(second, ("LeftId", typeof(int?)), ("RightId", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(second, [1, null], [2, null], [null, 2], [null, 3]);
         TableMaterializationTestHelper.AssertRowsUnordered(first, [1, null], [2, 2], [null, 3]);
 
         NativeParameterFixture.Set(query.TypedParameters, query.ParameterDefinitions, "enabled", true);
-        using var rebound = query.Run(TestContext.CancellationToken);
+        using var rebound = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(rebound, ("LeftId", typeof(int?)), ("RightId", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(rebound, [1, null], [2, 2], [null, 3]);
@@ -58,20 +58,20 @@ public sealed class QueryFeatureInteractionTests : BasicEntityTestBase
         var initialExpected = ExpectedFullJoinRows(initialKey);
         var nextExpected = ExpectedFullJoinRows(nextKey);
         NativeParameterFixture.Set(query.TypedParameters, query.ParameterDefinitions, "key", initialKey);
-        using var first = TableMaterializationTestHelper.Materialize(query.Run(TestContext.CancellationToken));
+        using var first = TableMaterializationTestHelper.Materialize(query.RunTable(TestContext.CancellationToken));
 
         TableMaterializationTestHelper.AssertColumns(first, ("LeftId", typeof(int?)), ("RightId", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(first, initialExpected);
 
         NativeParameterFixture.Set(query.TypedParameters, query.ParameterDefinitions, "key", nextKey);
-        using var second = TableMaterializationTestHelper.Materialize(query.Run(TestContext.CancellationToken));
+        using var second = TableMaterializationTestHelper.Materialize(query.RunTable(TestContext.CancellationToken));
 
         TableMaterializationTestHelper.AssertColumns(second, ("LeftId", typeof(int?)), ("RightId", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(second, nextExpected);
         TableMaterializationTestHelper.AssertRowsUnordered(first, initialExpected);
 
         NativeParameterFixture.Set(query.TypedParameters, query.ParameterDefinitions, "key", initialKey);
-        using var rebound = query.Run(TestContext.CancellationToken);
+        using var rebound = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(rebound, ("LeftId", typeof(int?)), ("RightId", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(rebound, initialExpected);
@@ -89,7 +89,7 @@ public sealed class QueryFeatureInteractionTests : BasicEntityTestBase
             select Value from counter order by Value
             """;
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Value", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(result, [1], [2], [3]);
@@ -111,7 +111,7 @@ public sealed class QueryFeatureInteractionTests : BasicEntityTestBase
             new BasicEntity { NullableValue = 1 }
         );
         using var query = CreateAndRunVirtualMachine(sql, source);
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Value", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(result, [null], [1], [2], [3]);

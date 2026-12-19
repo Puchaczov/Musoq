@@ -46,7 +46,7 @@ public sealed class FixtureEdgeTests
             BenchmarkLogger.Instance,
             ExecutionSettings.Create(scenario)
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         ResultAssertions.Table(expected, table, scenario);
     }
 
@@ -62,7 +62,7 @@ public sealed class FixtureEdgeTests
             BenchmarkLogger.Instance,
             ExecutionSettings.Create(scenario)
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         ResultAssertions.Table(expected, table, scenario);
     }
 

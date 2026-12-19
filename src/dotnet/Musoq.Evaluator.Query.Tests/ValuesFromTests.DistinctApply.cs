@@ -21,7 +21,7 @@ public partial class ValuesFromTests
     public void DistinctApply_ShouldDeduplicateMatchingRows()
     {
         using var compiled = CreateAndRunVirtualMachine(DistinctApplyQuery, EmptySources());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(result, [10]);
     }
 
@@ -53,7 +53,7 @@ public partial class ValuesFromTests
             ) a
             """;
         using var compiled = CreateAndRunVirtualMachine(query, EmptySources());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(result, [10], [20], [30]);
     }
 
@@ -67,7 +67,7 @@ public partial class ValuesFromTests
     public void DistinctApply_EquivalentQueries_ShouldReturnOneRow(string query)
     {
         using var compiled = CreateAndRunVirtualMachine(query, EmptySources());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(result, [10]);
     }
 }

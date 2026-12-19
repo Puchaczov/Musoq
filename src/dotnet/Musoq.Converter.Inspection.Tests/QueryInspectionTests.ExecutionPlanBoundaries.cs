@@ -27,7 +27,7 @@ public partial class QueryInspectionTests
                 "    PhaseBoundary [Select]",
                 "    ChunkedForEach [d in dRows]",
                 "      AppendShape [result <- ResultRow0(Dummy: d.Dummy)]",
-                "    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]"
+                "    ReturnRows [result: ResultRow0 <- ResultRow0]"
             ),
             result.ExecutionPlanText
         );

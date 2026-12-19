@@ -53,7 +53,7 @@ public sealed class RecursiveCteProfilingIntegrationTests
 
         var result = query.RunWithProfile(CancellationToken.None);
 
-        Assert.AreEqual(expectedResultRows, result.Result.Count);
+        Assert.AreEqual(expectedResultRows, System.Linq.Enumerable.Count(result.Rows));
         return result.Profile;
     }
 }

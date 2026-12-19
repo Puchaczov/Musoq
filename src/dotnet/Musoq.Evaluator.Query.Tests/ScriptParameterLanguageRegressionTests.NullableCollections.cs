@@ -23,7 +23,7 @@ public partial class ScriptParameterLanguageRegressionTests
 
         var failure = Assert.Throws<QueryExecutionException>(() =>
         {
-            using var result = compiled.Run(TestContext.CancellationToken);
+            using var result = compiled.RunTable(TestContext.CancellationToken);
             _ = result.Count;
         });
         Assert.AreEqual(DiagnosticCode.MQ7005_ScriptParameterNullNotAllowed, failure.Envelope?.Code);
@@ -42,7 +42,7 @@ public partial class ScriptParameterLanguageRegressionTests
             "ids",
             new[] { 1 }
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(expectedCount, result.Count);
     }
 

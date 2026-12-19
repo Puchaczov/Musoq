@@ -40,7 +40,6 @@ public static partial class InstanceCreator
         using var semanticCacheScope = new SemanticCacheScope(items);
         items.EmitPdb = Debugger.IsAttached;
         items.CompilationOptions = compilationOptions;
-        items.EnableContextualExecution = true;
         items.StopAfterPlanning = true;
         items.RetainSemanticCacheState = true;
 
@@ -120,7 +119,7 @@ public static partial class InstanceCreator
         cachedCompilation.Touch();
 
         items.ExecutableArtifact = cachedCompilation.Template.ExecutableArtifact;
-        ITableRunnable? runnable = null;
+        IRowRunnable? runnable = null;
         CompiledQuery? compiledQuery = null;
         try
         {

@@ -44,7 +44,7 @@ public class ComprehensiveJoinTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["A1", "B1"]);
@@ -78,7 +78,7 @@ public class ComprehensiveJoinTests : BasicEntityTestBase
 
         var options = new CompilationOptions(useSortMergeJoin: useSortMergeJoin);
         var vm = CreateAndRunVirtualMachine(query, sources, options);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["A1", "B1"], ["A2", "B1"], ["A2", "B2"]);
@@ -112,7 +112,7 @@ public class ComprehensiveJoinTests : BasicEntityTestBase
 
         var options = new CompilationOptions(useSortMergeJoin: useSortMergeJoin);
         var vm = CreateAndRunVirtualMachine(query, sources, options);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["A1", "B2"]);
@@ -147,7 +147,7 @@ public class ComprehensiveJoinTests : BasicEntityTestBase
 
         var options = new CompilationOptions(useSortMergeJoin: useSortMergeJoin);
         var vm = CreateAndRunVirtualMachine(query, sources, options);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["A1", "B1"], ["A1", "B2"]);
@@ -182,7 +182,7 @@ public class ComprehensiveJoinTests : BasicEntityTestBase
 
         var options = new CompilationOptions(useSortMergeJoin: useSortMergeJoin);
         var vm = CreateAndRunVirtualMachine(query, sources, options);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["A1", "B2"], ["A1", "B3"]);
@@ -216,7 +216,7 @@ public class ComprehensiveJoinTests : BasicEntityTestBase
 
         var options = new CompilationOptions(useSortMergeJoin: useSortMergeJoin);
         var vm = CreateAndRunVirtualMachine(query, sources, options);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["A1", "B1"], ["A2", "B1"], ["A2", "B2"]);
@@ -250,7 +250,7 @@ public class ComprehensiveJoinTests : BasicEntityTestBase
 
         var options = new CompilationOptions(useSortMergeJoin: useSortMergeJoin);
         var vm = CreateAndRunVirtualMachine(query, sources, options);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["A1", "B1"], ["A2", "B1"], ["A2", "B2"]);
@@ -310,7 +310,7 @@ public class ComprehensiveJoinTests : BasicEntityTestBase
 
         var options = new CompilationOptions(useSortMergeJoin: useSortMergeJoin);
         var vm = CreateAndRunVirtualMachine(query, sources, options);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["A1", "B1"]);
@@ -335,7 +335,7 @@ public class ComprehensiveJoinTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["A1", "B1"], ["A2", null]);
@@ -360,7 +360,7 @@ public class ComprehensiveJoinTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources, new CompilationOptions());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["A1", "B1"], [null, "B2"]);
@@ -388,7 +388,7 @@ public class ComprehensiveJoinTests : BasicEntityTestBase
 
         var options = new CompilationOptions(useSortMergeJoin: useSortMergeJoin);
         var vm = CreateAndRunVirtualMachine(query, sources, options);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["A1", "B2"], ["A2", "B1"]);
@@ -454,7 +454,7 @@ public class ComprehensiveJoinTests : BasicEntityTestBase
 
         var options = new CompilationOptions(useSortMergeJoin: useSortMergeJoin);
         var vm = CreateAndRunVirtualMachine(query, sources, options);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["A1", "B1"], ["A2", "B2"]);
@@ -526,7 +526,7 @@ public class ComprehensiveJoinTests : BasicEntityTestBase
 
         var options = new CompilationOptions(useSortMergeJoin: useSortMergeJoin);
         var vm = CreateAndRunVirtualMachine(query, sources, options);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["A1", "B1"], ["SameName", "SameName"]);

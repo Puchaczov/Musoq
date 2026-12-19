@@ -194,7 +194,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains($"HashJoinBucket<{payloadTypeName}>", sample.Content, sample.FileName);
         Assert.Contains("var cHash = _cteIndexResults.Slot0;", generatedCode, sample.FileName);
         Assert.Contains($"{payloadTypeName} cte0SidecarPayload0", generatedCode, sample.FileName);
-        Assert.Contains("__musoqFinalShapeRows.Add(new ResultRow0(", generatedCode, sample.FileName);
+        Assert.Contains("yield return new ResultRow0(", generatedCode, sample.FileName);
         Assert.IsFalse(
             generatedCode.Contains("var __storedTable0Rows = _cteRowResults.Slot0;", StringComparison.Ordinal),
             sample.FileName
@@ -277,11 +277,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             sample.Content,
             sample.FileName
         );
-        Assert.Contains(
-            "__musoqFinalShapeRows.Add(new ResultRow0(l.Field1, r.Name));",
-            sample.Content,
-            sample.FileName
-        );
+        Assert.Contains("yield return new ResultRow0(l.Field1, r.Name);", sample.Content, sample.FileName);
         Assert.IsFalse(sample.Content.Contains("_tableResults[0]", StringComparison.Ordinal), sample.FileName);
         Assert.IsFalse(sample.Content.Contains("new Table(\"cte0\"", StringComparison.Ordinal), sample.FileName);
         Assert.IsFalse(

@@ -60,7 +60,7 @@ public sealed class Core021ApplyAdvancedTests : GenericEntityTestBase
                 ),
             }
         );
-        var table = CreateAndRunVirtualMachine(query, parents, children).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, parents, children).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -98,7 +98,7 @@ public sealed class Core021ApplyAdvancedTests : GenericEntityTestBase
             new Apply021Child { Key = "matched", Score = 17 },
         };
 
-        var table = CreateAndRunVirtualMachine(query, parents, children).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, parents, children).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -124,7 +124,7 @@ public sealed class Core021ApplyAdvancedTests : GenericEntityTestBase
             new Apply021Parent { Key = "chain", Text = "a|bc" },
         };
 
-        var table = CreateAndRunVirtualMachine(query, parents).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, parents).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -157,7 +157,7 @@ public sealed class Core021ApplyAdvancedTests : GenericEntityTestBase
             new Apply021Parent { Numbers = [1, 2], Words = ["x", "y", "z"] },
         };
 
-        var table = CreateAndRunVirtualMachine(query, parents).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, parents).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(int)), ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(
@@ -203,7 +203,7 @@ public sealed class Core021ApplyAdvancedTests : GenericEntityTestBase
         };
 
         var table = CreateAndRunVirtualMachine(query, parents, children, alternatives)
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Key", typeof(string)), ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(

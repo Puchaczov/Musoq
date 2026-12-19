@@ -78,7 +78,7 @@ public sealed class DiagnosticREC110IncrementalRenameTests : BasicEntityTestBase
     private void AssertValidControl(string caseId, string query)
     {
         using var compiled = CreateAndRunVirtualMachine(query, CreateSources());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         var expected = caseId switch
         {
             "F03" or "G02" or "G03" or "G05" or "G06" or "H05" => new object?[][] { ["WARSAW"], ["BERLIN"] },
@@ -233,7 +233,7 @@ public sealed class DiagnosticREC110IncrementalRenameTests : BasicEntityTestBase
 
     private void ExecuteCandidateQuery(string query)
     {
-        using var result = CreateAndRunVirtualMachine(query, CreateSources()).Run(TestContext.CancellationToken);
+        using var result = CreateAndRunVirtualMachine(query, CreateSources()).RunTable(TestContext.CancellationToken);
         _ = result.Count;
     }
 

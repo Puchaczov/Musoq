@@ -515,7 +515,7 @@ public sealed class CompileTimeCancellationCacheTests
             ExecutionTargetIds.CSharpClr.ToString(),
             TargetRenderProfile.ExecutionFast.ToString(),
             TargetRenderProfileContract.Version,
-            QueryResultMode.Table.ToString(),
+            QueryResultMode.Rows.ToString(),
             string.Empty,
             "options",
             "references",

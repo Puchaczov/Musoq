@@ -28,7 +28,7 @@ public sealed partial class ExecutionCSharpRenderer
 
         if (HasExplicitNullOrdering(keys))
             return CreateExplicitNullOrderedRowsExpression(source, keys, context);
-        ExpressionSyntax orderedRows = CreateRowsRead(source, context);
+        ExpressionSyntax orderedRows = CreateTableRowsRead(source.Name);
 
         for (var index = 0; index < keys.Count; index++)
         {
@@ -54,8 +54,8 @@ public sealed partial class ExecutionCSharpRenderer
         ExecutionRenderContext context
     )
     {
-        var rows = TryGetTypedRowBufferShape(source.Name, context, out _)
-            ? CreateRowsRead(source, context)
+        ExpressionSyntax rows = TryGetTypedRowBufferShape(source.Name, context, out _)
+            ? CreateTableRowsRead(source.Name)
             : SyntaxFactory
                 .InvocationExpression(
                     CreateGenericEvaluationHelperMemberAccess(

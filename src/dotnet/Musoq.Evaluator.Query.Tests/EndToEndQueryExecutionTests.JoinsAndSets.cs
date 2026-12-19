@@ -29,7 +29,7 @@ public partial class EndToEndQueryExecutionTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Cnt", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["NYC", 2L]);
@@ -72,7 +72,7 @@ public partial class EndToEndQueryExecutionTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -102,7 +102,7 @@ public partial class EndToEndQueryExecutionTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["PersonA", "PersonB"], ["PersonC", null]);
@@ -127,7 +127,7 @@ public partial class EndToEndQueryExecutionTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["PersonA", "PersonB"], [null, "PersonC"]);
@@ -149,7 +149,7 @@ public partial class EndToEndQueryExecutionTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["A1", "B1"], ["A1", "B2"], ["A2", "B1"], ["A2", "B2"]);
@@ -203,7 +203,7 @@ public partial class EndToEndQueryExecutionTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -233,7 +233,7 @@ public partial class EndToEndQueryExecutionTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["PersonA", "PersonB"], ["PersonB", "PersonA"]);
@@ -255,7 +255,7 @@ public partial class EndToEndQueryExecutionTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["A"], ["B"], ["B"], ["C"]);
@@ -277,7 +277,7 @@ public partial class EndToEndQueryExecutionTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["A"], ["B"], ["C"]);
@@ -299,7 +299,7 @@ public partial class EndToEndQueryExecutionTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["A"], ["C"]);
@@ -321,7 +321,7 @@ public partial class EndToEndQueryExecutionTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["B"], ["C"]);
@@ -350,7 +350,7 @@ public partial class EndToEndQueryExecutionTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["B"], ["C"]);
@@ -384,7 +384,7 @@ public partial class EndToEndQueryExecutionTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["B"], ["C"]);
@@ -422,7 +422,7 @@ public partial class EndToEndQueryExecutionTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Country", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["NYC", "USA"], ["LA", "USA"]);
@@ -445,7 +445,7 @@ public partial class EndToEndQueryExecutionTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["LA"], ["NYC"]);

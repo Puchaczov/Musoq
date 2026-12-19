@@ -320,7 +320,7 @@ public partial class SafeDataAccessTests
     {
         const string query = "select s.Value as Value from #schema.first() s where s.Value = 999";
         using var compiled = CreateAndRunVirtualMachine<NativeLookupInput>(query, new[] { new NativeLookupInput(1) });
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(int)));
         Assert.AreEqual(0, table.Count);
         foreach (var row in table)
@@ -333,7 +333,7 @@ public partial class SafeDataAccessTests
         const string query =
             "with rows as (select s.Value as Value from #schema.first() s) select r.Value as Value from rows r where r.Value = 999";
         using var compiled = CreateAndRunVirtualMachine<NativeLookupInput>(query, new[] { new NativeLookupInput(1) });
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(int)));
         Assert.AreEqual(0, table.Count);
         foreach (var row in table)

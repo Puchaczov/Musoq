@@ -67,7 +67,7 @@ public sealed partial class PublishedDiagnosticQueryTests
             CreateProvider(),
             new TestsLoggerResolver()
         );
-        using var rows = compiled.Run();
+        using var rows = compiled.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(rows, [expected]);
         var error = Assert.ThrowsExactly<MusoqQueryException>(() =>
             InstanceCreator.CompileForExecution(

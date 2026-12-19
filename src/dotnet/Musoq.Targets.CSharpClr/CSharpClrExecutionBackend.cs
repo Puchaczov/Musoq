@@ -43,8 +43,6 @@ internal sealed class CSharpClrExecutionBackend : IQueryExecutionBackend
                 ResultMode: inputs.QueryResultMode,
                 FinalResultSinkKind: ResolveFinalResultSinkKind(inputs.QueryResultMode),
                 OutputType: inputs.OutputType,
-                ForceTableResultMaterialization: inputs.CompilationOptions.ForceTableResultMaterialization,
-                EnableContextualExecution: inputs.EnableContextualExecution,
                 IsMetadataOnly: IsMetadataOnlyDescription(request.ExecutionPlan)
             )
         );
@@ -189,8 +187,8 @@ internal sealed class CSharpClrExecutionBackend : IQueryExecutionBackend
         return resultMode switch
         {
             QueryResultMode.TypedEnumerable => FinalResultSinkKind.TypedSerialEnumerable,
-            QueryResultMode.TableViaRows => FinalResultSinkKind.TableRowsMaterialized,
-            _ => FinalResultSinkKind.TableDirect,
+            QueryResultMode.Rows => FinalResultSinkKind.RowEnumerable,
+            _ => FinalResultSinkKind.Metadata,
         };
     }
 

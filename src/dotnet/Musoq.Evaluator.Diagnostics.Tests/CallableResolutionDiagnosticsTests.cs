@@ -69,7 +69,7 @@ public sealed class CallableResolutionDiagnosticsTests : Schema.NegativeTests.Ne
     public void ValidCallableResolution_RemainsExecutable()
     {
         var compiled = CompileQuery("select Substring(Name, 0, 2) from #test.people()");
-        var rows = compiled.Run(TokenSource.Token);
+        var rows = compiled.RunTable(TokenSource.Token);
 
         Assert.IsGreaterThan(0, rows.Count);
     }

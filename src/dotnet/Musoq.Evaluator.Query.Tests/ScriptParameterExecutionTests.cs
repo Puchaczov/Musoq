@@ -28,7 +28,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
         Assert.IsEmpty(vm.ParameterContracts);
         Assert.IsEmpty(vm.RequiredParameters);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("KEY_1", table[0].ReadValue(0));
@@ -45,7 +45,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
         Assert.IsEmpty(vm.ParameterContracts);
         Assert.IsEmpty(vm.RequiredParameters);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("KEY_1", table[0].ReadValue(0));
@@ -69,7 +69,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
             "key",
             "KEY_2"
         );
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("KEY_2", table[0].ReadValue(0));
@@ -88,7 +88,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
             "value",
             "Ada"
         );
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("Ada", table[0].ReadValue(0));
@@ -113,7 +113,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
             "Key",
             "upper"
         );
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("lower", table[0].ReadValue(0));
@@ -245,7 +245,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
         Assert.AreEqual("KEY_1", vm.ParameterDefinitions[0].DefaultValue);
         Assert.IsEmpty(vm.RequiredParameters);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("KEY_1", table[0].ReadValue(0));
@@ -265,7 +265,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
             "key",
             "KEY_2"
         );
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("KEY_2", table[0].ReadValue(0));
@@ -279,7 +279,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
         var provider = new ParameterizedEnvironmentSchemaProvider();
         var vm = CompileWithProvider(query, provider);
 
-        var ex = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var ex = Assert.Throws<QueryExecutionException>(() => _ = vm.RunTable(TestContext.CancellationToken).Count);
         AssertRuntimeEnvelope(
             ex,
             DiagnosticCode.MQ7003_RequiredScriptParameterMissing,
@@ -295,7 +295,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
         var provider = new ParameterizedEnvironmentSchemaProvider();
         var vm = CompileWithProvider(query, provider);
 
-        var ex = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var ex = Assert.Throws<QueryExecutionException>(() => _ = vm.RunTable(TestContext.CancellationToken).Count);
         AssertRuntimeEnvelope(
             ex,
             DiagnosticCode.MQ7003_RequiredScriptParameterMissing,
@@ -317,7 +317,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
             "KEY_1"
         );
 
-        var ex = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var ex = Assert.Throws<QueryExecutionException>(() => _ = vm.RunTable(TestContext.CancellationToken).Count);
         AssertRuntimeEnvelope(
             ex,
             DiagnosticCode.MQ7003_RequiredScriptParameterMissing,
@@ -345,7 +345,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
             "ignored"
         );
 
-        var ex = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var ex = Assert.Throws<QueryExecutionException>(() => _ = vm.RunTable(TestContext.CancellationToken).Count);
         AssertRuntimeEnvelope(
             ex,
             DiagnosticCode.MQ7006_UnknownScriptParameter,
@@ -367,7 +367,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
             "ignored"
         );
 
-        var ex = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var ex = Assert.Throws<QueryExecutionException>(() => _ = vm.RunTable(TestContext.CancellationToken).Count);
         AssertRuntimeEnvelope(
             ex,
             DiagnosticCode.MQ7006_UnknownScriptParameter,
@@ -390,7 +390,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
             "KEY_2"
         );
 
-        var ex = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var ex = Assert.Throws<QueryExecutionException>(() => _ = vm.RunTable(TestContext.CancellationToken).Count);
         AssertRuntimeEnvelope(
             ex,
             DiagnosticCode.MQ7006_UnknownScriptParameter,
@@ -412,7 +412,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
             "100"
         );
 
-        var ex = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var ex = Assert.Throws<QueryExecutionException>(() => _ = vm.RunTable(TestContext.CancellationToken).Count);
         AssertRuntimeEnvelope(
             ex,
             DiagnosticCode.MQ7004_ScriptParameterTypeMismatch,
@@ -434,7 +434,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
             null
         );
 
-        var ex = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var ex = Assert.Throws<QueryExecutionException>(() => _ = vm.RunTable(TestContext.CancellationToken).Count);
         AssertRuntimeEnvelope(
             ex,
             DiagnosticCode.MQ7005_ScriptParameterNullNotAllowed,
@@ -456,7 +456,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
             "10"
         );
 
-        var ex = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var ex = Assert.Throws<QueryExecutionException>(() => _ = vm.RunTable(TestContext.CancellationToken).Count);
         AssertRuntimeEnvelope(
             ex,
             DiagnosticCode.MQ7004_ScriptParameterTypeMismatch,
@@ -477,7 +477,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
             "key",
             "KEY_1"
         );
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("KEY_1", table[0].ReadValue(0));
@@ -497,7 +497,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
             "key",
             "KEY_2"
         );
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("KEY_2", table[0].ReadValue(0));
@@ -512,7 +512,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
         var provider = new ParameterizedEnvironmentSchemaProvider();
         var vm = CompileWithProvider(query, provider);
 
-        var ex = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var ex = Assert.Throws<QueryExecutionException>(() => _ = vm.RunTable(TestContext.CancellationToken).Count);
 
         AssertRuntimeEnvelope(
             ex,
@@ -535,7 +535,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
             null
         );
 
-        var ex = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var ex = Assert.Throws<QueryExecutionException>(() => _ = vm.RunTable(TestContext.CancellationToken).Count);
 
         AssertRuntimeEnvelope(
             ex,
@@ -558,7 +558,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
             "42"
         );
 
-        var ex = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var ex = Assert.Throws<QueryExecutionException>(() => _ = vm.RunTable(TestContext.CancellationToken).Count);
 
         AssertRuntimeEnvelope(
             ex,
@@ -587,7 +587,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
             "ignored"
         );
 
-        var ex = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var ex = Assert.Throws<QueryExecutionException>(() => _ = vm.RunTable(TestContext.CancellationToken).Count);
 
         AssertRuntimeEnvelope(
             ex,
@@ -610,14 +610,14 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
             "key",
             "KEY_1"
         );
-        var first = TableMaterializationTestHelper.Materialize(vm.Run(TestContext.CancellationToken));
+        var first = TableMaterializationTestHelper.Materialize(vm.RunTable(TestContext.CancellationToken));
         global::Musoq.Tests.Common.NativeParameterFixture.Set(
             vm.TypedParameters,
             vm.ParameterDefinitions,
             "key",
             "KEY_2"
         );
-        var second = TableMaterializationTestHelper.Materialize(vm.Run(TestContext.CancellationToken));
+        var second = TableMaterializationTestHelper.Materialize(vm.RunTable(TestContext.CancellationToken));
 
         Assert.AreEqual("KEY_1", first[0].ReadValue(0));
         Assert.AreEqual("VALUE_1", first[0].ReadValue(1));
@@ -633,7 +633,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
         var provider = new ParameterizedEnvironmentSchemaProvider();
         var vm = CompileWithProvider(query, provider);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("KEY_2", table[0].ReadValue(0));
@@ -653,7 +653,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
             "key",
             "KEY_1"
         );
-        var firstTable = TableMaterializationTestHelper.Materialize(vm.Run(TestContext.CancellationToken));
+        var firstTable = TableMaterializationTestHelper.Materialize(vm.RunTable(TestContext.CancellationToken));
 
         global::Musoq.Tests.Common.NativeParameterFixture.Set(
             vm.TypedParameters,
@@ -661,7 +661,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
             "key",
             "KEY_2"
         );
-        var secondTable = TableMaterializationTestHelper.Materialize(vm.Run(TestContext.CancellationToken));
+        var secondTable = TableMaterializationTestHelper.Materialize(vm.RunTable(TestContext.CancellationToken));
 
         Assert.AreEqual(1, firstTable.Count);
         Assert.AreEqual("KEY_1", firstTable[0].ReadValue(0));
@@ -682,7 +682,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
         Assert.IsNull(vm.ParameterDefinitions[0].DefaultValue);
         Assert.IsEmpty(vm.RequiredParameters);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.IsNull(table[0].ReadValue(0));
@@ -696,7 +696,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
         var vm = CreateAndRunVirtualMachine(query, CreateEnvironmentVariableSources());
         global::Musoq.Tests.Common.NativeParameterFixture.Set(vm.TypedParameters, vm.ParameterDefinitions, "limit", 42);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual(42, table[0].ReadValue(0));
@@ -735,7 +735,7 @@ public partial class ScriptParameterExecutionTests : EnvironmentVariablesTestBas
             + "$id, $created, $seen, $elapsed from #EnvironmentVariables.All()";
         var vm = CreateAndRunVirtualMachine(query, CreateEnvironmentVariableSources());
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual(10, table[0].ReadValue(0));

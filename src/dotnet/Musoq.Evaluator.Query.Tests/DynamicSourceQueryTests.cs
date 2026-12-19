@@ -48,7 +48,7 @@ public partial class DynamicSourceQueryTests : DynamicQueryTestsBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("Id", table[0].ReadValue(0));
@@ -65,7 +65,7 @@ public partial class DynamicSourceQueryTests : DynamicQueryTestsBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Columns.Count());
         Assert.AreEqual(typeof(int), table.Columns.ElementAt(0).ColumnType);
@@ -90,7 +90,7 @@ public partial class DynamicSourceQueryTests : DynamicQueryTestsBase
         var inspection = CreateDynamicInspection(query, sources);
         var vm = CreateAndRunVirtualMachine(query, sources, compilationOptions: ExecutionIrCompilationOptions);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.Contains("IQueryRowMaterializer<", inspection.GeneratedCSharpCode);
         Assert.Contains("reader.Read<", inspection.GeneratedCSharpCode);
@@ -110,7 +110,7 @@ public partial class DynamicSourceQueryTests : DynamicQueryTestsBase
     {
         const string query = "select d.Complex.Id, d.Complex.Name from #schema.first() d";
         using var compiled = CompileNative(query, new NativeRoot<NativePerson>(new(1, "Test1")));
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         Assert.HasCount(1, rows);
         TableMaterializationTestHelper.AssertColumns(
@@ -130,7 +130,7 @@ public partial class DynamicSourceQueryTests : DynamicQueryTestsBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Complex", table[0].ReadValue(0));
@@ -143,7 +143,7 @@ public partial class DynamicSourceQueryTests : DynamicQueryTestsBase
     {
         const string query = "select Complex.Id, Complex.Name from #schema.first()";
         using var compiled = CompileNative(query, new NativeRoot<NativePerson>(new(1, "Test1")));
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         Assert.HasCount(1, rows);
         TableMaterializationTestHelper.AssertColumns(
@@ -160,7 +160,7 @@ public partial class DynamicSourceQueryTests : DynamicQueryTestsBase
     {
         const string query = "select Complex.Complex.Id, Complex.Complex.Name from #schema.first()";
         using var compiled = CompileNative(query, new NativeRoot<NativeRoot<NativePerson>>(new(new(1, "Test1"))));
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         Assert.HasCount(1, rows);
         TableMaterializationTestHelper.AssertColumns(
@@ -177,7 +177,7 @@ public partial class DynamicSourceQueryTests : DynamicQueryTestsBase
     {
         const string query = "select Complex.Array[0], Complex.Array[1] from #schema.first()";
         using var compiled = CompileNative(query, new NativeRoot<NativeArray<int>>(new([1, 2])));
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         Assert.HasCount(1, rows);
         TableMaterializationTestHelper.AssertColumns(
@@ -194,7 +194,7 @@ public partial class DynamicSourceQueryTests : DynamicQueryTestsBase
     {
         const string query = "select Complex.Array[0].Id, Complex.Array[0].Name from #schema.first()";
         using var compiled = CompileNative(query, new NativeRoot<NativeArray<NativePerson>>(new([new(1, "Test1")])));
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         Assert.HasCount(1, rows);
         TableMaterializationTestHelper.AssertColumns(
@@ -211,7 +211,7 @@ public partial class DynamicSourceQueryTests : DynamicQueryTestsBase
     {
         const string query = "select Increment(Complex.Array[0].Id) as Incremented from #schema.first()";
         using var compiled = CompileNative(query, new NativeRoot<NativeArray<NativePerson>>(new([new(1, null)])));
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         Assert.HasCount(1, rows);
         TableMaterializationTestHelper.AssertColumns(table, ("Incremented", typeof(int)));
@@ -251,7 +251,7 @@ inner join #location.all() location on weather.Location = location.Name
             [("#weather", weatherSource, weatherSchema), ("#location", locationSource, locationSchema)]
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Columns.Count());
 
@@ -274,7 +274,7 @@ inner join #location.all() location on weather.Location = location.Name
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Columns.Count());
         Assert.AreEqual(typeof(string), table.Columns.ElementAt(0).ColumnType);
@@ -295,7 +295,7 @@ inner join #location.all() location on weather.Location = location.Name
 
         var vm = CreateAndRunVirtualMachine(query, [(dynamic)expando]);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Columns.Count());
         Assert.AreEqual("FullPath", table.Columns.ElementAt(0).ColumnName);
@@ -319,7 +319,7 @@ inner join #location.all() location on weather.Location = location.Name
         CreateDynamicInspection(query, sources);
         var vm = CreateAndRunVirtualMachine(query, sources, compilationOptions: ExecutionIrCompilationOptions);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Exists", table.Columns.ElementAt(1).ColumnName);
@@ -333,7 +333,7 @@ inner join #location.all() location on weather.Location = location.Name
         var sources = CreateKeywordCollisionSources();
         var vm = CreateAndRunVirtualMachine(KeywordCollisionQuery, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         AssertKeywordCollisionResult(table);
     }
@@ -350,7 +350,7 @@ inner join #location.all() location on weather.Location = location.Name
             compilationOptions: ExecutionIrCompilationOptions
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         AssertKeywordCollisionResult(table);
     }
@@ -369,7 +369,7 @@ inner join #location.all() location on weather.Location = location.Name
         var inspection = CreateDynamicInspection(query, sources);
         var vm = CreateAndRunVirtualMachine(query, sources, compilationOptions: ExecutionIrCompilationOptions);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.Contains("IQueryRowMaterializer<", inspection.GeneratedCSharpCode);
         Assert.Contains("reader.Read<", inspection.GeneratedCSharpCode);
@@ -440,7 +440,7 @@ inner join #location.all() location on weather.Location = location.Name
             CreateExpandoObject(100, "first"),
         };
         using var query = CreateAndRunVirtualMachine(sql, rows);
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [100, "first"], [100, "second"]);
     }

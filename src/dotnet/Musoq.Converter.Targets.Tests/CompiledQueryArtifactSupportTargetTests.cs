@@ -70,7 +70,7 @@ public sealed class CompiledQueryArtifactSupportTargetTests
                 ExecutionSemanticsContract.Current,
                 CreateCSharpMetadata(),
                 binaryBlobs: [],
-                entrypoints: [CreateTableEntrypoint()],
+                entrypoints: [CreateRowEntrypoint()],
                 hostAbiInventory: TargetHostAbiInventory.Empty,
                 assemblyBlobName: CompiledQueryArtifactSupport.CSharpClrAssemblyBlobName,
                 generatedCodeSha256MetadataKey: CompiledQueryArtifactSupport.MetadataGeneratedCodeSha256
@@ -93,7 +93,7 @@ public sealed class CompiledQueryArtifactSupportTargetTests
                 ExecutionSemanticsContract.Current,
                 metadata,
                 binaryBlobs: [CreateAssemblyBlob()],
-                entrypoints: [CreateTableEntrypoint()],
+                entrypoints: [CreateRowEntrypoint()],
                 hostAbiInventory: TargetHostAbiInventory.Empty,
                 assemblyBlobName: CompiledQueryArtifactSupport.CSharpClrAssemblyBlobName,
                 generatedCodeSha256MetadataKey: CompiledQueryArtifactSupport.MetadataGeneratedCodeSha256
@@ -104,7 +104,7 @@ public sealed class CompiledQueryArtifactSupportTargetTests
     }
 
     [TestMethod]
-    public void CreateClrAssemblyPackage_WhenTableEntrypointIsMissing_ShouldReject()
+    public void CreateClrAssemblyPackage_WhenRowEntrypointIsMissing_ShouldReject()
     {
         var exception = Assert.Throws<InvalidOperationException>(() =>
             CSharpClrTargetPackageFactory.CreateClrAssemblyPackage(
@@ -120,7 +120,7 @@ public sealed class CompiledQueryArtifactSupportTargetTests
             )
         );
 
-        Assert.Contains("table-query entrypoint", exception.Message);
+        Assert.Contains("row query entrypoint", exception.Message);
     }
 
     [TestMethod]
@@ -128,7 +128,7 @@ public sealed class CompiledQueryArtifactSupportTargetTests
     {
         var export = TargetExportArtifact.Create(
             TestExecutionTargetIds.TestOnlyNonClr,
-            entrypoints: [CreateTableEntrypoint()],
+            entrypoints: [CreateRowEntrypoint()],
             runtimeServices: TargetRuntimeServiceRequirements.CreateTargetProvided(
                 TargetRuntimeServiceRequirementKind.SourceAccess
             )
@@ -175,7 +175,7 @@ public sealed class CompiledQueryArtifactSupportTargetTests
         var export = TargetExportArtifact.Create(
             TestExecutionTargetIds.TestOnlyNonClr,
             sourceFiles: [new TargetExportSourceFile("query.js", "javascript", "export function run() {}")],
-            entrypoints: [CreateTableEntrypoint()]
+            entrypoints: [CreateRowEntrypoint()]
         );
 
         var package = TargetArtifactPackage.CreatePortableExportPackage(
@@ -215,7 +215,7 @@ public sealed class CompiledQueryArtifactSupportTargetTests
         var export = TargetExportArtifact.Create(
             TestExecutionTargetIds.TestOnlyNonClr,
             sourceFiles: [new TargetExportSourceFile("query.js", "javascript", "export function run() {}")],
-            entrypoints: [CreateTableEntrypoint()],
+            entrypoints: [CreateRowEntrypoint()],
             runtimeServices: TargetRuntimeServiceRequirements.CreateTargetProvided(
                 TargetRuntimeServiceRequirementKind.SourceAccess
             )
@@ -341,7 +341,7 @@ public sealed class CompiledQueryArtifactSupportTargetTests
     private static string CreateColumnSemanticHash(SchemaFromNode source, ISchemaColumn column)
     {
         var facts = new TargetArtifactSemanticFacts(
-            QueryResultMode.Table,
+            QueryResultMode.Rows,
             null,
             [],
             [],
@@ -387,11 +387,11 @@ public sealed class CompiledQueryArtifactSupportTargetTests
         );
     }
 
-    private static TargetRuntimeEntrypoint CreateTableEntrypoint()
+    private static TargetRuntimeEntrypoint CreateRowEntrypoint()
     {
         return new TargetRuntimeEntrypoint(
             "CompiledQuery",
-            TargetRuntimeEntrypointKind.TableQuery,
+            TargetRuntimeEntrypointKind.RowQuery,
             "TestAssembly.CompiledQuery"
         );
     }

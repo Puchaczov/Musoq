@@ -48,7 +48,7 @@ public partial class ValuesFromTests
         );
 
         var vm = CreateAndRunVirtualMachine(query, EmptySources());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         AssertColumn(table, 0, "SmallSigned", typeof(int));
@@ -105,7 +105,7 @@ public partial class ValuesFromTests
             $"\nselect {selectList}\nfrom values {{\n    (\n        {firstRowFields}\n    ),\n    (\n        {secondRowFields}\n    )\n}} numbers";
 
         var vm = CreateAndRunVirtualMachine(query, EmptySources());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual(pairs.Count, table.Columns.Count());
@@ -128,7 +128,7 @@ public partial class ValuesFromTests
             $"\nselect {selectList}\nfrom values {{\n    (\n        {nullFields}\n    ),\n    (\n        {numericFields}\n    )\n}} numbers";
 
         var vm = CreateAndRunVirtualMachine(query, EmptySources());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual(cases.Length, table.Columns.Count());

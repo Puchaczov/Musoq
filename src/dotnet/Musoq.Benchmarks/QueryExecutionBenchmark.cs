@@ -44,7 +44,7 @@ public class QueryExecutionBenchmark
     [Benchmark]
     public long Execute()
     {
-        using var table = _query.Run();
+        using var table = _query.RunTable();
         long count = 0;
         var visitor = new ValueConsumer(_consumer);
         foreach (var row in table)
@@ -58,7 +58,7 @@ public class QueryExecutionBenchmark
     [GlobalCleanup]
     public void Cleanup() => _query.Dispose();
 
-    private readonly struct ValueConsumer(Consumer consumer) : IColumnValueVisitor
+    internal readonly struct ValueConsumer(Consumer consumer) : IColumnValueVisitor
     {
         public void Visit<T>(int columnIndex, in T value) => consumer.Consume(value);
     }

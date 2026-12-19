@@ -51,7 +51,7 @@ public partial class SubqueryTests
             $"select N from values {{ (N: 1), (N: 3) }} v where N > {quantifier} (select N from values {{ (N: 2) }} t)";
 
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("N", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [3]);
@@ -65,7 +65,7 @@ public partial class SubqueryTests
             "select Number from values { (Number: 1), (Number: 2) } v where Number > any (select Threshold from values { (Threshold: 10) } t where Threshold < 10)";
 
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Number", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(table);
@@ -79,7 +79,7 @@ public partial class SubqueryTests
             "select Number from values { (Number: 1), (Number: 2), (Number: 3), (Number: 4) } v where Number > all (select Threshold from values { (Threshold: 1), (Threshold: 2) } t)";
 
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Number", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [3], [4]);
@@ -91,7 +91,7 @@ public partial class SubqueryTests
     public void WhenAllSubqueryUsesInlineValues_ShouldBindQualifiedAndUnqualifiedOuterColumns(string query)
     {
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("1", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1]);

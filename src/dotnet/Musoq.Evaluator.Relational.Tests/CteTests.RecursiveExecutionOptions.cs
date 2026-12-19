@@ -55,7 +55,7 @@ public partial class CteTests
             profile.Name
         );
         using var vm = measurement.MeasureCompilation(() => GetRecursiveOptionQuery(testCase, profile));
-        using var table = measurement.MeasureExecution(() => vm.Run(TestContext.CancellationToken));
+        using var table = measurement.MeasureExecution(() => vm.RunTable(TestContext.CancellationToken));
         measurement.MeasureMaterialization(() => TableMaterializationTestHelper.Materialize(table));
 
         TableMaterializationTestHelper.AssertColumns(
@@ -82,8 +82,7 @@ public partial class CteTests
             profile.UseCteSidecarIndexes ?? baseline.UseCteSidecarIndexes,
             baseline.SourceRuntimeSettingsResolver,
             profile.InstrumentationMode ?? baseline.InstrumentationMode,
-            baseline.MaxDegreeOfParallelismOverride,
-            baseline.ForceTableResultMaterialization
+            baseline.MaxDegreeOfParallelismOverride
         ).WithRecursiveCteLimits(baseline.RecursiveCteLimits);
     }
 

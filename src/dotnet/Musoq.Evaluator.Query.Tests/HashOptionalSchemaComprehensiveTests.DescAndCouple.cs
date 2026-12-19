@@ -27,7 +27,7 @@ public partial class HashOptionalSchemaComprehensiveTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsGreaterThan(0, table.Columns.Count());
         Assert.AreEqual(1, table.Count);
@@ -56,7 +56,7 @@ public partial class HashOptionalSchemaComprehensiveTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
         Assert.IsGreaterThan(0, table.Count, "Should return at least one method");
@@ -70,7 +70,7 @@ public partial class HashOptionalSchemaComprehensiveTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
         Assert.AreEqual(1, table.Count, "Should return exactly one method name");
@@ -84,7 +84,7 @@ public partial class HashOptionalSchemaComprehensiveTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Columns.Count(), "Should have 3 columns: Name, Index, Type");
         Assert.IsGreaterThan(0, table.Count, "Should return at least one column");
@@ -98,7 +98,7 @@ public partial class HashOptionalSchemaComprehensiveTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(4, table.Columns.Count(), "Should have 4 columns: Method, Description, Category, and Source");
         Assert.IsGreaterThan(0, table.Count, "Should return at least one method");
@@ -111,7 +111,7 @@ public partial class HashOptionalSchemaComprehensiveTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(4, table.Columns.Count(), "Should have 4 columns: Method, Description, Category, and Source");
         Assert.IsGreaterThan(0, table.Count, "Should return at least one library method");
@@ -124,7 +124,7 @@ public partial class HashOptionalSchemaComprehensiveTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(4, table.Columns.Count(), "Should have 4 columns: Method, Description, Category, and Source");
         Assert.IsGreaterThan(0, table.Count, "Should return at least one method");

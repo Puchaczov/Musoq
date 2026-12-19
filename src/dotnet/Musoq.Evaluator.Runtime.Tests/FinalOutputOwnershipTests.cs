@@ -26,8 +26,9 @@ public sealed class FinalOutputOwnershipTests : GenericEntityTestBase
             [entity]
         );
 
-        using var first = query.Run(TestContext.CancellationToken);
+        var rows = query.Run(TestContext.CancellationToken);
         Assert.AreEqual(0, entity.Calls);
+        using var first = rows.ToTestTable();
         TableMaterializationTestHelper.AssertRowsInOrder(first, [1, 11, 2, null]);
         Assert.AreEqual(2, entity.Calls);
 
@@ -37,7 +38,7 @@ public sealed class FinalOutputOwnershipTests : GenericEntityTestBase
             "offset",
             20
         );
-        using var second = query.Run(TestContext.CancellationToken);
+        using var second = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(second, [1, 23, 4, null]);
         TableMaterializationTestHelper.AssertRowsInOrder(first, [1, 11, 2, null]);
         Assert.AreEqual(4, entity.Calls);
@@ -50,7 +51,7 @@ public sealed class FinalOutputOwnershipTests : GenericEntityTestBase
             "select Id as _, Id as TypedColumnRead, Id as TypedColumnVisit from #schema.first()",
             [new OutputEntity { Id = 7 }]
         );
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, table.Count);
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -73,7 +74,7 @@ public sealed class FinalOutputOwnershipTests : GenericEntityTestBase
             "select a.Id, a.Optional from #schema.first() a",
             [new OutputEntity { Id = 1, Optional = 7 }]
         );
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)), ("Optional", typeof(int?)));
         var row = table[0];
@@ -93,11 +94,11 @@ public sealed class FinalOutputOwnershipTests : GenericEntityTestBase
             "select a.Id, a.Optional from #schema.first() a where a.Id > 0",
             new[] { entity, entity }
         );
-        using var first = query.Run(TestContext.CancellationToken);
+        using var first = query.RunTable(TestContext.CancellationToken);
         first[0].AssignValue(0, 99);
 
         TableMaterializationTestHelper.AssertRowsInOrder(first, [99, 7], [1, 7]);
-        TableMaterializationTestHelper.AssertRowsInOrder(query.Run(TestContext.CancellationToken), [1, 7], [1, 7]);
+        TableMaterializationTestHelper.AssertRowsInOrder(query.RunTable(TestContext.CancellationToken), [1, 7], [1, 7]);
         Assert.AreEqual(1, entity.Id);
         Assert.AreNotSame(first[0], first[1]);
     }
@@ -113,10 +114,10 @@ public sealed class FinalOutputOwnershipTests : GenericEntityTestBase
             [entity]
         );
         using var cancellation = new CancellationTokenSource();
-        using var table = query.Run(cancellation.Token);
+        var table = query.Run(cancellation.Token);
         cancellation.Cancel();
 
-        Assert.Throws<OperationCanceledException>(() => _ = table.Count);
+        Assert.Throws<OperationCanceledException>(() => table.ToTestTable());
         Assert.AreEqual(0, entity.Calls);
     }
 
@@ -131,7 +132,7 @@ public sealed class FinalOutputOwnershipTests : GenericEntityTestBase
             [entity]
         );
 
-        query.Run(TestContext.CancellationToken).Dispose();
+        query.Run(TestContext.CancellationToken).GetEnumerator().Dispose();
 
         Assert.AreEqual(0, entity.Calls);
     }

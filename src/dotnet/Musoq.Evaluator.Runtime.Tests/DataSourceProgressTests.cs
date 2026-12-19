@@ -82,7 +82,7 @@ public class DataSourceProgressTests : BasicEntityTestBase
             events.Add((args.Phase, args.DataSourceName, args.QueryId, args.TotalRows, args.RowsProcessed));
         };
 
-        var result = vm.Run();
+        var result = vm.RunTable();
 
         Assert.AreEqual(3, result.Count);
 
@@ -136,7 +136,7 @@ public class DataSourceProgressTests : BasicEntityTestBase
 
         vm.DataSourceProgress += (_, args) => phases.Add(args.Phase);
 
-        _ = vm.Run().Count;
+        _ = vm.RunTable().Count;
 
         Assert.IsGreaterThanOrEqualTo(4, phases.Count, "Should have at least 4 events");
 
@@ -168,7 +168,7 @@ public class DataSourceProgressTests : BasicEntityTestBase
 
         vm.DataSourceProgress += (_, args) => events.Add(args);
 
-        var result = vm.Run();
+        var result = vm.RunTable();
 
         Assert.AreEqual(0, result.Count);
 
@@ -212,7 +212,7 @@ public class DataSourceProgressTests : BasicEntityTestBase
             eventsBySource[args.DataSourceName].Add(args);
         };
 
-        _ = vm.Run().Count;
+        _ = vm.RunTable().Count;
 
         Assert.HasCount(2, eventsBySource, "Should have events from exactly two data sources");
 

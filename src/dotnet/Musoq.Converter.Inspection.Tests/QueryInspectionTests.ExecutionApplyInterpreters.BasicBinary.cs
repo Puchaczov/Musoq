@@ -42,7 +42,7 @@ public partial class QueryInspectionTests
             CreateApplyCandidateSchemaProvider()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("left", table[0].ReadValue(0));
@@ -99,7 +99,7 @@ public partial class QueryInspectionTests
             ])
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("valid", table[0].ReadValue(0));
@@ -148,7 +148,7 @@ public partial class QueryInspectionTests
             ])
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("present", table[0].ReadValue(0));
@@ -193,7 +193,7 @@ public partial class QueryInspectionTests
             ])
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("indexed", table[0].ReadValue(0));
@@ -233,7 +233,7 @@ public partial class QueryInspectionTests
             ])
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("rectangle", table[0].ReadValue(0));
@@ -271,7 +271,7 @@ public partial class QueryInspectionTests
             ])
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("vertex", table[0].ReadValue(0));
@@ -312,7 +312,7 @@ public partial class QueryInspectionTests
             ])
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("inline", table[0].ReadValue(0));
@@ -352,7 +352,7 @@ public partial class QueryInspectionTests
             ])
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("text", table[0].ReadValue(0));

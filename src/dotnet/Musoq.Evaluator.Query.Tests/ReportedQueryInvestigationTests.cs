@@ -244,7 +244,7 @@ public sealed class ReportedQueryInvestigationTests : BinaryOrTextualEvaluatorTe
     {
         try
         {
-            using var table = query.Run(TestContext.CancellationToken);
+            using var table = query.RunTable(TestContext.CancellationToken);
             var values = string.Join(";", table.Select(row => string.Join("|", row.ReadValues().Select(FormatValue))));
             var types = string.Join("|", table.Columns.Select(column => column.ColumnType.ToString()));
             return new Observation("success", values, types, null);

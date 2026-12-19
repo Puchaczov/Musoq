@@ -31,7 +31,7 @@ public sealed partial class GeneratedCodeProfiledSamplesShapeTests
             sample,
             [
                 "IProfiledRunnable",
-                "RunWithProfile(CancellationToken token, QueryProfileRecorder profileRecorder)",
+                "RunWithProfile(QueryRunContext queryContext, QueryProfileRecorder profileRecorder)",
                 "while (cte0CurrentFrontier.Count > 0)",
             ],
             RecursiveUnionAllSourceBoundariesFileName

@@ -19,7 +19,7 @@ public class CancellationTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
         TokenSource.Cancel();
-        Assert.Throws<OperationCanceledException>(() => _ = vm.Run(TokenSource.Token).Count);
+        Assert.Throws<OperationCanceledException>(() => _ = vm.RunTable(TokenSource.Token).Count);
     }
 
     [TestMethod]
@@ -30,7 +30,7 @@ public class CancellationTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
         TokenSource.Cancel();
-        Assert.Throws<OperationCanceledException>(() => _ = vm.Run(TokenSource.Token).Count);
+        Assert.Throws<OperationCanceledException>(() => _ = vm.RunTable(TokenSource.Token).Count);
     }
 
     [TestMethod]
@@ -50,7 +50,7 @@ public class CancellationTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
         TokenSource.Cancel();
-        Assert.Throws<OperationCanceledException>(() => _ = vm.Run(TokenSource.Token).Count);
+        Assert.Throws<OperationCanceledException>(() => _ = vm.RunTable(TokenSource.Token).Count);
     }
 
     [TestMethod]
@@ -76,7 +76,7 @@ public class CancellationTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
         TokenSource.Cancel();
-        Assert.Throws<OperationCanceledException>(() => _ = vm.Run(TokenSource.Token).Count);
+        Assert.Throws<OperationCanceledException>(() => _ = vm.RunTable(TokenSource.Token).Count);
     }
 
     [TestMethod]
@@ -93,7 +93,7 @@ public class CancellationTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
         TokenSource.Cancel();
-        Assert.Throws<OperationCanceledException>(() => _ = vm.Run(TokenSource.Token).Count);
+        Assert.Throws<OperationCanceledException>(() => _ = vm.RunTable(TokenSource.Token).Count);
     }
 
     [TestMethod]
@@ -108,7 +108,7 @@ public class CancellationTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
         TokenSource.Cancel();
-        Assert.Throws<OperationCanceledException>(() => _ = vm.Run(TokenSource.Token).Count);
+        Assert.Throws<OperationCanceledException>(() => _ = vm.RunTable(TokenSource.Token).Count);
     }
 
     [TestMethod]
@@ -132,6 +132,6 @@ public class CancellationTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
         TokenSource.Cancel();
-        Assert.Throws<OperationCanceledException>(() => _ = vm.Run(TokenSource.Token).Count);
+        Assert.Throws<OperationCanceledException>(() => _ = vm.RunTable(TokenSource.Token).Count);
     }
 }

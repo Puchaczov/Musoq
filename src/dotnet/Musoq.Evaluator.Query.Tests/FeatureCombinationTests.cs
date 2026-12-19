@@ -23,7 +23,7 @@ public class FeatureCombinationTests : NegativeTestsBase
         );
 
         var vm = CompileQuery(query);
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -56,7 +56,7 @@ public class FeatureCombinationTests : NegativeTestsBase
         );
 
         var vm = CompileQuery(query);
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Appearances", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Berlin", 2L], ["London", 4L], ["Paris", 4L]);
@@ -80,7 +80,7 @@ public class FeatureCombinationTests : NegativeTestsBase
         );
 
         var vm = CompileQuery(query);
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Total", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsInOrder(
@@ -107,7 +107,7 @@ public class FeatureCombinationTests : NegativeTestsBase
         );
 
         var vm = CompileQuery(query);
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Total", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Berlin", 1L], ["London", 2L], ["Paris", 2L]);
@@ -129,7 +129,7 @@ public class FeatureCombinationTests : NegativeTestsBase
         );
 
         var vm = CompileQuery(query);
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Bucket", typeof(string)), ("Total", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Senior", 3L], ["Junior", 2L]);
@@ -152,7 +152,7 @@ public class FeatureCombinationTests : NegativeTestsBase
         );
 
         var vm = CompileQuery(query);
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Bob"], ["Diana"], ["Eve"], ["Alice"], ["Charlie"]);
@@ -172,7 +172,7 @@ public class FeatureCombinationTests : NegativeTestsBase
         );
 
         var vm = CompileQuery(query);
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Source", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -211,7 +211,7 @@ public class FeatureCombinationTests : NegativeTestsBase
         );
 
         var vm = CompileQuery(query);
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("TotalSpent", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["London", 475.75m], ["Paris", 1700m]);
@@ -233,7 +233,7 @@ public class FeatureCombinationTests : NegativeTestsBase
         );
 
         var vm = CompileQuery(query);
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("OrderCount", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -263,7 +263,7 @@ public class FeatureCombinationTests : NegativeTestsBase
         );
 
         var vm = CompileQuery(query);
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Total", typeof(long)), ("TotalScore", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [2L, 170]);
@@ -281,7 +281,7 @@ public class FeatureCombinationTests : NegativeTestsBase
         );
 
         var vm = CompileQuery(query);
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Info.Label", typeof(string)), ("Total", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alpha", 1L], ["Beta", 1L]);
@@ -303,7 +303,7 @@ public class FeatureCombinationTests : NegativeTestsBase
         );
 
         var vm = CompileQuery(query);
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -323,7 +323,7 @@ public class FeatureCombinationTests : NegativeTestsBase
         );
 
         var vm = CompileQuery(query);
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -351,7 +351,7 @@ public class FeatureCombinationTests : NegativeTestsBase
         );
 
         var vm = CompileQuery(query);
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -374,7 +374,7 @@ public class FeatureCombinationTests : NegativeTestsBase
         );
 
         var vm = CompileQuery(query);
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -401,7 +401,7 @@ public class FeatureCombinationTests : NegativeTestsBase
         );
 
         var vm = CompileQuery(query);
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("FilteredCount", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["London", 1L], ["Paris", 2L]);
@@ -418,7 +418,7 @@ public class FeatureCombinationTests : NegativeTestsBase
         );
 
         var vm = CompileQuery(query);
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -445,7 +445,7 @@ public class FeatureCombinationTests : NegativeTestsBase
         );
 
         var vm = CompileQuery(query);
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -478,7 +478,7 @@ public class FeatureCombinationTests : NegativeTestsBase
         );
 
         var vm = CompileQuery(query);
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Order by Name: Alice(25), Bob(35), Charlie(28), Diana(42), Eve(31)
         // Filter keeps only Age > 25 values in the running sum
@@ -523,7 +523,7 @@ public class FeatureCombinationTests : NegativeTestsBase
         );
 
         var vm = CompileQuery(query);
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -587,7 +587,7 @@ public class FeatureCombinationTests : NegativeTestsBase
         );
 
         var vm = CompileQuery(query);
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -610,7 +610,7 @@ public class FeatureCombinationTests : NegativeTestsBase
         );
 
         var vm = CompileQuery(query);
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -633,7 +633,7 @@ public class FeatureCombinationTests : NegativeTestsBase
         );
 
         var vm = CompileQuery(query);
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -655,7 +655,7 @@ public class FeatureCombinationTests : NegativeTestsBase
         );
 
         var vm = CompileQuery(query);
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Salary", typeof(decimal)));
         TableMaterializationTestHelper.AssertRowsUnordered(

@@ -2,8 +2,10 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Threading;
+using Musoq.Runtime;
+using Musoq.Runtime.Tables;
 
-namespace Musoq.Runtime.Tables;
+namespace Musoq.Testing.Results;
 
 public partial class Table
 {
@@ -53,12 +55,19 @@ public partial class Table
         _rows.Capacity = Math.Max(_rows.Capacity, capacity);
     }
 
-    internal void EnsureAdditionalDirectRowCapacity(long count)
+    private void FlushPendingRows()
     {
-        // Reading the public Count during deferred materialization would re-enter the materializer and release its lease.
-        var capacity = _rows.Count + count;
-        if (capacity <= Array.MaxLength)
-            EnsureCapacity((int)capacity);
+        if (!_hasPendingRows)
+            return;
+        lock (_guard)
+        {
+            if (!_hasPendingRows)
+                return;
+            _hasPendingRows = false;
+            while (_pendingRows?.TryDequeue(out var row) == true)
+                _rows.Add(row);
+            FlushPendingDirectRows();
+        }
     }
 
     public void AddRange(IEnumerable<Row> values)

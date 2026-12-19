@@ -30,7 +30,7 @@ public class PassInferredColumnsTests : UnknownQueryTestsBase
 
         var vm = CreateAndRunVirtualMachine(query, [first, second]);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Columns.Count());
         Assert.AreEqual("Name", table.Columns.ElementAt(0).ColumnName);
@@ -72,7 +72,7 @@ public class PassInferredColumnsTests : UnknownQueryTestsBase
 
         var vm = CreateAndRunVirtualMachine(query, [first, second]);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Columns.Count());
         Assert.AreEqual("Name", table.Columns.ElementAt(0).ColumnName);
@@ -118,7 +118,7 @@ public class PassInferredColumnsTests : UnknownQueryTestsBase
 
         var vm = CreateAndRunVirtualMachine(query, [first, second, third]);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(4, table.Columns.Count());
         Assert.AreEqual("Name", table.Columns.ElementAt(0).ColumnName);
@@ -187,7 +187,7 @@ public class PassInferredColumnsTests : UnknownQueryTestsBase
 
         var vm = CreateAndRunVirtualMachine(query, [first, second, third]);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Columns.Count());
         Assert.AreEqual("Name", table.Columns.ElementAt(0).ColumnName);

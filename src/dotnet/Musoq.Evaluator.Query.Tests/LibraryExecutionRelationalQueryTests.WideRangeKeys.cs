@@ -23,7 +23,7 @@ public sealed class LibraryExecutionWideRangeKeyQueryTests : GenericEntityTestBa
             LoggerResolver,
             new CompilationOptions(useHashJoin: false, useSortMergeJoin: true)
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -45,7 +45,7 @@ public sealed class LibraryExecutionWideRangeKeyQueryTests : GenericEntityTestBa
             """;
         var input = CreateRows().Append(new WideRangeInput(5, 50m, 1, 2, 3, 4, 5, 6, 7, 8, null)).ToArray();
         using var compiled = CreateAndRunVirtualMachine(query, input);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)), ("Total", typeof(decimal?)));
         Assert.HasCount(5, rows);

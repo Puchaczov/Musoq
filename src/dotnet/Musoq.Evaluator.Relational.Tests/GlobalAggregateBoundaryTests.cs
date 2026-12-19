@@ -17,7 +17,7 @@ public sealed class GlobalAggregateBoundaryTests : BasicEntityTestBase
             from values {(x: 1), (x: null)} s where {{filter}}
             """;
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             table,
             ("RowsTotal", typeof(long)),

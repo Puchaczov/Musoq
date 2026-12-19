@@ -10,7 +10,7 @@ New-Item -ItemType Directory -Path $fixtures | Out-Null
 Write-Output "Evidence $work"
 
 function Assert-StandaloneAssemblies([string[]] $Names) {
-    $forbidden = $Names -match '^(Musoq\.(Parser|Formatter|Evaluator|Converter|Targets)|Microsoft\.CodeAnalysis)(\.|$)'
+    $forbidden = $Names -match '^(Musoq\.(Parser|Formatter|Evaluator|Converter|Targets|Testing)|Microsoft\.CodeAnalysis)(\.|$)'
     if ($forbidden) { throw "Compiler dependency detected in isolated execution. $forbidden" }
     foreach ($required in 'Musoq.Runtime', 'Musoq.Abstractions', 'Musoq.Schema', 'Musoq.Plugins') {
         if ($Names -notcontains $required) { throw "Missing $required assembly" }
@@ -25,7 +25,7 @@ if ($LASTEXITCODE) { throw 'Isolated host build failed.' }
 $files = Get-ChildItem -LiteralPath $isolated -File
 $assemblies = ($files | Where-Object Extension -eq '.dll').BaseName
 Assert-StandaloneAssemblies $assemblies
-foreach ($forbidden in 'Musoq.Parser', 'Musoq.Formatter', 'Musoq.Evaluator', 'Musoq.Targets.CSharpClr', 'Musoq.Converter', 'Microsoft.CodeAnalysis.CSharp') {
+foreach ($forbidden in 'Musoq.Parser', 'Musoq.Formatter', 'Musoq.Evaluator', 'Musoq.Targets.CSharpClr', 'Musoq.Converter', 'Musoq.Testing.Results', 'Microsoft.CodeAnalysis.CSharp') {
     try {
         Assert-StandaloneAssemblies ($assemblies + $forbidden)
         throw "Accepted forbidden reference $forbidden"

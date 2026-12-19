@@ -65,7 +65,7 @@ public class BugProbeInlineSchemaOuterRefTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Hello", table[0].ReadValue(0));
@@ -105,7 +105,7 @@ public class BugProbeInlineSchemaOuterRefTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)3, table[0].ReadValue(0));

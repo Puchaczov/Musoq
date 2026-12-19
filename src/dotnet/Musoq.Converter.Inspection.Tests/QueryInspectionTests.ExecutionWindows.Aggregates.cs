@@ -70,7 +70,7 @@ public partial class QueryInspectionTests
             new CompilationOptions()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual("cal", table[0].ReadValue(0));
@@ -233,7 +233,7 @@ public partial class QueryInspectionTests
             new CompilationOptions()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual("amy", table[0].ReadValue(0));
@@ -271,7 +271,7 @@ public partial class QueryInspectionTests
             new CompilationOptions()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(4, table.Count);
         Assert.AreEqual("amy", table[0].ReadValue(0));
@@ -338,7 +338,7 @@ public partial class QueryInspectionTests
             new CompilationOptions()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(4, table.Count);
         Assert.AreEqual("amy", table[0].ReadValue(0));
@@ -412,7 +412,7 @@ public partial class QueryInspectionTests
             new CompilationOptions()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual("amy", table[0].ReadValue(0));

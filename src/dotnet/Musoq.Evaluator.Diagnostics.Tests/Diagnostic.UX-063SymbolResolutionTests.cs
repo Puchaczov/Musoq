@@ -142,7 +142,7 @@ public sealed class DiagnosticUx063SymbolResolutionTests : Schema.NegativeTests.
         const string correctedQuery =
             "select people.Id as Output from #test.people() people inner join #test.nested() peers on people.Id = peers.Id";
         using var compiled = CompileQuery(correctedQuery);
-        Assert.AreEqual(3, compiled.Run().Count);
+        Assert.AreEqual(3, compiled.RunTable().Count);
     }
 
     [TestMethod]

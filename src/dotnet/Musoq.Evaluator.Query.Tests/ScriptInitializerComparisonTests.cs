@@ -26,7 +26,7 @@ public sealed class ScriptInitializerComparisonTests : BasicEntityTestBase
         var sql =
             $"let n: bool? = {expression}; select $n as Initialized, ({expression}) as Projected from values {{(Seed:1)}} s";
         using var compiled = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var rows = compiled.Run(TestContext.CancellationToken);
+        using var rows = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(rows, [initialized, projected]);
     }
 
@@ -48,7 +48,7 @@ public sealed class ScriptInitializerComparisonTests : BasicEntityTestBase
             $"select ({expression}) as Projected from values {{(Seed:1)}} s",
             schema
         );
-        using var rows = compiled.Run(TestContext.CancellationToken);
+        using var rows = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(rows, new object?[] { expected });
     }
 }

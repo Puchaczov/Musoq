@@ -30,7 +30,7 @@ public sealed partial class LibraryExecutionProviderQueryTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)), ("Amount", typeof(decimal?)));
         CollectionAssert.AreEqual(
             new[] { (1, (decimal?)1.25m), (2, (decimal?)null), (3, (decimal?)-3m) },
@@ -61,7 +61,7 @@ public sealed partial class LibraryExecutionProviderQueryTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)), ("Name", typeof(string)));
         CollectionAssert.AreEqual(
             new[] { (1, "alpha"), (2, "beta") },
@@ -127,7 +127,7 @@ public sealed partial class LibraryExecutionProviderQueryTests
             "with data as (select Position, Name, name from #schema.first()) "
             + "select Name, name, Count(Position) as Present from data group by Name, name order by name";
         using var compiled = CreateAndRunVirtualMachine(sql, rows);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             table,
             ("Name", typeof(string)),

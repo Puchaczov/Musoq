@@ -27,7 +27,7 @@ public partial class GroupByTests
             new BasicEntity { City = null, NullableValue = null },
         };
 
-        var table = CreateAndRunVirtualMachine(query, Sources(rows)).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, Sources(rows)).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("DistinctValues", typeof(long)));
         AssertGroupedCountDistinct(table, rows, row => row.City, row => row.NullableValue);
@@ -96,7 +96,7 @@ public partial class GroupByTests
             },
         };
 
-        var table = CreateAndRunVirtualMachine(query, Sources(rows)).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, Sources(rows)).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -169,7 +169,7 @@ public partial class GroupByTests
             },
         };
 
-        var table = CreateAndRunVirtualMachine(query, Sources(rows)).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, Sources(rows)).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -191,7 +191,7 @@ public partial class GroupByTests
             new BasicEntity { Name = null },
         };
 
-        var table = CreateAndRunVirtualMachine(query, Sources(rows)).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, Sources(rows)).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Count(Name)", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [0L]);
@@ -203,7 +203,7 @@ public partial class GroupByTests
         var query = "select Count(distinct Name) from #A.Entities()";
         var rows = Array.Empty<BasicEntity>();
 
-        var table = CreateAndRunVirtualMachine(query, Sources(rows)).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, Sources(rows)).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Count(Name)", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [0L]);

@@ -40,7 +40,7 @@ public partial class QueryInspectionTests
             CreatePositionalRowsSchemaProvider()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual("Ada", table[0].ReadValue(0));
@@ -77,7 +77,7 @@ public partial class QueryInspectionTests
         AssertGeneratedCSharpContains("City", inspection.GeneratedCSharpCode);
         AssertGeneratedCSharpDoesNotContain("[1]", inspection.GeneratedCSharpCode);
 
-        using var table = nestedCompiled.Run();
+        using var table = nestedCompiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("London", table[0].ReadValue(0));
@@ -94,7 +94,7 @@ public partial class QueryInspectionTests
                 "select p.[%$@%T@sas$@#$] from #positional.all() p",
                 CreatePositionalRowsSchemaProvider()
             )
-            .Run();
+            .RunTable();
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual("symbolic-1", table[0].ReadValue(0));
@@ -118,7 +118,7 @@ public partial class QueryInspectionTests
             CreatePositionalRowsSchemaProvider()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Ada", table[0].ReadValue(0));
@@ -132,7 +132,7 @@ public partial class QueryInspectionTests
         var provider = CreateKeyValuePositionalRowsSchemaProvider();
         var inspection = Inspect(query, provider);
 
-        var table = CompileForExecution(query, provider).Run();
+        var table = CompileForExecution(query, provider).RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("first", table[0].ReadValue(0));
@@ -149,7 +149,7 @@ public partial class QueryInspectionTests
         var provider = CreateKeyValuePositionalRowsSchemaProvider();
         var inspection = Inspect(query, provider);
 
-        var table = CompileForExecution(query, provider).Run();
+        var table = CompileForExecution(query, provider).RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("first", table[0].ReadValue(0));
@@ -166,7 +166,7 @@ public partial class QueryInspectionTests
         var provider = CreateKeyValuePositionalRowsSchemaProvider();
         var inspection = Inspect(query, provider);
 
-        var table = CompileForExecution(query, provider).Run();
+        var table = CompileForExecution(query, provider).RunTable();
 
         Assert.AreEqual(0, table.Count);
         AssertNativeSourceOrdinal(0, inspection.GeneratedCSharpCode);
@@ -194,7 +194,7 @@ public partial class QueryInspectionTests
             ]
         );
 
-        var table = CompileForExecution(query, provider).Run();
+        var table = CompileForExecution(query, provider).RunTable();
         var inspection = Inspect(query, provider);
 
         Assert.AreEqual(0, table.Count);
@@ -211,7 +211,7 @@ public partial class QueryInspectionTests
             CreatePositionalRowsSchemaProvider()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("Engineering", table[0].ReadValue(0));
@@ -228,7 +228,7 @@ public partial class QueryInspectionTests
             CreatePositionalRowsSchemaProvider()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("Ada", table[0].ReadValue(0));
@@ -246,7 +246,7 @@ public partial class QueryInspectionTests
         for (var iteration = 0; iteration < 2; iteration++)
         {
             var compiled = CompileForExecution(query, provider);
-            var table = compiled.Run();
+            var table = compiled.RunTable();
 
             Assert.AreEqual(1, table.Count);
             Assert.AreEqual("Ada", table[0].ReadValue(0));

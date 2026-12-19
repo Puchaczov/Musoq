@@ -31,7 +31,7 @@ public sealed class DiagnosticRework083StarModifierContractTests : BasicEntityTe
                     }
                 )
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -70,7 +70,7 @@ public sealed class DiagnosticRework083StarModifierContractTests : BasicEntityTe
             ],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TokenSource.Token);
 
         CollectionAssert.AreEqual(
             new[] { "Name", "Country", "Population", "Money", "Month", "Time", "Id", "NullableValue" },
@@ -92,7 +92,7 @@ public sealed class DiagnosticRework083StarModifierContractTests : BasicEntityTe
             ["#B"] = [new BasicEntity("right") { Id = 7 }],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TokenSource.Token);
 
         CollectionAssert.AreEqual(
             new[] { "Name", "Name" },

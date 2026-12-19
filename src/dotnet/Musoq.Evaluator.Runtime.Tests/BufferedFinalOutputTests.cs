@@ -60,9 +60,10 @@ public sealed class BufferedFinalOutputTests
     private static Table Run(CompiledQuery query, QueryInstrumentationMode mode, Scenario scenario)
     {
         if (mode == QueryInstrumentationMode.Disabled)
-            return query.Run();
+            return query.RunTable();
 
         var result = query.RunWithProfile();
+        var table = result.Rows.ToTestTable();
         Assert.AreEqual(scenario.SourceRows, result.Profile.Sources.Sum(static source => source.RowsRead));
         if (mode == QueryInstrumentationMode.Full)
             Assert.AreEqual(
@@ -71,7 +72,7 @@ public sealed class BufferedFinalOutputTests
                     .Profile.Operators.Where(static operation => operation.Name == "AppendShape")
                     .Sum(static operation => operation.OutputRows)
             );
-        return result.Result;
+        return table;
     }
 
     private static Scenario CreateScenario(string file)

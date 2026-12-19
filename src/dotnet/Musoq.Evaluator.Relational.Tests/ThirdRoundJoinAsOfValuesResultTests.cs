@@ -32,7 +32,7 @@ public sealed class ThirdRoundJoinAsOfValuesResultTests : BasicEntityTestBase
             ],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -74,7 +74,7 @@ public sealed class ThirdRoundJoinAsOfValuesResultTests : BasicEntityTestBase
             ],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -108,7 +108,7 @@ public sealed class ThirdRoundJoinAsOfValuesResultTests : BasicEntityTestBase
         );
 
         var table = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

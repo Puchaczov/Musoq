@@ -49,7 +49,6 @@ Musoq.Schema/
 â”śâ”€â”€ ISchemaTable.cs                     # Table metadata interface
 â”śâ”€â”€ ISchemaColumn.cs                    # Column metadata interface
 â”śâ”€â”€ IReadOnlyRow.cs                     # Read-only row interface
-â”śâ”€â”€ IReadOnlyTable.cs                   # Read-only table interface
 â”śâ”€â”€ SchemaTableMetadata.cs             # Table metadata wrapper
 â”śâ”€â”€ SingleRowSchemaTable.cs            # Single-row table implementation
 â”śâ”€â”€ DataSourceEventArgs.cs            # Data source event args
@@ -72,7 +71,6 @@ Ordinary iterators retain their existing read-ahead of up to 4,096 records. Arra
 | `ISchemaTable` | Table metadata â€” column definitions and table name |
 | `ISchemaColumn` | Column metadata â€” name, type, ordinal position |
 | `IReadOnlyRow` | Read-only row access interface |
-| `IReadOnlyTable` | Read-only table access interface |
 | `IInterpreter` | Base interface for binary/text data interpreters |
 | `IBytesInterpreter` | Binary data interpreter â€” implements `binary { ... }` schemas |
 | `ITextInterpreter` | Text data interpreter â€” implements `text { ... }` schemas |

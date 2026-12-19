@@ -27,7 +27,7 @@ public sealed class InterpretationJoinKeyTests : BasicEntityTestBase
             """;
 
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1, 1], [1, 2], [2, 1], [2, 2]);
     }
 }

@@ -45,7 +45,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -102,7 +102,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -164,7 +164,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Region", typeof(byte)), ("TotalSales", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)2, 900], [(byte)3, 600]);

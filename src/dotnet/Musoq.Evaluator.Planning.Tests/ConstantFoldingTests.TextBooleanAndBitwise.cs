@@ -12,7 +12,7 @@ public partial class ConstantFoldingTests
     public void ConstantTextComparisonShouldUseOrdinalCodeUnits(string sql, bool expected)
     {
         using var compiled = CreateAndRunVirtualMachine(sql, SingleEntitySource);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [expected]);
     }
@@ -23,7 +23,7 @@ public partial class ConstantFoldingTests
     public void WhenConcatenatingStringLiterals_ShouldFoldToString()
     {
         var vm = CreateAndRunVirtualMachine("select 'hello' + ' ' + 'world' from #schema.first()", SingleEntitySource);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("hello world", table[0].ReadValue(0));
@@ -33,7 +33,7 @@ public partial class ConstantFoldingTests
     public void WhenConcatenatingMultipleStrings_ShouldFoldAll()
     {
         var vm = CreateAndRunVirtualMachine("select 'a' + 'b' + 'c' + 'd' from #schema.first()", SingleEntitySource);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("abcd", table[0].ReadValue(0));
@@ -55,7 +55,7 @@ public partial class ConstantFoldingTests
             "select 'prefix:' + Name + ' - suffix' + 'More' from #schema.first()",
             source
         );
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("prefix:hello - suffixMore", table[0].ReadValue(0));
@@ -70,7 +70,7 @@ public partial class ConstantFoldingTests
         };
 
         var vm = CreateAndRunVirtualMachine("select 'aaa' + Name + 'bbb' + 'ccc' from #schema.first()", source);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("aaaxbbbccc", table[0].ReadValue(0));
@@ -85,7 +85,7 @@ public partial class ConstantFoldingTests
         };
 
         var vm = CreateAndRunVirtualMachine("select Name + 'a' + 'b' + 'c' from #schema.first()", source);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Xabc", table[0].ReadValue(0));
@@ -100,7 +100,7 @@ public partial class ConstantFoldingTests
         };
 
         var vm = CreateAndRunVirtualMachine("select 'Hello ' + Name + '!' from #schema.first()", source);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Hello World!", table[0].ReadValue(0));
@@ -115,7 +115,7 @@ public partial class ConstantFoldingTests
         };
 
         var vm = CreateAndRunVirtualMachine("select Name + ':' + ':' + Name from #schema.first()", source);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("A::A", table[0].ReadValue(0));
@@ -132,7 +132,7 @@ public partial class ConstantFoldingTests
             "select Name from #schema.first() where true and false",
             SingleEntitySource
         );
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(0, table.Count);
     }
@@ -141,7 +141,7 @@ public partial class ConstantFoldingTests
     public void WhenOrWithTrue_ShouldFoldToTrue()
     {
         var vm = CreateAndRunVirtualMachine("select Name from #schema.first() where false or true", SingleEntitySource);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
     }
@@ -150,7 +150,7 @@ public partial class ConstantFoldingTests
     public void WhenAndWithTrue_ShouldFoldToTrue()
     {
         var vm = CreateAndRunVirtualMachine("select Name from #schema.first() where true and true", SingleEntitySource);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
     }
@@ -162,7 +162,7 @@ public partial class ConstantFoldingTests
             "select Name from #schema.first() where false or false",
             SingleEntitySource
         );
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(0, table.Count);
     }
@@ -175,7 +175,7 @@ public partial class ConstantFoldingTests
     public void WhenAddingNullToConstant_ShouldFoldToNull()
     {
         var vm = CreateAndRunVirtualMachine("select 10 + null from #schema.first()", SingleEntitySource);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.IsNull(table[0].ReadValue(0));
@@ -185,7 +185,7 @@ public partial class ConstantFoldingTests
     public void WhenMultiplyingNullByConstant_ShouldFoldToNull()
     {
         var vm = CreateAndRunVirtualMachine("select null * 5 from #schema.first()", SingleEntitySource);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.IsNull(table[0].ReadValue(0));
@@ -195,7 +195,7 @@ public partial class ConstantFoldingTests
     public void WhenDividingNullByConstant_ShouldFoldToNull()
     {
         var vm = CreateAndRunVirtualMachine("select null / 5 from #schema.first()", SingleEntitySource);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.IsNull(table[0].ReadValue(0));
@@ -209,7 +209,7 @@ public partial class ConstantFoldingTests
     public void WhenBitwiseAndOnConstants_ShouldFold()
     {
         var vm = CreateAndRunVirtualMachine("select 0xFF & 0x0F from #schema.first()", SingleEntitySource);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(15L, Convert.ToInt64(table[0].ReadValue(0)));
@@ -219,7 +219,7 @@ public partial class ConstantFoldingTests
     public void WhenBitwiseOrOnConstants_ShouldFold()
     {
         var vm = CreateAndRunVirtualMachine("select 0xF0 | 0x0F from #schema.first()", SingleEntitySource);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(255L, Convert.ToInt64(table[0].ReadValue(0)));
@@ -229,7 +229,7 @@ public partial class ConstantFoldingTests
     public void WhenLeftShiftOnConstants_ShouldFold()
     {
         var vm = CreateAndRunVirtualMachine("select 1 << 3 from #schema.first()", SingleEntitySource);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(8L, Convert.ToInt64(table[0].ReadValue(0)));
@@ -239,7 +239,7 @@ public partial class ConstantFoldingTests
     public void WhenRightShiftOnConstants_ShouldFold()
     {
         var vm = CreateAndRunVirtualMachine("select 16 >> 2 from #schema.first()", SingleEntitySource);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(4L, Convert.ToInt64(table[0].ReadValue(0)));

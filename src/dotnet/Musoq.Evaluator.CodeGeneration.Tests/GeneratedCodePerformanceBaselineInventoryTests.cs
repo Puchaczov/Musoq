@@ -130,9 +130,9 @@ public sealed class GeneratedCodePerformanceBaselineInventoryTests
         Assert.Contains("yield return new LeftRow0(__musoqShapeRow", source);
         Assert.IsFalse(source.Contains("new List<LeftRow0>()", StringComparison.Ordinal));
         Assert.Contains("resultSortedRows = result.OrderBy", source);
-        Assert.Contains("__musoqFinalShapeRows.Add(resultSortedRowsRow)", source);
+        Assert.Contains("yield return resultSortedRowsRow", source);
         Assert.Contains("MaterializeChunkedRowsList", source);
-        Assert.Contains("ReturnDeferredTable [resultSorted: LeftRow0 <- LeftShape0]", source);
+        Assert.Contains("ReturnRows [resultSorted: LeftRow0 <- LeftShape0]", source);
     }
 
     [TestMethod]
@@ -145,7 +145,8 @@ public sealed class GeneratedCodePerformanceBaselineInventoryTests
         var generatedCode = source[source.IndexOf("// === Generated C# ===", StringComparison.Ordinal)..];
 
         Assert.Contains("return new ResultRow0(", generatedCode);
-        Assert.Contains("_ = __musoqMaterializedTable.Count", generatedCode);
+        Assert.DoesNotContain("__musoqMaterializedTable", generatedCode);
+        Assert.Contains("Stream(QueryRunContext", generatedCode);
         Assert.IsFalse(generatedCode.Contains("ResultShape0", StringComparison.Ordinal));
         Assert.IsFalse(generatedCode.Contains("ComputeShapeRows", StringComparison.Ordinal));
     }

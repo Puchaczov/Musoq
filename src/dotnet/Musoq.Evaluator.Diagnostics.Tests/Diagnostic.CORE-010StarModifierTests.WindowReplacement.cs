@@ -28,7 +28,7 @@ public sealed partial class DiagnosticCore010StarModifierTests
             InlineWindowReplacementQuery,
             new Dictionary<string, IEnumerable<BasicEntity>>()
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, (ordinalName, typeof(long)), (sortKeyName, typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { 1L, 1 }, new object?[] { 2L, 2 });

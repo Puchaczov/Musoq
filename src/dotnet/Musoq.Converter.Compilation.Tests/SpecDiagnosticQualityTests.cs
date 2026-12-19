@@ -156,7 +156,7 @@ public sealed class SpecDiagnosticQualityTests
             new SystemSchemaProvider(),
             new TestsLoggerResolver()
         );
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(false, table[0].ReadValue(0));
     }
@@ -172,7 +172,7 @@ public sealed class SpecDiagnosticQualityTests
             new SystemSchemaProvider(),
             new TestsLoggerResolver()
         );
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(false, table[0].ReadValue(0));
     }

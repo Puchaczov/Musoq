@@ -171,7 +171,7 @@ public sealed class StructuredInputFoundationTests
                     )
             );
         using var compiled = build.CompiledQuery!;
-        var table = compiled.Run();
+        var table = compiled.RunTable();
         Assert.AreEqual(2, table.Rows.Count);
         Assert.AreEqual("todo", table.Rows[0].ReadValue(0));
         Assert.AreEqual("TODO", table.Rows[0].ReadValue(1));
@@ -221,7 +221,7 @@ public sealed class StructuredInputFoundationTests
                     )
             );
         using var compiled = build.CompiledQuery!;
-        var table = compiled.Run();
+        var table = compiled.RunTable();
         Assert.AreEqual(1, table.Rows.Count);
         Assert.AreEqual(1, StructuredInputSourceCounters.MatchConstructed);
     }
@@ -265,7 +265,7 @@ public sealed class StructuredInputFoundationTests
                 );
 
             using var compiled = build.CompiledQuery!;
-            var table = compiled.Run();
+            var table = compiled.RunTable();
             Assert.AreEqual(testCase.Columns, table.Columns.Count(), testCase.Query);
             Assert.AreEqual(testCase.Rows, table.Rows.Count, testCase.Query);
             Assert.AreEqual(
@@ -302,7 +302,7 @@ public sealed class StructuredInputFoundationTests
             );
 
         using var compiled = build.CompiledQuery!;
-        var table = compiled.Run();
+        var table = compiled.RunTable();
         Assert.AreEqual(1, table.Rows.Count);
         Assert.IsTrue((bool)table.Rows[0].ReadValue(0)!);
         Assert.AreEqual(2, table.Rows[0].ReadValue(1));
@@ -333,7 +333,7 @@ public sealed class StructuredInputFoundationTests
             );
 
         using var compiled = build.CompiledQuery!;
-        var table = compiled.Run();
+        var table = compiled.RunTable();
         Assert.AreEqual(1, table.Rows.Count);
         Assert.AreEqual("issue", table.Rows[0].ReadValue(0));
         Assert.AreEqual("ISSUE-42", table.Rows[0].ReadValue(1));
@@ -380,7 +380,7 @@ public sealed class StructuredInputFoundationTests
             }
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
         Assert.AreEqual(2, table.Rows.Count);
         Assert.AreEqual("todo", table.Rows[0].ReadValue(0));
         Assert.AreEqual("fixme", table.Rows[1].ReadValue(0));
@@ -447,7 +447,7 @@ public sealed class StructuredInputFoundationTests
             }
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
         Assert.AreEqual(1, table.Rows.Count);
         Assert.AreEqual("issue", table.Rows[0].ReadValue(0));
         Assert.AreEqual("ISSUE-42", table.Rows[0].ReadValue(1));
@@ -508,7 +508,7 @@ public sealed class StructuredInputFoundationTests
         StructuredInputSourceCounters.Reset();
         var error = Assert.Throws<QueryExecutionException>(() =>
         {
-            using var result = compiled.Run();
+            using var result = compiled.RunTable();
             _ = result.Count;
         });
         Assert.AreEqual(
@@ -560,7 +560,7 @@ public sealed class StructuredInputFoundationTests
 
         using var compiled = build.CompiledQuery!;
         Assert.IsTrue(compiled.ParameterDefinitions.Single().Contract.IsStructured);
-        var table = compiled.Run();
+        var table = compiled.RunTable();
         CollectionAssert.AreEqual(new[] { 1, 2, 2 }, table.Rows.Select(static row => (int)row.ReadValue(0)!).ToArray());
         Assert.AreEqual(1, StructuredInputSourceCounters.NumbersConstructed);
     }
@@ -591,7 +591,7 @@ public sealed class StructuredInputFoundationTests
         Assert.IsTrue(definition.Contract.IsStructured, definition.Contract.CanonicalTypeName);
         var exception = Assert.Throws<QueryExecutionException>(() =>
         {
-            using var result = compiled.Run();
+            using var result = compiled.RunTable();
             _ = result.Count;
         });
         StringAssert.Contains(exception.ToString(), "requiredPatterns");
@@ -623,7 +623,7 @@ public sealed class StructuredInputFoundationTests
             );
 
         using var compiled = build.CompiledQuery!;
-        var table = compiled.Run();
+        var table = compiled.RunTable();
         Assert.AreEqual(2, table.Rows.Count);
         Assert.AreEqual("todo", table.Rows[0].ReadValue(0));
         Assert.AreEqual("fixme", table.Rows[1].ReadValue(0));
@@ -655,7 +655,7 @@ public sealed class StructuredInputFoundationTests
             );
 
         using var compiled = build.CompiledQuery!;
-        var table = compiled.Run();
+        var table = compiled.RunTable();
         CollectionAssert.AreEqual(new[] { 1, 2, 2 }, table.Rows.Select(static row => (int)row.ReadValue(0)!).ToArray());
         Assert.AreEqual(1, StructuredInputSourceCounters.NumbersConstructed);
     }
@@ -710,7 +710,7 @@ public sealed class StructuredInputFoundationTests
             )
         );
 
-        using var table = build.CompiledQuery!.Run();
+        using var table = build.CompiledQuery!.RunTable();
         Assert.AreEqual("decimal", table.Rows.Single().ReadValue(0));
         Assert.AreEqual(42, table.Rows.Single().ReadValue(1));
         Assert.AreEqual(1, StructuredInputSourceCounters.OverloadConstructed);

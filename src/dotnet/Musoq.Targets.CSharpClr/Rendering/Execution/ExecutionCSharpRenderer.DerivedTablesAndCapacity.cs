@@ -11,13 +11,11 @@ public sealed partial class ExecutionCSharpRenderer
 {
     private IEnumerable<StatementSyntax> CreateDerivedTableStatements(
         ExecutionVariable target,
-        ExecutionVariable source,
         ExecutionCapacityHint? capacityHint,
-        ExecutionColumnMetadata? columnMetadata,
         ExecutionRenderContext context
     )
     {
-        yield return CreateDerivedTableDeclaration(target, source, columnMetadata, context);
+        yield return CreateDerivedTableDeclaration(target, context);
 
         if (capacityHint is not null)
             yield return CreateEnsureCapacityStatement(target.Name, RenderCapacityHint(capacityHint, context));
@@ -29,95 +27,30 @@ public sealed partial class ExecutionCSharpRenderer
         ExecutionRenderContext context
     )
     {
-        foreach (
-            var statement in CreateDerivedTableStatements(
-                operation.Target,
-                operation.Source,
-                operation.CapacityHint,
-                operation.ColumnMetadata,
-                context
-            )
-        )
+        foreach (var statement in CreateDerivedTableStatements(operation.Target, operation.CapacityHint, context))
         {
             yield return statement;
         }
 
-        yield return CreateCopyRowsLoop(rowsVariableName, operation.Target.Name, operation.AppendMode, context);
+        yield return CreateCopyRowsLoop(rowsVariableName, operation.Target.Name);
     }
 
     private LocalDeclarationStatementSyntax CreateDerivedTableDeclaration(
         ExecutionVariable target,
-        ExecutionVariable source,
-        ExecutionColumnMetadata? columnMetadata,
         ExecutionRenderContext context
     )
     {
-        if (TryGetTypedRowBufferShape(target.Name, context, out var rowShape))
-        {
-            return CreateLocalDeclaration(
-                SyntaxFactory.IdentifierName("var"),
-                target.Name,
-                SyntaxFactory
-                    .ObjectCreationExpression(CreateListTypeSyntax(rowShape.TypeName))
-                    .WithArgumentList(SyntaxFactory.ArgumentList())
-            );
-        }
-
-        ExpressionSyntax columns;
-        if (columnMetadata is not null && TryGetStaticMetadataFieldName(columnMetadata, context, out var fieldName))
-        {
-            columns = SyntaxFactory.IdentifierName(fieldName);
-        }
-        else
-        {
-            columns = CreateColumnArrayForSource(source, context);
-        }
-
+        var typeName = TryGetTypedRowBufferShape(target.Name, context, out var shape) ? shape.TypeName : nameof(Row);
         return CreateLocalDeclaration(
             SyntaxFactory.IdentifierName("var"),
             target.Name,
-            CreateObjectCreation("Table", CreateStringLiteral(target.Name), columns)
+            SyntaxFactory
+                .ObjectCreationExpression(CreateListTypeSyntax(typeName))
+                .WithArgumentList(SyntaxFactory.ArgumentList())
         );
     }
 
-    private static InvocationExpressionSyntax CreateColumnArrayCopy(ExecutionVariable source)
-    {
-        return SyntaxFactory.InvocationExpression(
-            SyntaxFactory.MemberAccessExpression(
-                SyntaxKind.SimpleMemberAccessExpression,
-                SyntaxFactory.MemberAccessExpression(
-                    SyntaxKind.SimpleMemberAccessExpression,
-                    SyntaxFactory.IdentifierName(source.Name),
-                    SyntaxFactory.IdentifierName("Columns")
-                ),
-                SyntaxFactory.IdentifierName("ToArray")
-            )
-        );
-    }
-
-    private ExpressionSyntax CreateColumnArrayForSource(ExecutionVariable source, ExecutionRenderContext context)
-    {
-        if (TryGetGeneratedRowShape(source, context, out var sourceRowShape))
-        {
-            var sourceMetadata = CreateColumnMetadata(
-                source.Name,
-                sourceRowShape.Fields,
-                ExecutionColumnMetadataKind.TableColumns
-            );
-            return TryGetStaticMetadataFieldName(sourceMetadata, context, out var sourceFieldName)
-                ? SyntaxFactory.IdentifierName(sourceFieldName)
-                : CreateColumnArrayCreation(sourceMetadata.Fields);
-        }
-
-        return CreateColumnArrayCopy(source);
-    }
-
-    private ForEachStatementSyntax CreateCopyRowsLoop(
-        string rowsVariableName,
-        string tableName,
-        ExecutionAppendMode appendMode,
-        ExecutionRenderContext context
-    )
+    private static ForEachStatementSyntax CreateCopyRowsLoop(string rowsVariableName, string tableName)
     {
         const string rowVariableName = "copiedRow";
 
@@ -125,9 +58,7 @@ public sealed partial class ExecutionCSharpRenderer
             rowVariableName,
             SyntaxFactory.IdentifierName(rowsVariableName),
             StatementEmitter.CreateBlock(
-                TryGetTypedRowBufferShape(tableName, context, out _)
-                    ? CreateRowBufferAddStatement(tableName, SyntaxFactory.IdentifierName(rowVariableName))
-                    : CreateTableAddStatement(tableName, SyntaxFactory.IdentifierName(rowVariableName), appendMode)
+                CreateRowBufferAddStatement(tableName, SyntaxFactory.IdentifierName(rowVariableName))
             )
         );
     }
@@ -139,7 +70,7 @@ public sealed partial class ExecutionCSharpRenderer
                 SyntaxFactory.MemberAccessExpression(
                     SyntaxKind.SimpleMemberAccessExpression,
                     SyntaxFactory.IdentifierName(tableName),
-                    SyntaxFactory.IdentifierName(nameof(Table.EnsureCapacity))
+                    SyntaxFactory.IdentifierName(nameof(List<Row>.EnsureCapacity))
                 )
             )
             .WithArgumentList(CreateArgumentList(capacity));

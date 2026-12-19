@@ -93,7 +93,7 @@ public sealed class DiagnosticREC119ReachabilityAndPrecedenceTests
                 candidate.Id
             );
 
-            using var table = build.CompiledQuery!.Run();
+            using var table = build.CompiledQuery!.RunTable();
             Assert.IsNotNull(table, candidate.Id);
         }
     }
@@ -139,7 +139,7 @@ public sealed class DiagnosticREC119ReachabilityAndPrecedenceTests
             1,
             diagnosticBuild.Warnings.Count(static warning => warning.Code == DiagnosticCode.MQ5023_UnusedScriptVariable)
         );
-        using var diagnosticTable = diagnosticBuild.CompiledQuery!.Run();
+        using var diagnosticTable = diagnosticBuild.CompiledQuery!.RunTable();
 
         var convenienceQuery = InstanceCreator.CompileForExecution(
             query,
@@ -147,7 +147,7 @@ public sealed class DiagnosticREC119ReachabilityAndPrecedenceTests
             new SystemSchemaProvider(),
             loggerResolver
         );
-        using var convenienceTable = convenienceQuery.Run();
+        using var convenienceTable = convenienceQuery.RunTable();
 
         Assert.AreEqual(convenienceTable.Count, diagnosticTable.Count);
         Assert.HasCount(convenienceTable.Columns.Count(), diagnosticTable.Columns);

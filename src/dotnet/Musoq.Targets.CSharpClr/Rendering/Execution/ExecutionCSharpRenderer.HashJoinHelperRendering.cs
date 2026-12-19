@@ -165,7 +165,7 @@ public sealed partial class ExecutionCSharpRenderer
         if (TryGetTypedRowBufferShape(target.Name, context, out var rowShape))
             return CreateListTypeSyntax(rowShape.TypeName);
 
-        return CreateTypeSyntax(typeof(Table));
+        return CreateTypeSyntax(typeof(List<Row>));
     }
 
     private TypeSyntax CreateHashBuildRowsParameterType(HashBuildHelper helper, ExecutionRenderContext context)

@@ -220,7 +220,7 @@ public sealed class ExecutionTargetCatalogOverrideTests
             TestExecutionTargetIds.TestOnlyNonClr,
             sourceFiles: [new TargetExportSourceFile("query.js", "javascript", "export function run() {}")],
             binaryBlobs: [new TargetExportBinaryBlob("query.bin", [1, 2, 3], "application/octet-stream")],
-            entrypoints: [new TargetRuntimeEntrypoint("run", TargetRuntimeEntrypointKind.TableQuery, "run")],
+            entrypoints: [new TargetRuntimeEntrypoint("run", TargetRuntimeEntrypointKind.RowQuery, "run")],
             runtimeServices: TargetRuntimeServiceRequirements.CreateTargetProvided(
                 TargetRuntimeServiceRequirementKind.SourceAccess
             )

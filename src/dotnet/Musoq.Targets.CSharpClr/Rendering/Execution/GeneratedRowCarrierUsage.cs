@@ -12,7 +12,29 @@ internal static class GeneratedRowCarrierUsage
     )
     {
         var aliases = CollectGeneratedRowAliases(block);
-        var types = new HashSet<string>(StringComparer.Ordinal);
+        // Set results consumed through positional access, window kernels and
+        // join indexes must retain Row even when backed by a generated list.
+        var sets = ExecutionIrAnalysis
+            .CollectNodes<ExecutionSetOperation>(block)
+            .Select(operation => operation.Target.Name)
+            .ToHashSet(StringComparer.Ordinal);
+        var storedSets = ExecutionIrAnalysis
+            .CollectNodes<ExecutionStoreTable>(block)
+            .Where(store => sets.Contains(store.Table.Name))
+            .Select(store => store.TableIndex)
+            .ToHashSet();
+        var structural = ExecutionIrAnalysis
+            .CollectExpressions<ExecutionCteCollectionInput>(block)
+            .Where(ExecutionTypedRowBufferResolver.IsStructuralCteConsumer)
+            .Select(input => input.Rows)
+            .OfType<ExecutionStoredTableRows>()
+            .ToHashSet(ReferenceEqualityComparer.Instance);
+        var types = ExecutionIrAnalysis
+            .CollectExpressions<ExecutionStoredTableRows>(block)
+            .Where(rows => !structural.Contains(rows))
+            .Where(rows => storedSets.Contains(rows.TableIndex) && rows.GeneratedRowShape != null)
+            .Select(rows => rows.GeneratedRowShape!.TypeName)
+            .ToHashSet(StringComparer.Ordinal);
 
         foreach (var read in ExecutionIrAnalysis.CollectExpressions<ExecutionFieldRead>(block))
         {

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -23,9 +24,9 @@ void Verify(string sql, int expected, bool indexed = true)
         new Logger(),
         CancellationToken.None
     );
-    using var table = compiled.Run();
-    if (table.Count != expected)
-        throw new InvalidOperationException($"Expected {expected}, got {table.Count}");
+    var count = compiled.Run().Count();
+    if (count != expected)
+        throw new InvalidOperationException($"Expected {expected}, got {count}");
     Console.WriteLine($"{expected} rows | {sql}");
 }
 const string join = "select a.Id,b.Id from bench.rows() a inner join bench.rows() b on ";

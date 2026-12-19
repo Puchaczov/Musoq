@@ -13,7 +13,8 @@ internal static class ChunkedLoopSyntaxFactory
         string breakTarget,
         Func<ExpressionSyntax, string, List<StatementSyntax>> createBodyStatements,
         Func<string, string, StatementSyntax, StatementSyntax>? prepareChunk = null,
-        bool specializeChunkViews = true
+        bool specializeChunkViews = true,
+        bool asynchronous = false
     )
     {
         var chunkVariableName = CreateIdentifierCandidate($"{item.Name}Chunk", 0);
@@ -31,6 +32,8 @@ internal static class ChunkedLoopSyntaxFactory
         }
         var loop = StatementEmitter.CreateForeach(inputName, sourceExpression, body);
 
+        if (asynchronous)
+            loop = loop.WithAwaitKeyword(SyntaxFactory.Token(SyntaxKind.AwaitKeyword));
         var exitsLogicalLoop = loop.DescendantNodes()
             .OfType<GotoStatementSyntax>()
             .Any(statement =>

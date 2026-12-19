@@ -31,7 +31,7 @@ public partial class ExploratoryQueriesAndJoinsTests
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -70,7 +70,7 @@ public partial class ExploratoryQueriesAndJoinsTests
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("HighScoreCount", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["John", 3L]);
@@ -112,7 +112,7 @@ public partial class ExploratoryQueriesAndJoinsTests
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -159,7 +159,7 @@ public partial class ExploratoryQueriesAndJoinsTests
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("TagCount", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["John", 3L]);
@@ -196,7 +196,7 @@ public partial class ExploratoryQueriesAndJoinsTests
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["a"], ["b"], ["c"]);

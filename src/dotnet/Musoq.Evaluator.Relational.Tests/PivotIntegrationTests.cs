@@ -20,7 +20,7 @@ public class PivotIntegrationTests : BasicEntityTestBase
             + "select City, Jan, Feb from p order by City"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run();
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -45,7 +45,7 @@ public class PivotIntegrationTests : BasicEntityTestBase
             + "order by p.City"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run();
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Jan", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["LA", 5m], ["NY", 10m]);
@@ -67,7 +67,7 @@ public class PivotIntegrationTests : BasicEntityTestBase
             + "order by p.City"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateSourcesWithLookup()).Run();
+        var table = CreateAndRunVirtualMachine(query, CreateSourcesWithLookup()).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,

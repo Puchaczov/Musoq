@@ -15,11 +15,11 @@ public sealed partial class LibraryExecutionNativeRowQueryTests
         var sql =
             "select s.Value as Value from #schema.first() s where s.Value >= 0 -- " + Guid.NewGuid().ToString("N");
         using var first = CreateAndRunVirtualMachine(sql, new[] { new FirstOwner.SharedRow(1) });
-        using var firstTable = first.Run(TestContext.CancellationToken);
+        using var firstTable = first.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(firstTable, ("Value", typeof(int)));
         CollectionAssert.AreEqual(new[] { 1 }, firstTable.Select(row => row.GetValue<int>(0)).ToArray());
         using var second = CreateAndRunVirtualMachine(sql, new[] { new SecondOwner.SharedRow(2) });
-        using var secondTable = second.Run(TestContext.CancellationToken);
+        using var secondTable = second.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(secondTable, ("Value", typeof(int)));
         CollectionAssert.AreEqual(new[] { 2 }, secondTable.Select(row => row.GetValue<int>(0)).ToArray());
     }
@@ -39,7 +39,7 @@ public sealed partial class LibraryExecutionNativeRowQueryTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var firstTable = first.Run(TestContext.CancellationToken);
+        using var firstTable = first.RunTable(TestContext.CancellationToken);
         CollectionAssert.AreEqual(new[] { 1 }, firstTable.Select(row => row.GetValue<int>(0)).ToArray());
         provider.Schema = LibraryExecutionFixture
             .CreateProvider(new[] { new SecondOwner.SharedRow(2) })
@@ -51,7 +51,7 @@ public sealed partial class LibraryExecutionNativeRowQueryTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var secondTable = second.Run(TestContext.CancellationToken);
+        using var secondTable = second.RunTable(TestContext.CancellationToken);
         CollectionAssert.AreEqual(new[] { 2 }, secondTable.Select(row => row.GetValue<int>(0)).ToArray());
     }
 

@@ -17,7 +17,7 @@ public partial class AsOfJoinTests
             {{join}} values { (P:'a',K:1) } b on a.P::char = b.P{{nearest}}
             """;
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["a", 1], ["a", 1], ["x", null]);
     }
@@ -28,7 +28,7 @@ public partial class AsOfJoinTests
         const string query = "select b.K from values { (K: 'Z') } a asof left join values { (K: 'a') } b on a.K >= b.K";
 
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, new object?[] { null });
     }
@@ -39,7 +39,7 @@ public partial class AsOfJoinTests
         const string query = "select b.K from values { (K: 1) } a asof join values { (K: 1l) } b on a.K >= b.K";
 
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, new object?[] { 1L });
     }
@@ -53,7 +53,7 @@ public partial class AsOfJoinTests
             """;
 
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, new object?[] { 1 });
     }
@@ -67,7 +67,7 @@ public partial class AsOfJoinTests
             """;
 
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [-1, null], [2, 1u]);
     }
@@ -81,7 +81,7 @@ public partial class AsOfJoinTests
             """;
 
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, new object?[] { 1 });
     }
@@ -118,7 +118,7 @@ public partial class AsOfJoinTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Error1", "Commit1"], ["Error2", "Commit2"]);
@@ -150,7 +150,7 @@ public partial class AsOfJoinTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["A1", "B2"]);

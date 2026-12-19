@@ -13,7 +13,7 @@ public class ErrorMessageQualityTests : NegativeTestsBase
     public void EQ001_CountStar_ShouldCompile()
     {
         var vm = CompileQuery("SELECT Count(*) FROM #test.people()");
-        var table = TableMaterializationTestHelper.Materialize(vm.Run(TokenSource.Token));
+        var table = TableMaterializationTestHelper.Materialize(vm.RunTable(TokenSource.Token));
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [5L]);
     }
@@ -42,7 +42,7 @@ public class ErrorMessageQualityTests : NegativeTestsBase
     public void EQ004_StandardUnionWithoutColumnList_ShouldCompile()
     {
         var vm = CompileQuery("SELECT Name FROM #test.people() UNION SELECT Name FROM #test.people()");
-        var table = TableMaterializationTestHelper.Materialize(vm.Run(TokenSource.Token));
+        var table = TableMaterializationTestHelper.Materialize(vm.RunTable(TokenSource.Token));
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice"], ["Bob"], ["Charlie"], ["Diana"], ["Eve"]);
     }
@@ -51,7 +51,7 @@ public class ErrorMessageQualityTests : NegativeTestsBase
     public void EQ005_NotEqualOperator_IsSupported()
     {
         var vm = CompileQuery("SELECT Name FROM #test.people() WHERE Age != 25");
-        var table = TableMaterializationTestHelper.Materialize(vm.Run(TokenSource.Token));
+        var table = TableMaterializationTestHelper.Materialize(vm.RunTable(TokenSource.Token));
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Bob"], ["Charlie"], ["Diana"], ["Eve"]);
     }
@@ -86,7 +86,7 @@ public class ErrorMessageQualityTests : NegativeTestsBase
         var vm = CompileQuery(
             "SELECT ToUpper(City) AS UpperCity, Count(1) FROM #test.people() GROUP BY UpperCity ORDER BY UpperCity"
         );
-        var table = TableMaterializationTestHelper.Materialize(vm.Run(TokenSource.Token));
+        var table = TableMaterializationTestHelper.Materialize(vm.RunTable(TokenSource.Token));
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["BERLIN", 1L], ["LONDON", 2L], ["PARIS", 2L]);
     }

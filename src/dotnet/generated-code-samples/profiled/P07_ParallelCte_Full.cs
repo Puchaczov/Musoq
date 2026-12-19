@@ -104,7 +104,7 @@ ExecutionPlan [compiled]
         ForEach [q in qHashMatches]
           AppendShape [result <- ResultRow0(Name: p.Name, Name: q.Name)]
     PhaseBoundary [End:cte2]
-    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]
+    ReturnRows [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -127,7 +127,7 @@ namespace GeneratedSample_P07_ParallelCte_Full
     using Musoq.Schema.DataSources;
     using System.Linq;
 
-    public sealed class CompiledQuery : BaseOperations, ITableRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable, IProfiledRunnable
+    public sealed class CompiledQuery : BaseOperations, IRowRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable, IProfiledRunnable
     {
         private static readonly Column[] __columns_compiled_cte0_1 = new Column[]
         {
@@ -142,7 +142,9 @@ namespace GeneratedSample_P07_ParallelCte_Full
         public ILogger Logger { get; set; }
         public IReadOnlyList<ScriptParameterContract> ParameterContracts { get; } = Array.Empty<ScriptParameterContract>();
         public IReadOnlyList<ScriptParameterDefinition> ParameterDefinitions { get; } = Array.Empty<ScriptParameterDefinition>();
+        public ResultColumns ProfileColumns => ResultColumns;
         public ISchemaProvider Provider { get; set; }
+        public ResultColumns ResultColumns { get; } = new ResultColumns(__columns_compiled_result_2);
         public IReadOnlyDictionary<string, SourceExecutionPlan> SourceExecutionPlans { get; set; }
         public IReadOnlyDictionary<string, IReadOnlyList<SourceRuntimeSettingDescription>> SourceRuntimeSettingDescriptionsBySourceContextId { get; set; }
         public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> SourceRuntimeSettingsBySourceContextId { get; set; }
@@ -151,45 +153,46 @@ namespace GeneratedSample_P07_ParallelCte_Full
         public event DataSourceEventHandler DataSourceProgress;
         public event QueryPhaseEventHandler PhaseChanged;
         public event QueryProgressEventHandler QueryProgress;
-        public Table Run(CancellationToken token)
-        {
-            return QueryRows.DeferredTable<ResultRow0>("result", __columns_compiled_result_2, (queryToken) => ComputeRows_compiled_0(Provider, SourceRuntimeSettingsBySourceContextId, SourceExecutionPlans, Logger, queryToken), token);
-        }
-
-        public Table RunWithProfile(CancellationToken token, QueryProfileRecorder profileRecorder)
+        public IEnumerable<Row> RunWithProfile(QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
             ArgumentNullException.ThrowIfNull(profileRecorder);
-            return QueryRows.DeferredTable<ResultRow0>("result", __columns_compiled_result_2, (queryToken) => ComputeRows_compiled_0_Profiled(Provider, SourceRuntimeSettingsBySourceContextId, SourceExecutionPlans, Logger, queryToken, profileRecorder), token);
+            return ComputeRows_compiled_0_Profiled(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext, profileRecorder);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, CancellationToken token)
+        public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token))
+            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+        }
+
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        {
+            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
             {
                 yield return __musoqShapeRow;
             }
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0_Profiled(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, CancellationToken token, QueryProfileRecorder profileRecorder)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0_Profiled(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0_Profiled(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, profileRecorder))
+            foreach (var __musoqShapeRow in ProfiledOperatorEnumerable<ResultRow0>.Create(ComputeShapeRows_compiled_0_Profiled(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext, profileRecorder), profileRecorder, profileRecorder?.GetCurrentOperatorScopeDepth() ?? 0))
             {
                 yield return __musoqShapeRow;
             }
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, CancellationToken token)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
         {
-            QueryProgressEventHandler OnQueryProgress = QueryProgress;
-            var __musoqProgressContext = OnQueryProgress == null ? null : new QueryRunContext(token, queryProgress: OnQueryProgress, sender: this, queryId: "compiled");
-            Action<string, QueryPhase> OnPhaseChanged = this.OnPhaseChanged;
+            var token = queryContext.CancellationToken;
+            var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
+            Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
+            DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
+            QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
                 var _cteRowResults = new CteRowResults();
                 var _cteIndexResults = new CteIndexResults();
-                var __musoqExecutionState = ExecutionState.Capture(TypedParameters);
+                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
                 ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
-                var __musoqFinalShapeRows = new List<ResultRow0>();
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 List<Cte0Row0> __parallelCteLevel0Task0Result = null;
@@ -204,7 +207,6 @@ namespace GeneratedSample_P07_ParallelCte_Full
                 OnPhaseChanged("compiled:cte2", QueryPhase.Begin);
                 try
                 {
-                    __musoqFinalShapeRows.EnsureCapacity(_cteRowResults.Slot0.Count);
                     var qHash = _cteIndexResults.Slot0;
                     var __storedTable0Rows = _cteRowResults.Slot0;
                     for (int __storedTable0Index = 0; __storedTable0Index < __storedTable0Rows.Count; ++__storedTable0Index)
@@ -221,7 +223,7 @@ namespace GeneratedSample_P07_ParallelCte_Full
                             foreach (var q in qHashMatches)
                             {
                                 token.ThrowIfCancellationRequested();
-                                __musoqFinalShapeRows.Add(new ResultRow0(p.Name, q.Name));
+                                yield return new ResultRow0(p.Name, q.Name);
                             }
                         }
                     }
@@ -230,8 +232,6 @@ namespace GeneratedSample_P07_ParallelCte_Full
                 {
                     OnPhaseChanged("compiled:cte2", QueryPhase.End);
                 }
-
-                return __musoqFinalShapeRows;
             }
             finally
             {
@@ -246,37 +246,37 @@ namespace GeneratedSample_P07_ParallelCte_Full
             }
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0_Profiled(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, CancellationToken token, QueryProfileRecorder profileRecorder)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0_Profiled(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
-            var __profileScopeDepth = profileRecorder?.GetCurrentOperatorScopeDepth() ?? 0;
+            var token = queryContext.CancellationToken;
+            var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
+            Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
+            DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
+            QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                QueryProgressEventHandler OnQueryProgress = QueryProgress;
-                var __musoqProgressContext = OnQueryProgress == null ? null : new QueryRunContext(token, queryProgress: OnQueryProgress, sender: this, queryId: "compiled");
-                Action<string, QueryPhase> OnPhaseChanged = this.OnPhaseChanged;
+                var _cteRowResults = new CteRowResults();
+                var _cteIndexResults = new CteIndexResults();
+                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
+                ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+                var __op21Handle = profileRecorder?.GetOperatorHandle("op21", "PhaseBoundary") ?? OperatorProfileHandle.None;
+                var __op22Handle = profileRecorder?.GetOperatorHandle("op22", "PhaseBoundary") ?? OperatorProfileHandle.None;
+                var __op23Handle = profileRecorder?.GetOperatorHandle("op23", "ParallelBlock") ?? OperatorProfileHandle.None;
+                var __op47Handle = profileRecorder?.GetOperatorHandle("op47", "StoreTable") ?? OperatorProfileHandle.None;
+                var __op48Handle = profileRecorder?.GetOperatorHandle("op48", "PhaseBoundary") ?? OperatorProfileHandle.None;
+                var __op49Handle = profileRecorder?.GetOperatorHandle("op49", "PhaseBoundary") ?? OperatorProfileHandle.None;
+                var __op51Handle = profileRecorder?.GetOperatorHandle("op51", "LoadCteIndex") ?? OperatorProfileHandle.None;
+                var __op52Handle = profileRecorder?.GetOperatorHandle("op52", "ForEach") ?? OperatorProfileHandle.None;
+                var __op53Handle = profileRecorder?.GetOperatorHandle("op53", "HashProbe") ?? OperatorProfileHandle.None;
+                var __op54Handle = profileRecorder?.GetOperatorHandle("op54", "ForEach") ?? OperatorProfileHandle.None;
+                var __op55Handle = profileRecorder?.GetOperatorHandle("op55", "AppendShape") ?? OperatorProfileHandle.None;
+                var __op56Handle = profileRecorder?.GetOperatorHandle("op56", "PhaseBoundary") ?? OperatorProfileHandle.None;
+                long __op53InputRows = 0L;
+                long __op54InputRows = 0L;
+                long __op54OutputRows = 0L;
+                long __op55OutputRows = 0L;
                 try
                 {
-                    var _cteRowResults = new CteRowResults();
-                    var _cteIndexResults = new CteIndexResults();
-                    var __musoqExecutionState = ExecutionState.Capture(TypedParameters);
-                    ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
-                    var __musoqFinalShapeRows = new List<ResultRow0>();
-                    var __op21Handle = profileRecorder?.GetOperatorHandle("op21", "PhaseBoundary") ?? OperatorProfileHandle.None;
-                    var __op22Handle = profileRecorder?.GetOperatorHandle("op22", "PhaseBoundary") ?? OperatorProfileHandle.None;
-                    var __op23Handle = profileRecorder?.GetOperatorHandle("op23", "ParallelBlock") ?? OperatorProfileHandle.None;
-                    var __op47Handle = profileRecorder?.GetOperatorHandle("op47", "StoreTable") ?? OperatorProfileHandle.None;
-                    var __op48Handle = profileRecorder?.GetOperatorHandle("op48", "PhaseBoundary") ?? OperatorProfileHandle.None;
-                    var __op49Handle = profileRecorder?.GetOperatorHandle("op49", "PhaseBoundary") ?? OperatorProfileHandle.None;
-                    var __op51Handle = profileRecorder?.GetOperatorHandle("op51", "LoadCteIndex") ?? OperatorProfileHandle.None;
-                    var __op52Handle = profileRecorder?.GetOperatorHandle("op52", "ForEach") ?? OperatorProfileHandle.None;
-                    var __op53Handle = profileRecorder?.GetOperatorHandle("op53", "HashProbe") ?? OperatorProfileHandle.None;
-                    var __op54Handle = profileRecorder?.GetOperatorHandle("op54", "ForEach") ?? OperatorProfileHandle.None;
-                    var __op55Handle = profileRecorder?.GetOperatorHandle("op55", "AppendShape") ?? OperatorProfileHandle.None;
-                    var __op56Handle = profileRecorder?.GetOperatorHandle("op56", "PhaseBoundary") ?? OperatorProfileHandle.None;
-                    long __op53InputRows = 0L;
-                    long __op54InputRows = 0L;
-                    long __op54OutputRows = 0L;
-                    long __op55OutputRows = 0L;
                     var __op21Scope = profileRecorder?.BeginOperatorValue(__op21Handle) ?? OperatorProfileValueScope.None;
                     OnPhaseChanged("compiled", QueryPhase.Begin);
                     __op21Scope.Dispose();
@@ -317,7 +317,6 @@ namespace GeneratedSample_P07_ParallelCte_Full
                     __op49Scope.Dispose();
                     try
                     {
-                        __musoqFinalShapeRows.EnsureCapacity(_cteRowResults.Slot0.Count);
                         var __op51Scope = profileRecorder?.BeginOperatorValue(__op51Handle) ?? OperatorProfileValueScope.None;
                         var qHash = _cteIndexResults.Slot0;
                         __op51Scope.Dispose();
@@ -346,8 +345,8 @@ namespace GeneratedSample_P07_ParallelCte_Full
                                         token.ThrowIfCancellationRequested();
                                         __op54InputRows++;
                                         __op54OutputRows++;
-                                        __musoqFinalShapeRows.Add(new ResultRow0(p.Name, q.Name));
                                         __op55OutputRows += 1;
+                                        yield return new ResultRow0(p.Name, q.Name);
                                     }
                                 }
                             }
@@ -365,7 +364,9 @@ namespace GeneratedSample_P07_ParallelCte_Full
                         OnPhaseChanged("compiled:cte2", QueryPhase.End);
                         __op56Scope.Dispose();
                     }
-
+                }
+                finally
+                {
                     if (__op53InputRows > 0L)
                         profileRecorder?.AddOperatorInputRows(__op53Handle, __op53InputRows);
                     if (__op54InputRows > 0L)
@@ -374,24 +375,18 @@ namespace GeneratedSample_P07_ParallelCte_Full
                         profileRecorder?.AddOperatorOutputRows(__op54Handle, __op54OutputRows);
                     if (__op55OutputRows > 0L)
                         profileRecorder?.AddOperatorOutputRows(__op55Handle, __op55OutputRows);
-                    return __musoqFinalShapeRows;
+                }
+            }
+            finally
+            {
+                try
+                {
+                    __musoqProgressContext?.CompleteQueryProgress();
                 }
                 finally
                 {
-                    try
-                    {
-                        __musoqProgressContext?.CompleteQueryProgress();
-                    }
-                    finally
-                    {
-                        OnPhaseChanged("compiled", QueryPhase.End);
-                    }
+                    OnPhaseChanged("compiled", QueryPhase.End);
                 }
-            }
-            catch (Exception __profileException)when (profileRecorder != null && profileRecorder.RecordActiveOperatorException(__profileException, __profileScopeDepth))
-            {
-                profileRecorder.DisposeActiveOperatorScopes(__profileScopeDepth);
-                throw;
             }
         }
 

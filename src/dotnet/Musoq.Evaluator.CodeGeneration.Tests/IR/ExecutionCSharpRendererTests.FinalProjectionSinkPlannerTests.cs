@@ -21,7 +21,7 @@ public sealed partial class ExecutionCSharpRendererTests
 
         AssertAccepted(sinkPlan);
         Assert.AreEqual(QueryResultRowPathKind.DirectRows, sinkPlan.ResultMetadata.RowPathKind);
-        Assert.AreEqual(FinalResultSinkKind.TableRowsMaterialized, sinkPlan.ResultMetadata.FinalResultSinkKind);
+        Assert.AreEqual(FinalResultSinkKind.RowEnumerable, sinkPlan.ResultMetadata.FinalResultSinkKind);
         Assert.IsFalse(sinkPlan.ResultMetadata.RequiresComputeTableMethod);
         Assert.IsNull(sinkPlan.ProjectionLoop!.Predicate);
         Assert.AreEqual(0, sinkPlan.PostOperations.Count);

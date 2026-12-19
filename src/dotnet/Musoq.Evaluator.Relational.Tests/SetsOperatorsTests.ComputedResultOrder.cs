@@ -25,7 +25,7 @@ public partial class SetsOperatorsTests
             union all select b.N,b.M,$nums,b.M from values {(N:20,M:2)} b order by 0-X
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             table,
             ("A", typeof(int)),
@@ -55,7 +55,7 @@ public partial class SetsOperatorsTests
     {
         var sql = $"select N as X from values {{(N:1)}} a union all select M from values {{(M:2)}} b order by {order}";
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(table, [2], [1]);
     }
 
@@ -67,7 +67,7 @@ public partial class SetsOperatorsTests
             order by (X ?? 99) desc skip 1 take 3
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(table, [3], [2], [1]);
     }
 }

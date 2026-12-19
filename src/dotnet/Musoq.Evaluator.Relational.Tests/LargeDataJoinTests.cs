@@ -34,7 +34,7 @@ public class LargeDataJoinTests : MultiSchemaTestBase
             second,
             new CompilationOptions(useHashJoin: true)
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -63,7 +63,7 @@ public class LargeDataJoinTests : MultiSchemaTestBase
 
         var vm = CreateAndRunVirtualMachine(query, first, second, new CompilationOptions(useHashJoin: true));
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(size, table.Count);
     }
@@ -83,7 +83,7 @@ public class LargeDataJoinTests : MultiSchemaTestBase
 
         var vm = CreateAndRunVirtualMachine(query, first, second, new CompilationOptions(useHashJoin: true));
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(size, table.Count);
 
@@ -109,7 +109,7 @@ public class LargeDataJoinTests : MultiSchemaTestBase
 
         var vm = CreateAndRunVirtualMachine(query, first, second, new CompilationOptions(useHashJoin: true));
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(size, table.Count);
 

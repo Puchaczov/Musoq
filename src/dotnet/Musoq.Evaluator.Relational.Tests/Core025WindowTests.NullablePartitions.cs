@@ -22,7 +22,7 @@ public sealed partial class Core025WindowTests
             "select v.Bucket as Bucket,\r\n       v.Ordinal as Ordinal,\r\n       v.Score as Score,\r\n       Sum(v.Score) over (\r\n           partition by v.Bucket\r\n           order by v.Score asc\r\n       ) as RunningTotal\r\nfrom values {\r\n    (Bucket: 'N', Ordinal: 1, Score: 1),\r\n    (Bucket: 'N', Ordinal: 2, Score: 2),\r\n    (Bucket: 'N', Ordinal: 3, Score: 2),\r\n    (Bucket: null, Ordinal: 4, Score: 1),\r\n    (Bucket: null, Ordinal: 5, Score: 1),\r\n    (Bucket: null, Ordinal: 6, Score: 3)\r\n} v";
 
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(
             result,
             ("Bucket", typeof(System.String)),
@@ -57,7 +57,7 @@ public sealed partial class Core025WindowTests
             "select l.Name as LeftName,\r\n       r.Name as RightName,\r\n       Count(r.Name) over (partition by l.Id) as MatchCount\r\nfrom values {\r\n    (Id: 1, Name: 'A'),\r\n    (Id: 2, Name: 'B'),\r\n    (Id: 3, Name: 'C')\r\n} l\r\nleft join values {\r\n    (Id: 1, Name: 'A-1'),\r\n    (Id: 1, Name: 'A-2'),\r\n    (Id: 2, Name: 'B-1')\r\n} r\r\n    on l.Id = r.Id\r\nqualify MatchCount <> 1";
 
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(
             result,
             ("LeftName", typeof(System.String)),

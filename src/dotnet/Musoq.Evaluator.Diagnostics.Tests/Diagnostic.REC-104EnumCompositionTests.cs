@@ -85,7 +85,7 @@ public sealed class DiagnosticREC104EnumCompositionTests : GenericEntityTestBase
             foreach (var candidate in selectedCases)
             {
                 using var compiled = CreateAndRunVirtualMachine(candidate.Query, Rows, PeerRows);
-                using var table = compiled.Run(TestContext.CancellationToken);
+                using var table = compiled.RunTable(TestContext.CancellationToken);
                 Assert.IsTrue(
                     table.Columns.Any(column => column.EnumType?.DisplayName == typeof(REC104PrimaryStatus).FullName),
                     candidate.CaseId
@@ -105,7 +105,7 @@ public sealed class DiagnosticREC104EnumCompositionTests : GenericEntityTestBase
             "with states as (select e.OptionalStatus as Status from #schema.first() e) "
             + "select Status as Status from states";
         using var compiled = CreateAndRunVirtualMachine(query, Rows);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         var column = table.Columns.Single(static candidate => candidate.ColumnName == "Status");
         Assert.AreEqual(typeof(short), Nullable.GetUnderlyingType(column.ColumnType) ?? column.ColumnType);
@@ -117,7 +117,7 @@ public sealed class DiagnosticREC104EnumCompositionTests : GenericEntityTestBase
     private void AssertCompatible(string query)
     {
         using var compiled = CreateAndRunVirtualMachine(query, Rows, PeerRows);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.IsGreaterThan(0, table.Count, query);
         var enumColumns = table.Columns.Where(static column => column.EnumType != null).ToArray();
@@ -178,9 +178,9 @@ public sealed class DiagnosticREC104EnumCompositionTests : GenericEntityTestBase
     private void AssertRepeatedCompilation(string query)
     {
         using var first = CreateAndRunVirtualMachine(query, Rows, PeerRows);
-        using var firstTable = first.Run(TestContext.CancellationToken);
+        using var firstTable = first.RunTable(TestContext.CancellationToken);
         using var second = CreateAndRunVirtualMachine(query, PeerRows, Rows);
-        using var secondTable = second.Run(TestContext.CancellationToken);
+        using var secondTable = second.RunTable(TestContext.CancellationToken);
 
         Assert.IsGreaterThan(0, firstTable.Count);
         Assert.IsGreaterThan(0, secondTable.Count);

@@ -68,4 +68,9 @@
             <DependentUpon>SafeDataAccessTests.cs</DependentUpon>
         </Compile>
     </ItemGroup>
+    <ItemGroup>
+        <Using Include="Musoq.Testing" />
+        <Using Include="Musoq.Testing.Results" />
+        <ProjectReference Include="..\Musoq.Testing.Results\Musoq.Testing.Results.csproj" />
+    </ItemGroup>
 </Project>

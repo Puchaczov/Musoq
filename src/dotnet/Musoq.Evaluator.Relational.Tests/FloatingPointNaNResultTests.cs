@@ -17,7 +17,7 @@ public sealed class FloatingPointNaNResultTests : BasicEntityTestBase
             select 1 from v a where a.K <= all (select b.K from v b)
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(0, table.Count);
     }
@@ -30,7 +30,7 @@ public sealed class FloatingPointNaNResultTests : BasicEntityTestBase
             select a.K = any (select b.K from v b) as V from v a
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, new object?[] { true });
     }
@@ -45,7 +45,7 @@ public sealed class FloatingPointNaNResultTests : BasicEntityTestBase
         var sql = "with v as (select T::double as K from values { (T: 'NaN') } s) " + select;
 
         using var compiled = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(0, table.Count);
     }
@@ -58,7 +58,7 @@ public sealed class FloatingPointNaNResultTests : BasicEntityTestBase
             select 1 from v a full join v b on a.P = b.P and a.K = b.K
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1], [1]);
     }
@@ -71,7 +71,7 @@ public sealed class FloatingPointNaNResultTests : BasicEntityTestBase
             select 1 from v a asof join v b on a.K = b.K and a.P >= b.P
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(0, table.Count);
     }
@@ -87,7 +87,7 @@ public sealed class FloatingPointNaNResultTests : BasicEntityTestBase
                  from v a order by a.x
                 """;
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(
             table,
             ["NaN", false, true, false, true],
@@ -101,7 +101,7 @@ public sealed class FloatingPointNaNResultTests : BasicEntityTestBase
     {
         const string sql = ValuesCte + " select x::string as Label, Count(*) as N from v group by x order by x";
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Label", typeof(string)), ("N", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["NaN", 2L], ["1", 1L]);
     }
@@ -117,7 +117,7 @@ public sealed class FloatingPointNaNResultTests : BasicEntityTestBase
     {
         var sql = $"{ValuesCte}, u as ({operation}) select x as Value from u order by x";
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         var expected = new List<object?[]>();
         for (var i = 0; i < nans; i++)
             expected.Add([double.NaN]);

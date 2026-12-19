@@ -37,7 +37,7 @@ internal static class SemanticTemplateCache
                     or CompilationPurpose.ArtifactValidation
                     or CompilationPurpose.PortableArtifactPackaging
             && context.ExecutionTarget == ExecutionTargetIds.CSharpClr
-            && context.QueryResultMode == QueryResultMode.Table
+            && context.QueryResultMode == QueryResultMode.Rows
             && context.OutputType is null
             && !context.EmitPdb
             && context.InterpreterSourceCode is null

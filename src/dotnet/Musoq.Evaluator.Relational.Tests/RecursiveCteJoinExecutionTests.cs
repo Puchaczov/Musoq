@@ -47,7 +47,7 @@ public sealed class RecursiveCteJoinExecutionTests
         var provider = RecursiveGraphFixtures.CreateChainProvider();
         using var compiled = Compile(InnerJoinQuery, provider);
 
-        var table = TableMaterializationTestHelper.Materialize(compiled.Run());
+        var table = TableMaterializationTestHelper.Materialize(compiled.RunTable());
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 0], [2, 1], [3, 2]);
         Assert.AreEqual(1, provider.Recorder.Enumerated("roots"));
@@ -61,7 +61,7 @@ public sealed class RecursiveCteJoinExecutionTests
         var provider = RecursiveGraphFixtures.CreateEmptyRootsProvider();
         using var compiled = Compile(InnerJoinQuery, provider);
 
-        var table = TableMaterializationTestHelper.Materialize(compiled.Run());
+        var table = TableMaterializationTestHelper.Materialize(compiled.RunTable());
 
         Assert.IsEmpty(table);
         Assert.AreEqual(1, provider.Recorder.Enumerated("roots"));
@@ -86,7 +86,7 @@ public sealed class RecursiveCteJoinExecutionTests
         );
         using var compiled = Compile(InnerJoinQuery, provider);
 
-        var table = TableMaterializationTestHelper.Materialize(compiled.Run());
+        var table = TableMaterializationTestHelper.Materialize(compiled.RunTable());
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 0], [2, 1], [3, 2]);
         Assert.AreEqual(1, factoryCalls);
@@ -107,7 +107,7 @@ public sealed class RecursiveCteJoinExecutionTests
         using var compiled = Compile(InnerJoinQuery, provider);
 
         var exception = Assert.ThrowsExactly<QueryExecutionException>(() =>
-            TableMaterializationTestHelper.Materialize(compiled.Run())
+            TableMaterializationTestHelper.Materialize(compiled.RunTable())
         );
 
         var envelope = exception.Envelope ?? throw new AssertFailedException("Expected a datasource envelope.");
@@ -133,7 +133,7 @@ public sealed class RecursiveCteJoinExecutionTests
         using var compiled = Compile(InnerJoinQuery, provider);
 
         var exception = Assert.ThrowsExactly<QueryExecutionException>(() =>
-            TableMaterializationTestHelper.Materialize(compiled.Run())
+            TableMaterializationTestHelper.Materialize(compiled.RunTable())
         );
 
         var envelope = exception.Envelope ?? throw new AssertFailedException("Expected a datasource envelope.");
@@ -163,7 +163,7 @@ public sealed class RecursiveCteJoinExecutionTests
         );
 
         var exception = Assert.ThrowsExactly<RecursiveCteLimitExceededException>(() =>
-            TableMaterializationTestHelper.Materialize(compiled.Run())
+            TableMaterializationTestHelper.Materialize(compiled.RunTable())
         );
 
         Assert.AreEqual(DiagnosticCode.MQ7009_RecursiveCteSnapshotLimitExceeded, exception.Code);
@@ -188,7 +188,7 @@ public sealed class RecursiveCteJoinExecutionTests
         using var compiled = Compile(InnerJoinQuery, provider);
 
         Assert.ThrowsExactly<OperationCanceledException>(() =>
-            TableMaterializationTestHelper.Materialize(compiled.Run(cancellation.Token))
+            TableMaterializationTestHelper.Materialize(compiled.RunTable(cancellation.Token))
         );
 
         Assert.AreEqual(1, provider.Recorder.Enumerated("edges"));
@@ -216,7 +216,7 @@ public sealed class RecursiveCteJoinExecutionTests
         );
         using var compiled = Compile(InnerJoinQuery, provider);
 
-        var table = TableMaterializationTestHelper.Materialize(compiled.Run());
+        var table = TableMaterializationTestHelper.Materialize(compiled.RunTable());
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 0], [2, 1], [3, 2]);
         Assert.AreEqual(1, provider.Recorder.Enumerated("edges"));
@@ -229,7 +229,7 @@ public sealed class RecursiveCteJoinExecutionTests
         var provider = RecursiveGraphFixtures.CreateChainProvider();
         using var compiled = Compile(UncorrelatedCrossApplyQuery, provider);
 
-        var table = TableMaterializationTestHelper.Materialize(compiled.Run());
+        var table = TableMaterializationTestHelper.Materialize(compiled.RunTable());
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 0], [2, 1], [3, 2]);
         Assert.AreEqual(1, provider.Recorder.Created("edges"));
@@ -249,7 +249,7 @@ public sealed class RecursiveCteJoinExecutionTests
         var provider = RecursiveGraphFixtures.CreateEmptyEdgesProvider();
         using var compiled = Compile(query, provider);
 
-        var table = TableMaterializationTestHelper.Materialize(compiled.Run());
+        var table = TableMaterializationTestHelper.Materialize(compiled.RunTable());
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 0]);
         Assert.AreEqual(1, provider.Recorder.Created("edges"));
@@ -286,7 +286,7 @@ public sealed class RecursiveCteJoinExecutionTests
         );
         using var compiled = Compile(query, provider);
 
-        var table = TableMaterializationTestHelper.Materialize(compiled.Run());
+        var table = TableMaterializationTestHelper.Materialize(compiled.RunTable());
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 0], [2, 1], [3, 2]);
         Assert.AreEqual(1, provider.Recorder.Created("edges"));
@@ -315,7 +315,7 @@ public sealed class RecursiveCteJoinExecutionTests
         Assert.AreEqual(2, CountOccurrences(inspection.GeneratedCSharpCode, "_cteRowResults.Slot0"));
 
         using var compiled = Compile(query, RecursiveGraphFixtures.CreateChainProvider());
-        var table = TableMaterializationTestHelper.Materialize(compiled.Run());
+        var table = TableMaterializationTestHelper.Materialize(compiled.RunTable());
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1], [2], [3]);
     }
 
@@ -325,7 +325,7 @@ public sealed class RecursiveCteJoinExecutionTests
         var provider = RecursiveGraphFixtures.CreateChainProvider();
         using var compiled = Compile(CrossApplyQuery, provider);
 
-        var table = TableMaterializationTestHelper.Materialize(compiled.Run());
+        var table = TableMaterializationTestHelper.Materialize(compiled.RunTable());
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 0], [2, 1], [3, 2]);
         Assert.AreEqual(3, provider.Recorder.NeighborInvocations);
@@ -384,7 +384,7 @@ public sealed class RecursiveCteJoinExecutionTests
         );
         using var compiled = Compile(query, provider);
 
-        var table = TableMaterializationTestHelper.Materialize(compiled.Run());
+        var table = TableMaterializationTestHelper.Materialize(compiled.RunTable());
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [42]);
         Assert.AreEqual(0, provider.Recorder.Created("roots"));

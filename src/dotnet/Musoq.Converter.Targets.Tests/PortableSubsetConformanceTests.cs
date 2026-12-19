@@ -63,8 +63,7 @@ public sealed class PortableSubsetConformanceTests
 
     private static readonly CompilationOptions PortableOptions = new(
         parallelizationMode: ParallelizationMode.None,
-        useConstantFolding: false,
-        forceTableResultMaterialization: true
+        useConstantFolding: false
     );
 
     [TestMethod]
@@ -156,7 +155,7 @@ public sealed class PortableSubsetConformanceTests
         );
 
         var portableException = CaptureException(() => PortableSubsetInterpreter.Execute(portable, context));
-        var csharpException = CaptureException(() => csharp.Run());
+        var csharpException = CaptureException(() => csharp.RunTable());
 
         Assert.AreEqual(expectedExceptionType, portableException.GetBaseException().GetType());
         Assert.AreEqual(expectedExceptionType, csharpException.GetBaseException().GetType());
@@ -328,7 +327,7 @@ public sealed class PortableSubsetConformanceTests
                 parameter.Key,
                 ToClrParameter(parameter.Value)
             );
-        var csharpResult = csharp.Run();
+        var csharpResult = csharp.RunTable();
 
         Assert.AreEqual(csharpResult.Rows.Count, portableResult.Rows.Count);
         for (var rowIndex = 0; rowIndex < csharpResult.Rows.Count; rowIndex++)

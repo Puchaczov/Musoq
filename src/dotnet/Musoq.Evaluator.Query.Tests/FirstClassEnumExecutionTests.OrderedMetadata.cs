@@ -23,7 +23,7 @@ public sealed partial class FirstClassEnumExecutionTests
                     new EnumExecutionEntity(NativeJobStatus.Queued, NativeFileAccess.Read, null, null),
                 ]
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         var column = table.Columns.Single(column => column.ColumnName == "State");
         Assert.AreEqual(typeof(short), column.ColumnType);

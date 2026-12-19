@@ -49,7 +49,7 @@ public sealed class CsvDatasourceApiContractTests : CsvExampleTestBase
         compiled.DataSourceProgress += (_, args) => progress.Add(args);
         var profile = compiled.RunWithProfile(cancellation.Token);
 
-        Assert.AreEqual(0, profile.Result.Count);
+        Assert.AreEqual(0, System.Linq.Enumerable.Count(profile.Rows));
         Assert.AreEqual("csvProfile", resolver.Requests.Single().ProfileName);
         AssertStaticParameters(resolver.Requests.Single().Parameters, expectedPathArgument);
 
@@ -190,7 +190,7 @@ public sealed class CsvDatasourceApiContractTests : CsvExampleTestBase
             "path",
             path
         );
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(0, table.Count);
         Assert.AreEqual(0, recorder.GetTableCalls.Last().Parameters.Count);

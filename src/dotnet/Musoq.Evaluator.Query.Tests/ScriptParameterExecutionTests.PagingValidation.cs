@@ -49,7 +49,7 @@ public partial class ScriptParameterExecutionTests
             $"param(count: int = -1) select Key from #Parameterized.Items() {paging}",
             provider
         );
-        Assert.ThrowsExactly<PagingCountException>(() => _ = query.Run(TestContext.CancellationToken).Count);
+        Assert.ThrowsExactly<PagingCountException>(() => _ = query.RunTable(TestContext.CancellationToken).Count);
         Assert.AreEqual(0, provider.OpenCount);
     }
 
@@ -62,7 +62,7 @@ public partial class ScriptParameterExecutionTests
             provider
         );
         var exception = Assert.Throws<QueryExecutionException>(() =>
-            _ = query.Run(TestContext.CancellationToken).Count
+            _ = query.RunTable(TestContext.CancellationToken).Count
         );
         Assert.AreEqual(DiagnosticCode.MQ7003_RequiredScriptParameterMissing, exception.Envelope!.Code);
         Assert.AreEqual(0, provider.OpenCount);

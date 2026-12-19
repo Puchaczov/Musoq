@@ -21,7 +21,7 @@ public class CrossApplyMethodCallTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table);
@@ -39,7 +39,7 @@ public class CrossApplyMethodCallTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -72,7 +72,7 @@ public class CrossApplyMethodCallTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(string)), ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -96,7 +96,7 @@ public class CrossApplyMethodCallTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(string)), ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -117,7 +117,7 @@ public class CrossApplyMethodCallTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(string)), ("Value", typeof(char)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -136,7 +136,7 @@ public class CrossApplyMethodCallTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         var expectedWords = inputText.Split(' ').Skip(1).ToList();
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(string)));
@@ -159,7 +159,7 @@ public class CrossApplyMethodCallTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         var expectedWords = new[] { "ipsum", "dolor", "sit", "amet,", "consectetur", "adipiscing" };
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(string)));
@@ -182,7 +182,7 @@ public class CrossApplyMethodCallTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         var expectedWords = new[] { "consectetur", "adipiscing" };
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(string)));
@@ -205,7 +205,7 @@ public class CrossApplyMethodCallTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

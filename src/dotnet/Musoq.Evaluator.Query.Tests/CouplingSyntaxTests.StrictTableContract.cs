@@ -61,7 +61,7 @@ public partial class CouplingSyntaxTests
         const string query =
             "table Contract { NullableValue: int?, Id: System.Int32 }; couple test.Entities with table Contract as Rows; select r.NullableValue as Optional, r.Id as Id from Rows() r order by r.Id";
         using var compiled = CreateAndRunVirtualMachine(query, StrictContractRows());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(result, ("Optional", typeof(int?)), ("Id", typeof(int)));
         CollectionAssert.AreEqual(new object?[] { null, 7 }, result[0].ReadValues());
         CollectionAssert.AreEqual(new object?[] { 32, 8 }, result[1].ReadValues());
@@ -76,7 +76,7 @@ public partial class CouplingSyntaxTests
             + "select l.Name as Name, r.City as City, d.Id as Id from LeftPeople() l "
             + "inner join RightPeople() r on l.Id = r.Id inner join #test.Entities() d on d.Id = l.Id order by d.Id";
         using var compiled = CreateAndRunVirtualMachine(query, StrictContractRows());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         CollectionAssert.AreEqual(new object?[] { "Ada", "Gdansk", 7 }, result[0].ReadValues());
         CollectionAssert.AreEqual(new object?[] { "Mira", "Warsaw", 8 }, result[1].ReadValues());
     }
@@ -89,7 +89,7 @@ public partial class CouplingSyntaxTests
             + "with Picked as (select r.Name as Name, r.Id as Id from Rows() r where r.Id >= 7) "
             + "select p.Name as Name, Sum(p.Id) as Total from Picked p group by p.Name order by p.Name";
         using var compiled = CreateAndRunVirtualMachine(query, StrictContractRows());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(2, result.Count);
         Assert.AreEqual("Ada", result[0].ReadValues()[0]);
         Assert.AreEqual(7, Convert.ToInt32(result[0].ReadValues()[1]));
@@ -104,7 +104,7 @@ public partial class CouplingSyntaxTests
             "table Contract { Id: int }; couple test.Entities with table Contract as Rows; "
             + "select r.Id as Id from values { (Key: 7), (Key: 9) } l left outer join Rows() r on l.Key = r.Id order by l.Key";
         using var compiled = CreateAndRunVirtualMachine(query, StrictContractRows());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(result, ("Id", typeof(int?)));
         CollectionAssert.AreEqual(new object?[] { 7 }, result[0].ReadValues());
         CollectionAssert.AreEqual(new object?[] { null }, result[1].ReadValues());
@@ -145,7 +145,7 @@ public partial class CouplingSyntaxTests
         );
         Assert.IsTrue(build.Succeeded, string.Join(Environment.NewLine, build.Diagnostics));
         using var compiled = build.CompiledQuery!;
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(result, ("Name", typeof(string)), ("Id", typeof(int)));
         CollectionAssert.AreEqual(new object?[] { "Ada", 42 }, result[0].ReadValues());
         Assert.IsTrue(schema.SourceOpened);

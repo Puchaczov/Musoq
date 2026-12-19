@@ -21,7 +21,7 @@ public partial class NullInSetOperatorsTests
         const string missing = "select null as K from #A.Entities() e";
         var sql = nullFirst ? $"{missing} {operation} (K) {value}" : $"{value} {operation} (K) {missing}";
         using var query = CreateAndRunVirtualMachine(sql, SetNullSources());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("K", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [7], [null]);
@@ -36,7 +36,7 @@ public partial class NullInSetOperatorsTests
         const string missing = "select null as K from #A.Entities() e";
         var sql = nullFirst ? $"{missing} except (K) {value}" : $"{value} except (K) {missing}";
         using var query = CreateAndRunVirtualMachine(sql, SetNullSources());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("K", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [expected]);
@@ -51,7 +51,7 @@ public partial class NullInSetOperatorsTests
         const string missing = "select null as K from #A.Entities() e";
         var sql = nullFirst ? $"{missing} intersect (K) {value}" : $"{value} intersect (K) {missing}";
         using var query = CreateAndRunVirtualMachine(sql, SetNullSources());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("K", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table);
@@ -66,7 +66,7 @@ public partial class NullInSetOperatorsTests
     {
         var sql = $"select {expression} as K from #A.Entities() e union all (K) select null as K from #A.Entities() e";
         using var query = CreateAndRunVirtualMachine(sql, SetNullSources());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("K", type));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [expected], [null]);
@@ -88,7 +88,7 @@ public partial class NullInSetOperatorsTests
             $"select {first} as K from #A.Entities() e union all (K) "
             + $"select {second} as K from #A.Entities() e union all (K) select {third} as K from #A.Entities() e";
         using var query = CreateAndRunVirtualMachine(sql, SetNullSources());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("K", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, expected.Select(value => new[] { value }).ToArray());
@@ -105,7 +105,7 @@ public partial class NullInSetOperatorsTests
             "binary R { K: byte } "
             + (nullFirst ? $"{missing} union all (K) {value}" : $"{value} union all (K) {missing}");
         using var query = CreateAndRunVirtualMachine(sql, SetNullSources());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("K", typeof(byte?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [(byte)1], [null]);
@@ -118,7 +118,7 @@ public partial class NullInSetOperatorsTests
             "with q as (select null as K from #A.Entities() e union all (K) "
             + "select e.Id as Other from #A.Entities() e) select q.K from q";
         using var query = CreateAndRunVirtualMachine(sql, SetNullSources());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("K", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [7], [null]);

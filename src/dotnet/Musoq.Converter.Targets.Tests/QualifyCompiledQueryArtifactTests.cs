@@ -27,7 +27,7 @@ public sealed class QualifyCompiledQueryArtifactTests
         + "ORDER BY Position"
     );
 
-    private static readonly CompilationOptions Options = new(forceTableResultMaterialization: true);
+    private static readonly CompilationOptions Options = new();
     private readonly TestsLoggerResolver _loggerResolver = new();
 
     [TestMethod]
@@ -217,7 +217,7 @@ public sealed class QualifyCompiledQueryArtifactTests
 
     private static string ReadPage(CompiledQuery query)
     {
-        using var table = query.Run();
+        using var table = query.RunTable();
         return string.Join("|", table.Select(row => $"{row.ReadValue(0)}:{row.ReadValue(1)}"));
     }
 

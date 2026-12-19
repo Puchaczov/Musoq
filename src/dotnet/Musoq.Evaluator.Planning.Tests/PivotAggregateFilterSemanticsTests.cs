@@ -21,7 +21,7 @@ public class PivotAggregateFilterSemanticsTests : BasicEntityTestBase
             + "order by City"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateCountSources()).Run();
+        var table = CreateAndRunVirtualMachine(query, CreateCountSources()).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -53,7 +53,7 @@ public class PivotAggregateFilterSemanticsTests : BasicEntityTestBase
             + "order by City"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateFilteredMeasureSources()).Run();
+        var table = CreateAndRunVirtualMachine(query, CreateFilteredMeasureSources()).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,

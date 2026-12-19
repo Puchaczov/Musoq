@@ -173,7 +173,7 @@ public sealed class CompiledQueryBatchRepositoryTests
         }
     }
 
-    private sealed class EmptyRunnable : ITableRunnable
+    private sealed class EmptyRunnable : IRowRunnable
     {
         public ISchemaProvider Provider { get; set; } = new UnusedSchemaProvider();
 
@@ -200,10 +200,13 @@ public sealed class CompiledQueryBatchRepositoryTests
         public event DataSourceEventHandler? DataSourceProgress;
 #pragma warning restore CS0067
 
-        public Table Run(CancellationToken token)
+        public ResultColumns ResultColumns { get; } = new();
+
+        public IEnumerable<IReadOnlyRow> Stream(QueryRunContext context)
         {
+            var token = context.CancellationToken;
             token.ThrowIfCancellationRequested();
-            return new Table("empty", []);
+            return [];
         }
     }
 

@@ -24,7 +24,7 @@ public class CommonSubexpressionEliminationTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("Test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
     }
@@ -57,7 +57,7 @@ public class CommonSubexpressionEliminationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count);
         Assert.IsTrue(table.All(row => ((string)row.ReadValues()[0]).StartsWith('1')));
@@ -83,7 +83,7 @@ public class CommonSubexpressionEliminationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.IsTrue(
@@ -111,7 +111,7 @@ public class CommonSubexpressionEliminationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count, "Should have 2 rows passing the filter");
         Assert.IsTrue(table.Any(row => Convert.ToInt32(row.ReadValues()[0]) == 4), "Should contain Length = 4");
@@ -128,7 +128,7 @@ public class CommonSubexpressionEliminationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count, "Should have 2 rows with Name = 'Test'");
         Assert.IsTrue(table.All(row => (string)row.ReadValues()[0] == "Test"));
@@ -147,7 +147,7 @@ public class CommonSubexpressionEliminationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count, "Should have 3 rows matching ToUpper = 'TEST'");
         Assert.IsTrue(table.All(row => (string)row.ReadValues()[0] == "TEST"));
@@ -177,7 +177,7 @@ public class CommonSubexpressionEliminationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count, "Should have 3 rows");
         Assert.AreEqual(5, Convert.ToInt32(table[0].ReadValue(1)), "First row should have Length = 5");
@@ -201,7 +201,7 @@ public class CommonSubexpressionEliminationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count, "Should have 2 rows");
         Assert.IsTrue(
@@ -232,7 +232,7 @@ public class CommonSubexpressionEliminationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count, "Should have 2 rows");
         Assert.IsTrue(table.Any(row => (decimal)row.ReadValues()[0] == 120m));
@@ -262,7 +262,7 @@ public class CommonSubexpressionEliminationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count, "Should have 2 Polish cities");
         Assert.IsTrue(table.All(row => ((string)row.ReadValues()[0]).Contains("Poland")));
@@ -297,7 +297,7 @@ public class CommonSubexpressionEliminationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Poland", (string)table[0].ReadValue(0));
@@ -320,7 +320,7 @@ public class CommonSubexpressionEliminationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
 
@@ -360,7 +360,7 @@ public class CommonSubexpressionEliminationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.IsTrue(table.Any(row => (int?)row.ReadValues()[0] == 10));
@@ -390,7 +390,7 @@ public class CommonSubexpressionEliminationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.IsTrue(table.All(row => row.ReadValues()[0] == null));
@@ -423,7 +423,7 @@ public class CommonSubexpressionEliminationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.IsTrue(table.Any(row => (string)row.ReadValues()[0] == "Warsaw"));
@@ -446,7 +446,7 @@ public class CommonSubexpressionEliminationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
 
@@ -475,7 +475,7 @@ public class CommonSubexpressionEliminationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count);
         Assert.IsTrue(table.Any(row => (string)row.ReadValues()[0] == "Long"));
@@ -503,7 +503,7 @@ public class CommonSubexpressionEliminationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count);
 
@@ -538,7 +538,7 @@ public class CommonSubexpressionEliminationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count);
 
@@ -569,7 +569,7 @@ public class CommonSubexpressionEliminationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count);
 
@@ -603,7 +603,7 @@ public class CommonSubexpressionEliminationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.IsTrue(table.Any(row => (decimal)row.ReadValues()[0] == 101m && (decimal)row.ReadValues()[1] == 111m));

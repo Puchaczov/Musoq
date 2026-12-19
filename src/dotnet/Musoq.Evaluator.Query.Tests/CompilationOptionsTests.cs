@@ -26,13 +26,10 @@ public class CompilationOptionsTests
     }
 
     [TestMethod]
-    public void WithInstrumentationMode_WhenTableResultMaterializationIsForced_ShouldPreserveFlag()
+    public void WithInstrumentationMode_ShouldPreserveCteOptions()
     {
-        var options = new CompilationOptions()
-            .WithTableResultMaterialization()
-            .WithInstrumentationMode(QueryInstrumentationMode.Full);
+        var options = new CompilationOptions().WithInstrumentationMode(QueryInstrumentationMode.Full);
 
-        Assert.IsTrue(options.ForceTableResultMaterialization);
         Assert.AreEqual(QueryInstrumentationMode.Full, options.InstrumentationMode);
         Assert.IsTrue(options.UseCteParallelization);
         Assert.IsTrue(options.UseCteSidecarIndexes);
@@ -44,8 +41,7 @@ public class CompilationOptionsTests
         var limits = new RecursiveCteExecutionLimits(17, 123, 456);
         var options = new CompilationOptions()
             .WithRecursiveCteLimits(limits)
-            .WithInstrumentationMode(QueryInstrumentationMode.Full)
-            .WithTableResultMaterialization();
+            .WithInstrumentationMode(QueryInstrumentationMode.Full);
 
         Assert.AreSame(limits, options.RecursiveCteLimits);
         Assert.AreEqual(17, options.RecursiveCteLimits.MaxIterations);
@@ -66,11 +62,10 @@ public class CompilationOptionsTests
             useCteParallelization: false,
             useCteSidecarIndexes: false,
             instrumentationMode: QueryInstrumentationMode.SourceBoundaries,
-            maxDegreeOfParallelismOverride: 3,
-            forceTableResultMaterialization: false
+            maxDegreeOfParallelismOverride: 3
         ).WithRecursiveCteLimits(new(17, 123));
 
-        var clone = original.WithInstrumentationMode(QueryInstrumentationMode.Full).WithTableResultMaterialization();
+        var clone = original.WithInstrumentationMode(QueryInstrumentationMode.Full);
 
         Assert.AreEqual(original.ParallelizationMode, clone.ParallelizationMode);
         Assert.AreEqual(original.UseHashJoin, clone.UseHashJoin);
@@ -84,14 +79,13 @@ public class CompilationOptionsTests
         Assert.AreEqual(original.MaxDegreeOfParallelismOverride, clone.MaxDegreeOfParallelismOverride);
         Assert.AreSame(original.RecursiveCteLimits, clone.RecursiveCteLimits);
         Assert.AreEqual(QueryInstrumentationMode.Full, clone.InstrumentationMode);
-        Assert.IsTrue(clone.ForceTableResultMaterialization);
     }
 
     [TestMethod]
     public void CompilationOptionsFingerprint_ShouldBeStableAndSeparateBehavioralOptions()
     {
         var baseline = new CompilationOptions();
-        var equivalent = baseline.WithTableResultMaterialization(false);
+        var equivalent = baseline.WithInstrumentationMode(QueryInstrumentationMode.Disabled);
         var instrumented = baseline.WithInstrumentationMode(QueryInstrumentationMode.Full);
         var limited = baseline.WithRecursiveCteLimits(new(2, 3));
         var snapshotLimited = baseline.WithRecursiveCteLimits(new(1_000, 10_000_000, 3));

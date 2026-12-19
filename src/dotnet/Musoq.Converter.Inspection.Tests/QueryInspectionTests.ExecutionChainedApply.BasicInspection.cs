@@ -27,7 +27,7 @@ public partial class QueryInspectionTests
             CreateApplyCandidateSchemaProvider()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual("left", table[0].ReadValue(0));

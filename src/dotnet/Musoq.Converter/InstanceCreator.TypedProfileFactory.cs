@@ -26,17 +26,13 @@ public static partial class InstanceCreator
             CreateTypedProfileCompilationOptions(compilationOptions),
             additionalReferenceTypes,
             CreateExecutableBuildChain,
-            QueryResultMode.Table,
+            QueryResultMode.Rows,
             cancellationToken: cancellationToken
         );
 
         using var loadedRunnableType = LoadRunnableTypeWithLifetime(items);
         cancellationToken.ThrowIfCancellationRequested();
-        var product = CreateTypedBuildProduct(
-            items,
-            loadedRunnableType.RunnableType,
-            TypedQueryProfileMode.TableBacked
-        );
+        var product = CreateTypedBuildProduct(items, loadedRunnableType.RunnableType, TypedQueryProfileMode.Streaming);
         var factory = CreateTypedProfileRunnableFactory<TOut>(product, loggerResolver);
         cancellationToken.ThrowIfCancellationRequested();
         loadedRunnableType.RetainForTypeLifetime();

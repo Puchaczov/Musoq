@@ -22,7 +22,7 @@ public class TypedProfilingTests
     {
         var result = CreateProfileQuery<NameDto>().RunWithProfile(CancellationToken.None, CreatePeopleSource());
 
-        Assert.IsTrue(result.IsSourceExecutionComplete);
+        Assert.IsFalse(result.IsSourceExecutionComplete);
         Assert.Throws<InvalidOperationException>(() => _ = result.Profile);
 
         var rows = result.Rows.ToArray();
@@ -66,12 +66,12 @@ public class TypedProfilingTests
     {
         var result = CreateProfileQuery<NameDto>().RunWithProfile(CancellationToken.None, CreatePeopleSource());
 
-        Assert.IsTrue(result.IsSourceExecutionComplete);
+        Assert.IsFalse(result.IsSourceExecutionComplete);
         var rows = result.Rows.Take(1).ToArray();
 
         CollectionAssert.AreEqual(new[] { "Alice" }, rows.Select(static row => row.Name).ToArray());
         Assert.IsTrue(result.IsFinalized);
-        Assert.IsTrue(result.IsSourceExecutionComplete);
+        Assert.IsFalse(result.IsSourceExecutionComplete);
         Assert.IsFalse(result.IsComplete);
         Assert.IsNull(result.Exception);
         Assert.IsGreaterThan(0, result.Profile.Sources.Count);
@@ -82,7 +82,7 @@ public class TypedProfilingTests
     {
         var result = CreateProfileQuery<NameDto>().RunWithProfile(CancellationToken.None, CreatePeopleSource());
 
-        Assert.IsTrue(result.IsSourceExecutionComplete);
+        Assert.IsFalse(result.IsSourceExecutionComplete);
         using (var enumerator = result.Rows.GetEnumerator())
         {
             Assert.IsTrue(enumerator.MoveNext());
@@ -90,7 +90,7 @@ public class TypedProfilingTests
         }
 
         Assert.IsTrue(result.IsFinalized);
-        Assert.IsTrue(result.IsSourceExecutionComplete);
+        Assert.IsFalse(result.IsSourceExecutionComplete);
         Assert.IsFalse(result.IsComplete);
         Assert.IsNull(result.Exception);
         Assert.IsGreaterThan(0, result.Profile.Sources.Count);
@@ -101,12 +101,12 @@ public class TypedProfilingTests
     {
         var result = CreateProfileQuery<ThrowingDto>().RunWithProfile(CancellationToken.None, CreatePeopleSource());
 
-        Assert.IsTrue(result.IsSourceExecutionComplete);
+        Assert.IsFalse(result.IsSourceExecutionComplete);
         var exception = Assert.Throws<InvalidOperationException>(() => result.Rows.ToArray());
 
         Assert.AreEqual("Projection failed.", exception.Message);
         Assert.IsTrue(result.IsFinalized);
-        Assert.IsTrue(result.IsSourceExecutionComplete);
+        Assert.IsFalse(result.IsSourceExecutionComplete);
         Assert.IsFalse(result.IsComplete);
         Assert.AreSame(exception, result.Exception);
         Assert.IsGreaterThan(0, result.Profile.Sources.Count);
@@ -122,7 +122,7 @@ public class TypedProfilingTests
         );
 
         Assert.Throws<InvalidOperationException>(() =>
-            CreateProfileQuery<NameDto>().RunWithProfile(CancellationToken.None, source)
+            CreateProfileQuery<NameDto>().RunWithProfile(CancellationToken.None, source).Rows.ToArray()
         );
     }
 
@@ -148,11 +148,11 @@ public class TypedProfilingTests
         _ = query.RunWithProfile(CancellationToken.None, CreatePeopleSource()).Rows.ToArray();
 
         Assert.AreSame(runnableType, query.Diagnostics.RunnableType);
-        Assert.AreEqual(QueryResultMode.Table, diagnostics.ResultMode);
-        Assert.AreEqual(FinalResultSinkKind.TableRowsMaterialized, diagnostics.SelectedResultSinkKind);
+        Assert.AreEqual(QueryResultMode.Rows, diagnostics.ResultMode);
+        Assert.AreEqual(FinalResultSinkKind.RowEnumerable, diagnostics.SelectedResultSinkKind);
         Assert.AreEqual(QueryResultRowPathKind.DirectRows, diagnostics.RowPathKind);
         Assert.IsTrue(diagnostics.IsProfiled);
-        Assert.AreEqual(TypedQueryProfileMode.TableBacked, diagnostics.ProfileMode);
+        Assert.AreEqual(TypedQueryProfileMode.Streaming, diagnostics.ProfileMode);
     }
 
     [TestMethod]

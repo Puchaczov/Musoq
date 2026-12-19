@@ -29,7 +29,8 @@ public sealed partial class ExecutionCSharpRenderer
         ExecutionSourceScan sourceScan,
         string schemaVariableName,
         string infoTableName,
-        ExpressionSyntax[] arguments
+        ExpressionSyntax[] arguments,
+        bool asynchronous
     )
     {
         var declaredArgumentTypes = sourceScan
@@ -156,6 +157,7 @@ public sealed partial class ExecutionCSharpRenderer
                 CreateLocalDeclaration(SyntaxFactory.IdentifierName("var"), queryRowSourceName, queryInvocation)
             );
             var queryProgressRows = CreateProgressChunksExpression(
+                asynchronous,
                 queryRows,
                 carrierType,
                 sourceScan.Binding.RuntimeContextId
@@ -203,6 +205,7 @@ public sealed partial class ExecutionCSharpRenderer
                 SyntaxFactory.IdentifierName("Chunks")
             );
             var typedProgressRows = CreateProgressChunksExpression(
+                asynchronous,
                 typedRows,
                 CreateTypeSyntax(rowType),
                 sourceScan.Binding.RuntimeContextId
@@ -256,6 +259,7 @@ public sealed partial class ExecutionCSharpRenderer
             SyntaxFactory.IdentifierName("Chunks")
         );
         var progressRows = CreateProgressChunksExpression(
+            asynchronous,
             rows,
             CreateTypeSyntax(sourceType),
             sourceScan.Binding.RuntimeContextId
@@ -298,11 +302,21 @@ public sealed partial class ExecutionCSharpRenderer
     }
 
     private ExpressionSyntax CreateProgressChunksExpression(
-        ExpressionSyntax chunks,
+        bool asynchronous,
+        MemberAccessExpressionSyntax chunks,
         TypeSyntax elementType,
         string sourceContextId
     )
     {
+        if (asynchronous)
+            return SyntaxFactory.InvocationExpression(
+                SyntaxFactory.ParseExpression("QueryProgressRuntime.ReadChunksAsync"),
+                CreateArgumentList(
+                    chunks.Expression,
+                    SyntaxFactory.IdentifierName("queryContext"),
+                    CreateStringLiteral(sourceContextId)
+                )
+            );
         var queryContext = SyntaxFactory.IdentifierName("__musoqProgressContext");
         var wrapMethod = SyntaxFactory.MemberAccessExpression(
             SyntaxKind.SimpleMemberAccessExpression,

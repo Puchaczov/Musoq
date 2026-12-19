@@ -22,7 +22,7 @@ public partial class QueryInspectionTests
             CreateApplyCandidateSchemaProvider()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
         var columns = table.Columns.ToArray();
 
         Assert.HasCount(3, columns);
@@ -49,7 +49,7 @@ public partial class QueryInspectionTests
             CreateApplyCandidateSchemaProvider()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(5, table.Count);
         Assert.AreEqual("left", table[0].ReadValue(0));
@@ -77,7 +77,7 @@ public partial class QueryInspectionTests
             CreateApplyCandidateSchemaProvider()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("left", table[0].ReadValue(0));
@@ -93,7 +93,7 @@ public partial class QueryInspectionTests
             CreateApplyCandidateSchemaProvider()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("left", table[0].ReadValue(0));
@@ -112,7 +112,7 @@ public partial class QueryInspectionTests
             CreateApplyCandidateSchemaProvider()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         var columns = table.Columns.ToArray();
         Assert.HasCount(1, columns);

@@ -43,7 +43,7 @@ ExecutionPlan [compiled]
     ChunkedForEach [e in eRows]
       If [(OverlapsDuration(e.Started, e.Elapsed, e.WindowStart, e.WindowEnd, 223338299450) = TRUE)]
         AppendShape [result <- ResultRow0(EventId: e.Id)]
-    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]
+    ReturnRows [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -64,7 +64,7 @@ namespace GeneratedSample_B34_TemporalDuration_BenchmarkTable
     using Musoq.Schema.DataSources;
     using System.Linq;
 
-    public sealed class CompiledQuery : BaseOperations, ITableRunnable, IContextTableRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable
+    public sealed class CompiledQuery : BaseOperations, IRowRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable, IAsyncStreamRunnable<IReadOnlyRow>
     {
         private static readonly IReadOnlyCollection<ISchemaColumn> __schemaColumns_compiled_e_0 = Array.AsReadOnly(new ISchemaColumn[] { new Column("Id", typeof(int), 0), new Column("Started", typeof(DateTimeOffset), 1), new Column("Elapsed", typeof(TimeSpan), 2), new Column("WindowStart", typeof(DateTimeOffset), 3), new Column("WindowEnd", typeof(DateTimeOffset), 4) });
         private static readonly Column[] __columns_compiled_result_1 = new Column[]
@@ -79,19 +79,66 @@ namespace GeneratedSample_B34_TemporalDuration_BenchmarkTable
         public TypedParameterSnapshot TypedParameters { get; set; } = TypedParameterSnapshot.Empty;
         public IReadOnlyList<ScriptParameterDefinition> ParameterDefinitions { get; } = Array.Empty<ScriptParameterDefinition>();
         public IReadOnlyList<ScriptParameterContract> ParameterContracts { get; } = Array.Empty<ScriptParameterContract>();
+        public ResultColumns ResultColumns { get; } = new ResultColumns(__columns_compiled_result_1);
 
         public event QueryPhaseEventHandler PhaseChanged;
         public event DataSourceEventHandler DataSourceProgress;
         public event QueryProgressEventHandler QueryProgress;
-        public Table Run(CancellationToken token)
+        public async IAsyncEnumerable<IReadOnlyRow> StreamAsync(QueryRunContext queryContext)
         {
-            var queryContext = new QueryRunContext(token, TypedParameters, PhaseChanged, DataSourceProgress, this, queryId: "compiled", provider: Provider, sourceRuntimeSettingsBySourceContextId: SourceRuntimeSettingsBySourceContextId, sourceRuntimeSettingDescriptionsBySourceContextId: SourceRuntimeSettingDescriptionsBySourceContextId, sourceExecutionPlans: SourceExecutionPlans, logger: Logger, queryProgress: QueryProgress);
-            return QueryRows.DeferredTable<ResultRow0>("result", __columns_compiled_result_1, (queryToken) => ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext), queryContext.CancellationToken);
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
+            var token = queryContext.CancellationToken;
+            var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
+            Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
+            DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
+            QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
+            var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
+            ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+            try
+            {
+                OnPhaseChanged("compiled", QueryPhase.Begin);
+                OnPhaseChanged("compiled", QueryPhase.From);
+                var __eSchema = provider.GetSchema("#bench");
+                var eRowsSource = SourceInvocation<Musoq.Benchmarks.Scenarios.TemporalObservation>.Open(__eSchema, "events", new SourceExecutionContext("e:1", sourceExecutionPlans["e:1"], token, __schemaColumns_compiled_e_0, sourceRuntimeSettingsBySourceContextId["e:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["e:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
+                var eRows = QueryProgressRuntime.ReadChunksAsync(eRowsSource, queryContext, "e:1");
+                OnPhaseChanged("compiled", QueryPhase.Where);
+                OnPhaseChanged("compiled", QueryPhase.Select);
+                await foreach (var eChunk in eRows.ConfigureAwait(false))
+                {
+                    for (int eIndex = 0, eIndexCount = eChunk.Count; eIndex < eIndexCount; ++eIndex)
+                    {
+                        if ((eIndex & 1023) == 0)
+                        {
+                            token.ThrowIfCancellationRequested();
+                        }
+
+                        var e = eChunk[eIndex];
+                        if (((Operators.SqlCompare<bool?, bool>((bool?)Musoq.Runtime.Helpers.IntervalOperations.OverlapsDuration(e.Started, e.Elapsed, e.WindowStart, e.WindowEnd, 223338299450L), true, (bool? __sqlLeft, bool __sqlRight) => (__sqlLeft == __sqlRight)))) == true)
+                        {
+                            yield return new ResultRow0(e.Id);
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                try
+                {
+                    __musoqProgressContext?.CompleteQueryProgress();
+                }
+                finally
+                {
+                    OnPhaseChanged("compiled", QueryPhase.End);
+                }
+            }
         }
 
-        public Table Run(QueryRunContext queryContext)
+        public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return QueryRows.DeferredTable<ResultRow0>("result", __columns_compiled_result_1, (queryToken) => ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext), queryContext.CancellationToken);
+            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
         }
 
         private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
@@ -111,7 +158,7 @@ namespace GeneratedSample_B34_TemporalDuration_BenchmarkTable
             var __musoqTableSourceRows = eRows;
             OnPhaseChanged("compiled", QueryPhase.Where);
             OnPhaseChanged("compiled", QueryPhase.Select);
-            return new QueryTableEnumerable<ResultRow0>((_) => TableProjectionRows.ProjectRowsSerial<Musoq.Benchmarks.Scenarios.TemporalObservation, ResultRow0>(__musoqTableSourceRows, (e) => ((Operators.SqlCompare<bool?, bool>((bool?)Musoq.Runtime.Helpers.IntervalOperations.OverlapsDuration(e.Started, e.Elapsed, e.WindowStart, e.WindowEnd, 223338299450L), true, (bool? __sqlLeft, bool __sqlRight) => (__sqlLeft == __sqlRight)))) == true, (e) => new ResultRow0(e.Id), token), token, onCompleted: () =>
+            return new QueryEnumerable<ResultRow0>((_) => TableProjectionRows.ProjectRowsSerial<Musoq.Benchmarks.Scenarios.TemporalObservation, ResultRow0>(__musoqTableSourceRows, (e) => ((Operators.SqlCompare<bool?, bool>((bool?)Musoq.Runtime.Helpers.IntervalOperations.OverlapsDuration(e.Started, e.Elapsed, e.WindowStart, e.WindowEnd, 223338299450L), true, (bool? __sqlLeft, bool __sqlRight) => (__sqlLeft == __sqlRight)))) == true, (e) => new ResultRow0(e.Id), token), token, onCompleted: () =>
             {
                 try
                 {

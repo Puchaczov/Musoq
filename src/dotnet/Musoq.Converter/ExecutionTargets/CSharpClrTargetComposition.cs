@@ -47,9 +47,6 @@ internal static class CSharpClrTargetComposition
             ScriptParameterDefinitions = compilerState.ScriptParameterDefinitions,
             ScriptVariableDefinitions = compilerState.ScriptVariableDefinitions,
             ReferenceAssemblies = compilerState.ReferenceAssemblies,
-            EnableContextualExecution =
-                context.Options.Values.TryGetValue("EnableContextualExecution", out var contextualExecution)
-                && string.Equals(contextualExecution, "true", StringComparison.OrdinalIgnoreCase),
         };
         context.CancellationToken.ThrowIfCancellationRequested();
         return inputs;
@@ -113,7 +110,7 @@ internal static class CSharpClrTargetComposition
             binaryBlobs: CreateBinaryBlobs(context.ExecutableArtifact, context.CancellationToken),
             entrypoints:
             [
-                new TargetRuntimeEntrypoint("CompiledQuery", TargetRuntimeEntrypointKind.TableQuery, runnableTypeName),
+                new TargetRuntimeEntrypoint("CompiledQuery", TargetRuntimeEntrypointKind.RowQuery, runnableTypeName),
             ],
             hostAbiInventory: context.RuntimeContract is null
                 ? TargetHostAbiInventory.Empty

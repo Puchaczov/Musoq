@@ -21,7 +21,7 @@ public partial class AsOfJoinTests
             ["#B"] = [new BasicEntity { Country = "A" }, new BasicEntity { Country = "B" }],
         };
         using var query = CreateAndRunVirtualMachine(sql, sources);
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, new object?[] { "B" });
     }
@@ -33,7 +33,7 @@ public partial class AsOfJoinTests
             "select b.V from values { (K:1) } a asof join values { (K:1,V:'1'),(K:1,V:'2') } b"
             + " on a.K >= b.K tie break by ToInt32(b.V) desc";
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, new object?[] { "2" });
     }
@@ -50,7 +50,7 @@ public partial class AsOfJoinTests
             ["#B"] = [new BasicEntity { Country = "A" }],
         };
         using var query = CreateAndRunVirtualMachine(sql, sources);
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, new object?[] { "A" });
     }
@@ -67,7 +67,7 @@ public partial class AsOfJoinTests
             """;
 
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, new object?[] { expected });
     }
@@ -83,7 +83,7 @@ public partial class AsOfJoinTests
             + "tie break by b.Name asc"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateTieBreakSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateTieBreakSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["A1", "B-Alpha"]);
@@ -100,7 +100,7 @@ public partial class AsOfJoinTests
             + "tie break by b.Name desc"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateTieBreakSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateTieBreakSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["A1", "B-Zulu"]);
@@ -139,7 +139,7 @@ public partial class AsOfJoinTests
             },
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["A1", "B-Value"]);
@@ -172,7 +172,7 @@ public partial class AsOfJoinTests
             },
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["A1", "B-Zulu"], new object?[] { "A2", null });
@@ -188,7 +188,7 @@ public partial class AsOfJoinTests
             + "asof join #B.entities() b on a.Population >= b.Population"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateTieBreakSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateTieBreakSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["A1", "B-Zulu"]);

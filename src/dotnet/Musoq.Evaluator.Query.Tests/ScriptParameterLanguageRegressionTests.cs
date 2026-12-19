@@ -36,7 +36,7 @@ public partial class ScriptParameterLanguageRegressionTests : BasicEntityTestBas
             "Warsaw"
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Alice", table[0].ReadValue(0));
@@ -67,7 +67,7 @@ public partial class ScriptParameterLanguageRegressionTests : BasicEntityTestBas
             "?"
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Alice?", table[0].ReadValue(0));
@@ -99,7 +99,7 @@ public partial class ScriptParameterLanguageRegressionTests : BasicEntityTestBas
             2
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("PL-group", table[0].ReadValue(0));
@@ -137,7 +137,7 @@ public partial class ScriptParameterLanguageRegressionTests : BasicEntityTestBas
             2
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("PL-country", table[0].ReadValue(0));
@@ -191,7 +191,7 @@ public partial class ScriptParameterLanguageRegressionTests : BasicEntityTestBas
             "Warsaw"
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("Alice", table[0].ReadValue(0));
@@ -223,7 +223,7 @@ public partial class ScriptParameterLanguageRegressionTests : BasicEntityTestBas
             "PL"
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Cara", table[0].ReadValue(0));
@@ -253,7 +253,7 @@ public partial class ScriptParameterLanguageRegressionTests : BasicEntityTestBas
             "large"
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(4, table.Count);
         Assert.AreEqual("large", table.Single(row => (string)row.ReadValues()[0] == "Alice").ReadValues()[1]);
@@ -285,7 +285,7 @@ public partial class ScriptParameterLanguageRegressionTests : BasicEntityTestBas
             "Berlin"
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("Alice", table[0].ReadValue(0));
@@ -310,7 +310,7 @@ public partial class ScriptParameterLanguageRegressionTests : BasicEntityTestBas
             new[] { 1, 3 }
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Alice"], ["Cara"]);
@@ -334,7 +334,7 @@ public partial class ScriptParameterLanguageRegressionTests : BasicEntityTestBas
             new List<int> { 2, 4 }
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Bob"], ["Dora"]);
@@ -357,7 +357,7 @@ public partial class ScriptParameterLanguageRegressionTests : BasicEntityTestBas
             Array.AsReadOnly(new[] { 3 })
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Cara"]);
@@ -381,7 +381,7 @@ public partial class ScriptParameterLanguageRegressionTests : BasicEntityTestBas
             new[] { "Warsaw", "Paris" }
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Alice"], ["Dora"]);
@@ -405,7 +405,7 @@ public partial class ScriptParameterLanguageRegressionTests : BasicEntityTestBas
             new[] { 1, 3 }
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Bob"], ["Dora"]);
@@ -440,7 +440,7 @@ public partial class ScriptParameterLanguageRegressionTests : BasicEntityTestBas
             "-window"
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual(1, RowNumberFor(table, "Alice"));

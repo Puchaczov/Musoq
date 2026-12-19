@@ -17,7 +17,7 @@ public partial class SubqueryTests
             + "            FROM #A.entities() a"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("HasMatch", typeof(bool)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["WARSAW", true], ["BERLIN", false], ["PARIS", true]);
 
@@ -54,7 +54,7 @@ public partial class SubqueryTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreateScalarSources(), options)
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("HasMatch", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["BERLIN", "N"], ["PARIS", "Y"], ["WARSAW", "Y"]);
     }

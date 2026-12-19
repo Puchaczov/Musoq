@@ -31,7 +31,7 @@ public sealed class DiagnosticTable035TableSourceContractTests : BasicEntityTest
         };
         var provider = new ReadModifiersSchemaProvider(rows);
 
-        var table = CreateAndRunVirtualMachine(query, schemaProvider: provider).Run();
+        var table = CreateAndRunVirtualMachine(query, schemaProvider: provider).RunTable();
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Name", 12.50m, "payload", "plain"]);
 

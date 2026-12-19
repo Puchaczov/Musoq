@@ -184,7 +184,7 @@ public sealed partial class CSharpRenderer
     {
         var resultInfo = output.Result;
         metadata = new QueryMethodRenderMetadata(
-            FinalResultSinkKind.TableRowsMaterialized,
+            FinalResultSinkKind.RowEnumerable,
             QueryResultRowPathKind.DirectRows,
             false
         );
@@ -267,7 +267,7 @@ public sealed partial class CSharpRenderer
         TableViaRowsResultInfoResolver.TryResolveRenderPlan(plan, out var renderPlan);
         var output = renderPlan.FinalSinkPlans.TypedOutput;
         metadata = new QueryMethodRenderMetadata(
-            FinalResultSinkKind.TableRowsMaterialized,
+            FinalResultSinkKind.RowEnumerable,
             QueryResultRowPathKind.DirectRows,
             false
         );
@@ -460,7 +460,7 @@ public sealed partial class CSharpRenderer
         return SyntaxFactory
             .ObjectCreationExpression(
                 SyntaxFactory
-                    .GenericName("QueryTableEnumerable")
+                    .GenericName("QueryEnumerable")
                     .WithTypeArgumentList(
                         SyntaxFactory.TypeArgumentList(
                             SyntaxFactory.SingletonSeparatedList<TypeSyntax>(SyntaxFactory.ParseTypeName(rowTypeName))

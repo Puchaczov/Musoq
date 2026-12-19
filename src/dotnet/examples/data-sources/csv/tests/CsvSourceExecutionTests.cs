@@ -13,7 +13,7 @@ public sealed class CsvSourceExecutionTests : CsvExampleTestBase
             "table Shape { Name: string }; couple #csv.file with table Shape as Rows; select Name from Rows()"
         );
         compiled.DataSourceProgress += (_, args) => events.Add(args);
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
         Assert.AreEqual(0, table.ToArray().Length);
         CollectionAssert.AreEqual(
             new[] { DataSourcePhase.Begin, DataSourcePhase.RowsKnown, DataSourcePhase.End },
@@ -31,7 +31,7 @@ public sealed class CsvSourceExecutionTests : CsvExampleTestBase
                 "table Shape { Name: string, Amount: decimal? }; couple #csv.file with table Shape as Rows;"
                 + $"select Name, Amount from Rows({SqlString(path)}, true) where Amount < 1 order by Name";
             using var compiled = Compile(query);
-            using var table = compiled.Run();
+            using var table = compiled.RunTable();
             Assert.AreEqual(typeof(string), table.Columns.ElementAt(0).ColumnType);
             Assert.AreEqual(typeof(decimal?), table.Columns.ElementAt(1).ColumnType);
             CollectionAssert.AreEqual(

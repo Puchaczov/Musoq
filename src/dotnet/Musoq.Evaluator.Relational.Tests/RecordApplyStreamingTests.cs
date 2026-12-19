@@ -31,7 +31,7 @@ public sealed class RecordApplyStreamingTests : GenericEntityTestBase
             parents
         );
         trace.Clear();
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(result, [0, 0], [1, 1], [null, null]);
         string[] expected = streaming
             ? ["yield0", "read0", "yield1", "read1", "dispose"]
@@ -88,7 +88,7 @@ public sealed class RecordApplyStreamingTests : GenericEntityTestBase
             new[] { new Parent { Children = marked } }
         );
         trace.Clear();
-        Assert.Throws<OperationCanceledException>(() => _ = query.Run(cancellation.Token).Count);
+        Assert.Throws<OperationCanceledException>(() => _ = query.RunTable(cancellation.Token).Count);
         CollectionAssert.AreEqual(new[] { "yield0", "dispose" }, trace);
     }
 

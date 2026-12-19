@@ -25,7 +25,7 @@ public partial class DescColumnNestedPropertyTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm1 = CreateAndRunVirtualMachine(query1, sources);
-        var table1 = vm1.Run(TestContext.CancellationToken);
+        var table1 = vm1.RunTable(TestContext.CancellationToken);
 
         var topLevelColumns = table1.Select(row => (string)row.ReadValue(0)).ToList();
         Assert.IsTrue(
@@ -35,7 +35,7 @@ public partial class DescColumnNestedPropertyTests
 
         var query2 = "desc #A.entities() column Self";
         var vm2 = CreateAndRunVirtualMachine(query2, sources);
-        var table2 = vm2.Run(TestContext.CancellationToken);
+        var table2 = vm2.RunTable(TestContext.CancellationToken);
 
         var selfProperties = table2.Select(row => (string)row.ReadValue(0)).ToList();
         Assert.IsTrue(
@@ -49,7 +49,7 @@ public partial class DescColumnNestedPropertyTests
 
         var query3 = "desc #A.entities() column Self.Children";
         var vm3 = CreateAndRunVirtualMachine(query3, sources);
-        var table3 = vm3.Run(TestContext.CancellationToken);
+        var table3 = vm3.RunTable(TestContext.CancellationToken);
 
         var childrenProperties = table3.Select(row => (string)row.ReadValue(0)).ToList();
         Assert.IsTrue(
@@ -73,7 +73,7 @@ public partial class DescColumnNestedPropertyTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         var properties = table.Select(row => (string)row.ReadValue(0)).ToList();
 
@@ -95,7 +95,7 @@ public partial class DescColumnNestedPropertyTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         var properties = table.Select(row => (string)row.ReadValue(0)).ToList();
 
@@ -141,12 +141,12 @@ public partial class DescColumnNestedPropertyTests
 
         var query1 = "desc #A.entities() column Self.Other.Children";
         var vm1 = CreateAndRunVirtualMachine(query1, sources);
-        var table1 = vm1.Run(TestContext.CancellationToken);
+        var table1 = vm1.RunTable(TestContext.CancellationToken);
         Assert.IsGreaterThan(0, table1.Count, "Should describe array at end of chain");
 
         var query2 = "desc #A.entities() column Self.Other";
         var vm2 = CreateAndRunVirtualMachine(query2, sources);
-        var table2 = vm2.Run(TestContext.CancellationToken);
+        var table2 = vm2.RunTable(TestContext.CancellationToken);
         Assert.IsGreaterThan(0, table2.Count, "Should describe complex object for exploration");
 
         var properties = table2.Select(row => (string)row.ReadValue(0)).ToList();
@@ -158,14 +158,14 @@ public partial class DescColumnNestedPropertyTests
         var query3 = "desc #A.entities() column Id.Something";
         var vm3 = CreateAndRunVirtualMachine(query3, sources);
         Assert.Throws<UnknownColumnOrAliasException>(
-            () => _ = vm3.Run(TestContext.CancellationToken).Count,
+            () => _ = vm3.RunTable(TestContext.CancellationToken).Count,
             "Cannot navigate through primitive types to non-existent properties"
         );
 
         var query4 = "desc #A.entities() column Self.Id";
         var vm4 = CreateAndRunVirtualMachine(query4, sources);
         Assert.Throws<ColumnMustBeAnArrayOrImplementIEnumerableException>(
-            () => _ = vm4.Run(TestContext.CancellationToken).Count,
+            () => _ = vm4.RunTable(TestContext.CancellationToken).Count,
             "Cannot describe primitive type as final property"
         );
     }
@@ -181,14 +181,14 @@ public partial class DescColumnNestedPropertyTests
         var query1 = "desc #A.entities() column Name";
         var vm1 = CreateAndRunVirtualMachine(query1, sources);
         Assert.Throws<ColumnMustBeAnArrayOrImplementIEnumerableException>(
-            () => _ = vm1.Run(TestContext.CancellationToken).Count,
+            () => _ = vm1.RunTable(TestContext.CancellationToken).Count,
             "String properties cannot be described"
         );
 
         var query2 = "desc #A.entities() column Id";
         var vm2 = CreateAndRunVirtualMachine(query2, sources);
         Assert.Throws<ColumnMustBeAnArrayOrImplementIEnumerableException>(
-            () => _ = vm2.Run(TestContext.CancellationToken).Count,
+            () => _ = vm2.RunTable(TestContext.CancellationToken).Count,
             "Primitive properties cannot be described"
         );
     }

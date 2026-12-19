@@ -55,7 +55,7 @@ ExecutionPlan [compiled]
       ForEach [i in iRows]
         AppendShape [result <- ResultRow0(Id: rId, Item: i.Value, Work: stableWork)]
     PhaseBoundary [End:cte0]
-    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]
+    ReturnRows [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -76,7 +76,7 @@ namespace GeneratedSample_B13_ApplyInvariant_BenchmarkTable
     using Musoq.Schema.DataSources;
     using System.Linq;
 
-    public sealed class CompiledQuery : BaseOperations, ITableRunnable, IContextTableRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable
+    public sealed class CompiledQuery : BaseOperations, IRowRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable
     {
         private static readonly IReadOnlyCollection<ISchemaColumn> __schemaColumns_compiled_r_0 = Array.AsReadOnly(new ISchemaColumn[] { new Column("Id", typeof(int), 0), new Column("Text", typeof(string), 1), new Column("Items", typeof(int[]), 2) });
         private static readonly Column[] __columns_compiled_result_1 = new Column[]
@@ -93,19 +93,14 @@ namespace GeneratedSample_B13_ApplyInvariant_BenchmarkTable
         public TypedParameterSnapshot TypedParameters { get; set; } = TypedParameterSnapshot.Empty;
         public IReadOnlyList<ScriptParameterDefinition> ParameterDefinitions { get; } = Array.Empty<ScriptParameterDefinition>();
         public IReadOnlyList<ScriptParameterContract> ParameterContracts { get; } = Array.Empty<ScriptParameterContract>();
+        public ResultColumns ResultColumns { get; } = new ResultColumns(__columns_compiled_result_1);
 
         public event QueryPhaseEventHandler PhaseChanged;
         public event DataSourceEventHandler DataSourceProgress;
         public event QueryProgressEventHandler QueryProgress;
-        public Table Run(CancellationToken token)
+        public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            var queryContext = new QueryRunContext(token, TypedParameters, PhaseChanged, DataSourceProgress, this, queryId: "compiled", provider: Provider, sourceRuntimeSettingsBySourceContextId: SourceRuntimeSettingsBySourceContextId, sourceRuntimeSettingDescriptionsBySourceContextId: SourceRuntimeSettingDescriptionsBySourceContextId, sourceExecutionPlans: SourceExecutionPlans, logger: Logger, queryProgress: QueryProgress);
-            return QueryRows.DeferredTable<ResultRow0>("result", __columns_compiled_result_1, (queryToken) => ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext), queryContext.CancellationToken);
-        }
-
-        public Table Run(QueryRunContext queryContext)
-        {
-            return QueryRows.DeferredTable<ResultRow0>("result", __columns_compiled_result_1, (queryToken) => ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext), queryContext.CancellationToken);
+            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
         }
 
         private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
@@ -119,7 +114,6 @@ namespace GeneratedSample_B13_ApplyInvariant_BenchmarkTable
             {
                 var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
                 ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
-                var __musoqFinalShapeRows = new List<ResultRow0>();
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 OnPhaseChanged("compiled:cte0", QueryPhase.Begin);
@@ -159,7 +153,7 @@ namespace GeneratedSample_B13_ApplyInvariant_BenchmarkTable
                                             }
 
                                             int i = iIndexArray[iIndex];
-                                            __musoqFinalShapeRows.Add(new ResultRow0(rId, i, stableWork));
+                                            yield return new ResultRow0(rId, i, stableWork);
                                         }
                                     else if (iIndexRows is List<int> iIndexConcreteList)
                                         for (int iIndex = 0, iIndexCount = iIndexConcreteList.Count; iIndex < iIndexCount; ++iIndex)
@@ -170,7 +164,7 @@ namespace GeneratedSample_B13_ApplyInvariant_BenchmarkTable
                                             }
 
                                             int i = iIndexConcreteList[iIndex];
-                                            __musoqFinalShapeRows.Add(new ResultRow0(rId, i, stableWork));
+                                            yield return new ResultRow0(rId, i, stableWork);
                                         }
                                     else
                                     {
@@ -178,7 +172,7 @@ namespace GeneratedSample_B13_ApplyInvariant_BenchmarkTable
                                         foreach (var i in iIndexRows)
                                         {
                                             token.ThrowIfCancellationRequested();
-                                            __musoqFinalShapeRows.Add(new ResultRow0(rId, i, stableWork));
+                                            yield return new ResultRow0(rId, i, stableWork);
                                             ++iIndex;
                                         }
                                     }
@@ -211,7 +205,7 @@ namespace GeneratedSample_B13_ApplyInvariant_BenchmarkTable
                                             }
 
                                             int i = iIndexArray[iIndex];
-                                            __musoqFinalShapeRows.Add(new ResultRow0(rId, i, stableWork));
+                                            yield return new ResultRow0(rId, i, stableWork);
                                         }
                                     else if (iIndexRows is List<int> iIndexConcreteList)
                                         for (int iIndex = 0, iIndexCount = iIndexConcreteList.Count; iIndex < iIndexCount; ++iIndex)
@@ -222,7 +216,7 @@ namespace GeneratedSample_B13_ApplyInvariant_BenchmarkTable
                                             }
 
                                             int i = iIndexConcreteList[iIndex];
-                                            __musoqFinalShapeRows.Add(new ResultRow0(rId, i, stableWork));
+                                            yield return new ResultRow0(rId, i, stableWork);
                                         }
                                     else
                                     {
@@ -230,7 +224,7 @@ namespace GeneratedSample_B13_ApplyInvariant_BenchmarkTable
                                         foreach (var i in iIndexRows)
                                         {
                                             token.ThrowIfCancellationRequested();
-                                            __musoqFinalShapeRows.Add(new ResultRow0(rId, i, stableWork));
+                                            yield return new ResultRow0(rId, i, stableWork);
                                             ++iIndex;
                                         }
                                     }
@@ -261,7 +255,7 @@ namespace GeneratedSample_B13_ApplyInvariant_BenchmarkTable
                                     }
 
                                     int i = iIndexArray[iIndex];
-                                    __musoqFinalShapeRows.Add(new ResultRow0(rId, i, stableWork));
+                                    yield return new ResultRow0(rId, i, stableWork);
                                 }
                             else if (iIndexRows is List<int> iIndexConcreteList)
                                 for (int iIndex = 0, iIndexCount = iIndexConcreteList.Count; iIndex < iIndexCount; ++iIndex)
@@ -272,7 +266,7 @@ namespace GeneratedSample_B13_ApplyInvariant_BenchmarkTable
                                     }
 
                                     int i = iIndexConcreteList[iIndex];
-                                    __musoqFinalShapeRows.Add(new ResultRow0(rId, i, stableWork));
+                                    yield return new ResultRow0(rId, i, stableWork);
                                 }
                             else
                             {
@@ -280,7 +274,7 @@ namespace GeneratedSample_B13_ApplyInvariant_BenchmarkTable
                                 foreach (var i in iIndexRows)
                                 {
                                     token.ThrowIfCancellationRequested();
-                                    __musoqFinalShapeRows.Add(new ResultRow0(rId, i, stableWork));
+                                    yield return new ResultRow0(rId, i, stableWork);
                                     ++iIndex;
                                 }
                             }
@@ -291,8 +285,6 @@ namespace GeneratedSample_B13_ApplyInvariant_BenchmarkTable
                 {
                     OnPhaseChanged("compiled:cte0", QueryPhase.End);
                 }
-
-                return __musoqFinalShapeRows;
             }
             finally
             {

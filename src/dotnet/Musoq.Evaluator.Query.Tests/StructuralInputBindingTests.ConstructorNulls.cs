@@ -21,7 +21,7 @@ public sealed partial class StructuralInputBindingTests
     {
         const string query = "select d.IsNull from #specstressnullable.probe(input: (Mode: null)) d";
         using var compiled = CompileNullableConstructorInput(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("IsNull", typeof(bool)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { true });
@@ -33,7 +33,7 @@ public sealed partial class StructuralInputBindingTests
     {
         const string query = "select d.IsNull from #specstressnullable.probe(input: (Mode: null)) d";
         using var compiled = CompileNullableConstructorInput(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, result.Count);
         Assert.IsTrue((bool)result[0].ReadValues()[0]!);
@@ -46,7 +46,7 @@ public sealed partial class StructuralInputBindingTests
     public void NullableConstructorArgument_ShouldPreserveSuppliedValue(string query, bool expectedNull)
     {
         using var compiled = CompileNullableConstructorInput(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(expectedNull, result[0].ReadValue(0));

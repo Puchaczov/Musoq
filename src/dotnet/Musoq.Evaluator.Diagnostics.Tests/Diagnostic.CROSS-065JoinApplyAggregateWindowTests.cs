@@ -48,7 +48,7 @@ public sealed class DiagnosticCross065JoinApplyAggregateWindowTests : BasicEntit
                         ["#B"] = [new BasicEntity("match") { City = "Paris", Id = 10 }],
                     }
                 )
-                .Run(TestContext.CancellationToken)
+                .RunTable(TestContext.CancellationToken)
         );
 
         TableMaterializationTestHelper.AssertColumns(

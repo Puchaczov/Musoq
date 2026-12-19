@@ -52,7 +52,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -105,7 +105,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -186,7 +186,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -229,7 +229,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
 
         var exception = Assert.ThrowsExactly<ParseException>(() =>
         {
-            var table = vm.Run(CancellationToken.None);
+            var table = vm.RunTable(CancellationToken.None);
             _ = table.Count;
         });
 
@@ -271,7 +271,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         var parsedFields = PartialPayloadAssertions.CompletedValues(table[0].ReadValue(0)!);
@@ -313,7 +313,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var firstTable = firstVm.Run(CancellationToken.None);
+        var firstTable = firstVm.RunTable(CancellationToken.None);
         Assert.AreEqual((byte)7, firstTable[0].ReadValue(0));
 
         var secondVm = CompileGeneratedQuery(
@@ -323,7 +323,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var secondTable = secondVm.Run(CancellationToken.None);
+        var secondTable = secondVm.RunTable(CancellationToken.None);
         Assert.AreEqual((short)0x1234, secondTable[0].ReadValue(0));
     }
 

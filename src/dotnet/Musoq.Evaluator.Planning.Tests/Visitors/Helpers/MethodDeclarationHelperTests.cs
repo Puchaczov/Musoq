@@ -80,7 +80,7 @@ public class MethodDeclarationHelperTests
         Assert.AreEqual(methodName, method.Identifier.ValueText);
         Assert.AreEqual(1, method.Modifiers.Count);
         Assert.IsTrue(method.Modifiers[0].IsKind(SyntaxKind.PrivateKeyword));
-        Assert.Contains("Table", method.ReturnType.ToString());
+        Assert.Contains("IQueryResult<Row>", method.ReturnType.ToString());
         Assert.AreEqual(5, method.ParameterList.Parameters.Count);
         Assert.IsNotNull(method.Body);
         Assert.AreEqual(0, RequireBody(method).Statements.Count);
@@ -192,24 +192,23 @@ public class MethodDeclarationHelperTests
     }
 
     [TestMethod]
-    public void CreateRunMethod_WithValidMethodCallExpression_ReturnsCorrectMethodDeclaration()
+    public void CreateProfiledRunMethod_WithValidMethodCallExpression_ReturnsCorrectMethodDeclaration()
     {
         // Arrange
-        var methodCallExpression =
-            "SomeMethod(Provider, SourceRuntimeSettingsBySourceContextId, SourceExecutionPlans, Logger, token)";
+        var methodCallExpression = "SomeMethod(queryContext, profileRecorder)";
 
         // Act
-        var method = MethodDeclarationHelper.CreateRunMethod(methodCallExpression);
+        var method = MethodDeclarationHelper.CreateProfiledRunMethod(methodCallExpression);
 
         // Assert
         Assert.IsNotNull(method);
-        Assert.AreEqual("Run", method.Identifier.ValueText);
+        Assert.AreEqual("RunWithProfile", method.Identifier.ValueText);
         Assert.AreEqual(1, method.Modifiers.Count);
         Assert.IsTrue(method.Modifiers[0].IsKind(SyntaxKind.PublicKeyword));
-        Assert.Contains("Table", method.ReturnType.ToString());
-        Assert.AreEqual(1, method.ParameterList.Parameters.Count);
-        Assert.AreEqual("token", method.ParameterList.Parameters[0].Identifier.ValueText);
-        Assert.Contains("CancellationToken", RequireTypeText(method.ParameterList.Parameters[0]));
+        Assert.Contains("IEnumerable<Row>", method.ReturnType.ToString());
+        Assert.AreEqual(2, method.ParameterList.Parameters.Count);
+        Assert.AreEqual("queryContext", method.ParameterList.Parameters[0].Identifier.ValueText);
+        Assert.Contains("QueryRunContext", RequireTypeText(method.ParameterList.Parameters[0]));
 
         var bodyText = RequireBody(method).ToString();
         Assert.Contains("return", bodyText);
@@ -217,21 +216,21 @@ public class MethodDeclarationHelperTests
     }
 
     [TestMethod]
-    public void CreateRunMethod_WithNullMethodCallExpression_ThrowsArgumentException()
+    public void CreateProfiledRunMethod_WithNullMethodCallExpression_ThrowsArgumentException()
     {
-        Assert.Throws<ArgumentException>(() => MethodDeclarationHelper.CreateRunMethod(null!));
+        Assert.Throws<ArgumentException>(() => MethodDeclarationHelper.CreateProfiledRunMethod(null!));
     }
 
     [TestMethod]
-    public void CreateRunMethod_WithEmptyMethodCallExpression_ThrowsArgumentException()
+    public void CreateProfiledRunMethod_WithEmptyMethodCallExpression_ThrowsArgumentException()
     {
-        Assert.Throws<ArgumentException>(() => MethodDeclarationHelper.CreateRunMethod(""));
+        Assert.Throws<ArgumentException>(() => MethodDeclarationHelper.CreateProfiledRunMethod(""));
     }
 
     [TestMethod]
-    public void CreateRunMethod_WithWhitespaceMethodCallExpression_ThrowsArgumentException()
+    public void CreateProfiledRunMethod_WithWhitespaceMethodCallExpression_ThrowsArgumentException()
     {
-        Assert.Throws<ArgumentException>(() => MethodDeclarationHelper.CreateRunMethod("   "));
+        Assert.Throws<ArgumentException>(() => MethodDeclarationHelper.CreateProfiledRunMethod("   "));
     }
 
     [TestMethod]
@@ -284,7 +283,7 @@ public class MethodDeclarationHelperTests
         var property1 = MethodDeclarationHelper.CreatePublicProperty("string", "TestProperty");
         var property2 = MethodDeclarationHelper.CreateSourceRuntimeSettingsBySourceContextIdProperty();
         var property3 = MethodDeclarationHelper.CreateSourceExecutionPlansProperty();
-        var runMethod = MethodDeclarationHelper.CreateRunMethod("TestCall()");
+        var runMethod = MethodDeclarationHelper.CreateProfiledRunMethod("TestCall()");
         var onDataSourceProgressMethod = MethodDeclarationHelper.CreateOnDataSourceProgressMethod();
         var onPhaseChangedMethod = MethodDeclarationHelper.CreateOnPhaseChangedMethod();
 

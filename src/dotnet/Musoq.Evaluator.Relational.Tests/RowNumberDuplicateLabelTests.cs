@@ -13,7 +13,7 @@ public class RowNumberDuplicateLabelTests : BasicEntityTestBase
     {
         var sql = "select 8 as R,RowNumber() as R from values {(K:2),(K:1)} v order by K" + slice;
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(
             result,
             System.Array.ConvertAll(positions, position => new object?[] { 8, position })
@@ -25,7 +25,7 @@ public class RowNumberDuplicateLabelTests : BasicEntityTestBase
     {
         const string sql = "select RowNumber() as A,N as A from values {(K:2,N:7),(K:1,N:null)} v order by K";
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(result, [1, null], [2, 7]);
     }
 }

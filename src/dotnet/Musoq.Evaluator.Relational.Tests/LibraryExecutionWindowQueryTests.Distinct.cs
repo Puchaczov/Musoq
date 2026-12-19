@@ -15,7 +15,7 @@ public sealed partial class LibraryExecutionWindowQueryTests
             """;
         NumericRow<int>[] input = [new(1, 2), new(2, 2), new(3, 8), new(4, null)];
         using var compiled = CreateAndRunVirtualMachine(query, input);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             result,
@@ -38,7 +38,7 @@ public sealed partial class LibraryExecutionWindowQueryTests
             """;
         NumericRow<int>[] input = [new(1, 1), new(2, 1), new(3, 4), new(4, null), new(5, 4)];
         using var compiled = CreateAndRunVirtualMachine(query, input);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(

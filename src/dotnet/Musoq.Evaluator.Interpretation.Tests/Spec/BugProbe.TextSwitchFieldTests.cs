@@ -59,7 +59,7 @@ public partial class BugProbeTextSwitchFieldTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count);
         var results = table.Select(row => (string)row.ReadValue(0)).ToList();

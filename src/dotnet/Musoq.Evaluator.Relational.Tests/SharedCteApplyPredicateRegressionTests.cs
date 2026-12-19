@@ -35,7 +35,7 @@ public sealed class SharedCteApplyPredicateRegressionTests
             new TestsLoggerResolver(),
             new CompilationOptions()
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         var values = string.Join(
             ";",
             table

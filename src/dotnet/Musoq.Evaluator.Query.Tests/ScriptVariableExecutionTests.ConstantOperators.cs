@@ -24,7 +24,7 @@ public sealed partial class ScriptVariableExecutionTests
         var query = $"let result: {typeName} = {expression}; select $result from #EnvironmentVariables.All()";
         var vm = CreateAndRunVirtualMachine(query, CreateEnvironmentVariableSources());
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(expectedText, Convert.ToString(table[0].ReadValue(0), CultureInfo.InvariantCulture));
     }

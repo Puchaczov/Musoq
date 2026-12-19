@@ -18,7 +18,7 @@ public class PivotMultiColumnTests : BasicEntityTestBase
             + "order by City"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run();
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable();
 
         Assert.AreEqual(2, table.Count);
         AssertColumn(table, 0, "City", typeof(string));

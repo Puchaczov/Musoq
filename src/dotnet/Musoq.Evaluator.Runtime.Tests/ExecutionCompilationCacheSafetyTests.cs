@@ -29,7 +29,7 @@ public sealed class ExecutionCompilationCacheSafetyTests
             LoggerResolver,
             options
         );
-        var firstTable = TableMaterializationTestHelper.Materialize(first.Run());
+        var firstTable = TableMaterializationTestHelper.Materialize(first.RunTable());
 
         var second = InstanceCreator.CompileForExecution(
             query,
@@ -38,7 +38,7 @@ public sealed class ExecutionCompilationCacheSafetyTests
             LoggerResolver,
             options
         );
-        var secondTable = TableMaterializationTestHelper.Materialize(second.Run());
+        var secondTable = TableMaterializationTestHelper.Materialize(second.RunTable());
 
         Assert.AreEqual(1, firstTable.Count);
         Assert.AreEqual(2, secondTable.Count);

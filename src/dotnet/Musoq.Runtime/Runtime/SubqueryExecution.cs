@@ -6,13 +6,6 @@ namespace Musoq.Runtime;
 
 public static class SubqueryExecution
 {
-    public static IEnumerable<Musoq.Runtime.Tables.Row> Rows(Musoq.Runtime.Tables.Table table)
-    {
-        using (table)
-            foreach (var row in table.Rows)
-                yield return row;
-    }
-
     public static TValue Scalar<TRow, TValue>(IEnumerable<TRow> rows, Func<TRow, TValue> read, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(rows);

@@ -38,7 +38,6 @@ public sealed class InterpretationExecutionLimitsTests
         var original = new CompilationOptions().WithInterpretationLimits(limits);
         var clone = original
             .WithInstrumentationMode(QueryInstrumentationMode.Disabled)
-            .WithTableResultMaterialization()
             .WithLoopInvariantCodeMotion(false)
             .WithStabilityAwareScalarReuse(false)
             .WithRecursiveCteLimits(new(7, 11, 13))

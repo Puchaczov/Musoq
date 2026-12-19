@@ -8,6 +8,7 @@ internal sealed class QueryRowsScope<T> : IDisposable
     private readonly Action? _onCompleted;
     private readonly Action<Exception>? _onException;
     private readonly Action? _onDisposed;
+    private readonly Action? _release;
     private int _state;
 
     public QueryRowsScope(
@@ -15,7 +16,8 @@ internal sealed class QueryRowsScope<T> : IDisposable
         CancellationTokenSource cancellation,
         Action? onCompleted,
         Action<Exception>? onException,
-        Action? onDisposed
+        Action? onDisposed,
+        Action? release = null
     )
     {
         Rows = rows ?? throw new ArgumentNullException(nameof(rows));
@@ -23,11 +25,18 @@ internal sealed class QueryRowsScope<T> : IDisposable
         _onCompleted = onCompleted;
         _onException = onException;
         _onDisposed = onDisposed;
+        _release = release;
     }
 
     public IEnumerable<T> Rows { get; }
 
     public CancellationTokenSource Cancellation { get; }
+
+    private void Release()
+    {
+        Cancellation.Dispose();
+        _release?.Invoke();
+    }
 
     public void Complete()
     {
@@ -40,7 +49,7 @@ internal sealed class QueryRowsScope<T> : IDisposable
         }
         finally
         {
-            Cancellation.Dispose();
+            Release();
         }
     }
 
@@ -56,7 +65,7 @@ internal sealed class QueryRowsScope<T> : IDisposable
         }
         finally
         {
-            Cancellation.Dispose();
+            Release();
         }
     }
 
@@ -72,7 +81,7 @@ internal sealed class QueryRowsScope<T> : IDisposable
         }
         finally
         {
-            Cancellation.Dispose();
+            Release();
         }
     }
 
@@ -95,7 +104,7 @@ internal sealed class QueryRowsScope<T> : IDisposable
             }
             finally
             {
-                Cancellation.Dispose();
+                Release();
             }
         }
     }

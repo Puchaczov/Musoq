@@ -227,7 +227,7 @@ SELECT Name FROM #B.Entities()";
         const string query = "SELECT 'hello' || ' ' || 'world' AS A FROM #A.Entities()";
         AssertNoErrors(CreateAnalyzer().Analyze(query));
         using var compiled = CreateAndRunVirtualMachine(query, schemaProvider: CreateSchemaProvider());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["hello world"]);
     }

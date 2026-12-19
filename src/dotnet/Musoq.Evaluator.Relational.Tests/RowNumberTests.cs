@@ -15,7 +15,7 @@ public class RowNumberTests : BasicEntityTestBase
             "select K, RowNumber()+10 as S from values { (K:0),(K:1),(K:2) } v "
             + "qualify RowNumber() over (order by K)>1 order by 4 / K";
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(result, [2, 11], [1, 12]);
     }
@@ -28,7 +28,7 @@ public class RowNumberTests : BasicEntityTestBase
             from values { (K: 1), (K: 2), (K: 3) } v group by K skip 1
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(0, result.Count);
     }
@@ -41,7 +41,7 @@ public class RowNumberTests : BasicEntityTestBase
             from values { (K: 2), (K: 1) } v qualify W > 1 order by K
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(result, [2, 11, 2L]);
     }
@@ -54,7 +54,7 @@ public class RowNumberTests : BasicEntityTestBase
             from values { (K:1),(K:2) } a
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [1, 11], [2, 11]);
     }
@@ -68,7 +68,7 @@ public class RowNumberTests : BasicEntityTestBase
             from values { (K:1),(K:2) } a
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [1, 2], [2, null]);
     }
@@ -81,7 +81,7 @@ public class RowNumberTests : BasicEntityTestBase
             select R from t
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [1], [2]);
     }
@@ -91,7 +91,7 @@ public class RowNumberTests : BasicEntityTestBase
     {
         const string sql = "select K, RowNumber() + 10 as R from values { (K: 2), (K: 1) } v order by K";
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(result, [1, 11], [2, 12]);
     }
@@ -101,7 +101,7 @@ public class RowNumberTests : BasicEntityTestBase
     {
         const string sql = "select RowNumber() + RowNumber() as R from values { (K: 1) } v";
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [2]);
     }
@@ -111,7 +111,7 @@ public class RowNumberTests : BasicEntityTestBase
     {
         const string sql = "select RowNumber() as A, RowNumber() as B from values { (K: 1) } v";
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [1, 1]);
     }
@@ -128,7 +128,7 @@ public class RowNumberTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
 
@@ -163,7 +163,7 @@ public class RowNumberTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual(1, table[0].ReadValues()[1]);
@@ -192,7 +192,7 @@ public class RowNumberTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.IsTrue(
@@ -224,7 +224,7 @@ public class RowNumberTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
 
@@ -265,7 +265,7 @@ public class RowNumberTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
 
@@ -306,7 +306,7 @@ public class RowNumberTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
 

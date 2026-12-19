@@ -28,7 +28,7 @@ public partial class SubqueryTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreateScalarSources(), options)
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
@@ -60,7 +60,7 @@ public partial class SubqueryTests
             ],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["WARSAW", "KRAKOW"]);
     }
@@ -83,7 +83,9 @@ public partial class SubqueryTests
         };
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var exception = Assert.Throws<QueryExecutionException>(() =>
+            _ = vm.RunTable(TestContext.CancellationToken).Count
+        );
 
         AssertRuntimeError(exception, DiagnosticCode.MQ7016_ScalarSubqueryCardinalityViolation);
     }

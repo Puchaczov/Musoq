@@ -567,17 +567,20 @@ public sealed class CteSidecarIndexExecutionTests : BasicEntityTestBase
 
     private void AssertSameRows(string query, IDictionary<string, IEnumerable<BasicEntity>> sources)
     {
-        var baseline = CreateAndRunVirtualMachine(query, sources, BaselineOptions).Run(TestContext.CancellationToken);
-        var optimized = CreateAndRunVirtualMachine(query, sources, SidecarOptions).Run(TestContext.CancellationToken);
+        var baseline = CreateAndRunVirtualMachine(query, sources, BaselineOptions)
+            .RunTable(TestContext.CancellationToken);
+        var optimized = CreateAndRunVirtualMachine(query, sources, SidecarOptions)
+            .RunTable(TestContext.CancellationToken);
 
         CollectionAssert.AreEqual(SerializeRows(baseline), SerializeRows(optimized));
     }
 
     private void AssertParallelSameRows(string query, IDictionary<string, IEnumerable<BasicEntity>> sources)
     {
-        var baseline = CreateAndRunVirtualMachine(query, sources, BaselineOptions).Run(TestContext.CancellationToken);
+        var baseline = CreateAndRunVirtualMachine(query, sources, BaselineOptions)
+            .RunTable(TestContext.CancellationToken);
         var optimized = CreateAndRunVirtualMachine(query, sources, ParallelSidecarOptions)
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         CollectionAssert.AreEqual(SerializeRows(baseline), SerializeRows(optimized));
     }

@@ -13,7 +13,7 @@ public partial class QueryInspectionTests
             CreateApplyCandidateSchemaProvider()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("left", table[0].ReadValue(0));
@@ -30,7 +30,7 @@ public partial class QueryInspectionTests
             CreateMixedRegularAndDistinctAggregateSchemaProvider()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("right", table[0].ReadValue(0));
@@ -51,7 +51,7 @@ public partial class QueryInspectionTests
             CreateMixedRegularAndDistinctAggregateSchemaProvider()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("right", table[0].ReadValue(0));
@@ -70,7 +70,7 @@ public partial class QueryInspectionTests
             CreateMixedDistinctAggregateFamilySchemaProvider()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("left", table[0].ReadValue(0));
@@ -93,7 +93,7 @@ public partial class QueryInspectionTests
             CreateMixedDistinctAggregateFamilySchemaProvider()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("right", table[0].ReadValue(0));
@@ -112,7 +112,7 @@ public partial class QueryInspectionTests
             CreateMixedDistinctAggregateFamilySchemaProvider()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("left", table[0].ReadValue(0));
@@ -137,7 +137,7 @@ public partial class QueryInspectionTests
             CreateMixedDistinctAggregateFamilySchemaProvider()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("right", table[0].ReadValue(0));
@@ -158,7 +158,7 @@ public partial class QueryInspectionTests
             CreateApplyCandidateSchemaProvider()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("left", table[0].ReadValue(0));
@@ -175,7 +175,7 @@ public partial class QueryInspectionTests
             CreateApplyCandidateSchemaProvider()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("left", table[0].ReadValue(0));
@@ -192,7 +192,7 @@ public partial class QueryInspectionTests
             CreateApplyCandidateSchemaProvider()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("left", table[0].ReadValue(0));
@@ -212,7 +212,7 @@ public partial class QueryInspectionTests
             new CompilationOptions()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(5, table.Count);
         Assert.AreEqual("left", table[1].ReadValue(0));

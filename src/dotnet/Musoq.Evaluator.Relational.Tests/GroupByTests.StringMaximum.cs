@@ -15,7 +15,7 @@ public partial class GroupByTests
             "select Bucket, Max(Name) as Largest from values { (Bucket: 'A', Name: 'a'), (Bucket: 'A', Name: 'z'), (Bucket: 'B', Name: 'b') } v group by Bucket order by Bucket";
 
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Bucket", typeof(string)), ("Largest", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["A", "z"], ["B", "b"]);

@@ -14,7 +14,7 @@ public partial class StarModifierTests
     {
         var sql = $"with q as (select b.Array as A from #A.Entities() b) select {projection} from q";
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource(new BasicEntity("Ada")));
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("A", typeof(int[])));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [new[] { 0, 1, 2 }]);
     }
@@ -27,7 +27,7 @@ public partial class StarModifierTests
             select * like 'A' from values {(N:1),(N:2),(N:2)} l left join q r on l.N=r.K
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource(new BasicEntity("Ada")));
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("A", typeof(int[])));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [new[] { 0, 1, 2 }], [null], [null]);
     }
@@ -59,7 +59,7 @@ public partial class StarModifierTests
             from values {(A:1,B:2),(A:1,B:null)} v
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             table,
             ("FirstA", typeof(int)),

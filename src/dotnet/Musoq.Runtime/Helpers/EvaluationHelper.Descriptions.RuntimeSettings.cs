@@ -7,7 +7,16 @@ namespace Musoq.Runtime.Helpers;
 
 public static partial class EvaluationHelper
 {
-    public static Table GetSourceRuntimeSettingsDescription(
+    private static readonly ResultColumns SettingDescriptionSchema = new(
+        new Column("Name", typeof(string), 0),
+        new Column("Required", typeof(bool), 1),
+        new Column("Secret", typeof(bool), 2),
+        new Column("Phases", typeof(string), 3),
+        new Column("Status", typeof(string), 4),
+        new Column("Description", typeof(string), 5)
+    );
+
+    public static IQueryResult<Row> GetSourceRuntimeSettingsDescription(
         IReadOnlyList<SourceRuntimeSettingDescription> descriptions,
         CancellationToken token
     )
@@ -15,33 +24,21 @@ public static partial class EvaluationHelper
         ArgumentNullException.ThrowIfNull(descriptions);
         token.ThrowIfCancellationRequested();
 
-        var table = new Table(
-            "desc",
-            [
-                new Column("Name", typeof(string), 0),
-                new Column("Required", typeof(bool), 1),
-                new Column("Secret", typeof(bool), 2),
-                new Column("Phases", typeof(string), 3),
-                new Column("Status", typeof(string), 4),
-                new Column("Description", typeof(string), 5),
-            ]
-        );
-
-        foreach (var description in descriptions.OrderBy(static item => item.Name))
+        return new QueryResult<Row>(SettingDescriptionSchema, () => Rows().GetEnumerator());
+        IEnumerable<Row> Rows()
         {
-            token.ThrowIfCancellationRequested();
-            table.AddUnchecked(
-                new DescriptionSourceRuntimeSettingRow(
+            foreach (var description in descriptions.OrderBy(static item => item.Name))
+            {
+                token.ThrowIfCancellationRequested();
+                yield return new DescriptionSourceRuntimeSettingRow(
                     description.Name,
                     description.Required,
                     description.Secret,
                     description.Phases.ToString(),
                     description.Status.ToString(),
                     description.Description
-                )
-            );
+                );
+            }
         }
-
-        return table;
     }
 }

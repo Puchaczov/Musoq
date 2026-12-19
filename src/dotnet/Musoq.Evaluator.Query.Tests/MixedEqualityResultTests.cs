@@ -41,7 +41,7 @@ public sealed class MixedEqualityResultTests : BasicEntityTestBase
             from values { (A:'a',B:'a'),(A:'a',B:'ax'),(A:null,B:'a'),(A:'a',B:'a') } v
             """;
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
@@ -64,7 +64,7 @@ public sealed class MixedEqualityResultTests : BasicEntityTestBase
             } v
             """;
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
@@ -84,7 +84,7 @@ public sealed class MixedEqualityResultTests : BasicEntityTestBase
             from values { (D:null,N:0,Z:0),(D:null,N:1,Z:0),(D:null,N:null,Z:0),(D:1d,N:1,Z:1) } v
             """;
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
@@ -103,7 +103,7 @@ public sealed class MixedEqualityResultTests : BasicEntityTestBase
             from values { (C:'a',S:'a'), (C:'a',S:'aa'), (C:'a',S:null), (C:null,S:null), (C:'a',S:'a') } v
             """;
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
@@ -120,7 +120,7 @@ public sealed class MixedEqualityResultTests : BasicEntityTestBase
     {
         const string query = "select v.S[0] = 'ab', v.S[0] = '' from values { (S:'a'), (S:'') } v";
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [false, false], [false, false]);
     }
@@ -135,7 +135,7 @@ public sealed class MixedEqualityResultTests : BasicEntityTestBase
             from values { (X:-1),(X:1),(X:null),(X:1) } v
             """;
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,

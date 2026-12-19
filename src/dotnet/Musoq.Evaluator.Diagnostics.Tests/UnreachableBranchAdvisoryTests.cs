@@ -118,7 +118,7 @@ public sealed class UnreachableBranchAdvisoryTests : BasicEntityTestBase
                 "select 1 ?? 2 as Value from #A.Entities()",
                 new Dictionary<string, IEnumerable<BasicEntity>> { ["#A"] = [new BasicEntity()] }
             )
-            .Run();
+            .RunTable();
 
         Assert.AreEqual(1, table[0].ReadValue(0));
     }

@@ -33,12 +33,11 @@ public sealed class StreamingChunkParallelProjectionQueryTests
         var compilationOptions = new CompilationOptions(
             ParallelizationMode.Full,
             usePrimitiveTypeValidation: false,
-            maxDegreeOfParallelismOverride: 2,
-            forceTableResultMaterialization: true
+            maxDegreeOfParallelismOverride: 2
         );
         using var watchdog = new TestWatchdog();
-        var firstWorkerValue = chunkSize == 32 ? 4_096 : 0;
-        using var probe = new ProjectionConcurrencyProbe(watchdog, firstWorkerValue, firstWorkerValue + chunkSize);
+        var firstWorkerValue = chunkSize == 32 ? 4_096 : 1;
+        using var probe = new ProjectionConcurrencyProbe(watchdog, firstWorkerValue, chunkSize == 32 ? 4_160 : 2_048);
         var rows = Enumerable.Range(0, 8_192).Select(value => new StreamingProjectionEntity(value)).ToArray();
         var rowSource = new StreamingProjectionRowSource(rows, chunkSize);
         var schema = new GenericSchema<StreamingProjectionLibrary>(
@@ -75,7 +74,7 @@ public sealed class StreamingChunkParallelProjectionQueryTests
             if (reportProgress)
                 vm.QueryProgress += static (_, _) => { };
 
-            using var table = vm.Run(watchdog.Token);
+            using var table = vm.RunTable(watchdog.Token);
 
             Assert.AreEqual(rows.Length, table.Count);
             CollectionAssert.AreEqual(

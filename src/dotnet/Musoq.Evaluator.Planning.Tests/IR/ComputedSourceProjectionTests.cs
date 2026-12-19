@@ -31,7 +31,7 @@ public sealed class ComputedSourceProjectionTests
     {
         var provider = new ComputedSourceProvider(behavior);
         using var query = Compile(Query, provider);
-        using var table = query.Run();
+        using var table = query.RunTable();
         CollectionAssert.AreEqual(new long?[] { null, 8, -2 }, table.Select(row => row.GetValue<long?>(1)).ToArray());
         Assert.AreEqual(accepted * 3, provider.Source.ComputedReads);
         Assert.AreEqual(
@@ -59,7 +59,7 @@ public sealed class ComputedSourceProjectionTests
             "select r.Optional::long + 2 as First, -(r.Id::long) as Second from #computedtest.rows() r",
             provider
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         CollectionAssert.AreEqual(new long?[] { null, 6, 1 }, table.Select(row => row.GetValue<long?>(0)).ToArray());
         CollectionAssert.AreEqual(new long?[] { 2, 0, -3 }, table.Select(row => row.GetValue<long?>(1)).ToArray());
         Assert.AreEqual(2, provider.Source.Request!.RequestedComputedProjections.Count);
@@ -81,7 +81,7 @@ public sealed class ComputedSourceProjectionTests
             "select r.Optional::long + 2 as First, r.Optional::long + 2 as Second from #computedtest.rows() r",
             provider
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [null, null], [6L, 6L], [1L, 1L]);
 
         Assert.AreEqual(1, provider.Source.Request!.RequestedComputedProjections.Count);
@@ -96,7 +96,7 @@ public sealed class ComputedSourceProjectionTests
     {
         var provider = new ComputedSourceProvider();
         using var query = Compile($"select {expression} as Value from #computedtest.rows() r", provider);
-        using var table = query.Run();
+        using var table = query.RunTable();
         long?[] expected = [first, second, third];
         CollectionAssert.AreEqual(expected, table.Select(row => row.GetValue<long?>(0)).ToArray());
         Assert.AreEqual(3, provider.Source.ComputedReads);
@@ -110,7 +110,7 @@ public sealed class ComputedSourceProjectionTests
             "select (r.Optional::long ?? r.Id::long) as Value from #computedtest.rows() r",
             provider
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         CollectionAssert.AreEqual(new long?[] { -2, 4, -1 }, table.Select(row => row.GetValue<long?>(0)).ToArray());
         Assert.AreEqual(3, provider.Source.ComputedReads);
     }
@@ -120,7 +120,7 @@ public sealed class ComputedSourceProjectionTests
     {
         var provider = new ComputedSourceProvider();
         using var query = Compile("select r.Optional is null as Missing from #computedtest.rows() r", provider);
-        using var table = query.Run();
+        using var table = query.RunTable();
         CollectionAssert.AreEqual(new[] { true, false, false }, table.Select(row => row.GetValue<bool>(0)).ToArray());
         Assert.AreEqual(3, provider.Source.ComputedReads);
     }
@@ -132,7 +132,7 @@ public sealed class ComputedSourceProjectionTests
     {
         var provider = new ComputedSourceProvider(behavior);
         using var query = Compile("select r.Optional > 0 or r.Id > 0 as Value from #computedtest.rows() r", provider);
-        using var table = query.Run();
+        using var table = query.RunTable();
         CollectionAssert.AreEqual(
             new bool?[] { null, true, true },
             table.Select(row => row.GetValue<bool?>(0)).ToArray()
@@ -169,7 +169,7 @@ public sealed class ComputedSourceProjectionTests
     {
         var provider = new ComputedSourceProvider();
         using var query = Compile("select r.Id::long * 2, r.Abs(r.Id) from #computedtest.rows() r", provider);
-        using var table = query.Run();
+        using var table = query.RunTable();
         CollectionAssert.AreEqual(new long?[] { -4, 0, 6 }, table.Select(row => row.GetValue<long?>(0)).ToArray());
         CollectionAssert.AreEqual(new int?[] { 2, 0, 3 }, table.Select(row => row.GetValue<int?>(1)).ToArray());
         Assert.AreEqual(0, provider.Source.Request!.RequestedComputedProjections.Count);
@@ -216,7 +216,7 @@ public sealed class ComputedSourceProjectionTests
         using var query = Compile(Query, provider);
         var error = Assert.Throws<QueryExecutionException>(() =>
         {
-            using var table = query.Run();
+            using var table = query.RunTable();
             _ = table.ToArray();
         });
         StringAssert.Contains(error.ToString(), "Missing accepted computed value");
@@ -245,7 +245,7 @@ public sealed class ComputedSourceProjectionTests
         );
         Assert.IsTrue(loaded.Succeeded, string.Join("; ", loaded.Diagnostics.Select(item => item.Message)));
         using var query = loaded.CompiledQuery!;
-        using var table = query.Run();
+        using var table = query.RunTable();
         CollectionAssert.AreEqual(new long?[] { null, 8, -2 }, table.Select(row => row.GetValue<long?>(1)).ToArray());
         Assert.AreEqual(3, provider.Source.ComputedReads);
     }

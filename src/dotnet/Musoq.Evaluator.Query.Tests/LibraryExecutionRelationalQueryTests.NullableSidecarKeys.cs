@@ -35,7 +35,7 @@ public sealed class LibraryExecutionNullableSidecarKeyQueryTests : GenericEntity
             LoggerResolver,
             new CompilationOptions(useHashJoin: true, useSortMergeJoin: false, useCteSidecarIndexes: true)
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -65,7 +65,7 @@ public sealed class LibraryExecutionNullableSidecarKeyQueryTests : GenericEntity
             new(4, 7, null, "B"),
         ];
         using var compiled = CreateAndRunVirtualMachine(query, input);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)), ("Total", typeof(int?)));
         Assert.HasCount(4, rows);

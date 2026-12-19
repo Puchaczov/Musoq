@@ -25,7 +25,7 @@ public sealed class ComparisonGroupingKeyTests : BasicEntityTestBase
     public void InferredGroupingKeysShouldPreserveDictionaryKeyCase(string sql)
     {
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource(new BasicEntity("Ada")));
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["B", null]);
     }
 
@@ -47,7 +47,7 @@ public sealed class ComparisonGroupingKeyTests : BasicEntityTestBase
             "select distinct x = 1 as Matches" + Input,
             new Dictionary<string, IEnumerable<BasicEntity>>()
         );
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Matches", typeof(bool?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [true], [false], [null]);
     }
@@ -59,7 +59,7 @@ public sealed class ComparisonGroupingKeyTests : BasicEntityTestBase
             "select distinct x as Value, x = 1 as Matches" + Input,
             new Dictionary<string, IEnumerable<BasicEntity>>()
         );
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(int?)), ("Matches", typeof(bool?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1, true], [2, false], [null, null]);
     }
@@ -71,7 +71,7 @@ public sealed class ComparisonGroupingKeyTests : BasicEntityTestBase
             "select x = 1 as Matches, Count(*) as N" + Input + " group by x = 1",
             new Dictionary<string, IEnumerable<BasicEntity>>()
         );
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Matches", typeof(bool?)), ("N", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [true, 2L], [false, 1L], [null, 2L]);
     }

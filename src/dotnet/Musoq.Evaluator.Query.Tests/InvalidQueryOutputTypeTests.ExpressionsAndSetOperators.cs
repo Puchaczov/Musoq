@@ -16,7 +16,7 @@ public partial class InvalidQueryOutputTypeTests
         };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         var name = (string)table[0].ReadValue(0);
@@ -33,7 +33,7 @@ public partial class InvalidQueryOutputTypeTests
         };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         var name = (string)table[0].ReadValue(0);
@@ -50,7 +50,7 @@ public partial class InvalidQueryOutputTypeTests
         };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         var name = (string)table[0].ReadValue(0);
@@ -67,7 +67,7 @@ public partial class InvalidQueryOutputTypeTests
         };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(1100m, table[0].ReadValue(0));
@@ -84,7 +84,7 @@ public partial class InvalidQueryOutputTypeTests
         };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("city1 - country1", table[0].ReadValue(0));
@@ -100,7 +100,7 @@ public partial class InvalidQueryOutputTypeTests
         };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Large", table[0].ReadValue(0));
@@ -113,7 +113,7 @@ public partial class InvalidQueryOutputTypeTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
     }
@@ -128,7 +128,7 @@ public partial class InvalidQueryOutputTypeTests
         };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(2L, table[0].ReadValue(0));
@@ -144,7 +144,7 @@ public partial class InvalidQueryOutputTypeTests
         };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(300m, table[0].ReadValue(0));
@@ -160,7 +160,7 @@ public partial class InvalidQueryOutputTypeTests
         };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(150m, table[0].ReadValue(0));
@@ -176,7 +176,7 @@ public partial class InvalidQueryOutputTypeTests
         };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(100m, table[0].ReadValue(0));
@@ -190,7 +190,7 @@ public partial class InvalidQueryOutputTypeTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
     }
@@ -202,7 +202,7 @@ public partial class InvalidQueryOutputTypeTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(2, table.Count);
     }
@@ -218,7 +218,7 @@ public partial class InvalidQueryOutputTypeTests
         };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("a", table[0].ReadValue(0));
@@ -235,7 +235,7 @@ public partial class InvalidQueryOutputTypeTests
         };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("b", table[0].ReadValue(0));
@@ -257,7 +257,7 @@ public partial class InvalidQueryOutputTypeTests
         };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(1500m, table[0].ReadValue(1));
@@ -282,7 +282,7 @@ public partial class InvalidQueryOutputTypeTests
         };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
     }
@@ -298,7 +298,7 @@ public partial class InvalidQueryOutputTypeTests
         };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
     }
@@ -314,7 +314,7 @@ public partial class InvalidQueryOutputTypeTests
         };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
     }

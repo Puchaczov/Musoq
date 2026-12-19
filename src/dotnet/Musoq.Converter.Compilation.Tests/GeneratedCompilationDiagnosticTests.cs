@@ -60,6 +60,21 @@ public sealed class GeneratedCompilationDiagnosticTests
     }
 
     [TestMethod]
+    public void GeneratedDiagnostics_DistinctCallsInBothExecutionPaths_ReportOncePerSqlCall()
+    {
+        var result = InstanceCreator.CompileWithDiagnostics(
+            "select LegacyValue('first') as A, LegacyValue('second') as B from #diagnostic.dual()",
+            nameof(GeneratedDiagnostics_DistinctCallsInBothExecutionPaths_ReportOncePerSqlCall),
+            new DiagnosticSchemaProvider(),
+            new TestsLoggerResolver()
+        );
+        using var compiled = result.CompiledQuery;
+        Assert.IsTrue(result.Succeeded);
+        Assert.HasCount(2, result.Warnings);
+        Assert.AreNotEqual(result.Warnings[0].Location, result.Warnings[1].Location);
+    }
+
+    [TestMethod]
     public void GeneratedDiagnostics_CurrentProviderCallWithAnArgument_Compiles()
     {
         var result = InstanceCreator.CompileWithDiagnostics(
@@ -121,7 +136,10 @@ public sealed class GeneratedCompilationDiagnosticTests
 
         Assert.IsTrue(result.Succeeded, string.Join(" | ", result.Diagnostics));
         using var compiled = result.CompiledQuery;
-        var native = result.BuildItems!.EmitResult.Diagnostics.Single(item => item.Id == targetCode);
+        var emitted = result.BuildItems!.EmitResult.Diagnostics.Where(item => item.Id == targetCode).ToArray();
+        Assert.HasCount(2, emitted);
+        var native = emitted[0];
+        Assert.AreEqual(native.GetMessage(), emitted[1].GetMessage());
         Assert.HasCount(
             1,
             result.Warnings,

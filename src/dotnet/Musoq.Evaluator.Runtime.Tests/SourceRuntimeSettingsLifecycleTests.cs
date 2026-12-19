@@ -38,7 +38,7 @@ public sealed class SourceRuntimeSettingsLifecycleTests
             options
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("left-token", table[0].ReadValue(0));
@@ -96,8 +96,8 @@ public sealed class SourceRuntimeSettingsLifecycleTests
             options
         );
 
-        Assert.AreEqual("first-token", first.Run()[0].ReadValue(0));
-        Assert.AreEqual("second-token", second.Run()[0].ReadValue(0));
+        Assert.AreEqual("first-token", first.RunTable()[0].ReadValue(0));
+        Assert.AreEqual("second-token", second.RunTable()[0].ReadValue(0));
         Assert.IsGreaterThanOrEqualTo(2, resolver.ResolveCount);
     }
 
@@ -109,10 +109,10 @@ public sealed class SourceRuntimeSettingsLifecycleTests
 
         InstanceCreator
             .CompileForExecution(query, "DeclaredRuntimeSettingsCacheProbe", provider, new TestsLoggerResolver())
-            .Run();
+            .RunTable();
         InstanceCreator
             .CompileForExecution(query, "DeclaredRuntimeSettingsCacheProbe", provider, new TestsLoggerResolver())
-            .Run();
+            .RunTable();
 
         Assert.IsGreaterThanOrEqualTo(2, provider.Schema.DescribeRuntimeSettingsCount);
     }
@@ -125,11 +125,11 @@ public sealed class SourceRuntimeSettingsLifecycleTests
 
         InstanceCreator
             .CompileForExecution(query, "RuntimeSettingsStaleCacheProbe", provider, new TestsLoggerResolver())
-            .Run();
+            .RunTable();
         provider.Schema.DeclarationMode = SettingsDeclarationMode.OptionalOnly;
         InstanceCreator
             .CompileForExecution(query, "RuntimeSettingsStaleCacheProbe", provider, new TestsLoggerResolver())
-            .Run();
+            .RunTable();
 
         Assert.IsGreaterThanOrEqualTo(3, provider.Schema.DescribeRuntimeSettingsCount);
     }
@@ -163,8 +163,8 @@ public sealed class SourceRuntimeSettingsLifecycleTests
         initialSettings["TOKEN"] = "second-token";
         var second = CompileWithInitialSettings(query, provider, initialSettings);
 
-        Assert.AreEqual("first-token", first.Run()[0].ReadValue(0));
-        Assert.AreEqual("second-token", second.Run()[0].ReadValue(0));
+        Assert.AreEqual("first-token", first.RunTable()[0].ReadValue(0));
+        Assert.AreEqual("second-token", second.RunTable()[0].ReadValue(0));
     }
 
     [TestMethod]
@@ -182,7 +182,7 @@ public sealed class SourceRuntimeSettingsLifecycleTests
             options
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Token", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["blue-token"]);
@@ -204,7 +204,7 @@ public sealed class SourceRuntimeSettingsLifecycleTests
             options
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Token", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["red-token"]);
@@ -221,7 +221,7 @@ public sealed class SourceRuntimeSettingsLifecycleTests
             new TestsLoggerResolver()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         AssertDescSettingsRows(
             table,
@@ -245,7 +245,7 @@ public sealed class SourceRuntimeSettingsLifecycleTests
             new CompilationOptions(sourceRuntimeSettingsResolver: resolver)
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         AssertDescSettingsRows(
             table,
@@ -280,11 +280,11 @@ public sealed class SourceRuntimeSettingsLifecycleTests
             options
         );
 
-        Assert.AreEqual("token-value", compiled.Run()[0].ReadValue(0));
+        Assert.AreEqual("token-value", compiled.RunTable()[0].ReadValue(0));
         Assert.IsTrue(provider.Schema.MetadataSettings.Any(settings => settings.ContainsKey("EXTRA_TOKEN")));
         Assert.IsTrue(provider.Schema.PlanSettings.Any(settings => settings.ContainsKey("EXTRA_TOKEN")));
         Assert.IsTrue(provider.Schema.ExecutionSettings.Any(settings => settings.ContainsKey("EXTRA_TOKEN")));
-        Assert.IsFalse(desc.Run().Rows.Any(row => Equals(row.GetValue<string>(0), "EXTRA_TOKEN")));
+        Assert.IsFalse(desc.RunTable().Rows.Any(row => Equals(row.GetValue<string>(0), "EXTRA_TOKEN")));
     }
 
     [TestMethod]
@@ -300,7 +300,7 @@ public sealed class SourceRuntimeSettingsLifecycleTests
             new CompilationOptions(sourceRuntimeSettingsResolver: resolver)
         );
 
-        Assert.AreEqual(string.Empty, compiled.Run()[0].ReadValue(0));
+        Assert.AreEqual(string.Empty, compiled.RunTable()[0].ReadValue(0));
     }
 
     [TestMethod]
@@ -315,7 +315,7 @@ public sealed class SourceRuntimeSettingsLifecycleTests
             new CompilationOptions(sourceRuntimeSettingsResolver: resolver)
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         AssertDescSettingsRows(
             table,
@@ -339,7 +339,7 @@ public sealed class SourceRuntimeSettingsLifecycleTests
             new CompilationOptions(sourceRuntimeSettingsResolver: resolver)
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         AssertDescSettingsRows(
             table,

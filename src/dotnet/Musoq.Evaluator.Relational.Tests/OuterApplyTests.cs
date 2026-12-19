@@ -58,7 +58,7 @@ public partial class OuterApplyTests : GenericEntityTestBase
                 source.Filter(f => (string)f.Country == RequireParameter<string>(parameters, 0)).ToArray()
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -126,7 +126,7 @@ public partial class OuterApplyTests : GenericEntityTestBase
                 source.Filter(f => (string)f.Country == RequireParameter<string>(parameters, 0)).ToArray()
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -181,7 +181,7 @@ public partial class OuterApplyTests : GenericEntityTestBase
                 source.Filter(f => (string)f.Country == RequireParameter<string>(parameters, 0)).ToArray()
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -257,7 +257,7 @@ public partial class OuterApplyTests : GenericEntityTestBase
                 source.Filter(f => (string)f.Country == RequireParameter<string>(parameters, 0)).ToArray()
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -346,7 +346,7 @@ public partial class OuterApplyTests : GenericEntityTestBase
                 source.Filter(f => (string)f.Country == RequireParameter<string>(parameters, 0)).ToArray()
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -428,7 +428,7 @@ public partial class OuterApplyTests : GenericEntityTestBase
                 source.Filter(f => (string)f.Country == RequireParameter<string>(parameters, 0)).ToArray()
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

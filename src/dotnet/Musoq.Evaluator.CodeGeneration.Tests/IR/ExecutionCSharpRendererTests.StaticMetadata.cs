@@ -247,14 +247,14 @@ public sealed partial class ExecutionCSharpRendererTests
     }
 
     [TestMethod]
-    public void RenderMethod_WhenPlanContainsStaticMetadata_ShouldReadColumnFields()
+    public void RenderMethod_WhenPlanContainsStaticMetadata_ShouldUseStaticSourceMetadataAndRowStorage()
     {
         var renderer = new ExecutionCSharpRenderer();
         var method = renderer.RenderMethod(CreateConstantInCheckPlan("Q_Metadata", 3), "ExecutePlan");
         var code = method.NormalizeWhitespace().ToFullString();
 
         Assert.Contains("__schemaColumns_Q_Metadata_p_0", code);
-        Assert.Contains("new Table(\"result\", __columns_Q_Metadata_result_1)", code);
+        Assert.Contains("new List<Row>()", code);
         Assert.IsFalse(code.Contains("new Column[]", StringComparison.Ordinal));
         Assert.IsFalse(code.Contains("new ISchemaColumn[]", StringComparison.Ordinal));
     }
@@ -297,48 +297,42 @@ public sealed partial class ExecutionCSharpRendererTests
         var method = renderer.RenderMethod(CreatePostOperationMetadataPlan(), "ExecutePlan");
         var code = method.NormalizeWhitespace().ToFullString();
 
-        Assert.Contains("var resultSorted = new Table(\"resultSorted\", __columns_Q_PostOps_result_0);", code);
-        Assert.Contains(
-            "var resultSortedSkipped = new Table(\"resultSortedSkipped\", __columns_Q_PostOps_result_0);",
-            code
-        );
-        Assert.Contains(
-            "var resultSortedSkippedTaken = new Table(\"resultSortedSkippedTaken\", __columns_Q_PostOps_result_0);",
-            code
-        );
+        Assert.Contains("var resultSorted = new List<Row>();", code);
+        Assert.Contains("var resultSortedSkipped = new List<Row>();", code);
+        Assert.Contains("var resultSortedSkippedTaken = new List<Row>();", code);
         Assert.IsFalse(code.Contains(".Columns.ToArray()", StringComparison.Ordinal));
     }
 
     [TestMethod]
-    public void RenderMethod_WhenTopNHasStaticMetadata_ShouldTakeOrderedRowsIntoOneTable()
+    public void RenderMethod_WhenTopNHasStaticMetadata_ShouldTakeOrderedRowsIntoOneBuffer()
     {
         var renderer = new ExecutionCSharpRenderer();
         var method = renderer.RenderMethod(CreateTopNMetadataPlan(), "ExecutePlan");
         var code = method.NormalizeWhitespace().ToFullString();
 
         Assert.Contains(
-            "var resultTopNRows = EvaluationHelper.CastGeneratedRows<ResultRow0>(result.Rows).OrderBy((row) => row, ResultRow0OrderBy_0AComparer.Instance).Take(2);",
+            "var resultTopNRows = EvaluationHelper.CastGeneratedRows<ResultRow0>(result).OrderBy((row) => row, ResultRow0OrderBy_0AComparer.Instance).Take(2);",
             code
         );
         Assert.Contains(".Take(2)", code);
-        Assert.Contains("var resultTopN = new Table(\"resultTopN\", __columns_Q_TopN_result_0);", code);
+        Assert.Contains("var resultTopN = new List<Row>();", code);
         Assert.IsFalse(code.Contains("resultSorted", StringComparison.Ordinal));
         Assert.IsFalse(code.Contains(".Columns.ToArray()", StringComparison.Ordinal));
     }
 
     [TestMethod]
-    public void RenderMethod_WhenTopOffsetHasStaticMetadata_ShouldSelectBoundedRowsIntoOneTable()
+    public void RenderMethod_WhenTopOffsetHasStaticMetadata_ShouldSelectBoundedRowsIntoOneBuffer()
     {
         var renderer = new ExecutionCSharpRenderer();
         var method = renderer.RenderMethod(CreateTopOffsetMetadataPlan(), "ExecutePlan");
         var code = method.NormalizeWhitespace().ToFullString();
 
-        Assert.Contains("var resultTopOffsetSourceRows = new List<ResultRow0>(result.Rows.Count);", code);
+        Assert.Contains("var resultTopOffsetSourceRows = new List<ResultRow0>(result.Count);", code);
         Assert.Contains(
             "EvaluationHelper.SelectTopOffsetRecords(resultTopOffsetSourceRows, 1, 2, ResultRow0OrderBy_0AComparer.Instance)",
             code
         );
-        Assert.Contains("var resultTopOffset = new Table(\"resultTopOffset\", __columns_Q_TopOffset_result_0);", code);
+        Assert.Contains("var resultTopOffset = new List<Row>();", code);
         Assert.Contains("resultTopOffset.EnsureCapacity(Math.Min(Math.Max(result.Count - 1, 0), 2));", code);
         Assert.Contains("foreach (var copiedRow in resultTopOffsetRows)", code);
         Assert.IsFalse(code.Contains("RowOrderKey", StringComparison.Ordinal));
@@ -348,14 +342,14 @@ public sealed partial class ExecutionCSharpRendererTests
     }
 
     [TestMethod]
-    public void RenderMethod_WhenSliceHasStaticMetadata_ShouldSkipAndTakeRowsIntoOneTable()
+    public void RenderMethod_WhenSliceHasStaticMetadata_ShouldSkipAndTakeRowsIntoOneBuffer()
     {
         var renderer = new ExecutionCSharpRenderer();
         var method = renderer.RenderMethod(CreateSliceMetadataPlan(), "ExecutePlan");
         var code = method.NormalizeWhitespace().ToFullString();
 
-        Assert.Contains("var resultSlicedRows = result.Rows.Skip(1).Take(2);", code);
-        Assert.Contains("var resultSliced = new Table(\"resultSliced\", __columns_Q_Slice_result_0);", code);
+        Assert.Contains("var resultSlicedRows = result.Skip(1).Take(2);", code);
+        Assert.Contains("var resultSliced = new List<Row>();", code);
         Assert.Contains("resultSliced.EnsureCapacity(Math.Min(Math.Max(result.Count - 1, 0), 2));", code);
         Assert.IsFalse(code.Contains("resultSkipped", StringComparison.Ordinal));
         Assert.IsFalse(code.Contains(".Columns.ToArray()", StringComparison.Ordinal));

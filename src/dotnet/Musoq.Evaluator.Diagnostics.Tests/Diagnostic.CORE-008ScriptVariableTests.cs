@@ -24,7 +24,7 @@ public sealed class DiagnosticCore008ScriptVariableTests : EnvironmentVariablesT
 
         Assert.IsEmpty(vm.ParameterDefinitions);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("lower", table[0].ReadValue(0));
@@ -43,7 +43,9 @@ public sealed class DiagnosticCore008ScriptVariableTests : EnvironmentVariablesT
             "override"
         );
 
-        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var exception = Assert.Throws<QueryExecutionException>(() =>
+            _ = vm.RunTable(TestContext.CancellationToken).Count
+        );
 
         AssertRuntimeError(exception, DiagnosticCode.MQ7006_UnknownScriptParameter);
         StringAssert.Contains(exception.Envelope!.Message, "Script parameter 'key' was provided but is not declared.");

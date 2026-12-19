@@ -216,7 +216,7 @@ internal static class CompiledQueryArtifactSupport
         foreach (var candidate in package.Entrypoints)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (candidate.Kind == TargetRuntimeEntrypointKind.TableQuery)
+            if (candidate.Kind == TargetRuntimeEntrypointKind.RowQuery)
             {
                 entrypoint = candidate;
                 break;
@@ -225,7 +225,7 @@ internal static class CompiledQueryArtifactSupport
 
         if (entrypoint is null || string.IsNullOrWhiteSpace(entrypoint.SymbolName))
             throw new InvalidOperationException(
-                $"C# CLR compiled artifact package is missing a '{TargetRuntimeEntrypointKind.TableQuery}' runnable entrypoint."
+                $"C# CLR compiled artifact package is missing a '{TargetRuntimeEntrypointKind.RowQuery}' runnable entrypoint."
             );
 
         return entrypoint.SymbolName;

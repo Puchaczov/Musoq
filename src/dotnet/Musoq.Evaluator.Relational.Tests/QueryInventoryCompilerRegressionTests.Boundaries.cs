@@ -18,7 +18,7 @@ public sealed partial class QueryInventoryCompilerRegressionTests
             """;
 
         using var compiled = Compile(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             result,
@@ -45,7 +45,7 @@ public sealed partial class QueryInventoryCompilerRegressionTests
             """;
 
         using var compiled = Compile(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, (idName, typeof(int)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, [expectedId, "a"]);
@@ -78,7 +78,7 @@ public sealed partial class QueryInventoryCompilerRegressionTests
         );
 
         using var compiled = Compile(query, options);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Name", typeof(string)), ("Matches", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, ["right", 2L], ["right-other", 1L]);
@@ -100,7 +100,7 @@ public sealed partial class QueryInventoryCompilerRegressionTests
             """;
 
         using var compiled = Compile(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             result,
@@ -129,7 +129,7 @@ public sealed partial class QueryInventoryCompilerRegressionTests
         var options = new CompilationOptions(useCteParallelization: parallel, usePrimitiveTypeValidation: false);
 
         using var compiled = Compile(query, options);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Value", typeof(int)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -157,7 +157,7 @@ public sealed partial class QueryInventoryCompilerRegressionTests
         var options = new CompilationOptions(useCteParallelization: parallel, usePrimitiveTypeValidation: false);
 
         using var compiled = Compile(query, options, parents: []);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Value", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(result);
@@ -174,7 +174,7 @@ public sealed partial class QueryInventoryCompilerRegressionTests
             """;
 
         using var compiled = Compile(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Value", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, [0], [1], [2], [0], [1], [2]);
@@ -196,7 +196,7 @@ public sealed partial class QueryInventoryCompilerRegressionTests
             """;
 
         using var compiled = Compile(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Id", typeof(int)), ("Sql", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(
@@ -219,7 +219,7 @@ public sealed partial class QueryInventoryCompilerRegressionTests
             """;
 
         using var compiled = Compile(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Value", typeof(int)), ("Ordinal", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, [0, 0], [1, 1], [2, 2], [0, 0], [1, 1], [2, 2]);
@@ -237,7 +237,7 @@ public sealed partial class QueryInventoryCompilerRegressionTests
             """;
 
         using var compiled = Compile(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Value", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, [0], [1], [2], [0], [1], [2]);

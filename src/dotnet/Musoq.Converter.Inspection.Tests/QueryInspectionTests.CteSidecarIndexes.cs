@@ -357,8 +357,8 @@ public partial class QueryInspectionTests
     public void CompileForExecution_WhenCteHashSidecarIsEnabled_ShouldMatchDefaultExecution()
     {
         var baseline = CompileForExecution(CreateCteBackedInnerHashJoinQuery(), CreateCteSidecarDisabledOptions())
-            .Run();
-        var optimized = CompileForExecution(CreateCteBackedInnerHashJoinQuery(), CreateCteSidecarOptions()).Run();
+            .RunTable();
+        var optimized = CompileForExecution(CreateCteBackedInnerHashJoinQuery(), CreateCteSidecarOptions()).RunTable();
 
         Assert.AreEqual(baseline.Count, optimized.Count);
         Assert.AreEqual(baseline[0].ReadValue(0), optimized[0].ReadValue(0));
@@ -372,9 +372,9 @@ public partial class QueryInspectionTests
                 CreateCteBackedResidualOuterHashJoinQuery(),
                 CreateCteSidecarDisabledOptions()
             )
-            .Run();
+            .RunTable();
         var optimized = CompileForExecution(CreateCteBackedResidualOuterHashJoinQuery(), CreateCteSidecarOptions())
-            .Run();
+            .RunTable();
 
         Assert.AreEqual(baseline.Count, optimized.Count);
         Assert.AreEqual(baseline[0].ReadValue(0), optimized[0].ReadValue(0));
@@ -384,11 +384,13 @@ public partial class QueryInspectionTests
     [TestMethod]
     public void CompileForExecution_WhenCteKeySetSidecarIsEnabled_ShouldMatchSemiAndAntiExecution()
     {
-        var semiBaseline = CompileForExecution(CreateCteBackedSemiJoinQuery(), CreateCteSidecarDisabledOptions()).Run();
-        var semiOptimized = CompileForExecution(CreateCteBackedSemiJoinQuery(), CreateCteSidecarOptions()).Run();
+        var semiBaseline = CompileForExecution(CreateCteBackedSemiJoinQuery(), CreateCteSidecarDisabledOptions())
+            .RunTable();
+        var semiOptimized = CompileForExecution(CreateCteBackedSemiJoinQuery(), CreateCteSidecarOptions()).RunTable();
         var antiBaseline = CompileForExecution(CreateCteBackedAntiSemiJoinQuery(), CreateCteSidecarDisabledOptions())
-            .Run();
-        var antiOptimized = CompileForExecution(CreateCteBackedAntiSemiJoinQuery(), CreateCteSidecarOptions()).Run();
+            .RunTable();
+        var antiOptimized = CompileForExecution(CreateCteBackedAntiSemiJoinQuery(), CreateCteSidecarOptions())
+            .RunTable();
 
         Assert.AreEqual(semiBaseline.Count, semiOptimized.Count);
         Assert.AreEqual(semiBaseline[0].ReadValue(0), semiOptimized[0].ReadValue(0));

@@ -21,7 +21,7 @@ public sealed class LibraryExecutionConcatQueryTests : GenericEntityTestBase
             + "from #schema.first() order by Position";
         ConcatInput[] input = [new(1, "A", 42), new(2, "B", null), new(3, null, 7)];
         using var compiled = CreateAndRunVirtualMachine(query, input);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(
             table,

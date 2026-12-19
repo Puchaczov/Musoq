@@ -20,7 +20,7 @@ public sealed class CoupleProviderIndependentExamplesTests : UnknownQueryTestsBa
                     new Dictionary<string, object?> { ["Name"] = "Pen", ["Price"] = 2.00m },
                 ]
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
         _ = table.Count;
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Price", typeof(decimal?)));
@@ -42,7 +42,7 @@ public sealed class CoupleProviderIndependentExamplesTests : UnknownQueryTestsBa
                     new Dictionary<string, object?> { ["Id"] = 2, ["Name"] = "Germany" },
                 ]
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
         _ = table.Count;
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int?)), ("Name", typeof(string)));
@@ -72,7 +72,7 @@ public sealed class CoupleProviderIndependentExamplesTests : UnknownQueryTestsBa
                     },
                 ]
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
         _ = table.Count;
 
         TableMaterializationTestHelper.AssertColumns(

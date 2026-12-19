@@ -8,17 +8,21 @@ internal static class FinalProjectionSinkPlanner
     public static FinalProjectionSinkPlans Plan(ExecutionPlan plan, TableViaRowsResultInfo resultInfo)
     {
         var output = FinalOutputPlanner.Plan(plan, resultInfo);
+        var tableOutput = FinalOutputPlanner.SelectTableRows(plan, output);
         var typedOutput = output;
         if (output.IsSupported && !output.UsesGeneratedRow && HasTypedLibraryWindow(plan))
         {
             typedOutput = output with { RowRepresentation = FinalOutputRowRepresentation.SelectValueShape };
         }
+        var directRows = AnalyzeDirectProjection(plan, resultInfo, FinalProjectionSinkTarget.TableRows);
+        var directTyped = AnalyzeDirectProjection(plan, resultInfo, FinalProjectionSinkTarget.TypedRows);
         return new FinalProjectionSinkPlans(
-            AnalyzeDirectProjection(plan, resultInfo, FinalProjectionSinkTarget.TableRows),
-            AnalyzeDirectProjection(plan, resultInfo, FinalProjectionSinkTarget.TypedRows),
+            directRows,
+            directTyped,
             AnalyzePostOperations(plan, resultInfo, FinalProjectionSinkTarget.TypedRows),
-            FinalOutputPlanner.SelectTableRows(plan, output),
-            typedOutput
+            tableOutput,
+            FinalOutputPlanner.SelectStream(plan, tableOutput, directRows),
+            FinalOutputPlanner.SelectStream(plan, typedOutput, directTyped)
         );
     }
 

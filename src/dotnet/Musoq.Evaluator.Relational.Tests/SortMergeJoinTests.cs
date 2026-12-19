@@ -52,7 +52,7 @@ public class SortMergeJoinTests : BasicEntityTestBase
             sources,
             new CompilationOptions(useHashJoin: false, useSortMergeJoin: true)
         );
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count, "SortMergeJoin Left Join failed");
 
@@ -90,7 +90,7 @@ public class SortMergeJoinTests : BasicEntityTestBase
             sources,
             new CompilationOptions(useHashJoin: false, useSortMergeJoin: true)
         );
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count, "SortMergeJoin Right Join failed");
 

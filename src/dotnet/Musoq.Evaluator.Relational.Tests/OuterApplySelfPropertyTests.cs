@@ -22,7 +22,7 @@ public class OuterApplySelfPropertyTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Value", typeof(double?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["City1", null]);
@@ -42,7 +42,7 @@ public class OuterApplySelfPropertyTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Value", typeof(double?)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -71,7 +71,7 @@ public class OuterApplySelfPropertyTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Value", typeof(double?)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -99,7 +99,7 @@ public class OuterApplySelfPropertyTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -123,7 +123,7 @@ public class OuterApplySelfPropertyTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Value", typeof(double?)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -168,7 +168,7 @@ public class OuterApplySelfPropertyTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -218,7 +218,7 @@ public class OuterApplySelfPropertyTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -267,7 +267,7 @@ public class OuterApplySelfPropertyTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(double?)), ("Value", typeof(double?)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -305,7 +305,7 @@ public class OuterApplySelfPropertyTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1], [2]);
@@ -335,7 +335,7 @@ public class OuterApplySelfPropertyTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1], [2]);

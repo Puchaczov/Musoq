@@ -8,7 +8,7 @@ namespace Musoq.Evaluator.Tests;
 
 public partial class LibraryExecutionAggregateQueryTestsFixtures
 {
-    internal static void AssertSeededGroups(Musoq.Runtime.Tables.Table result)
+    internal static void AssertSeededGroups(Musoq.Testing.Results.Table result)
     {
         var rows = result.ToArray();
         TableMaterializationTestHelper.AssertColumns(

@@ -27,7 +27,7 @@ public partial class CteTests
 
         var compilationOptions = new CompilationOptions(usePrimitiveTypeValidation: false, useCteParallelization: true);
         var vm = CreateAndRunVirtualMachine(query, sources, compilationOptions);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -69,7 +69,7 @@ public partial class CteTests
 
         var compilationOptions = new CompilationOptions(usePrimitiveTypeValidation: false, useCteParallelization: true);
         var vm = CreateAndRunVirtualMachine(query, sources, compilationOptions);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["WARSAW"], ["CZESTOCHOWA"]);
@@ -100,7 +100,7 @@ public partial class CteTests
 
         var compilationOptions = new CompilationOptions(usePrimitiveTypeValidation: false, useCteParallelization: true);
         var vm = CreateAndRunVirtualMachine(query, sources, compilationOptions);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City1", typeof(string)), ("City2", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["WARSAW", "PARIS"]);
@@ -132,7 +132,7 @@ public partial class CteTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("OldColumn", typeof(string)), ("NumValue", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["1", 1], ["2", 2], ["3", 3], ["10", 10], ["20", 20]);

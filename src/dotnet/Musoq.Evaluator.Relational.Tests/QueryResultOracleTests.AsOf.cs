@@ -78,7 +78,7 @@ public sealed partial class QueryResultOracleTests
             order by l.Id
             """;
         using var query = CreateAndRunVirtualMachine(sql, Sources(left, right));
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
         var rightType = join == "asof left join" ? typeof(int?) : typeof(int);
 
         TableMaterializationTestHelper.AssertColumns(result, ("LeftId", typeof(int)), ("RightId", rightType));

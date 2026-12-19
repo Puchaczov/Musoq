@@ -125,7 +125,7 @@ public sealed class DiagnosticRec137ColdWarmCacheDiagnosticsTests
             AssertSucceeded(first, caseId + "/first");
             Assert.IsFalse(first.BuildItems!.StopAfterPlanning, caseId + "/first must compile");
             string firstFingerprint;
-            using (var firstTable = first.CompiledQuery!.Run())
+            using (var firstTable = first.CompiledQuery!.RunTable())
             {
                 Assert.HasCount(1, firstTable, caseId + "/first");
                 var firstDescriptor = firstTable.Columns.Single().EnumType;
@@ -142,7 +142,7 @@ public sealed class DiagnosticRec137ColdWarmCacheDiagnosticsTests
             provider.DriftAtExecution = true;
             var staleException = Assert.Throws<global::Musoq.Runtime.Exceptions.QueryExecutionException>(() =>
             {
-                using var table = first.CompiledQuery!.Run();
+                using var table = first.CompiledQuery!.RunTable();
                 _ = table[0];
             });
             Assert.AreEqual(DiagnosticCode.MQ7010_DataSourceOpenFailed, staleException.Envelope!.Code);
@@ -217,7 +217,7 @@ public sealed class DiagnosticRec137ColdWarmCacheDiagnosticsTests
     {
         AssertSucceeded(result, caseId);
         using var query = result.CompiledQuery ?? throw new AssertFailedException(caseId + " has no compiled query");
-        using var table = query.Run();
+        using var table = query.RunTable();
         Assert.HasCount(1, table, caseId);
         Assert.HasCount(1, table.Columns, caseId);
         return table[0].ReadValue(0);
@@ -227,7 +227,7 @@ public sealed class DiagnosticRec137ColdWarmCacheDiagnosticsTests
     {
         AssertSucceeded(result, caseId);
         using var query = result.CompiledQuery ?? throw new AssertFailedException(caseId + " has no compiled query");
-        using var table = query.Run();
+        using var table = query.RunTable();
         Assert.HasCount(1, table, caseId);
         var descriptor = table.Columns.Single().EnumType;
         Assert.IsNotNull(descriptor, caseId + " has no enum descriptor");

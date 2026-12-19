@@ -34,7 +34,7 @@ public sealed class AfterimageInterpretationQueryTests
             new TestsLoggerResolver(),
             new CompilationOptions(usePrimitiveTypeValidation: false)
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         Assert.AreEqual((byte)42, result.Single().GetValue<byte>(0));
     }
@@ -52,7 +52,7 @@ public sealed class AfterimageInterpretationQueryTests
             new GenericSchemaProvider(new Dictionary<string, ISchema>()),
             new TestsLoggerResolver()
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         Assert.AreEqual((byte)1, result.Single().ReadValue(0));
     }
@@ -68,7 +68,7 @@ public sealed class AfterimageInterpretationQueryTests
             new GenericSchemaProvider(new Dictionary<string, ISchema>()),
             new TestsLoggerResolver()
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         Assert.IsNull(result.Single().GetValue<byte?>(0));
     }
@@ -84,7 +84,7 @@ public sealed class AfterimageInterpretationQueryTests
             new GenericSchemaProvider(new Dictionary<string, ISchema>()),
             new TestsLoggerResolver()
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         CollectionAssert.AreEqual(new byte?[] { 1, null }, result.Select(row => row.GetValue<byte?>(0)).ToArray());
     }

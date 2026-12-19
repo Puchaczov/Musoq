@@ -35,7 +35,7 @@ public class CrossApplyMixedTests : GenericEntityTestBase
             (parameters, source) =>
                 source.Filter(row => (string)row.Country == RequireParameter<string>(parameters, 0)).ToArray()
         );
-        var table = compiled.Run(TestContext.CancellationToken);
+        var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Country", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["USA"]);
@@ -91,7 +91,7 @@ public class CrossApplyMixedTests : GenericEntityTestBase
                 source.Filter(f => (string)f.Country == RequireParameter<string>(parameters, 0)).ToArray()
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -174,7 +174,7 @@ public class CrossApplyMixedTests : GenericEntityTestBase
                 source.Filter(f => (string)f.Department == RequireParameter<string>(parameters, 0)).ToArray()
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -241,7 +241,7 @@ public class CrossApplyMixedTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -296,7 +296,7 @@ public class CrossApplyMixedTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -351,7 +351,7 @@ public class CrossApplyMixedTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource, secondSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -414,7 +414,7 @@ public class CrossApplyMixedTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource, secondSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -443,7 +443,7 @@ public class CrossApplyMixedTests : GenericEntityTestBase
             [new SpecialCaseEmptyType()]
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Value", "John"]);
@@ -457,7 +457,7 @@ public class CrossApplyMixedTests : GenericEntityTestBase
         var firstSource = Array.Empty<CrossApplyClass5>();
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        vm.Run(TestContext.CancellationToken);
+        vm.RunTable(TestContext.CancellationToken);
     }
 
     public sealed class CrossApplyClass1

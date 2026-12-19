@@ -38,7 +38,7 @@ internal static class Check
     internal static int Count { get; private set; }
     internal static bool Measured { get; private set; }
 
-    internal static void Measure(Func<ITableRunnable> create)
+    internal static void Measure(Func<IRowRunnable> create)
     {
         Probe.Measure(
             "standalone",
@@ -52,7 +52,7 @@ internal static class Check
         Measured = true;
     }
 
-    internal static void Table(string id, ITableRunnable runnable)
+    internal static void Rows(string id, IRowRunnable runnable)
     {
         Bind(id, runnable);
         using var query = new CompiledQuery(runnable);

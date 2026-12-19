@@ -187,8 +187,8 @@ public sealed partial class RuntimeV2MaintainabilityBudgetTests
         ] = 107,
         ["src/dotnet/Musoq.Targets.CSharpClr/Rendering/Execution/ExecutionCSharpRenderer.Syntax.Hashing.cs"] = 126,
         ["src/dotnet/Musoq.Evaluator/IR/Execution/PhysicalLoweringImplementation.RawAggregatePipelines.cs"] = 152,
-        ["src/dotnet/Musoq.Runtime/Tables/Table.cs"] = 141,
-        ["src/dotnet/Musoq.Runtime/Tables/Table.PendingRows.cs"] = 213,
+        ["src/dotnet/Musoq.Testing.Results/Table.cs"] = 141,
+        ["src/dotnet/Musoq.Testing.Results/Table.PendingRows.cs"] = 213,
         ["src/dotnet/Musoq.Evaluator/IR/Execution/PhysicalLoweringImplementation.WindowRegistrationKeys.cs"] = 76,
     };
     private static readonly SourceFamilyBudget[] ProductionFamilyBudgets =

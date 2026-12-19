@@ -26,7 +26,7 @@ public partial class SpecExplorationCoreLanguageTests
         TableMaterializationTestHelper.AssertRowsInOrder(table, new object?[] { "A2" });
     }
 
-    private Musoq.Runtime.Tables.Table RunDirectJoinSpecQuery(string query)
+    private Musoq.Testing.Results.Table RunDirectJoinSpecQuery(string query)
     {
         var sources = new Dictionary<string, IEnumerable<BasicEntity>>
         {
@@ -44,6 +44,6 @@ public partial class SpecExplorationCoreLanguageTests
             },
         };
 
-        return CreateAndRunVirtualMachine(query, sources).Run(TokenSource.Token);
+        return CreateAndRunVirtualMachine(query, sources).RunTable(TokenSource.Token);
     }
 }

@@ -11,7 +11,7 @@ public partial class QueryInspectionTests
         const string query =
             "with data as (select v.First as Value, v.Second as Value from values { (First: 1i, Second: 11i), (First: 2i, Second: 22i) } v) select * from data d";
         using var compiled = CompileForExecution(query);
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
         var columns = table.Columns.ToArray();
 
         Assert.HasCount(2, columns);
@@ -32,7 +32,7 @@ public partial class QueryInspectionTests
         const string query =
             "with data as (select v.Unused as Unused, v.First as Value, v.Second as Value from values { (Unused: 0i, First: 1i, Second: 2i) } v) select * exclude (Unused) from data d";
         using var compiled = CompileForExecution(query);
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
 
         Assert.HasCount(2, table.Columns.ToArray());
         Assert.AreEqual(1, table.Count);

@@ -39,12 +39,15 @@ public static class BenchmarkRegistrations
 
     internal static BenchmarkRegistration BasicQueries { get; } =
         new(typeof(BasicQueryBenchmark), "execution", "Table");
+    internal static BenchmarkRegistration BasicStreaming { get; } =
+        new(typeof(BasicStreamingBenchmark), "execution", "Stream");
     internal static BenchmarkRegistration BasicTyped { get; } =
         new(typeof(BasicTypedProjectionBenchmark), "execution", "Typed");
 
     public static BenchmarkRegistration For(Type type) =>
         type == ExecutionPlans.Type ? ExecutionPlans
         : type == BasicQueries.Type ? BasicQueries
+        : type == BasicStreaming.Type ? BasicStreaming
         : type == BasicTyped.Type ? BasicTyped
         : type == Vectorization.Type ? Vectorization
         : IntervalControls.FirstOrDefault(item => item.Type == type) ?? All.Single(item => item.Type == type);

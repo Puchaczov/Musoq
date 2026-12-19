@@ -53,7 +53,7 @@ public class BugProbeStringEncodingTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Hello", table[0].ReadValue(0));
@@ -92,7 +92,7 @@ public class BugProbeStringEncodingTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("café", table[0].ReadValue(0));
@@ -132,7 +132,7 @@ public class BugProbeStringEncodingTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Test", table[0].ReadValue(0));
@@ -171,7 +171,7 @@ public class BugProbeStringEncodingTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Hi!", table[0].ReadValue(0));

@@ -39,7 +39,7 @@ public sealed partial class LibraryExecutionWindowQueryTests
             ))
             .ToArray();
         using var compiled = CreateAndRunVirtualMachine(query, input);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(
@@ -93,7 +93,7 @@ public sealed partial class LibraryExecutionWindowQueryTests
             "select Position, Min(Value) over (order by Position rows between 1 preceding and current row) as Minimum, Max(Value) over (order by Position rows between 1 preceding and current row) as Maximum from #schema.first() order by Position";
         NumericRow<double>[] input = [new(0, -0d), new(1, 0d), new(2, double.NaN), new(3, 1d), new(4, 2d)];
         using var compiled = CreateAndRunVirtualMachine(query, input);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(

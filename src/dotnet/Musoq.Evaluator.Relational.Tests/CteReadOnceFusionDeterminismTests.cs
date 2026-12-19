@@ -43,7 +43,7 @@ public class CteReadOnceFusionDeterminismTests : BasicEntityTestBase
     {
         var fixture = new EvaluationFixture("A");
         using var compiled = CreateAndRunVirtualMachine(query, schemaProvider: fixture.Provider);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, expected);
         Assert.AreEqual(1, fixture.Calls);
     }

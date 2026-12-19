@@ -13,7 +13,7 @@ public sealed class CollectionParameterProjectionTests : BasicEntityTestBase
         const string sql =
             "param(ids: int?[] = array { null }) select s.K in $ids as P,s.K not in $ids as N from values { (K:1) } s";
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("P", typeof(bool?)), ("N", typeof(bool?)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { null, null });
@@ -25,7 +25,7 @@ public sealed class CollectionParameterProjectionTests : BasicEntityTestBase
         const string sql =
             "param(ids: int[] = array { 1 }) select s.K in $ids as P,s.K not in $ids as N from values { (K:1),(K:null) } s";
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [true, false], [null, null]);
     }

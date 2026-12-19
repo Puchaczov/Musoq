@@ -16,7 +16,10 @@ public sealed partial class ExecutionCSharpRenderer
         {
             return context.Session.UseQueryRunContext
                 ? SyntaxFactory
-                    .MethodDeclaration(SyntaxFactory.IdentifierName("Table"), SyntaxFactory.Identifier(methodName))
+                    .MethodDeclaration(
+                        SyntaxFactory.ParseTypeName("IQueryResult<Row>"),
+                        SyntaxFactory.Identifier(methodName)
+                    )
                     .WithModifiers(SyntaxFactory.TokenList(SyntaxFactory.Token(SyntaxKind.PrivateKeyword)))
                     .WithParameterList(MethodDeclarationHelper.CreateTypedRunContextParameterList())
                     .WithBody(body)
@@ -24,7 +27,7 @@ public sealed partial class ExecutionCSharpRenderer
         }
 
         return SyntaxFactory
-            .MethodDeclaration(SyntaxFactory.IdentifierName("Table"), SyntaxFactory.Identifier(methodName))
+            .MethodDeclaration(SyntaxFactory.ParseTypeName("IQueryResult<Row>"), SyntaxFactory.Identifier(methodName))
             .WithModifiers(SyntaxFactory.TokenList(SyntaxFactory.Token(SyntaxKind.PrivateKeyword)))
             .WithParameterList(
                 MethodDeclarationHelper.CreateStandardParameterList().AddParameters(CreateProfileRecorderParameter())

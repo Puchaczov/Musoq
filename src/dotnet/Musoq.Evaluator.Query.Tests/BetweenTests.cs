@@ -15,7 +15,7 @@ public class BetweenTests : BasicEntityTestBase
             from values { (S:'4'),(S:'7'),(S:'bad'),(S:null),(S:'7') } v
             """;
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [false], [true], [null], [null], [true]);
     }
@@ -28,7 +28,7 @@ public class BetweenTests : BasicEntityTestBase
             select v.T between '2024-01-01' and '2024-01-03' as M from values { (T:$t) } v
             """;
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, new object?[] { true });
     }
@@ -38,7 +38,7 @@ public class BetweenTests : BasicEntityTestBase
     {
         const string query = "select v.X between v.N and 0 as M from values { (X:0,N:null),(X:2,N:null) } v";
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [null], [false]);
     }
@@ -182,7 +182,7 @@ public class BetweenTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(3, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -196,7 +196,7 @@ public class BetweenTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.IsTrue((bool)table[0].ReadValue(0));
@@ -219,7 +219,7 @@ public class BetweenTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Medium", table[0].ReadValue(0));
@@ -242,7 +242,7 @@ public class BetweenTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("City1", table[0].ReadValue(0));

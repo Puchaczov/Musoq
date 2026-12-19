@@ -44,7 +44,7 @@ public class CrossApplyBugTestCases : GenericEntityTestBase
             }
         );
 
-        using var table = vm.Run(TestContext.CancellationToken);
+        using var table = vm.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
             ["Valid", "Test1", "Valid", 100m],
@@ -84,7 +84,7 @@ public class CrossApplyBugTestCases : GenericEntityTestBase
             }
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Valid", table[0].ReadValues()[0]);
@@ -121,7 +121,7 @@ public class CrossApplyBugTestCases : GenericEntityTestBase
             }
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsNotNull(table);
         Assert.AreEqual(1, table.Count);
@@ -142,7 +142,7 @@ public class CrossApplyBugTestCases : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource, secondSource, null, null, null, (_, _) => null);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsNotNull(table);
         Assert.AreEqual(0, table.Count);
@@ -171,7 +171,7 @@ public class CrossApplyBugTestCases : GenericEntityTestBase
             (_, _) => throw new InvalidOperationException("Function failed")
         );
 
-        Assert.Throws<InvalidOperationException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        Assert.Throws<InvalidOperationException>(() => _ = vm.RunTable(TestContext.CancellationToken).Count);
     }
 
     [TestMethod]
@@ -207,7 +207,7 @@ public class CrossApplyBugTestCases : GenericEntityTestBase
             }
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsNotNull(table);
         Assert.AreEqual(1, table.Count);

@@ -1,6 +1,6 @@
 # Musoq.Evaluator
 
-Query planning and compilation services. Handles AST transformation through a multi-phase visitor pipeline, Expression IR, logical and physical query plans, Execution IR, portable symbol creation, and interpretation-schema compilation services. [Musoq.Runtime](../Musoq.Runtime/AGENTS.md) owns compiled query execution and table materialization. Pure portable symbol records live in `Musoq.Targets.Abstractions`. Target-facing runtime contract/readiness report types live in `Musoq.Targets.Execution`, plan-walking target analysis implementations live in `Musoq.Targets.Execution.Analysis`, and generated-query C# lowering lives in `Musoq.Targets.CSharpClr`.
+Query planning and compilation services. Handles AST transformation through a multi-phase visitor pipeline, Expression IR, logical and physical query plans, Execution IR, portable symbol creation, and interpretation-schema compilation services. [Musoq.Runtime](../Musoq.Runtime/AGENTS.md) owns compiled query execution and single-pass result streams. Pure portable symbol records live in `Musoq.Targets.Abstractions`. Target-facing runtime contract/readiness report types live in `Musoq.Targets.Execution`, plan-walking target analysis implementations live in `Musoq.Targets.Execution.Analysis`, and generated-query C# lowering lives in `Musoq.Targets.CSharpClr`.
 
 ## Internal Structure
 
@@ -236,7 +236,7 @@ Key planner rules:
 - Callable/plugin target coverage belongs in fake non-CLR package e2e tests through `CompileTargetPackageWithDiagnostics`. Keep callable compatibility requirements, plugin runtime-contract entries, typed `TargetPluginInvocationAbiDetails`, pre-render capability rejection, typed export entrypoints, optional inspection, and zero-host-import package paths covered.
 - `TargetRenderResult` and finalization use structured `TargetDiagnostic` failures for expected capability/lowering limits. Keep programming-contract violations as exceptions and do not let a renderer bypass catalog validation.
 - `Musoq.Targets.TestPortable` consumes Execution IR directly, lowers its supported subset to immutable `PortableSubsetProgram`, and executes with `PortableValue`. It must not access CLR sidecars or reference Converter, CSharpClr, Roslyn, reflection activation, or target analysis implementations, and it must not be production registered. This is an intentional breaking change to the public-looking Execution IR surface; there is no public target selector.
-- `TargetContractVersions` versions Execution IR, host ABI, and target package format independently. Version changes require updated capability checks, manifests, and portable conformance coverage. Target packages use format 2. Table artifacts use format 6 and typed artifacts use version 4.
+- `TargetContractVersions` versions Execution IR, host ABI, and target package format independently. Version changes require updated capability checks, manifests, and portable conformance coverage. Target packages use format 2. Row artifacts use format 8 and typed artifacts use version 6. The current Execution IR version is 15 and the host ABI version is 11.
 - Lowerer decomposition is likewise strict. Aggregate, join, CTE, and window lowering behavior belongs in `IR/Execution/Lowering` coordinators when practical; set operations remain in their focused lowerer partials. Avoid rebuilding source, group, and finalization setup ad hoc in unrelated lowerer partials.
 - Before touching IR code, read [architecture.md](../../../.claude/rules/architecture.md).
 
@@ -261,7 +261,7 @@ Musoq compiles SQL queries into C# code at runtime. The `current/`, `profiled/`,
 
 - `GeneratedCodeSamplesCatalog` provides the names, SQL queries, categories, output formats, and schema-provider factories for `current/`. `GeneratedCodeSamplesShapeTests.ExpectedSampleFileCount` records that collection's expected size.
 - `GeneratedCodeSamplesSnapshotTests` validates tracked sample files against deterministic catalog output; CI shape coverage also generates current catalog output in memory.
-- The sibling `benchmarks/` collection uses the active case inventory and canonical fixtures from `Musoq.Benchmarks`. Its manifest maps every case to a snapshot of the logical plan, physical plan, Execution IR, and generated C#. Table execution, typed execution, and artifact packaging represent their actual compilation paths.
+- The sibling `benchmarks/` collection uses the active case inventory and canonical fixtures from `Musoq.Benchmarks`. Its manifest maps every case to a snapshot of the logical plan, physical plan, Execution IR, and generated C#. The Table benchmarks explicitly collect ordinary rows in the benchmark project. Typed execution and artifact packaging use their respective compilation paths.
 - `GeneratedInterpretationCodeDumpTests` keeps the binary/text interpretation samples (`Q16` and `Q17`) on the same parity path as the catalog.
 - `GeneratedCodeSamplesShapeTests` checks fast structural budgets for generated-code patterns and guards that retired helper shapes such as `GetColumnValue`, `SmartForEach`, `ConvertTableToSource`, `TableRowSource`, discarded-context conversions, and inline `IN` array allocations stay absent unless a test explicitly documents a transitional allowance.
 - `RuntimeV2MaintainabilityBudgetTests` enforces source-file maintainability budgets. Runtime-v2 Execution files should stay at or below 900 lines unless the test carries a concrete temporary justification, and `EvaluationHelper` must remain split into small domain partials rather than growing back into a catch-all helper.
@@ -289,7 +289,7 @@ The snapshot tests compile each catalog query through `InstanceCreator.CreateFor
 
 ### Legacy Codegen Patterns That Should Stay Absent
 
-- **`EvaluationHelper.ConvertTableToSource(...)`, `EvaluationHelper.SmartForEach(...)`, and `TableRowSource`** — deleted old-renderer table/resolver adapters. Runtime v2 should materialize typed rows or iterate `Table.Rows` through explicit Execution IR table-row shapes.
+- **`EvaluationHelper.ConvertTableToSource(...)`, `EvaluationHelper.SmartForEach(...)`, and `TableRowSource`** — deleted old-renderer table/resolver adapters. Use typed buffers for intermediate rows and expose the final projection through the planned row stream.
 - **`score[@"alias.Column"]` and hot-loop `EvaluationHelper.GetColumnValue(...)`** — string-keyed resolver lookup. Require authoritative concrete source fields and native query-scoped decoding; diagnose erased query data before rendering.
 - **Repeated inline casts** (`((BasicEntity)row.Contexts[0]).Prop`) — multiple casts of the same entity per loop iteration. Runtime v2 should hoist repeated entity reads or render direct typed row access whenever shape metadata permits it.
 - **`: GeneratedRow`, `GroupLayout`, `GroupSlot`, `GroupKey`, `new Group(...)`, `.GetValue<...>` aggregate reads, and `.SetValue(...)` aggregate writes** — retired generated-code shapes for normal runtime-v2 queries. Add or extend static typed aggregate kernel metadata instead of routing awkward aggregates through object-backed groups.
@@ -341,7 +341,7 @@ The Evaluator enforces the generic-style interpretation function syntax (`Interp
 | `QueryAnalyzer` | Analyzes queries for metadata without full compilation |
 | `RewriteQueryVisitor` | Main AST transformer — normalizes structure for code generation |
 | `BuildMetadataAndInferTypesVisitor` | Semantic analysis facade — type inference, method resolution, symbol tables, and focused services |
-| `Table` | Runtime table — stores rows with column definitions |
+| `IQueryResult<T>` | Single-use row stream with column metadata |
 | `Row` | Native `GetValue<T>` and concrete column visitation; source context transport is a separate execution boundary |
 
 ## Dependencies

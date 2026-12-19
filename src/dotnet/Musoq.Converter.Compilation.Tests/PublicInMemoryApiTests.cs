@@ -42,6 +42,38 @@ public class PublicInMemoryApiTests
     }
 
     [TestMethod]
+    public async Task BuilderAndShorthand_ExposeTheSameSchemaAndSingleUseResults()
+    {
+        const string sql = "select p.Name as Name from #A.entities() p where p.Age > 30";
+        var people = new[] { new Person("Alice", 35, "NY"), new Person("Bob", 20, "LA") };
+        var builder = MusoqApi.Query(sql).Source("#A", "entities", Chunks(people));
+        IQueryResult<NameDto> sync = builder.CompileAndRun<NameDto>();
+        Assert.AreEqual("Name", sync.Columns.Single().ColumnName);
+        System.Collections.IEnumerable untyped = sync;
+        Assert.AreEqual("Alice", untyped.Cast<NameDto>().Single().Name);
+        Assert.ThrowsExactly<InvalidOperationException>(() => sync.GetEnumerator());
+        IQueryResult<NameDto> shorthand = MusoqApi.CompileAndRun<Person, NameDto>(sql, Chunks(people));
+        Assert.AreEqual("Alice", shorthand.Single().Name);
+        var reusable = MusoqApi.Compile<Person, NameDto>(sql);
+        IAsyncQueryResult<NameDto>[] executions =
+        [
+            builder.CompileAndRunAsync<NameDto>(),
+            MusoqApi.CompileAndRunAsync<Person, NameDto>(sql, Chunks(people)),
+            reusable.RunAsync(CancellationToken.None, MusoqApi.Source("#A", "entities", Chunks(people))),
+        ];
+        foreach (var rows in executions)
+        {
+            Assert.AreEqual("Name", rows.Columns.Single().ColumnName);
+            Assert.AreEqual(typeof(string), rows.Columns.Single().ColumnType);
+            var names = new List<string>();
+            await foreach (var row in rows)
+                names.Add(row.Name);
+            CollectionAssert.AreEqual(new[] { "Alice" }, names);
+            Assert.ThrowsExactly<InvalidOperationException>(() => rows.GetAsyncEnumerator());
+        }
+    }
+
+    [TestMethod]
     public void CompileAndRun_WhenSourceRowsAreScalars_ShouldExposeValueColumn()
     {
         var rows = MusoqApi

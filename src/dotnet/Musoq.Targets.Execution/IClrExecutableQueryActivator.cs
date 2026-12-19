@@ -10,7 +10,7 @@ internal interface IClrExecutableQueryActivator
 
     ExecutableQueryArtifact CreateLoadedExecutableArtifact(Type runnableType, IDisposable? lifetimeOwner = null);
 
-    ITableRunnable ActivateTable(ExecutableQueryArtifact executable, QueryRuntimeBinding binding);
+    IRowRunnable ActivateRows(ExecutableQueryArtifact executable, QueryRuntimeBinding binding);
 
     ITypedRunnable<TOut> ActivateTyped<TOut>(ExecutableQueryArtifact executable, QueryRuntimeBinding binding);
 }

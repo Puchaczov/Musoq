@@ -19,7 +19,7 @@ public partial class OrderByTests
                 select p.Id from v p order by p.K
                 """ + paging;
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(
             table,
             Array.ConvertAll(expectedIds, id => new object?[] { id })
@@ -48,7 +48,7 @@ public partial class OrderByTests
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(
             table,
@@ -82,7 +82,7 @@ public partial class OrderByTests
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(
@@ -117,7 +117,7 @@ public partial class OrderByTests
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(
@@ -152,7 +152,7 @@ public partial class OrderByTests
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(
@@ -187,7 +187,7 @@ public partial class OrderByTests
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Money", typeof(decimal)));
         TableMaterializationTestHelper.AssertRowsInOrder(
             table,
@@ -220,7 +220,7 @@ public partial class OrderByTests
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(
@@ -254,7 +254,7 @@ public partial class OrderByTests
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(
@@ -288,7 +288,7 @@ public partial class OrderByTests
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(
@@ -323,7 +323,7 @@ public partial class OrderByTests
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(
@@ -357,7 +357,7 @@ public partial class OrderByTests
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["glasgow"], ["cracow"], ["katowice"], ["czestochowa"]);
@@ -384,7 +384,7 @@ public partial class OrderByTests
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["czestochowa"], ["katowice"], ["cracow"], ["glasgow"]);
@@ -411,7 +411,7 @@ public partial class OrderByTests
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["cracow"], ["czestochowa"], ["glasgow"], ["katowice"]);
@@ -438,7 +438,7 @@ public partial class OrderByTests
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["katowice"], ["glasgow"], ["czestochowa"], ["cracow"]);
@@ -462,7 +462,7 @@ public partial class OrderByTests
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

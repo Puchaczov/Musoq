@@ -17,7 +17,7 @@ public class ArrayAccessEdgeCaseTests : BasicEntityTestBase
     {
         var sql = $"select (select o.Dictionary[{literal}] from values {{(I:1)}} i) from #A.Entities() o";
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource(new BasicEntity(), new BasicEntity()));
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [expected], [expected]);
     }
 
@@ -46,7 +46,7 @@ public class ArrayAccessEdgeCaseTests : BasicEntityTestBase
     {
         var sql = $"select (select {expression} from values {{(D:1)}} i) from #A.Entities() o";
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource(new BasicEntity("Ada")));
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [expected]);
     }
 
@@ -63,7 +63,7 @@ public class ArrayAccessEdgeCaseTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { ["#A"] = [new BasicEntity()] };
 
         using var compiled = CreateAndRunVirtualMachine(query, sources);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [expected]);
@@ -90,7 +90,7 @@ public class ArrayAccessEdgeCaseTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("001")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(2, (int)table[0].ReadValues()[0]);
@@ -103,7 +103,7 @@ public class ArrayAccessEdgeCaseTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("001")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
 
@@ -117,7 +117,7 @@ public class ArrayAccessEdgeCaseTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("001")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
 
@@ -131,7 +131,7 @@ public class ArrayAccessEdgeCaseTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("david")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual('d', (char)table[0].ReadValues()[0]);
@@ -144,7 +144,7 @@ public class ArrayAccessEdgeCaseTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("david")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
 
@@ -158,7 +158,7 @@ public class ArrayAccessEdgeCaseTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity { Name = null }] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
 
@@ -172,7 +172,7 @@ public class ArrayAccessEdgeCaseTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("001")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("B", (string)table[0].ReadValues()[0]);
@@ -185,7 +185,7 @@ public class ArrayAccessEdgeCaseTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("001")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
 
@@ -199,7 +199,7 @@ public class ArrayAccessEdgeCaseTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
 
@@ -213,7 +213,7 @@ public class ArrayAccessEdgeCaseTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("001")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
 
@@ -227,7 +227,7 @@ public class ArrayAccessEdgeCaseTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("david")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
 
@@ -241,7 +241,7 @@ public class ArrayAccessEdgeCaseTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("001")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
 
@@ -259,7 +259,7 @@ public class ArrayAccessEdgeCaseTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("001")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
 
@@ -277,7 +277,7 @@ public class ArrayAccessEdgeCaseTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("david")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
 
@@ -291,7 +291,7 @@ public class ArrayAccessEdgeCaseTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("david")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
 

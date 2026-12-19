@@ -31,7 +31,7 @@ public sealed class QueryProgressIntegrationTests : BasicEntityTestBase
         };
         vm.PhaseChanged += (_, args) => telemetryOrder.Add($"phase-{args.Phase}");
 
-        var table = vm.Run(
+        var table = vm.RunTable(
             new QueryProgressOptions { RowsPerUpdate = 1, MinimumInterval = System.TimeSpan.FromDays(1) }
         );
 
@@ -59,7 +59,7 @@ public sealed class QueryProgressIntegrationTests : BasicEntityTestBase
         );
         query.QueryProgress += (_, args) => snapshots.Add(args);
 
-        using var table = query.Run(
+        using var table = query.RunTable(
             new QueryProgressOptions { RowsPerUpdate = 1, MinimumInterval = System.TimeSpan.FromDays(1) }
         );
 
@@ -86,9 +86,9 @@ public sealed class QueryProgressIntegrationTests : BasicEntityTestBase
         );
         query.QueryProgress += (_, args) => snapshots.Add(args);
 
-        using var table = await query.RunAsync(
-            new QueryProgressOptions { RowsPerUpdate = 1, MinimumInterval = System.TimeSpan.FromDays(1) }
-        );
+        using var table = await query
+            .RunAsync(new QueryProgressOptions { RowsPerUpdate = 1, MinimumInterval = System.TimeSpan.FromDays(1) })
+            .ToTestTableAsync();
 
         Assert.AreEqual(1, table.Count);
         Assert.IsTrue(snapshots.Count > 0);

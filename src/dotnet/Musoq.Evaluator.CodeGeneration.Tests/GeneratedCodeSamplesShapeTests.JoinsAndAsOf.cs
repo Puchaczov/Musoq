@@ -33,7 +33,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     {
         var result = CompileSampleForInspection(InnerJoinSampleFileName);
 
-        Assert.Contains("__musoqFinalShapeRows.Add(new ResultRow0(a.Name, b.Country));", result.GeneratedCSharpCode);
+        Assert.Contains("yield return new ResultRow0(a.Name, b.Country);", result.GeneratedCSharpCode);
         Assert.DoesNotContain("(object)a, (object)b", result.GeneratedCSharpCode);
         Assert.AreEqual(0, CountOccurrences(result.GeneratedCSharpCode, "new object[] { a, b }"));
     }
@@ -53,7 +53,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         );
         Assert.IsFalse(result.GeneratedCSharpCode.Contains("new Statement0Row0", StringComparison.Ordinal));
         Assert.IsFalse(result.GeneratedCSharpCode.Contains("_tableResults[0] = statement0", StringComparison.Ordinal));
-        Assert.Contains("__musoqFinalShapeRows.Add(new ResultRow0(a.Name, b.Country));", result.GeneratedCSharpCode);
+        Assert.Contains("yield return new ResultRow0(a.Name, b.Country);", result.GeneratedCSharpCode);
         Assert.IsFalse(
             result.GeneratedCSharpCode.Contains("result.AddDirect(new ResultRow0", StringComparison.Ordinal)
         );
@@ -67,7 +67,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("PhaseBoundary [Begin:cte0]", sample);
         Assert.Contains("OnPhaseChanged(\"compiled:cte0\", QueryPhase.Begin);", sample);
         Assert.Contains("OnPhaseChanged(\"compiled:cte0\", QueryPhase.End);", sample);
-        Assert.Contains("__musoqFinalShapeRows.Add(new ResultRow0(a.Name, b.Country));", sample);
+        Assert.Contains("yield return new ResultRow0(a.Name, b.Country);", sample);
         Assert.IsFalse(sample.Contains("AppendHashJoinRows(aRows, bHash, result, token);", StringComparison.Ordinal));
         Assert.IsFalse(
             sample.Contains("result.AddDirect(new ResultRow0(a.Name, b.Country));", StringComparison.Ordinal)
@@ -92,7 +92,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         );
         Assert.Contains("foreach (var bChunk in bRows)", computeMethod);
         Assert.Contains("foreach (var aChunk in aRows)", computeMethod);
-        Assert.Contains("__musoqFinalShapeRows.Add(new ResultRow0(a.Name, b.Country));", computeMethod);
+        Assert.Contains("yield return new ResultRow0(a.Name, b.Country);", computeMethod);
         Assert.IsFalse(sample.Contains("private static void AppendHashJoinRows(", StringComparison.Ordinal));
         Assert.Contains("token.ThrowIfCancellationRequested();", sample);
         Assert.IsFalse(sample.Contains("Dictionary<int, List<", StringComparison.Ordinal));
@@ -105,7 +105,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [DataRow(LeftJoinTwoSchemasSameKeySampleFileName)]
     public void SimpleOuterHashJoinSample_WhenCompiledForExecution_ShouldRunExecutableQuery(string fileName)
     {
-        var table = CompileSampleForExecution(fileName).Run();
+        var table = CompileSampleForExecution(fileName).RunTable();
 
         Assert.AreEqual(0, table.Count);
     }
@@ -135,7 +135,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
 
         Assert.Contains("foreach (var bChunk in bRows)", computeMethod);
         Assert.Contains("foreach (var aChunk in aRows)", computeMethod);
-        Assert.Contains("__musoqFinalShapeRows.Add(new ResultRow0(a.Id, b.Id));", computeMethod);
+        Assert.Contains("yield return new ResultRow0(a.Id, b.Id);", computeMethod);
         Assert.IsFalse(sample.Contains("private static void AppendLeftJoinRows(", StringComparison.Ordinal));
         Assert.Contains("token.ThrowIfCancellationRequested();", sample);
         Assert.AreEqual(
@@ -177,7 +177,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [TestMethod]
     public void AsOfJoinSample_WhenCompiledForExecution_ShouldRunExecutableQuery()
     {
-        var table = CompileSampleForExecution(AsOfJoinSampleFileName).Run();
+        var table = CompileSampleForExecution(AsOfJoinSampleFileName).RunTable();
 
         Assert.AreEqual(0, table.Count);
     }
@@ -218,7 +218,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [TestMethod]
     public void AsOfTieBreakSample_WhenCompiledForExecution_ShouldRunExecutableQuery()
     {
-        var table = CompileSampleForExecution(AsOfTieBreakSampleFileName).Run();
+        var table = CompileSampleForExecution(AsOfTieBreakSampleFileName).RunTable();
 
         Assert.AreEqual(0, table.Count);
     }
@@ -259,7 +259,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [TestMethod]
     public void CteBackedAsOfJoinSample_WhenCompiledForExecution_ShouldRunExecutableQuery()
     {
-        var table = CompileSampleForExecution(CteBackedAsOfJoinSampleFileName).Run();
+        var table = CompileSampleForExecution(CteBackedAsOfJoinSampleFileName).RunTable();
 
         Assert.AreEqual(0, table.Count);
     }
@@ -305,7 +305,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [TestMethod]
     public void DynamicCteBackedAsOfJoinSample_WhenCompiledForExecution_ShouldRunExecutableQuery()
     {
-        var table = CompileSampleForExecution(DynamicCteBackedAsOfJoinSampleFileName).Run();
+        var table = CompileSampleForExecution(DynamicCteBackedAsOfJoinSampleFileName).RunTable();
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual("ada", table[0].ReadValue(0));

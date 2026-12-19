@@ -27,10 +27,10 @@ public sealed class ByteBufferProducerStabilityTests
             new TestsLoggerResolver(),
             new CompilationOptions(usePrimitiveTypeValidation: false)
         );
-        using var initial = query.Run();
+        using var initial = query.RunTable();
         CollectionAssert.AreEqual(new int?[] { 0, 0 }, initial.Select(row => row.GetValue<int?>(0)).ToArray());
         Assert.AreEqual(4, entity.Calls);
-        using var repeated = query.Run();
+        using var repeated = query.RunTable();
         CollectionAssert.AreEqual(new int?[] { 0, 0 }, repeated.Select(row => row.GetValue<int?>(1)).ToArray());
         Assert.AreEqual(8, entity.Calls);
         Assert.AreEqual(0, entity.Events.Count);

@@ -5,7 +5,7 @@ using Musoq.Runtime.Tables;
 
 namespace Musoq.Runtime;
 
-public sealed class QueryRowShardedEnumerable<TRow> : IShardedRows<TRow>, ITableRowBatchSource<TRow>
+public sealed class QueryRowShardedEnumerable<TRow> : IShardedRows<TRow>, IQueryRows<TRow>
     where TRow : Row
 {
     private readonly RowShard<TRow>[] _shards;
@@ -21,12 +21,6 @@ public sealed class QueryRowShardedEnumerable<TRow> : IShardedRows<TRow>, ITable
     public int Count { get; }
 
     public int ShardCount => _shards.Length;
-
-    public void AddTo(Table table)
-    {
-        ArgumentNullException.ThrowIfNull(table);
-        table.AddDirectDeferred(_shards);
-    }
 
     public IEnumerator<TRow> GetEnumerator()
     {

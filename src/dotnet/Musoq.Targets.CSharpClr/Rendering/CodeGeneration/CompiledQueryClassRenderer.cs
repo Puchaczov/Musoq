@@ -57,31 +57,39 @@ public sealed partial class CompiledQueryClassRenderer(RenderContext context)
             var outputType =
                 _context.OutputType
                 ?? throw new InvalidOperationException("Typed enumerable result mode requires an output type.");
-            return ClassEmitter.CreateTypedClassDeclaration(
-                _context.Generator,
-                DefaultClassName,
-                outputType,
-                members,
-                _context.IsMetadataOnly
+            return AddAsyncContract(
+                (ClassDeclarationSyntax)
+                    ClassEmitter.CreateTypedClassDeclaration(
+                        _context.Generator,
+                        DefaultClassName,
+                        outputType,
+                        members,
+                        _context.IsMetadataOnly
+                    )
             );
         }
 
-        return ClassEmitter.CreateClassDeclaration(
-            _context.Generator,
-            DefaultClassName,
-            members,
-            IsInstrumentationEnabled,
-            _context.EnableContextualExecution,
-            IsInstrumentationEnabled && _context.EnableContextualExecution,
-            _context.IsMetadataOnly
-        );
+        var declaration = (ClassDeclarationSyntax)
+            ClassEmitter.CreateClassDeclaration(
+                _context.Generator,
+                DefaultClassName,
+                members,
+                IsInstrumentationEnabled,
+                _context.IsMetadataOnly
+            );
+        return AddAsyncContract(declaration);
     }
+
+    private ClassDeclarationSyntax AddAsyncContract(ClassDeclarationSyntax declaration) =>
+        _context.AsyncOutputType is { } output
+            ? declaration.AddBaseListTypes(
+                SyntaxFactory.SimpleBaseType(SyntaxFactory.ParseTypeName($"IAsyncStreamRunnable<{output}>"))
+            )
+            : declaration;
 
     private List<SyntaxNode> CreateClassMembers(string computeMethodName)
     {
         var members = new List<SyntaxNode>();
-        var profiledComputeMethodName = QueryMethodNameResolver.ResolveProfiled(computeMethodName);
-
         for (var index = 0; index < _context.ScriptParameterDefinitions.Count; index++)
             if (_context.ScriptParameterDefinitions[index].Contract.StructuralType is { } descriptor)
                 members.AddRange(
@@ -117,86 +125,14 @@ public sealed partial class CompiledQueryClassRenderer(RenderContext context)
                 _context.ScriptParameterDefinitions
             );
         }
-        else if (_context.ResultMode == QueryResultMode.TableViaRows)
-        {
-            var resultInfo =
-                _context.TableViaRowsResult
-                ?? throw new InvalidOperationException(
-                    "TableViaRows result mode requires final select-shape result metadata."
-                );
-            if (IsInstrumentationEnabled)
-            {
-                ClassEmitter.AddProfiledTableViaRowsRunnableMembers(
-                    members,
-                    computeMethodName,
-                    profiledComputeMethodName,
-                    resultInfo,
-                    _context.ScriptParameterDefinitions,
-                    _context.ForceTableResultMaterialization,
-                    _context.EnableContextualExecution
-                );
-            }
-            else
-            {
-                ClassEmitter.AddTableViaRowsRunnableMembers(
-                    members,
-                    computeMethodName,
-                    resultInfo,
-                    _context.ScriptParameterDefinitions,
-                    forceTableResultMaterialization: _context.ForceTableResultMaterialization,
-                    enableContextualExecution: _context.EnableContextualExecution
-                );
-            }
-        }
-        else if (_context.TableViaRowsResult != null)
-        {
-            if (IsInstrumentationEnabled)
-            {
-                ClassEmitter.AddProfiledTableViaRowsRunnableMembers(
-                    members,
-                    computeMethodName,
-                    profiledComputeMethodName,
-                    _context.TableViaRowsResult,
-                    _context.ScriptParameterDefinitions,
-                    _context.ForceTableResultMaterialization,
-                    _context.EnableContextualExecution
-                );
-            }
-            else
-            {
-                ClassEmitter.AddTableViaRowsRunnableMembers(
-                    members,
-                    computeMethodName,
-                    _context.TableViaRowsResult,
-                    _context.ScriptParameterDefinitions,
-                    useLifecycleWrapper: false,
-                    forceTableResultMaterialization: _context.ForceTableResultMaterialization,
-                    enableContextualExecution: _context.EnableContextualExecution
-                );
-            }
-        }
-        else if (IsInstrumentationEnabled)
-        {
-            ClassEmitter.AddProfiledRunnableMembers(
-                members,
-                $"{computeMethodName}(Provider, SourceRuntimeSettingsBySourceContextId, SourceExecutionPlans, Logger, token)",
-                $"{profiledComputeMethodName}(Provider, SourceRuntimeSettingsBySourceContextId, SourceExecutionPlans, Logger, token, profileRecorder)",
-                _context.ScriptParameterDefinitions,
-                $"{computeMethodName}(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext.CancellationToken)",
-                _context.EnableContextualExecution,
-                $"{profiledComputeMethodName}(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext.CancellationToken, profileRecorder)"
-            );
-        }
         else
-        {
-            ClassEmitter.AddRunnableMembers(
+            ClassEmitter.AddRowRunnableMembers(
                 members,
-                $"{computeMethodName}(Provider, SourceRuntimeSettingsBySourceContextId, SourceExecutionPlans, Logger, token)",
                 _context.ScriptParameterDefinitions,
-                $"{computeMethodName}(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext.CancellationToken)",
-                _context.EnableContextualExecution
+                computeMethodName,
+                _context.TableViaRowsResult,
+                IsInstrumentationEnabled ? QueryMethodNameResolver.ResolveProfiled(computeMethodName) : null
             );
-        }
 
         return members;
     }

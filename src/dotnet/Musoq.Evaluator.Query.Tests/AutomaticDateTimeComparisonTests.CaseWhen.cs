@@ -28,7 +28,7 @@ public partial class AutomaticDateTimeComparisonTests
 
         var vm = CreateAndRunVirtualMachine(query, [first, second]);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
         Assert.AreEqual("Name", table.Columns.ElementAt(0).ColumnName);
@@ -59,7 +59,7 @@ public partial class AutomaticDateTimeComparisonTests
 
         var vm = CreateAndRunVirtualMachine(query, [first, second]);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
         Assert.AreEqual("Name", table.Columns.ElementAt(0).ColumnName);
@@ -86,7 +86,7 @@ public partial class AutomaticDateTimeComparisonTests
             + "from Events()";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestData(testData));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count);
 
@@ -121,7 +121,7 @@ public partial class AutomaticDateTimeComparisonTests
             + "from Events()";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestData(testData));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count);
 
@@ -149,7 +149,7 @@ public partial class AutomaticDateTimeComparisonTests
             + "from Events()";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestData(testData, "Duration"));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count);
 
@@ -184,7 +184,7 @@ public partial class AutomaticDateTimeComparisonTests
             + "from Events()";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestData(testData));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count);
 
@@ -214,7 +214,7 @@ public partial class AutomaticDateTimeComparisonTests
             try
             {
                 var vm = CreateAndRunVirtualMachine(query, CreateTestData(testData));
-                var table = vm.Run(TestContext.CancellationToken);
+                var table = vm.RunTable(TestContext.CancellationToken);
 
                 var expectedMatches = GetExpectedEventsForOperator(op);
                 var expected = new[] { "Earlier Event", "Equal Event", "Later Event" }
@@ -247,7 +247,7 @@ public partial class AutomaticDateTimeComparisonTests
             + "from Events()";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestData(testData));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count);
 
@@ -283,7 +283,7 @@ public partial class AutomaticDateTimeComparisonTests
             try
             {
                 var vm = CreateAndRunVirtualMachine(query, CreateTestData(dateTimeType, fieldName));
-                var table = vm.Run(TestContext.CancellationToken);
+                var table = vm.RunTable(TestContext.CancellationToken);
 
                 TableMaterializationTestHelper.AssertRowsUnordered(
                     table,
@@ -316,7 +316,7 @@ public partial class AutomaticDateTimeComparisonTests
             + "from Events()";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestData(testData));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count);
 

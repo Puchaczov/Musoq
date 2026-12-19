@@ -36,7 +36,7 @@ public partial class BinaryOrTextualCoreBinaryTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(result, (name, typeof(byte)));
         Assert.AreEqual(0, result.Count);
     }

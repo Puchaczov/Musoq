@@ -35,7 +35,7 @@ public partial class SpecExplorationCoreLanguageTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Alice", table[0].ReadValue(0));
@@ -48,7 +48,7 @@ public partial class SpecExplorationCoreLanguageTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("Alice")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Alice", table[0].ReadValue(0));
@@ -67,7 +67,7 @@ public partial class SpecExplorationCoreLanguageTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("Alice")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Alice", table[0].ReadValue(0));
@@ -97,7 +97,7 @@ public partial class SpecExplorationCoreLanguageTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(2, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Country", typeof(string)));
@@ -125,7 +125,7 @@ public partial class SpecExplorationCoreLanguageTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(2, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -149,7 +149,7 @@ public partial class SpecExplorationCoreLanguageTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("b", table[0].ReadValue(0));
@@ -172,7 +172,7 @@ public partial class SpecExplorationCoreLanguageTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(2, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -189,7 +189,7 @@ public partial class SpecExplorationCoreLanguageTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("a", table[0].ReadValue(0));
@@ -205,7 +205,7 @@ public partial class SpecExplorationCoreLanguageTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("b", table[0].ReadValue(0));
@@ -221,7 +221,7 @@ public partial class SpecExplorationCoreLanguageTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(2, table.Count, "LIKE should be case-insensitive, matching both 'Alice' and 'MALICE'");
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -245,7 +245,7 @@ public partial class SpecExplorationCoreLanguageTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(2, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -262,7 +262,7 @@ public partial class SpecExplorationCoreLanguageTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Alice", table[0].ReadValue(0));
@@ -277,7 +277,7 @@ public partial class SpecExplorationCoreLanguageTests
         };
 
         var vm = CreateAndRunVirtualMachine("select Name from #A.Entities() where Name != 'Bob'", sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Alice", table[0].ReadValue(0));
@@ -299,7 +299,7 @@ public partial class SpecExplorationCoreLanguageTests
         };
 
         var vm = CreateAndRunVirtualMachine("select Name from #A.Entities() where Population != 200", sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(2, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -325,7 +325,7 @@ public partial class SpecExplorationCoreLanguageTests
             "select Name from #A.Entities() where Name != 'Bob' and City != 'LA'",
             sources
         );
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(2, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -341,10 +341,10 @@ public partial class SpecExplorationCoreLanguageTests
         };
 
         var vm1 = CreateAndRunVirtualMachine("select Name from #A.Entities() where Name <> 'Bob'", sources);
-        var table1 = vm1.Run(TokenSource.Token);
+        var table1 = vm1.RunTable(TokenSource.Token);
 
         var vm2 = CreateAndRunVirtualMachine("select Name from #A.Entities() where Name != 'Bob'", sources);
-        var table2 = vm2.Run(TokenSource.Token);
+        var table2 = vm2.RunTable(TokenSource.Token);
 
         Assert.AreEqual(table1.Count, table2.Count);
 

@@ -49,7 +49,7 @@ public sealed class DiagnosticCross066CteSubqueryIntegrationTests : BasicEntityT
         );
 
         var table = TableMaterializationTestHelper.Materialize(
-            CreateAndRunVirtualMachine(query, CreateSources()).Run(TestContext.CancellationToken)
+            CreateAndRunVirtualMachine(query, CreateSources()).RunTable(TestContext.CancellationToken)
         );
 
         TableMaterializationTestHelper.AssertColumns(
@@ -107,7 +107,7 @@ public sealed class DiagnosticCross066CteSubqueryIntegrationTests : BasicEntityT
         );
 
         var table = TableMaterializationTestHelper.Materialize(
-            CreateAndRunVirtualMachine(query, CreateSources()).Run(TestContext.CancellationToken)
+            CreateAndRunVirtualMachine(query, CreateSources()).RunTable(TestContext.CancellationToken)
         );
 
         TableMaterializationTestHelper.AssertColumns(

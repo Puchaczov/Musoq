@@ -27,7 +27,7 @@ public sealed partial class LibraryExecutionConcurrencyQueryTests
         );
         var failure = Assert.ThrowsExactly<QueryExecutionException>(() =>
         {
-            using var result = compiled.Run(TestContext.CancellationToken);
+            using var result = compiled.RunTable(TestContext.CancellationToken);
             _ = result.ToArray();
         });
         var responsible = failure.GetBaseException();
@@ -52,7 +52,7 @@ public sealed partial class LibraryExecutionConcurrencyQueryTests
         );
         Assert.Throws<OperationCanceledException>(() =>
         {
-            using var result = compiled.Run(probe.CancellationToken);
+            using var result = compiled.RunTable(probe.CancellationToken);
             _ = result.ToArray();
         });
         Assert.IsTrue(probe.CancellationToken.IsCancellationRequested);

@@ -28,7 +28,7 @@ public partial class OrderByTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("RawName", typeof(string)), ("Name", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["1", 1], ["2", 2], ["3", 3], ["10", 10], ["20", 20]);
@@ -54,7 +54,7 @@ public partial class OrderByTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("RawName", typeof(string)), ("Name", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["20", 20], ["10", 10], ["3", 3], ["2", 2], ["1", 1]);
@@ -80,7 +80,7 @@ public partial class OrderByTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("RawName", typeof(string)), ("Name", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["1", 1], ["2", 2], ["3", 3], ["10", 10], ["20", 20]);

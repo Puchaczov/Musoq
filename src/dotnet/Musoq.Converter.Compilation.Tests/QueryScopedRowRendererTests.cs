@@ -51,7 +51,7 @@ public sealed class QueryScopedRowRendererTests
             result.Succeeded,
             $"{result.CaughtException}{Environment.NewLine}{string.Join(Environment.NewLine, result.Diagnostics)}"
         );
-        using var table = result.CompiledQuery!.Run();
+        using var table = result.CompiledQuery!.RunTable();
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("left", table[0].ReadValue(0));
         Assert.AreEqual(1, table[0].ReadValue(1));
@@ -86,7 +86,7 @@ public sealed class QueryScopedRowRendererTests
         );
 
         Assert.IsTrue(result.Succeeded, string.Join(Environment.NewLine, result.Diagnostics));
-        using var table = result.CompiledQuery!.Run();
+        using var table = result.CompiledQuery!.RunTable();
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("legacy", table[0].ReadValue(0));
     }
@@ -173,7 +173,7 @@ public sealed class QueryScopedRowRendererTests
             _loggerResolver
         );
         Assert.IsTrue(result.Succeeded, string.Join(Environment.NewLine, result.Diagnostics));
-        using var table = result.CompiledQuery!.Run();
+        using var table = result.CompiledQuery!.RunTable();
         Assert.AreEqual(2L, table[0].ReadValue(0));
     }
 
@@ -199,7 +199,7 @@ public sealed class QueryScopedRowRendererTests
             _loggerResolver
         );
         Assert.IsTrue(result.Succeeded, string.Join(Environment.NewLine, result.Diagnostics));
-        using var table = result.CompiledQuery!.Run();
+        using var table = result.CompiledQuery!.RunTable();
         Assert.AreEqual(1L, table[0].ReadValue(0));
     }
 

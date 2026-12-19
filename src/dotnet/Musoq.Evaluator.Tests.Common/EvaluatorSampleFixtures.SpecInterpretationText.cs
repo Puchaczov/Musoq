@@ -66,9 +66,9 @@ internal static partial class EvaluatorSampleFixtures
                     cross apply Parse<ConfigLine>(f.Line) c"
             ) with
             {
-                CompilationOptions = new CompilationOptions(usePrimitiveTypeValidation: false)
-                    .WithTableResultMaterialization()
-                    .WithStabilityAwareScalarReuse(),
+                CompilationOptions = new CompilationOptions(
+                    usePrimitiveTypeValidation: false
+                ).WithStabilityAwareScalarReuse(),
             },
             TextInterpretationSample(
                 "Q318_SpecTextTryParseAndPartialParse",
@@ -83,9 +83,9 @@ internal static partial class EvaluatorSampleFixtures
                     cross apply PartialParse<KeyValue>(f.Line) p"
             ) with
             {
-                CompilationOptions = new CompilationOptions(usePrimitiveTypeValidation: false)
-                    .WithTableResultMaterialization()
-                    .WithStabilityAwareScalarReuse(),
+                CompilationOptions = new CompilationOptions(
+                    usePrimitiveTypeValidation: false
+                ).WithStabilityAwareScalarReuse(),
             },
         ];
     }

@@ -28,7 +28,7 @@ public partial class OrderByTests
             InlineOrdinalQuery,
             new Dictionary<string, IEnumerable<BasicEntity>>()
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, (outputName, typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(result, new object?[] { "A" }, new object?[] { "a" });

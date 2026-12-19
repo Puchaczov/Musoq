@@ -195,7 +195,7 @@ public sealed class GeneratedPredicateTransferTests : BasicEntityTestBase
             .Order()
             .ToArray();
         var actual = CreateAndRunVirtualMachine(query, schemaProvider: provider)
-            .Run()
+            .RunTable()
             .Select(row => $"{row.ReadValue(0)}:{row.ReadValue(1)}")
             .Order()
             .ToArray();

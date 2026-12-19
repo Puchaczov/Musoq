@@ -123,7 +123,7 @@ public sealed class IntervalCompositionTests : BasicEntityTestBase
         );
         using var query = loaded.CompiledQuery;
         Assert.IsTrue(loaded.Succeeded, string.Join(" ", loaded.Errors));
-        using var table = query!.Run();
+        using var table = query!.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(
             table,
             new object?[] { new Musoq.Plugins.Interval<int>(2, 5) }
@@ -483,7 +483,7 @@ public sealed class IntervalCompositionTests : BasicEntityTestBase
         );
         using var compiled = loaded.CompiledQuery;
         Assert.IsTrue(loaded.Succeeded, string.Join(" ", loaded.Errors));
-        using var result = compiled!.Run();
+        using var result = compiled!.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(result, new object?[] { 2L });
     }
 
@@ -528,7 +528,7 @@ public sealed class IntervalCompositionTests : BasicEntityTestBase
             LoggerResolver,
             options
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         CollectionAssert.AreEqual(
             new[] { typeof(decimal), typeof(decimal) },
             table.Columns.Select(c => c.ColumnType).ToArray()
@@ -562,12 +562,12 @@ public sealed class IntervalCompositionTests : BasicEntityTestBase
         );
         Assert.Throws<OperationCanceledException>(() =>
         {
-            using var cancelled = compiled.Run(new CancellationToken(true));
+            using var cancelled = compiled.RunTable(new CancellationToken(true));
             _ = cancelled.Count;
         });
         for (var i = 0; i < 2; i++)
         {
-            using var table = compiled.Run();
+            using var table = compiled.RunTable();
             TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 1], [1, 2], [2, 1], [2, 2], [3, 3]);
         }
     }
@@ -610,7 +610,7 @@ public sealed class IntervalCompositionTests : BasicEntityTestBase
             $"select a.Id,b.Id,OverlapDuration(a.Id,a.NullableValue,b.Id,b.NullableValue) from #A.Entities() a inner join #B.Entities() b on {guard}(a.Id,a.NullableValue) overlaps (b.Id,b.NullableValue)",
             new Dictionary<string, IEnumerable<BasicEntity>> { ["#A"] = a, ["#B"] = b }
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertRowsUnordered(result, rows);
     }
 
@@ -839,7 +839,7 @@ public sealed class IntervalCompositionTests : BasicEntityTestBase
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(result, [1, 2L], [2, 2L]);
     }
 
@@ -855,7 +855,7 @@ public sealed class IntervalCompositionTests : BasicEntityTestBase
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(result, new object?[] { 1, 2 });
     }
 
@@ -895,7 +895,7 @@ public sealed class IntervalCompositionTests : BasicEntityTestBase
         {
             var error = Assert.Throws<Exception>(() =>
             {
-                using var table = compiled!.Run();
+                using var table = compiled!.RunTable();
                 _ = table.Count;
             });
             var reversal = Assert.IsInstanceOfType<Musoq.Runtime.Exceptions.ReversedIntervalException>(
@@ -920,7 +920,7 @@ public sealed class IntervalCompositionTests : BasicEntityTestBase
             32,
             _ =>
             {
-                using var result = compiled.Run();
+                using var result = compiled.RunTable();
                 TableMaterializationTestHelper.AssertRowsUnordered(result, [1, 1], [2, 1], [2, 3]);
             }
         );
@@ -929,7 +929,7 @@ public sealed class IntervalCompositionTests : BasicEntityTestBase
     private void Check(string sql, params object?[][] rows)
     {
         using var compiled = CreateAndRunVirtualMachine(sql, Sources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(table, rows);
     }
 }

@@ -23,7 +23,7 @@ public class QueryPhaseTrackingTests : BasicEntityTestBase
         var vm = CreateAndRunVirtualMachine(query, sources);
         vm.PhaseChanged += (_, args) => phases.Add((args.QueryId, args.Phase));
 
-        _ = vm.Run().Count;
+        _ = vm.RunTable().Count;
 
         Assert.IsTrue(phases.Any(p => p.Phase == QueryPhase.Begin));
         Assert.IsTrue(phases.Any(p => p.Phase == QueryPhase.From));
@@ -44,7 +44,7 @@ public class QueryPhaseTrackingTests : BasicEntityTestBase
         var vm = CreateAndRunVirtualMachine(query, sources);
         vm.PhaseChanged += (_, args) => phases.Add((args.QueryId, args.Phase));
 
-        _ = vm.Run().Count;
+        _ = vm.RunTable().Count;
 
         Assert.IsTrue(phases.Any(p => p.Phase == QueryPhase.Begin));
         Assert.IsTrue(phases.Any(p => p.Phase == QueryPhase.From));
@@ -66,7 +66,7 @@ public class QueryPhaseTrackingTests : BasicEntityTestBase
         var vm = CreateAndRunVirtualMachine(query, sources);
         vm.PhaseChanged += (_, args) => phases.Add((args.QueryId, args.Phase));
 
-        _ = vm.Run().Count;
+        _ = vm.RunTable().Count;
 
         Assert.IsTrue(phases.Any(p => p.Phase == QueryPhase.Begin));
         Assert.IsTrue(phases.Any(p => p.Phase == QueryPhase.GroupBy));
@@ -86,7 +86,7 @@ public class QueryPhaseTrackingTests : BasicEntityTestBase
         var vm = CreateAndRunVirtualMachine(query, sources);
         vm.PhaseChanged += (_, args) => phases.Add((args.QueryId, args.Phase));
 
-        _ = vm.Run().Count;
+        _ = vm.RunTable().Count;
 
         Assert.IsTrue(phases.Any(p => p.Phase == QueryPhase.Begin));
         Assert.IsTrue(phases.Any(p => p.Phase == QueryPhase.Where));
@@ -107,7 +107,7 @@ public class QueryPhaseTrackingTests : BasicEntityTestBase
         var vm = CreateAndRunVirtualMachine(query, sources);
         vm.PhaseChanged += (_, args) => phases.Add(args.Phase);
 
-        _ = vm.Run().Count;
+        _ = vm.RunTable().Count;
 
         Assert.IsFalse(phases.Contains(QueryPhase.GroupBy), string.Join(", ", phases));
         Assert.IsTrue(phases.Contains(QueryPhase.Select));
@@ -127,7 +127,7 @@ public class QueryPhaseTrackingTests : BasicEntityTestBase
         var vm = CreateAndRunVirtualMachine(query, sources);
         vm.PhaseChanged += (_, args) => phases.Add(args.Phase);
 
-        _ = vm.Run().Count;
+        _ = vm.RunTable().Count;
 
         Assert.IsFalse(phases.Contains(QueryPhase.Where));
         Assert.IsTrue(phases.Contains(QueryPhase.Select));
@@ -145,7 +145,7 @@ public class QueryPhaseTrackingTests : BasicEntityTestBase
         vm.PhaseChanged += (_, args) => phases.Add(args.Phase);
 
         var exception = Assert.Throws<global::Musoq.Runtime.Exceptions.QueryExecutionException>(() =>
-            _ = vm.Run().Count
+            _ = vm.RunTable().Count
         );
         Assert.IsInstanceOfType<global::Musoq.Evaluator.Tests.Exceptions.MethodCallThrownException>(
             exception.GetBaseException()
@@ -168,7 +168,7 @@ public class QueryPhaseTrackingTests : BasicEntityTestBase
         var vm = CreateAndRunVirtualMachine(query, sources);
         vm.PhaseChanged += (_, args) => phases.Add(args.Phase);
 
-        _ = vm.Run().Count;
+        _ = vm.RunTable().Count;
 
         Assert.IsFalse(phases.Contains(QueryPhase.Where));
         Assert.IsTrue(phases.Contains(QueryPhase.GroupBy));
@@ -186,7 +186,7 @@ public class QueryPhaseTrackingTests : BasicEntityTestBase
         var vm = CreateAndRunVirtualMachine(query, sources);
         vm.PhaseChanged += (_, args) => phases.Add(args.Phase);
 
-        _ = vm.Run().Count;
+        _ = vm.RunTable().Count;
 
         var beginIndex = phases.IndexOf(QueryPhase.Begin);
         var fromIndex = phases.IndexOf(QueryPhase.From);
@@ -210,7 +210,7 @@ public class QueryPhaseTrackingTests : BasicEntityTestBase
         var vm = CreateAndRunVirtualMachine(query, sources);
         vm.PhaseChanged += (_, args) => queryIds.Add(args.QueryId);
 
-        _ = vm.Run().Count;
+        _ = vm.RunTable().Count;
 
         Assert.IsNotEmpty(queryIds);
         Assert.IsTrue(queryIds.All(id => !string.IsNullOrEmpty(id)));
@@ -226,7 +226,7 @@ public class QueryPhaseTrackingTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var result = vm.Run();
+        var result = vm.RunTable();
 
         Assert.AreEqual(2, result.Count);
     }
@@ -249,7 +249,7 @@ select Name from #A.Entities() where Name = '002'";
         var vm = CreateAndRunVirtualMachine(query, sources);
         vm.PhaseChanged += (_, args) => phases.Add((args.QueryId, args.Phase));
 
-        _ = vm.Run().Count;
+        _ = vm.RunTable().Count;
 
         var beginCount = phases.Count(p => p.Phase == QueryPhase.Begin);
         var endCount = phases.Count(p => p.Phase == QueryPhase.End);
@@ -281,7 +281,7 @@ select Name from #A.Entities() where Name = '002'";
             queryIdsByPhase[args.Phase].Add(args.QueryId);
         };
 
-        _ = vm.Run().Count;
+        _ = vm.RunTable().Count;
 
         var beginQueryIds = queryIdsByPhase.GetValueOrDefault(QueryPhase.Begin, []);
         Assert.IsGreaterThanOrEqualTo(
@@ -310,7 +310,7 @@ select Name from cte";
         var vm = CreateAndRunVirtualMachine(query, sources);
         vm.PhaseChanged += (_, args) => phases.Add((args.QueryId, args.Phase));
 
-        _ = vm.Run().Count;
+        _ = vm.RunTable().Count;
 
         var beginCount = phases.Count(p => p.Phase == QueryPhase.Begin);
         var endCount = phases.Count(p => p.Phase == QueryPhase.End);
@@ -338,7 +338,7 @@ select Name from cte";
         var vm = CreateAndRunVirtualMachine(query, sources);
         vm.PhaseChanged += (_, args) => allQueryIds.Add(args.QueryId);
 
-        _ = vm.Run().Count;
+        _ = vm.RunTable().Count;
 
         Assert.IsGreaterThanOrEqualTo(
             2,
@@ -368,7 +368,7 @@ select c1.Name from cte1 c1 inner join cte2 c2 on c1.Name = c2.Name";
         var vm = CreateAndRunVirtualMachine(query, sources);
         vm.PhaseChanged += (_, args) => allQueryIds.Add(args.QueryId);
 
-        _ = vm.Run().Count;
+        _ = vm.RunTable().Count;
 
         Assert.IsGreaterThanOrEqualTo(
             3,
@@ -391,7 +391,7 @@ select c1.Name from cte1 c1 inner join cte2 c2 on c1.Name = c2.Name";
                 capturedArgs = args;
         };
 
-        _ = vm.Run().Count;
+        _ = vm.RunTable().Count;
 
         Assert.IsNotNull(capturedArgs);
         var phaseArgs = capturedArgs ?? throw new AssertFailedException("Expected begin phase args.");
@@ -413,10 +413,10 @@ select c1.Name from cte1 c1 inner join cte2 c2 on c1.Name = c2.Name";
                 capturedSender = sender;
         };
 
-        _ = vm.Run().Count;
+        _ = vm.RunTable().Count;
 
         Assert.IsNotNull(capturedSender);
-        Assert.IsInstanceOfType<ITableRunnable>(capturedSender);
+        Assert.IsInstanceOfType<IRowRunnable>(capturedSender);
     }
 
     [TestMethod]
@@ -432,7 +432,7 @@ select c1.Name from cte1 c1 inner join cte2 c2 on c1.Name = c2.Name";
         vm.PhaseChanged += (_, _) => handler1Count++;
         vm.PhaseChanged += (_, _) => handler2Count++;
 
-        _ = vm.Run().Count;
+        _ = vm.RunTable().Count;
 
         Assert.IsGreaterThan(0, handler1Count);
         Assert.AreEqual(handler1Count, handler2Count);
@@ -451,7 +451,7 @@ select c1.Name from cte1 c1 inner join cte2 c2 on c1.Name = c2.Name";
         vm.PhaseChanged += handler;
         vm.PhaseChanged -= handler;
 
-        _ = vm.Run().Count;
+        _ = vm.RunTable().Count;
 
         Assert.AreEqual(0, handlerCount);
     }

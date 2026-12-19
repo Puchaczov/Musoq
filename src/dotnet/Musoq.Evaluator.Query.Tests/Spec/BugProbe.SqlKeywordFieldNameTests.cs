@@ -55,7 +55,7 @@ public class BugProbeSqlKeywordFieldNameTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)0x01, table[0].ReadValue(0));
@@ -95,7 +95,7 @@ public class BugProbeSqlKeywordFieldNameTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)0x02, table[0].ReadValue(0));
@@ -134,7 +134,7 @@ public class BugProbeSqlKeywordFieldNameTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)0xAA, table[0].ReadValue(0));
@@ -173,7 +173,7 @@ public class BugProbeSqlKeywordFieldNameTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((short)1, table[0].ReadValue(0));
@@ -213,7 +213,7 @@ public class BugProbeSqlKeywordFieldNameTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)0x01, table[0].ReadValue(0));
@@ -252,7 +252,7 @@ public class BugProbeSqlKeywordFieldNameTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)0xFF, table[0].ReadValue(0));
@@ -292,7 +292,7 @@ public class BugProbeSqlKeywordFieldNameTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)0x00, table[0].ReadValue(0));
@@ -331,7 +331,7 @@ public class BugProbeSqlKeywordFieldNameTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)0x01, table[0].ReadValue(0));
@@ -370,7 +370,7 @@ public class BugProbeSqlKeywordFieldNameTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)0x0A, table[0].ReadValue(0));
@@ -409,7 +409,7 @@ public class BugProbeSqlKeywordFieldNameTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(10, table[0].ReadValue(0));
@@ -448,7 +448,7 @@ public class BugProbeSqlKeywordFieldNameTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)0x01, table[0].ReadValue(0));
@@ -486,7 +486,7 @@ public class BugProbeSqlKeywordFieldNameTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(7, table[0].ReadValue(0));

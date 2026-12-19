@@ -29,7 +29,7 @@ public sealed class Core012FromClauseTests : BasicEntityTestBase
             + "order by source.City"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateFromSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateFromSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["BERLIN", "BERLIN"], ["WARSAW", "WARSAW"]);
@@ -140,7 +140,7 @@ public sealed class Core012FromClauseTests : BasicEntityTestBase
             + "order by rows.City"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateFromSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateFromSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Population", typeof(decimal)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["BERLIN", 250m], ["WARSAW", 500m]);
@@ -152,7 +152,7 @@ public sealed class Core012FromClauseTests : BasicEntityTestBase
         const string query = "select Value from system.range(1, 5)";
 
         var table = CreateAndRunVirtualMachine(query, schemaProvider: new RangeSchemaProvider())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(int)));
         CollectionAssert.AreEqual(new object[] { 1, 2, 3, 4 }, table.Select(row => row.ReadValues()[0]).ToArray());

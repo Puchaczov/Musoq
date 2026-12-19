@@ -30,8 +30,7 @@ public sealed partial class LibraryExecutionConcurrencyQueryTests
             ParallelizationMode.Full,
             usePrimitiveTypeValidation: false,
             useCteParallelization: true,
-            maxDegreeOfParallelismOverride: 2,
-            forceTableResultMaterialization: true
+            maxDegreeOfParallelismOverride: 2
         );
         var inspection = InstanceCreator.CompileForInspection(
             query,
@@ -52,7 +51,7 @@ public sealed partial class LibraryExecutionConcurrencyQueryTests
             _logger,
             options
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
         TableMaterializationTestHelper.AssertColumns(result, ("FirstValue", typeof(int)), ("SecondValue", typeof(int)));
         Assert.HasCount(1, rows);
@@ -75,8 +74,7 @@ public sealed partial class LibraryExecutionConcurrencyQueryTests
             ParallelizationMode.Full,
             usePrimitiveTypeValidation: false,
             useCteParallelization: true,
-            maxDegreeOfParallelismOverride: 2,
-            forceTableResultMaterialization: true
+            maxDegreeOfParallelismOverride: 2
         );
         var inspection = InstanceCreator.CompileForInspection(
             query,
@@ -94,7 +92,7 @@ public sealed partial class LibraryExecutionConcurrencyQueryTests
             _logger,
             options
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
         TableMaterializationTestHelper.AssertColumns(
             result,
@@ -134,8 +132,7 @@ public sealed partial class LibraryExecutionConcurrencyQueryTests
             ParallelizationMode.Full,
             usePrimitiveTypeValidation: false,
             useCteParallelization: true,
-            maxDegreeOfParallelismOverride: 2,
-            forceTableResultMaterialization: true
+            maxDegreeOfParallelismOverride: 2
         );
         var inspection = InstanceCreator.CompileForInspection(
             query,
@@ -156,7 +153,7 @@ public sealed partial class LibraryExecutionConcurrencyQueryTests
             _logger,
             options
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
         TableMaterializationTestHelper.AssertColumns(result, ("FirstValue", typeof(int)), ("SecondValue", typeof(int)));
         Assert.HasCount(1, rows);

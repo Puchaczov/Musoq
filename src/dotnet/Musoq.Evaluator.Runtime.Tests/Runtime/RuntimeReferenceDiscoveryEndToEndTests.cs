@@ -45,7 +45,7 @@ public sealed class RuntimeReferenceDiscoveryEndToEndTests
             compilationOptions
         );
 
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
         Assert.AreEqual(0, table.Count);
 
         var columns = table.Columns.ToArray();

@@ -320,7 +320,7 @@ public sealed class ExecutionCompilationBatchCoordinatorTests
         foreach (var item in results)
         {
             using var query = item.result.Result.CompiledQuery!;
-            using var table = query.Run();
+            using var table = query.RunTable();
             Assert.AreEqual(1, table.Count);
             Assert.AreEqual(item.expected, table[0].ReadValue(0));
         }
@@ -407,7 +407,7 @@ public sealed class ExecutionCompilationBatchCoordinatorTests
         return new ExecutionBatchCompilationResult(request.Key, BuildResult.Success(query, [], request.Script));
     }
 
-    private sealed class EmptyRunnable : ITableRunnable
+    private sealed class EmptyRunnable : IRowRunnable
     {
         public ISchemaProvider Provider { get; set; } = new EmptySchemaProvider();
 
@@ -433,10 +433,13 @@ public sealed class ExecutionCompilationBatchCoordinatorTests
         public event DataSourceEventHandler? DataSourceProgress;
 #pragma warning restore CS0067
 
-        public Table Run(CancellationToken token)
+        public ResultColumns ResultColumns { get; } = new();
+
+        public IEnumerable<IReadOnlyRow> Stream(QueryRunContext context)
         {
+            var token = context.CancellationToken;
             token.ThrowIfCancellationRequested();
-            return new Table("empty", []);
+            return [];
         }
     }
 

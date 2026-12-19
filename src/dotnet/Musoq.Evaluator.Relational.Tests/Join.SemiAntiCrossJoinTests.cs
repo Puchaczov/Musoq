@@ -15,7 +15,7 @@ public sealed partial class JoinSemiAntiCrossJoinTests : BasicEntityTestBase
             ? CreateAndRunVirtualMachine<BasicEntity>(query, sources)
             : CreateAndRunVirtualMachine(query, sources, options);
 
-        return TableMaterializationTestHelper.Materialize(vm.Run(TokenSource.Token));
+        return TableMaterializationTestHelper.Materialize(vm.RunTable(TokenSource.Token));
     }
 
     private static Dictionary<string, IEnumerable<BasicEntity>> CreateJoinSources(IEnumerable<BasicEntity> rightRows)

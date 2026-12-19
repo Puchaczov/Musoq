@@ -15,7 +15,7 @@ public sealed partial class DiagnosticCore009SelectTests : BasicEntityTestBase
             "select ToUpperInvariant(Name) as UpperName, Self.Name as EntityName, Self.Array[2] as ThirdItem from #A.Entities()";
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("Alice")] } };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -38,7 +38,7 @@ public sealed partial class DiagnosticCore009SelectTests : BasicEntityTestBase
         );
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("Alice")] } };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TokenSource.Token);
 
         CollectionAssert.AreEqual(
             new[] { "Name", "City", "Country", "Population", "Money", "Month", "Time", "Id", "NullableValue" },
@@ -56,7 +56,7 @@ public sealed partial class DiagnosticCore009SelectTests : BasicEntityTestBase
             { "#A", [new BasicEntity("Alice") { City = "Warsaw" }, new BasicEntity("Bob") { City = "Berlin" }] },
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Alice", table[0].ReadValue(0));
@@ -79,7 +79,7 @@ public sealed partial class DiagnosticCore009SelectTests : BasicEntityTestBase
             },
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TokenSource.Token);
 
         Assert.HasCount(2, table);
         CollectionAssert.AreEquivalent(
@@ -104,7 +104,7 @@ public sealed partial class DiagnosticCore009SelectTests : BasicEntityTestBase
             },
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Country", typeof(string)), ("rn", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Poland", 2]);

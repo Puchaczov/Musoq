@@ -40,7 +40,7 @@ public sealed class QueryScopedRowCacheTests
         Assert.IsFalse(first.BuildItems!.StopAfterPlanning);
 
         var firstRuntime = GetGeneratedRuntime(first.CompiledQuery!);
-        using (var table = first.CompiledQuery!.Run())
+        using (var table = first.CompiledQuery!.RunTable())
             Assert.AreEqual(11, table[0].ReadValue(0));
 
         var secondProvider = new QueryRowCacheSchemaProvider(NarrowState(22));
@@ -53,11 +53,11 @@ public sealed class QueryScopedRowCacheTests
 
         Assert.AreEqual(firstRuntime.Type.Module.ModuleVersionId, secondRuntime.Type.Module.ModuleVersionId);
         Assert.AreNotSame(firstRuntime.Context, secondRuntime.Context);
-        using (var table = second.CompiledQuery!.Run())
+        using (var table = second.CompiledQuery!.RunTable())
             Assert.AreEqual(22, table[0].ReadValue(0));
 
-        first.CompiledQuery.Dispose();
-        second.CompiledQuery.Dispose();
+        first.CompiledQuery!.Dispose();
+        second.CompiledQuery!.Dispose();
     }
 
     [TestMethod]
@@ -72,9 +72,9 @@ public sealed class QueryScopedRowCacheTests
         var first = Compile(query, $"QueryRowCacheShapeFirst_{Guid.NewGuid():N}", provider);
         var firstTransfer = Transfer(first.BuildItems!);
         var firstEntry = InstanceCreator.GetCanonicalExecutionEntryIdentityForTests(first.BuildItems!, provider);
-        using (var table = first.CompiledQuery!.Run())
+        using (var table = first.CompiledQuery!.RunTable())
             Assert.AreEqual(7, table[0].ReadValue(0));
-        first.CompiledQuery.Dispose();
+        first.CompiledQuery!.Dispose();
 
         state.Configure(
             [new QueryRowCacheColumn(nameof(QueryRowCacheEntity.Text), 0, typeof(string))],
@@ -90,18 +90,18 @@ public sealed class QueryScopedRowCacheTests
         Assert.IsFalse(second.BuildItems!.StopAfterPlanning);
         Assert.AreNotEqual(firstTransfer.Shape!.Fingerprint, secondTransfer.Shape!.Fingerprint);
         Assert.AreNotEqual(firstEntry, secondEntry);
-        using (var table = second.CompiledQuery!.Run())
+        using (var table = second.CompiledQuery!.RunTable())
             Assert.AreEqual("changed", table[0].ReadValue(0));
-        second.CompiledQuery.Dispose();
+        second.CompiledQuery!.Dispose();
 
         var third = Compile(query, $"QueryRowCacheShapeThird_{Guid.NewGuid():N}", provider);
         Assert.IsTrue(
             third.BuildItems!.StopAfterPlanning,
             "The updated semantic contract was not installed under the colliding exact key."
         );
-        using (var table = third.CompiledQuery!.Run())
+        using (var table = third.CompiledQuery!.RunTable())
             Assert.AreEqual("changed", table[0].ReadValue(0));
-        third.CompiledQuery.Dispose();
+        third.CompiledQuery!.Dispose();
     }
 
     [TestMethod]
@@ -135,9 +135,9 @@ public sealed class QueryScopedRowCacheTests
         Assert.IsFalse(legacy.BuildItems!.StopAfterPlanning);
         Assert.AreEqual(SourceTransferMode.DeclaredRows, Transfer(legacy.BuildItems!).Mode);
         Assert.AreNotEqual(queryScopedEntry, legacyEntry);
-        using (var table = legacy.CompiledQuery!.Run())
+        using (var table = legacy.CompiledQuery!.RunTable())
             Assert.AreEqual(31, table[0].ReadValue(0));
-        legacy.CompiledQuery.Dispose();
+        legacy.CompiledQuery!.Dispose();
 
         var repeatedLegacy = Compile(query, "QueryRowCacheCapabilityLegacyRepeated", provider);
         Assert.IsTrue(repeatedLegacy.BuildItems!.StopAfterPlanning);

@@ -246,7 +246,7 @@ public sealed class CandidateMetadataPruningTests : BasicEntityTestBase
         );
 
         var exception = Assert.Throws<QueryExecutionException>(() =>
-            TableMaterializationTestHelper.Materialize(compiled.Run())
+            TableMaterializationTestHelper.Materialize(compiled.RunTable())
         );
 
         Assert.IsNotNull(exception.Envelope);
@@ -284,7 +284,7 @@ public sealed class CandidateMetadataPruningTests : BasicEntityTestBase
         );
 
         _ = Assert.Throws<OperationCanceledException>(() =>
-            TableMaterializationTestHelper.Materialize(compiled.Run(cancellation.Token))
+            TableMaterializationTestHelper.Materialize(compiled.RunTable(cancellation.Token))
         );
 
         Assert.AreEqual(1, recorder.PayloadOpens);
@@ -302,7 +302,7 @@ public sealed class CandidateMetadataPruningTests : BasicEntityTestBase
             schemaProvider: provider
         );
 
-        var table = TableMaterializationTestHelper.Materialize(compiled.Run());
+        var table = TableMaterializationTestHelper.Materialize(compiled.RunTable());
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(1, provider.Recorder.EnumeratorDisposals);
@@ -333,7 +333,7 @@ public sealed class CandidateMetadataPruningTests : BasicEntityTestBase
     {
         var provider = new CandidatePayloadSchemaProvider(rows, mode);
         using var compiled = CreateAndRunVirtualMachine(query, schemaProvider: provider);
-        var table = TableMaterializationTestHelper.Materialize(compiled.Run());
+        var table = TableMaterializationTestHelper.Materialize(compiled.RunTable());
         recorder = provider.Recorder;
         return table;
     }

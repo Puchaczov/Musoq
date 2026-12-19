@@ -61,7 +61,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "      HashProbe [oHash[p.Age] -> oHashMatches]",
             "        ForEach [o in oHashMatches]",
             "          AppendShape [result <- ResultRow0(Name: p.Name, Description: o.Description)]",
-            "    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]"
+            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));

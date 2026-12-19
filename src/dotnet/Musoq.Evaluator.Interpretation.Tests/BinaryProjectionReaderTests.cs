@@ -40,10 +40,10 @@ public sealed class BinaryProjectionReaderTests
             new TestsLoggerResolver(),
             options
         );
-        using var initial = query.Run();
+        using var initial = query.RunTable();
         var rows = initial.ToArray();
         first.Content = [4, 4, 4];
-        using var second = query.Run();
+        using var second = query.RunTable();
         CollectionAssert.AreEquivalent(
             new short[] { 1028, 2313 },
             second.Select(row => row.GetValue<short>(0)).ToArray()
@@ -69,7 +69,7 @@ public sealed class BinaryProjectionReaderTests
             new TestsLoggerResolver(),
             new CompilationOptions(usePrimitiveTypeValidation: false)
         );
-        using var output = query.Run();
+        using var output = query.RunTable();
         var row = output.Single();
         Assert.AreEqual((byte)3, row.GetValue<byte>(0));
         Assert.AreEqual((byte)4, row.GetValue<byte>(1));
@@ -99,7 +99,7 @@ public sealed class BinaryProjectionReaderTests
             new TestsLoggerResolver(),
             options
         );
-        using var result = query.Run();
+        using var result = query.RunTable();
         Assert.IsNull(result.Single().GetValue<short?>(0));
     }
 }

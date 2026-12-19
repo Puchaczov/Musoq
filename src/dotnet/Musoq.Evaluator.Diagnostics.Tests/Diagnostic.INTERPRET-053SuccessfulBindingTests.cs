@@ -44,7 +44,7 @@ public sealed class DiagnosticInterpret053SuccessfulBindingTests : BinaryOrTextu
                 LoggerResolver,
                 TestCompilationOptions
             )
-            .Run(CancellationToken.None);
+            .RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -89,7 +89,7 @@ public sealed class DiagnosticInterpret053SuccessfulBindingTests : BinaryOrTextu
                 LoggerResolver,
                 TestCompilationOptions
             )
-            .Run(CancellationToken.None);
+            .RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -140,7 +140,7 @@ public sealed class DiagnosticInterpret053SuccessfulBindingTests : BinaryOrTextu
                 LoggerResolver,
                 TestCompilationOptions
             )
-            .Run(CancellationToken.None);
+            .RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

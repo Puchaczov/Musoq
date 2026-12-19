@@ -12,7 +12,7 @@ namespace Musoq.Converter;
 
 public static partial class InstanceCreator
 {
-    private static ITableRunnable CreateRunnable(BuildItems items)
+    private static IRowRunnable CreateRunnable(BuildItems items)
     {
         var executable = GetExecutableArtifact(
             items.ExecutableArtifact,
@@ -22,10 +22,10 @@ public static partial class InstanceCreator
             () => CreateMissingRunnableDllMessage(items)
         );
         var activator = ExecutionTargetCatalog.ResolveActivator(executable.TargetId);
-        return activator.ActivateTable(executable, CreateRuntimeBinding(items));
+        return activator.ActivateRows(executable, CreateRuntimeBinding(items));
     }
 
-    private static ITableRunnable CreateRunnable(BuildItems items, Func<Assembly> createAssembly)
+    private static IRowRunnable CreateRunnable(BuildItems items, Func<Assembly> createAssembly)
     {
         var executable = GetExecutableArtifact(
             items.ExecutableArtifact,
@@ -35,14 +35,14 @@ public static partial class InstanceCreator
             () => CreateMissingRunnableDllMessage(items)
         );
         var clrActivator = RequireClrActivator(executable.TargetId);
-        return clrActivator.ActivateTable(executable, CreateRuntimeBinding(items), createAssembly);
+        return clrActivator.ActivateRows(executable, CreateRuntimeBinding(items), createAssembly);
     }
 
-    private static ITableRunnable CreateRunnable(CachedExecutionCompilation cachedCompilation, BuildItems items)
+    private static IRowRunnable CreateRunnable(CachedExecutionCompilation cachedCompilation, BuildItems items)
     {
         var executable = cachedCompilation.Template.ExecutableArtifact;
         var activator = ExecutionTargetCatalog.ResolveActivator(executable.TargetId);
-        return activator.ActivateTable(executable, CreateRuntimeBinding(items));
+        return activator.ActivateRows(executable, CreateRuntimeBinding(items));
     }
 
     private static Type LoadRunnableType(BuildItems items)
@@ -86,9 +86,9 @@ public static partial class InstanceCreator
         return builder.ToString();
     }
 
-    private static ITableRunnable CreateRunnable(Type runnableType, QueryRuntimeBinding binding)
+    private static IRowRunnable CreateRunnable(Type runnableType, QueryRuntimeBinding binding)
     {
-        return RequireClrActivator(ExecutionTargetIds.CSharpClr).ActivateTable(runnableType, binding);
+        return RequireClrActivator(ExecutionTargetIds.CSharpClr).ActivateRows(runnableType, binding);
     }
 
     private static QueryRuntimeBinding CreateRuntimeBinding(BuildItems items)

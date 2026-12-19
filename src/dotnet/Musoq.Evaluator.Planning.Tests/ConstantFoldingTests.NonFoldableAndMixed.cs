@@ -16,7 +16,7 @@ public partial class ConstantFoldingTests
         };
 
         var vm = CreateAndRunVirtualMachine("select Value + 5 from #schema.first()", source);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(15L, Convert.ToInt64(table[0].ReadValue(0)));
@@ -31,7 +31,7 @@ public partial class ConstantFoldingTests
         };
 
         var vm = CreateAndRunVirtualMachine("select 'hello ' + Name from #schema.first()", source);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("hello world", table[0].ReadValue(0));
@@ -46,7 +46,7 @@ public partial class ConstantFoldingTests
         };
 
         var vm = CreateAndRunVirtualMachine("select (2 + 3) + Value from #schema.first()", source);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(15L, Convert.ToInt64(table[0].ReadValue(0)));
@@ -62,7 +62,7 @@ public partial class ConstantFoldingTests
         };
 
         var vm = CreateAndRunVirtualMachine("select Name from #schema.first() where true and Value > 5", source);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("a", table[0].ReadValue(0));
@@ -79,7 +79,7 @@ public partial class ConstantFoldingTests
             "select 100 + 200 from #schema.first() where 1 + 1 > 0",
             SingleEntitySource
         );
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(300L, Convert.ToInt64(table[0].ReadValue(0)));
@@ -89,7 +89,7 @@ public partial class ConstantFoldingTests
     public void WhenConstantInWhere_ShouldFilterCorrectly()
     {
         var vm = CreateAndRunVirtualMachine("select Name from #schema.first() where 1 + 1 > 0", SingleEntitySource);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("a", table[0].ReadValue(0));
@@ -99,7 +99,7 @@ public partial class ConstantFoldingTests
     public void WhenHexLiteralsInArithmetic_ShouldFold()
     {
         var vm = CreateAndRunVirtualMachine("select 0xFF + 0x01 from #schema.first()", SingleEntitySource);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(256L, Convert.ToInt64(table[0].ReadValue(0)));
@@ -109,7 +109,7 @@ public partial class ConstantFoldingTests
     public void WhenBinaryLiteralsInArithmetic_ShouldFold()
     {
         var vm = CreateAndRunVirtualMachine("select 0b1010 + 0b0101 from #schema.first()", SingleEntitySource);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(15L, Convert.ToInt64(table[0].ReadValue(0)));
@@ -119,7 +119,7 @@ public partial class ConstantFoldingTests
     public void WhenOctalLiteralsInArithmetic_ShouldFold()
     {
         var vm = CreateAndRunVirtualMachine("select 0o10 + 0o7 from #schema.first()", SingleEntitySource);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(15L, Convert.ToInt64(table[0].ReadValue(0)));
@@ -136,7 +136,7 @@ public partial class ConstantFoldingTests
         };
 
         var vm = CreateAndRunVirtualMachine("select 100 * 3, Name from #schema.first()", source);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual(300L, Convert.ToInt64(table[0].ReadValue(0)));

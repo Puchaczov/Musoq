@@ -19,8 +19,8 @@ public sealed class InterpretationCompilationIsolationTests
     {
         using var first = Compile(ByteQuery, [7]);
         using var second = Compile(ByteQuery, [9]);
-        using var firstResult = first.Run();
-        using var secondResult = second.Run();
+        using var firstResult = first.RunTable();
+        using var secondResult = second.RunTable();
 
         TableMaterializationTestHelper.AssertRowsInOrder(firstResult, [(byte)7]);
         TableMaterializationTestHelper.AssertRowsInOrder(secondResult, [(byte)9]);
@@ -33,8 +33,8 @@ public sealed class InterpretationCompilationIsolationTests
             "binary Packet { Value: int le } select p.Value from #test.files() f cross apply Interpret<Packet>(f.Content) p";
         using var bytes = Compile(ByteQuery, [1, 1, 0, 0]);
         using var integers = Compile(intQuery, [1, 1, 0, 0]);
-        using var byteResult = bytes.Run();
-        using var intResult = integers.Run();
+        using var byteResult = bytes.RunTable();
+        using var intResult = integers.RunTable();
 
         TableMaterializationTestHelper.AssertRowsInOrder(byteResult, [(byte)1]);
         TableMaterializationTestHelper.AssertRowsInOrder(intResult, [257]);
@@ -45,12 +45,12 @@ public sealed class InterpretationCompilationIsolationTests
     {
         byte[] input = [7];
         using var query = Compile(ByteQuery, input);
-        var first = query.Run();
+        var first = query.RunTable();
         var retained = first.ToArray();
         first.Dispose();
 
         input[0] = 9;
-        using var second = query.Run();
+        using var second = query.RunTable();
 
         Assert.AreEqual((byte)7, retained.Single().GetValue<byte>(0));
         TableMaterializationTestHelper.AssertRowsInOrder(second, [(byte)9]);
@@ -62,7 +62,7 @@ public sealed class InterpretationCompilationIsolationTests
         const string sql =
             "binary Packet { Value: byte } select p.Value as Value, p.Value + 1 as NextValue from #test.files() f cross apply Interpret<Packet>(f.Content) p order by p.Value";
         using var query = Compile(sql, [7]);
-        using var result = query.Run();
+        using var result = query.RunTable();
         var retained = result.ToArray();
 
         TableMaterializationTestHelper.AssertRowsInOrder(result, [(byte)7, 8]);
@@ -77,12 +77,12 @@ public sealed class InterpretationCompilationIsolationTests
         const string sql =
             "binary Packet { Value: byte } select p.Value as Value from #test.files() f cross apply Interpret<Packet>(f.Content) p order by p.Value";
         using var query = Compile(sql, [7]);
-        var first = query.Run();
+        var first = query.RunTable();
         var retained = first.ToArray();
         retained.Single().AssignValue(0, (byte)99);
         first.Dispose();
 
-        using var second = query.Run();
+        using var second = query.RunTable();
 
         Assert.AreEqual((byte)99, retained.Single().GetValue<byte>(0));
         TableMaterializationTestHelper.AssertRowsInOrder(second, [(byte)7]);

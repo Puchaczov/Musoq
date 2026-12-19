@@ -22,7 +22,7 @@ public partial class BranchCoverageImprovementTests
             "select Name from #schema.first() union (Name) select Name from #schema.first()",
             source
         );
-        var result = vm.Run();
+        var result = vm.RunTable();
 
         Assert.AreEqual(2, result.Count);
         TableMaterializationTestHelper.AssertColumns(result, ("Name", typeof(string)));
@@ -42,7 +42,7 @@ public partial class BranchCoverageImprovementTests
             "select Name from #schema.first() union all (Name) select Name from #schema.first()",
             source
         );
-        var result = vm.Run();
+        var result = vm.RunTable();
 
         Assert.AreEqual(4, result.Count);
         TableMaterializationTestHelper.AssertColumns(result, ("Name", typeof(string)));
@@ -65,7 +65,7 @@ public partial class BranchCoverageImprovementTests
             source1,
             source2
         );
-        var result = vm.Run();
+        var result = vm.RunTable();
 
         Assert.AreEqual(2, result.Count);
         Assert.IsTrue(result.Any(r => (string)r.ReadValue(0) == "a"));
@@ -93,7 +93,7 @@ public partial class BranchCoverageImprovementTests
             source1,
             source2
         );
-        var result = vm.Run();
+        var result = vm.RunTable();
 
         Assert.AreEqual(2, result.Count);
         Assert.IsTrue(result.Any(r => (string)r.ReadValue(0) == "b"));
@@ -109,7 +109,7 @@ public partial class BranchCoverageImprovementTests
     {
         var source = new SimpleEntity[] { new() { Name = "x" } };
         var vm = CreateAndRunVirtualMachine("select 'hello' + ' ' + 'world' from #schema.first()", source);
-        var result = vm.Run();
+        var result = vm.RunTable();
 
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual("hello world", result[0].ReadValue(0));
@@ -120,7 +120,7 @@ public partial class BranchCoverageImprovementTests
     {
         var source = new SimpleEntity[] { new() { Name = "x" } };
         var vm = CreateAndRunVirtualMachine("select -42 from #schema.first()", source);
-        var result = vm.Run();
+        var result = vm.RunTable();
 
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(-42L, Convert.ToInt64(result[0].ReadValue(0)));
@@ -131,7 +131,7 @@ public partial class BranchCoverageImprovementTests
     {
         var source = new SimpleEntity[] { new() { Name = "x" } };
         var vm = CreateAndRunVirtualMachine("select 1 from #schema.first() where true and true", source);
-        var result = vm.Run();
+        var result = vm.RunTable();
 
         Assert.AreEqual(1, result.Count);
     }
@@ -141,7 +141,7 @@ public partial class BranchCoverageImprovementTests
     {
         var source = new SimpleEntity[] { new() { Name = "x" } };
         var vm = CreateAndRunVirtualMachine("select 1 from #schema.first() where false or true", source);
-        var result = vm.Run();
+        var result = vm.RunTable();
 
         Assert.AreEqual(1, result.Count);
     }
@@ -151,7 +151,7 @@ public partial class BranchCoverageImprovementTests
     {
         var source = new SimpleEntity[] { new() { Name = "x" } };
         var vm = CreateAndRunVirtualMachine("select 0xFF & 0x0F from #schema.first()", source);
-        var result = vm.Run();
+        var result = vm.RunTable();
 
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(15L, Convert.ToInt64(result[0].ReadValue(0)));
@@ -162,7 +162,7 @@ public partial class BranchCoverageImprovementTests
     {
         var source = new SimpleEntity[] { new() { Name = "x" } };
         var vm = CreateAndRunVirtualMachine("select 0xF0 | 0x0F from #schema.first()", source);
-        var result = vm.Run();
+        var result = vm.RunTable();
 
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(255L, Convert.ToInt64(result[0].ReadValue(0)));
@@ -173,7 +173,7 @@ public partial class BranchCoverageImprovementTests
     {
         var source = new SimpleEntity[] { new() { Name = "x" } };
         var vm = CreateAndRunVirtualMachine("select 0xFF ^ 0x0F from #schema.first()", source);
-        var result = vm.Run();
+        var result = vm.RunTable();
 
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(240L, Convert.ToInt64(result[0].ReadValue(0)));
@@ -184,7 +184,7 @@ public partial class BranchCoverageImprovementTests
     {
         var source = new SimpleEntity[] { new() { Name = "x" } };
         var vm = CreateAndRunVirtualMachine("select 1 << 3 from #schema.first()", source);
-        var result = vm.Run();
+        var result = vm.RunTable();
 
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(8L, Convert.ToInt64(result[0].ReadValue(0)));
@@ -195,7 +195,7 @@ public partial class BranchCoverageImprovementTests
     {
         var source = new SimpleEntity[] { new() { Name = "x" } };
         var vm = CreateAndRunVirtualMachine("select 16 >> 2 from #schema.first()", source);
-        var result = vm.Run();
+        var result = vm.RunTable();
 
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(4L, Convert.ToInt64(result[0].ReadValue(0)));
@@ -216,7 +216,7 @@ public partial class BranchCoverageImprovementTests
         };
 
         var vm = CreateAndRunVirtualMachine("select Name from #schema.first() order by Name asc", source);
-        var result = vm.Run();
+        var result = vm.RunTable();
 
         Assert.AreEqual("Alice", result[0].ReadValue(0));
         Assert.AreEqual("Bob", result[1].ReadValue(0));
@@ -234,7 +234,7 @@ public partial class BranchCoverageImprovementTests
         };
 
         var vm = CreateAndRunVirtualMachine("select Name from #schema.first() order by Name desc", source);
-        var result = vm.Run();
+        var result = vm.RunTable();
 
         Assert.AreEqual("Charlie", result[0].ReadValue(0));
         Assert.AreEqual("Bob", result[1].ReadValue(0));
@@ -255,7 +255,7 @@ public partial class BranchCoverageImprovementTests
             "select Name, City from #schema.first() order by Name asc, City asc",
             source
         );
-        var result = vm.Run();
+        var result = vm.RunTable();
 
         Assert.AreEqual("A", result[0].ReadValue(0));
         Assert.AreEqual("X", result[0].ReadValue(1));
@@ -278,7 +278,7 @@ public partial class BranchCoverageImprovementTests
             "select Name, City from #schema.first() order by Name asc, City desc",
             source
         );
-        var result = vm.Run();
+        var result = vm.RunTable();
 
         Assert.AreEqual("A", result[0].ReadValue(0));
         Assert.AreEqual("Z", result[0].ReadValue(1));

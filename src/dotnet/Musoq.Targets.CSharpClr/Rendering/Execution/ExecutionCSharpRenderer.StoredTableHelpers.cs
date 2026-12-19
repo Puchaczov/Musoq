@@ -235,7 +235,7 @@ public sealed partial class ExecutionCSharpRenderer
     {
         return context.Session.TypedStoredTableResults.TryGetValue(build.TableIndex, out var typedResult)
             ? CreateCteRowResultSlotTypeSyntax(typedResult)
-            : CreateTypeSyntax(typeof(Table));
+            : CreateTypeSyntax(typeof(List<Row>));
     }
 
     private CapturedLocal[] CollectStoredTableBuildCaptures(StoredTableBuild build, ExecutionRenderContext context)

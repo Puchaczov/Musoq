@@ -238,8 +238,8 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("var resultKeys = new HashSet<string>(left.Count + right.Count);", union);
         Assert.Contains("if (resultKeys.Add((string)resultLeftRow.Name))", union);
         Assert.Contains("if (resultKeys.Add((string)resultRightRow.Name))", union);
-        Assert.Contains("__musoqFinalShapeRows.Add(new LeftShape0((string)resultLeftRow.Name));", union);
-        Assert.Contains("__musoqFinalShapeRows.Add(new LeftShape0((string)resultRightRow.Name));", union);
+        Assert.Contains("yield return new LeftShape0((string)resultLeftRow.Name);", union);
+        Assert.Contains("yield return new LeftShape0((string)resultRightRow.Name);", union);
         Assert.IsFalse(union.Contains("new Table(\"left\"", StringComparison.Ordinal));
         Assert.IsFalse(union.Contains("new Table(\"right\"", StringComparison.Ordinal));
         Assert.IsFalse(union.Contains(".AddUnchecked(", StringComparison.Ordinal));
@@ -250,7 +250,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("CreateRowBuffer [right: List<RightRow0>]", except);
         Assert.Contains("var resultRightKeys = new HashSet<string>(right.Count);", except);
         Assert.Contains("if (!resultRightKeys.Contains((string)resultLeftRow.Name))", except);
-        Assert.Contains("__musoqFinalShapeRows.Add(new LeftShape0((string)resultLeftRow.Name));", except);
+        Assert.Contains("yield return new LeftShape0((string)resultLeftRow.Name);", except);
         Assert.IsFalse(except.Contains("new Table(\"left\"", StringComparison.Ordinal));
         Assert.IsFalse(except.Contains("new Table(\"right\"", StringComparison.Ordinal));
         Assert.IsFalse(except.Contains(".AddUnchecked(", StringComparison.Ordinal));
@@ -261,7 +261,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("CreateRowBuffer [right: List<RightRow0>]", intersect);
         Assert.Contains("var resultRightKeys = new HashSet<string>(right.Count);", intersect);
         Assert.Contains("if (resultRightKeys.Contains((string)resultLeftRow.Name))", intersect);
-        Assert.Contains("__musoqFinalShapeRows.Add(new LeftShape0((string)resultLeftRow.Name));", intersect);
+        Assert.Contains("yield return new LeftShape0((string)resultLeftRow.Name);", intersect);
         Assert.IsFalse(intersect.Contains("new Table(\"left\"", StringComparison.Ordinal));
         Assert.IsFalse(intersect.Contains("new Table(\"right\"", StringComparison.Ordinal));
         Assert.IsFalse(intersect.Contains(".AddUnchecked(", StringComparison.Ordinal));
@@ -270,8 +270,8 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("CreateShapeRows [result: ResultRow0 from ResultRow0]", unionAll);
         Assert.Contains("AppendShape [result <- ResultRow0(Name: ko3iko.Name)]", unionAll);
         Assert.Contains("AppendShape [result <- ResultRow0(Name: vo04qt.Name)]", unionAll);
-        Assert.Contains("__musoqFinalShapeRows.Add(new ResultRow0(ko3iko.Name));", unionAll);
-        Assert.Contains("__musoqFinalShapeRows.Add(new ResultRow0(vo04qt.Name));", unionAll);
+        Assert.Contains("yield return new ResultRow0(ko3iko.Name);", unionAll);
+        Assert.Contains("yield return new ResultRow0(vo04qt.Name);", unionAll);
         Assert.IsFalse(unionAll.Contains(".AddUnchecked(", StringComparison.Ordinal));
         Assert.IsFalse(unionAll.Contains("SetOperation [result = left UnionAll right]", StringComparison.Ordinal));
         Assert.IsFalse(unionAll.Contains("UnionAll(", StringComparison.Ordinal));

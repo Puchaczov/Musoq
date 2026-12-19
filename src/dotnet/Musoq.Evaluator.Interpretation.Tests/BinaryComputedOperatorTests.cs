@@ -32,7 +32,7 @@ public sealed class BinaryComputedOperatorTests : BasicEntityTestBase
             """;
 
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         AssertColumn(table, 0, "V", type);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [expected], [null], [null]);
     }
@@ -108,7 +108,7 @@ public sealed class BinaryComputedOperatorTests : BasicEntityTestBase
     private void AssertResult(string sql, Type type, object expected)
     {
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         AssertColumn(table, 0, "V", type);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [expected], [null], [null]);
     }

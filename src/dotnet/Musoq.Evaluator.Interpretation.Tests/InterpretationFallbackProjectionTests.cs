@@ -31,7 +31,7 @@ public sealed class InterpretationFallbackProjectionTests : BasicEntityTestBase
             """;
 
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         var type = binary ? (nullFallback ? typeof(byte?) : typeof(byte)) : typeof(string);
         TableMaterializationTestHelper.AssertColumns(table, ("V", type));
         object first = binary ? (byte)42 : "a";

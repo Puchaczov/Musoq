@@ -68,7 +68,7 @@ public sealed class StructuredInputArtifactQualificationTests
             }
         );
 
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
         Assert.AreEqual(2, table.Rows.Count);
         Assert.AreEqual("fixme", table.Rows[0].ReadValue(0));
         Assert.AreEqual("todo", table.Rows[1].ReadValue(0));
@@ -126,8 +126,8 @@ public sealed class StructuredInputArtifactQualificationTests
             CreatePatterns(("fixme", "FIXME"))
         );
 
-        using var firstTable = firstQuery.Run();
-        using var secondTable = secondQuery.Run();
+        using var firstTable = firstQuery.RunTable();
+        using var secondTable = secondQuery.RunTable();
         CollectionAssert.AreEqual(
             new[] { "todo" },
             firstTable.Rows.Select(static row => (string)row.ReadValue(0)!).ToArray()
@@ -205,7 +205,7 @@ public sealed class StructuredInputArtifactQualificationTests
                 "patterns",
                 CreatePatterns(("todo", "TODO"))
             );
-            using var firstTable = firstQuery.Run();
+            using var firstTable = firstQuery.RunTable();
             Assert.AreEqual("todo", firstTable.Rows.Single().ReadValue(0));
         }
 
@@ -227,7 +227,7 @@ public sealed class StructuredInputArtifactQualificationTests
                 "patterns",
                 CreatePatterns(("fixme", "FIXME"))
             );
-            using var secondTable = secondQuery.Run();
+            using var secondTable = secondQuery.RunTable();
             Assert.AreEqual("fixme", secondTable.Rows.Single().ReadValue(0));
         }
 
@@ -308,7 +308,7 @@ public sealed class StructuredInputArtifactQualificationTests
                 "suffix",
                 "TODO"
             );
-            using var firstTable = firstQuery.Run();
+            using var firstTable = firstQuery.RunTable();
             Assert.AreEqual(1, firstTable.Rows.Count);
         }
 
@@ -330,7 +330,7 @@ public sealed class StructuredInputArtifactQualificationTests
                 "suffix",
                 "FIXME"
             );
-            using var secondTable = secondQuery.Run();
+            using var secondTable = secondQuery.RunTable();
             Assert.AreEqual(0, secondTable.Rows.Count);
         }
 

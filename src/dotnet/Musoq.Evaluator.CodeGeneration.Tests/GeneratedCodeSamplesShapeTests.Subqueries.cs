@@ -71,7 +71,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         foreach (var fileName in SubquerySampleFileNames)
         {
             using var query = CompileSampleForExecution(fileName);
-            using var table = query.Run();
+            using var table = query.RunTable();
 
             Assert.AreEqual(0, table.Count, $"{fileName} has no outer fixture rows and must execute successfully.");
         }
@@ -116,10 +116,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             samples[CorrelatedNotExistsSubquerySampleFileName]
                 .Contains("private static void BuildSq1Keys(", StringComparison.Ordinal)
         );
-        Assert.Contains(
-            "__musoqFinalShapeRows.Add(new ResultRow0(a.City));",
-            samples[CorrelatedNotExistsSubquerySampleFileName]
-        );
+        Assert.Contains("yield return new ResultRow0(a.City);", samples[CorrelatedNotExistsSubquerySampleFileName]);
         Assert.IsFalse(
             samples[CorrelatedNotExistsSubquerySampleFileName]
                 .Contains("AppendLeftJoinRows(aRows, _sq_1Keys, result, token);", StringComparison.Ordinal)
@@ -142,7 +139,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             samples[ScalarSubqueryJoinOnSampleFileName]
         );
         Assert.Contains(
-            "__musoqFinalShapeRows.Add(new ResultRow0(a_sq_1.a_City, b.City));",
+            "yield return new ResultRow0(a_sq_1.a_City, b.City);",
             samples[ScalarSubqueryJoinOnSampleFileName]
         );
         Assert.IsFalse(
@@ -173,7 +170,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("_dt_1", samples[CorrelatedApplyDerivedTableSampleFileName]);
         Assert.Contains("foreach (var bChunk in cte0_bRows)", samples[CorrelatedApplyDerivedTableSampleFileName]);
         Assert.Contains(
-            "__musoqFinalShapeRows.Add(new ResultRow0(a.City, d.City));",
+            "yield return new ResultRow0(a.City, d.City);",
             samples[CorrelatedApplyDerivedTableSampleFileName]
         );
         Assert.IsFalse(

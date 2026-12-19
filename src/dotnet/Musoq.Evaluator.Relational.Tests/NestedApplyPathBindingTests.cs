@@ -22,7 +22,7 @@ public sealed class NestedApplyPathBindingTests
             $"binary LeafSample {{ Score: byte }} binary RootSample {{ {member}: LeafSample }} select {alias}.{member}.Score as Score "
             + $"from values {{ (Dummy: 'x') }} d cross apply Interpret<RootSample>(FromHexToBytes('49')) {alias} where {alias}.{member}.Score = 73";
         using var query = Compile(sql);
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)73]);
     }
 
@@ -62,7 +62,7 @@ public sealed class NestedApplyPathBindingTests
             schemas
             + $" select {path} as Score from values {{ (Dummy: 'x') }} d cross apply Interpret<RootSample>(FromHexToBytes('{bytes}')) child{chain} where {path} = 73";
         using var query = Compile(sql);
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)73]);
     }
 
@@ -76,7 +76,7 @@ public sealed class NestedApplyPathBindingTests
             "binary LeafSample { Score: byte } binary RootSample { Has: byte, Child: LeafSample when Has > 0 } "
             + $"select child.Child.Score as Score from values {{ (Dummy: 'x') }} d cross apply Interpret<RootSample>(FromHexToBytes('{bytes}')) child where {condition}";
         using var query = Compile(sql);
-        using var table = query.Run();
+        using var table = query.RunTable();
         Assert.AreEqual(typeof(byte?), table.Columns.First().ColumnType);
         TableMaterializationTestHelper.AssertRowsInOrder(table, new object?[] { missing ? null : (byte?)73 });
     }
@@ -92,7 +92,7 @@ public sealed class NestedApplyPathBindingTests
             + " from values { (Dummy: 'x') } d cross apply Interpret<RootSample>(FromHexToBytes('49')) child where child.Child.Score = 73) "
             + final;
         using var query = Compile(sql, complex);
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)73]);
     }
 
@@ -105,7 +105,7 @@ public sealed class NestedApplyPathBindingTests
             + "cross apply Interpret<RootSample>(FromHexToBytes('49')) child where child.Child.Child.Score = 73) "
             + "select c.Parent.Child.Score, c.Child.Score from c c";
         using var query = Compile(sql, true);
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)73, (byte)73]);
     }
 
@@ -117,7 +117,7 @@ public sealed class NestedApplyPathBindingTests
             + "select child.Child.Child.Score as InnerScore, child.Child.Score as OuterScore from values { (Dummy: 'x') } d "
             + "cross apply Interpret<RootSample>(FromHexToBytes('4913')) child where child.Child.Child.Score = 73 and child.Child.Score = 19";
         using var query = Compile(sql);
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)73, (byte)19]);
     }
 
@@ -129,7 +129,7 @@ public sealed class NestedApplyPathBindingTests
             + "with c as (select s.Child as Child from values { (Dummy: 'x') } d cross apply Interpret<RootSample>(FromHexToBytes('49')) s), "
             + "q as (select child.Child.Child as Decoded from c child) select q.Decoded.Score from q q";
         using var query = Compile(sql, true);
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)73]);
     }
 
@@ -147,7 +147,7 @@ public sealed class NestedApplyPathBindingTests
             new TestsLoggerResolver(),
             new CompilationOptions()
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["batch-alpha", 73]);
     }
 
@@ -161,7 +161,7 @@ public sealed class NestedApplyPathBindingTests
             + "from values { (Dummy: 'x') } d cross apply Interpret<RootSample>(FromHexToBytes('49')) child"
             + where;
         using var query = Compile(sql);
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)73]);
     }
 
@@ -188,7 +188,7 @@ public sealed class NestedApplyPathBindingTests
             new TestsLoggerResolver(),
             options
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)73]);
         Assert.IsFalse(
             GeneratedExecutionIlInspection

@@ -39,7 +39,7 @@ ExecutionPlan [compiled]
     ChunkedForEach [p in pRows]
       AppendShape [result <- ResultShape0(Position: p.Position, Value: p.Payload?.Value)]
     SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence]
-    ReturnDeferredTable [resultSorted: ResultShape0 from owned buffer result]
+    ReturnRows [resultSorted: ResultShape0 from owned buffer result]
 */
 
 // === Generated C# ===
@@ -62,7 +62,7 @@ namespace GeneratedSample_P73_NativeSourceNullablePayload_Full
     using Musoq.Schema.DataSources;
     using System.Linq;
 
-    public sealed class CompiledQuery : BaseOperations, ITableRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable, IProfiledRunnable
+    public sealed class CompiledQuery : BaseOperations, IRowRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable, IProfiledRunnable
     {
         private static readonly Column[] __columns_compiled_result_1 = new Column[]
         {
@@ -74,7 +74,9 @@ namespace GeneratedSample_P73_NativeSourceNullablePayload_Full
         public ILogger Logger { get; set; }
         public IReadOnlyList<ScriptParameterContract> ParameterContracts { get; } = Array.Empty<ScriptParameterContract>();
         public IReadOnlyList<ScriptParameterDefinition> ParameterDefinitions { get; } = Array.Empty<ScriptParameterDefinition>();
+        public ResultColumns ProfileColumns => ResultColumns;
         public ISchemaProvider Provider { get; set; }
+        public ResultColumns ResultColumns { get; } = new ResultColumns(__columns_compiled_result_1);
         public IReadOnlyDictionary<string, SourceExecutionPlan> SourceExecutionPlans { get; set; }
         public IReadOnlyDictionary<string, IReadOnlyList<SourceRuntimeSettingDescription>> SourceRuntimeSettingDescriptionsBySourceContextId { get; set; }
         public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> SourceRuntimeSettingsBySourceContextId { get; set; }
@@ -83,41 +85,43 @@ namespace GeneratedSample_P73_NativeSourceNullablePayload_Full
         public event DataSourceEventHandler DataSourceProgress;
         public event QueryPhaseEventHandler PhaseChanged;
         public event QueryProgressEventHandler QueryProgress;
-        public Table Run(CancellationToken token)
-        {
-            return QueryRows.DeferredTable<ResultShape0>("resultSorted", __columns_compiled_result_1, (queryToken) => ComputeRows_compiled_0(Provider, SourceRuntimeSettingsBySourceContextId, SourceExecutionPlans, Logger, queryToken), token);
-        }
-
-        public Table RunWithProfile(CancellationToken token, QueryProfileRecorder profileRecorder)
+        public IEnumerable<Row> RunWithProfile(QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
             ArgumentNullException.ThrowIfNull(profileRecorder);
-            return QueryRows.DeferredTable<ResultShape0>("resultSorted", __columns_compiled_result_1, (queryToken) => ComputeRows_compiled_0_Profiled(Provider, SourceRuntimeSettingsBySourceContextId, SourceExecutionPlans, Logger, queryToken, profileRecorder), token);
+            return ComputeRows_compiled_0_Profiled(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext, profileRecorder);
         }
 
-        private IEnumerable<ResultShape0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, CancellationToken token)
+        public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token))
+            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+        }
+
+        private IEnumerable<ResultShape0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        {
+            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
             {
                 yield return __musoqShapeRow;
             }
         }
 
-        private IEnumerable<ResultShape0> ComputeRows_compiled_0_Profiled(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, CancellationToken token, QueryProfileRecorder profileRecorder)
+        private IEnumerable<ResultShape0> ComputeRows_compiled_0_Profiled(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0_Profiled(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, profileRecorder))
+            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0_Profiled(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext, profileRecorder))
             {
                 yield return __musoqShapeRow;
             }
         }
 
-        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, CancellationToken token)
+        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
         {
-            QueryProgressEventHandler OnQueryProgress = QueryProgress;
-            var __musoqProgressContext = OnQueryProgress == null ? null : new QueryRunContext(token, queryProgress: OnQueryProgress, sender: this, queryId: "compiled");
-            Action<string, QueryPhase> OnPhaseChanged = this.OnPhaseChanged;
+            var token = queryContext.CancellationToken;
+            var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
+            Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
+            DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
+            QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(TypedParameters);
+                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
                 ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
@@ -200,17 +204,19 @@ namespace GeneratedSample_P73_NativeSourceNullablePayload_Full
             }
         }
 
-        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0_Profiled(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, CancellationToken token, QueryProfileRecorder profileRecorder)
+        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0_Profiled(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
             var __profileScopeDepth = profileRecorder?.GetCurrentOperatorScopeDepth() ?? 0;
             try
             {
-                QueryProgressEventHandler OnQueryProgress = QueryProgress;
-                var __musoqProgressContext = OnQueryProgress == null ? null : new QueryRunContext(token, queryProgress: OnQueryProgress, sender: this, queryId: "compiled");
-                Action<string, QueryPhase> OnPhaseChanged = this.OnPhaseChanged;
+                var token = queryContext.CancellationToken;
+                var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
+                Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
+                DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
+                QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
                 try
                 {
-                    var __musoqExecutionState = ExecutionState.Capture(TypedParameters);
+                    var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
                     ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
                     var __op10Handle = profileRecorder?.GetOperatorHandle("op10", "PhaseBoundary") ?? OperatorProfileHandle.None;
                     var __op11Handle = profileRecorder?.GetOperatorHandle("op11", "PhaseBoundary") ?? OperatorProfileHandle.None;
@@ -221,111 +227,117 @@ namespace GeneratedSample_P73_NativeSourceNullablePayload_Full
                     var __op16Handle = profileRecorder?.GetOperatorHandle("op16", "AppendShape") ?? OperatorProfileHandle.None;
                     var __op17Handle = profileRecorder?.GetOperatorHandle("op17", "SortOwnedBuffer") ?? OperatorProfileHandle.None;
                     long __op16OutputRows = 0L;
-                    var __op10Scope = profileRecorder?.BeginOperatorValue(__op10Handle) ?? OperatorProfileValueScope.None;
-                    OnPhaseChanged("compiled", QueryPhase.Begin);
-                    __op10Scope.Dispose();
-                    var __op11Scope = profileRecorder?.BeginOperatorValue(__op11Handle) ?? OperatorProfileValueScope.None;
-                    OnPhaseChanged("compiled", QueryPhase.From);
-                    __op11Scope.Dispose();
-                    var __op12Scope = profileRecorder?.BeginOperatorValue(__op12Handle) ?? OperatorProfileValueScope.None;
-                    var __pSchema = provider.GetSchema("#positional");
-                    var pRowsProfile = profileRecorder?.CreateSourceRecorder("p");
-                    var __pSchemaQueryRows = __pSchema as Musoq.Schema.IQueryScopedRowSourceSchema ?? throw new InvalidOperationException("Source '#positional.all' advertised QueryScopedRows but its runtime schema does not implement IQueryScopedRowSourceSchema (shape D1C7ED37B746035F1E2D8858B1AE6756CF10CABE587E39CCF357EF4C512F89D7).");
-                    var pRowsSource = QuerySourceInvocation<QueryRow_D1C7ED37B746_S, QueryRowMaterializer_D1C7ED37B746_S>.Open(__pSchemaQueryRows, "all", new QueryScopedRowSourceRequest(new SourceExecutionContext("p:1", sourceExecutionPlans["p:1"], token, __schemaColumns_compiled_p_0, sourceRuntimeSettingsBySourceContextId["p:1"], logger, OnDataSourceProgress, pRowsProfile == null ? SourceDiagnostics.None : pRowsProfile.CreateDiagnostics()) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["p:1"].Identity) }, __queryRowShape_D1C7ED37B746), global::Musoq.Schema.SourceArguments.Empty);
-                    var pRows = pRowsProfile == null ? __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<QueryRow_D1C7ED37B746_S>(pRowsSource.Chunks, __musoqProgressContext, "p:1") : pRowsSource.Chunks : ProfiledChunkedEnumerable<QueryRow_D1C7ED37B746_S>.Create(__musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<QueryRow_D1C7ED37B746_S>(pRowsSource.Chunks, __musoqProgressContext, "p:1") : pRowsSource.Chunks, pRowsProfile);
-                    __op12Scope.Dispose();
-                    var __op13Scope = profileRecorder?.BeginOperatorValue(__op13Handle) ?? OperatorProfileValueScope.None;
-                    var result = new List<ResultShape0>();
-                    __op13Scope.Dispose();
-                    var __op14Scope = profileRecorder?.BeginOperatorValue(__op14Handle) ?? OperatorProfileValueScope.None;
-                    OnPhaseChanged("compiled", QueryPhase.Select);
-                    __op14Scope.Dispose();
-                    long __op15InputRows = 0L;
-                    long __op15OutputRows = 0L;
-                    var __op15Scope = profileRecorder?.BeginOperatorValue(__op15Handle) ?? OperatorProfileValueScope.None;
                     try
                     {
-                        foreach (var pChunk in pRows)
+                        var __op10Scope = profileRecorder?.BeginOperatorValue(__op10Handle) ?? OperatorProfileValueScope.None;
+                        OnPhaseChanged("compiled", QueryPhase.Begin);
+                        __op10Scope.Dispose();
+                        var __op11Scope = profileRecorder?.BeginOperatorValue(__op11Handle) ?? OperatorProfileValueScope.None;
+                        OnPhaseChanged("compiled", QueryPhase.From);
+                        __op11Scope.Dispose();
+                        var __op12Scope = profileRecorder?.BeginOperatorValue(__op12Handle) ?? OperatorProfileValueScope.None;
+                        var __pSchema = provider.GetSchema("#positional");
+                        var pRowsProfile = profileRecorder?.CreateSourceRecorder("p");
+                        var __pSchemaQueryRows = __pSchema as Musoq.Schema.IQueryScopedRowSourceSchema ?? throw new InvalidOperationException("Source '#positional.all' advertised QueryScopedRows but its runtime schema does not implement IQueryScopedRowSourceSchema (shape D1C7ED37B746035F1E2D8858B1AE6756CF10CABE587E39CCF357EF4C512F89D7).");
+                        var pRowsSource = QuerySourceInvocation<QueryRow_D1C7ED37B746_S, QueryRowMaterializer_D1C7ED37B746_S>.Open(__pSchemaQueryRows, "all", new QueryScopedRowSourceRequest(new SourceExecutionContext("p:1", sourceExecutionPlans["p:1"], token, __schemaColumns_compiled_p_0, sourceRuntimeSettingsBySourceContextId["p:1"], logger, OnDataSourceProgress, pRowsProfile == null ? SourceDiagnostics.None : pRowsProfile.CreateDiagnostics()) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["p:1"].Identity) }, __queryRowShape_D1C7ED37B746), global::Musoq.Schema.SourceArguments.Empty);
+                        var pRows = pRowsProfile == null ? __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<QueryRow_D1C7ED37B746_S>(pRowsSource.Chunks, __musoqProgressContext, "p:1") : pRowsSource.Chunks : ProfiledChunkedEnumerable<QueryRow_D1C7ED37B746_S>.Create(__musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<QueryRow_D1C7ED37B746_S>(pRowsSource.Chunks, __musoqProgressContext, "p:1") : pRowsSource.Chunks, pRowsProfile);
+                        __op12Scope.Dispose();
+                        var __op13Scope = profileRecorder?.BeginOperatorValue(__op13Handle) ?? OperatorProfileValueScope.None;
+                        var result = new List<ResultShape0>();
+                        __op13Scope.Dispose();
+                        var __op14Scope = profileRecorder?.BeginOperatorValue(__op14Handle) ?? OperatorProfileValueScope.None;
+                        OnPhaseChanged("compiled", QueryPhase.Select);
+                        __op14Scope.Dispose();
+                        long __op15InputRows = 0L;
+                        long __op15OutputRows = 0L;
+                        var __op15Scope = profileRecorder?.BeginOperatorValue(__op15Handle) ?? OperatorProfileValueScope.None;
+                        try
                         {
-                            if (pChunk is global::Musoq.Schema.DataSources.RowChunk<QueryRow_D1C7ED37B746_S> pChunkView)
+                            foreach (var pChunk in pRows)
                             {
-                                if (pChunkView.Source is QueryRow_D1C7ED37B746_S[] pChunkViewArray)
+                                if (pChunk is global::Musoq.Schema.DataSources.RowChunk<QueryRow_D1C7ED37B746_S> pChunkView)
                                 {
-                                    int pChunkViewOffset = pChunkView.Offset;
-                                    for (int pIndex = 0, pIndexCount = pChunkView.Count; pIndex < pIndexCount; ++pIndex)
+                                    if (pChunkView.Source is QueryRow_D1C7ED37B746_S[] pChunkViewArray)
                                     {
-                                        if ((pIndex & 1023) == 0)
+                                        int pChunkViewOffset = pChunkView.Offset;
+                                        for (int pIndex = 0, pIndexCount = pChunkView.Count; pIndex < pIndexCount; ++pIndex)
                                         {
-                                            token.ThrowIfCancellationRequested();
+                                            if ((pIndex & 1023) == 0)
+                                            {
+                                                token.ThrowIfCancellationRequested();
+                                            }
+
+                                            var p = pChunkViewArray[pChunkViewOffset + pIndex];
+                                            __op15InputRows++;
+                                            __op15OutputRows++;
+                                            result.Add(new ResultShape0(p.Field1, p.Field0?.Value) { __musoqSequence = result.Count });
+                                            __op16OutputRows += 1;
                                         }
 
-                                        var p = pChunkViewArray[pChunkViewOffset + pIndex];
-                                        __op15InputRows++;
-                                        __op15OutputRows++;
-                                        result.Add(new ResultShape0(p.Field1, p.Field0?.Value) { __musoqSequence = result.Count });
-                                        __op16OutputRows += 1;
+                                        continue;
                                     }
 
-                                    continue;
-                                }
-
-                                if (pChunkView.Source is List<QueryRow_D1C7ED37B746_S> pChunkViewList)
-                                {
-                                    int pChunkViewOffset = pChunkView.Offset;
-                                    for (int pIndex = 0, pIndexCount = pChunkView.Count; pIndex < pIndexCount; ++pIndex)
+                                    if (pChunkView.Source is List<QueryRow_D1C7ED37B746_S> pChunkViewList)
                                     {
-                                        if ((pIndex & 1023) == 0)
+                                        int pChunkViewOffset = pChunkView.Offset;
+                                        for (int pIndex = 0, pIndexCount = pChunkView.Count; pIndex < pIndexCount; ++pIndex)
                                         {
-                                            token.ThrowIfCancellationRequested();
+                                            if ((pIndex & 1023) == 0)
+                                            {
+                                                token.ThrowIfCancellationRequested();
+                                            }
+
+                                            var p = pChunkViewList[pChunkViewOffset + pIndex];
+                                            __op15InputRows++;
+                                            __op15OutputRows++;
+                                            result.Add(new ResultShape0(p.Field1, p.Field0?.Value) { __musoqSequence = result.Count });
+                                            __op16OutputRows += 1;
                                         }
 
-                                        var p = pChunkViewList[pChunkViewOffset + pIndex];
-                                        __op15InputRows++;
-                                        __op15OutputRows++;
-                                        result.Add(new ResultShape0(p.Field1, p.Field0?.Value) { __musoqSequence = result.Count });
-                                        __op16OutputRows += 1;
+                                        continue;
+                                    }
+                                }
+
+                                for (int pIndex = 0, pIndexCount = pChunk.Count; pIndex < pIndexCount; ++pIndex)
+                                {
+                                    if ((pIndex & 1023) == 0)
+                                    {
+                                        token.ThrowIfCancellationRequested();
                                     }
 
-                                    continue;
+                                    var p = pChunk[pIndex];
+                                    __op15InputRows++;
+                                    __op15OutputRows++;
+                                    result.Add(new ResultShape0(p.Field1, p.Field0?.Value) { __musoqSequence = result.Count });
+                                    __op16OutputRows += 1;
                                 }
-                            }
-
-                            for (int pIndex = 0, pIndexCount = pChunk.Count; pIndex < pIndexCount; ++pIndex)
-                            {
-                                if ((pIndex & 1023) == 0)
-                                {
-                                    token.ThrowIfCancellationRequested();
-                                }
-
-                                var p = pChunk[pIndex];
-                                __op15InputRows++;
-                                __op15OutputRows++;
-                                result.Add(new ResultShape0(p.Field1, p.Field0?.Value) { __musoqSequence = result.Count });
-                                __op16OutputRows += 1;
                             }
                         }
+                        finally
+                        {
+                            __op15Scope.AddInputRows(__op15InputRows);
+                            __op15Scope.AddOutputRows(__op15OutputRows);
+                            __op15Scope.Dispose();
+                        }
+
+                        var __op17Scope = profileRecorder?.BeginOperatorValue(__op17Handle) ?? OperatorProfileValueScope.None;
+                        __op17Scope.AddInputRows(result.Count);
+                        result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                        {
+                            var comparison = left.Position.CompareTo(right.Position);
+                            if (comparison != 0)
+                                return comparison;
+                            return left.__musoqSequence.CompareTo(right.__musoqSequence);
+                        }));
+                        __op17Scope.AddOutputRows(result.Count);
+                        __op17Scope.Dispose();
+                        return result;
                     }
                     finally
                     {
-                        __op15Scope.AddInputRows(__op15InputRows);
-                        __op15Scope.AddOutputRows(__op15OutputRows);
-                        __op15Scope.Dispose();
+                        if (__op16OutputRows > 0L)
+                            profileRecorder?.AddOperatorOutputRows(__op16Handle, __op16OutputRows);
                     }
-
-                    var __op17Scope = profileRecorder?.BeginOperatorValue(__op17Handle) ?? OperatorProfileValueScope.None;
-                    __op17Scope.AddInputRows(result.Count);
-                    result.Sort(Comparer<ResultShape0>.Create((left, right) =>
-                    {
-                        var comparison = left.Position.CompareTo(right.Position);
-                        if (comparison != 0)
-                            return comparison;
-                        return left.__musoqSequence.CompareTo(right.__musoqSequence);
-                    }));
-                    __op17Scope.AddOutputRows(result.Count);
-                    __op17Scope.Dispose();
-                    if (__op16OutputRows > 0L)
-                        profileRecorder?.AddOperatorOutputRows(__op16Handle, __op16OutputRows);
-                    return result;
                 }
                 finally
                 {

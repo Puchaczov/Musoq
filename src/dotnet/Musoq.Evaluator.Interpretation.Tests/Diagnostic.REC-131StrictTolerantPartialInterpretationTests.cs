@@ -815,7 +815,7 @@ public sealed class REC131StrictTolerantPartialInterpretationTests : BinaryOrTex
         );
 
         var exception = Assert.ThrowsExactly<OperationCanceledException>(() =>
-            _ = compiled.Run(cancellation.Token).Count
+            _ = compiled.RunTable(cancellation.Token).Count
         );
         Assert.AreEqual(cancellation.Token, exception.CancellationToken);
     }
@@ -841,7 +841,7 @@ public sealed class REC131StrictTolerantPartialInterpretationTests : BinaryOrTex
         );
 
         var exception = Assert.ThrowsExactly<QueryExecutionException>(() =>
-            _ = compiled.Run(CancellationToken.None).Count
+            _ = compiled.RunTable(CancellationToken.None).Count
         );
         Assert.IsNotNull(exception.Envelope);
         var expected = overflow
@@ -885,7 +885,7 @@ public sealed class REC131StrictTolerantPartialInterpretationTests : BinaryOrTex
             LoggerResolver,
             TestCompilationOptions
         );
-        return TableMaterializationTestHelper.Materialize(compiled.Run(CancellationToken.None));
+        return TableMaterializationTestHelper.Materialize(compiled.RunTable(CancellationToken.None));
     }
 
     private Table RunTextQuery(string query, params TextEntity[] entities)
@@ -898,7 +898,7 @@ public sealed class REC131StrictTolerantPartialInterpretationTests : BinaryOrTex
             LoggerResolver,
             TestCompilationOptions
         );
-        return TableMaterializationTestHelper.Materialize(compiled.Run(CancellationToken.None));
+        return TableMaterializationTestHelper.Materialize(compiled.RunTable(CancellationToken.None));
     }
 
     private sealed class FailingSchemaProvider : ISchemaProvider

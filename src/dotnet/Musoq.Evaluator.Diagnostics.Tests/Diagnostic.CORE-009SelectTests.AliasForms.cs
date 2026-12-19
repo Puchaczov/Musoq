@@ -16,7 +16,7 @@ public sealed partial class DiagnosticCore009SelectTests
         const string query =
             "select p.Value + 1 PlusOne, p.Value + 1 as AlsoPlusOne, p.Value + 1 [Bracket Plus One], p.Value from values { (Value: 1) } p";
         using var compiled = CompileAliasForms(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         AssertAliasFormsResult(result);
     }
@@ -27,7 +27,7 @@ public sealed partial class DiagnosticCore009SelectTests
         const string query =
             "select p.Value + 1 PlusOne, p.Value + 1 as AlsoPlusOne, p.Value + 1 [Bracket Plus One], p.Value as Value from values { (Value: 1) } p";
         using var compiled = CompileAliasForms(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         AssertAliasFormsResult(result);
     }
@@ -39,7 +39,7 @@ public sealed partial class DiagnosticCore009SelectTests
         const string query =
             "select p.Left as Same, p.Right as Same from values { (Left: 1, Right: 2) } p where Same = 1";
         using var compiled = CompileAliasForms(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Same", typeof(int)), ("Same", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { 1, 2 });
@@ -51,12 +51,12 @@ public sealed partial class DiagnosticCore009SelectTests
         const string query =
             "select p.Left as Same, p.Right as Same from values { (Left: 1, Right: 2) } p where Same = 2";
         using var compiled = CompileAliasForms(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(0, result.Count);
     }
 
-    private static void AssertAliasFormsResult(Musoq.Runtime.Tables.Table result)
+    private static void AssertAliasFormsResult(Musoq.Testing.Results.Table result)
     {
         TableMaterializationTestHelper.AssertColumns(
             result,

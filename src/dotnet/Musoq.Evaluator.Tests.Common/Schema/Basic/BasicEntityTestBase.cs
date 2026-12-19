@@ -133,7 +133,7 @@ public class BasicEntityTestBase : MSTestContextTestBase
         var query = $"select {projection} from #A.Entities()";
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("ABCAACBA")] } };
 
-        var table = TableMaterializationTestHelper.Materialize(CreateAndRunVirtualMachine(query, sources).Run());
+        var table = TableMaterializationTestHelper.Materialize(CreateAndRunVirtualMachine(query, sources).RunTable());
 
         Assert.AreEqual(1, table.Count);
         Assert.HasCount(cases.Length, table.Columns);
@@ -153,7 +153,7 @@ public class BasicEntityTestBase : MSTestContextTestBase
     protected void AssertQueryRows(string sql, params object?[][] expected)
     {
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, expected);
     }
 
@@ -170,7 +170,7 @@ public class BasicEntityTestBase : MSTestContextTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("ABCAACBA")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        return TableMaterializationTestHelper.Materialize(vm.Run());
+        return TableMaterializationTestHelper.Materialize(vm.RunTable());
     }
 
     private static IDictionary<string, IEnumerable<T>> CreateMockObjectFor<T>()

@@ -64,7 +64,7 @@ public sealed class DiagnosticRec132TypedDynamicSourceShapeTests
         ]);
         var query = BuildMetadataQuery(caseId);
         using var compiled = Compile(query, provider);
-        var table = TableMaterializationTestHelper.Materialize(compiled.Run());
+        var table = TableMaterializationTestHelper.Materialize(compiled.RunTable());
 
         AssertMetadataRows(table, caseId);
         AssertMetadataContract(provider, caseId);
@@ -157,7 +157,7 @@ public sealed class DiagnosticRec132TypedDynamicSourceShapeTests
             query,
             dynamicPath ? CreateDynamicProvider(variant) : CreateTypedProvider(variant)
         );
-        return TableMaterializationTestHelper.Materialize(compiled.Run());
+        return TableMaterializationTestHelper.Materialize(compiled.RunTable());
     }
 
     private static CompiledQuery Compile(string query, ISchemaProvider provider)

@@ -26,7 +26,7 @@ public sealed class LibraryExecutionRelationalQueryTests : GenericEntityTestBase
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        var result = compiled.Run(TestContext.CancellationToken);
+        var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(
@@ -59,7 +59,7 @@ public sealed class LibraryExecutionRelationalQueryTests : GenericEntityTestBase
             query,
             input
         );
-        var result = compiled.Run(TestContext.CancellationToken);
+        var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(
@@ -91,7 +91,7 @@ public sealed class LibraryExecutionRelationalQueryTests : GenericEntityTestBase
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        var result = compiled.Run(TestContext.CancellationToken);
+        var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(
@@ -123,7 +123,7 @@ public sealed class LibraryExecutionRelationalQueryTests : GenericEntityTestBase
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        var result = compiled.Run(TestContext.CancellationToken);
+        var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(result, ("Position", typeof(int)), ("Amount", typeof(decimal?)));
@@ -150,7 +150,7 @@ public sealed class LibraryExecutionRelationalQueryTests : GenericEntityTestBase
             query,
             input
         );
-        var result = compiled.Run(TestContext.CancellationToken);
+        var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(
@@ -215,7 +215,7 @@ public sealed class LibraryExecutionRelationalQueryTests : GenericEntityTestBase
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        var result = compiled.Run(TestContext.CancellationToken);
+        var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(result, ("Partition", typeof(string)), ("Integral", typeof(int?)));
@@ -241,7 +241,7 @@ public sealed class LibraryExecutionRelationalQueryTests : GenericEntityTestBase
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        var result = compiled.Run(TestContext.CancellationToken);
+        var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(result, ("Value", typeof(int)));
@@ -282,7 +282,7 @@ public sealed class LibraryExecutionRelationalQueryTests : GenericEntityTestBase
             new(2, [], [], new Dictionary<string, decimal>()),
         ];
         using var tableQuery = CreateAndRunVirtualMachine<IndexedEntity, LibraryExecutionLibrary>(query, input);
-        var table = tableQuery.Run(TestContext.CancellationToken);
+        var table = tableQuery.RunTable(TestContext.CancellationToken);
         var tableRows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -338,7 +338,7 @@ public sealed class LibraryExecutionRelationalQueryTests : GenericEntityTestBase
         const string query = "select Amounts[0] as Amount, Amounts[-1] as Last from #schema.first()";
         StructListEntity[] input = [new(new NumericList([1m, 2m]))];
         using var compiled = CreateAndRunVirtualMachine<StructListEntity, LibraryExecutionLibrary>(query, input);
-        var result = compiled.Run(TestContext.CancellationToken);
+        var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(result, ("Amount", typeof(decimal)), ("Last", typeof(decimal)));

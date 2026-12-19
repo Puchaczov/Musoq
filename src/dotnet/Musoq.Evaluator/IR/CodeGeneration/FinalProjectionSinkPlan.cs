@@ -37,6 +37,18 @@ internal sealed record FinalProjectionSinkPlan
 
     public TypedProjectionLoop? ProjectionLoop { get; }
 
+    // Only the direct, single-source projection can suspend between chunks without
+    // changing the ordering or state requirements of another operator.
+    public ExecutionBlock? AsyncProjectionBody =>
+        IsAccepted
+        && SourceScans.Count == 1
+        && PostOperations.Count == 0
+        && ProjectionLoop is { SourceRows: ExecutionRowStream read } loop
+        && read.Variable.Name == SourceScans[0].Rows.Name
+        && ExecutionRowStreams.IsChunked(loop.SourceRows)
+            ? loop.AsyncProjectionBody
+            : null;
+
     public ExecutionVariable? AppendTarget { get; }
 
     public QueryMethodRenderMetadata ResultMetadata { get; }

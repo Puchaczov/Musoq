@@ -130,7 +130,7 @@ public sealed class REC129RuntimeClassificationTests : BasicEntityTestBase
         using (query)
         {
             var exception = Assert.Throws<QueryExecutionException>(() =>
-                _ = query.Run(TestContext.CancellationToken).Count
+                _ = query.RunTable(TestContext.CancellationToken).Count
             );
             var envelope = exception.Envelope ?? throw new AssertFailedException(caseId);
             Assert.AreEqual(code, envelope.Code, caseId);
@@ -147,7 +147,7 @@ public sealed class REC129RuntimeClassificationTests : BasicEntityTestBase
     private void AssertInternalRuntimeFailure(CompiledQuery query, string caseId)
     {
         var exception = Assert.Throws<QueryExecutionException>(() =>
-            _ = query.Run(TestContext.CancellationToken).Count
+            _ = query.RunTable(TestContext.CancellationToken).Count
         );
         var envelope =
             exception.Envelope ?? throw new AssertFailedException($"Expected a runtime envelope for {caseId}.");

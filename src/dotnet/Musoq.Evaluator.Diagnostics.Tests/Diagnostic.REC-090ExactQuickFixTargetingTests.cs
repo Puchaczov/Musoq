@@ -368,7 +368,7 @@ public sealed class DiagnosticREC090ExactQuickFixTargetingTests : NegativeTestsB
         Assert.AreEqual(expectedQuery, repairedQuery);
 
         var compiled = CompileQuery(repairedQuery);
-        var table = compiled.Run(TokenSource.Token);
+        var table = compiled.RunTable(TokenSource.Token);
         Assert.IsGreaterThan(0, table.Count);
     }
 }

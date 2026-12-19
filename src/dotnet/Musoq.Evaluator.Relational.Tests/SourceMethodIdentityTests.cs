@@ -21,7 +21,7 @@ public sealed class SourceMethodIdentityTests : BasicEntityTestBase
             ["#B"] = [new() { Country = "X" }],
         };
         using var query = CreateAndRunVirtualMachine(sql, sources);
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [2L, 1L], [1L, 1L]);
     }
@@ -39,7 +39,7 @@ public sealed class SourceMethodIdentityTests : BasicEntityTestBase
             ["#B"] = [new() { Country = "X" }],
         };
         using var query = CreateAndRunVirtualMachine(sql, sources);
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [null, "X"]);
     }
@@ -57,7 +57,7 @@ public sealed class SourceMethodIdentityTests : BasicEntityTestBase
         };
 
         using var query = CreateAndRunVirtualMachine(sql, sources);
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(result, ["X", null], ["X", "Z"]);
     }

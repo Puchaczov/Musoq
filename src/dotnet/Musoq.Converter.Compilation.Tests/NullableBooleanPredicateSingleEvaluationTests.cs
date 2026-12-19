@@ -76,7 +76,7 @@ public sealed class NullableBooleanPredicateSingleEvaluationTests
                 ?? throw new AssertFailedException(
                     "Successful nullable predicate compilation produced no compiled query."
                 );
-            using (var table = compiledQuery.Run())
+            using (var table = compiledQuery.RunTable())
             {
                 var expectedValue = shouldInvoke ? probeValue == "true" : name == "short-circuit-or";
                 if (name == "where")
@@ -88,7 +88,7 @@ public sealed class NullableBooleanPredicateSingleEvaluationTests
     }
 
     [TestMethod]
-    public void NullablePluginPredicate_ShouldAppearOnceInGeneratedCode()
+    public void NullablePluginPredicate_ShouldAppearOncePerGeneratedExecutionPath()
     {
         var provider = new PluginArtifactSchemaProvider("folder/file", new CountingNullablePluginLibrary());
         var generated = InstanceCreator.GetGeneratedCSharpCode(
@@ -102,13 +102,21 @@ public sealed class NullableBooleanPredicateSingleEvaluationTests
             .ParseText(generated)
             .GetRoot()
             .DescendantNodes()
-            .OfType<InvocationExpressionSyntax>()
-            .Count(invocation =>
-                invocation.Expression is MemberAccessExpressionSyntax memberAccess
-                && memberAccess.Name.Identifier.ValueText == nameof(CountingNullablePluginLibrary.Probe)
-            );
-
-        Assert.AreEqual(1, probeCalls);
+            .OfType<MethodDeclarationSyntax>()
+            .Where(m =>
+                m.Identifier.ValueText == "StreamAsync"
+                || m.Identifier.ValueText.StartsWith("ComputeRows_", StringComparison.Ordinal)
+            )
+            .Select(m =>
+                m.DescendantNodes()
+                    .OfType<InvocationExpressionSyntax>()
+                    .Count(invocation =>
+                        invocation.Expression is MemberAccessExpressionSyntax memberAccess
+                        && memberAccess.Name.Identifier.ValueText == nameof(CountingNullablePluginLibrary.Probe)
+                    )
+            )
+            .ToArray();
+        CollectionAssert.AreEqual(new[] { 1, 1 }, probeCalls);
     }
 
     private static string FormatFailure(string context, BuildResult result)

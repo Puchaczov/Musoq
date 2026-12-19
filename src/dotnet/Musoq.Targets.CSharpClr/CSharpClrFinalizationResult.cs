@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Emit;
 using Microsoft.CodeAnalysis.Text;
 
@@ -18,33 +19,65 @@ internal sealed record CSharpClrFinalizationResult(EmitResult EmitResult, Execut
 {
     private static IReadOnlyList<TargetDiagnostic> CreateDiagnostics(EmitResult result)
     {
-        var diagnostics = new TargetDiagnostic[result.Diagnostics.Length];
-        for (var index = 0; index < result.Diagnostics.Length; index++)
+        var diagnostics = new List<TargetDiagnostic>(result.Diagnostics.Length);
+        Dictionary<(SyntaxTree, int, string, string, string), int>? occurrences = null;
+        foreach (var diagnostic in result.Diagnostics)
         {
-            var diagnostic = result.Diagnostics[index];
             var reportWarning =
                 diagnostic.Severity == DiagnosticSeverity.Warning
                 && (
                     diagnostic.Id is "CS0612" or "CS0618" || diagnostic.Descriptor.CustomTags.Contains("CustomObsolete")
                 );
-            diagnostics[index] = new TargetDiagnostic(
-                diagnostic.Id,
-                MapSeverity(diagnostic.Severity),
-                diagnostic.ToString(),
-                CreateSourceRange(diagnostic),
-                diagnostic.Location.SourceTree?.FilePath,
-                diagnostic.Severity == DiagnosticSeverity.Error || reportWarning
-                    ? CreateSafeDiagnosticSourceSnippet(diagnostic)
-                    : null
+            if (
+                (reportWarning || diagnostic.Severity == DiagnosticSeverity.Error)
+                && IsMirroredProjectionDiagnostic(diagnostic, ref occurrences)
             )
-            {
-                // Obsolete provider APIs can be replaced by the SQL author. Most compiler
-                // warnings describe implementation details of otherwise valid generated code.
-                IsActionableWarning = reportWarning,
-            };
+                continue;
+            diagnostics.Add(
+                new TargetDiagnostic(
+                    diagnostic.Id,
+                    MapSeverity(diagnostic.Severity),
+                    diagnostic.ToString(),
+                    CreateSourceRange(diagnostic),
+                    diagnostic.Location.SourceTree?.FilePath,
+                    diagnostic.Severity == DiagnosticSeverity.Error || reportWarning
+                        ? CreateSafeDiagnosticSourceSnippet(diagnostic)
+                        : null
+                )
+                {
+                    // Obsolete provider APIs can be replaced by the SQL author. Most compiler
+                    // warnings describe implementation details of otherwise valid generated code.
+                    IsActionableWarning = reportWarning,
+                }
+            );
         }
 
         return diagnostics;
+    }
+
+    // A projection may be emitted in both StreamAsync and ComputeRows. Pair matching
+    // occurrences across the methods, keeping distinct calls in either method.
+    private static bool IsMirroredProjectionDiagnostic(
+        Diagnostic diagnostic,
+        ref Dictionary<(SyntaxTree, int, string, string, string), int>? occurrences
+    )
+    {
+        if (diagnostic.Location.SourceTree is not { } tree)
+            return false;
+        var span = diagnostic.Location.SourceSpan;
+        var method = tree.GetRoot().FindToken(span.Start).Parent?.FirstAncestorOrSelf<MethodDeclarationSyntax>();
+        if (method?.Parent is not ClassDeclarationSyntax owner)
+            return false;
+        var name = method.Identifier.ValueText;
+        var asyncProjection = name == "StreamAsync";
+        if (!asyncProjection && !name.StartsWith("ComputeRows_", StringComparison.Ordinal))
+            return false;
+
+        occurrences ??= new();
+        var key = (tree, owner.SpanStart, diagnostic.Id, diagnostic.GetMessage(), tree.GetText().ToString(span));
+        occurrences.TryGetValue(key, out var balance);
+        occurrences[key] = balance + (asyncProjection ? 1 : -1);
+        return asyncProjection ? balance < 0 : balance > 0;
     }
 
     private static TargetDiagnosticSeverity MapSeverity(DiagnosticSeverity severity)

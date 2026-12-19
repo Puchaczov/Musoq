@@ -176,7 +176,7 @@ public partial class QueryInspectionTests
             new CompilationOptions()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         foreach (var row in table)
@@ -315,7 +315,7 @@ public partial class QueryInspectionTests
     {
         var compiled = CompileForExecution("select Count(1) as Count from #system.dual() d", new CompilationOptions());
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(1L, table[0].ReadValue(0));
@@ -360,7 +360,7 @@ public partial class QueryInspectionTests
             new CompilationOptions()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("single", table[0].ReadValue(0));
@@ -474,7 +474,7 @@ public partial class QueryInspectionTests
     {
         var compiled = CompileForExecution(CreateAggregateOverHashJoinQuery());
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("single", table[0].ReadValue(0));
@@ -518,7 +518,7 @@ public partial class QueryInspectionTests
     {
         var compiled = CompileForExecution(CreateCteBackedAggregateOverHashJoinQuery());
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("single", table[0].ReadValue(0));
@@ -543,7 +543,7 @@ public partial class QueryInspectionTests
     {
         var compiled = CompileForExecution(CreateGroupedHavingQuery(), new CompilationOptions());
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("single", table[0].ReadValue(0));
@@ -558,7 +558,7 @@ public partial class QueryInspectionTests
             new CompilationOptions()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("single", table[0].ReadValue(0));
@@ -589,7 +589,7 @@ public partial class QueryInspectionTests
     {
         var compiled = CompileForExecution(CreateGroupedAggregateOrderByQuery(), new CompilationOptions());
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("single", table[0].ReadValue(0));
@@ -615,7 +615,7 @@ public partial class QueryInspectionTests
     {
         var compiled = CompileForExecution(CreateComputedGroupKeyQuery(), new CompilationOptions());
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("single!", table[0].ReadValue(0));
@@ -648,7 +648,7 @@ public partial class QueryInspectionTests
             new CompilationOptions()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("single", table[0].ReadValue(0));
@@ -696,7 +696,7 @@ public partial class QueryInspectionTests
     {
         var compiled = CompileForExecution(CreateWideValueTupleAggregateQuery(), new CompilationOptions());
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("single", table[0].ReadValue(0));

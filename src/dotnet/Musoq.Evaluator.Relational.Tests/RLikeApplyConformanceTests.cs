@@ -27,7 +27,7 @@ public sealed class RLikeApplyConformanceTests : GenericEntityTestBase
                 Children(),
                 filterSecondRowsSource: CorrelateChildren(observedKeys)
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Key", typeof(string)), ("Id", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["one", 10], ["one", 11], ["two", 21]);
@@ -44,7 +44,7 @@ public sealed class RLikeApplyConformanceTests : GenericEntityTestBase
         var parents = Parents();
 
         var table = CreateAndRunVirtualMachine(query, parents, Children(), filterSecondRowsSource: CorrelateChildren())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["one", 10], ["one", 11], ["two", 20], ["two", 21]);
         CollectionAssert.AreEqual(new[] { 1, 1, 1 }, parents.Select(static parent => parent.PatternReads).ToArray());
@@ -94,7 +94,7 @@ public sealed class RLikeApplyConformanceTests : GenericEntityTestBase
                     return source.Filter(row => row.ParentId == (int)parameters[0]!).ToArray();
                 }
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["one", 10, 100], ["one", 11, 110], ["two", 21, 210]);
         CollectionAssert.AreEqual(new object?[] { 10, 11, 21 }, observedChildIds.ToArray());
@@ -122,7 +122,7 @@ public sealed class RLikeApplyConformanceTests : GenericEntityTestBase
                 Array.Empty<ApplyChild>(),
                 filterSecondRowsSource: CorrelateChildren()
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -161,7 +161,7 @@ public sealed class RLikeApplyConformanceTests : GenericEntityTestBase
         };
 
         var table = CreateAndRunVirtualMachine(query, parents, children, filterSecondRowsSource: CorrelateChildren())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["null", 1, false]);
     }
@@ -200,7 +200,7 @@ public sealed class RLikeApplyConformanceTests : GenericEntityTestBase
                     children,
                     filterSecondRowsSource: CorrelateChildren()
                 )
-                .Run(TestContext.CancellationToken);
+                .RunTable(TestContext.CancellationToken);
             _ = table.Count;
         });
 
@@ -243,7 +243,7 @@ public sealed class RLikeApplyConformanceTests : GenericEntityTestBase
         };
 
         var table = CreateAndRunVirtualMachine(query, parents, children, filterSecondRowsSource: CorrelateChildren())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["unicode", 2]);
     }

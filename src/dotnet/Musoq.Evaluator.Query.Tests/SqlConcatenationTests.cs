@@ -23,7 +23,7 @@ public sealed class SqlConcatenationTests : BasicEntityTestBase
     public void SqlConcatenation_ShouldPreserveStringAndNullSemantics(string expression, string? expected)
     {
         using var query = CreateAndRunVirtualMachine($"select {expression} as A from #A.Entities() e", Sources());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("A", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, new object?[] { expected });
@@ -65,7 +65,7 @@ public sealed class SqlConcatenationTests : BasicEntityTestBase
             Sources(),
             options
         );
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(
             table,
@@ -87,7 +87,7 @@ public sealed class SqlConcatenationTests : BasicEntityTestBase
             "select 1 | 2 as Bits, e.Name + e.City as Legacy, e.Name || e.City as Sql from #A.Entities() e",
             Sources()
         );
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [3, "🙂", null]);
     }

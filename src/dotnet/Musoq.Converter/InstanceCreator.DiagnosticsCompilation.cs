@@ -122,7 +122,6 @@ public static partial class InstanceCreator
         items.EmitExecutionPlanText = requireExecutionPlan;
         items.CompilationPurpose = CompilationPurpose.Execution;
         items.CompilationOptions = effectiveCompilationOptions;
-        items.EnableContextualExecution = true;
         items.RetainSemanticCacheState = true;
         ExecutionCompilationCachePublication? cachePublication = null;
 
@@ -234,7 +233,7 @@ public static partial class InstanceCreator
                     );
                 }
 
-                ITableRunnable? canonicalRunnable = null;
+                IRowRunnable? canonicalRunnable = null;
                 CompiledQuery? canonicalQuery = null;
                 try
                 {
@@ -316,7 +315,7 @@ public static partial class InstanceCreator
                 return BuildResult.Failure(diagnosticContext.Diagnostics.ToList(), script, caughtException, items);
             }
 
-            ITableRunnable? runnable = null;
+            IRowRunnable? runnable = null;
             CompiledQuery? compiledQuery = null;
             try
             {

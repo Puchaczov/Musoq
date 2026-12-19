@@ -25,7 +25,7 @@ public sealed partial class ScriptVariableExecutionTests : EnvironmentVariablesT
         Assert.IsEmpty(vm.ParameterDefinitions);
         Assert.IsEmpty(vm.RequiredParameters);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("KEY_2", table[0].ReadValue(0));
@@ -42,7 +42,7 @@ public sealed partial class ScriptVariableExecutionTests : EnvironmentVariablesT
             + "select $value, $total from #EnvironmentVariables.All()";
         var vm = CreateAndRunVirtualMachine(query, CreateEnvironmentVariableSources());
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("VALUE_1", table[0].ReadValue(0));
@@ -62,7 +62,7 @@ public sealed partial class ScriptVariableExecutionTests : EnvironmentVariablesT
             + "select $id, $created, $elapsed from #EnvironmentVariables.All()";
         var vm = CreateAndRunVirtualMachine(query, CreateEnvironmentVariableSources());
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual(Guid.Parse(guidText), table[0].ReadValue(0));
@@ -83,7 +83,7 @@ public sealed partial class ScriptVariableExecutionTests : EnvironmentVariablesT
         var provider = new ParameterizedEnvironmentSchemaProvider();
         var vm = CompileWithProvider(query, provider);
 
-        var table = TableMaterializationTestHelper.Materialize(vm.Run(TestContext.CancellationToken));
+        var table = TableMaterializationTestHelper.Materialize(vm.RunTable(TestContext.CancellationToken));
 
         Assert.AreEqual(1, provider.OpenCount);
         Assert.AreEqual(1, table.Count);

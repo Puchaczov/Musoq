@@ -28,7 +28,7 @@ public partial class ExploratoryQueriesAndJoinsTests
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("UpperTag", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["John", "HELLO"], ["John", "WORLD"]);
@@ -55,7 +55,7 @@ public partial class ExploratoryQueriesAndJoinsTests
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("ShortTag", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["John", "hel"], ["John", "wor"]);
@@ -89,7 +89,7 @@ public partial class ExploratoryQueriesAndJoinsTests
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -125,7 +125,7 @@ public partial class ExploratoryQueriesAndJoinsTests
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["John", "single"]);
@@ -164,7 +164,7 @@ public partial class ExploratoryQueriesAndJoinsTests
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["John", "a"], ["John", "b"], ["Bob", "c"]);
@@ -207,7 +207,7 @@ public partial class ExploratoryQueriesAndJoinsTests
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Tag", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["John", "a"], ["John", "b"]);
@@ -245,7 +245,7 @@ public partial class ExploratoryQueriesAndJoinsTests
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Value", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(
@@ -281,7 +281,7 @@ public partial class ExploratoryQueriesAndJoinsTests
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -324,7 +324,7 @@ public partial class ExploratoryQueriesAndJoinsTests
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Jane"]);
@@ -370,7 +370,7 @@ public partial class ExploratoryQueriesAndJoinsTests
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, persons, orders);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -421,7 +421,7 @@ public partial class ExploratoryQueriesAndJoinsTests
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, orders);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -467,7 +467,7 @@ public partial class ExploratoryQueriesAndJoinsTests
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

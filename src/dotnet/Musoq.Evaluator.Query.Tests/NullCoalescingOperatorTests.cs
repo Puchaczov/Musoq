@@ -76,7 +76,7 @@ public sealed class NullCoalescingOperatorTests : BasicEntityTestBase
             query,
             CreateSingleSource(new BasicEntity { NullableValue = value })
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [expected]);
@@ -87,7 +87,7 @@ public sealed class NullCoalescingOperatorTests : BasicEntityTestBase
     {
         const string query = "select 1 ?? 2L as Value from #A.Entities()";
         using var compiled = CreateAndRunVirtualMachine(query, CreateSingleSource(new BasicEntity()));
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1L]);
@@ -101,7 +101,7 @@ public sealed class NullCoalescingOperatorTests : BasicEntityTestBase
             query,
             CreateSingleSource(new BasicEntity { NullableValue = null })
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(long?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, new object?[] { null });
@@ -124,7 +124,7 @@ public sealed class NullCoalescingOperatorTests : BasicEntityTestBase
         const string query = "select NullableValue ?? 0 from #A.Entities()";
         var sources = CreateSingleSource(new BasicEntity { NullableValue = null });
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run();
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable();
 
         Assert.AreEqual(0, table[0].ReadValue(0));
     }
@@ -135,7 +135,7 @@ public sealed class NullCoalescingOperatorTests : BasicEntityTestBase
         const string query = "select NullableValue ?? 0 from #A.Entities()";
         var sources = CreateSingleSource(new BasicEntity { NullableValue = 5 });
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run();
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable();
 
         Assert.AreEqual(5, table[0].ReadValue(0));
     }
@@ -146,7 +146,7 @@ public sealed class NullCoalescingOperatorTests : BasicEntityTestBase
         const string query = "select Name ?? 'fallback' from #A.Entities()";
         var sources = CreateSingleSource(new BasicEntity { Name = null });
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run();
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable();
 
         Assert.AreEqual("fallback", table[0].ReadValue(0));
     }
@@ -176,7 +176,7 @@ public sealed class NullCoalescingOperatorTests : BasicEntityTestBase
             }
         );
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run();
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Label", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["fallback"], ["Paris"], ["Alice"]);
@@ -188,7 +188,7 @@ public sealed class NullCoalescingOperatorTests : BasicEntityTestBase
         const string query = "select null ?? Name from #A.Entities()";
         var sources = CreateSingleSource(new BasicEntity { Name = "live" });
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run();
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable();
 
         Assert.AreEqual("live", table[0].ReadValue(0));
     }

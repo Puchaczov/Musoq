@@ -21,7 +21,7 @@ public sealed class LibraryExecutionNativeContextQueryTests : GenericEntityTestB
         );
         ContextEntity[] input = [new(1), new(1)];
         using var query = CreateAndRunVirtualMachine<ContextEntity, ContextLibrary>(sql, input);
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             table,
             ("SameA", typeof(bool)),
@@ -46,7 +46,7 @@ public sealed class LibraryExecutionNativeContextQueryTests : GenericEntityTestB
         );
         LibraryExecutionValueEntity[] input = [new(0, 0, 0m), new(1, 0, 1m), new(2, 0, 2m)];
         using var query = CreateAndRunVirtualMachine<LibraryExecutionValueEntity, LibraryExecutionLibrary>(sql, input);
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)), ("OtherPosition", typeof(int?)));
         var rows = table.Select(row => (row.GetValue<int>(0), row.GetValue<int?>(1))).ToArray();
         CollectionAssert.AreEqual(new (int, int?)[] { (0, 0), (1, null), (2, null) }, rows);
@@ -61,7 +61,7 @@ public sealed class LibraryExecutionNativeContextQueryTests : GenericEntityTestB
             + "select Id, Same from identities order by Id"
         );
         using var query = CreateAndRunVirtualMachine<ContextEntity, ContextLibrary>(sql, [new(0), new(1)]);
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)), ("Same", typeof(bool)));
         var rows = table.Select(row => (row.GetValue<int>(0), row.GetValue<bool>(1))).ToArray();
         CollectionAssert.AreEqual(new[] { (0, true), (1, true) }, rows);

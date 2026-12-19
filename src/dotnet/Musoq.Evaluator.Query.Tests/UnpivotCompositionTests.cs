@@ -64,7 +64,7 @@ public sealed class UnpivotCompositionTests : BasicEntityTestBase
                     }
                 )
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -100,7 +100,7 @@ public sealed class UnpivotCompositionTests : BasicEntityTestBase
                     }
                 )
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -141,7 +141,7 @@ public sealed class UnpivotCompositionTests : BasicEntityTestBase
             ["#B"] = [new BasicEntity { City = "GDA", Country = "PL" }],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run();
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -178,7 +178,7 @@ public sealed class UnpivotCompositionTests : BasicEntityTestBase
             ],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run();
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -257,7 +257,7 @@ public sealed class UnpivotCompositionTests : BasicEntityTestBase
             ["#B"] = [new BasicEntity { Name = "B", Money = 2m }],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run();
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -289,7 +289,7 @@ public sealed class UnpivotCompositionTests : BasicEntityTestBase
                     }
                 )
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -326,7 +326,7 @@ public sealed class UnpivotCompositionTests : BasicEntityTestBase
             new BasicEntity("LA", "Jan", 5m)
         );
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run();
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -373,7 +373,7 @@ public sealed class UnpivotCompositionTests : BasicEntityTestBase
                     new BasicEntity("LA", "Jan", 5m)
                 )
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,

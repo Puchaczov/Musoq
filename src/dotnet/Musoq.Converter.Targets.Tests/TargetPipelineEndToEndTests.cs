@@ -82,7 +82,7 @@ public sealed class TargetPipelineEndToEndTests
         var loadedCompiledQuery =
             loaded.CompiledQuery
             ?? throw new AssertFailedException("Successful artifact load did not produce a compiled query.");
-        var table = loadedCompiledQuery.Run();
+        var table = loadedCompiledQuery.RunTable();
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("loaded", table[0].ReadValue(0));
 
@@ -145,7 +145,7 @@ public sealed class TargetPipelineEndToEndTests
         var secondCompiledQuery =
             second.CompiledQuery
             ?? throw new AssertFailedException("Successful cache activation did not produce a compiled query.");
-        Assert.AreEqual("single", secondCompiledQuery.Run()[0].ReadValue(0));
+        Assert.AreEqual("single", secondCompiledQuery.RunTable()[0].ReadValue(0));
     }
 
     [TestMethod]
@@ -204,8 +204,8 @@ public sealed class TargetPipelineEndToEndTests
         Assert.AreEqual(firstContract.SemanticContractFingerprint, secondContract.SemanticContractFingerprint);
         Assert.AreEqual(firstEntryIdentity, secondEntryIdentity);
 
-        using var firstTable = first.CompiledQuery!.Run();
-        using var secondTable = second.CompiledQuery!.Run();
+        using var firstTable = first.CompiledQuery!.RunTable();
+        using var secondTable = second.CompiledQuery!.RunTable();
         Assert.AreEqual("first", firstTable[0].ReadValue(0));
         Assert.AreEqual("second", secondTable[0].ReadValue(0));
     }
@@ -255,8 +255,8 @@ public sealed class TargetPipelineEndToEndTests
         Assert.AreNotEqual(0, firstIdentity);
         Assert.AreEqual(firstIdentity, secondIdentity);
 
-        using var firstTable = results[0].CompiledQuery!.Run();
-        using var secondTable = results[1].CompiledQuery!.Run();
+        using var firstTable = results[0].CompiledQuery!.RunTable();
+        using var secondTable = results[1].CompiledQuery!.RunTable();
         Assert.AreEqual(0, firstTable.Count);
         Assert.AreEqual(0, secondTable.Count);
     }
@@ -335,7 +335,7 @@ public sealed class TargetPipelineEndToEndTests
 
         Assert.IsTrue(results.All(static result => result.Succeeded));
         Assert.AreEqual(1, results.Count(static result => result.BuildItems is { StopAfterPlanning: false }));
-        Assert.IsTrue(results.All(static result => result.CompiledQuery!.Run().Count == 0));
+        Assert.IsTrue(results.All(static result => result.CompiledQuery!.RunTable().Count == 0));
     }
 
     [TestMethod]
@@ -358,7 +358,7 @@ public sealed class TargetPipelineEndToEndTests
                         );
 
                         Assert.IsTrue(result.Succeeded, FormatDiagnostics(result.Diagnostics));
-                        using var table = result.CompiledQuery!.Run();
+                        using var table = result.CompiledQuery!.RunTable();
                         return (Index: index, Value: (string)table[0].ReadValue(0));
                     })
                 )
@@ -395,7 +395,7 @@ public sealed class TargetPipelineEndToEndTests
         var secondCompiledQuery =
             second.CompiledQuery
             ?? throw new AssertFailedException("Successful settings rebind did not produce a compiled query.");
-        Assert.AreEqual("second", secondCompiledQuery.Run()[0].ReadValue(0));
+        Assert.AreEqual("second", secondCompiledQuery.RunTable()[0].ReadValue(0));
     }
 
     private static string FormatDiagnostics(System.Collections.Generic.IEnumerable<Diagnostic> diagnostics)

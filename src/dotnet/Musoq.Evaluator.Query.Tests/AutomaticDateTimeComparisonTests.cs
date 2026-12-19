@@ -103,7 +103,7 @@ public partial class AutomaticDateTimeComparisonTests : UnknownQueryTestsBase
         try
         {
             var vm = CreateAndRunVirtualMachine(query, CreateTestData(testData, fieldName));
-            var table = vm.Run();
+            var table = vm.RunTable();
             var actualEvents = table
                 .Select(static row => row.ReadValues()[0])
                 .Cast<string>()
@@ -137,7 +137,7 @@ public partial class AutomaticDateTimeComparisonTests : UnknownQueryTestsBase
             try
             {
                 var vm = CreateAndRunVirtualMachine(query, CreateTestData(testData, fieldName));
-                var table = vm.Run();
+                var table = vm.RunTable();
 
                 CollectionAssert.AreEqual(
                     GetExpectedEventsForOperator(op),
@@ -182,7 +182,7 @@ public partial class AutomaticDateTimeComparisonTests : UnknownQueryTestsBase
     private string RunComparisonTest(string query, DateTimeTypeTestData testData)
     {
         var vm = CreateAndRunVirtualMachine(query, CreateTestData(testData));
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.IsGreaterThan(0, table.Count, "Query should return at least one result");
         return table[0].ReadValues()[0] as string

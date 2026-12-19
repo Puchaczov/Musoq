@@ -23,7 +23,7 @@ public class NumberFormatsIntegrationTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("ABCAACBA")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var result = vm.Run(TestContext.CancellationToken);
+        var result = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(255L, result[0].ReadValue(0));
@@ -45,7 +45,7 @@ public class NumberFormatsIntegrationTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("ABCAACBA")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var result = vm.Run(TestContext.CancellationToken);
+        var result = vm.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, result.Count);
     }
 
@@ -62,7 +62,7 @@ public class NumberFormatsIntegrationTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("ABCAACBA")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var result = vm.Run(TestContext.CancellationToken);
+        var result = vm.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(530L, result[0].ReadValue(0));
     }
@@ -84,7 +84,7 @@ public class NumberFormatsIntegrationTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("ABCAACBA")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var result = vm.Run(TestContext.CancellationToken);
+        var result = vm.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual("Large", result[0].ReadValue(0));
     }
@@ -103,7 +103,7 @@ public class NumberFormatsIntegrationTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("ABCAACBA")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var result = vm.Run(TestContext.CancellationToken);
+        var result = vm.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(1020L, result[0].ReadValue(0));
         Assert.AreEqual(494L, result[0].ReadValue(1));
@@ -122,7 +122,7 @@ public class NumberFormatsIntegrationTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("ABCAACBA")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var result = vm.Run(TestContext.CancellationToken);
+        var result = vm.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(8L, result[0].ReadValue(0));
     }
@@ -148,7 +148,7 @@ public class NumberFormatsIntegrationTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("ABCAACBA")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var result = vm.Run(TestContext.CancellationToken);
+        var result = vm.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual("Odd in range", result[0].ReadValue(0));
     }
@@ -168,7 +168,7 @@ public class NumberFormatsIntegrationTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("ABCAACBA")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var result = vm.Run(TestContext.CancellationToken);
+        var result = vm.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(2508L, result[0].ReadValue(0));
     }
@@ -188,7 +188,7 @@ public class NumberFormatsIntegrationTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("ABCAACBA")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var result = vm.Run(TestContext.CancellationToken);
+        var result = vm.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(65535L, result[0].ReadValue(0));
         Assert.AreEqual(65535L, result[0].ReadValue(1));
@@ -209,7 +209,7 @@ public class NumberFormatsIntegrationTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("ABCAACBA")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var result = vm.Run(TestContext.CancellationToken);
+        var result = vm.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual("Equal", result[0].ReadValue(0));
         Assert.AreEqual("Equal", result[0].ReadValue(1));
@@ -229,7 +229,7 @@ public class NumberFormatsIntegrationTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("ABCAACBA")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var result = vm.Run(TestContext.CancellationToken);
+        var result = vm.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(239L, result[0].ReadValue(0));
         Assert.AreEqual(15L, result[0].ReadValue(1));
@@ -244,7 +244,7 @@ public class NumberFormatsIntegrationTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("ABCAACBA")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var result = vm.Run(TestContext.CancellationToken);
+        var result = vm.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(261L, result[0].ReadValue(0));
         Assert.AreEqual(771L, result[0].ReadValue(1));
@@ -260,7 +260,7 @@ public class NumberFormatsIntegrationTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("ABCAACBA")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var result = vm.Run(TestContext.CancellationToken);
+        var result = vm.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(255L, result[0].ReadValue(0));
     }
@@ -274,7 +274,7 @@ public class NumberFormatsIntegrationTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("ABCAACBA")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var result = vm.Run(TestContext.CancellationToken);
+        var result = vm.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(256L, result[0].ReadValue(0));
         Assert.AreEqual(84L, result[0].ReadValue(1));

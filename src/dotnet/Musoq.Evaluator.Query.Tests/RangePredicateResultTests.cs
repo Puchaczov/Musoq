@@ -18,7 +18,7 @@ public sealed class RangePredicateResultTests : BasicEntityTestBase
             order by x nulls last
             """;
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(
             table,
             [0, true, true, null],
@@ -38,7 +38,7 @@ public sealed class RangePredicateResultTests : BasicEntityTestBase
             where x not between 1 and 10 and x > 0
             """;
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [11]);
     }
 
@@ -48,7 +48,7 @@ public sealed class RangePredicateResultTests : BasicEntityTestBase
         const string sql =
             "select 11 between null and 10, 5 between 1 and null, 1 between 1 and 10 from values {(Seed: 0)} s";
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(table, [false, null, true]);
     }
 }

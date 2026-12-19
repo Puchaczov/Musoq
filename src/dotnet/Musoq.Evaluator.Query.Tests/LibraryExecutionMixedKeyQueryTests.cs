@@ -31,7 +31,7 @@ public sealed class LibraryExecutionMixedKeyQueryTests : GenericEntityTestBase
             query,
             [new(1, -1, ulong.MaxValue, "A"), new(2, 42, 42, "A")]
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             table,
             ("LeftPosition", typeof(int)),
@@ -45,7 +45,7 @@ public sealed class LibraryExecutionMixedKeyQueryTests : GenericEntityTestBase
     private void AssertMatches(string query)
     {
         using var compiled = CreateAndRunVirtualMachine<MixedInput>(query, CreateRows());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(
             table,

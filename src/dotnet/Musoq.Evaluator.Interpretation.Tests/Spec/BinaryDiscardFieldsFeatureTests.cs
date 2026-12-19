@@ -53,7 +53,7 @@ public class BinaryDiscardFieldsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(1, table[0].ReadValue(0));
@@ -97,7 +97,7 @@ public class BinaryDiscardFieldsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)0x0A, table[0].ReadValue(0));
@@ -140,7 +140,7 @@ public class BinaryDiscardFieldsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((short)0x1234, table[0].ReadValue(0));
@@ -182,7 +182,7 @@ public class BinaryDiscardFieldsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(42, table[0].ReadValue(0));
@@ -224,7 +224,7 @@ public class BinaryDiscardFieldsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(5, table[0].ReadValue(0));
@@ -266,7 +266,7 @@ public class BinaryDiscardFieldsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("hello", table[0].ReadValue(0));
@@ -307,7 +307,7 @@ public class BinaryDiscardFieldsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("the remaining text", table[0].ReadValue(0));

@@ -3,6 +3,7 @@ using System.Linq;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Musoq.Evaluator.Diagnostics;
+using Musoq.Evaluator.IR.Execution.Facts;
 
 namespace Musoq.Targets.CSharpClr;
 
@@ -22,6 +23,27 @@ public sealed partial class ExecutionCSharpRenderer
         )
         {
             return renderedStatements;
+        }
+
+        if (context.Session.FinalShapeYieldSink is { BufferName: null } sink)
+        {
+            if (
+                ExecutionNodeFacts.TryGetTablePostOperation(node, out var post) && post.Target.Name == sink.TableName
+                || node is ExecutionParallelFilterProjectLoop parallel
+                    && parallel.AppendRow.Table.Name == sink.TableName
+            )
+                return RenderStreamingOperator(descriptor, node, renderedStatements);
+
+            if (
+                node is ExecutionAppendRow or ExecutionAppendExistingRow
+                && renderedStatements.Any(statement => statement is YieldStatementSyntax)
+            )
+                return
+                [
+                    .. OperatorProfileCounterFacts.CreateCounterInputRowStatements(descriptor, node),
+                    .. OperatorProfileCounterFacts.CreateCounterOutputRowStatements(descriptor, node),
+                    .. renderedStatements,
+                ];
         }
 
         if (OperatorProfileCounterFacts.IsCounterOnlyNode(node))
@@ -202,38 +224,6 @@ public sealed partial class ExecutionCSharpRenderer
                 or ExecutionAsOfProbe
                 or ExecutionRangeProbe
                 or ExecutionStoreTable;
-    }
-
-    private static IEnumerable<StatementSyntax> CreateOperatorRowCounterDeclarations(
-        ExecutionPlanOperatorDescriptor descriptor,
-        ExecutionNode node
-    )
-    {
-        return OperatorProfileCounterFacts.UsesLoopRowCounters(node)
-            ?
-            [
-                OperatorProfileCounterFacts.CreateLongCounterDeclaration(
-                    OperatorProfileCounterFacts.CreateInputRowsVariableName(descriptor)
-                ),
-                OperatorProfileCounterFacts.CreateLongCounterDeclaration(
-                    OperatorProfileCounterFacts.CreateOutputRowsVariableName(descriptor)
-                ),
-            ]
-            : [];
-    }
-
-    private static IEnumerable<StatementSyntax> CreateOperatorCounterDeclarations(
-        ExecutionPlanOperatorDescriptor descriptor,
-        OperatorProfileUsage usage
-    )
-    {
-        var inputRowsVariableName = OperatorProfileCounterFacts.CreateInputRowsVariableName(descriptor);
-        if (usage.Contains(inputRowsVariableName))
-            yield return OperatorProfileCounterFacts.CreateLongCounterDeclaration(inputRowsVariableName);
-
-        var outputRowsVariableName = OperatorProfileCounterFacts.CreateOutputRowsVariableName(descriptor);
-        if (usage.Contains(outputRowsVariableName))
-            yield return OperatorProfileCounterFacts.CreateLongCounterDeclaration(outputRowsVariableName);
     }
 
     private static IEnumerable<StatementSyntax> CreateOperatorFinallyStatements(

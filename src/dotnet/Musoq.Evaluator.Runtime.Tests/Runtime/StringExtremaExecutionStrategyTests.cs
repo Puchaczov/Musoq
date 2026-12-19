@@ -41,11 +41,7 @@ public sealed class StringExtremaExecutionStrategyTests : BasicEntityTestBase
     )
     {
         var provider = CreateSchemaProvider();
-        var options = new CompilationOptions(
-            mode,
-            maxDegreeOfParallelismOverride: 2,
-            forceTableResultMaterialization: true
-        );
+        var options = new CompilationOptions(mode, maxDegreeOfParallelismOverride: 2);
         var inspection = InstanceCreator.CompileForInspection(
             query,
             Guid.NewGuid().ToString(),
@@ -65,7 +61,7 @@ public sealed class StringExtremaExecutionStrategyTests : BasicEntityTestBase
             LoggerResolver,
             options
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -87,11 +83,7 @@ public sealed class StringExtremaExecutionStrategyTests : BasicEntityTestBase
     public void UngroupedStringExtrema_ShouldAggregateAcrossChunks(ParallelizationMode mode)
     {
         const string query = "select Min(Name) as Smallest, Max(Name) as Largest from #schema.rows()";
-        var options = new CompilationOptions(
-            mode,
-            maxDegreeOfParallelismOverride: 2,
-            forceTableResultMaterialization: true
-        );
+        var options = new CompilationOptions(mode, maxDegreeOfParallelismOverride: 2);
         using var compiled = InstanceCreator.CompileForExecution(
             query,
             Guid.NewGuid().ToString(),
@@ -99,7 +91,7 @@ public sealed class StringExtremaExecutionStrategyTests : BasicEntityTestBase
             LoggerResolver,
             options
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Smallest", typeof(string)), ("Largest", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["", "z"]);

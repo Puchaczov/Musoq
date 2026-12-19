@@ -103,7 +103,7 @@ public partial class TransformTree
             Purpose = renderPurpose,
             Profile = renderProfile,
             Identity = new TargetRenderIdentity(context.AssemblyName),
-            Options = TargetRenderOptionsFactory.Create(context.EnableContextualExecution),
+            Options = TargetRenderOptions.Empty,
             ScriptBinding = scriptBinding,
             References = references,
             ExecutionPlan = executionPlan,
@@ -123,7 +123,7 @@ public partial class TransformTree
                     context.QueryResultMode,
                     scriptBinding,
                     references,
-                    TargetRenderOptionsFactory.Create(context.EnableContextualExecution),
+                    TargetRenderOptions.Empty,
                     renderPurpose,
                     renderProfile,
                     new TargetRenderInputCompilerState(

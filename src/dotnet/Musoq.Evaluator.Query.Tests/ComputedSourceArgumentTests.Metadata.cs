@@ -25,7 +25,7 @@ public sealed partial class ComputedSourceArgumentTests
         );
         foreach (var arguments in provider.Metadata)
             CollectionAssert.AreEqual(new object?[] { "/file", "", null }, arguments);
-        using var result = query.Run();
+        using var result = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(result, ["/file"]);
         Assert.AreEqual("/file", provider.Opened.Single().Path);
     }
@@ -43,7 +43,7 @@ public sealed partial class ComputedSourceArgumentTests
         );
         foreach (var arguments in provider.Metadata)
             CollectionAssert.AreEqual(new object?[] { "path", "", expected }, arguments);
-        using var result = query.Run();
+        using var result = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(result, [expected]);
         Assert.AreEqual(expected, provider.Opened.Single().Number);
     }
@@ -63,7 +63,7 @@ public sealed partial class ComputedSourceArgumentTests
         var metadataCalls = provider.Metadata.Count;
         Set(query, "root", "override");
         Set(query, "n", 30);
-        using var result = query.Run();
+        using var result = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(result, ["override/file", 62]);
         Assert.AreEqual(
             metadataCalls,
@@ -105,7 +105,7 @@ public sealed partial class ComputedSourceArgumentTests
         foreach (var arguments in provider.Metadata)
             CollectionAssert.AreEqual(new object?[] { "root/file" }, arguments);
         Set(query, "suffix", "data");
-        using var result = query.Run();
+        using var result = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(result, ["root/file", "data.bin", 42]);
     }
 

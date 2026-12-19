@@ -21,7 +21,7 @@ public partial class ConstantFoldingTests
             $"let a: {leftType} = {left}; let b: {rightType} = {right}; let e: bool = $a {operation} $b; "
             + $"select $e as E,$a {operation} $b as RuntimeValue from values {{(I:1)}} v";
         using var compiled = CreateAndRunVirtualMachine(sql, SingleEntitySource);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [expected, expected]);
     }

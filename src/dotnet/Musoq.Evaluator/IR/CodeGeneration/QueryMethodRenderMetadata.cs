@@ -9,5 +9,5 @@ public readonly record struct QueryMethodRenderMetadata(
 )
 {
     public static QueryMethodRenderMetadata Unknown { get; } =
-        new(FinalResultSinkKind.TableDirect, QueryResultRowPathKind.Unknown, false);
+        new(FinalResultSinkKind.Metadata, QueryResultRowPathKind.Unknown, false);
 }

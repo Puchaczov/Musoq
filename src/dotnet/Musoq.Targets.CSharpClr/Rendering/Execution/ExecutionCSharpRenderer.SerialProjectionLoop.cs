@@ -11,7 +11,8 @@ public sealed partial class ExecutionCSharpRenderer
         ExecutionBlock body,
         ExpressionSyntax sourceRows,
         Func<ExecutionAppendRow, ExpressionSyntax> createOutput,
-        ExecutionRenderContext context
+        ExecutionRenderContext context,
+        bool asynchronous = false
     )
     {
         var statements = RenderProjectionBody(
@@ -40,7 +41,9 @@ public sealed partial class ExecutionCSharpRenderer
                 var items = CreateChunkedLoopBodyPrefix(loop.Source, access, index, context);
                 items.AddRange(statements);
                 return items;
-            }
+            },
+            specializeChunkViews: !asynchronous,
+            asynchronous: asynchronous
         );
     }
 }

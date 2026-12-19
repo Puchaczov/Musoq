@@ -64,7 +64,7 @@ public partial class BinaryOrTextualTypesAndExpressionsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert
         Assert.AreEqual(1, table.Count);
@@ -126,7 +126,7 @@ public partial class BinaryOrTextualTypesAndExpressionsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert
         Assert.AreEqual(1, table.Count);
@@ -170,7 +170,7 @@ public partial class BinaryOrTextualTypesAndExpressionsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert
         Assert.AreEqual(1, table.Count);
@@ -215,7 +215,7 @@ public partial class BinaryOrTextualTypesAndExpressionsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert
         Assert.AreEqual(1, table.Count);
@@ -256,7 +256,7 @@ public partial class BinaryOrTextualTypesAndExpressionsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert
         Assert.AreEqual(1, table.Count);
@@ -297,7 +297,7 @@ public partial class BinaryOrTextualTypesAndExpressionsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert
         Assert.AreEqual(1, table.Count);
@@ -338,7 +338,7 @@ public partial class BinaryOrTextualTypesAndExpressionsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert
         Assert.AreEqual(1, table.Count);
@@ -380,7 +380,7 @@ public partial class BinaryOrTextualTypesAndExpressionsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(3.14159f, (float)table[0].ReadValue(0), 0.00001f);
@@ -417,7 +417,7 @@ public partial class BinaryOrTextualTypesAndExpressionsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(3.141592653589793, (double)table[0].ReadValue(0), 0.0000000001);
@@ -462,7 +462,7 @@ public partial class BinaryOrTextualTypesAndExpressionsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert
         Assert.AreEqual(1, table.Count);

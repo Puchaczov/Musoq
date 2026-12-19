@@ -124,7 +124,7 @@ internal sealed class RoslynCompilationFactory : ICSharpCompilationFactory, IDis
             typeof(CancellationToken),
             typeof(ISchema),
             typeof(LibraryBase),
-            typeof(Table),
+            typeof(Row),
             typeof(SyntaxFactory),
             typeof(ExpandoObject),
             typeof(Musoq.Abstractions.TextSpan),

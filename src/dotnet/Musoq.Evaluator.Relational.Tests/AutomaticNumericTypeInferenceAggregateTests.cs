@@ -33,7 +33,7 @@ public class AutomaticNumericTypeInferenceAggregateTests : UnknownQueryTestsBase
         item3.Size = "300";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2, item3]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("A", table[0].ReadValues()[0]);
@@ -63,7 +63,7 @@ public class AutomaticNumericTypeInferenceAggregateTests : UnknownQueryTestsBase
         item3.Size = "300";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2, item3]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         TableMaterializationTestHelper.AssertColumns(
@@ -102,7 +102,7 @@ public class AutomaticNumericTypeInferenceAggregateTests : UnknownQueryTestsBase
         item3.Price = "150";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2, item3]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("A", table[0].ReadValues()[0]);
@@ -132,7 +132,7 @@ public class AutomaticNumericTypeInferenceAggregateTests : UnknownQueryTestsBase
         item3.Name = "Large2";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2, item3]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(2L, table[0].ReadValues()[0]);
@@ -166,7 +166,7 @@ public class AutomaticNumericTypeInferenceAggregateTests : UnknownQueryTestsBase
         item2.Quantity = "10";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("A", table[0].ReadValues()[0]);

@@ -37,7 +37,7 @@ public sealed partial class StructuralInputFailureTests
         using var compiled = CompileNative($"param(value: {type}) select $value as Value from #schema.first()");
         using var document = JsonDocument.Parse(json);
         compiled.TypedParameters.SetJson("value", document.RootElement);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual("Value", table.Columns.Single().ColumnName);
         Assert.IsNull(ConcreteValueShape.FindUnresolvedMember(table.Columns.Single().ColumnType));
         var rows = table.ToArray();
@@ -66,7 +66,7 @@ public sealed partial class StructuralInputFailureTests
         compiled.TypedParameters.SetJson("value", document.RootElement);
         var error = Assert.Throws<QueryExecutionException>(() =>
         {
-            using var table = compiled.Run(TestContext.CancellationToken);
+            using var table = compiled.RunTable(TestContext.CancellationToken);
             _ = table.ToArray();
         });
         var binding = Assert.IsInstanceOfType<ScriptParameterBindingException>(error.GetBaseException());
@@ -84,7 +84,7 @@ public sealed partial class StructuralInputFailureTests
         using var compiled = CompileNative($"param(value: {type}) select $value as Value from #schema.first()");
         using (var document = JsonDocument.Parse(json))
             compiled.TypedParameters.SetJson("value", document.RootElement);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         Assert.HasCount(1, rows);
         var visitor = new NativeJsonVisitor();
@@ -134,7 +134,7 @@ public sealed partial class StructuralInputFailureTests
         compiled.TypedParameters.SetJson("second", document.RootElement);
         var error = Assert.Throws<QueryExecutionException>(() =>
         {
-            using var result = compiled.Run(TestContext.CancellationToken);
+            using var result = compiled.RunTable(TestContext.CancellationToken);
             _ = result.ToArray();
         });
         Assert.Contains("maximum value nodes", error.ToString());

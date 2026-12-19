@@ -48,7 +48,7 @@ public sealed partial class ExecutionCSharpRenderer
 
         statements = RenderFinalShapeRowsFromRowsExpression(
             $"{distinct.Target.Name}Rows",
-            CreateTableRowsReadExpression(distinctTableExpression),
+            distinctTableExpression,
             context
         );
         return true;
@@ -555,14 +555,5 @@ public sealed partial class ExecutionCSharpRenderer
         body.Add("})");
         comparer = SyntaxFactory.ParseExpression(string.Join(Environment.NewLine, body));
         return true;
-    }
-
-    private static MemberAccessExpressionSyntax CreateTableRowsReadExpression(ExpressionSyntax tableExpression)
-    {
-        return SyntaxFactory.MemberAccessExpression(
-            SyntaxKind.SimpleMemberAccessExpression,
-            tableExpression,
-            SyntaxFactory.IdentifierName("Rows")
-        );
     }
 }

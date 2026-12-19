@@ -28,7 +28,7 @@ public partial class BinaryOrTextualSubstreamTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(result, ("Value", typeof(short)), ("Trailer", typeof(byte)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { (short)4660, (byte)127 });
     }
@@ -56,7 +56,7 @@ public partial class BinaryOrTextualSubstreamTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(
             result,
             ("PacketName", typeof(string)),
@@ -99,7 +99,7 @@ public partial class BinaryOrTextualSubstreamTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = TableMaterializationTestHelper.Materialize(compiled.Run());
+        using var result = TableMaterializationTestHelper.Materialize(compiled.RunTable());
 
         var columns = System.Linq.Enumerable.ToArray(result.Columns);
         Assert.AreEqual(1, columns.Length);

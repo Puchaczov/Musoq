@@ -87,14 +87,16 @@ public partial class QueryInspectionTests
         StringAssert.Contains(profiledShapeMethod.ToFullString(), "profileRecorder");
         StringAssert.Contains(profiledShapeMethod.ToFullString(), "BeginOperatorValue");
 
-        foreach (var runMethod in methods.Where(method => method.Identifier.ValueText == "Run"))
+        foreach (var runMethod in methods.Where(method => method.Identifier.ValueText == "Stream"))
         {
             Assert.IsFalse(runMethod.ToFullString().Contains("_Profiled", StringComparison.Ordinal));
             Assert.IsFalse(runMethod.ToFullString().Contains("profileRecorder", StringComparison.Ordinal));
         }
 
-        var runWithProfileMethod = methods.Single(method => method.Identifier.ValueText == "RunWithProfile");
-        StringAssert.Contains(runWithProfileMethod.ToFullString(), "_Profiled");
+        var entries = methods.Where(method => method.Identifier.ValueText == "RunWithProfile").ToArray();
+        Assert.HasCount(1, entries);
+        foreach (var entry in entries)
+            StringAssert.Contains(entry.ToFullString(), "_Profiled");
     }
 
     [TestMethod]
@@ -105,7 +107,7 @@ public partial class QueryInspectionTests
             new CompilationOptions(instrumentationMode: QueryInstrumentationMode.Full)
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("single", table[0].ReadValue(0));
@@ -123,11 +125,12 @@ public partial class QueryInspectionTests
             _loggerResolver
         );
 
-        var normalTable = normal.Run();
+        var normalTable = normal.RunTable();
         var profileResult = profiled.RunWithProfile();
+        using var profileTable = profileResult.Rows.ToTestTable();
         var source = profileResult.Profile.Sources.Single();
 
-        AssertTablesEqual(normalTable, profileResult.Result);
+        AssertTablesEqual(normalTable, profileTable);
         Assert.AreEqual("d", source.Name);
         Assert.AreEqual(1, source.RowsRead);
         Assert.IsTrue(source.FirstRowLatency.HasValue);
@@ -171,7 +174,7 @@ public partial class QueryInspectionTests
                 testCase.Options
             );
 
-            Assert.IsGreaterThanOrEqualTo(1, result.Result.Count, testCase.Name);
+            Assert.IsGreaterThanOrEqualTo(1, result.Rows.Count(), testCase.Name);
             Assert.IsGreaterThanOrEqualTo(1, result.Profile.Sources.Count, testCase.Name);
             StringAssert.Contains(result.ProfileText, "Musoq query profile");
             StringAssert.Contains(result.ProfileText, "Sources:");
@@ -198,8 +201,7 @@ public partial class QueryInspectionTests
 
         var result = compiled.RunWithProfile();
 
-        Assert.AreEqual(1, result.Result.Count);
-        Assert.AreEqual("single", result.Result[0].ReadValue(0));
+        Assert.AreEqual("single", result.Rows.Single().ReadValue(0));
         Assert.AreEqual(1, result.Profile.Sources.Single().RowsRead);
     }
 
@@ -220,7 +222,7 @@ public partial class QueryInspectionTests
 
         var result = compiled.RunWithProfile();
 
-        Assert.AreEqual(1, result.Result.Count);
+        Assert.AreEqual(1, result.Rows.Count());
         CollectionAssert.Contains(queryPhases, QueryPhase.Begin);
         CollectionAssert.Contains(queryPhases, QueryPhase.From);
         CollectionAssert.Contains(queryPhases, QueryPhase.Select);
@@ -241,7 +243,7 @@ public partial class QueryInspectionTests
             _loggerResolver
         );
 
-        Assert.AreEqual(1, result.Result.Count);
+        Assert.AreEqual(1, result.RowCount);
         Assert.IsGreaterThanOrEqualTo(1, result.Profile.Operators.Count);
         Assert.AreEqual("op1", result.Profile.Operators[0].Id);
         StringAssert.Contains(result.ExecutionPlanText, "[op1] ExecutionPlan");
@@ -399,8 +401,8 @@ public partial class QueryInspectionTests
 
         var result = compiled.Run();
 
-        Assert.AreEqual(1, result.Result.Count);
-        Assert.AreEqual("single", result.Result[0].ReadValue(0));
+        Assert.AreEqual(1, result.RowCount);
+        Assert.AreEqual(1L, result.Profile.Sources.Single().RowsRead);
         Assert.AreEqual(1, compiled.ParameterDefinitions.Count);
         Assert.AreEqual(1, compiled.ParameterContracts.Count);
         StringAssert.Contains(result.ExplainAnalyzeText, "actual rows=");
@@ -482,7 +484,7 @@ public partial class QueryInspectionTests
             operation.Name.Equals("AppendShape", StringComparison.Ordinal)
         );
 
-        Assert.AreEqual(0, result.Result.Count);
+        Assert.AreEqual(0, result.RowCount);
         Assert.AreEqual(1, result.Profile.Sources.Single().RowsRead);
         Assert.AreEqual(1, forEach.InputRows);
         Assert.AreEqual(1, forEach.OutputRows);
@@ -597,7 +599,7 @@ public partial class QueryInspectionTests
                 testCase.Options
             );
 
-            Assert.IsGreaterThanOrEqualTo(1, result.Result.Count, testCase.Name);
+            Assert.IsGreaterThanOrEqualTo(1, result.RowCount, testCase.Name);
             Assert.IsGreaterThanOrEqualTo(2, result.Profile.Operators.Count, testCase.Name);
             StringAssert.Contains(result.ExplainAnalyzeText, "actual rows=");
             StringAssert.Contains(result.ExplainAnalyzeText, "elapsed=");
@@ -663,13 +665,15 @@ public partial class QueryInspectionTests
         var provider = new CancellingSystemSchemaProvider(cancellation.Cancel);
 
         Assert.Throws<OperationCanceledException>(() =>
-            InstanceCreator.Profile(
-                "select d.Dummy from #system.dual() d",
-                Guid.NewGuid().ToString(),
-                provider,
-                _loggerResolver,
-                cancellation.Token
-            )
+            InstanceCreator
+                .Profile(
+                    "select d.Dummy from #system.dual() d",
+                    Guid.NewGuid().ToString(),
+                    provider,
+                    _loggerResolver,
+                    cancellation.Token
+                )
+                .Rows.ToArray()
         );
 
         Assert.IsTrue(provider.TokenReachedSource);
@@ -708,7 +712,7 @@ public partial class QueryInspectionTests
             _loggerResolver,
             new CompilationOptions(instrumentationMode: QueryInstrumentationMode.Full)
         );
-        baseline.RunWithProfile();
+        _ = baseline.RunWithProfile().Rows.Count();
 
         InstanceCreator.ExplainAnalyze(query, Guid.NewGuid().ToString(), explainAnalyzeProvider, _loggerResolver);
 
@@ -718,7 +722,7 @@ public partial class QueryInspectionTests
     [TestMethod]
     public void ProfileSqlCommand_ShouldReturnDiagnosticsTextTable()
     {
-        var table = CompileForExecution("profile select d.Dummy from #system.dual() d").Run();
+        var table = CompileForExecution("profile select d.Dummy from #system.dual() d").RunTable();
         var text = ReadDiagnosticsText(table);
 
         AssertDiagnosticTextTable(table);
@@ -730,7 +734,7 @@ public partial class QueryInspectionTests
     [TestMethod]
     public void ExplainAnalyzeSqlCommand_ShouldReturnAnnotatedPlanTextTable()
     {
-        var table = CompileForExecution("EXPLAIN ANALYZE select d.Dummy from #system.dual() d").Run();
+        var table = CompileForExecution("EXPLAIN ANALYZE select d.Dummy from #system.dual() d").RunTable();
         var text = ReadDiagnosticsText(table);
 
         AssertDiagnosticTextTable(table);
@@ -753,7 +757,7 @@ public partial class QueryInspectionTests
             "single"
         );
 
-        var table = query.Run();
+        var table = query.RunTable();
         var text = ReadDiagnosticsText(table);
 
         AssertDiagnosticTextTable(table);
@@ -766,7 +770,7 @@ public partial class QueryInspectionTests
         var table = CompileForExecution(
                 "let expected: string = 'single'; PROFILE select d.Dummy from #system.dual() d where d.Dummy = $expected"
             )
-            .Run();
+            .RunTable();
         var text = ReadDiagnosticsText(table);
 
         AssertDiagnosticTextTable(table);
@@ -781,7 +785,7 @@ public partial class QueryInspectionTests
         var table = CompileForExecution(
                 "let expected: string = 'single'; EXPLAIN ANALYZE select d.Dummy from #system.dual() d where d.Dummy = $expected"
             )
-            .Run();
+            .RunTable();
         var text = ReadDiagnosticsText(table);
 
         AssertDiagnosticTextTable(table);
@@ -805,7 +809,7 @@ public partial class QueryInspectionTests
             "single"
         );
 
-        var table = query.Run();
+        var table = query.RunTable();
         var text = ReadDiagnosticsText(table);
 
         AssertDiagnosticTextTable(table);
@@ -828,7 +832,7 @@ public partial class QueryInspectionTests
             _loggerResolver,
             new CompilationOptions(instrumentationMode: QueryInstrumentationMode.Full)
         );
-        baseline.RunWithProfile();
+        _ = baseline.RunWithProfile().Rows.Count();
 
         var command = InstanceCreator.CompileForExecution(
             "EXPLAIN ANALYZE " + query,
@@ -836,7 +840,7 @@ public partial class QueryInspectionTests
             commandProvider,
             _loggerResolver
         );
-        command.Run();
+        command.RunTable();
 
         Assert.AreEqual(baselineProvider.GetSchemaCalls, commandProvider.GetSchemaCalls);
     }
@@ -853,7 +857,7 @@ public partial class QueryInspectionTests
             _loggerResolver
         );
 
-        Assert.Throws<OperationCanceledException>(() => command.Run(cancellation.Token));
+        Assert.Throws<OperationCanceledException>(() => command.Run(cancellation.Token).ToArray());
         Assert.IsTrue(provider.TokenReachedSource);
     }
 
@@ -915,7 +919,7 @@ public partial class QueryInspectionTests
         var warmError = Assert.ThrowsExactly<InvalidOperationException>(() => normalAgain.RunWithProfile());
         Assert.AreEqual("Query was not compiled with profiling instrumentation.", warmError.Message);
         var profile = profiled.RunWithProfile();
-        using var result = profile.Result;
+        using var result = profile.Rows.ToTestTable();
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual("single", result[0].ReadValue(0));
         Assert.AreEqual(1L, profile.Profile.Sources.Single().RowsRead);

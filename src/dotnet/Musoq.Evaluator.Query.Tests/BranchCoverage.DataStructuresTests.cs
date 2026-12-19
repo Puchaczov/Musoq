@@ -23,7 +23,7 @@ public partial class BranchCoverageImprovementTests : GenericEntityTestBase
     {
         const string query = "select s.Value as Value from #schema.first() s where s.Value = 999";
         using var compiled = CreateAndRunVirtualMachine<NativeLookupInput>(query, new[] { new NativeLookupInput(1) });
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(int)));
         Assert.AreEqual(0, table.Count);
         foreach (var row in table)

@@ -28,7 +28,7 @@ public sealed partial class LibraryExecutionNativeGenericQueryTests : GenericEnt
             sql,
             [new(pair, pair), new(pair, null)]
         );
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1], [secondResult]);
     }
@@ -46,7 +46,7 @@ public sealed partial class LibraryExecutionNativeGenericQueryTests : GenericEnt
         using var query = CreateAndRunVirtualMachine<Input, GenericLibrary>(sql, [new(1)]);
         using var document = System.Text.Json.JsonDocument.Parse("[{\"Value\":1},{\"Value\":2}]");
         query.TypedParameters.SetJson("items", document.RootElement);
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Length", typeof(int)));
         var rows = table.Select(row => row.GetValue<int>(0)).ToArray();
         CollectionAssert.AreEqual(new[] { 2 }, rows);
@@ -69,7 +69,7 @@ public sealed partial class LibraryExecutionNativeGenericQueryTests : GenericEnt
     {
         var sql = $"select NeedsStruct({expression}) as Value from #schema.first()";
         using var query = CreateAndRunVirtualMachine<Input, GenericLibrary>(sql, [new(1)]);
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1]);
     }
@@ -116,7 +116,7 @@ public sealed partial class LibraryExecutionNativeGenericQueryTests : GenericEnt
         using var query = CreateAndRunVirtualMachine<Input, GenericLibrary>(sql, [new(1)]);
         using var document = System.Text.Json.JsonDocument.Parse("[{\"Value\":1},{\"Value\":2}]");
         query.TypedParameters.SetJson("items", document.RootElement);
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         Assert.HasCount(1, rows);
         var column = table.Columns.Single();

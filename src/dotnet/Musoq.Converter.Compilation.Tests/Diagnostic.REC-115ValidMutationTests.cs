@@ -82,7 +82,7 @@ public sealed class DiagnosticREC115ValidMutationTests
                 var expectedWarning = candidate.ExpectedWarning.GetValueOrDefault();
                 Assert.IsTrue(build.Warnings.Any(item => item.Code == expectedWarning), candidate.Id);
 
-                using var table = build.CompiledQuery!.Run();
+                using var table = build.CompiledQuery!.RunTable();
                 Assert.IsNotEmpty(table, candidate.Id);
             }
         }
@@ -165,7 +165,7 @@ public sealed class DiagnosticREC115ValidMutationTests
             new SystemSchemaProvider(),
             loggerResolver
         );
-        return compiled.Run();
+        return compiled.RunTable();
     }
 
     private static string FormatDiagnostics(IEnumerable<Diagnostic> diagnostics, string query)

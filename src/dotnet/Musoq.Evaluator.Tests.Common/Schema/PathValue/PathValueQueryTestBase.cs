@@ -52,7 +52,7 @@ public class PathValueQueryTestBase
             LoggerResolver,
             TestCompilationOptions
         );
-        return TableMaterializationTestHelper.Materialize(compiled.Run());
+        return TableMaterializationTestHelper.Materialize(compiled.RunTable());
     }
 
     protected Table RunNativeStringQuery(string script, IEnumerable<PathValueEntity> entities)
@@ -76,7 +76,7 @@ public class PathValueQueryTestBase
             LoggerResolver,
             TestCompilationOptions
         );
-        return TableMaterializationTestHelper.Materialize(compiled.Run());
+        return TableMaterializationTestHelper.Materialize(compiled.RunTable());
     }
 
     public sealed record NativeStringPathValue(string Path, string? Value);
@@ -119,7 +119,7 @@ public class PathValueQueryTestBase
             LoggerResolver,
             TestCompilationOptions
         );
-        return TableMaterializationTestHelper.Materialize(compiled.Run());
+        return TableMaterializationTestHelper.Materialize(compiled.RunTable());
     }
 
     public sealed record NativeMixedPathValue(string Path, long? Integral, decimal? Amount, string? Text, bool? Flag);
@@ -145,7 +145,7 @@ public class PathValueQueryTestBase
     protected Table RunQuery(string script, IEnumerable<PathValueEntity> entities)
     {
         var vm = CreateAndRunVirtualMachine(script, entities);
-        return TableMaterializationTestHelper.Materialize(vm.Run());
+        return TableMaterializationTestHelper.Materialize(vm.RunTable());
     }
 
     protected class PathValueSchemaProvider(IEnumerable<PathValueEntity> entities) : ISchemaProvider

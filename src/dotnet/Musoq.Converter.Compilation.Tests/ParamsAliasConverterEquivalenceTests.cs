@@ -53,8 +53,8 @@ where d.Dummy in $ids";
 
         SetParameters(canonical);
         SetParameters(alias);
-        using var canonicalTable = canonical.Run();
-        using var aliasTable = alias.Run();
+        using var canonicalTable = canonical.RunTable();
+        using var aliasTable = alias.RunTable();
 
         AssertCompiledQueryEquivalent(canonical, alias);
         AssertTablesEquivalent(canonicalTable, aliasTable);

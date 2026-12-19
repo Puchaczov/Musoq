@@ -31,7 +31,7 @@ public static partial class MethodDeclarationHelper
     }
 
     /// <summary>
-    ///     Creates a private method declaration with standard parameters and return type of Table
+    ///     Creates a private method declaration with standard parameters and a row result
     /// </summary>
     /// <param name="methodName">Name of the method</param>
     /// <param name="body">Method body statements</param>
@@ -47,7 +47,7 @@ public static partial class MethodDeclarationHelper
             SyntaxFactory.TokenList(
                 SyntaxFactory.Token(SyntaxKind.PrivateKeyword).WithTrailingTrivia(SyntaxHelper.WhiteSpace)
             ),
-            SyntaxFactory.IdentifierName(nameof(Table)).WithTrailingTrivia(SyntaxHelper.WhiteSpace),
+            SyntaxFactory.ParseTypeName("IQueryResult<Row>").WithTrailingTrivia(SyntaxHelper.WhiteSpace),
             null,
             SyntaxFactory.Identifier(methodName),
             null,
@@ -120,55 +120,6 @@ public static partial class MethodDeclarationHelper
             );
     }
 
-    /// <summary>
-    ///     Creates a public Run method that returns Table and takes CancellationToken
-    /// </summary>
-    /// <param name="methodCallExpression">The method call expression to return</param>
-    /// <returns>Complete Run method declaration</returns>
-    public static MethodDeclarationSyntax CreateRunMethod(string methodCallExpression)
-    {
-        if (string.IsNullOrWhiteSpace(methodCallExpression))
-            throw new ArgumentException(
-                "Method call expression cannot be null or whitespace",
-                nameof(methodCallExpression)
-            );
-
-        return CreateRunMethodWithBody(
-            SyntaxFactory.Block(SyntaxFactory.ParseStatement($"return {methodCallExpression};"))
-        );
-    }
-
-    public static MethodDeclarationSyntax CreateRunMethodWithBody(BlockSyntax body)
-    {
-        ArgumentNullException.ThrowIfNull(body);
-        return SyntaxFactory.MethodDeclaration(
-            [],
-            SyntaxFactory.TokenList(
-                SyntaxFactory.Token(SyntaxKind.PublicKeyword).WithTrailingTrivia(SyntaxHelper.WhiteSpace)
-            ),
-            SyntaxFactory.IdentifierName(nameof(Table)).WithTrailingTrivia(SyntaxHelper.WhiteSpace),
-            null,
-            SyntaxFactory.Identifier(nameof(ITableRunnable.Run)),
-            null,
-            SyntaxFactory.ParameterList(
-                SyntaxFactory.SeparatedList([
-                    SyntaxFactory.Parameter(
-                        [],
-                        SyntaxTokenList.Create(new SyntaxToken()),
-                        SyntaxFactory
-                            .IdentifierName(nameof(CancellationToken))
-                            .WithTrailingTrivia(SyntaxHelper.WhiteSpace),
-                        SyntaxFactory.Identifier("token"),
-                        null
-                    ),
-                ])
-            ),
-            [],
-            body,
-            null
-        );
-    }
-
     internal static MethodDeclarationSyntax CreateProfiledRunMethod(string methodCallExpression)
     {
         if (string.IsNullOrWhiteSpace(methodCallExpression))
@@ -182,24 +133,6 @@ public static partial class MethodDeclarationHelper
             SyntaxFactory.ParseStatement($"return {methodCallExpression};")
         );
 
-        return SyntaxFactory
-            .MethodDeclaration(
-                SyntaxFactory.IdentifierName(nameof(Table)),
-                SyntaxFactory.Identifier(nameof(IProfiledRunnable.RunWithProfile))
-            )
-            .WithModifiers(SyntaxFactory.TokenList(SyntaxFactory.Token(SyntaxKind.PublicKeyword)))
-            .WithParameterList(
-                SyntaxFactory.ParameterList(
-                    SyntaxFactory.SeparatedList([
-                        SyntaxFactory
-                            .Parameter(SyntaxFactory.Identifier("token"))
-                            .WithType(SyntaxFactory.IdentifierName(nameof(CancellationToken))),
-                        SyntaxFactory
-                            .Parameter(SyntaxFactory.Identifier("profileRecorder"))
-                            .WithType(SyntaxFactory.IdentifierName(nameof(QueryProfileRecorder))),
-                    ])
-                )
-            )
-            .WithBody(body);
+        return CreateContextProfiledRunMethodWithBody(body);
     }
 }

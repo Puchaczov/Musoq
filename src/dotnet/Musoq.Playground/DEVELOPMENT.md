@@ -24,16 +24,12 @@ Musoq.Playground/
 2. Write your SQL query and set up the schema provider
 3. Run with `dotnet run --project src/dotnet/Musoq.Playground`
 
-```csharp
-// Example: test a query in Program.cs
-var query = "SELECT Name, Age FROM #test.data() WHERE Age > 25";
-var compiled = InstanceCreator.CompileForExecution(
-    query,
-    Guid.NewGuid().ToString(),
-    schemaProvider,
-    new MyLoggerResolver());
-var results = compiled.Run();
-```
+Use `Program.JoinExperiment` as a starting point for a join query. It binds
+`#test.entities()` to `NonEquiEntity`. Keep source entity types public so the
+generated assembly can access them. Include enumeration in the measured interval.
+For example, the join experiment uses `query2.Run().Count()` to time a full read.
+The [result guide](../../../docs/runtime-migration-v18.md#replace-table-results)
+shows how to read individual columns and stop early.
 
 ## Key Details
 

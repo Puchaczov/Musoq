@@ -214,7 +214,7 @@ public sealed class DiagnosticREC100EnumSemanticsTests : GenericEntityTestBase
                     ),
                 ]
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(2, table);
         foreach (var row in table)
@@ -235,7 +235,7 @@ public sealed class DiagnosticREC100EnumSemanticsTests : GenericEntityTestBase
                     + "EnumValue(e.Access) as AccessValue from #schema.first() e",
                 Rows
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         CollectionAssert.AreEqual(new object?[] { "ReadWrite", true, true, 3u }, table[0].ReadValues());

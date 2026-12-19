@@ -18,7 +18,7 @@ public class ImplicitBooleanConversionTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Test123"]);
@@ -35,7 +35,7 @@ public class ImplicitBooleanConversionTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Test123"]);
@@ -53,7 +53,7 @@ public class ImplicitBooleanConversionTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Result", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["NoNumbers"], ["HasNumbers"]);
@@ -71,7 +71,7 @@ public class ImplicitBooleanConversionTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Result", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["NoNumbers"], ["HasNumbers"]);

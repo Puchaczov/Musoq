@@ -11,89 +11,70 @@ namespace Musoq.Runtime.Helpers;
 
 public static partial class EvaluationHelper
 {
+    private static readonly ResultColumns ColumnDescriptionSchema = new(
+        new Column("Name", typeof(string), 0),
+        new Column("Index", typeof(int), 1),
+        new Column("Type", typeof(string), 2)
+    );
+
     private static readonly BoundedRuntimeCache<string, XmlDocument> XmlDocCache = new(
         RuntimeCacheOptions.XmlDocumentationCacheSize,
         StringComparer.Ordinal
     );
     private static readonly Regex WhitespaceNormalizerRegex = new(@"\s+", RegexOptions.Compiled);
 
-    public static Table GetSpecificTableDescription(ISchemaTable table)
+    public static IQueryResult<Row> GetSpecificTableDescription(ISchemaTable table)
     {
         ArgumentNullException.ThrowIfNull(table);
-        var newTable = new Table(
-            "desc",
-            [
-                new Column("Name", typeof(string), 0),
-                new Column("Index", typeof(int), 1),
-                new Column("Type", typeof(string), 2),
-            ]
-        );
 
-        foreach (var column in table.Columns)
-        foreach (var complexField in CreateTypeComplexDescription(column.ColumnName, column.ColumnType))
-            newTable.AddUnchecked(
-                new DescriptionColumnRow(
+        return new QueryResult<Row>(ColumnDescriptionSchema, () => Rows().GetEnumerator());
+        IEnumerable<Row> Rows()
+        {
+            foreach (var column in table.Columns)
+            foreach (var complexField in CreateTypeComplexDescription(column.ColumnName, column.ColumnType))
+                yield return new DescriptionColumnRow(
                     complexField.FieldName,
                     column.ColumnIndex,
                     complexField.Type.FullName ?? complexField.Type.Name
-                )
-            );
-
-        return newTable;
+                );
+        }
     }
 
-    public static Table GetQueryDescription(IEnumerable<QueryColumnDescription> columns)
+    public static IQueryResult<Row> GetQueryDescription(IEnumerable<QueryColumnDescription> columns)
     {
         ArgumentNullException.ThrowIfNull(columns);
-        var table = new Table(
-            "desc",
-            [
-                new Column("Name", typeof(string), 0),
-                new Column("Index", typeof(int), 1),
-                new Column("Type", typeof(string), 2),
-            ]
-        );
-        foreach (var column in columns)
-            table.AddUnchecked(new DescriptionColumnRow(column.Name, column.Index, column.TypeName));
-        return table;
+        return new QueryResult<Row>(ColumnDescriptionSchema, () => Rows().GetEnumerator());
+        IEnumerable<Row> Rows()
+        {
+            foreach (var column in columns)
+                yield return new DescriptionColumnRow(column.Name, column.Index, column.TypeName);
+        }
     }
 
-    public static Table GetQueryDescription(IEnumerable<ISchemaColumn> columns)
+    public static IQueryResult<Row> GetQueryDescription(IEnumerable<ISchemaColumn> columns)
     {
         ArgumentNullException.ThrowIfNull(columns);
-        var newTable = new Table(
-            "desc",
-            [
-                new Column("Name", typeof(string), 0),
-                new Column("Index", typeof(int), 1),
-                new Column("Type", typeof(string), 2),
-            ]
-        );
 
-        foreach (var column in columns)
-            newTable.AddUnchecked(
-                new DescriptionColumnRow(
+        return new QueryResult<Row>(ColumnDescriptionSchema, () => Rows().GetEnumerator());
+        IEnumerable<Row> Rows()
+        {
+            foreach (var column in columns)
+                yield return new DescriptionColumnRow(
                     column.ColumnName,
                     column.ColumnIndex,
                     column.ColumnType.FullName ?? column.ColumnType.Name
-                )
-            );
-
-        return newTable;
+                );
+        }
     }
 
-    public static Table GetSpecificColumnDescription(ISchemaTable table, string columnName, TextSpan? columnSpan = null)
+    public static IQueryResult<Row> GetSpecificColumnDescription(
+        ISchemaTable table,
+        string columnName,
+        TextSpan? columnSpan = null
+    )
     {
         ArgumentNullException.ThrowIfNull(table);
         ArgumentNullException.ThrowIfNull(columnName);
-        var newTable = new Table(
-            "desc",
-            [
-                new Column("Name", typeof(string), 0),
-                new Column("Index", typeof(int), 1),
-                new Column("Type", typeof(string), 2),
-            ]
-        );
 
         var pathParts = columnName.Split('.');
         var rootColumnName = pathParts[0];
@@ -146,24 +127,25 @@ public static partial class EvaluationHelper
 
         var prefixLength = canonicalPath.Length;
 
-        foreach (var complexField in CreateTypeComplexDescription(canonicalPath, elementType))
+        return new QueryResult<Row>(ColumnDescriptionSchema, () => Rows().GetEnumerator());
+        IEnumerable<Row> Rows()
         {
-            var relativeFieldName =
-                complexField.FieldName.Length > prefixLength && complexField.FieldName[prefixLength] == '.'
-                    ? complexField.FieldName.Substring(prefixLength + 1)
-                : complexField.FieldName == canonicalPath ? canonicalPath.Substring(canonicalPath.LastIndexOf('.') + 1)
-                : complexField.FieldName;
+            foreach (var complexField in CreateTypeComplexDescription(canonicalPath, elementType))
+            {
+                var relativeFieldName =
+                    complexField.FieldName.Length > prefixLength && complexField.FieldName[prefixLength] == '.'
+                        ? complexField.FieldName.Substring(prefixLength + 1)
+                    : complexField.FieldName == canonicalPath
+                        ? canonicalPath.Substring(canonicalPath.LastIndexOf('.') + 1)
+                    : complexField.FieldName;
 
-            newTable.AddUnchecked(
-                new DescriptionColumnRow(
+                yield return new DescriptionColumnRow(
                     relativeFieldName,
                     targetColumn.ColumnIndex,
                     complexField.Type.FullName ?? complexField.Type.Name
-                )
-            );
+                );
+            }
         }
-
-        return newTable;
     }
 
     private static bool IsGenericEnumerable(Type type, [NotNullWhen(true)] out Type? elementType)

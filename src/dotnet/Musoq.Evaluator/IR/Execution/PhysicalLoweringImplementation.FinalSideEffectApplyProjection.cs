@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
+using Musoq.Evaluator.IR.Analysis;
 using Musoq.Evaluator.IR.Physical;
 using Musoq.Evaluator.IR.Physical.Nodes;
 
@@ -26,7 +28,7 @@ internal sealed partial class PhysicalLoweringImplementation
 
         var finalPipeline = DecomposeSupportedPipeline(UnwrapSingleStatement(multiStatement.Statements[^1]));
         if (
-            finalPipeline is not { Source: PhysicalCteRefNode cteRef, Filter: null }
+            finalPipeline is not { Source: PhysicalCteRefNode cteRef }
             || finalPipeline.PostOperations.Count != 0
             || !string.Equals(cteRef.CteName, producerCteName, StringComparison.OrdinalIgnoreCase)
         )
@@ -43,6 +45,20 @@ internal sealed partial class PhysicalLoweringImplementation
         );
         if (
             producerPipeline == null
+            || finalPipeline.Filter != null
+                // Do not duplicate scoped guards or move volatile reads from their materialization boundary.
+                && (
+                    producerPipeline.Source
+                        is not PhysicalNestedLoopApplyNode
+                        {
+                            Left: PhysicalSchemaScanNode,
+                            Right: PhysicalPropertySourceNode,
+                            ApplyPredicateMovementPlans.Count: 0
+                        }
+                    || producerPipeline.Project.Fields.Any(field =>
+                        !ExpressionStabilityAnalyzer.IsStable(field.Expression)
+                    )
+                )
             || producerPipeline.Filter != null
             || producerPipeline.PostOperations.Count != 0
             || !CanInlineSideEffectApplyProjectionSource(producerPipeline.Source)

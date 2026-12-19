@@ -32,7 +32,7 @@ public partial class NullInSetOperatorsTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Col1", typeof(System.DBNull)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [null, "001"], [null, "002"]);
@@ -61,7 +61,7 @@ public partial class NullInSetOperatorsTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Col1", typeof(System.DBNull)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [null, "001"]);
@@ -87,7 +87,7 @@ public partial class NullInSetOperatorsTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Extra", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["001", null]);
@@ -117,7 +117,7 @@ public partial class NullInSetOperatorsTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Col1", typeof(System.DBNull)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [(object?)null]);
@@ -139,7 +139,7 @@ public partial class NullInSetOperatorsTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -165,7 +165,7 @@ public partial class NullInSetOperatorsTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Tag", typeof(System.DBNull)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["001", null], ["002", null]);
@@ -191,7 +191,7 @@ public partial class NullInSetOperatorsTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Col1", typeof(System.DBNull)));
         TableMaterializationTestHelper.AssertRowsUnordered(table);
@@ -213,7 +213,7 @@ public partial class NullInSetOperatorsTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Tag", typeof(System.DBNull)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["001", null]);
@@ -239,7 +239,7 @@ public partial class NullInSetOperatorsTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Col1", typeof(System.DBNull)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [(object?)null]);
@@ -261,7 +261,7 @@ public partial class NullInSetOperatorsTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Tag", typeof(System.DBNull)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["001", null]);
@@ -287,7 +287,7 @@ public partial class NullInSetOperatorsTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Extra", typeof(System.DBNull)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [null, "001"], [null, "002"]);
@@ -309,7 +309,7 @@ public partial class NullInSetOperatorsTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -336,7 +336,7 @@ public partial class NullInSetOperatorsTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Extra", typeof(System.DBNull)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["001", null], ["002", null]);
@@ -358,7 +358,7 @@ public partial class NullInSetOperatorsTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("null", typeof(System.DBNull)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["001", null], ["002", null]);
@@ -389,7 +389,7 @@ public partial class NullInSetOperatorsTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Extra", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["001", null], ["002", "Warsaw"]);
@@ -411,7 +411,7 @@ public partial class NullInSetOperatorsTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Extra", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["001", "Warsaw"], ["002", null]);
@@ -437,7 +437,7 @@ public partial class NullInSetOperatorsTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Extra", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["001", null], ["002", "Warsaw"]);
@@ -459,7 +459,7 @@ public partial class NullInSetOperatorsTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Extra", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["001", "Warsaw"], ["002", null]);
@@ -485,7 +485,7 @@ public partial class NullInSetOperatorsTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Extra", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["001", null]);
@@ -507,7 +507,7 @@ public partial class NullInSetOperatorsTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Extra", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["001", "Warsaw"]);
@@ -536,7 +536,7 @@ public partial class NullInSetOperatorsTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Extra", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["001", null], ["002", "Warsaw"], ["003", null]);
@@ -561,7 +561,7 @@ public partial class NullInSetOperatorsTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Extra", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["001", "Warsaw"], ["002", null], ["003", null]);
@@ -586,7 +586,7 @@ public partial class NullInSetOperatorsTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Extra", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["001", null], ["002", "Warsaw"], ["003", null]);

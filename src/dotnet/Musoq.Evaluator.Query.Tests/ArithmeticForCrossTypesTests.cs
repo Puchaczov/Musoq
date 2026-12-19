@@ -17,7 +17,7 @@ public class ArithmeticForCrossTypesTests : BasicEntityTestBase
             $"param(d:timespan='00:00:00.0000001',s:{type}='{start}',e:{type}='{end}') "
             + "select (v.D+v.S)=$e,(v.S+v.D)=$e from values {(D:$d,S:$s),(D:$d,S:$s),(D:null,S:$s),(D:$d,S:null)} v";
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,

@@ -220,18 +220,17 @@ public sealed class QueryRunContext
         GetOrCreateProgressReporter(handler).Complete();
     }
 
+    internal QueryProgressReporter.QueryProgressSourceReporter? CreateProgressSource(string id) =>
+        QueryProgress is { } handler ? GetOrCreateProgressReporter(handler).CreateSource(id) : null;
+
     internal IEnumerable<IReadOnlyList<T>> CreateProgressChunks<T>(
         IEnumerable<IReadOnlyList<T>> chunks,
         string sourceContextId
     )
     {
-        if (QueryProgress is not { } handler)
-            return chunks;
-
-        return new QueryProgressChunkEnumerable<T>(
-            chunks,
-            GetOrCreateProgressReporter(handler).CreateSource(sourceContextId)
-        );
+        return CreateProgressSource(sourceContextId) is { } reporter
+            ? new QueryProgressChunkEnumerable<T>(chunks, reporter)
+            : chunks;
     }
 
     private QueryProgressReporter GetOrCreateProgressReporter(QueryProgressEventHandler handler)

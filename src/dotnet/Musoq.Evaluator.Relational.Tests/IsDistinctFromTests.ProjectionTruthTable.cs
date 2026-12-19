@@ -18,7 +18,7 @@ public sealed partial class IsDistinctFromTests
             + "left join values {(Id:4,K:1),(Id:4,K:1),(Id:5,K:3),(Id:6,K:null)} r on l.K=r.K";
         var query = materialize ? "with q as (" + select + ") select q.* from q" : select;
         using var compiled = CreateAndRunVirtualMachine(query, EmptySources());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             result,
@@ -90,7 +90,7 @@ public sealed partial class IsDistinctFromTests
             + StringPairsSource.Replace("(Case:", "([Case]:", StringComparison.Ordinal);
         using var compiled = CreateAndRunVirtualMachine(query, EmptySources());
 
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             result,

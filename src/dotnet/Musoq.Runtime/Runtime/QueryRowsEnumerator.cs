@@ -36,9 +36,28 @@ internal sealed class QueryRowsEnumerator<T> : IEnumerator<T>
         }
         catch (Exception ex)
         {
-            _finished = true;
-            _inner.Dispose();
-            _scope.Fail(ex);
+            if (!_finished)
+            {
+                _finished = true;
+                try
+                {
+                    _inner.Dispose();
+                }
+                catch (Exception cleanup)
+                {
+                    ex.Data["RowEnumeration.Dispose"] = cleanup;
+                }
+            }
+
+            try
+            {
+                _scope.Fail(ex);
+            }
+            catch (Exception callback)
+            {
+                ex.Data["RowEnumeration.OnException"] = callback;
+            }
+
             throw ExecutionFailureConverter.Convert("RowEnumeration", ex);
         }
     }

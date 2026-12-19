@@ -21,6 +21,44 @@ internal static partial class FinalOutputPlanner
         };
     }
 
+    public static FinalOutputPlan SelectStream(
+        ExecutionPlan plan,
+        FinalOutputPlan output,
+        FinalProjectionSinkPlan direct
+    )
+    {
+        if (!output.IsSupported || !output.BufferFinalRows || output.OwnedBuffer != null)
+            return output;
+
+        if (direct.ProjectionLoop is { CanUseParallel: true } loop && ExecutionRowStreams.IsChunked(loop.SourceRows))
+            return output with { BufferFinalRows = false };
+
+        if (
+            ExecutionIrAnalysis
+                .FlattenNodes(plan.Body)
+                .Any(node =>
+                    node is ExecutionParallelBlock or ExecutionParallelFilterProjectLoop
+                    && ExecutionIrAnalysis.ContainsVariableUse(node, output.Result.TableName)
+                )
+        )
+            return output;
+
+        // Earlier operators may require replay. Only a read of the final buffer
+        // prevents yielding its freshly constructed rows as soon as they exist.
+        var target = output.Result.TableName;
+        var writer = plan.Body.Nodes.LastOrDefault(node =>
+            IsSupportedFinalShapePostOperation(node, target)
+            || node is ExecutionProjectTable project && project.Target.Name == target
+            || node is ExecutionSetOperation set && set.Target.Name == target
+            || node is ExecutionMaterializeRecordListToTable records && records.Target.Name == target
+        );
+        var canYield =
+            writer != null
+                ? HasTerminalResultUse(plan.Body, writer, target)
+                : HasFreshTerminalWrites(plan.Body, output.Result);
+        return canYield ? output with { BufferFinalRows = false } : output;
+    }
+
     private static bool HasFreshTerminalWrites(ExecutionBlock body, TableViaRowsResultInfo result)
     {
         var foundAppend = false;

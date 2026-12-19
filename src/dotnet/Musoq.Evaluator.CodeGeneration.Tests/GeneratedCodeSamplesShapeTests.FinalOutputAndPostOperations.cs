@@ -10,13 +10,12 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [DataRow(InnerJoinSampleFileName)]
     [DataRow(GroupBySingleSampleFileName)]
     [DataRow(MultipleWindowsSampleFileName)]
-    public void BufferedFinalOutputSamples_WhenCheckedIn_ShouldBufferFreshFinalRowsWithoutCopies(string fileName)
+    public void FinalOutputSamples_WhenCheckedIn_ShouldYieldFreshRowsWithoutCopies(string fileName)
     {
         var sample = ReadSample(fileName).Content;
 
-        Assert.Contains("var __musoqFinalShapeRows = new List<ResultRow0>();", sample);
-        Assert.Contains("__musoqFinalShapeRows.Add(new ResultRow0(", sample);
-        Assert.Contains("return __musoqFinalShapeRows;", sample);
+        Assert.DoesNotContain("__musoqFinalShapeRows", sample);
+        Assert.Contains("yield return new ResultRow0(", sample);
         Assert.Contains("yield return __musoqShapeRow;", sample);
         Assert.DoesNotContain("new ResultShape0(", sample);
         Assert.DoesNotContain("private sealed class ResultShape0", sample);

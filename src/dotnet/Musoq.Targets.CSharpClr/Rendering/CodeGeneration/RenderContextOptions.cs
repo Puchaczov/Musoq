@@ -9,10 +9,8 @@ public sealed record RenderContextOptions(
     IReadOnlyList<ScriptParameterDefinition>? ScriptParameterDefinitions = null,
     IReadOnlyList<ScriptVariableDefinition>? ScriptVariableDefinitions = null,
     QueryInstrumentationMode InstrumentationMode = QueryInstrumentationMode.Disabled,
-    QueryResultMode ResultMode = QueryResultMode.Table,
+    QueryResultMode ResultMode = QueryResultMode.Rows,
     Type? OutputType = null,
-    FinalResultSinkKind FinalResultSinkKind = FinalResultSinkKind.TableDirect,
-    bool ForceTableResultMaterialization = false,
-    bool EnableContextualExecution = false,
+    FinalResultSinkKind FinalResultSinkKind = FinalResultSinkKind.Metadata,
     bool IsMetadataOnly = false
 );

@@ -319,10 +319,7 @@ public static partial class InstanceCreator
         return TargetPackageBuildResult.Success(package, inspection, diagnostics, items, compilationOptionsSignature);
     }
 
-    private static void ConfigureReusableArtifactRendering(BuildItems items)
-    {
-        items.EnableContextualExecution = true;
-    }
+    private static void ConfigureReusableArtifactRendering(BuildItems items) { }
 
     private static bool TryGetTargetAnalysisForPackage(
         RenderingBuildArtifacts renderingArtifacts,
@@ -757,13 +754,13 @@ public static partial class InstanceCreator
             return BuildResult.Failure(diagnostics, script, buildItems: items);
         }
 
-        ITableRunnable? runnable = null;
+        IRowRunnable? runnable = null;
         CompiledQuery? compiledQuery = null;
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
             var activator = ExecutionTargetCatalog.ResolveActivator(loadedExecutable.TargetId);
-            runnable = activator.ActivateTable(
+            runnable = activator.ActivateRows(
                 loadedExecutable,
                 new QueryRuntimeBinding(
                     items.SchemaProvider,

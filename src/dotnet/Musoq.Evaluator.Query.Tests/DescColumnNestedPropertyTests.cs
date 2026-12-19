@@ -28,7 +28,7 @@ public partial class DescColumnNestedPropertyTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsGreaterThan(0, table.Count, "Dictionary implements IEnumerable and should work");
 
@@ -52,7 +52,7 @@ public partial class DescColumnNestedPropertyTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Columns.Count(), "Should have 3 columns: Name, Index, Type");
         Assert.IsGreaterThan(0, table.Count, "Should return at least one row for the nested array property");
@@ -74,7 +74,7 @@ public partial class DescColumnNestedPropertyTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         var columnNames = table.Select(row => (string)row.ReadValue(0)).ToList();
 
@@ -117,7 +117,7 @@ public partial class DescColumnNestedPropertyTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         var columnNames = table.Select(row => (string)row.ReadValue(0)).ToList();
 
@@ -157,7 +157,7 @@ public partial class DescColumnNestedPropertyTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count, "Should return one row for primitive array element type");
 
@@ -183,7 +183,7 @@ public partial class DescColumnNestedPropertyTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsGreaterThan(0, table.Count, "Should return rows for the deeply nested array property");
 
@@ -202,7 +202,7 @@ public partial class DescColumnNestedPropertyTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count, "Should return one row for primitive array");
 
@@ -225,7 +225,7 @@ public partial class DescColumnNestedPropertyTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsGreaterThan(0, table.Count, "Should find column with case-insensitive match");
     }
@@ -241,7 +241,7 @@ public partial class DescColumnNestedPropertyTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsGreaterThan(0, table.Count, "Should find nested property with case-insensitive match");
     }

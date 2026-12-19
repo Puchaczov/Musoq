@@ -102,8 +102,9 @@ compilation. The two compilation controls use the fixed four-row fixture.
 the expected `MQ7021` diagnostic separately from successful execution. Use
 `EP_IntervalSparse*` at 16 rows to check overhead on small inputs.
 
-- Execution prepares data and compilation in setup, then consumes every row/column through typed visitors
-  and disposes table results. Typed counterparts enumerate their typed results.
+- Execution prepares data and compilation in setup. `Table` cases collect the entire stream in
+  the benchmark fixture before visiting each row and column. `Stream` cases visit each row as it arrives.
+  Typed cases enumerate the typed projection. Compare measurements within the same result kind.
 - Structured sources forward the records materialized by SQL argument binding; they generate no synthetic
   fixture data during execution. Source construction and argument conversion remain part of query execution.
 - First compilation prepares inputs without compiling and measures one compile-and-dispose operation per

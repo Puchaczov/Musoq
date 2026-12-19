@@ -22,7 +22,7 @@ public sealed partial class LibraryExecutionProviderQueryTests : GenericEntityTe
             new LibraryExecutionQueryRowProvider(),
             LoggerResolver
         );
-        var table = compiled.Run(TestContext.CancellationToken);
+        var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -49,7 +49,7 @@ public sealed partial class LibraryExecutionProviderQueryTests : GenericEntityTe
             new LibraryExecutionQueryRowProvider(),
             LoggerResolver
         );
-        var table = compiled.Run(TestContext.CancellationToken);
+        var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(
             table,

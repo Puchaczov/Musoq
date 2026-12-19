@@ -189,7 +189,7 @@ public sealed class DynamicSourceSelfJoinArtifactRegressionTests
 
     private static (string Who, int Age)[] ReadRows(CompiledQuery compiledQuery)
     {
-        using var table = compiledQuery.Run();
+        using var table = compiledQuery.RunTable();
         var rows = new (string Who, int Age)[table.Count];
         for (var index = 0; index < table.Count; index++)
         {

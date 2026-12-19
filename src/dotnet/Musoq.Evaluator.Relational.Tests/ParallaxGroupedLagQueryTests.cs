@@ -36,7 +36,7 @@ public sealed class ParallaxGroupedLagQueryTests
             new GenericSchemaProvider(new Dictionary<string, ISchema>()),
             new TestsLoggerResolver()
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertRowsInOrder(result, [firstLag, firstCount], [secondLag, secondCount]);
     }
@@ -52,7 +52,7 @@ public sealed class ParallaxGroupedLagQueryTests
             new GenericSchemaProvider(new Dictionary<string, ISchema>()),
             new TestsLoggerResolver()
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertRowsInOrder(result, [lag, count]);
     }
@@ -86,7 +86,7 @@ public sealed class ParallaxGroupedLagQueryTests
             new GenericSchemaProvider(new Dictionary<string, ISchema>()),
             new TestsLoggerResolver()
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(result, ("N", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(result, [2L], [1L]);
@@ -114,7 +114,7 @@ public sealed class ParallaxGroupedLagQueryTests
             new GenericSchemaProvider(new Dictionary<string, ISchema>()),
             new TestsLoggerResolver()
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertRowsInOrder(result, [first, firstCount], [second, secondCount]);
     }
@@ -128,7 +128,7 @@ public sealed class ParallaxGroupedLagQueryTests
             new GenericSchemaProvider(new Dictionary<string, ISchema>()),
             new TestsLoggerResolver()
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [3L, 2L], [6L, 1L]);
     }
@@ -148,7 +148,7 @@ public sealed class ParallaxGroupedLagQueryTests
             new GenericSchemaProvider(new Dictionary<string, ISchema>()),
             new TestsLoggerResolver()
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertRowsInOrder(result, [3L, 2L], [6L, 1L]);
     }

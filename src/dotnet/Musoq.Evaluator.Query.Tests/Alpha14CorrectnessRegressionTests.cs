@@ -39,7 +39,7 @@ public sealed class Alpha14CorrectnessRegressionTests : BasicEntityTestBase
             $"select d.Id from #json.items() d where d.Name {(negate ? "not like" : "like")} '%' order by d.Id",
             schemaProvider: provider
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(
             result,
             negate
@@ -74,7 +74,7 @@ public sealed class Alpha14CorrectnessRegressionTests : BasicEntityTestBase
             ? "select d.Id from #json.items() d where d.Id > 5 and exists (select e.Id from #json.items() e where e.Id > d.Id and e.Id > 5) order by d.Id"
             : "select d.Id from #json.items() d where exists (select e.Id from #json.items() e where e.Id = d.Id and e.Id > 5) order by d.Id";
         using var compiled = CreateAndRunVirtualMachine(query, schemaProvider: provider);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(
             result,
             general
@@ -90,7 +90,7 @@ public sealed class Alpha14CorrectnessRegressionTests : BasicEntityTestBase
                     [8],
                 ]
         );
-        using var repeated = compiled.Run(TestContext.CancellationToken);
+        using var repeated = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(
             repeated,
             general
@@ -196,7 +196,7 @@ public sealed class Alpha14CorrectnessRegressionTests : BasicEntityTestBase
         );
         var failure = Assert.Throws<QueryExecutionException>(() =>
         {
-            using var result = compiled.Run(TestContext.CancellationToken);
+            using var result = compiled.RunTable(TestContext.CancellationToken);
             _ = result.Count;
         });
         Assert.AreEqual(DiagnosticCode.MQ7017_RegexMatchTimeout, failure.Envelope!.Code);
@@ -214,7 +214,7 @@ public sealed class Alpha14CorrectnessRegressionTests : BasicEntityTestBase
 
     private void AssertCorrelationRows(CompiledQuery compiled, int[] expected)
     {
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(result, expected.Select(id => new object?[] { id }).ToArray());
     }
 
@@ -242,7 +242,7 @@ public sealed class Alpha14CorrectnessRegressionTests : BasicEntityTestBase
                             LoggerResolver,
                             options
                         );
-                        using var result = compiled.Run(TestContext.CancellationToken);
+                        using var result = compiled.RunTable(TestContext.CancellationToken);
                         TableMaterializationTestHelper.AssertRowsInOrder(
                             result,
                             nested
@@ -309,7 +309,7 @@ public sealed class Alpha14CorrectnessRegressionTests : BasicEntityTestBase
             LoggerResolver,
             options
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(result, [1]);
         Assert.IsTrue(
             provider
@@ -349,7 +349,7 @@ public sealed class Alpha14CorrectnessRegressionTests : BasicEntityTestBase
         );
         var failure = Assert.Throws<QueryExecutionException>(() =>
         {
-            using var result = compiled.Run(TestContext.CancellationToken);
+            using var result = compiled.RunTable(TestContext.CancellationToken);
             _ = result.Count;
         });
 

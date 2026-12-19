@@ -72,7 +72,7 @@ public class PairedInequalityJoinTests : BasicEntityTestBase
         var sql =
             $"select {projection} from #A.Entities() a {join} #B.Entities() b on a.Id < b.Id + 1 and b.Id <= a.Id + 1 and a.Id <> b.Id";
         using var compiled = CreateAndRunVirtualMachine(sql, sources);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(result, ExpectedPreservedRows(join));
     }
 
@@ -145,7 +145,7 @@ public class PairedInequalityJoinTests : BasicEntityTestBase
             $"select {projection} from #A.Entities() a {join} #B.Entities() b on (a.Id,a.Id+2) overlaps (b.Id,b.Id*2)",
             source
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         object?[][] expected = join switch
         {
             "semi join" =>
@@ -201,7 +201,7 @@ public class PairedInequalityJoinTests : BasicEntityTestBase
         );
         var error = Assert.Throws<System.Exception>(() =>
         {
-            using var result = compiled.Run();
+            using var result = compiled.RunTable();
             _ = result.Count;
         });
         Assert.IsInstanceOfType<Musoq.Runtime.Exceptions.ReversedIntervalException>(error.GetBaseException());
@@ -222,7 +222,7 @@ public class PairedInequalityJoinTests : BasicEntityTestBase
             $"select a.Id,b.Id from #A.Entities() a inner join #B.Entities() b on {condition}",
             source
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertRowsUnordered(result, [1, 1], [2, 1], [2, 2], [3, 2]);
     }
 
@@ -249,7 +249,7 @@ public class PairedInequalityJoinTests : BasicEntityTestBase
             $"select a.Id,b.Id from #A.Entities() a inner join #B.Entities() b on {condition}",
             source
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertRowsUnordered(result, [0, 1], [0, 1], [2, 1], [2, 1], [2, 2]);
     }
 
@@ -259,7 +259,7 @@ public class PairedInequalityJoinTests : BasicEntityTestBase
             sql,
             new Dictionary<string, IEnumerable<BasicEntity>> { ["#A"] = [new BasicEntity { Id = 1 }], ["#B"] = [] }
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(result, expected);
     }
 

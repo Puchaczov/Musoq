@@ -27,7 +27,7 @@ public sealed class OperatorProfileCounterFactsTests
     [TestMethod]
     public void CounterOnlyFacts_ShouldRecognizeNodesAndProbeMatchLoops()
     {
-        var table = new ExecutionVariable("result", typeof(Table));
+        var table = new ExecutionVariable("result", typeof(System.Collections.Generic.List<Musoq.Runtime.Tables.Row>));
         var row = new ExecutionVariable("row", typeof(object));
         var matchesLoop = new ExecutionForEach(
             row,
@@ -63,7 +63,7 @@ public sealed class OperatorProfileCounterFactsTests
             .CreateCounterOutputRowStatements(
                 CreateDescriptor("op4", "AppendExistingRow"),
                 new ExecutionAppendExistingRow(
-                    new ExecutionVariable("result", typeof(Table)),
+                    new ExecutionVariable("result", typeof(System.Collections.Generic.List<Musoq.Runtime.Tables.Row>)),
                     new ExecutionVariable("row", typeof(object))
                 )
             )

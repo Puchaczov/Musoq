@@ -212,7 +212,9 @@ public sealed partial class StructuralInputBindingTests
             NullLogger.Instance
         );
 
-        var table = EvaluationHelper.GetStructuralArgumentDescriptions(schema, "multi", selected: null, context);
+        var table = EvaluationHelper
+            .GetStructuralArgumentDescriptions(schema, "multi", selected: null, context)
+            .ToTestTable();
 
         Assert.AreEqual(2, table.Rows.Count);
         Assert.AreEqual(0, table.Rows[0].ReadValue(0));

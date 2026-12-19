@@ -50,7 +50,7 @@ public sealed class DiagnosticRework081ScriptVariableContractTests : Environment
             + "$durationValue, $nullableValue from #EnvironmentVariables.All()";
         var vm = CreateAndRunVirtualMachine(query, CreateEnvironmentVariableSources());
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual(true, table[0].ReadValue(0));
@@ -96,7 +96,7 @@ public sealed class DiagnosticRework081ScriptVariableContractTests : Environment
             + "select $label, $total, $enabled, $maybe, $absent from #EnvironmentVariables.All()";
         var vm = CreateAndRunVirtualMachine(query, CreateEnvironmentVariableSources());
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("VALUE_2", table[0].ReadValue(0));
@@ -116,7 +116,7 @@ public sealed class DiagnosticRework081ScriptVariableContractTests : Environment
         var provider = new VariableSchemaProvider();
         var vm = CompileWithProvider(query, provider);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("KEY_2", table[0].ReadValue(0));
@@ -132,7 +132,7 @@ public sealed class DiagnosticRework081ScriptVariableContractTests : Environment
             + "select $key, $Key from #VariableRows.Items()";
         var vm = CompileWithProvider(query, new VariableSchemaProvider());
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("lower", table[0].ReadValue(0));
@@ -152,7 +152,9 @@ public sealed class DiagnosticRework081ScriptVariableContractTests : Environment
             "override"
         );
 
-        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var exception = Assert.Throws<QueryExecutionException>(() =>
+            _ = vm.RunTable(TestContext.CancellationToken).Count
+        );
 
         AssertRuntimeEnvelope(
             exception,
@@ -172,7 +174,7 @@ public sealed class DiagnosticRework081ScriptVariableContractTests : Environment
         var provider = new VariableSchemaProvider();
         var vm = CompileWithProvider(query, provider);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("KEY_2", table[0].ReadValue(0));

@@ -233,8 +233,8 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         if (content.Contains(".AddUnchecked(", StringComparison.Ordinal))
             failures.Add($"{fileName}: still routes generated set output through pending-row append");
 
-        if (!content.Contains("__musoqFinalShapeRows.Add(new", StringComparison.Ordinal))
-            failures.Add($"{fileName}: missing final shape set output append");
+        if (!content.Contains("yield return new", StringComparison.Ordinal))
+            failures.Add($"{fileName}: missing streamed set output");
 
         if (
             content.Contains("Union(", StringComparison.Ordinal)

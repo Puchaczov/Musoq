@@ -103,7 +103,7 @@ public sealed class StructuredInputInvalidResourceTests
             using var compiled = build.CompiledQuery!;
             var exception = Assert.ThrowsExactly<QueryExecutionException>(() =>
             {
-                using var table = compiled.Run();
+                using var table = compiled.RunTable();
                 _ = table.Count;
             });
             StringAssert.Contains(exception.ToString(), expectedText, file);
@@ -121,7 +121,7 @@ public sealed class StructuredInputInvalidResourceTests
         {
             var exception = Assert.ThrowsExactly<QueryExecutionException>(() =>
             {
-                using var table = letCompiled.Run();
+                using var table = letCompiled.RunTable();
                 _ = table.Count;
             });
             StringAssert.Contains(exception.ToString(), "MQ7013");
@@ -140,7 +140,7 @@ public sealed class StructuredInputInvalidResourceTests
         );
         var parameterException = Assert.ThrowsExactly<QueryExecutionException>(() =>
         {
-            using var table = parameterCompiled.Run();
+            using var table = parameterCompiled.RunTable();
             _ = table.Count;
         });
         StringAssert.Contains(parameterException.ToString(), "MQ7013");
@@ -159,7 +159,7 @@ public sealed class StructuredInputInvalidResourceTests
         using var compiled = Compile(query, "structured-limit-cte");
         var exception = Assert.ThrowsExactly<QueryExecutionException>(() =>
         {
-            using var table = compiled.Run();
+            using var table = compiled.RunTable();
             _ = table.Count;
         });
 

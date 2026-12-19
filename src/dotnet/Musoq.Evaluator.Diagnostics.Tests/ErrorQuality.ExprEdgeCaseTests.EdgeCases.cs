@@ -179,7 +179,7 @@ public partial class ErrorQualityExprEdgeCaseTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var firstTable = first.Run(TestContext.CancellationToken);
+        using var firstTable = first.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(firstTable, ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(firstTable, ["it's a test"]);
         using var second = Musoq.Converter.InstanceCreator.CompileForExecution(
@@ -189,7 +189,7 @@ public partial class ErrorQualityExprEdgeCaseTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var secondTable = second.Run(TestContext.CancellationToken);
+        using var secondTable = second.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(secondTable, ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(secondTable, ["double 'quotes' inside"]);
     }

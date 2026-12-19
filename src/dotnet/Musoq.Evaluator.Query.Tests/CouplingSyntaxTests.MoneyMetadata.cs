@@ -32,7 +32,7 @@ public partial class CouplingSyntaxTests
             new Dictionary<string, ISchema> { ["test"] = schema, ["#test"] = schema }
         );
         using var compiled = CreateAndRunVirtualMachine(query, schemaProvider: provider);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { 12.5m });
         TableMaterializationTestHelper.AssertColumns(result, ("Value", typeof(decimal)));
     }

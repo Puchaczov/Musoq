@@ -38,7 +38,7 @@ public sealed class DiagnosticRework078TypeAndCastContractTests : GenericEntityT
                 ),
                 [CreateEntity()]
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -104,7 +104,7 @@ public sealed class DiagnosticRework078TypeAndCastContractTests : GenericEntityT
                 ),
                 [CreateEntity()]
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -155,7 +155,7 @@ public sealed class DiagnosticRework078TypeAndCastContractTests : GenericEntityT
                 [new TypeContractEntity { Id = 1 }],
                 [new TypeContractEntity { Id = 2 }]
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -175,7 +175,7 @@ public sealed class DiagnosticRework078TypeAndCastContractTests : GenericEntityT
                 "select e.Id from #schema.first() e where e.DateValue = '2024-06-15T13:45:30'",
                 [CreateEntity()]
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [7]);
@@ -250,7 +250,7 @@ public sealed class DiagnosticRework078TypeAndCastContractTests : GenericEntityT
         var exception = Assert.Throws<QueryExecutionException>(() =>
         {
             var vm = CreateAndRunVirtualMachine(query, [CreateEntity()]);
-            _ = vm.Run().Count;
+            _ = vm.RunTable().Count;
         });
 
         AssertRuntimeError(exception, DiagnosticCode.MQ9002_InternalExecutionError);

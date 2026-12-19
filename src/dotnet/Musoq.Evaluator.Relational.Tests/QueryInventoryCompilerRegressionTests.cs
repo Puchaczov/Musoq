@@ -17,7 +17,7 @@ public sealed partial class QueryInventoryCompilerRegressionTests : BasicEntityT
         const string query = "SELECT DISTINCT v.* FROM values {(Id: 1)} v";
 
         using var compiled = Compile(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Id", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, [1]);
@@ -29,7 +29,7 @@ public sealed partial class QueryInventoryCompilerRegressionTests : BasicEntityT
         const string query = "SELECT DISTINCT v.Id FROM values {(Id: 1)} v";
 
         using var compiled = Compile(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Id", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, [1]);
@@ -47,7 +47,7 @@ public sealed partial class QueryInventoryCompilerRegressionTests : BasicEntityT
             """;
 
         using var compiled = Compile(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Name", typeof(string)), ("Matches", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, ["a", 1L]);
@@ -67,7 +67,7 @@ public sealed partial class QueryInventoryCompilerRegressionTests : BasicEntityT
             """;
 
         using var compiled = Compile(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Name", typeof(string)), ("Matches", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, ["a", 1L]);
@@ -84,7 +84,7 @@ public sealed partial class QueryInventoryCompilerRegressionTests : BasicEntityT
             """;
 
         using var compiled = Compile(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, ["child1"], ["child2"]);
@@ -101,7 +101,7 @@ public sealed partial class QueryInventoryCompilerRegressionTests : BasicEntityT
             """;
 
         using var compiled = Compile(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, ["child1"], ["child2"]);
@@ -119,7 +119,7 @@ public sealed partial class QueryInventoryCompilerRegressionTests : BasicEntityT
             """;
 
         using var compiled = Compile(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Value", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, [0], [1], [2], [0], [1], [2]);
@@ -137,7 +137,7 @@ public sealed partial class QueryInventoryCompilerRegressionTests : BasicEntityT
             """;
 
         using var compiled = Compile(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Value", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, [0], [1], [2], [0], [1], [2]);

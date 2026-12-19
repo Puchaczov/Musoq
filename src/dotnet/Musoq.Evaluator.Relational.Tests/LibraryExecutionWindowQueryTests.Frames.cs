@@ -18,7 +18,7 @@ public sealed partial class LibraryExecutionWindowQueryTests
             """;
         NumericRow<int>[] input = [new(1, 2), new(2, null)];
         using var compiled = CreateAndRunVirtualMachine(query, input);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(
@@ -47,7 +47,7 @@ public sealed partial class LibraryExecutionWindowQueryTests
             """;
         NumericRow<int>[] input = [new(1, 1), new(2, 2), new(3, 2)];
         using var compiled = CreateAndRunVirtualMachine(query, input);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(

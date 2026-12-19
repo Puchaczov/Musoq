@@ -13,7 +13,7 @@ public class ArithmeticUnformattedTests : BasicEntityTestBase
     {
         var sql = $"select {expression} as N from values {{ (A:2) }} s";
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [1]);
     }

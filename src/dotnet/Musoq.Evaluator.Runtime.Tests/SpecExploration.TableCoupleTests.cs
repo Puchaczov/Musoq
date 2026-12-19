@@ -28,7 +28,7 @@ public partial class SpecExplorationTableCoupleTests : UnknownQueryTestsBase
         item2.Name = "Bob";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice"], ["Bob"]);
@@ -59,7 +59,7 @@ public partial class SpecExplorationTableCoupleTests : UnknownQueryTestsBase
         item3.Population = 10m;
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2, item3]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -97,7 +97,7 @@ public partial class SpecExplorationTableCoupleTests : UnknownQueryTestsBase
         item3.Name = "Higher";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2, item3]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int?)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [15, "High"], [25, "Higher"]);
@@ -121,7 +121,7 @@ public partial class SpecExplorationTableCoupleTests : UnknownQueryTestsBase
         item.Col3 = 3.14m;
 
         var vm = CreateAndRunVirtualMachine(query, [item]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -150,7 +150,7 @@ public partial class SpecExplorationTableCoupleTests : UnknownQueryTestsBase
         item.IsActive = true;
 
         var vm = CreateAndRunVirtualMachine(query, [item]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -186,7 +186,7 @@ public partial class SpecExplorationTableCoupleTests : UnknownQueryTestsBase
         item3.Amount = 50m;
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2, item3]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Product", typeof(string)), ("Total", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Widget", 300m], ["Gizmo", 50m]);
@@ -209,7 +209,7 @@ public partial class SpecExplorationTableCoupleTests : UnknownQueryTestsBase
         item.Col1 = "value";
 
         var vm = CreateAndRunVirtualMachine(query, [item]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Col1", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["value"]);
@@ -229,7 +229,7 @@ public partial class SpecExplorationTableCoupleTests : UnknownQueryTestsBase
         item.Value = 42;
 
         var vm = CreateAndRunVirtualMachine(query, [item]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [42]);
@@ -247,7 +247,7 @@ public partial class SpecExplorationTableCoupleTests : UnknownQueryTestsBase
         item.Active = true;
 
         var vm = CreateAndRunVirtualMachine(query, [item]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Active", typeof(bool?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [true]);
@@ -265,7 +265,7 @@ public partial class SpecExplorationTableCoupleTests : UnknownQueryTestsBase
         item.Price = 99.99m;
 
         var vm = CreateAndRunVirtualMachine(query, [item]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Price", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [99.99m]);

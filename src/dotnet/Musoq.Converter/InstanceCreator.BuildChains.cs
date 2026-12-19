@@ -9,7 +9,7 @@ namespace Musoq.Converter;
 
 public static partial class InstanceCreator
 {
-    private static ITableRunnable CreateRunnableForDebug(BuildItems items, Func<Assembly> loadAssembly)
+    private static IRowRunnable CreateRunnableForDebug(BuildItems items, Func<Assembly> loadAssembly)
     {
         return CreateRunnable(items, loadAssembly);
     }

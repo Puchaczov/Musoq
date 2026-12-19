@@ -24,7 +24,7 @@ public partial class ParallelismOutputRowsTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", entities } };
 
         var vm = CreateVirtualMachineWithOptions(query, sources, new CompilationOptions(ParallelizationMode.Full));
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(cities.Length, table.Count, $"Expected {cities.Length} groups but got {table.Count}");
 
@@ -55,7 +55,7 @@ public partial class ParallelismOutputRowsTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", entities } };
 
         var vm = CreateVirtualMachineWithOptions(query, sources, new CompilationOptions(ParallelizationMode.None));
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(cities.Length, table.Count, $"Expected {cities.Length} groups but got {table.Count}");
 
@@ -98,8 +98,8 @@ public partial class ParallelismOutputRowsTests
             new CompilationOptions(ParallelizationMode.None)
         );
 
-        var tableParallel = vmParallel.Run();
-        var tableNonParallel = vmNonParallel.Run();
+        var tableParallel = vmParallel.RunTable();
+        var tableNonParallel = vmNonParallel.RunTable();
 
         Assert.AreEqual(
             tableNonParallel.Count,

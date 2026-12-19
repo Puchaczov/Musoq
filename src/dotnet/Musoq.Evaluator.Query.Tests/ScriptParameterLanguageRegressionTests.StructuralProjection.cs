@@ -26,7 +26,7 @@ public partial class ScriptParameterLanguageRegressionTests
             TestContext.CancellationToken
         );
 
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, result.Count);
         var projected = NativeStructuralProjectionAssertions.Read(
@@ -57,7 +57,7 @@ public partial class ScriptParameterLanguageRegressionTests
             TestContext.CancellationToken
         );
 
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, result.Count);
         var projected = NativeStructuralProjectionAssertions
@@ -84,7 +84,7 @@ public partial class ScriptParameterLanguageRegressionTests
             TestContext.CancellationToken
         );
 
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, result.Count);
         Assert.IsNull(result[0].ReadValue(0));
@@ -111,7 +111,7 @@ public partial class ScriptParameterLanguageRegressionTests
             ])
         );
 
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(
@@ -145,7 +145,7 @@ public partial class ScriptParameterLanguageRegressionTests
             TestContext.CancellationToken
         );
 
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(
@@ -189,7 +189,7 @@ public partial class ScriptParameterLanguageRegressionTests
         var defaultItems = StructuralItems(contract.DefaultValue);
         Assert.AreEqual(41, defaultItems[0].Fields["Id"].Scalar);
         Assert.AreEqual(42, defaultItems[1].Fields["Id"].Scalar);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, result.Count);
         var items = NativeStructuralProjectionAssertions
             .Read(result[0].ReadValue(0), contract.StructuralType!)
@@ -240,7 +240,7 @@ public partial class ScriptParameterLanguageRegressionTests
             )
         );
 
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         var projected = NativeStructuralProjectionAssertions.Read(

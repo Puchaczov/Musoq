@@ -197,7 +197,7 @@ public partial class InvalidQueryOutputTypeTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("test", table[0].ReadValue(0));
@@ -210,7 +210,7 @@ public partial class InvalidQueryOutputTypeTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("Jan", 100.5m)] } };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(100.5m, table[0].ReadValue(0));
@@ -224,7 +224,7 @@ public partial class InvalidQueryOutputTypeTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity(now)] } };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(now, table[0].ReadValue(0));

@@ -526,7 +526,7 @@ public sealed class DataSourceLifecycleDiagnosticTests
     private static void Materialize(FaultProvider provider)
     {
         using var compiled = provider.CompiledQuery!;
-        _ = TableMaterializationTestHelper.Materialize(compiled.Run());
+        _ = TableMaterializationTestHelper.Materialize(compiled.RunTable());
     }
 
     private static void AssertLifecycleEnvelope(

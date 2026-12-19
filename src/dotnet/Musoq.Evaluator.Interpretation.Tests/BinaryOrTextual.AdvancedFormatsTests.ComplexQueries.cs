@@ -56,7 +56,7 @@ public partial class BinaryOrTextualAdvancedFormatsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -118,7 +118,7 @@ public partial class BinaryOrTextualAdvancedFormatsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Category", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1], [2], [3]);
@@ -185,7 +185,7 @@ public partial class BinaryOrTextualAdvancedFormatsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

@@ -102,7 +102,7 @@ public sealed partial class ExecutionCSharpRenderer
     {
         var parameters = new List<ParameterSyntax>
         {
-            CreateParameter(parallelProject.AppendRow.Table.Name, CreateTypeSyntax(typeof(Table))),
+            CreateParameter(parallelProject.AppendRow.Table.Name, CreateTypeSyntax(typeof(List<Row>))),
             CreateParameter(rowsParameterName, CreateParallelFilterProjectRowsParameterType(parallelProject)),
             CreateParameter("token", CreateTypeSyntax(typeof(CancellationToken))),
         };

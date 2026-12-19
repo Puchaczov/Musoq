@@ -12,7 +12,7 @@ public partial class TypoAndUxDiagnosticProbeTests
     public void WhenUsingAsForTableAlias_ShouldWork()
     {
         var vm = CompileQuery("SELECT a.Name FROM #test.people() AS a");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice"], ["Bob"], ["Charlie"], ["Diana"], ["Eve"]);
@@ -22,7 +22,7 @@ public partial class TypoAndUxDiagnosticProbeTests
     public void WhenReferencingAliasBeforeIsDefined_ShouldResolveAlias()
     {
         var vm = CompileQuery("SELECT p.Name FROM #test.people() p");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice"], ["Bob"], ["Charlie"], ["Diana"], ["Eve"]);
@@ -80,7 +80,7 @@ public partial class TypoAndUxDiagnosticProbeTests
     public void WhenUsingNotEqualsFromCSharp_ShouldReturnNonMatchingRows()
     {
         var vm = CompileQuery("SELECT Name FROM #test.people() WHERE Age != 25");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Bob"], ["Charlie"], ["Diana"], ["Eve"]);
@@ -105,7 +105,7 @@ public partial class TypoAndUxDiagnosticProbeTests
     public void WhenUsingSemicolonAtEnd_ShouldReturnRows()
     {
         var vm = CompileQuery("SELECT Name FROM #test.people();");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice"], ["Bob"], ["Charlie"], ["Diana"], ["Eve"]);

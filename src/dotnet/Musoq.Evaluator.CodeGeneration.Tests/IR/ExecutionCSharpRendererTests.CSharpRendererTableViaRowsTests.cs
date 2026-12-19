@@ -10,6 +10,27 @@ namespace Musoq.Evaluator.Tests.IR;
 public sealed partial class ExecutionCSharpRendererTests
 {
     [TestMethod]
+    public void ContextualProjectionExposesGeneratedRowsAndSchemaDirectly()
+    {
+        using var workspace = new AdhocWorkspace();
+        var context = new RenderContext(
+            SyntaxGenerator.GetGenerator(workspace, LanguageNames.CSharp),
+            new RenderContextOptions(AssemblyName: "Query.Compiled_Test", ResultMode: QueryResultMode.Rows)
+        );
+        var renderer = new CSharpRenderer(context);
+        var outcome = renderer.TryRenderExecutionQueryMethod(CreatePlan(), "compiled");
+        Assert.IsTrue(outcome.IsSupported, outcome.UnsupportedReason);
+        context.AddClassMember(outcome.Method!.Value.MethodDeclaration);
+        var code = renderer.RenderCompilationUnit("compiled").NormalizeWhitespace().ToFullString();
+
+        Assert.Contains("IRowRunnable", code);
+        Assert.Contains("new ResultColumns(__columns_", code);
+        Assert.Contains("IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)", code);
+        Assert.Contains("return ComputeRows_compiled_0(queryContext.Provider!", code);
+        Assert.DoesNotContain("private Table ComputeTable_", code);
+    }
+
+    [TestMethod]
     public void WhenRenderingDefaultTable_ForSimpleProjection_ShouldEmitDirectRowsWithoutComputeTable()
     {
         using var workspace = new AdhocWorkspace();
@@ -20,7 +41,7 @@ public sealed partial class ExecutionCSharpRendererTests
         var outcome = renderer.TryRenderExecutionQueryMethod(CreatePlan(), "compiled");
         Assert.IsTrue(outcome.IsSupported, outcome.UnsupportedReason);
         var method = outcome.Method!.Value;
-        Assert.AreEqual(FinalResultSinkKind.TableRowsMaterialized, method.Metadata.FinalResultSinkKind);
+        Assert.AreEqual(FinalResultSinkKind.RowEnumerable, method.Metadata.FinalResultSinkKind);
         Assert.AreEqual(QueryResultRowPathKind.DirectRows, method.Metadata.RowPathKind);
         Assert.IsFalse(method.Metadata.RequiresComputeTableMethod);
         Assert.AreEqual(FinalProjectionSinkRejectionKind.None, method.Metadata.FinalSinkRejectionKind);
@@ -29,16 +50,14 @@ public sealed partial class ExecutionCSharpRendererTests
         var code = renderer.RenderCompilationUnit("compiled").NormalizeWhitespace().ToFullString();
 
         StringAssert.Contains(code, "using Musoq.Runtime;");
-        StringAssert.Contains(code, "public Table Run(CancellationToken token)");
-        StringAssert.Contains(code, "return QueryRows.DeferredTable<ResultRow0>");
-        StringAssert.Contains(code, "QueryRows.DeferredTable<ResultRow0>(\"result\", __columns_");
+        StringAssert.Contains(code, "public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)");
+        Assert.DoesNotContain("QueryRows.DeferredTable", code);
+        StringAssert.Contains(code, "new ResultColumns(__columns_");
         StringAssert.Contains(code, "private IEnumerable<ResultRow0> ComputeRows_compiled_0(");
-        StringAssert.Contains(code, "return new QueryTableEnumerable<ResultRow0>(");
+        StringAssert.Contains(code, "return new QueryEnumerable<ResultRow0>(");
         StringAssert.Contains(code, "TableProjectionRows.ProjectRowsSerial<");
         StringAssert.Contains(code, "new ResultRow0(p.Name)");
-        Assert.IsFalse(
-            code.Contains("QueryRows.DeferredTable<ResultRow0>(\"result\", new Column[]", StringComparison.Ordinal)
-        );
+        Assert.IsFalse(code.Contains("new ResultColumns(new Column[]", StringComparison.Ordinal));
         Assert.IsFalse(code.Contains("private sealed class ResultShape0 : Row", StringComparison.Ordinal));
         StringAssert.Contains(code, "onCompleted: () =>");
         Assert.IsFalse(
@@ -64,8 +83,8 @@ public sealed partial class ExecutionCSharpRendererTests
             generator,
             new RenderContextOptions(
                 AssemblyName: "Query.Compiled_Test",
-                ResultMode: QueryResultMode.TableViaRows,
-                FinalResultSinkKind: FinalResultSinkKind.TableRowsMaterialized
+                ResultMode: QueryResultMode.Rows,
+                FinalResultSinkKind: FinalResultSinkKind.RowEnumerable
             )
         );
         var renderer = new CSharpRenderer(context);
@@ -73,23 +92,21 @@ public sealed partial class ExecutionCSharpRendererTests
         var outcome = renderer.TryRenderExecutionQueryMethod(CreatePlan(), "compiled");
         Assert.IsTrue(outcome.IsSupported, outcome.UnsupportedReason);
         var method = outcome.Method!.Value;
-        Assert.AreEqual(FinalResultSinkKind.TableRowsMaterialized, method.Metadata.FinalResultSinkKind);
+        Assert.AreEqual(FinalResultSinkKind.RowEnumerable, method.Metadata.FinalResultSinkKind);
         Assert.AreEqual(QueryResultRowPathKind.DirectRows, method.Metadata.RowPathKind);
         Assert.IsFalse(method.Metadata.RequiresComputeTableMethod);
         context.AddClassMember(method.MethodDeclaration);
         var code = renderer.RenderCompilationUnit("compiled").NormalizeWhitespace().ToFullString();
 
         StringAssert.Contains(code, "using Musoq.Runtime;");
-        StringAssert.Contains(code, "public Table Run(CancellationToken token)");
-        StringAssert.Contains(code, "return QueryRows.DeferredTable<ResultRow0>");
-        StringAssert.Contains(code, "QueryRows.DeferredTable<ResultRow0>(\"result\", __columns_");
+        StringAssert.Contains(code, "public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)");
+        Assert.DoesNotContain("QueryRows.DeferredTable", code);
+        StringAssert.Contains(code, "new ResultColumns(__columns_");
         StringAssert.Contains(code, "private IEnumerable<ResultRow0> ComputeRows_compiled_0(");
-        StringAssert.Contains(code, "return new QueryTableEnumerable<ResultRow0>(");
+        StringAssert.Contains(code, "return new QueryEnumerable<ResultRow0>(");
         StringAssert.Contains(code, "TableProjectionRows.ProjectRowsSerial<");
         StringAssert.Contains(code, "new ResultRow0(p.Name)");
-        Assert.IsFalse(
-            code.Contains("QueryRows.DeferredTable<ResultRow0>(\"result\", new Column[]", StringComparison.Ordinal)
-        );
+        Assert.IsFalse(code.Contains("new ResultColumns(new Column[]", StringComparison.Ordinal));
         Assert.IsFalse(
             code.Contains("private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(", StringComparison.Ordinal)
         );
@@ -115,7 +132,7 @@ public sealed partial class ExecutionCSharpRendererTests
         var outcome = renderer.TryRenderExecutionQueryMethod(CreatePostOperationMetadataPlan(), "compiled");
         Assert.IsTrue(outcome.IsSupported, outcome.UnsupportedReason);
         var method = outcome.Method!.Value;
-        Assert.AreEqual(FinalResultSinkKind.TableRowsMaterialized, method.Metadata.FinalResultSinkKind);
+        Assert.AreEqual(FinalResultSinkKind.RowEnumerable, method.Metadata.FinalResultSinkKind);
         Assert.AreEqual(QueryResultRowPathKind.DirectRows, method.Metadata.RowPathKind);
         Assert.IsFalse(method.Metadata.RequiresComputeTableMethod);
         Assert.AreEqual(FinalProjectionSinkRejectionKind.None, method.Metadata.FinalSinkRejectionKind);
@@ -125,9 +142,8 @@ public sealed partial class ExecutionCSharpRendererTests
 
         StringAssert.Contains(code, "private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(");
         StringAssert.Contains(code, "private IEnumerable<ResultRow0> ComputeRows_compiled_0(");
-        StringAssert.Contains(code, "var __musoqFinalShapeRows = new List<ResultShape0>();");
-        StringAssert.Contains(code, "__musoqFinalShapeRows.Add(");
-        StringAssert.Contains(code, "return __musoqFinalShapeRows;");
+        Assert.DoesNotContain("__musoqFinalShapeRows", code);
+        StringAssert.Contains(code, "yield return ");
         Assert.IsFalse(code.Contains("private Table ComputeTable_compiled_0(", StringComparison.Ordinal));
         Assert.IsFalse(code.Contains("QueryRows.FromTable<ResultRow0>", StringComparison.Ordinal));
     }
@@ -155,7 +171,7 @@ public sealed partial class ExecutionCSharpRendererTests
         StringAssert.Contains(code, "EvaluationHelper.GetParallelProjectionRowsOrEmpty<");
         StringAssert.Contains(code, "QueryRows.FromRowShards(EvaluationHelper.ProjectRowsParallel<");
         Assert.IsFalse(code.Contains("TableProjectionRows.ProjectRowsSerial<", StringComparison.Ordinal));
-        StringAssert.Contains(code, "return new QueryTableEnumerable<ResultRow0>(");
+        StringAssert.Contains(code, "return new QueryEnumerable<ResultRow0>(");
         Assert.IsFalse(
             code.Contains("private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(", StringComparison.Ordinal)
         );

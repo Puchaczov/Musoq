@@ -26,7 +26,7 @@ public sealed class IntermediateProducerIdentityTests
         var sql =
             $"with {name} as (select {projection} as V from values {{ (Dummy: 'x') }} {first} cross apply Split('x', ',') {second}{extra}) select z.V from {name} z";
         using var query = Compile(sql);
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["x"]);
     }
 
@@ -46,7 +46,7 @@ public sealed class IntermediateProducerIdentityTests
     public void IndependentProducerScopes_ShouldKeepLegalCteNames(string sql)
     {
         using var query = Compile(sql);
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["x"]);
     }
 
@@ -57,7 +57,7 @@ public sealed class IntermediateProducerIdentityTests
     {
         var sql = InterpretedSql(byteArrayCte);
         using var query = Compile(sql, byteArrayCte);
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)1]);
     }
 
@@ -72,7 +72,7 @@ public sealed class IntermediateProducerIdentityTests
     public void CollidingNames_ShouldKeepTypedExecutionWithoutBoxing()
     {
         using var query = Compile(InterpretedSql(false));
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)1]);
         Assert.IsFalse(
             GeneratedExecutionIlInspection

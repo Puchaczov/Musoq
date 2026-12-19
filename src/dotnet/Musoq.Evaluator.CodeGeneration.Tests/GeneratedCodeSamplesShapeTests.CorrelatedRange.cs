@@ -31,7 +31,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     public void CorrelatedCompositeRangeSample_WhenCompiledForExecution_ShouldRun()
     {
         using var query = CompileSampleForExecution(CorrelatedCompositeRangeMarkSampleFileName);
-        using var table = query.Run();
+        using var table = query.RunTable();
 
         Assert.AreEqual(0, table.Count, "The sample fixture has no outer rows; force deferred execution.");
     }

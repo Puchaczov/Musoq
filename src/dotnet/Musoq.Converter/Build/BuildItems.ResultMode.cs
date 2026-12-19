@@ -7,7 +7,7 @@ public partial class BuildItems
 {
     public QueryResultMode QueryResultMode
     {
-        get => GetValueOrDefault(BuildItemKeys.QueryResultMode, QueryResultMode.Table);
+        get => GetValueOrDefault(BuildItemKeys.QueryResultMode, QueryResultMode.Rows);
         set => SetRequired(BuildItemKeys.QueryResultMode, value);
     }
 

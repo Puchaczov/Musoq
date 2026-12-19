@@ -190,7 +190,7 @@ internal static class BrcExperiment
         var provider = new BrcSchemaProvider(source);
         var options = new CompilationOptions(mode);
 
-        var query = InstanceCreator.CompileForExecution(
+        using var query = InstanceCreator.CompileForExecution(
             Query,
             Guid.NewGuid().ToString(),
             provider,
@@ -202,10 +202,10 @@ internal static class BrcExperiment
         // (single source enumeration), so we measure the cold run directly. The query
         // is recompiled per run, so compilation cost is excluded by timing only Run().
         var sw = Stopwatch.StartNew();
-        var result = query.Run();
+        var resultCount = query.Run().Count();
         sw.Stop();
 
-        Report(scale, mode, sw.Elapsed.TotalMilliseconds, result.Count);
+        Report(scale, mode, sw.Elapsed.TotalMilliseconds, resultCount);
     }
 
     private static void RunStreaming(long scale, string[] stations, ParallelizationMode mode)
@@ -214,7 +214,7 @@ internal static class BrcExperiment
         var provider = new BrcSchemaProvider(source);
         var options = new CompilationOptions(mode);
 
-        var query = InstanceCreator.CompileForExecution(
+        using var query = InstanceCreator.CompileForExecution(
             Query,
             Guid.NewGuid().ToString(),
             provider,
@@ -223,10 +223,10 @@ internal static class BrcExperiment
         );
 
         var sw = Stopwatch.StartNew();
-        var result = query.Run();
+        var resultCount = query.Run().Count();
         sw.Stop();
 
-        Report(scale, mode, sw.Elapsed.TotalMilliseconds, result.Count);
+        Report(scale, mode, sw.Elapsed.TotalMilliseconds, resultCount);
     }
 
     private static void Report(long scale, ParallelizationMode mode, double ms, int groups)

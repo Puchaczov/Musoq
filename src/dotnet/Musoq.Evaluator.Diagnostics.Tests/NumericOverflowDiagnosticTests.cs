@@ -161,7 +161,7 @@ public sealed class NumericOverflowDiagnosticTests : BasicEntityTestBase
             ["#A"] = [new BasicEntity("A") { Id = 1 }, new BasicEntity("B") { Id = 2 }],
         };
         using var query = CreateAndRunVirtualMachine("select Sum(e.Id) as S from #A.Entities() e", sources);
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
         var boxedMethods = GeneratedExecutionIlInspection
             .GetGeneratedComputeMethods(query)
             .Where(GeneratedExecutionIlInspection.ContainsBoxOpcode)

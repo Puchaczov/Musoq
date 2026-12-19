@@ -36,7 +36,7 @@ public sealed class ColumnInstanceMethodDiagnosticTests : BasicEntityTestBase
     public void VisibleSourceAlias_ShouldContinueToResolveRegisteredMethods(string query)
     {
         using var compiled = CreateAndRunVirtualMachine(query, Sources());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(7m, result[0].ReadValues()[0]);
     }
 
@@ -44,7 +44,7 @@ public sealed class ColumnInstanceMethodDiagnosticTests : BasicEntityTestBase
     public void ObjectColumnProperty_ShouldContinueToSupportNavigation()
     {
         using var compiled = CreateAndRunVirtualMachine("select Self.Name as Name from #A.Entities()", Sources());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual("Alice", result[0].ReadValues()[0]);
     }
 

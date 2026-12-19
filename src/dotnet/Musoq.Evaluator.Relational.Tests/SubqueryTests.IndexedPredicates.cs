@@ -19,7 +19,7 @@ public partial class SubqueryTests
     public void QuantifiedFilterShouldCompareTheIndexedValueOnEitherSide(string sql)
     {
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource(new BasicEntity("Ada")));
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1]);
     }
 
@@ -31,7 +31,7 @@ public partial class SubqueryTests
         var sql =
             $"select 1 from #A.Entities() o where Dictionary['Z'] not in (select i.S from values {{(S:'X')}} i{innerFilter})";
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource(new BasicEntity("Ada")));
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
             includesRow

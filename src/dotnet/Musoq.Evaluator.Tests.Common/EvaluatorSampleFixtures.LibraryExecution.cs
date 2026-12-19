@@ -11,9 +11,7 @@ internal static partial class EvaluatorSampleFixtures
             {
                 Name = "K45_TypedTextSwitchResult",
                 FileName = "K45_TypedTextSwitchResult.cs",
-                CompilationOptions = new CompilationOptions(
-                    usePrimitiveTypeValidation: false
-                ).WithTableResultMaterialization(),
+                CompilationOptions = new CompilationOptions(usePrimitiveTypeValidation: false),
                 Category = "LibraryExecution",
                 Format = GeneratedCodeSampleFormat.GeneratedCodeOnly,
                 Query =
@@ -456,9 +454,7 @@ internal static partial class EvaluatorSampleFixtures
                 Category = "LibraryExecution",
                 Format = GeneratedCodeSampleFormat.GeneratedCodeOnly,
                 Query = LibraryExecutionProviderQueryTestsFixtures.PartialPayloadQuery,
-                CompilationOptions = new CompilationOptions(
-                    usePrimitiveTypeValidation: false
-                ).WithTableResultMaterialization(),
+                CompilationOptions = new CompilationOptions(usePrimitiveTypeValidation: false),
                 CreateSchemaProvider = static () =>
                     LibraryExecutionFixture.CreateProvider<LibraryExecutionProviderQueryTestsFixtures.PartialBytes>([
                         new(1, [42, 0, 0, 0, 7]),

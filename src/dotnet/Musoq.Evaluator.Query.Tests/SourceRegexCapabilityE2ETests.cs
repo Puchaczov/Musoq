@@ -152,7 +152,7 @@ public sealed class SourceRegexCapabilityE2ETests : BasicEntityTestBase
             "select a.Id, b.Id from #sp.items() a inner join #other.items() b on a.Id = b.Id where a.Name rlike b.Category order by a.Id";
         var provider = Provider();
         using var compiled = CreateAndRunVirtualMachine(query, schemaProvider: provider);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(result, [1, 1], [3, 3]);
         Assert.IsTrue(provider.Recorder.Requests.All(request => request.Predicate == null));
     }
@@ -171,12 +171,12 @@ public sealed class SourceRegexCapabilityE2ETests : BasicEntityTestBase
                 schemaProvider: new RegexPlanningSchemaProvider(Rows()) { RejectAll = true }
             );
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("tr-TR");
-            using (var result = pushed.Run(TestContext.CancellationToken))
+            using (var result = pushed.RunTable(TestContext.CancellationToken))
                 TableMaterializationTestHelper.AssertRowsInOrder(result, [9], [10]);
-            using (var result = baseline.Run(TestContext.CancellationToken))
+            using (var result = baseline.RunTable(TestContext.CancellationToken))
                 TableMaterializationTestHelper.AssertRowsInOrder(result, [9], [10]);
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
-            using (var result = pushed.Run(TestContext.CancellationToken))
+            using (var result = pushed.RunTable(TestContext.CancellationToken))
                 TableMaterializationTestHelper.AssertRowsInOrder(result, [9], [11], [12]);
         }
         finally
@@ -221,7 +221,7 @@ public sealed class SourceRegexCapabilityE2ETests : BasicEntityTestBase
         );
         var failure = Assert.Throws<QueryExecutionException>(() =>
         {
-            using var result = compiled.Run(TestContext.CancellationToken);
+            using var result = compiled.RunTable(TestContext.CancellationToken);
             _ = result.Count;
         });
         Assert.AreEqual(
@@ -355,7 +355,7 @@ public sealed class SourceRegexCapabilityE2ETests : BasicEntityTestBase
     private void AssertRows(string query, RegexPlanningSchemaProvider provider, int[] expected)
     {
         using var compiled = CreateAndRunVirtualMachine(query, schemaProvider: provider);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(result, expected.Select(id => new object?[] { id }).ToArray());
     }
 

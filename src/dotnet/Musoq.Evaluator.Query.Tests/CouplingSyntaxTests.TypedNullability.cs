@@ -28,7 +28,7 @@ public partial class CouplingSyntaxTests
             ["#test"] = entities,
         };
         using var compiled = CreateAndRunVirtualMachine(query, sources);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             result,
             ("City", typeof(string)),
@@ -54,7 +54,7 @@ public partial class CouplingSyntaxTests
             ["#test"] = entities,
         };
         using var compiled = CreateAndRunVirtualMachine(query, sources);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { 7, "Ada" });
         TableMaterializationTestHelper.AssertColumns(result, ("Id", typeof(int)), ("Name", typeof(string)));
     }
@@ -70,7 +70,7 @@ public partial class CouplingSyntaxTests
             ["#test"] = new[] { new BasicEntity { Id = 7 } },
         };
         using var compiled = CreateAndRunVirtualMachine(query, rows);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { 7 });
         TableMaterializationTestHelper.AssertColumns(result, ("Id", typeof(int)));
     }
@@ -100,7 +100,7 @@ public partial class CouplingSyntaxTests
             ["#test"] = entities,
         };
         using var compiled = CreateAndRunVirtualMachine(query, sources);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { name, id });
         TableMaterializationTestHelper.AssertColumns(result, ("Name", typeof(string)), ("Id", typeof(int)));
     }

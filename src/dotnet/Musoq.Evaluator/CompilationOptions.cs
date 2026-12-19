@@ -39,9 +39,6 @@ namespace Musoq.Evaluator;
 /// <param name="maxDegreeOfParallelismOverride">
 ///     Overrides the generated execution max degree of parallelism. Defaults to null, which uses the current machine.
 /// </param>
-/// <param name="forceTableResultMaterialization">
-///     Whether table-mode query results should be materialized before Run returns. Defaults to false.
-/// </param>
 public partial class CompilationOptions(
     ParallelizationMode? parallelizationMode = ParallelizationMode.Full,
     bool useHashJoin = true,
@@ -53,8 +50,7 @@ public partial class CompilationOptions(
     bool useCteSidecarIndexes = true,
     ISourceRuntimeSettingsResolver? sourceRuntimeSettingsResolver = null,
     QueryInstrumentationMode instrumentationMode = QueryInstrumentationMode.Disabled,
-    int? maxDegreeOfParallelismOverride = null,
-    bool forceTableResultMaterialization = false
+    int? maxDegreeOfParallelismOverride = null
 )
 {
     /// <summary>
@@ -129,11 +125,6 @@ public partial class CompilationOptions(
         };
 
     /// <summary>
-    ///     Gets a value indicating whether table-mode query results should be materialized before Run returns.
-    /// </summary>
-    public bool ForceTableResultMaterialization { get; } = forceTableResultMaterialization;
-
-    /// <summary>
     ///     Gets a value indicating whether stable loop-invariant scalar expressions should be
     ///     hoisted into eager locals in serial execution loops. This independent switch is
     ///     enabled by default after qualification; callers can opt out explicitly with
@@ -157,9 +148,6 @@ public partial class CompilationOptions(
 
     public CompilationOptions WithInstrumentationMode(QueryInstrumentationMode mode) =>
         Clone(instrumentationMode: mode);
-
-    public CompilationOptions WithTableResultMaterialization(bool force = true) =>
-        Clone(forceTableResultMaterialization: force);
 
     /// <summary>
     ///     Enables or disables stability-aware loop-invariant code motion without changing
@@ -188,7 +176,6 @@ public partial class CompilationOptions(
 
     private CompilationOptions Clone(
         QueryInstrumentationMode? instrumentationMode = null,
-        bool? forceTableResultMaterialization = null,
         bool? loopInvariantCodeMotion = null,
         bool? stabilityAwareScalarReuse = null,
         RecursiveCteExecutionLimits? recursiveCteLimits = null,
@@ -208,8 +195,7 @@ public partial class CompilationOptions(
             UseCteSidecarIndexes,
             SourceRuntimeSettingsResolver,
             instrumentationMode ?? InstrumentationMode,
-            MaxDegreeOfParallelismOverride,
-            forceTableResultMaterialization ?? ForceTableResultMaterialization
+            MaxDegreeOfParallelismOverride
         )
         {
             UseLoopInvariantCodeMotion = loopInvariantCodeMotion ?? UseLoopInvariantCodeMotion,

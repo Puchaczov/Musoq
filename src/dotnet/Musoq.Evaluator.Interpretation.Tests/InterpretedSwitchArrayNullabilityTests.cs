@@ -103,7 +103,7 @@ public sealed class InterpretedSwitchArrayNullabilityTests
     public void ConditionalLeaf_ShouldKeepNullableByteShape(string sql, byte?[] expected)
     {
         using var query = Compile(sql);
-        using var table = query.Run();
+        using var table = query.RunTable();
         Assert.AreEqual(typeof(byte?), table.Columns.First().ColumnType);
         CollectionAssert.AreEqual(expected, table.Select(row => row.GetValue<byte?>(0)).ToArray());
     }
@@ -137,7 +137,7 @@ public sealed class InterpretedSwitchArrayNullabilityTests
             + ") "
             + final;
         using var query = Compile(sql, complex);
-        using var table = query.Run();
+        using var table = query.RunTable();
         Assert.AreEqual(typeof(byte?), table.Columns.First().ColumnType);
         TableMaterializationTestHelper.AssertRowsInOrder(table, new object?[] { present ? (byte?)73 : null });
     }
@@ -154,7 +154,7 @@ public sealed class InterpretedSwitchArrayNullabilityTests
         var source = string.Format(System.Globalization.CultureInfo.InvariantCulture, Source, "0700");
         var sql = Schemas + string.Format(System.Globalization.CultureInfo.InvariantCulture, template, source);
         using var query = Compile(sql, true);
-        using var table = query.Run();
+        using var table = query.RunTable();
         Assert.AreEqual(typeof(byte?), table.Columns.First().ColumnType);
         TableMaterializationTestHelper.AssertRowsInOrder(table, new object?[] { null });
     }
@@ -179,7 +179,7 @@ public sealed class InterpretedSwitchArrayNullabilityTests
             new TestsLoggerResolver(),
             options
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, new object?[] { null });
     }
 
@@ -206,7 +206,7 @@ public sealed class InterpretedSwitchArrayNullabilityTests
         Assert.Contains("RecordApplyRows<Musoq.Generated.Interpreters.SampleSlot>", inspection.GeneratedCSharpCode);
         Assert.Contains("?.Score", inspection.GeneratedCSharpCode);
         using var query = Compile(sql);
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, new object?[] { null });
         Assert.IsFalse(
             GeneratedExecutionIlInspection

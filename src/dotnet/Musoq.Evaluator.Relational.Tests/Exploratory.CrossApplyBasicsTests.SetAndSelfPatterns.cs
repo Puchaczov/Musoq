@@ -44,7 +44,7 @@ public partial class ExploratoryCrossApplyBasicsTests
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["John", "older"], ["Jane", "younger"]);
@@ -77,7 +77,7 @@ public partial class ExploratoryCrossApplyBasicsTests
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("First", typeof(string)), ("Second", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -133,7 +133,7 @@ public partial class ExploratoryCrossApplyBasicsTests
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, persons, orders);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

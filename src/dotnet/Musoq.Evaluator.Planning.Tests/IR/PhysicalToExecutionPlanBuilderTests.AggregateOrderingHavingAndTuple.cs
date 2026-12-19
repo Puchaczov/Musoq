@@ -95,7 +95,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "    ForEach [finalGroup in groupsToFinalize]",
             "      AppendShape [result <- ResultShape0(Name: finalGroup.p.Name, Count: Count('p.Count'))]",
             "    SortOwnedBuffer [result by Count DESC, stable sequence __musoqSequence]",
-            "    ReturnDeferredTable [resultSorted: ResultShape0 from owned buffer result]"
+            "    ReturnRows [resultSorted: ResultShape0 from owned buffer result]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -147,7 +147,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "    EnsureShapeCapacity [result <- Candidate(result <- groupsToFinalize.Count)]",
             "    ForEach [finalGroup in groupsToFinalize]",
             "      AppendShape [result <- ResultRow0(AgePlusOne: finalGroup.p.AgePlusOne, Count: Count('p.Count'))]",
-            "    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]"
+            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -209,7 +209,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "    ForEach [finalGroup in groupsToFinalize]",
             "      If [(Count('p.Count') > 1)]",
             "        AppendShape [result <- ResultRow0(Name: finalGroup.p.Name, Count: Count('p.Count'))]",
-            "    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]"
+            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -263,7 +263,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "    EnsureShapeCapacity [result <- Candidate(result <- groupsToFinalize.Count)]",
             "    ForEach [finalGroup in groupsToFinalize]",
             "      AppendShape [result <- ResultRow0(Name: finalGroup.p.Name, Age: finalGroup.p.Age, Count: Count('p.Count'))]",
-            "    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]"
+            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));

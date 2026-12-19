@@ -35,7 +35,7 @@ public sealed class BinaryStrictCastCarrierTests : BasicEntityTestBase
             """;
 
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         AssertColumn(table, 0, "InSchema", typeof(bool?));
         AssertColumn(table, 1, "InQuery", typeof(bool?));
         AssertColumn(table, 2, "Guarded", typeof(byte?));
@@ -90,7 +90,7 @@ public sealed class BinaryStrictCastCarrierTests : BasicEntityTestBase
             """;
 
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         AssertColumn(table, 0, "Matches", typeof(bool?));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [true], [null], [null]);
     }

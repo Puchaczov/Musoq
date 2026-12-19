@@ -19,7 +19,7 @@ public sealed class RawStringLiteralExecutionGapTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         Assert.AreEqual(@"C:\new\test", table[0].ReadValue(0));
@@ -39,7 +39,7 @@ public sealed class RawStringLiteralExecutionGapTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         Assert.AreEqual(true, table[0].ReadValue(0));
@@ -54,7 +54,7 @@ public sealed class RawStringLiteralExecutionGapTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         Assert.AreEqual(@"C:\A", table[0].ReadValue(0));

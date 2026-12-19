@@ -21,7 +21,7 @@ public partial class SubqueryTests
             + " from values {(K:2),(K:2)} i where i.K>o.K) "
             + "from values {(K:1),(K:1),(K:2),(K:null)} o";
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         if (count)
             TableMaterializationTestHelper.AssertRowsUnordered(table, [1, 2L], [1, 2L], [2, 0L], [null, 0L]);
@@ -44,7 +44,7 @@ public partial class SubqueryTests
         );
         var sources = CreateRangeCorrelationSources();
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("HasSmaller", typeof(bool)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["HIGH", true], ["LOW", false], ["MID", true]);
         var inspection = CompileSubqueryForInspection(query);
@@ -77,7 +77,7 @@ public partial class SubqueryTests
             ["#B"] = [new BasicEntity("SMALL", "X", 100)],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, new object?[] { "LOW", null }, ["MID", "SMALL"]);
         var inspection = CompileSubqueryForInspection(query);
@@ -104,7 +104,9 @@ public partial class SubqueryTests
         var sources = CreateRangeCorrelationSources();
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        var exception = Assert.Throws<QueryExecutionException>(() =>
+            _ = vm.RunTable(TestContext.CancellationToken).Count
+        );
 
         AssertRuntimeError(exception, DiagnosticCode.MQ7016_ScalarSubqueryCardinalityViolation);
     }

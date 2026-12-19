@@ -78,7 +78,7 @@ public class HashJoinCompositeKeysTests : BasicEntityTestBase
                     LoggerResolver,
                     new CompilationOptions(useHashJoin: true, useSortMergeJoin: false)
                 )
-                .Run(TestContext.CancellationToken);
+                .RunTable(TestContext.CancellationToken);
             Assert.AreEqual(1, table.Count, $"key width {keyWidth}");
             Assert.AreEqual("match", table[0].ReadValue(0));
             Assert.AreEqual("match", table[0].ReadValue(1));
@@ -149,7 +149,7 @@ public class HashJoinCompositeKeysTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources, new CompilationOptions(useHashJoin: true));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count, "Should have 2 matches");
 
@@ -276,7 +276,7 @@ public class HashJoinCompositeKeysTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources, new CompilationOptions(useHashJoin: true));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
 
@@ -335,7 +335,7 @@ public class HashJoinCompositeKeysTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources, new CompilationOptions(useHashJoin: true));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
 
@@ -388,7 +388,7 @@ public class HashJoinCompositeKeysTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources, new CompilationOptions(useHashJoin: true));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(0, table.Count, "Should have 0 matches because NULL != NULL");
     }
@@ -449,7 +449,7 @@ public class HashJoinCompositeKeysTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources, new CompilationOptions(useHashJoin: true));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("John", table[0].ReadValue(0));
@@ -486,7 +486,7 @@ public class HashJoinCompositeKeysTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources, new CompilationOptions(useHashJoin: true));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("John", table[0].ReadValue(0));
@@ -520,7 +520,7 @@ public class HashJoinCompositeKeysTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources, new CompilationOptions(useHashJoin: true));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Bob", table[0].ReadValue(0));
@@ -576,7 +576,7 @@ public class HashJoinCompositeKeysTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources, new CompilationOptions(useHashJoin: true));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("BigCity", table[0].ReadValue(0));

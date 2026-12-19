@@ -21,7 +21,7 @@ public class QueryPipelineIntegrationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(2, table.Count);
 
@@ -40,7 +40,7 @@ public class QueryPipelineIntegrationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Test1", table[0].ReadValue(0));
@@ -53,7 +53,7 @@ public class QueryPipelineIntegrationTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("Test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(7, Convert.ToInt32(table[0].ReadValue(0)));
@@ -69,7 +69,7 @@ public class QueryPipelineIntegrationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual("C", table[0].ReadValue(0));
@@ -87,7 +87,7 @@ public class QueryPipelineIntegrationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(2, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -104,7 +104,7 @@ public class QueryPipelineIntegrationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(2, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -121,7 +121,7 @@ public class QueryPipelineIntegrationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("B", table[0].ReadValue(0));
@@ -138,7 +138,7 @@ public class QueryPipelineIntegrationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Test - NYC", table[0].ReadValue(0));
@@ -154,7 +154,7 @@ public class QueryPipelineIntegrationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("TestNYC", table[0].ReadValue(0));
@@ -170,7 +170,7 @@ public class QueryPipelineIntegrationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Test2", table[0].ReadValue(0));
@@ -186,7 +186,7 @@ public class QueryPipelineIntegrationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(200m, table[0].ReadValue(0));
@@ -205,7 +205,7 @@ public class QueryPipelineIntegrationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("NoValue", table[0].ReadValue(0));
@@ -221,7 +221,7 @@ public class QueryPipelineIntegrationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Coalesce(NullableValue, 0)", typeof(int?)));

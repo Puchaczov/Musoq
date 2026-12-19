@@ -52,7 +52,7 @@ public class BuildTests
         var artifact = CompileDualArtifact();
 
         GeneratedQueryReferences.AssertStandalone(artifact.DllFile);
-        Assert.AreEqual(5, artifact.ArtifactVersion);
+        Assert.AreEqual(6, artifact.ArtifactVersion);
         StringAssert.StartsWith(artifact.RuntimeVersion, "Musoq.Runtime/");
         var row = LoadDualArtifact(artifact).Run().Single();
 
@@ -65,6 +65,7 @@ public class BuildTests
     [DataRow(2)]
     [DataRow(3)]
     [DataRow(4)]
+    [DataRow(5)]
     public void LoadTypedArtifact_WhenArtifactVersionIsUnsupported_ShouldReject(int version)
     {
         var artifact = new VersionedArtifact(CompileDualArtifact(), version);

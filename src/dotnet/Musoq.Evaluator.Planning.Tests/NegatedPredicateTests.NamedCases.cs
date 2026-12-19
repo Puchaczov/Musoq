@@ -80,7 +80,7 @@ public sealed partial class NegatedPredicateTests
         var provider = new SourcePlanningSchemaProvider(SourcePlanningMode.RejectAll, rows);
         var compiled = CreateAndRunVirtualMachine(PairQuery(predicate, "direct"), schemaProvider: provider);
         var actual = TableMaterializationTestHelper
-            .Materialize(compiled.Run())
+            .Materialize(compiled.RunTable())
             .Select(row => $"{row.ReadValue(0)}:{row.ReadValue(1)}")
             .Order(StringComparer.Ordinal)
             .ToArray();
@@ -122,7 +122,7 @@ public sealed partial class NegatedPredicateTests
             schemaProvider: new SourcePlanningSchemaProvider(SourcePlanningMode.AcceptFirstPredicate, rows)
         );
         var actual = TableMaterializationTestHelper
-            .Materialize(compiled.Run())
+            .Materialize(compiled.RunTable())
             .Select(row => $"{row.ReadValue(0)}:{row.ReadValue(1)}:{row.ReadValue(2)}")
             .Order(StringComparer.Ordinal)
             .ToArray();

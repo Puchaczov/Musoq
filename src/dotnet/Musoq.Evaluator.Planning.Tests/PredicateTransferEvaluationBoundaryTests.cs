@@ -39,7 +39,7 @@ public sealed class PredicateTransferEvaluationBoundaryTests : BasicEntityTestBa
             "select l.Id,r.Id from #left.items() l join #right.items() r on l.JoinKey=r.JoinKey AND r.Name::int=1 where l.Id<0",
             schemaProvider: provider
         );
-        Assert.Throws<Musoq.Runtime.Exceptions.QueryExecutionException>(() => query.Run().Count());
+        Assert.Throws<Musoq.Runtime.Exceptions.QueryExecutionException>(() => query.RunTable().Count());
     }
 
     [TestMethod]
@@ -93,7 +93,7 @@ public sealed class PredicateTransferEvaluationBoundaryTests : BasicEntityTestBa
             "param(pattern: string = '[') select s.Id from #single.items() s where true IN (true, (s.Name RLIKE $pattern))",
             schemaProvider: provider
         );
-        Assert.AreEqual(1, query.Run().Count());
+        Assert.AreEqual(1, query.RunTable().Count());
     }
 
     [TestMethod]
@@ -123,7 +123,7 @@ public sealed class PredicateTransferEvaluationBoundaryTests : BasicEntityTestBa
             $"select s.Id from #single.items() s where s.Score IN ({members})",
             schemaProvider: provider
         );
-        Assert.AreEqual(1, query.Run().Count());
+        Assert.AreEqual(1, query.RunTable().Count());
     }
 
     [TestMethod]
@@ -143,7 +143,7 @@ public sealed class PredicateTransferEvaluationBoundaryTests : BasicEntityTestBa
             new TestsLoggerResolver(),
             new CompilationOptions(parallelizationMode: ParallelizationMode.None, usePrimitiveTypeValidation: false)
         );
-        Assert.AreEqual(1, query.Run().Count());
+        Assert.AreEqual(1, query.RunTable().Count());
         Assert.AreEqual(1, right.Reads);
     }
 
@@ -173,7 +173,7 @@ public sealed class PredicateTransferEvaluationBoundaryTests : BasicEntityTestBa
             "select l.Id,r.Id from #left.items() l join #right.items() r on l.JoinKey=r.JoinKey where r.Name::int = 1 AND l.Id < 0",
             schemaProvider: provider
         );
-        Assert.Throws<Musoq.Runtime.Exceptions.QueryExecutionException>(() => query.Run().Count());
+        Assert.Throws<Musoq.Runtime.Exceptions.QueryExecutionException>(() => query.RunTable().Count());
     }
 
     [TestMethod]
@@ -194,7 +194,7 @@ public sealed class PredicateTransferEvaluationBoundaryTests : BasicEntityTestBa
             new TestsLoggerResolver(),
             new CompilationOptions(parallelizationMode: ParallelizationMode.None, usePrimitiveTypeValidation: false)
         );
-        Assert.AreEqual(1, query.Run().Count());
+        Assert.AreEqual(1, query.RunTable().Count());
         Assert.AreEqual(1, right.Reads);
     }
 
@@ -218,7 +218,7 @@ public sealed class PredicateTransferEvaluationBoundaryTests : BasicEntityTestBa
                 usePrimitiveTypeValidation: false
             )
         );
-        Assert.AreEqual(1, query.Run().Count());
+        Assert.AreEqual(1, query.RunTable().Count());
         Assert.AreEqual(1, right.Reads);
     }
 
@@ -253,7 +253,7 @@ public sealed class PredicateTransferEvaluationBoundaryTests : BasicEntityTestBa
             $"select l.Id,r.Id from #left.items() l join #right.items() r on l.JoinKey=r.JoinKey where {predicate}",
             schemaProvider: provider
         );
-        Assert.AreEqual(count, query.Run().Count());
+        Assert.AreEqual(count, query.RunTable().Count());
     }
 }
 

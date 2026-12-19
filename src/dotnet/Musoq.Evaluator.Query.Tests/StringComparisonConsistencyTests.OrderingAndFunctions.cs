@@ -25,7 +25,7 @@ public partial class StringComparisonConsistencyTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(4, table.Count);
 
@@ -53,7 +53,7 @@ public partial class StringComparisonConsistencyTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(4, table.Count);
 
@@ -73,7 +73,7 @@ public partial class StringComparisonConsistencyTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(4, table.Count);
 
@@ -93,7 +93,7 @@ public partial class StringComparisonConsistencyTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual(100m, table[0].ReadValues()[0]);
@@ -119,7 +119,7 @@ public partial class StringComparisonConsistencyTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count, "Contains should be case-insensitive");
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -144,7 +144,7 @@ public partial class StringComparisonConsistencyTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count, "StartsWith should be case-insensitive");
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -169,7 +169,7 @@ public partial class StringComparisonConsistencyTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count, "EndsWith should be case-insensitive");
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -186,7 +186,7 @@ public partial class StringComparisonConsistencyTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.IsTrue(table.Any(row => (string)row.ReadValues()[0] == "HELLO WORLD"));
@@ -203,7 +203,7 @@ public partial class StringComparisonConsistencyTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.IsTrue(table.Any(row => (string)row.ReadValues()[0] == "hello world"));
@@ -220,7 +220,7 @@ public partial class StringComparisonConsistencyTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count);
         Assert.IsTrue(
@@ -239,7 +239,7 @@ public partial class StringComparisonConsistencyTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count);
         Assert.IsTrue(

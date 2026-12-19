@@ -20,7 +20,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
             select d.X from d
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [8], [9], [null]);
     }
 
@@ -32,7 +32,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
             from values {(K:1),(K:1),(K:2),(K:null),(K:null)} o
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [7], [null]);
     }
 
@@ -44,7 +44,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
             from values {(K:1),(K:1),(K:2),(K:null),(K:null)} o
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [true], [false]);
     }
 
@@ -55,7 +55,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
     {
         var sql = $$"""select {{expression}} as M from values {(I:1),(I:1)} o""";
         using var compiled = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [expected], [expected]);
     }
 
@@ -73,7 +73,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
         var sql = $$"""select case when o.K=1 then {{expression}} else null end as M from values {(K:1)} o""";
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
         var failure = Assert.Throws<Musoq.Runtime.Exceptions.QueryExecutionException>(() =>
-            _ = query.Run(TestContext.CancellationToken).Count
+            _ = query.RunTable(TestContext.CancellationToken).Count
         );
         MusoqExceptionAssertions.AssertRuntimeError(
             failure,
@@ -97,7 +97,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
             select (select Count(*) from rhs r where r.K=l.K) from lhs l
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [3L], [3L], [0L]);
     }
 
@@ -113,7 +113,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
                         where i.K%2=o.K {{paging}}) as M from values {(K:1),(K:1),(K:null)} o
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         if (page)
             TableMaterializationTestHelper.AssertRowsUnordered(table, [1, 7], [1, 7], [null, null]);
         else
@@ -130,7 +130,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
             """;
         var sources = new Dictionary<string, IEnumerable<BasicEntity>>();
         using var compiled = CreateAndRunVirtualMachine(sql, sources);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [2L, 2L], [2L, 2L], [2L, 1L], [null, 0L]);
         var inspection = InstanceCreator.CompileForInspection(
             sql,
@@ -167,7 +167,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
             .ToArray();
         Assert.IsFalse(taskSlots[0].Overlaps(taskSlots[1]), "Parallel CTE tasks must own distinct scratch tables.");
         using var compiled = CreateAndRunVirtualMachine(sql, data);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [7, 7UL], [7, 7UL]);
     }
 
@@ -180,7 +180,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
             from values {(I:1),(I:1)} o
             """;
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("A", typeof(int?)), ("B", typeof(ulong?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [7, 7UL], [7, 7UL]);
     }
@@ -195,7 +195,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
             from values {(K:1),(K:1),(K:2)} o
             """;
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [7], [7], new object?[] { null });
     }
 
@@ -207,7 +207,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
         var sql = $$"""select {{expression}} as V from values {(K:1)} o""";
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
         var failure = Assert.Throws<Musoq.Runtime.Exceptions.QueryExecutionException>(() =>
-            _ = query.Run(TestContext.CancellationToken).Count
+            _ = query.RunTable(TestContext.CancellationToken).Count
         );
         MusoqExceptionAssertions.AssertRuntimeError(
             failure,
@@ -223,7 +223,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
             from values {(K:1),(K:1),(K:2)} o order by o.K
             """;
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("C", typeof(string[])));
         Assert.AreEqual(3, table.Count);
         CollectionAssert.AreEqual(new[] { "a", "b" }, table[0].GetValue<string[]>(0));
@@ -242,7 +242,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
             from values {(K:1),(K:1),(K:2)} o
             """;
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [null, null], [null, null], [null, null]);
     }
 
@@ -261,7 +261,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
             from values {(K:1),(K:1),(K:2)} o
             """;
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("C", expectedType), ("U", expectedType));
         var seven = System.Convert.ChangeType(7, System.Nullable.GetUnderlyingType(expectedType)!);
@@ -278,7 +278,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
             from values {(I:1),(I:1)} o
             """;
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -297,7 +297,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
             from values {(I:1),(I:1)} o group by all
             """;
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["A", "a", 2L]);
     }
@@ -311,7 +311,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
             ) end as M from values {(K:1),(K:1),(K:2),(K:null)} v
             """;
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [7], [7], [8], [0]);
     }
@@ -325,7 +325,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
             select q.M from q
             """;
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [8], new object?[] { null });
     }
@@ -344,7 +344,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
     {
         var query = $"select o.K,{expression} as M from values {{(K:1),(K:1),(K:2),(K:null)}} o group by o.K";
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1, first], [2, second], [null, nullKey]);
     }
@@ -358,7 +358,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
     {
         var query = $"select {expression} as M from values {{(N:1)}} v";
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [expected]);
     }
@@ -373,7 +373,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
             ) select q.M from q
             """;
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [8]);
     }
@@ -388,7 +388,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
             from values {(K:1),(K:1),(K:2)} v
             """;
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [expected], [expected], [expected]);
     }
@@ -402,7 +402,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
             from values {(K:1),(K:1),(K:2)} v
             """;
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [7, 0], [7, 0], [0, 9]);
     }
@@ -415,7 +415,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
             from values {(K:1),(K:1),(K:2)} v
             """;
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [7], [2]);
     }

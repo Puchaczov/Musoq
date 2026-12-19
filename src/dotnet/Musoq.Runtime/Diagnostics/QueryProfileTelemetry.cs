@@ -84,6 +84,7 @@ public static class QueryProfileTelemetry
         using var queryActivity = ActivitySource.StartActivity("Musoq.Query", ActivityKind.Internal);
         queryActivity?.SetTag("musoq.query.id", snapshot.QueryId);
         queryActivity?.SetTag("musoq.query.elapsed_ms", snapshot.TotalElapsed.TotalMilliseconds);
+        queryActivity?.SetTag("musoq.query.complete", snapshot.IsComplete);
         queryActivity?.SetTag("musoq.query.sources", snapshot.Sources.Count);
         queryActivity?.SetTag("musoq.query.operators", snapshot.Operators.Count);
 

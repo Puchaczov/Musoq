@@ -231,7 +231,7 @@ public sealed class DiagnosticREC101EnumContextTests : GenericEntityTestBase
     {
         Assert.IsFalse(string.IsNullOrWhiteSpace(caseId));
         using var compiledQuery = CreateAndRunVirtualMachine(query, Rows);
-        using var table = compiledQuery.Run(TestContext.CancellationToken);
+        using var table = compiledQuery.RunTable(TestContext.CancellationToken);
         Assert.IsNotNull(table);
     }
 
@@ -244,7 +244,7 @@ public sealed class DiagnosticREC101EnumContextTests : GenericEntityTestBase
         if (shouldRun)
         {
             using var compiledQuery = CreateAndRunVirtualMachine(query, Rows);
-            using var table = compiledQuery.Run(TestContext.CancellationToken);
+            using var table = compiledQuery.RunTable(TestContext.CancellationToken);
             Assert.IsNotNull(table);
             return;
         }
@@ -266,7 +266,7 @@ public sealed class DiagnosticREC101EnumContextTests : GenericEntityTestBase
                 + "where 'Running' = e.Status and e.Status in ('Queued', 'Running')",
             Rows
         );
-        using var table = compiledQuery.Run(TestContext.CancellationToken);
+        using var table = compiledQuery.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         TableMaterializationTestHelper.AssertColumns(table, ("Status", typeof(short)));
@@ -282,7 +282,7 @@ public sealed class DiagnosticREC101EnumContextTests : GenericEntityTestBase
                 + "from #schema.first() e",
             Rows
         );
-        using var table = compiledQuery.Run(TestContext.CancellationToken);
+        using var table = compiledQuery.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         CollectionAssert.AreEqual(new object?[] { (short)20, "Running" }, table[0].ReadValues());

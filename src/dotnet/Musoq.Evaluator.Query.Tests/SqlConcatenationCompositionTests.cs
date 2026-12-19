@@ -12,7 +12,7 @@ public sealed class SqlConcatenationCompositionTests : Schema.Basic.BasicEntityT
     {
         var sql = $"select s.S || '!' as P,s.S || '?' as Q from values {{ (S:'x') }} s group by {keys}";
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, ["x!", "x?"]);
     }
@@ -34,7 +34,7 @@ public sealed class SqlConcatenationCompositionTests : Schema.Basic.BasicEntityT
                 ["#A"] = [new Schema.Basic.BasicEntity("x") { Id = 1 }],
             }
         );
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [expected]);
     }

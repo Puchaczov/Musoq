@@ -36,7 +36,7 @@ public sealed partial class JoinSemiAntiCrossJoinTests
                 "select a.Name from #A.entities() a cross join #B.entities() b",
                 sources
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table);
@@ -53,7 +53,8 @@ public sealed partial class JoinSemiAntiCrossJoinTests
             + "join #C.entities() c on b.Id = c.Id\n"
             + "where a.Id = 1"
         );
-        var table = CreateAndRunVirtualMachine<BasicEntity>(query, CreateThreeWayJoinSources()).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine<BasicEntity>(query, CreateThreeWayJoinSources())
+            .RunTable(TokenSource.Token);
         TableMaterializationTestHelper.AssertColumns(
             table,
             ("Name", typeof(string)),

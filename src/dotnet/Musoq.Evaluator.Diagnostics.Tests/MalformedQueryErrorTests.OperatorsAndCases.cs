@@ -128,7 +128,7 @@ public partial class MalformedQueryErrorTests
     public void WhenExplicitGroupKey_ShouldSucceed()
     {
         var vm = CompileQuery("SELECT City, Count(1) FROM #test.people() GROUP BY City");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(3, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Count(1)", typeof(long)));
@@ -143,7 +143,7 @@ public partial class MalformedQueryErrorTests
     public void WhenCaseWhenWithoutElse_ShouldReturnImplicitNull()
     {
         using var query = CompileQuery("SELECT CASE WHEN Age > 25 THEN 'old' END AS Category FROM #test.people()");
-        using var table = query.Run(TokenSource.Token);
+        using var table = query.RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [null], ["old"], ["old"], ["old"], ["old"]);
     }
@@ -154,7 +154,7 @@ public partial class MalformedQueryErrorTests
         using var query = CompileQuery(
             "SELECT CASE WHEN Age > 40 THEN 'senior' WHEN Age > 25 THEN 'mid' END AS Category FROM #test.people()"
         );
-        using var table = query.Run(TokenSource.Token);
+        using var table = query.RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [null], ["mid"], ["mid"], ["senior"], ["mid"]);
     }
@@ -165,7 +165,7 @@ public partial class MalformedQueryErrorTests
         using var query = CompileQuery(
             "SELECT CASE Age WHEN 25 THEN 'young' WHEN 35 THEN 'mid' END AS Category FROM #test.people()"
         );
-        using var table = query.Run(TokenSource.Token);
+        using var table = query.RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["young"], ["mid"], [null], [null], [null]);
     }
@@ -180,7 +180,7 @@ public partial class MalformedQueryErrorTests
         var vm = CompileQuery(
             "SELECT CASE City WHEN 'London' THEN 'UK' WHEN 'Paris' THEN 'FR' ELSE 'Other' END FROM #test.people()"
         );
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(5, table.Count);
         Assert.AreEqual(typeof(string), table.Columns.Single().ColumnType);
@@ -344,7 +344,7 @@ public partial class MalformedQueryErrorTests
     public void WhenNullInArithmetic_ShouldReturnNull()
     {
         var vm = CompileQuery("SELECT NULL + 1 FROM #test.single()");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(typeof(int?), table.Columns.Single().ColumnType);
@@ -355,7 +355,7 @@ public partial class MalformedQueryErrorTests
     public void WhenNullComparedToNull_ShouldReturnNoRowsBecauseResultIsUnknown()
     {
         var vm = CompileQuery("SELECT 1 FROM #test.people() WHERE NULL = NULL");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(0, table.Count);
     }
@@ -364,7 +364,7 @@ public partial class MalformedQueryErrorTests
     public void WhenIsNullOnNonNullableColumn_ShouldSucceed()
     {
         var vm = CompileQuery("SELECT Name FROM #test.people() WHERE Name IS NOT NULL");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(5, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -379,7 +379,7 @@ public partial class MalformedQueryErrorTests
     public void WhenLikeWithNullPattern_ShouldReturnEmpty()
     {
         var vm = CompileQuery("SELECT Name FROM #test.people() WHERE Name LIKE NULL");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(0, table.Count);
     }
@@ -388,7 +388,7 @@ public partial class MalformedQueryErrorTests
     public void WhenRlikeWithNullPattern_ShouldReturnEmpty()
     {
         var vm = CompileQuery("SELECT Name FROM #test.people() WHERE Name RLIKE NULL");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(0, table.Count);
     }

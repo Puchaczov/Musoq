@@ -34,7 +34,7 @@ public sealed partial class DiagnosticCore010StarModifierTests : BasicEntityTest
             },
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -55,7 +55,7 @@ public sealed partial class DiagnosticCore010StarModifierTests : BasicEntityTest
             { "#A", [new BasicEntity { Population = 100m }] },
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TokenSource.Token);
 
         CollectionAssert.AreEqual(
             new[] { "Name", "City", "Country", "POP", "Money", "Month", "Time", "Id", "NullableValue" },
@@ -70,7 +70,7 @@ public sealed partial class DiagnosticCore010StarModifierTests : BasicEntityTest
         const string query = "select a.* not like '%ID' from #A.Entities() a";
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity { Id = 42 }] } };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TokenSource.Token);
 
         Assert.AreEqual(8, table.Columns.Count());
         Assert.IsFalse(table.Columns.Any(static column => column.ColumnName == "Id"));

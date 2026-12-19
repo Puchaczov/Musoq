@@ -40,7 +40,7 @@ public partial class StringComparisonConsistencyTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count, "NOT LIKE should exclude all case variations");
         Assert.AreEqual("goodbye", table[0].ReadValues()[0]);
@@ -64,7 +64,7 @@ public partial class StringComparisonConsistencyTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count, "LIKE should match case-insensitively");
 
@@ -91,7 +91,7 @@ public partial class StringComparisonConsistencyTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count, "LIKE should match case-insensitively");
 
@@ -118,7 +118,7 @@ public partial class StringComparisonConsistencyTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count, "LIKE prefix should match case-insensitively");
 
@@ -164,7 +164,7 @@ public partial class StringComparisonConsistencyTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count, "LIKE suffix should match case-insensitively");
 
@@ -186,7 +186,7 @@ public partial class StringComparisonConsistencyTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count, "LIKE exact should match case-insensitively");
 
@@ -208,7 +208,7 @@ public partial class StringComparisonConsistencyTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count, "LIKE with _ wildcard should match case-insensitively");
 
@@ -234,7 +234,7 @@ public partial class StringComparisonConsistencyTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count, "LIKE should match Polish text case-insensitively");
 
@@ -252,7 +252,7 @@ public partial class StringComparisonConsistencyTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count, "LIKE should match German text case-insensitively");
 
@@ -278,7 +278,7 @@ public partial class StringComparisonConsistencyTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count, "LIKE should match Cyrillic text case-insensitively");
 

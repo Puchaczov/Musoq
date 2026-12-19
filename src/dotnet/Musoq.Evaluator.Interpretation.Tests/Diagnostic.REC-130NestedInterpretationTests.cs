@@ -770,7 +770,7 @@ public sealed class REC130NestedInterpretationTests : BinaryOrTextualEvaluatorTe
             LoggerResolver,
             TestCompilationOptions
         );
-        return TableMaterializationTestHelper.Materialize(compiled.Run(CancellationToken.None));
+        return TableMaterializationTestHelper.Materialize(compiled.RunTable(CancellationToken.None));
     }
 
     private Table RunTextQuery(string query, params TextEntity[] entities)
@@ -783,7 +783,7 @@ public sealed class REC130NestedInterpretationTests : BinaryOrTextualEvaluatorTe
             LoggerResolver,
             TestCompilationOptions
         );
-        return TableMaterializationTestHelper.Materialize(compiled.Run(CancellationToken.None));
+        return TableMaterializationTestHelper.Materialize(compiled.RunTable(CancellationToken.None));
     }
 
     private sealed record PartialBinaryCase(

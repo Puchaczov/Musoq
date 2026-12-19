@@ -371,7 +371,7 @@ public partial class QueryInspectionTests
         );
         var compiled = CompileForExecution("select p.Name from #planning.items() p skip 1 take 2", provider);
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
         Assert.AreEqual(2, table.Count);
         var executionPlans = provider.ExecutionPlans.ToArray();
         Assert.AreEqual(1, executionPlans.Length);
@@ -396,7 +396,7 @@ public partial class QueryInspectionTests
             provider
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
         Assert.AreEqual(2, table.Count);
         var executionPlans = provider.ExecutionPlans.ToArray();
         Assert.AreEqual(1, executionPlans.Length);
@@ -420,7 +420,7 @@ public partial class QueryInspectionTests
         var inspection = Inspect("select p.Name from #planning.items() p order by p.Name take 2", provider);
         var compiled = CompileForExecution("select p.Name from #planning.items() p order by p.Name take 2", provider);
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.Contains("PhysicalTopN", inspection.PhysicalPlanText);
         Assert.Contains("source plan residual: orderBy=1, skip=null, take=2", inspection.PlanningText);
@@ -559,7 +559,7 @@ public partial class QueryInspectionTests
         var inspection = Inspect("select p.Name from #planning.items() p order by p.Name take 2", provider);
         var compiled = CompileForExecution("select p.Name from #planning.items() p order by p.Name take 2", provider);
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
         Assert.AreEqual(2, table.Count);
         var executionPlan = provider.ExecutionPlans.Single();
 

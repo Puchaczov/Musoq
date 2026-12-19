@@ -92,13 +92,31 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         return content.Substring(start, closeBrace - start + 1);
     }
 
+    private static IEnumerable<string> ExecutionPaths(string content)
+    {
+        var start = content.IndexOf(
+            "public async IAsyncEnumerable<IReadOnlyRow> StreamAsync(",
+            StringComparison.Ordinal
+        );
+        if (start < 0)
+        {
+            yield return content;
+            yield break;
+        }
+        var end = FindMatchingBrace(content, content.IndexOf('{', start));
+        Assert.IsTrue(end > start);
+        yield return content[start..end];
+        yield return content.Remove(start, end - start);
+    }
+
     private static void AssertScriptParameterBinderCount(string fileName, string content, int expectedCount)
     {
-        Assert.AreEqual(
-            expectedCount,
-            CountOccurrences(content, "ScriptParameterBinder.Get"),
-            $"{fileName}: script parameters should be bound once in the top-level generated query method."
-        );
+        foreach (var body in ExecutionPaths(content))
+            Assert.AreEqual(
+                expectedCount,
+                CountOccurrences(body, "ScriptParameterBinder.Get"),
+                $"{fileName}: script parameters should be bound once in the top-level generated query method."
+            );
     }
 
     private static void AssertTopLevelBindingBefore(

@@ -13,7 +13,7 @@ public partial class GroupByTests
             "select Bucket, Min(Name) as Smallest from values { (Bucket: 'A', Name: 'a'), (Bucket: 'A', Name: 'z'), (Bucket: 'B', Name: 'b') } v group by Bucket order by Bucket";
 
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Bucket", typeof(string)), ("Smallest", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["A", "a"], ["B", "b"]);
@@ -49,7 +49,7 @@ public partial class GroupByTests
             },
         };
         using var compiled = CreateAndRunVirtualMachine(query, sources);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Smallest", typeof(string)), ("Largest", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [minimum, maximum]);

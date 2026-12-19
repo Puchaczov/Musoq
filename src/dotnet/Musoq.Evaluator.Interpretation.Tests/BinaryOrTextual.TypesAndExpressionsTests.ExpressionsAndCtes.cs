@@ -46,7 +46,7 @@ public partial class BinaryOrTextualTypesAndExpressionsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Count", typeof(byte)), ("Data", typeof(byte[])));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)3, new byte[] { 1, 2, 3, 4, 5, 6 }]);
@@ -91,7 +91,7 @@ public partial class BinaryOrTextualTypesAndExpressionsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Count", typeof(byte)), ("Data", typeof(byte[])));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)4, new byte[] { 0x11, 0x22, 0x33, 0x44 }]);
@@ -136,7 +136,7 @@ public partial class BinaryOrTextualTypesAndExpressionsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -187,7 +187,7 @@ public partial class BinaryOrTextualTypesAndExpressionsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Count", typeof(byte)), ("Values", typeof(short[])));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)3, new short[] { 1, 2, 3 }]);
@@ -244,7 +244,7 @@ public partial class BinaryOrTextualTypesAndExpressionsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

@@ -41,7 +41,7 @@ public sealed class PostfixCastMethodCallEvaluatorTests : BasicEntityTestBase
                 from #A.entities()",
                 CreateSingleSource(new BasicEntity("POLAND", 500))
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -99,7 +99,7 @@ public sealed class PostfixCastMethodCallEvaluatorTests : BasicEntityTestBase
                 from #A.entities() population2",
                 CreateSingleSource(new BasicEntity("POLAND", 500))
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -135,7 +135,7 @@ public sealed class PostfixCastMethodCallEvaluatorTests : BasicEntityTestBase
                 "select GetOne()::string::int as ChainedValue, (GetOne())::int + 1 as ParenthesizedValue from #A.entities()",
                 CreateSingleSource(new BasicEntity("POLAND", 500))
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -152,7 +152,7 @@ public sealed class PostfixCastMethodCallEvaluatorTests : BasicEntityTestBase
                 "select GetCountry()::string as TextValue, GetCountry()::int as IntValue, NullableMethod(null)::int as NullableValue from #A.entities()",
                 CreateSingleSource(new BasicEntity("POLAND", 500) { Country = null })
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -179,7 +179,7 @@ public sealed class PostfixCastMethodCallEvaluatorTests : BasicEntityTestBase
                     "select DoNothing(1234.5d)::string as TextValue from #A.entities()",
                     CreateSingleSource(new BasicEntity("POLAND", 500))
                 )
-                .Run();
+                .RunTable();
 
             TableMaterializationTestHelper.AssertColumns(table, ("TextValue", typeof(string)));
             TableMaterializationTestHelper.AssertRowsUnordered(table, ["1234.5"]);
@@ -199,7 +199,7 @@ public sealed class PostfixCastMethodCallEvaluatorTests : BasicEntityTestBase
             CreateSingleSource(new BasicEntity("POLAND", 500))
         );
 
-        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.Run().Count);
+        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.RunTable().Count);
         AssertRuntimeError(exception, DiagnosticCode.MQ9002_InternalExecutionError);
     }
 
@@ -211,7 +211,7 @@ public sealed class PostfixCastMethodCallEvaluatorTests : BasicEntityTestBase
             CreateSingleSource(new BasicEntity("POLAND", 500))
         );
 
-        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.Run().Count);
+        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.RunTable().Count);
         AssertRuntimeError(exception, DiagnosticCode.MQ7018_NumericOverflow);
     }
 
@@ -253,7 +253,7 @@ public sealed class PostfixCastMethodCallEvaluatorTests : BasicEntityTestBase
             CreateSingleSource(new BasicEntity("POLAND", 500))
         );
 
-        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.Run().Count);
+        var exception = Assert.Throws<QueryExecutionException>(() => _ = vm.RunTable().Count);
         AssertRuntimeError(exception, DiagnosticCode.MQ9002_InternalExecutionError);
         Assert.IsInstanceOfType<MethodCallThrownException>(exception.InnerException);
     }
@@ -314,7 +314,7 @@ public sealed class PostfixCastMethodCallEvaluatorTests : BasicEntityTestBase
                 order by GetPopulation()::int desc",
                 sources
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Population", typeof(int?)), ("Size", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [500, "POLAND"], [200, "small"]);
@@ -357,13 +357,13 @@ public sealed class PostfixCastMethodCallEvaluatorTests : BasicEntityTestBase
                 order by GetCountry()::string",
                 sources
             )
-            .Run();
+            .RunTable();
 
         var aggregate = CreateAndRunVirtualMachine(
                 "select Sum(GetPopulation()::decimal)::int as Total from #A.entities()",
                 sources
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(grouped, ("Country", typeof(string)), ("Total", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(grouped, ["POLAND", 700m]);
@@ -398,7 +398,7 @@ public sealed class PostfixCastMethodCallEvaluatorTests : BasicEntityTestBase
                 "select Inc(GetOne()::int)::string as Value from #A.entities()",
                 CreateSingleSource(new BasicEntity("POLAND", 500))
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["2"]);
@@ -436,7 +436,7 @@ public sealed class PostfixCastMethodCallEvaluatorTests : BasicEntityTestBase
                     ],
                 }
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -463,7 +463,7 @@ public sealed class PostfixCastMethodCallEvaluatorTests : BasicEntityTestBase
                     }
                 )
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Population", typeof(int?)), ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [500, "POLAND"], [500, "WARSAW"]);
@@ -497,17 +497,18 @@ public sealed class PostfixCastMethodCallEvaluatorTests : BasicEntityTestBase
             ],
         };
 
-        var count = CreateAndRunVirtualMachine("select Count(1)::int as CountValue from #A.entities()", sources).Run();
+        var count = CreateAndRunVirtualMachine("select Count(1)::int as CountValue from #A.entities()", sources)
+            .RunTable();
         var customCount = CreateAndRunVirtualMachine(
                 "select CustomRowCount()::int as CountValue from #A.entities()",
                 sources
             )
-            .Run();
+            .RunTable();
         var sumText = CreateAndRunVirtualMachine(
                 "select Sum(GetPopulation()::decimal)::string as TotalText from #A.entities()",
                 sources
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(count, ("CountValue", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(count, [3]);
@@ -536,7 +537,7 @@ public sealed class PostfixCastMethodCallEvaluatorTests : BasicEntityTestBase
                     ],
                 }
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("ProductText", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Bob", "6"], ["Charlie", "24"], ["Alice", "2"]);
@@ -556,7 +557,7 @@ public sealed class PostfixCastMethodCallEvaluatorTests : BasicEntityTestBase
                     ["#A"] = [new BasicEntity("Charlie"), new BasicEntity("Alice"), new BasicEntity("Bob")],
                 }
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("RowNumber", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Alice", 1], ["Bob", 2]);
@@ -580,7 +581,7 @@ public sealed class PostfixCastMethodCallEvaluatorTests : BasicEntityTestBase
                     }
                 )
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -605,7 +606,7 @@ public sealed class PostfixCastMethodCallEvaluatorTests : BasicEntityTestBase
                 LoggerResolver,
                 new CompilationOptions(useCommonSubexpressionElimination: true)
             )
-            .Run();
+            .RunTable();
         var withoutCse = InstanceCreator
             .CompileForExecution(
                 query,
@@ -614,7 +615,7 @@ public sealed class PostfixCastMethodCallEvaluatorTests : BasicEntityTestBase
                 LoggerResolver,
                 new CompilationOptions(useCommonSubexpressionElimination: false)
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             withCse,
@@ -633,7 +634,7 @@ public sealed class PostfixCastMethodCallEvaluatorTests : BasicEntityTestBase
             "select NextTestValue()::int as FirstValue, NextTestValue()::int as SecondValue from #A.entities()",
             schemaProvider: fixture.Provider
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

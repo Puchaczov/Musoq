@@ -26,7 +26,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = compiled.Run(CancellationToken.None);
+        var table = compiled.RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual(42, table[0].ReadValue(0));
@@ -51,7 +51,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = compiled.Run(CancellationToken.None);
+        var table = compiled.RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("42", table[0].ReadValue(0));
@@ -74,7 +74,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = compiled.Run(CancellationToken.None);
+        var table = compiled.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(42, table[0].ReadValue(0));
@@ -96,7 +96,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = compiled.Run(CancellationToken.None);
+        var table = compiled.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(42, table[0].ReadValue(0));
@@ -160,7 +160,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = compiled.Run(CancellationToken.None);
+        var table = compiled.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         return table[0].ReadValue(0);
@@ -179,7 +179,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = compiled.Run(CancellationToken.None);
+        var table = compiled.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         return table[0].ReadValue(0);

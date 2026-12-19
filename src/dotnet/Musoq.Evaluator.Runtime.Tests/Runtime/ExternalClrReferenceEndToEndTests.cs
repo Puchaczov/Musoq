@@ -31,7 +31,7 @@ public sealed class ExternalClrReferenceEndToEndTests
         const string query = "select r.InheritedName, r.Marker, r.Payload.Nested.Value from #external.rows() r";
 
         using (var empty = Compile(query, []))
-        using (var emptyTable = empty.Run())
+        using (var emptyTable = empty.RunTable())
         {
             TableMaterializationTestHelper.AssertColumns(
                 emptyTable,
@@ -44,7 +44,7 @@ public sealed class ExternalClrReferenceEndToEndTests
 
         var row = CreateRow();
         using var compiled = Compile(query, [row]);
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(
             table,
             [row.InheritedName, row.Marker, row.Payload.Nested.Value]
@@ -58,7 +58,7 @@ public sealed class ExternalClrReferenceEndToEndTests
         const string query = "select r.Payload.ExternalUri.AbsoluteUri from #external.rows() r";
 
         using var compiled = Compile(query, [CreateRow()]);
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("r.Payload.ExternalUri.AbsoluteUri", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["https://example.invalid/"]);
@@ -74,7 +74,7 @@ public sealed class ExternalClrReferenceEndToEndTests
         const string query = "select r.Payload.Nested.Value, r.Payload.Leaves, r.Status from #external.rows() r";
 
         using var compiled = Compile(query, [CreateRow()]);
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -99,7 +99,7 @@ public sealed class ExternalClrReferenceEndToEndTests
             _loggerResolver,
             CreateOptions()
         );
-        using var genericTable = genericCompiled.Run();
+        using var genericTable = genericCompiled.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(genericTable, [7]);
         var genericItems = InstanceCreator.CreateForAnalyze(
             genericQuery,
@@ -121,7 +121,7 @@ public sealed class ExternalClrReferenceEndToEndTests
             "select GetContractNumber(r.Payload), GetContractNumber(Echo(r.Payload)), GetLeaf(r.Payload), GetMarker(r.Payload) from #external.rows() r";
 
         using var compiled = Compile(query, [CreateRow()]);
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,

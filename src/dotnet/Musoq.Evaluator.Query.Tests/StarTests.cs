@@ -43,7 +43,7 @@ public class StarTests : BasicEntityTestBase
     private void AssertMixedStarProjection(string query, string wildcardName)
     {
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(result, (wildcardName, typeof(int)), ("Value", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { 7, 7 });
     }
@@ -66,7 +66,7 @@ public class StarTests : BasicEntityTestBase
     private void AssertIntegerStarNameAndValue(string query)
     {
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(result, ("Value", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { 7 });
     }
@@ -79,7 +79,7 @@ public class StarTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>>();
 
         using var compiled = CreateAndRunVirtualMachine(query, sources);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, new object?[] { "Ada" });
@@ -93,7 +93,7 @@ public class StarTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>>();
 
         using var compiled = CreateAndRunVirtualMachine(query, sources);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("N", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, new object?[] { 0 });
@@ -114,7 +114,7 @@ public class StarTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(9, table.Columns.Count());
@@ -138,7 +138,7 @@ public class StarTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(18, table.Columns.Count());
@@ -168,7 +168,7 @@ public class StarTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(11, table.Columns.Count());
@@ -192,7 +192,7 @@ public class StarTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(0, table.Count);
         Assert.AreEqual(9, table.Columns.Count());
@@ -207,7 +207,7 @@ public class StarTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(0, table.Count);
         Assert.AreEqual(18, table.Columns.Count());
@@ -222,7 +222,7 @@ public class StarTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(0, table.Count);
         Assert.AreEqual(10, table.Columns.Count());
@@ -244,7 +244,7 @@ public class StarTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(18, table.Columns.Count());
@@ -313,7 +313,7 @@ public class StarTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(18, table.Columns.Count());
@@ -382,7 +382,7 @@ public class StarTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(9, table.Columns.Count());
@@ -407,7 +407,7 @@ public class StarTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(9, table.Columns.Count());
@@ -433,7 +433,7 @@ public class StarTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(20, table.Columns.Count());
@@ -471,7 +471,7 @@ public class StarTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(9, table.Columns.Count());
@@ -495,7 +495,7 @@ public class StarTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(9, table.Columns.Count());
@@ -519,7 +519,7 @@ public class StarTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(9, table.Columns.Count());
@@ -544,7 +544,7 @@ public class StarTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(9, table.Columns.Count());

@@ -177,7 +177,7 @@ public sealed class PortableSubsetTargetAssemblyTests
             "Musoq.Targets.Execution.Analysis",
             "Assembly.Load",
             "Activator.CreateInstance",
-            "ITableRunnable",
+            "IRowRunnable",
             "ITypedRunnable",
             ".ClrMethod",
             "RequireClrType",

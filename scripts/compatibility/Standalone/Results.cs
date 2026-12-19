@@ -5,7 +5,6 @@ using Musoq.Abstractions.Diagnostics;
 using Musoq.Benchmarks.Scenarios;
 using Musoq.Runtime;
 using Musoq.Runtime.Exceptions;
-using Musoq.Runtime.Tables;
 using Musoq.Schema;
 
 internal static class Results
@@ -26,7 +25,7 @@ internal static class Results
         {
             try
             {
-                using var unexpected = query.Run();
+                var unexpected = query.Run();
                 _ = Describe(unexpected);
                 throw new InvalidOperationException($"Expected a diagnostic for {id}.");
             }
@@ -48,8 +47,8 @@ internal static class Results
         {
             try
             {
-                using var unexpected = query.Run();
-                _ = unexpected.Count;
+                var unexpected = query.Run();
+                _ = unexpected.Count();
                 throw new InvalidOperationException("Missing parameter was accepted.");
             }
             catch (Musoq.Runtime.Exceptions.QueryExecutionException failure)
@@ -58,47 +57,58 @@ internal static class Results
                 return binding.Code.ToString();
             }
         }
-        using var table = query.Run();
+        var table = query.Run();
         var result = Describe(table);
         if (id == "B01_Scan")
-            VerifyLifecycle(query, result);
+            VerifyLifecycle(query, result).GetAwaiter().GetResult();
         if (id == "Profile")
         {
             var profile = query.RunWithProfile();
-            using var profiled = profile.Result;
+            var profiled = profile.Rows;
             if (Describe(profiled) != result || profile.Profile.Sources.Count == 0)
                 throw new InvalidOperationException("Profiling changed the result or omitted the source.");
         }
         return result;
     }
 
-    private static void VerifyLifecycle(CompiledQuery query, string expected)
+    private static async Task VerifyLifecycle(CompiledQuery query, string expected)
     {
         var updates = 0;
         query.QueryProgress += (_, _) => Interlocked.Increment(ref updates);
-        using var asyncResult = query
-            .RunAsync(new QueryProgressOptions { RowsPerUpdate = 1, MinimumInterval = TimeSpan.Zero })
-            .AsTask()
-            .GetAwaiter()
-            .GetResult();
-        if (Describe(asyncResult) != expected || updates == 0)
+        var asyncResult = query.RunAsync(
+            new QueryProgressOptions { RowsPerUpdate = 1, MinimumInterval = TimeSpan.Zero }
+        );
+        var text = Header(asyncResult.Columns);
+        var visitor = new Values(text);
+        await foreach (var row in asyncResult)
+        {
+            row.VisitColumns(ref visitor);
+            text.AppendLine();
+        }
+        if (text.ToString() != expected || updates == 0)
             throw new InvalidOperationException("Async results or progress differ.");
         try
         {
-            using var unexpected = query.Run(new CancellationToken(true));
+            var unexpected = query.Run(new CancellationToken(true));
             throw new InvalidOperationException("Pre-cancelled query succeeded.");
         }
         catch (OperationCanceledException) { }
     }
 
-    private static string Describe(Table table)
+    private static StringBuilder Header(IReadOnlyList<ISchemaColumn> columns)
     {
         var text = new StringBuilder();
-        foreach (var column in table.Columns)
+        foreach (var column in columns)
             text.Append(column.ColumnName).Append('/').Append(column.ColumnType).Append(';');
         text.AppendLine();
+        return text;
+    }
+
+    private static string Describe(IQueryResult<IReadOnlyRow> rows)
+    {
+        var text = Header(rows.Columns);
         var values = new Values(text);
-        foreach (var row in table)
+        foreach (var row in rows)
         {
             row.VisitColumns(ref values);
             text.AppendLine();

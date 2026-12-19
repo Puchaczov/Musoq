@@ -51,7 +51,7 @@ public sealed partial class Core029NonRecursiveCteTests
             TestContext.CancellationToken
         );
 
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(7, result[0].ReadValue(0));

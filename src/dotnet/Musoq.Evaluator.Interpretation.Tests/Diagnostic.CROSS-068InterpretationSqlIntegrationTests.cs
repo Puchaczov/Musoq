@@ -89,7 +89,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -141,7 +141,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var binaryTable = binaryVm.Run(CancellationToken.None);
+        var binaryTable = binaryVm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             binaryTable,
@@ -189,7 +189,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var textTable = textVm.Run(CancellationToken.None);
+        var textTable = textVm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             textTable,
@@ -244,7 +244,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var binaryTable = binaryVm.Run(CancellationToken.None);
+        var binaryTable = binaryVm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             binaryTable,
@@ -312,7 +312,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var textTable = textVm.Run(CancellationToken.None);
+        var textTable = textVm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             textTable,

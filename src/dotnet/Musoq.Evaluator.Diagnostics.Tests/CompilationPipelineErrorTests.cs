@@ -43,7 +43,7 @@ public partial class CompilationPipelineErrorTests : BasicEntityTestBase
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Alice", "Warsaw", 100m]);
     }
@@ -161,7 +161,7 @@ public partial class CompilationPipelineErrorTests : BasicEntityTestBase
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Alice", "Warsaw"]);
     }
@@ -182,7 +182,7 @@ public partial class CompilationPipelineErrorTests : BasicEntityTestBase
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice"], ["Bob"]);
     }

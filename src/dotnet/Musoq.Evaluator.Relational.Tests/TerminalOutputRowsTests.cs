@@ -21,7 +21,7 @@ public sealed class TerminalOutputRowsTests
     public void SortedRows_ShouldKeepStableTiesAndExposeOnlyVisibleTypedColumns()
     {
         using var query = Compile();
-        using var result = query.Run();
+        using var result = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(result, ["first", null, 1], ["second", 7, 1], ["later", 2, 2]);
         var row = result.First();
         var visitor = new ColumnTypes([]);
@@ -37,10 +37,10 @@ public sealed class TerminalOutputRowsTests
     public void RetainedSortedRows_ShouldSurviveEnumerationAndStayLocalToTheirRun()
     {
         using var query = Compile();
-        using var first = query.Run();
+        using var first = query.RunTable();
         var retained = first.First();
         retained.AssignValue<int?>(1, 42);
-        using var second = query.Run();
+        using var second = query.RunTable();
 
         Assert.AreSame(retained, first.First());
         Assert.AreEqual(42, retained.GetValue<int?>(1));
@@ -52,10 +52,10 @@ public sealed class TerminalOutputRowsTests
     {
         using var query = Compile();
         using var cancellation = new CancellationTokenSource();
-        using var result = query.Run(cancellation.Token);
+        var result = query.Run(cancellation.Token);
         cancellation.Cancel();
 
-        Assert.Throws<OperationCanceledException>(() => result.Count);
+        Assert.Throws<OperationCanceledException>(() => result.ToTestTable());
     }
 
     private static CompiledQuery Compile()

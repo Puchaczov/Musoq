@@ -13,7 +13,7 @@ public class SemanticLogicalTests : NegativeTestsBase
     public void SL001_WhereAlwaysFalse_ShouldReturnZeroRows()
     {
         var vm = CompileQuery("SELECT Name FROM #test.people() WHERE 1 = 0");
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table);
     }
@@ -22,7 +22,7 @@ public class SemanticLogicalTests : NegativeTestsBase
     public void SL002_WhereAlwaysTrue_ShouldReturnAllRows()
     {
         var vm = CompileQuery("SELECT Name FROM #test.people() WHERE 1 = 1");
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice"], ["Bob"], ["Charlie"], ["Diana"], ["Eve"]);
     }
@@ -35,7 +35,7 @@ public class SemanticLogicalTests : NegativeTestsBase
     public void SL011_GroupByAllColumns_ShouldReturnAllRows()
     {
         var vm = CompileQuery("SELECT Name, Age, City FROM #test.people() GROUP BY Name, Age, City");
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
         TableMaterializationTestHelper.AssertColumns(
             table,
             ("Name", typeof(string)),
@@ -56,7 +56,7 @@ public class SemanticLogicalTests : NegativeTestsBase
     public void SL013_SkipMoreRowsThanExist_ShouldReturnZeroRows()
     {
         var vm = CompileQuery("SELECT Name FROM #test.people() ORDER BY Name SKIP 999999");
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table);
     }
@@ -71,7 +71,7 @@ public class SemanticLogicalTests : NegativeTestsBase
         var vm = CompileQuery(
             "SELECT p.Name AS PersonName, e.Name AS EmptyName FROM #test.people() p INNER JOIN #test.empty() e ON p.Id = e.Id"
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
         TableMaterializationTestHelper.AssertColumns(
             table,
             ("PersonName", typeof(string)),
@@ -86,7 +86,7 @@ public class SemanticLogicalTests : NegativeTestsBase
         var vm = CompileQuery(
             "SELECT p.Name AS PersonName, e.Name AS EmptyName FROM #test.people() p LEFT OUTER JOIN #test.empty() e ON p.Id = e.Id"
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
         TableMaterializationTestHelper.AssertColumns(
             table,
             ("PersonName", typeof(string)),
@@ -108,7 +108,7 @@ public class SemanticLogicalTests : NegativeTestsBase
         var vm = CompileQuery(
             "SELECT a.Name AS LeftName, b.Name AS RightName FROM #test.people() a INNER JOIN #test.people() b ON a.City = b.City WHERE a.Name <> b.Name"
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

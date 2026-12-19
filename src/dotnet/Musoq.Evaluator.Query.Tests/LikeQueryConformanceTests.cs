@@ -79,9 +79,9 @@ public sealed class LikeQueryConformanceTests : BasicEntityTestBase
                     );
             }
 
-            AssertSnapshot(testCase, culture, query.Run(TestContext.CancellationToken));
+            AssertSnapshot(testCase, culture, query.RunTable(TestContext.CancellationToken));
             if (testCase.CacheSensitive)
-                AssertSnapshot(testCase, culture, query.Run(TestContext.CancellationToken));
+                AssertSnapshot(testCase, culture, query.RunTable(TestContext.CancellationToken));
         }
         finally
         {

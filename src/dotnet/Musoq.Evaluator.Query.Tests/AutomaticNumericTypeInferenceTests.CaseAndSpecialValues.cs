@@ -22,7 +22,7 @@ public partial class AutomaticNumericTypeInferenceTests
             + "from Items()";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestDataWithStringColumn());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count);
 
@@ -57,7 +57,7 @@ public partial class AutomaticNumericTypeInferenceTests
             + "from Items()";
 
         var vm = CreateAndRunVirtualMachine(query, CreateTestDataWithDoubleValues());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count);
 
@@ -88,7 +88,7 @@ public partial class AutomaticNumericTypeInferenceTests
         item2.Name = "Valid";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Valid", table[0].ReadValues()[0]);
@@ -114,7 +114,7 @@ public partial class AutomaticNumericTypeInferenceTests
         item2.Name = "Valid";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Valid", table[0].ReadValues()[0]);
@@ -140,7 +140,7 @@ public partial class AutomaticNumericTypeInferenceTests
         item2.Name = "NoMatch";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Match", table[0].ReadValues()[0]);
@@ -166,7 +166,7 @@ public partial class AutomaticNumericTypeInferenceTests
         item2.Name = "Large";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Large", table[0].ReadValues()[0]);
@@ -192,7 +192,7 @@ public partial class AutomaticNumericTypeInferenceTests
         item2.Name = "Valid";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Valid", table[0].ReadValues()[0]);
@@ -218,7 +218,7 @@ public partial class AutomaticNumericTypeInferenceTests
         item2.Name = "Valid";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Valid", table[0].ReadValues()[0]);
@@ -244,7 +244,7 @@ public partial class AutomaticNumericTypeInferenceTests
         item2.Name = "Valid";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Valid", table[0].ReadValues()[0]);

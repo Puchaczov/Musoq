@@ -55,7 +55,7 @@ public class BugProbeBinaryMultipleDiscardsTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)0xAA, table[0].ReadValue(0));
@@ -99,7 +99,7 @@ public class BugProbeBinaryMultipleDiscardsTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)0x01, table[0].ReadValue(0));
@@ -142,7 +142,7 @@ public class BugProbeBinaryMultipleDiscardsTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)0x42, table[0].ReadValue(0));

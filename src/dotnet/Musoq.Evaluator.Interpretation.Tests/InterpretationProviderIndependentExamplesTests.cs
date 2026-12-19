@@ -23,7 +23,7 @@ public sealed class InterpretationProviderIndependentExamplesTests : BasicEntity
                     + "cross apply Interpret<Header>($content) h",
                 EmptySources()
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
         _ = table.Count;
 
         TableMaterializationTestHelper.AssertColumns(table, ("Magic", typeof(int)), ("Version", typeof(short)));
@@ -42,7 +42,7 @@ public sealed class InterpretationProviderIndependentExamplesTests : BasicEntity
                     + "outer apply TryInterpret<Header>(case when input.IsValid then $content else $shortContent end) h",
                 EmptySources()
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
         _ = table.Count;
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["valid", "Valid"], ["truncated", "Invalid"]);
@@ -56,7 +56,7 @@ public sealed class InterpretationProviderIndependentExamplesTests : BasicEntity
             + "binary Record { Count: byte, Payload: Body }; let content: byte[] = array { 2ub, 10ub, 20ub }; "
             + "select i.Value from values { (Seed: 0) } seed cross apply Interpret<Record>($content) r "
             + "cross apply r.Payload.Items i";
-        var table = CreateAndRunVirtualMachine(query, EmptySources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, EmptySources()).RunTable(TestContext.CancellationToken);
         _ = table.Count;
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)10], [(byte)20]);
@@ -72,7 +72,7 @@ public sealed class InterpretationProviderIndependentExamplesTests : BasicEntity
                     + "from values { (Seed: 0) } seed cross apply PartialInterpret<Header>($content) p",
                 EmptySources()
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
         _ = table.Count;
 
         Assert.AreEqual(1, table.Count);
@@ -92,7 +92,7 @@ public sealed class InterpretationProviderIndependentExamplesTests : BasicEntity
             + "_: literal ' ', Message: rest }; "
             + "select log.Timestamp, log.Level from values { (Line: '[2024-01-02] INFO: ready'), "
             + "(Line: 'malformed') } lines outer apply TryParse<LogEntry>(lines.Line) log";
-        var table = CreateAndRunVirtualMachine(query, EmptySources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, EmptySources()).RunTable(TestContext.CancellationToken);
         _ = table.Count;
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["2024-01-02", "INFO"], [null, null]);
@@ -120,7 +120,7 @@ public sealed class InterpretationProviderIndependentExamplesTests : BasicEntity
             select r._V from values { (N: 0) } s cross apply Interpret<Rec>($b) r
             """;
         using var query = CreateAndRunVirtualMachine(sql, EmptySources());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [(byte)42]);
     }
@@ -133,7 +133,7 @@ public sealed class InterpretationProviderIndependentExamplesTests : BasicEntity
             select p._V from values { (S: '!A') } s cross apply Parse<Line>(s.S) p
             """;
         using var query = CreateAndRunVirtualMachine(sql, EmptySources());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["A"]);
     }

@@ -21,7 +21,7 @@ public sealed class LibraryExecutionQueryTests : GenericEntityTestBase
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             result,
@@ -48,7 +48,7 @@ public sealed class LibraryExecutionQueryTests : GenericEntityTestBase
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             result,
@@ -70,7 +70,7 @@ public sealed class LibraryExecutionQueryTests : GenericEntityTestBase
         );
         LibraryExecutionEntity[] rows = [new(1, "A", null, null, null)];
         using var compiled = CreateAndRunVirtualMachine<LibraryExecutionEntity, LibraryExecutionLibrary>(query, rows);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             result,
@@ -91,8 +91,8 @@ public sealed class LibraryExecutionQueryTests : GenericEntityTestBase
             LibraryExecutionFixture.CreateRows()
         );
 
-        TableMaterializationTestHelper.AssertRowsInOrder(compiled.Run(TestContext.CancellationToken), [9m]);
-        TableMaterializationTestHelper.AssertRowsInOrder(compiled.Run(TestContext.CancellationToken), [9m]);
+        TableMaterializationTestHelper.AssertRowsInOrder(compiled.RunTable(TestContext.CancellationToken), [9m]);
+        TableMaterializationTestHelper.AssertRowsInOrder(compiled.RunTable(TestContext.CancellationToken), [9m]);
     }
 
     [TestMethod]
@@ -110,7 +110,7 @@ public sealed class LibraryExecutionQueryTests : GenericEntityTestBase
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         _ = result.Count;
         TableMaterializationTestHelper.AssertColumns(
@@ -140,7 +140,7 @@ public sealed class LibraryExecutionQueryTests : GenericEntityTestBase
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             result,
@@ -173,7 +173,7 @@ public sealed class LibraryExecutionQueryTests : GenericEntityTestBase
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             result,

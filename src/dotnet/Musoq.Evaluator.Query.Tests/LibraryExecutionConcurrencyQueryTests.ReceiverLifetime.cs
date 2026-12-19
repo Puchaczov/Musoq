@@ -27,7 +27,7 @@ public sealed partial class LibraryExecutionConcurrencyQueryTests
         );
         for (var run = 0; run < 2; run++)
         {
-            using var table = compiled.Run(TestContext.CancellationToken);
+            using var table = compiled.RunTable(TestContext.CancellationToken);
             var rows = table.ToArray();
             TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)), ("Tick", typeof(int)));
             Assert.HasCount(3, rows);

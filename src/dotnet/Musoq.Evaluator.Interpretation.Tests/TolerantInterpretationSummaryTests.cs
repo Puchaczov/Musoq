@@ -75,7 +75,7 @@ public sealed class TolerantInterpretationSummaryTests
 
         Assert.Throws<OperationCanceledException>(() =>
         {
-            using var result = compiled.Run(cancellation.Token);
+            using var result = compiled.RunTable(cancellation.Token);
             _ = result.Count;
         });
         CollectionAssert.AreEqual(new[] { ("TryInterpret", "Packet", 0) }, observed.ToArray());
@@ -91,7 +91,7 @@ public sealed class TolerantInterpretationSummaryTests
 
     private static (byte?, string?)[] ReadRows(CompiledQuery compiled)
     {
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         return result.Select(row => (row.GetValue<byte?>(1), row.GetValue<string?>(2))).ToArray();
     }
 

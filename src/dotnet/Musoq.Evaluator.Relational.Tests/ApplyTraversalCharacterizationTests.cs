@@ -26,7 +26,7 @@ public sealed class ApplyTraversalCharacterizationTests : MSTestContextTestBase
             fixture
         );
 
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("X", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1], [2]);
@@ -44,7 +44,7 @@ public sealed class ApplyTraversalCharacterizationTests : MSTestContextTestBase
             fixture
         );
 
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [10], [11]);
@@ -64,7 +64,7 @@ public sealed class ApplyTraversalCharacterizationTests : MSTestContextTestBase
             fixture
         );
 
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("X", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table);
@@ -79,7 +79,7 @@ public sealed class ApplyTraversalCharacterizationTests : MSTestContextTestBase
             fixture
         );
 
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("X", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["empty", null]);
@@ -98,7 +98,7 @@ public sealed class ApplyTraversalCharacterizationTests : MSTestContextTestBase
             fixture
         );
 
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["keep", 1], ["keep", 2]);
         Assert.AreEqual(0, fixture.Rejected.Children.EnumerationCount);
@@ -113,7 +113,7 @@ public sealed class ApplyTraversalCharacterizationTests : MSTestContextTestBase
             fixture
         );
 
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("X", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["keep", 1]);
@@ -132,7 +132,7 @@ public sealed class ApplyTraversalCharacterizationTests : MSTestContextTestBase
             fixture
         );
 
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["keep", 2]);
         Assert.AreEqual(0, fixture.Rejected.Children.EnumerationCount);
@@ -150,7 +150,7 @@ public sealed class ApplyTraversalCharacterizationTests : MSTestContextTestBase
             fixture
         );
 
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["empty", null]);
         Assert.AreEqual(1, fixture.Rejected.Children.EnumerationCount);
@@ -168,7 +168,7 @@ public sealed class ApplyTraversalCharacterizationTests : MSTestContextTestBase
             fixture
         );
 
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 10], [1, 11]);
         Assert.AreEqual(0, fixture.Rejected.Children.EnumerationCount);
@@ -205,7 +205,7 @@ public sealed class ApplyTraversalCharacterizationTests : MSTestContextTestBase
             fixture
         );
 
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("X", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1], [2]);
@@ -220,7 +220,7 @@ public sealed class ApplyTraversalCharacterizationTests : MSTestContextTestBase
             fixture
         );
 
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["1"], ["2"], ["3"]);

@@ -35,7 +35,7 @@ public static partial class EvaluationHelper
         return trimmedRows;
     }
 
-    private static void AppendSlicedRowsDirect(IEnumerable<Row> rows, Table target, int skipCount, int takeCount)
+    private static void AppendSlicedRowsDirect(IEnumerable<Row> rows, List<Row> target, int skipCount, int takeCount)
     {
         var selectedCount = 0;
         var skippedCount = 0;
@@ -49,7 +49,7 @@ public static partial class EvaluationHelper
                 continue;
             }
 
-            target.AddDirect(row);
+            target.Add(row);
             selectedCount++;
 
             if (selectedCount == takeCount)
@@ -111,7 +111,7 @@ public static partial class EvaluationHelper
 
     private static void AppendSelectedTopOffsetRowsDirect(
         PriorityQueue<TopOffsetRow, TopOffsetRow> queue,
-        Table target,
+        List<Row> target,
         int skipCount,
         int takeCount
     )
@@ -121,7 +121,7 @@ public static partial class EvaluationHelper
         var endIndex = Math.Min(startIndex + takeCount, candidates.Length);
 
         for (var index = startIndex; index < endIndex; index++)
-            target.AddDirect(candidates[index].Row);
+            target.Add(candidates[index].Row);
     }
 
     private static TopOffsetRow[] DrainTopOffsetCandidates(PriorityQueue<TopOffsetRow, TopOffsetRow> queue)

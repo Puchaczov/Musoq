@@ -269,7 +269,7 @@ public sealed class AdvisoryWarningPropagationTests
                 diagnostics.Single(warning => warning.Code == DiagnosticCode.MQ5015_SuspiciousRegexEscape)
             );
 
-        using var table = defaultBuild.CompiledQuery!.Run();
+        using var table = defaultBuild.CompiledQuery!.RunTable();
         Assert.AreEqual("Dummy", table.Columns.First().ColumnName);
     }
 
@@ -325,8 +325,8 @@ public sealed class AdvisoryWarningPropagationTests
         Assert.IsEmpty(diagnosticBuild.ToEnvelopes());
         Assert.AreEqual(1, diagnosticBuild.Warnings.Count);
 
-        using var diagnosticTable = diagnosticBuild.CompiledQuery.Run();
-        using var convenienceTable = convenienceQuery.Run();
+        using var diagnosticTable = diagnosticBuild.CompiledQuery.RunTable();
+        using var convenienceTable = convenienceQuery.RunTable();
         Assert.AreEqual(diagnosticTable[0].ReadValue(0), convenienceTable[0].ReadValue(0));
         Assert.AreEqual("C:\n" + "ew\t" + "est", diagnosticTable[0].ReadValue(0));
     }

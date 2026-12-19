@@ -17,7 +17,7 @@ public sealed class Core030RecursiveCteTests : BasicEntityTestBase
             "with recursive q (P) as (select s.V=1 from values { (V:1),(V:null) } s"
             + " union all select r.P from q r where false) select q.P from q";
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("P", typeof(bool?)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, [true], new object?[] { null });
@@ -33,7 +33,7 @@ public sealed class Core030RecursiveCteTests : BasicEntityTestBase
             + "select Value, Depth from counter order by Depth";
 
         using var vm = CreateAndRunVirtualMachine(query, CreateSingleSource());
-        var table = TableMaterializationTestHelper.Materialize(vm.Run(TestContext.CancellationToken));
+        var table = TableMaterializationTestHelper.Materialize(vm.RunTable(TestContext.CancellationToken));
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(int)), ("Depth", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 0], [2, 1], [3, 2]);
@@ -49,7 +49,7 @@ public sealed class Core030RecursiveCteTests : BasicEntityTestBase
             + "select Count(Id) as Nodes, Max(Depth) as MaxDepth from walk";
 
         using var vm = CreateAndRunVirtualMachine(query, CreateSingleSource());
-        var table = TableMaterializationTestHelper.Materialize(vm.Run(TestContext.CancellationToken));
+        var table = TableMaterializationTestHelper.Materialize(vm.RunTable(TestContext.CancellationToken));
 
         TableMaterializationTestHelper.AssertColumns(table, ("Nodes", typeof(long)), ("MaxDepth", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [4L, 3]);

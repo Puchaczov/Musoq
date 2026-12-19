@@ -34,7 +34,7 @@ public sealed class GeneratedCodeSamplesExecutionTests : BasicEntityTestBase
             [new BasicEntity { City = "Warsaw", Country = "PL" }, new BasicEntity { City = "Berlin", Country = "DE" }],
             []
         );
-        var table = CompileSample("Q187_CteColumnListOrdinary.cs", provider).Run(TestContext.CancellationToken);
+        var table = CompileSample("Q187_CteColumnListOrdinary.cs", provider).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Nation", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Warsaw", "PL"], ["Berlin", "DE"]);
@@ -50,7 +50,7 @@ public sealed class GeneratedCodeSamplesExecutionTests : BasicEntityTestBase
             testCase.GeneratedSampleName ?? testCase.Name
         );
         using var vm = measurement.MeasureCompilation(() => RecursiveSampleQueries.Take(testCase.GeneratedSampleName!));
-        using var table = measurement.MeasureExecution(() => vm.Run(TestContext.CancellationToken));
+        using var table = measurement.MeasureExecution(() => vm.RunTable(TestContext.CancellationToken));
         measurement.MeasureMaterialization(() => TableMaterializationTestHelper.Materialize(table));
 
         TableMaterializationTestHelper.AssertColumns(
@@ -89,7 +89,7 @@ public sealed class GeneratedCodeSamplesExecutionTests : BasicEntityTestBase
             2500
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -119,7 +119,7 @@ public sealed class GeneratedCodeSamplesExecutionTests : BasicEntityTestBase
             "missing"
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("MatchedName", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -159,7 +159,7 @@ public sealed class GeneratedCodeSamplesExecutionTests : BasicEntityTestBase
             )
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Bob", "Bob"], ["Cara", "Cara"]);
@@ -179,7 +179,7 @@ public sealed class GeneratedCodeSamplesExecutionTests : BasicEntityTestBase
             "PL"
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -209,7 +209,7 @@ public sealed class GeneratedCodeSamplesExecutionTests : BasicEntityTestBase
             "-window"
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -256,7 +256,7 @@ public sealed class GeneratedCodeSamplesExecutionTests : BasicEntityTestBase
             "hot"
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

@@ -112,7 +112,7 @@ public sealed class PortableExecutionSemanticsBaselineTests
             new TestsLoggerResolver()
         );
 
-        return compiled.Run().Rows.Single();
+        return compiled.RunTable().Rows.Single();
     }
 
     private static Runtime.Tables.Row ExecuteSingleRow(string query, Action<CompiledQuery> configure)
@@ -125,6 +125,6 @@ public sealed class PortableExecutionSemanticsBaselineTests
         );
         configure(compiled);
 
-        return compiled.Run().Rows.Single();
+        return compiled.RunTable().Rows.Single();
     }
 }

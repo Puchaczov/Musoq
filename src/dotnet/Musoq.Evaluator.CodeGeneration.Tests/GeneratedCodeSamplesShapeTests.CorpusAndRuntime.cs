@@ -38,7 +38,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         );
         Assert.IsEmpty(
             missingTableContractSamples,
-            $"Generated samples should declare ITableRunnable: {string.Join(", ", missingTableContractSamples)}"
+            $"Generated samples should declare IRowRunnable: {string.Join(", ", missingTableContractSamples)}"
         );
     }
 
@@ -143,7 +143,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             sample,
             "public event DataSourceEventHandler DataSourceProgress;",
             "public event QueryPhaseEventHandler PhaseChanged;",
-            "public Table Run(CancellationToken token)",
+            "public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)",
             "private IEnumerable<ResultRow0> ComputeRows_compiled_0(",
             "private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(",
             "private void OnDataSourceProgress",
@@ -229,7 +229,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             "var paramMinPopulation = ScriptParameterBinder.GetOptional<int>(__musoqExecutionState, \"minPopulation\", 100);",
             whereSelect
         );
-        Assert.AreEqual(2, CountOccurrences(whereSelect, "ScriptParameterBinder.Get"));
+        AssertScriptParameterBinderCount(nameof(whereSelect), whereSelect, 2);
         Assert.Contains("Operators.SqlCompare<string, string>(ko3iko.Country, paramCountry", whereSelect);
         Assert.Contains("return new ResultRow0(ko3iko.Name, population, paramCountry);", whereSelect);
         Assert.DoesNotContain("new ResultShape0(", whereSelect);
@@ -254,14 +254,14 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             "var paramCreated = ScriptParameterBinder.GetOptional<DateTime>(__musoqExecutionState, \"created\", new DateTime(638397614450000000L, DateTimeKind.Utc));",
             primitiveDefaults
         );
-        Assert.AreEqual(5, CountOccurrences(primitiveDefaults, "ScriptParameterBinder.Get"));
+        AssertScriptParameterBinderCount(nameof(primitiveDefaults), primitiveDefaults, 5);
         Assert.Contains("new ResultRow0(paramFlag, paramCode, paramLimit, paramId, paramCreated)", primitiveDefaults);
 
         Assert.Contains(
             "var paramKey = ScriptParameterBinder.GetOptional<string>(__musoqExecutionState, \"key\", \"KEY_1\");",
             sourceArgument
         );
-        Assert.AreEqual(1, CountOccurrences(sourceArgument, "ScriptParameterBinder.Get"));
+        AssertScriptParameterBinderCount(nameof(sourceArgument), sourceArgument, 1);
         Assert.Contains(
             "global::Musoq.Schema.SourceArguments.Create(paramKey, global::Musoq.Schema.SourceArguments.Empty)",
             sourceArgument
@@ -274,7 +274,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             "var paramCountry = ScriptParameterBinder.GetRequired<string>(__musoqExecutionState, \"country\");",
             typedComparison
         );
-        Assert.AreEqual(1, CountOccurrences(typedComparison, "ScriptParameterBinder.Get"));
+        AssertScriptParameterBinderCount(nameof(typedComparison), typedComparison, 1);
         Assert.Contains("if ((Operators.SqlCompare<string, string>(country, paramCountry", typedComparison);
         Assert.DoesNotContain("TryConvertTo", typedComparison);
 
@@ -282,7 +282,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             "var paramMinPopulation = ScriptParameterBinder.GetRequired<int>(__musoqExecutionState, \"minPopulation\");",
             numericWidening
         );
-        Assert.AreEqual(1, CountOccurrences(numericWidening, "ScriptParameterBinder.Get"));
+        AssertScriptParameterBinderCount(nameof(numericWidening), numericWidening, 1);
         Assert.Contains("if ((population >= paramMinPopulation))", numericWidening);
         Assert.DoesNotContain("TryConvertTo", numericWidening);
         AssertTopLevelBindingBefore(
@@ -360,7 +360,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             window
         );
         Assert.Contains(
-            "__musoqFinalShapeRows.Add(new ResultRow0(ko3iko.Name, (long)resultRowNumbers[windowIndex], paramLabel));",
+            "yield return new ResultRow0(ko3iko.Name, (long)resultRowNumbers[windowIndex], paramLabel);",
             window
         );
         Assert.IsFalse(

@@ -16,7 +16,7 @@ public partial class SetsOperatorsTests
             "select Name from values { (Name: 'A'), (Name: 'B'), (Name: 'B') } leftSource intersect select Name from values { (Name: 'B'), (Name: 'C') } rightSource";
 
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["B"], ["B"]);
@@ -28,7 +28,7 @@ public partial class SetsOperatorsTests
         const string query =
             "select Id, Name from values { (Id: 1, Name: 'first'), (Id: 1, Name: 'first'), (Id: 1, Name: 'second') } l intersect (Id) select OtherId as Id, OtherName as Name from values { (OtherId: 1, OtherName: 'right'), (OtherId: 1, OtherName: 'right') } r";
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(result, [1, "first"], [1, "first"], [1, "second"]);
     }
 
@@ -48,7 +48,7 @@ public partial class SetsOperatorsTests
             ["#B"] = [new BasicEntity { NullableValue = null }, new BasicEntity { NullableValue = null }],
         };
         using var compiled = CreateAndRunVirtualMachine(query, sources);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { null }, new object?[] { null });
     }
 
@@ -69,7 +69,7 @@ public partial class SetsOperatorsTests
         );
         Assert.Contains(strategy, inspection.PlanningText);
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(result, [1, 2d], [1, 2d]);
     }
 
@@ -79,7 +79,7 @@ public partial class SetsOperatorsTests
         const string query =
             "select Name from values { (Name: 'left'), (Name: 'left') } l intersect select Name from values { (Name: 'right') } r";
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(0, result.Count);
     }
 
@@ -97,7 +97,7 @@ public partial class SetsOperatorsTests
             "value",
             double.NaN
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(expectedCount, result.Count);
         TableMaterializationTestHelper.AssertColumns(result, ("Id", typeof(int)), ("Value", typeof(double)));
         object?[][] expected =

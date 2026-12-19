@@ -39,7 +39,7 @@ public class SpecExplorationErrorTests : BasicEntityTestBase
             "select case when Population > 0 then 'positive' end as Category from #A.Entities()",
             sources
         );
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["positive"]);
     }
@@ -79,7 +79,7 @@ public class SpecExplorationErrorTests : BasicEntityTestBase
             "select Name as FileName from #A.Entities() where FileName = 'test'",
             sources
         );
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("test", table[0].ReadValue(0));
@@ -214,7 +214,7 @@ public class SpecExplorationErrorTests : BasicEntityTestBase
             "select Name from #A.Entities() where Population between 100 and 300",
             sources
         );
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["a"], ["c"]);

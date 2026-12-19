@@ -23,7 +23,7 @@ public class AutomaticNumericTypeInferenceDebugDecimalTests : UnknownQueryTestsB
         item1.Name = "Match";
 
         var vm = CreateAndRunVirtualMachine(query, [item1]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count, $"Expected 1 match but got {table.Count}");
         Assert.AreEqual("Match", table[0].ReadValues()[0]);
@@ -45,7 +45,7 @@ public class AutomaticNumericTypeInferenceDebugDecimalTests : UnknownQueryTestsB
         item1.Name = "Match";
 
         var vm = CreateAndRunVirtualMachine(query, [item1]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Match", table[0].ReadValues()[0]);
@@ -67,7 +67,7 @@ public class AutomaticNumericTypeInferenceDebugDecimalTests : UnknownQueryTestsB
         item1.Name = "Match";
 
         var vm = CreateAndRunVirtualMachine(query, [item1]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Match", table[0].ReadValues()[0]);

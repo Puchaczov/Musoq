@@ -34,7 +34,7 @@ public sealed class SourceRuntimeSettingsSnapshotTests
         foreach (var settings in provider.Schema.RequirementSettings.OfType<IDictionary<string, string>>())
             settings["TOKEN"] = "provider-mutated";
 
-        Assert.AreEqual("stable-token", compiled.Run()[0].ReadValue(0));
+        Assert.AreEqual("stable-token", compiled.RunTable()[0].ReadValue(0));
         var established = establishedBeforeExecution
             .Concat(provider.Schema.ExecutionSettings)
             .Where(settings => settings.ContainsKey("TOKEN"))
@@ -60,7 +60,7 @@ public sealed class SourceRuntimeSettingsSnapshotTests
         );
         resolver.Values.Clear();
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
         Assert.AreEqual("left-token", table[0].ReadValue(0));
         Assert.AreEqual("right-token", table[0].ReadValue(1));
         Assert.HasCount(2, resolver.Contexts.Distinct(StringComparer.Ordinal));
@@ -81,7 +81,7 @@ public sealed class SourceRuntimeSettingsSnapshotTests
             new CompilationOptions(sourceRuntimeSettingsResolver: resolver)
         );
 
-        Assert.AreEqual(string.Empty, compiled.Run()[0].ReadValue(0));
+        Assert.AreEqual(string.Empty, compiled.RunTable()[0].ReadValue(0));
         var settings = provider.Schema.ExecutionSettings.Single();
         Assert.AreEqual(string.Empty, settings["TOKEN"]);
         Assert.AreEqual("distinct-key", settings["token"]);

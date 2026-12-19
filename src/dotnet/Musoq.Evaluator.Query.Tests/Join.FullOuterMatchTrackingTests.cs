@@ -29,7 +29,7 @@ public sealed class FullOuterMatchTrackingTests : GenericEntityTestBase
             [entity]
         );
 
-        var table = query.Run(TestContext.CancellationToken);
+        var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(table, expected);
         Assert.AreEqual(1, entity.Calls);
     }
@@ -44,7 +44,11 @@ public sealed class FullOuterMatchTrackingTests : GenericEntityTestBase
             [entity]
         );
 
-        TableMaterializationTestHelper.AssertRowsInOrder(query.Run(TestContext.CancellationToken), [1, 2], [null, 2]);
+        TableMaterializationTestHelper.AssertRowsInOrder(
+            query.RunTable(TestContext.CancellationToken),
+            [1, 2],
+            [null, 2]
+        );
         Assert.AreEqual(2, entity.Calls);
     }
 
@@ -58,7 +62,7 @@ public sealed class FullOuterMatchTrackingTests : GenericEntityTestBase
             [entity]
         );
 
-        TableMaterializationTestHelper.AssertRowsInOrder(query.Run(TestContext.CancellationToken));
+        TableMaterializationTestHelper.AssertRowsInOrder(query.RunTable(TestContext.CancellationToken));
         Assert.AreEqual(1, entity.Calls);
     }
 
@@ -71,7 +75,7 @@ public sealed class FullOuterMatchTrackingTests : GenericEntityTestBase
             []
         );
 
-        TableMaterializationTestHelper.AssertRowsInOrder(query.Run(TestContext.CancellationToken), [null, 2]);
+        TableMaterializationTestHelper.AssertRowsInOrder(query.RunTable(TestContext.CancellationToken), [null, 2]);
     }
 
     public sealed class MatchTrackingEntity

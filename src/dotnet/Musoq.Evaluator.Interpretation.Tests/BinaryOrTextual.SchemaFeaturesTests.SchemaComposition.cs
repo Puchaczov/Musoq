@@ -61,7 +61,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -112,7 +112,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -160,7 +160,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -217,7 +217,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -269,7 +269,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -321,7 +321,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -377,7 +377,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Version", typeof(byte)), ("Size", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)2, 1024]);
@@ -422,7 +422,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
         );
 
         // Assert: Should throw validation exception
-        Assert.Throws<Musoq.Schema.Interpreters.ParseException>(() => _ = vm.Run(CancellationToken.None).Count);
+        Assert.Throws<Musoq.Schema.Interpreters.ParseException>(() => _ = vm.RunTable(CancellationToken.None).Count);
     }
 
     [TestMethod]
@@ -463,7 +463,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Version", typeof(byte)), ("Data", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)5, 12345]);
@@ -517,7 +517,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -570,7 +570,7 @@ public partial class BinaryOrTextualSchemaFeaturesTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

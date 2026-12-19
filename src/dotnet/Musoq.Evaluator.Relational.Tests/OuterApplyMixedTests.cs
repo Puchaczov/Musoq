@@ -59,7 +59,7 @@ public class OuterApplyMixedTests : GenericEntityTestBase
                 source.Filter(f => (string)f.Country == RequireParameter<string>(parameters, 0)).ToArray()
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -142,7 +142,7 @@ public class OuterApplyMixedTests : GenericEntityTestBase
                 source.Filter(f => (string)f.Department == RequireParameter<string>(parameters, 0)).ToArray()
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -209,7 +209,7 @@ public class OuterApplyMixedTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -268,7 +268,7 @@ public class OuterApplyMixedTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -323,7 +323,7 @@ public class OuterApplyMixedTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource, secondSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -386,7 +386,7 @@ public class OuterApplyMixedTests : GenericEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, firstSource, secondSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

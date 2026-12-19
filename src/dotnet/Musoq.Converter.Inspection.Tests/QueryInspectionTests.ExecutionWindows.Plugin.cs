@@ -147,7 +147,7 @@ public partial class QueryInspectionTests
             new CompilationOptions()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(4, table.Count);
         Assert.AreEqual("Alice", table[0].ReadValue(0));
@@ -212,7 +212,7 @@ public partial class QueryInspectionTests
             new CompilationOptions()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(4, table.Count);
         Assert.AreEqual("Alice", table[0].ReadValue(0));

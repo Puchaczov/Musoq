@@ -56,7 +56,9 @@ public sealed class DiagnosticCross067TableCoupleIntegrationTests : BasicEntityT
             """;
         var provider = new Cross067SchemaProvider();
 
-        var table = TableMaterializationTestHelper.Materialize(Run(query, provider).Run(TestContext.CancellationToken));
+        var table = TableMaterializationTestHelper.Materialize(
+            Run(query, provider).RunTable(TestContext.CancellationToken)
+        );
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -111,7 +113,7 @@ public sealed class DiagnosticCross067TableCoupleIntegrationTests : BasicEntityT
                     LoggerResolver,
                     new CompilationOptions(sourceRuntimeSettingsResolver: resolver)
                 )
-                .Run(TestContext.CancellationToken)
+                .RunTable(TestContext.CancellationToken)
         );
 
         TableMaterializationTestHelper.AssertColumns(table, ("Token", typeof(string)), ("Uses", typeof(long)));
@@ -127,7 +129,7 @@ public sealed class DiagnosticCross067TableCoupleIntegrationTests : BasicEntityT
                     LoggerResolver,
                     new CompilationOptions(sourceRuntimeSettingsResolver: resolver)
                 )
-                .Run(TestContext.CancellationToken)
+                .RunTable(TestContext.CancellationToken)
         );
 
         Assert.IsFalse(

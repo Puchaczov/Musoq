@@ -50,7 +50,7 @@ public partial class BinaryOrTextualAdvancedFormatsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -101,7 +101,7 @@ public partial class BinaryOrTextualAdvancedFormatsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -158,7 +158,7 @@ public partial class BinaryOrTextualAdvancedFormatsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -205,7 +205,7 @@ public partial class BinaryOrTextualAdvancedFormatsTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = queryResult.Run(CancellationToken.None);
+        using var table = queryResult.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -287,7 +287,7 @@ public partial class BinaryOrTextualAdvancedFormatsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -342,7 +342,7 @@ public partial class BinaryOrTextualAdvancedFormatsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("RecordType", typeof(byte)), ("IntValue", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)2, 12345]);
@@ -387,7 +387,7 @@ public partial class BinaryOrTextualAdvancedFormatsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Category", typeof(byte)), ("TotalValue", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)1, 350], [(byte)2, 400]);

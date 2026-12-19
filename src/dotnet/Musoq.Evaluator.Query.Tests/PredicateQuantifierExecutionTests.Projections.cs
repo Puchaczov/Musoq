@@ -14,7 +14,7 @@ public partial class PredicateQuantifierExecutionTests
             "select p.CaseLabel as CaseLabel, any(p.Primary, p.Secondary) like '%error%' as AnyLike, all(p.Primary, p.Secondary) not like '%error%' as AllNotLike from values { (CaseLabel: 'both-null', Primary: null, Secondary: null), (CaseLabel: 'clear-with-null', Primary: 'clear', Secondary: null), (CaseLabel: 'match-with-null', Primary: null, Secondary: 'error in message') } p";
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
 
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             result,

@@ -42,7 +42,7 @@ public sealed class DiagnosticREC141ExecutableExamplesTests : BasicEntityTestBas
             ],
         };
 
-        using var table = CreateAndRunVirtualMachine(query, sources).Run(TokenSource.Token);
+        using var table = CreateAndRunVirtualMachine(query, sources).RunTable(TokenSource.Token);
 
         Assert.AreEqual(4, table.Count);
         Assert.AreEqual("large", table[0].ReadValue(0));
@@ -67,7 +67,7 @@ public sealed class DiagnosticREC141ExecutableExamplesTests : BasicEntityTestBas
         };
 
         const string ordinalQuery = "select City, Count(*) from #A.entities() group by 1 order by City";
-        using var ordinalTable = CreateAndRunVirtualMachine(ordinalQuery, sources).Run(TokenSource.Token);
+        using var ordinalTable = CreateAndRunVirtualMachine(ordinalQuery, sources).RunTable(TokenSource.Token);
         Assert.AreEqual(2, ordinalTable.Count);
         Assert.AreEqual("Krakow", ordinalTable[0].ReadValue(0));
         Assert.AreEqual(1L, ordinalTable[0].ReadValue(1));
@@ -75,7 +75,7 @@ public sealed class DiagnosticREC141ExecutableExamplesTests : BasicEntityTestBas
         Assert.AreEqual(2L, ordinalTable[1].ReadValue(1));
 
         const string aliasQuery = "select City as c, Count(*) from #A.entities() group by c order by c";
-        using var aliasTable = CreateAndRunVirtualMachine(aliasQuery, sources).Run(TokenSource.Token);
+        using var aliasTable = CreateAndRunVirtualMachine(aliasQuery, sources).RunTable(TokenSource.Token);
         Assert.AreEqual(2, aliasTable.Count);
         Assert.AreEqual("Krakow", aliasTable[0].ReadValue(0));
         Assert.AreEqual(1L, aliasTable[0].ReadValue(1));
@@ -104,7 +104,7 @@ public sealed class DiagnosticREC141ExecutableExamplesTests : BasicEntityTestBas
             );
             Assert.IsTrue(build.Succeeded, Format(build.Diagnostics));
             Assert.IsNotNull(build.CompiledQuery);
-            using var table = build.CompiledQuery!.Run(TokenSource.Token);
+            using var table = build.CompiledQuery!.RunTable(TokenSource.Token);
             Assert.AreEqual(expected, table[0].ReadValue(0), query);
         }
     }
@@ -133,7 +133,7 @@ public sealed class DiagnosticREC141ExecutableExamplesTests : BasicEntityTestBas
                     ["#A"] = [new BasicEntity("fixture") { Population = 1m }],
                 }
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
         Assert.AreEqual("positive", table[0].ReadValue(0));
     }
 
@@ -152,7 +152,7 @@ public sealed class DiagnosticREC141ExecutableExamplesTests : BasicEntityTestBas
             ["#A"] = [new BasicEntity("Alice"), new BasicEntity("Bob")],
         };
 
-        using var table = CreateAndRunVirtualMachine(query, sources).Run(TokenSource.Token);
+        using var table = CreateAndRunVirtualMachine(query, sources).RunTable(TokenSource.Token);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("Alice", table[0].ReadValue(0));
@@ -178,7 +178,7 @@ public sealed class DiagnosticREC141ExecutableExamplesTests : BasicEntityTestBas
                 "select Name from #A.entities()",
                 new Dictionary<string, IEnumerable<BasicEntity>> { ["#A"] = [new BasicEntity("fixture")] }
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
         Assert.AreEqual("fixture", corrected[0].ReadValue(0));
     }
 
@@ -215,7 +215,7 @@ public sealed class DiagnosticREC141TableExamplesTests : BasicEntityTestBase
             Row(("Country", "Nauru"), ("Population", "10")),
         ]);
 
-        using var table = CreateAndRunVirtualMachine(query, schemaProvider: provider).Run(TokenSource.Token);
+        using var table = CreateAndRunVirtualMachine(query, schemaProvider: provider).RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Poland", 38000000m], ["Vatican", 800m]);
     }
@@ -243,7 +243,7 @@ public sealed class DiagnosticREC141TableExamplesTests : BasicEntityTestBase
             Row(("Country", "Nauru"), ("Name", "Nauru"), ("Population", "10")),
         ]);
 
-        using var table = CreateAndRunVirtualMachine(query, schemaProvider: provider).Run(TokenSource.Token);
+        using var table = CreateAndRunVirtualMachine(query, schemaProvider: provider).RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Poland", "Poland"], ["Nauru", "Nauru"]);
     }
@@ -261,7 +261,7 @@ public sealed class DiagnosticREC141TableExamplesTests : BasicEntityTestBase
             """;
         var provider = new ReadModifiersSchemaProvider([Row(("Parameter0", true), ("Parameter1", "test"))]);
 
-        using var table = CreateAndRunVirtualMachine(query, schemaProvider: provider).Run(TokenSource.Token);
+        using var table = CreateAndRunVirtualMachine(query, schemaProvider: provider).RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [true, "test"]);
     }
@@ -328,11 +328,11 @@ public sealed class DiagnosticREC141TableExamplesTests : BasicEntityTestBase
 
         var publishedQuery = query.Replace(explicitProjection, "select * from TypedData();", StringComparison.Ordinal);
         using var publishedTable = CreateAndRunVirtualMachine(publishedQuery, schemaProvider: provider)
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
         Assert.AreEqual(18, publishedTable.Columns.Count());
         Assert.IsFalse(publishedTable.Columns.Any(column => column.ColumnName is "TimeSpanCol" or "GuidCol"));
 
-        using var table = CreateAndRunVirtualMachine(query, schemaProvider: provider).Run(TokenSource.Token);
+        using var table = CreateAndRunVirtualMachine(query, schemaProvider: provider).RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(
@@ -377,7 +377,7 @@ public sealed class DiagnosticREC141TableExamplesTests : BasicEntityTestBase
             """;
         var provider = new ReadModifiersSchemaProvider([Row(("Id", 1), ("Name", "Test"), ("IsActive", true))]);
 
-        using var table = CreateAndRunVirtualMachine(query, schemaProvider: provider).Run(TokenSource.Token);
+        using var table = CreateAndRunVirtualMachine(query, schemaProvider: provider).RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1, "Test", true]);
     }
@@ -402,7 +402,7 @@ public sealed class DiagnosticREC141TableExamplesTests : BasicEntityTestBase
         var options = new CompilationOptions(sourceRuntimeSettingsResolver: resolver);
         using var table = InstanceCreator
             .CompileForExecution(query, Guid.NewGuid().ToString(), provider, LoggerResolver, options)
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["prod-token", "staging-token"]);
         CollectionAssert.AreEquivalent(new[] { "prod", "staging" }, resolver.Profiles.ToArray());
@@ -436,7 +436,7 @@ public sealed class DiagnosticREC141TableExamplesTests : BasicEntityTestBase
             ReadModifiersValidationMode.LenientUnsupportedModifiers
         );
 
-        using var table = CreateAndRunVirtualMachine(query, schemaProvider: provider).Run(TokenSource.Token);
+        using var table = CreateAndRunVirtualMachine(query, schemaProvider: provider).RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["FV-001", "Jan Kowalski", 1234.56m, "payload"]);
     }
@@ -544,7 +544,7 @@ public sealed class DiagnosticREC141BinaryExamplesTests : BinaryOrTextualEvaluat
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(CancellationToken.None);
+        using var table = compiled.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("image.png", table[0].ReadValue(0));
@@ -590,7 +590,7 @@ public sealed class DiagnosticREC141BinaryExamplesTests : BinaryOrTextualEvaluat
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(CancellationToken.None);
+        using var table = compiled.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("/missing", table[0].ReadValue(0));
@@ -612,7 +612,7 @@ public sealed class DiagnosticREC141BinaryExamplesTests : BinaryOrTextualEvaluat
 
         var exception = Assert.ThrowsExactly<RuntimeParseException>(() =>
         {
-            using var table = compiled.Run(CancellationToken.None);
+            using var table = compiled.RunTable(CancellationToken.None);
             _ = table.Count;
         });
         Assert.AreEqual("ISE0004", exception.FormattedErrorCode);
@@ -636,7 +636,7 @@ public sealed class DiagnosticREC141BinaryExamplesTests : BinaryOrTextualEvaluat
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(CancellationToken.None);
+        using var table = compiled.RunTable(CancellationToken.None);
 
         Assert.AreEqual(typeof(string), table.Columns.ElementAt(2).ColumnType);
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["/missing", 1L, "17/Jul/2026:12:34:56 +0000"]);
@@ -674,7 +674,7 @@ public sealed class DiagnosticREC141BinaryExamplesTests : BinaryOrTextualEvaluat
         );
         var publishedException = Assert.ThrowsExactly<RuntimeParseException>(() =>
         {
-            using var publishedTable = published.Run(CancellationToken.None);
+            using var publishedTable = published.RunTable(CancellationToken.None);
             _ = publishedTable.Count;
         });
         Assert.AreEqual("ISE0002", publishedException.FormattedErrorCode);
@@ -687,7 +687,7 @@ public sealed class DiagnosticREC141BinaryExamplesTests : BinaryOrTextualEvaluat
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(CancellationToken.None);
+        using var table = compiled.RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual((byte)0x01, table[0].ReadValue(0));
@@ -716,7 +716,7 @@ public sealed class DiagnosticREC141BinaryExamplesTests : BinaryOrTextualEvaluat
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(CancellationToken.None);
+        using var table = compiled.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("CUST000001", table[0].ReadValue(0));
@@ -771,7 +771,7 @@ public sealed class DiagnosticREC141BinaryExamplesTests : BinaryOrTextualEvaluat
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(CancellationToken.None);
+        using var table = compiled.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((short)3, table[0].ReadValue(0));

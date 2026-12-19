@@ -29,7 +29,7 @@ public partial class CteTests
             select p.D,p.K,p.S from steps p
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
             [0, 1, inAnchor],
@@ -56,7 +56,7 @@ public partial class CteTests
             testCase.Name
         );
         using var vm = measurement.MeasureCompilation(() => GetRecursiveUnionAllQuery(testCase));
-        using var table = measurement.MeasureExecution(() => vm.Run(TestContext.CancellationToken));
+        using var table = measurement.MeasureExecution(() => vm.RunTable(TestContext.CancellationToken));
         measurement.MeasureMaterialization(() => TableMaterializationTestHelper.Materialize(table));
 
         TableMaterializationTestHelper.AssertColumns(
@@ -78,7 +78,7 @@ public partial class CteTests
         var vm = CreateAndRunVirtualMachine(testCase.Query, CreateSingleSource(), options);
 
         var exception = Assert.ThrowsExactly<RecursiveCteLimitExceededException>(() =>
-            TableMaterializationTestHelper.Materialize(vm.Run(TestContext.CancellationToken))
+            TableMaterializationTestHelper.Materialize(vm.RunTable(TestContext.CancellationToken))
         );
 
         Assert.AreEqual(DiagnosticCode.MQ7007_RecursiveCteIterationLimitExceeded, exception.Code);
@@ -94,7 +94,7 @@ public partial class CteTests
         var vm = CreateAndRunVirtualMachine(testCase.Query, CreateSingleSource(), options);
 
         var exception = Assert.ThrowsExactly<RecursiveCteLimitExceededException>(() =>
-            TableMaterializationTestHelper.Materialize(vm.Run(TestContext.CancellationToken))
+            TableMaterializationTestHelper.Materialize(vm.RunTable(TestContext.CancellationToken))
         );
 
         Assert.AreEqual(DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, exception.Code);
@@ -161,12 +161,12 @@ public partial class CteTests
                 prefix + "select Id, Path from paths order by Id",
                 CreateSingleSource()
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
         var descending = CreateAndRunVirtualMachine(
                 prefix + "select Id, Path from paths order by Id desc",
                 CreateSingleSource()
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         var ascendingRepresentative = ascending.Single(row => (int)row.ReadValues()[0] == 3).ReadValues()[1];
         var descendingRepresentative = descending.Single(row => (int)row.ReadValues()[0] == 3).ReadValues()[1];
@@ -183,7 +183,7 @@ public partial class CteTests
             var testCase = RecursiveCteSupportedCaseCatalog.GetBySampleName(sampleName);
             var options = testCase.CompilationOptions.WithRecursiveCteLimits(new(100, testCase.ExpectedRows.Count));
             var table = CreateAndRunVirtualMachine(testCase.Query, CreateSingleSource(), options)
-                .Run(TestContext.CancellationToken);
+                .RunTable(TestContext.CancellationToken);
 
             Assert.HasCount(testCase.ExpectedRows.Count, table, sampleName);
         }
@@ -198,7 +198,7 @@ public partial class CteTests
             + "select 'member', c.Id + 1 from counter c where c.Id < 3) "
             + "select Id from counter order by Id";
 
-        var table = CreateAndRunVirtualMachine(query, CreateSingleSource()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateSingleSource()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1], [2], [3]);

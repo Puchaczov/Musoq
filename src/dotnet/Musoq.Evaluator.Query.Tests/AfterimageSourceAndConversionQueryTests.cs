@@ -30,7 +30,7 @@ public sealed class AfterimageSourceAndConversionQueryTests
             new GenericSchemaProvider(new Dictionary<string, ISchema>()),
             new TestsLoggerResolver()
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         Assert.AreEqual(expected, result.Single().GetValue<string>(0));
     }
@@ -55,7 +55,7 @@ public sealed class AfterimageSourceAndConversionQueryTests
             new StructuredInputsSchemaProvider(),
             new TestsLoggerResolver()
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         var row = result.Single();
 
         Assert.AreNotEqual(row.GetValue<string>(0), row.GetValue<string>(1));

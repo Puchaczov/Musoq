@@ -324,7 +324,7 @@ public sealed partial class ExecutionCSharpRendererTests
         Assert.AreEqual(1, CountOccurrences(methodCode, "ScriptParameterBinder.Get"));
         Assert.Contains("AppendLeftJoinRows(rightRows, hash, result, token, paramLabel);", methodCode);
         Assert.Contains(
-            "private static void AppendLeftJoinRows(IEnumerable<Musoq.Runtime.Tables.Row> rightRows, Dictionary<int, HashJoinBucket<Musoq.Runtime.Tables.Row>> hash, Musoq.Runtime.Tables.Table result, CancellationToken token, string paramLabel)",
+            "private static void AppendLeftJoinRows(IEnumerable<Musoq.Runtime.Tables.Row> rightRows, Dictionary<int, HashJoinBucket<Musoq.Runtime.Tables.Row>> hash, List<Musoq.Runtime.Tables.Row> result, CancellationToken token, string paramLabel)",
             helperCode
         );
         Assert.Contains("token.ThrowIfCancellationRequested();", helperCode);
@@ -423,7 +423,7 @@ public sealed partial class ExecutionCSharpRendererTests
         Assert.AreEqual(2, CountOccurrences(methodCode, "ScriptParameterBinder.Get"));
         Assert.Contains("PopulateResult(result, rows, token, paramInclude, paramLabel);", methodCode);
         Assert.Contains(
-            "private static void PopulateResult(Musoq.Runtime.Tables.Table result, IEnumerable<Musoq.Runtime.Tables.Row> rowRows, CancellationToken token, bool paramInclude, string paramLabel)",
+            "private static void PopulateResult(List<Musoq.Runtime.Tables.Row> result, IEnumerable<Musoq.Runtime.Tables.Row> rowRows, CancellationToken token, bool paramInclude, string paramLabel)",
             helperCode
         );
         Assert.Contains("if (paramInclude)", helperCode);

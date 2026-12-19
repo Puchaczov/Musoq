@@ -149,7 +149,7 @@ internal static class CSharpClrCompiledArtifactLoader
     {
         cancellationToken.ThrowIfCancellationRequested();
         ValidateEqual(
-            "artifact format version",
+            "format version",
             CompiledQueryArtifact.CurrentArtifactFormatVersion,
             artifact.ArtifactFormatVersion,
             diagnostics
@@ -260,11 +260,11 @@ internal static class CSharpClrCompiledArtifactLoader
             return;
         }
 
-        if (!typeof(ITableRunnable).IsAssignableFrom(runnableType))
+        if (!typeof(IRowRunnable).IsAssignableFrom(runnableType))
         {
             diagnostics.Add(
                 CreateArtifactDiagnostic(
-                    $"Compiled artifact type '{runnableType.FullName}' does not implement {nameof(ITableRunnable)}."
+                    $"Compiled artifact type '{runnableType.FullName}' does not implement {nameof(IRowRunnable)}."
                 )
             );
             return;

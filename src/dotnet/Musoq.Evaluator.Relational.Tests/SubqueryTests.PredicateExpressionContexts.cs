@@ -28,7 +28,7 @@ public partial class SubqueryTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreatePredicateContextSources())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("HasMatch", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["BERLIN", "N"], ["PARIS", "Y"], ["WARSAW", "Y"]);
@@ -56,7 +56,7 @@ public partial class SubqueryTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreatePredicateContextSources())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(
@@ -88,7 +88,7 @@ public partial class SubqueryTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreatePredicateContextSources())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("RankInCountry", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["PARIS", 1L], ["WARSAW", 1L]);
@@ -110,7 +110,7 @@ public partial class SubqueryTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreatePredicateContextSources())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Country", typeof(string)), ("CityCount", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["FRANCE", 1L], ["POLAND", 1L]);
@@ -157,7 +157,7 @@ public partial class SubqueryTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreatePredicateContextSources())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("BiggerThanAny", typeof(bool?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["BERLIN", false], ["PARIS", true], ["WARSAW", true]);
@@ -178,7 +178,7 @@ public partial class SubqueryTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreatePredicateContextSources())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("MissingSpain", typeof(bool)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["BERLIN", true], ["PARIS", true], ["WARSAW", true]);
@@ -203,7 +203,7 @@ public partial class SubqueryTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreatePredicateContextSources())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -232,7 +232,7 @@ public partial class SubqueryTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreatePredicateContextSources())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("BiggerThanAny", typeof(bool?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["BERLIN", false], ["PARIS", false], ["WARSAW", true]);
         var inspection = CompileSubqueryForInspection(query);

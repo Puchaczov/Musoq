@@ -30,7 +30,7 @@ public sealed class ThirdRoundWindowResultTests : BasicEntityTestBase
                     new BasicEntity("Bob") { Population = 100 }
                 )
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -68,7 +68,7 @@ public sealed class ThirdRoundWindowResultTests : BasicEntityTestBase
                     new BasicEntity("Bob") { Population = 200 }
                 )
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -104,7 +104,7 @@ public sealed class ThirdRoundWindowResultTests : BasicEntityTestBase
                     new BasicEntity("Bob")
                 )
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -179,7 +179,7 @@ public sealed class ThirdRoundWindowResultTests : BasicEntityTestBase
             ],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

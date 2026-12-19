@@ -13,7 +13,7 @@ public sealed class TargetArtifactHardeningTests
         var artifact = TargetExportArtifact.Create(
             TestExecutionTargetIds.TestOnlyNonClr,
             sourceFiles: [new TargetExportSourceFile("generated\\query.js", "javascript", "export {}")],
-            entrypoints: [new TargetRuntimeEntrypoint("run", TargetRuntimeEntrypointKind.TableQuery, "run")]
+            entrypoints: [new TargetRuntimeEntrypoint("run", TargetRuntimeEntrypointKind.RowQuery, "run")]
         );
 
         Assert.AreEqual("generated/query.js", artifact.SourceFiles[0].Path);
@@ -46,7 +46,7 @@ public sealed class TargetArtifactHardeningTests
                 TestExecutionTargetIds.TestOnlyNonClr,
                 entrypoints:
                 [
-                    new TargetRuntimeEntrypoint("run", TargetRuntimeEntrypointKind.TableQuery, "run1"),
+                    new TargetRuntimeEntrypoint("run", TargetRuntimeEntrypointKind.RowQuery, "run1"),
                     new TargetRuntimeEntrypoint("run", TargetRuntimeEntrypointKind.TypedQuery, "run2"),
                 ]
             )
@@ -56,7 +56,7 @@ public sealed class TargetArtifactHardeningTests
                 TestExecutionTargetIds.TestOnlyNonClr,
                 entrypoints:
                 [
-                    new TargetRuntimeEntrypoint("run1", TargetRuntimeEntrypointKind.TableQuery, "run"),
+                    new TargetRuntimeEntrypoint("run1", TargetRuntimeEntrypointKind.RowQuery, "run"),
                     new TargetRuntimeEntrypoint("run2", TargetRuntimeEntrypointKind.TypedQuery, "run"),
                 ]
             )
@@ -260,7 +260,7 @@ public sealed class TargetArtifactHardeningTests
         var export = TargetExportArtifact.Create(
             TestExecutionTargetIds.TestOnlyNonClr,
             sourceFiles: sourceFiles,
-            entrypoints: [new TargetRuntimeEntrypoint("run", TargetRuntimeEntrypointKind.TableQuery, "run")],
+            entrypoints: [new TargetRuntimeEntrypoint("run", TargetRuntimeEntrypointKind.RowQuery, "run")],
             diagnosticsMetadata: metadata
         );
         return TargetArtifactPackage.CreatePortableExportPackage(
@@ -285,7 +285,7 @@ public sealed class TargetArtifactHardeningTests
         var export = TargetExportArtifact.Create(
             TestExecutionTargetIds.TestOnlyNonClr,
             sourceFiles: [new TargetExportSourceFile("query.js", "javascript", "export {}")],
-            entrypoints: [new TargetRuntimeEntrypoint("run", TargetRuntimeEntrypointKind.TableQuery, "run")],
+            entrypoints: [new TargetRuntimeEntrypoint("run", TargetRuntimeEntrypointKind.RowQuery, "run")],
             runtimeServices: TargetRuntimeServiceRequirements.Create(TargetRuntimeServiceRequirementKind.Diagnostics),
             hostAbiInventory: inventory
         );

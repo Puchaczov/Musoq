@@ -47,7 +47,7 @@ public sealed class ParamsAliasEvaluatorEquivalenceTests : BasicEntityTestBase
             "PL"
         );
 
-        AssertTablesEqual(pair.Canonical.Run(CancellationToken.None), pair.Alias.Run(CancellationToken.None));
+        AssertTablesEqual(pair.Canonical.RunTable(CancellationToken.None), pair.Alias.RunTable(CancellationToken.None));
     }
 
     [TestMethod]
@@ -99,7 +99,7 @@ public sealed class ParamsAliasEvaluatorEquivalenceTests : BasicEntityTestBase
             "upper"
         );
 
-        AssertTablesEqual(pair.Canonical.Run(CancellationToken.None), pair.Alias.Run(CancellationToken.None));
+        AssertTablesEqual(pair.Canonical.RunTable(CancellationToken.None), pair.Alias.RunTable(CancellationToken.None));
     }
 
     [TestMethod]
@@ -141,7 +141,7 @@ public sealed class ParamsAliasEvaluatorEquivalenceTests : BasicEntityTestBase
             2
         );
 
-        AssertTablesEqual(pair.Canonical.Run(CancellationToken.None), pair.Alias.Run(CancellationToken.None));
+        AssertTablesEqual(pair.Canonical.RunTable(CancellationToken.None), pair.Alias.RunTable(CancellationToken.None));
     }
 
     [TestMethod]
@@ -206,7 +206,7 @@ public sealed class ParamsAliasEvaluatorEquivalenceTests : BasicEntityTestBase
             "-cte"
         );
 
-        AssertTablesEqual(pair.Canonical.Run(CancellationToken.None), pair.Alias.Run(CancellationToken.None));
+        AssertTablesEqual(pair.Canonical.RunTable(CancellationToken.None), pair.Alias.RunTable(CancellationToken.None));
     }
 
     [TestMethod]
@@ -233,7 +233,7 @@ public sealed class ParamsAliasEvaluatorEquivalenceTests : BasicEntityTestBase
             "country",
             "PL"
         );
-        AssertTablesEqual(pair.Canonical.Run(CancellationToken.None), pair.Alias.Run(CancellationToken.None));
+        AssertTablesEqual(pair.Canonical.RunTable(CancellationToken.None), pair.Alias.RunTable(CancellationToken.None));
 
         global::Musoq.Tests.Common.NativeParameterFixture.Set(
             pair.Canonical.TypedParameters,
@@ -247,7 +247,7 @@ public sealed class ParamsAliasEvaluatorEquivalenceTests : BasicEntityTestBase
             "country",
             "DE"
         );
-        AssertTablesEqual(pair.Canonical.Run(CancellationToken.None), pair.Alias.Run(CancellationToken.None));
+        AssertTablesEqual(pair.Canonical.RunTable(CancellationToken.None), pair.Alias.RunTable(CancellationToken.None));
     }
 
     [TestMethod]
@@ -277,7 +277,7 @@ public sealed class ParamsAliasEvaluatorEquivalenceTests : BasicEntityTestBase
         );
 
         AssertParameterMetadataEqual(canonical, alias);
-        AssertTablesEqual(canonical.Run(CancellationToken.None), alias.Run(CancellationToken.None));
+        AssertTablesEqual(canonical.RunTable(CancellationToken.None), alias.RunTable(CancellationToken.None));
         Assert.AreEqual(1, canonicalProvider.OpenCount);
         Assert.AreEqual(1, aliasProvider.OpenCount);
     }
@@ -309,7 +309,7 @@ public sealed class ParamsAliasEvaluatorEquivalenceTests : BasicEntityTestBase
         );
 
         AssertParameterMetadataEqual(canonical, alias);
-        AssertTablesEqual(canonical.Run(CancellationToken.None), alias.Run(CancellationToken.None));
+        AssertTablesEqual(canonical.RunTable(CancellationToken.None), alias.RunTable(CancellationToken.None));
         Assert.AreEqual(1, canonicalProvider.OpenCount);
         Assert.AreEqual(1, aliasProvider.OpenCount);
     }
@@ -524,7 +524,7 @@ public sealed class ParamsAliasEvaluatorEquivalenceTests : BasicEntityTestBase
 
     private static QueryExecutionException RunFailure(CompiledQuery query)
     {
-        return Assert.Throws<QueryExecutionException>(() => _ = query.Run(CancellationToken.None).Count);
+        return Assert.Throws<QueryExecutionException>(() => _ = query.RunTable(CancellationToken.None).Count);
     }
 
     private static void AssertRuntimeExceptionsEqual(QueryExecutionException canonical, QueryExecutionException alias)

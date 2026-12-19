@@ -19,7 +19,7 @@ public sealed class GeneratedCodeSpecificationExecutionTests
         var sample = GeneratedCodeSamplesCatalog.GetByFileName("Q277_SpecCoreNamedDatasourceArguments.cs");
         using var compiled = Compile(sample, sample.CreateSchemaProvider());
 
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -39,7 +39,7 @@ public sealed class GeneratedCodeSpecificationExecutionTests
         var sample = GeneratedCodeSamplesCatalog.GetByFileName("Q321_SpecTableCoupleArguments.cs");
         using var compiled = Compile(sample, sample.CreateSchemaProvider());
 
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -58,7 +58,7 @@ public sealed class GeneratedCodeSpecificationExecutionTests
         var sample = GeneratedCodeSamplesCatalog.GetByFileName("Q322_SpecTableSettingsProfiles.cs");
         using var compiled = Compile(sample, sample.CreateSchemaProvider());
 
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -86,7 +86,7 @@ public sealed class GeneratedCodeSpecificationExecutionTests
         var sample = GeneratedCodeSamplesCatalog.GetByFileName("Q320_SpecTableReadModifiers.cs");
         using var compiled = Compile(sample, provider);
 
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -104,7 +104,7 @@ public sealed class GeneratedCodeSpecificationExecutionTests
         var sample = GeneratedCodeSamplesCatalog.GetByFileName("Q323_SpecTableCoupleComposition.cs");
         using var compiled = Compile(sample, sample.CreateSchemaProvider());
 
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Total", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["alpha", 10m], ["beta", 20m]);

@@ -90,7 +90,7 @@ foreach (var (id, sql) in cases)
     Save(id, artifact.AssemblyBytes, analysis.SourcePlanRequestsPerSchema.Values.Select(r => r.Identity));
     using var normal = InstanceCreator.CompileForExecution(sql, name, provider, logger, options);
     File.WriteAllText(Path.Combine(output, id + ".txt"), Results.Read(id, normal));
-    source.AppendLine($"Check.Table(\"{id}\", new global::{artifact.RunnableTypeName}());");
+    source.AppendLine($"Check.Rows(\"{id}\", new global::{artifact.RunnableTypeName}());");
 }
 var typed = InstanceCreator.CompileForTypedArtifact<(int Id, string Name)>(
     cases["B01_Scan"],

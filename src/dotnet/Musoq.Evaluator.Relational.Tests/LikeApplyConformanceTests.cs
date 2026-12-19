@@ -26,7 +26,7 @@ public sealed class LikeApplyConformanceTests : GenericEntityTestBase
                 children,
                 filterSecondRowsSource: CorrelateChildren(observedKeys)
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Key", typeof(string)), ("Id", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["one", 10], ["one", 11], ["two", 21]);
@@ -47,7 +47,7 @@ public sealed class LikeApplyConformanceTests : GenericEntityTestBase
                 Children(),
                 filterSecondRowsSource: CorrelateChildren()
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Key", typeof(string)), ("Id", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["one", 10], ["one", 11], ["two", 20], ["two", 21]);
@@ -96,7 +96,7 @@ public sealed class LikeApplyConformanceTests : GenericEntityTestBase
                     return source.Filter(row => row.ParentId == (int)parameters[0]!).ToArray();
                 }
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -121,7 +121,7 @@ public sealed class LikeApplyConformanceTests : GenericEntityTestBase
                 Children(),
                 filterSecondRowsSource: CorrelateChildren()
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -148,7 +148,7 @@ public sealed class LikeApplyConformanceTests : GenericEntityTestBase
         var parents = Parents();
 
         var table = CreateAndRunVirtualMachine(query, parents, Children(), filterSecondRowsSource: CorrelateChildren())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -212,7 +212,7 @@ public sealed class LikeApplyConformanceTests : GenericEntityTestBase
                     Children(),
                     filterSecondRowsSource: CorrelateChildren()
                 )
-                .Run(TestContext.CancellationToken);
+                .RunTable(TestContext.CancellationToken);
             _ = table.Count;
         });
 
@@ -236,7 +236,7 @@ public sealed class LikeApplyConformanceTests : GenericEntityTestBase
                 Children(),
                 filterSecondRowsSource: CorrelateChildren()
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Key", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["one"], ["one"], ["two"]);
@@ -277,7 +277,7 @@ public sealed class LikeApplyConformanceTests : GenericEntityTestBase
         };
 
         var table = CreateAndRunVirtualMachine(query, parents, children, filterSecondRowsSource: CorrelateChildren())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Key", typeof(string)), ("Id", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["unicode", 2]);

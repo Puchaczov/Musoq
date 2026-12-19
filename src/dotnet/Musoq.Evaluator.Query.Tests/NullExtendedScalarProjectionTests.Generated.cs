@@ -17,7 +17,7 @@ public sealed partial class NullExtendedScalarProjectionTests
         Assert.Contains("Coalesce<string>", inspection.GeneratedCSharpCode);
         Assert.DoesNotContain("new string[]", inspection.GeneratedCSharpCode);
         using var query = Compile(sql);
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["fallback"]);
         Assert.IsFalse(GeneratedExecutionIlInspection.GetGeneratedComputeMethods(query)
             .Any(GeneratedExecutionIlInspection.ContainsBoxOpcode));

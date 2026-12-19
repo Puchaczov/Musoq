@@ -59,7 +59,7 @@ public sealed partial class Core022GroupByAggregationTests : BasicEntityTestBase
     {
         var sql = script + $"select Count(1) as N from values {{(K:1),(K:1)}} v where v.K=0 group by {keys}";
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [0L]);
     }
 
@@ -70,7 +70,7 @@ public sealed partial class Core022GroupByAggregationTests : BasicEntityTestBase
             "param(x: int[] = array { 1 },y: int[] = array { 2 }) "
             + "select s.K in $x as L,s.K in $y as R from values { (K:1) } s group by all";
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [true, false]);
     }
@@ -83,7 +83,7 @@ public sealed partial class Core022GroupByAggregationTests : BasicEntityTestBase
     {
         var sql = $"select {left} as L,{right} as R from values {{ (A:true,B:false) }} s group by all";
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [false, true]);
     }
@@ -93,7 +93,7 @@ public sealed partial class Core022GroupByAggregationTests : BasicEntityTestBase
     {
         const string sql = "select GetTypeName(2i) as L,GetTypeName(2d) as R from values { (K:3) } s group by all";
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, ["System.Int32", "System.Decimal"]);
     }
@@ -103,7 +103,7 @@ public sealed partial class Core022GroupByAggregationTests : BasicEntityTestBase
     {
         const string sql = "select s.K/2i as L,s.K/2d as R from values { (K:3) } s group by all";
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("L", typeof(int)), ("R", typeof(decimal)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, [1, 1.5m]);
@@ -116,7 +116,7 @@ public sealed partial class Core022GroupByAggregationTests : BasicEntityTestBase
     {
         var sql = $"select s.A*(s.B+s.C) as P,s.A*s.B+s.C as Q from values {{ (A:8,B:4,C:2) }} s group by {keys}";
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [48, 34]);
     }
@@ -128,7 +128,7 @@ public sealed partial class Core022GroupByAggregationTests : BasicEntityTestBase
             "select (s.A=8 or s.B=2) and s.C=3 as P,s.A=8 or (s.B=2 and s.C=3) as Q"
             + " from values { (A:8,B:4,C:2) } s group by all";
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [false, true]);
     }
@@ -139,7 +139,7 @@ public sealed partial class Core022GroupByAggregationTests : BasicEntityTestBase
         const string sql =
             "select s.S in (r'a'', ''b') as A,s.S in ('a','b') as B from values { (S:'a') } s group by all";
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [false, true]);
     }
@@ -151,7 +151,7 @@ public sealed partial class Core022GroupByAggregationTests : BasicEntityTestBase
             "select s.G,s.S in ('a','c') as P,Count(*) as N"
             + " from values { (G:1,S:'a'),(G:1,S:'b'),(G:2,S:null) } s group by s.G,s.S in ('a','c')";
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [1, true, 1L], [1, false, 1L], [2, null, 1L]);
     }
@@ -163,7 +163,7 @@ public sealed partial class Core022GroupByAggregationTests : BasicEntityTestBase
     {
         var sql = $"select x.S='a b' as L,x.S='ab' as U from values {{ (S:'a b') }} x group by {keys}";
         using var compiled = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [true, false]);
     }
@@ -173,7 +173,7 @@ public sealed partial class Core022GroupByAggregationTests : BasicEntityTestBase
     {
         const string sql = "select x.S='ab' as U from values { (S:'a b') } x group by x.S,x.S='a b'";
         using var compiled = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [false]);
     }
@@ -219,7 +219,7 @@ public sealed partial class Core022GroupByAggregationTests : BasicEntityTestBase
                     }
                 )
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -285,7 +285,7 @@ public sealed partial class Core022GroupByAggregationTests : BasicEntityTestBase
                     }
                 )
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -325,7 +325,7 @@ public sealed partial class Core022GroupByAggregationTests : BasicEntityTestBase
                     new BasicEntity { Name = "C", Population = 30m }
                 )
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -381,7 +381,7 @@ public sealed partial class Core022GroupByAggregationTests : BasicEntityTestBase
                     }
                 )
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -411,7 +411,7 @@ public sealed partial class Core022GroupByAggregationTests : BasicEntityTestBase
                 query,
                 CreateSingleSource(new BasicEntity { Population = 10m }, new BasicEntity { Population = 20m })
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Rows", typeof(long)), ("Total", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [2L, 30m]);
@@ -435,7 +435,7 @@ public sealed partial class Core022GroupByAggregationTests : BasicEntityTestBase
                     new BasicEntity { City = "Paris" }
                 )
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -464,7 +464,7 @@ public sealed partial class Core022GroupByAggregationTests : BasicEntityTestBase
                     new BasicEntity { Country = "PL", City = "Warsaw" }
                 )
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -486,7 +486,7 @@ public sealed partial class Core022GroupByAggregationTests : BasicEntityTestBase
                 query,
                 CreateSingleSource(new BasicEntity { City = "Berlin" }, new BasicEntity { City = "Paris" })
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1L]);

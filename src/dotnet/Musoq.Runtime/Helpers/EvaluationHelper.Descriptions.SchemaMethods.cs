@@ -9,37 +9,37 @@ namespace Musoq.Runtime.Helpers;
 
 public static partial class EvaluationHelper
 {
-    public static Table GetSpecificSchemaDescriptions(ISchema schema, SourceExecutionContext executionContext)
+    private static readonly ResultColumns MethodDescriptionSchema = new(
+        new Column("Method", typeof(string), 0),
+        new Column("Description", typeof(string), 1),
+        new Column("Category", typeof(string), 2),
+        new Column("Source", typeof(string), 3)
+    );
+
+    public static IQueryResult<Row> GetSpecificSchemaDescriptions(
+        ISchema schema,
+        SourceExecutionContext executionContext
+    )
     {
-        return CreateTableFromConstructors(() => schema.GetRawConstructors(executionContext));
+        return DescribeConstructors(() => schema.GetRawConstructors(executionContext));
     }
 
-    public static Table GetConstructorsForSpecificMethod(
+    public static IQueryResult<Row> GetConstructorsForSpecificMethod(
         ISchema schema,
         string methodName,
         SourceExecutionContext executionContext
     )
     {
-        return CreateTableFromConstructors(() => schema.GetRawConstructors(methodName, executionContext));
+        return DescribeConstructors(() => schema.GetRawConstructors(methodName, executionContext));
     }
 
-    public static Table GetMethodsForSchema(ISchema schema, SourceExecutionContext executionContext)
+    public static IQueryResult<Row> GetMethodsForSchema(ISchema schema, SourceExecutionContext executionContext)
     {
         ArgumentNullException.ThrowIfNull(schema);
         ArgumentNullException.ThrowIfNull(executionContext);
         executionContext.EndWorkToken.ThrowIfCancellationRequested();
 
         var libraryFunctions = schema.GetAllLibraryFunctions();
-
-        var newTable = new Table(
-            "desc",
-            [
-                new Column("Method", typeof(string), 0),
-                new Column("Description", typeof(string), 1),
-                new Column("Category", typeof(string), 2),
-                new Column("Source", typeof(string), 3),
-            ]
-        );
 
         var methodRows =
             new List<(string Signature, string Description, string Category, string Source, int SortOrder)>();
@@ -66,9 +66,11 @@ public static partial class EvaluationHelper
             .ThenBy(row => row.Category)
             .ThenBy(row => row.Signature);
 
-        foreach (var row in sortedRows)
-            newTable.AddUnchecked(new DescriptionMethodRow(row.Signature, row.Description, row.Category, row.Source));
-
-        return newTable;
+        return new QueryResult<Row>(MethodDescriptionSchema, () => Rows().GetEnumerator());
+        IEnumerable<Row> Rows()
+        {
+            foreach (var row in sortedRows)
+                yield return new DescriptionMethodRow(row.Signature, row.Description, row.Category, row.Source);
+        }
     }
 }

@@ -17,7 +17,7 @@ public sealed partial class FirstClassEnumExecutionTests
             query,
             [new NativeMethodEntity { Id = 1 }]
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(typeof(string), result.Columns.ElementAt(0).ColumnType);
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { "Ready" });
     }
@@ -31,7 +31,7 @@ public sealed partial class FirstClassEnumExecutionTests
             query,
             [new NativeMethodEntity { Id = 1 }]
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             result,
             ("Name", typeof(string)),
@@ -104,7 +104,7 @@ public sealed partial class FirstClassEnumExecutionTests
             query,
             [new MinimalNativeMethodEntity()]
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Ready", table[0].ReadValue(0));
@@ -122,7 +122,7 @@ public sealed partial class FirstClassEnumExecutionTests
             query,
             System.Array.Empty<MinimalNativeMethodEntity>()
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(0, table.Count);
         var column = System.Linq.Enumerable.Single(table.Columns);
@@ -138,7 +138,7 @@ public sealed partial class FirstClassEnumExecutionTests
             query,
             System.Array.Empty<MinimalNativeMethodEntity>()
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(0, table.Count);
         var column = System.Linq.Enumerable.Single(table.Columns);

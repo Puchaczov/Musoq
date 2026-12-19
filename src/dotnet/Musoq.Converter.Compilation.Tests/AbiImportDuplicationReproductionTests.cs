@@ -66,7 +66,7 @@ public sealed class AbiImportDuplicationReproductionTests
             var directCompiledQuery =
                 direct.CompiledQuery
                 ?? throw new AssertFailedException("Direct compilation did not produce a compiled query.");
-            using (var table = directCompiledQuery.Run())
+            using (var table = directCompiledQuery.RunTable())
             {
                 Assert.HasCount(1, table);
                 Assert.AreEqual("path", table[0].ReadValue(0));
@@ -98,7 +98,7 @@ public sealed class AbiImportDuplicationReproductionTests
                 var loadedCompiledQuery =
                     loaded.CompiledQuery
                     ?? throw new AssertFailedException("Artifact loading did not produce a compiled query.");
-                using (var table = loadedCompiledQuery.Run())
+                using (var table = loadedCompiledQuery.RunTable())
                 {
                     Assert.HasCount(1, table);
                     Assert.AreEqual("path", table[0].ReadValue(0));

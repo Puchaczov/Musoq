@@ -74,7 +74,7 @@ public sealed partial class ScriptParameterTypeCompatibilityTests : NegativeTest
     }
 
     [TestMethod]
-    public void CompileForInspection_WhenParameterComparisonIsGenerated_ShouldBindOnceAndNotWrapParameterInImplicitConversion()
+    public void CompileForInspection_WhenParameterComparisonIsGenerated_ShouldBindOncePerExecutionPathAndNotWrapParameterInImplicitConversion()
     {
         var inspection = InstanceCreator.CompileForInspection(
             "param(age: int) select Name from #test.people() where Age >= $age",
@@ -85,7 +85,7 @@ public sealed partial class ScriptParameterTypeCompatibilityTests : NegativeTest
         );
 
         Assert.AreEqual(
-            1,
+            2,
             CountOccurrences(
                 inspection.GeneratedCSharpCode,
                 "ScriptParameterBinder.GetRequired<int>(__musoqExecutionState, \"age\")"

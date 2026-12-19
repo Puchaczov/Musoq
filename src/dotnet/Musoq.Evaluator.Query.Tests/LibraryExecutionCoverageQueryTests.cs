@@ -16,7 +16,7 @@ public sealed partial class LibraryExecutionCoverageQueryTests : GenericEntityTe
     {
         var input = CreateRows(seed);
         using var compiled = CreateAndRunVirtualMachine(JoinedFrameQuery, input);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var actual = table.ToArray();
         var expected = CalculateJoinedFrames(input);
         TableMaterializationTestHelper.AssertColumns(

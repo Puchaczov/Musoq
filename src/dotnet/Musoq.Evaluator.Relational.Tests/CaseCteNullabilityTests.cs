@@ -18,7 +18,7 @@ public sealed class CaseCteNullabilityTests : BasicEntityTestBase
             $"with q as (select s.G as G,{predicate} as P from values {{ (G:1,S:'a'),(G:2,S:null) }} s)"
             + " select q.G,q.P from q";
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("G", typeof(int)), ("P", typeof(bool?)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, [1, true], [2, null]);
@@ -43,7 +43,7 @@ public sealed class CaseCteNullabilityTests : BasicEntityTestBase
         var sql = $"select {expression} as Amount from values {{ (Value: null), (Value: 7) }} v order by Amount";
 
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Amount", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [0], [7]);
@@ -61,7 +61,7 @@ public sealed class CaseCteNullabilityTests : BasicEntityTestBase
             """;
 
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1], [2]);
@@ -102,7 +102,7 @@ public sealed class CaseCteNullabilityTests : BasicEntityTestBase
         );
 
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>(), options);
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -135,7 +135,7 @@ public sealed class CaseCteNullabilityTests : BasicEntityTestBase
                 """;
 
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Amount", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["literal", 3], ["missing", null]);
@@ -156,7 +156,7 @@ public sealed class CaseCteNullabilityTests : BasicEntityTestBase
                 """;
 
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Amount", typeof(long?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["literal", 3L], ["missing", null], ["parsed", 1L]);

@@ -20,8 +20,8 @@ public partial class QueryInspectionTests
         Assert.Contains("CreateShapeRows [result: ResultRow0 from ResultRow0]", result.ExecutionPlanText);
         Assert.Contains("AppendShape [result <- ResultRow0(Dummy: d.Dummy)]", result.ExecutionPlanText);
         Assert.Contains("AppendShape [result <- ResultRow0(Dummy: e.Dummy)]", result.ExecutionPlanText);
-        Assert.Contains("__musoqFinalShapeRows.Add(new ResultRow0(d.Dummy));", result.GeneratedCSharpCode);
-        Assert.Contains("__musoqFinalShapeRows.Add(new ResultRow0(e.Dummy));", result.GeneratedCSharpCode);
+        Assert.Contains("yield return new ResultRow0(d.Dummy);", result.GeneratedCSharpCode);
+        Assert.Contains("yield return new ResultRow0(e.Dummy);", result.GeneratedCSharpCode);
         Assert.IsFalse(
             result.GeneratedCSharpCode.Contains("result.AddDirect(new ResultRow0", StringComparison.Ordinal)
         );
@@ -78,7 +78,7 @@ public partial class QueryInspectionTests
             new CompilationOptions()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("single", table[0].ReadValue(0));
@@ -90,7 +90,7 @@ public partial class QueryInspectionTests
     {
         var compiled = CompileForExecution(CreateFilteredUnionAllQuery(), new CompilationOptions());
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("single", table[0].ReadValue(0));
@@ -121,7 +121,7 @@ public partial class QueryInspectionTests
     {
         var compiled = CompileForExecution(CreateCteUnionAllQuery(), new CompilationOptions());
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("single", table[0].ReadValue(0));
@@ -152,7 +152,7 @@ public partial class QueryInspectionTests
     {
         var compiled = CompileForExecution(CreateNestedUnionAllQuery(), new CompilationOptions());
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual("single", table[0].ReadValue(0));
@@ -165,7 +165,7 @@ public partial class QueryInspectionTests
     {
         var compiled = CompileForExecution(CreateComputedUnionAllQuery(), new CompilationOptions());
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("single!", table[0].ReadValue(0));
@@ -193,7 +193,7 @@ public partial class QueryInspectionTests
             result.ExecutionPlanText
         );
 
-        var table = CompileForExecution(query, schemaProvider, new CompilationOptions()).Run();
+        var table = CompileForExecution(query, schemaProvider, new CompilationOptions()).RunTable();
 
         Assert.AreEqual(4, table.Count);
         Assert.AreEqual("Warsaw:PL", table[0].ReadValue(0));
@@ -218,7 +218,7 @@ public partial class QueryInspectionTests
         Assert.Contains("SetOperation [result = left UnionAll right, AppendLoop]", result.ExecutionPlanText);
         AssertNoSetOperationFallbackPath(result);
 
-        var table = CompileForExecution(query, schemaProvider, new CompilationOptions()).Run();
+        var table = CompileForExecution(query, schemaProvider, new CompilationOptions()).RunTable();
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual("Warsaw", table[0].ReadValue(0));
@@ -240,7 +240,7 @@ public partial class QueryInspectionTests
         Assert.Contains("SetOperationStrategy [SetOperationStrategy] UnionAll -> AppendLoop", result.PlanningText);
         AssertNoSetOperationFallbackPath(result);
 
-        var table = CompileForExecution(query, schemaProvider, new CompilationOptions()).Run();
+        var table = CompileForExecution(query, schemaProvider, new CompilationOptions()).RunTable();
 
         Assert.AreEqual(4, table.Count);
         Assert.AreEqual("PL", table[0].ReadValue(0));
@@ -317,7 +317,7 @@ public partial class QueryInspectionTests
     {
         var compiled = CompileForExecution(CreateAggregateUnionAllQuery(), new CompilationOptions());
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("single", table[0].ReadValue(0));
@@ -373,7 +373,7 @@ public partial class QueryInspectionTests
     {
         var compiled = CompileForExecution(CreateGloballySortedUnionAllQuery(), new CompilationOptions());
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("a", table[0].ReadValue(0));
@@ -394,7 +394,7 @@ public partial class QueryInspectionTests
             new CompilationOptions()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(expectedRows, table.Count);
     }
@@ -418,7 +418,7 @@ public partial class QueryInspectionTests
         Assert.Contains($"SetOperationStrategy [SetOperationStrategy] {planKind} -> HashSet", result.PlanningText);
         Assert.Contains($"SetOperation [result = left {planKind} right, HashSet]", result.ExecutionPlanText);
         Assert.Contains("new HashSet<string>(", result.GeneratedCSharpCode);
-        Assert.Contains("__musoqFinalShapeRows.Add(new LeftShape0(", result.GeneratedCSharpCode);
+        Assert.Contains("yield return new LeftShape0(", result.GeneratedCSharpCode);
         Assert.IsFalse(result.GeneratedCSharpCode.Contains("result.AddDirect(", StringComparison.Ordinal));
         Assert.IsFalse(
             result.GeneratedCSharpCode.Contains("private Table ComputeTable_compiled_0(", StringComparison.Ordinal)
@@ -452,7 +452,7 @@ public partial class QueryInspectionTests
             new CompilationOptions()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(expectedRows, table.Count);
     }
@@ -560,7 +560,7 @@ public partial class QueryInspectionTests
             new CompilationOptions()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(expectedRows, table.Count);
         for (var rowIndex = 0; rowIndex < table.Count; rowIndex++)

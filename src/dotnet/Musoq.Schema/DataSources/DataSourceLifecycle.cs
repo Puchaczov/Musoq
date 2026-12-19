@@ -13,7 +13,7 @@ namespace Musoq.Schema.DataSources;
 /// Keeps provider construction and enumeration failures at typed datasource
 /// boundaries. Query arguments are deliberately not part of the boundary data.
 /// </summary>
-public static class DataSourceLifecycle
+public static partial class DataSourceLifecycle
 {
     public static ISchemaProvider WrapProvider(ISchemaProvider provider)
     {
@@ -121,7 +121,7 @@ public static class DataSourceLifecycle
             var effectiveContextId = string.IsNullOrEmpty(identity.SourceContextId)
                 ? sourceContextId
                 : identity.SourceContextId;
-            return new LifecycleRowSource<TRow>(
+            return GuardSource<TRow>(
                 source,
                 effectiveSchemaName,
                 effectiveSourceName,
@@ -527,13 +527,7 @@ public static class DataSourceLifecycle
                 effectiveAlias,
                 effectiveContextId
             );
-            return new LifecycleRowSource<T>(
-                source,
-                effectiveSchemaName,
-                effectiveSourceName,
-                effectiveAlias,
-                effectiveContextId
-            );
+            return GuardSource<T>(source, effectiveSchemaName, effectiveSourceName, effectiveAlias, effectiveContextId);
         }
 
         public RowSource<TRow> GetQueryScopedRowSource<TRow, TMaterializer, TArguments>(
@@ -567,7 +561,7 @@ public static class DataSourceLifecycle
                 effectiveAlias,
                 effectiveContextId
             );
-            return new LifecycleRowSource<TRow>(
+            return GuardSource<TRow>(
                 source,
                 effectiveSchemaName,
                 effectiveSourceName,
@@ -634,7 +628,7 @@ public static class DataSourceLifecycle
             inner.GetAllLibraryFunctions();
     }
 
-    private sealed class LifecycleRowSource<T>(
+    private class LifecycleRowSource<T>(
         RowSource<T> inner,
         string schemaName,
         string sourceName,
@@ -642,6 +636,9 @@ public static class DataSourceLifecycle
         string sourceContextId
     ) : RowSource<T>
     {
+        protected IAsyncEnumerable<IReadOnlyList<T>> GetChunksAsync(IAsyncRowSource<T> source) =>
+            ReadAsync(source, schemaName, sourceName, alias, sourceContextId);
+
         public override IEnumerable<IReadOnlyList<T>> Chunks =>
             Read(inner, schemaName, sourceName, alias, sourceContextId);
     }

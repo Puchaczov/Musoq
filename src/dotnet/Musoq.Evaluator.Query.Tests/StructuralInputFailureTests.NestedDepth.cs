@@ -58,7 +58,7 @@ public sealed partial class StructuralInputFailureTests
 
         var exception = Assert.Throws<QueryExecutionException>(() =>
         {
-            using var result = compiled.Run(TestContext.CancellationToken);
+            using var result = compiled.RunTable(TestContext.CancellationToken);
             _ = result.Count;
         });
 

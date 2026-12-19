@@ -266,7 +266,7 @@ public class DirectNumberFormatsTests : BasicEntityTestBase
 
         var failure = Assert.ThrowsExactly<QueryExecutionException>(() =>
         {
-            using var result = query.Run(TestContext.CancellationToken);
+            using var result = query.RunTable(TestContext.CancellationToken);
             _ = result.Count;
         });
 

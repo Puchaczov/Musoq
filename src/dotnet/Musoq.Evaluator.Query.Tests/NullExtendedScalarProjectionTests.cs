@@ -49,7 +49,7 @@ public sealed partial class NullExtendedScalarProjectionTests
     public void ScalarCall_OnNullExtendedRows_ShouldEvaluateNormally(string sql, string expected)
     {
         using var query = Compile(sql);
-        using var table = query.Run();
+        using var table = query.RunTable();
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(
             expected,
@@ -63,7 +63,7 @@ public sealed partial class NullExtendedScalarProjectionTests
         const string sql =
             "with a as (select x.Value as K from values { (Value: 0), (Value: 1), (Value: 2), (Value: 3), (Value: 4) } x), b as (select y.Value as K, 'b' as W from values { (Value: 3), (Value: 4) } y) select a.K, Coalesce(b.W, 'fallback') as F from a a left outer join b b on a.K = b.K order by a.K";
         using var query = Compile(sql);
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(
             table,
             [0, "fallback"],
@@ -80,7 +80,7 @@ public sealed partial class NullExtendedScalarProjectionTests
         using var query = Compile(
             "select b.Dummy, b.Dummy is null as Missing from values { (Dummy: 'x') } a left outer join values { (Dummy: 'x') } b on 1=0"
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [null, true]);
     }
 

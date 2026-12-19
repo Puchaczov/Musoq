@@ -51,7 +51,7 @@ public class BugProbeAdditionalIssuesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         var value = table[0].ReadValue(0);
@@ -91,7 +91,7 @@ public class BugProbeAdditionalIssuesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("52.5200", table[0].ReadValue(0));
@@ -131,7 +131,7 @@ public class BugProbeAdditionalIssuesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("a_valid.bin", table[0].ReadValue(0));
@@ -176,7 +176,7 @@ public class BugProbeAdditionalIssuesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)2, table[0].ReadValue(0));
@@ -213,7 +213,7 @@ public class BugProbeAdditionalIssuesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(1, table[0].ReadValue(0));
@@ -257,7 +257,7 @@ public class BugProbeAdditionalIssuesTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual((byte)0, table[0].ReadValue(0));

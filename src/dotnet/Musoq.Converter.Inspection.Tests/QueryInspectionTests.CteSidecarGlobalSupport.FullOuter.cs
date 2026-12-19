@@ -34,7 +34,7 @@ public partial class QueryInspectionTests
             SidecarGlobalOptions
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual("left-only", table[0].ReadValue(0));
@@ -77,7 +77,7 @@ public partial class QueryInspectionTests
             SidecarGlobalOptions
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
         var rows = Enumerable
             .Range(0, table.Count)
             .Select(index =>
@@ -112,6 +112,6 @@ public partial class QueryInspectionTests
 
         AssertUsesExecutionBackend(result);
         AssertExecutionPlanDoesNotContain("Sidecar join pipeline failed", result.ExecutionPlanText);
-        AssertExecutionPlanContains("ReturnDeferredTable", result.ExecutionPlanText);
+        AssertExecutionPlanContains("ReturnRows", result.ExecutionPlanText);
     }
 }

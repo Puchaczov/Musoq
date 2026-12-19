@@ -37,7 +37,11 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
                 SourceType: ExecutionClrBindingFactory.FromClr(typeof(Person))
             )
         );
-        var rawTable = new ExecutionVariable("cte0", typeof(Table), rawShape.TypeName);
+        var rawTable = new ExecutionVariable(
+            "cte0",
+            typeof(System.Collections.Generic.List<Musoq.Runtime.Tables.Row>),
+            rawShape.TypeName
+        );
         var method = typeof(Math).GetMethod(nameof(Math.Abs), [typeof(int)])!;
         var appendWithCall = new ExecutionAppendRow(
             rawTable,
@@ -97,7 +101,11 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             [
                 new ExecutionFusedCteOutput(
                     1,
-                    new ExecutionVariable("cte1", typeof(Table), "Cte1Row0"),
+                    new ExecutionVariable(
+                        "cte1",
+                        typeof(System.Collections.Generic.List<Musoq.Runtime.Tables.Row>),
+                        "Cte1Row0"
+                    ),
                     rawShape,
                     StoreRows: false
                 ),

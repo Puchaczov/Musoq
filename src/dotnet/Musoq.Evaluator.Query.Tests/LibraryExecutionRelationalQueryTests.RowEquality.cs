@@ -20,7 +20,7 @@ public sealed class LibraryExecutionRowEqualityQueryTests : GenericEntityTestBas
             new(4, "same", null),
         ];
         using var compiled = CreateAndRunVirtualMachine<RowEqualityInput, LibraryBase>(query, input);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(table, ("Key", typeof(string)), ("Amount", typeof(decimal?)));
         Assert.HasCount(4, rows);
@@ -41,7 +41,7 @@ public sealed class LibraryExecutionRowEqualityQueryTests : GenericEntityTestBas
             query,
             [new(1, "same", 42m), new(2, "same", 42m)]
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(table, ("Amount", typeof(decimal?)));
         Assert.HasCount(2, rows);

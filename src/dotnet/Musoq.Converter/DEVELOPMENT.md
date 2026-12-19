@@ -85,7 +85,7 @@ Target readiness rules:
 - `TargetHostAbiInventory` records actual host imports for source access, plugin invocation, row/table transfer, null/type coercion, cancellation, diagnostics, and profiling. It must not contain readiness/`ClrOnlySymbol` blockers. `TargetHostAbiImport` entries use typed `TargetHostAbiImportDetails`, derived immutable `Attributes`, and a positive `ContractVersion`; target-specific extensions go through `TargetHostAbiImport.CreateCustom(...)`.
 - Fake non-CLR e2e coverage must include a callable/plugin query through `CompileTargetPackageWithDiagnostics` so callable compatibility requirements, plugin runtime-contract entries, typed `TargetPluginInvocationAbiDetails`, package ABI metadata, and future-target readiness blockers remain covered end to end.
 - `Musoq.Targets.TestPortable` is a separate test-only lowering assembly with no Converter, CSharpClr, Roslyn, reflection activation, or analysis implementation dependency. It lowers a declared subset to `PortableSubsetProgram`, executes it with `PortableValue`, and must never be production registered. This is an intentional breaking change to the public-looking Execution IR surface, not a public target selector or third-party SPI.
-- `TargetContractVersions` independently versions Execution IR, host ABI, and target package format. Keep version checks at render/package boundaries and manifests deterministic. Do not couple these internal versions to the legacy compiled artifact version. Target packages use format 2. Table artifacts use format 6 and typed artifacts use version 4.
+- `TargetContractVersions` independently versions Execution IR, host ABI, and target package format. Keep version checks at render/package boundaries and manifests deterministic. Do not couple these internal versions to the legacy compiled artifact version. Target packages use format 2. Row artifacts use format 8 and typed artifacts use version 6. The current Execution IR version is 15 and the host ABI version is 11.
 
 Optimizer trace text is part of inspection output. It should preserve changed/no-op pass decisions and analysis-fact consumption, recomputation, and invalidation counts from `OptimizationContext`; converter orchestration should not rewrite those diagnostics.
 
@@ -93,7 +93,7 @@ Source-aware planner facts flow through `BuildItems.PlanningResult` and `BuildIt
 
 ### Interpretation executable reuse
 
-Eligible table queries with interpretation schemas reuse executable artifacts after rendering. The cache compares the exact interpreter source, normalized generated syntax, resolved metadata references in compiler order, options and the runtime ABI. The schema registry and provider binding are rebuilt for each compilation. Declared-row queries can reuse an already loaded executable, and query-scoped row carriers use fresh load contexts. Interpretation queries remain excluded from semantic-template caching.
+Eligible row queries with interpretation schemas reuse executable artifacts after rendering. The cache compares the exact interpreter source, normalized generated syntax, resolved metadata references in compiler order, options and the runtime ABI. The schema registry and provider binding are rebuilt for each compilation. Declared-row queries can reuse an already loaded executable, and query-scoped row carriers use fresh load contexts. Interpretation queries remain excluded from semantic-template caching.
 
 ### BuildItems
 
@@ -127,7 +127,7 @@ var compiledQuery = InstanceCreator.CompileForExecution(
     schemaProvider,                // ISchemaProvider implementation
     loggerResolver);               // ILoggerResolver implementation
 
-var results = compiledQuery.Run(); // Execute and get table results
+var results = compiledQuery.Run(); // Read the columns or enumerate once to execute
 ```
 
 ```csharp

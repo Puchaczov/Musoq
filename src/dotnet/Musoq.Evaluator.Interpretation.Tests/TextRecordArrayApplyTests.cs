@@ -28,7 +28,7 @@ public sealed class TextRecordArrayApplyTests : BasicEntityTestBase
             );
 
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         AssertColumn(table, 0, "V", onlyOneArm ? typeof(object) : typeof(string));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["a"], [onlyOneArm ? null : "b"], [null], [null]);
     }

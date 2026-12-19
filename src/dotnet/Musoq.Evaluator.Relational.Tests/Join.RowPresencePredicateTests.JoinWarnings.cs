@@ -41,10 +41,10 @@ public partial class JoinRowPresencePredicateTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { "Mira", true });
         Assert.IsNotNull(diagnosticCompiled);
-        using var diagnosticResult = diagnosticCompiled.Run();
+        using var diagnosticResult = diagnosticCompiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(result, ("Name", typeof(string)), ("RightMissing", typeof(bool)));
         TableMaterializationTestHelper.AssertColumns(
             diagnosticResult,

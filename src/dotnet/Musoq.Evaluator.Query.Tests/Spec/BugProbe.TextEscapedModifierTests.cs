@@ -51,7 +51,7 @@ public partial class BugProbeTextEscapedModifierTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("hello \"world\" end", table[0].ReadValue(0));

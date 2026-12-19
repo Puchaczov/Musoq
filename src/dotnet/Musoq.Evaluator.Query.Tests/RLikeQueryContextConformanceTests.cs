@@ -20,7 +20,7 @@ public sealed class RLikeQueryContextConformanceTests : BasicEntityTestBase
                 query,
                 CreateSingleSource(Row(1, "Alpha", @"\AAlpha\z"), Row(2, "Beta", @"\AAl"), Row(3, "Echo", "never"))
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -47,7 +47,7 @@ public sealed class RLikeQueryContextConformanceTests : BasicEntityTestBase
                 query,
                 CreateSingleSource(Row(1, "Alpha"), Row(2, "Beta"), Row(3, "Echo"))
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, true, "prefix"], [2, false, "other"]);
     }
@@ -62,7 +62,7 @@ public sealed class RLikeQueryContextConformanceTests : BasicEntityTestBase
                 query,
                 CreateSingleSource(Row(1, "Alpha", @"\AAl"), Row(2, "Beta", @"\AZ"), Row(3, "Gamma", null))
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, "Alpha"], [3, "Gamma"]);
@@ -82,8 +82,8 @@ public sealed class RLikeQueryContextConformanceTests : BasicEntityTestBase
             [Row(10, "prefix", @"\AAl"), Row(11, "exact", @"\ABeta\z")]
         );
 
-        var inner = CreateAndRunVirtualMachine(innerQuery, sources).Run(TestContext.CancellationToken);
-        var left = CreateAndRunVirtualMachine(leftQuery, sources).Run(TestContext.CancellationToken);
+        var inner = CreateAndRunVirtualMachine(innerQuery, sources).RunTable(TestContext.CancellationToken);
+        var left = CreateAndRunVirtualMachine(leftQuery, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(inner, [1, 10], [2, 11], [3, 10]);
         TableMaterializationTestHelper.AssertRowsInOrder(left, [1, 10], [2, 11], [3, 10]);
@@ -99,7 +99,7 @@ public sealed class RLikeQueryContextConformanceTests : BasicEntityTestBase
                 query,
                 TwoSources([Row(1, "Alpha"), Row(2, "Beta")], [Row(10, "prefix", @"\AAl")])
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)), ("Id", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 10], [2, null]);
@@ -118,12 +118,12 @@ public sealed class RLikeQueryContextConformanceTests : BasicEntityTestBase
                 filterQuery,
                 CreateSingleSource(Row(1, "Alpha"), Row(2, "Alphi"), Row(3, "Alpine"))
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
         var having = CreateAndRunVirtualMachine(
                 havingQuery,
                 CreateSingleSource(Row(1, "A", "Łódź"), Row(2, "B", "Łódź"), Row(3, "C", "Warsaw"))
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(filter, [2L]);
         TableMaterializationTestHelper.AssertRowsInOrder(having, ["Łódź", 2L]);
@@ -140,8 +140,8 @@ public sealed class RLikeQueryContextConformanceTests : BasicEntityTestBase
             + "from #A.Entities() order by Id";
         var rows = CreateSingleSource(Row(1, "Alice"), Row(2, "Bob"), Row(3, "Ada"));
 
-        var qualify = CreateAndRunVirtualMachine(qualifyQuery, rows).Run(TestContext.CancellationToken);
-        var window = CreateAndRunVirtualMachine(windowQuery, rows).Run(TestContext.CancellationToken);
+        var qualify = CreateAndRunVirtualMachine(qualifyQuery, rows).RunTable(TestContext.CancellationToken);
+        var window = CreateAndRunVirtualMachine(windowQuery, rows).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(qualify, ["Ada", 1L], ["Alice", 2L]);
         TableMaterializationTestHelper.AssertRowsInOrder(window, [1, 1L], [2, 1L], [3, 2L]);
@@ -164,9 +164,9 @@ public sealed class RLikeQueryContextConformanceTests : BasicEntityTestBase
                 cteQuery,
                 CreateSingleSource(Row(1, "Alpha", @"\AAl"), Row(2, "Beta", @"\AB"), Row(3, "Gamma", @"\AZ"))
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
         var recursive = CreateAndRunVirtualMachine(recursiveQuery, CreateSingleSource())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(cte, [1, "Alpha"]);
         TableMaterializationTestHelper.AssertRowsInOrder(recursive, ["A", 0], ["Ax", 1], ["Axx", 2]);
@@ -184,12 +184,12 @@ public sealed class RLikeQueryContextConformanceTests : BasicEntityTestBase
                 unionQuery,
                 TwoSources([Row(1, "Alpha"), Row(2, "Beta")], [Row(3, "Delta"), Row(4, "Echo")])
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
         var page = CreateAndRunVirtualMachine(
                 pageQuery,
                 CreateSingleSource(Row(1, "Ada"), Row(2, "Alice"), Row(3, "Ada"), Row(4, "Bob"))
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(union, [1, "Alpha"], [3, "Delta"]);
         TableMaterializationTestHelper.AssertRowsInOrder(page, ["Alice"]);
@@ -207,7 +207,7 @@ public sealed class RLikeQueryContextConformanceTests : BasicEntityTestBase
                 quantifierQuery,
                 CreateSingleSource(Row(1, "Alpha", "Warsaw"), Row(2, "Beta", "Athens"), Row(3, "Gamma", "Rome"))
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
         var parallel = CreateAndRunVirtualMachine(
                 parallelQuery,
                 TwoSources(
@@ -216,7 +216,7 @@ public sealed class RLikeQueryContextConformanceTests : BasicEntityTestBase
                 ),
                 new CompilationOptions(ParallelizationMode.Full)
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(quantifier, [1], [2]);
         TableMaterializationTestHelper.AssertRowsInOrder(parallel, [1, "Alpha"], [3, "Gamma"]);

@@ -12,7 +12,7 @@ public sealed partial class ProjectionSensitiveWildcardTests
     {
         var recorder = new ProjectionSensitiveWildcardRecorder();
         var table = Compile("select a.* from #wildcard.rows() a inner join #wildcard.rows() b on a.Id = b.Id", recorder)
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -34,7 +34,7 @@ public sealed partial class ProjectionSensitiveWildcardTests
     {
         var recorder = new ProjectionSensitiveWildcardRecorder();
         var table = Compile("select * from #wildcard.rows() a inner join #wildcard.rows() b on a.Id = b.Id", recorder)
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -64,7 +64,7 @@ public sealed partial class ProjectionSensitiveWildcardTests
                     + "select * exclude (Other) from source_rows outer_source where outer_source.Name = 'Ada'",
                 recorder
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -85,7 +85,7 @@ public sealed partial class ProjectionSensitiveWildcardTests
                     + "select * from #wildcard.rows() inner_source where inner_source.Id > 0) derived",
                 recorder
             )
-            .Run();
+            .RunTable();
 
         var names = table.Columns.Select(static column => column.ColumnName).ToArray();
 
@@ -129,7 +129,7 @@ public sealed partial class ProjectionSensitiveWildcardTests
                     + "select * from first_rows first_alias",
                 recorder
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Ada"]);
@@ -154,7 +154,7 @@ public sealed partial class ProjectionSensitiveWildcardTests
                     + "select * from #wildcard.rows() branch_a where branch_a.Score > 0",
                 recorder
             )
-            .Run();
+            .RunTable();
 
         Assert.AreEqual(2, table.Count);
         CollectionAssert.AreEqual(
@@ -180,7 +180,7 @@ public sealed partial class ProjectionSensitiveWildcardTests
                     + "where inner_source.Name = 'Ada')",
                 recorder
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -206,7 +206,7 @@ public sealed partial class ProjectionSensitiveWildcardTests
                     + "select a.Id from #wildcard.rows() a where a.Name = 'Ada')",
                 recorder
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -234,7 +234,7 @@ public sealed partial class ProjectionSensitiveWildcardTests
                 "select a.* from #wildcard.rows() a cross apply #wildcard.rows() b where b.Id > 0",
                 recorder
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,

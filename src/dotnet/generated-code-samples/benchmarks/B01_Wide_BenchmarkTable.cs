@@ -171,7 +171,7 @@ ExecutionPlan [compiled]
       AppendRecord [resultOrderRecords <- ResultRow0WithSortKeys(Id: r.Id, C0: (amount + 0), C1: (amount + 1), C2: (amount + 2), C3: (amount + 3), C4: (amount + 4), C5: (amount + 5), C6: (amount + 6), C7: (amount + 7), C8: (amount + 8), C9: (amount + 9), C10: (amount + 10), C11: (amount + 11), C12: (amount + 12), C13: (amount + 13), C14: (amount + 14), C15: (amount + 15), C16: (amount + 16), C17: (amount + 17), C18: (amount + 18), C19: (amount + 19), C20: (amount + 20), C21: (amount + 21), C22: (amount + 22), C23: (amount + 23), C24: (amount + 24), C25: (amount + 25), C26: (amount + 26), C27: (amount + 27), C28: (amount + 28), C29: (amount + 29), C30: (amount + 30), C31: (amount + 31), C32: (amount + 32), C33: (amount + 33), C34: (amount + 34), C35: (amount + 35), C36: (amount + 36), C37: (amount + 37), C38: (amount + 38), C39: (amount + 39), C40: (amount + 40), C41: (amount + 41), C42: (amount + 42), C43: (amount + 43), C44: (amount + 44), C45: (amount + 45), C46: (amount + 46), C47: (amount + 47), C48: (amount + 48), C49: (amount + 49), C50: (amount + 50), C51: (amount + 51), C52: (amount + 52), C53: (amount + 53), C54: (amount + 54), C55: (amount + 55), C56: (amount + 56), C57: (amount + 57), C58: (amount + 58), C59: (amount + 59), C60: (amount + 60), C61: (amount + 61), C62: (amount + 62), C63: (amount + 63))]
     OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by Id ASC]
     TransferOwnedRows [resultOrderRecords -> result: ResultRow0WithSortKeys]
-    ReturnDeferredTable [result: ResultRow0WithSortKeys from owned buffer resultOrderRecords]
+    ReturnRows [result: ResultRow0WithSortKeys from owned buffer resultOrderRecords]
 */
 
 // === Generated C# ===
@@ -192,7 +192,7 @@ namespace GeneratedSample_B01_Wide_BenchmarkTable
     using Musoq.Schema.DataSources;
     using System.Linq;
 
-    public sealed class CompiledQuery : BaseOperations, ITableRunnable, IContextTableRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable
+    public sealed class CompiledQuery : BaseOperations, IRowRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable
     {
         private static readonly IReadOnlyCollection<ISchemaColumn> __schemaColumns_compiled_r_0 = Array.AsReadOnly(new ISchemaColumn[] { new Column("Id", typeof(int), 0), new Column("Amount", typeof(decimal), 1) });
         private static readonly Column[] __columns_compiled_result_1 = new Column[]
@@ -271,19 +271,14 @@ namespace GeneratedSample_B01_Wide_BenchmarkTable
         public TypedParameterSnapshot TypedParameters { get; set; } = TypedParameterSnapshot.Empty;
         public IReadOnlyList<ScriptParameterDefinition> ParameterDefinitions { get; } = Array.Empty<ScriptParameterDefinition>();
         public IReadOnlyList<ScriptParameterContract> ParameterContracts { get; } = Array.Empty<ScriptParameterContract>();
+        public ResultColumns ResultColumns { get; } = new ResultColumns(__columns_compiled_result_1);
 
         public event QueryPhaseEventHandler PhaseChanged;
         public event DataSourceEventHandler DataSourceProgress;
         public event QueryProgressEventHandler QueryProgress;
-        public Table Run(CancellationToken token)
+        public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            var queryContext = new QueryRunContext(token, TypedParameters, PhaseChanged, DataSourceProgress, this, queryId: "compiled", provider: Provider, sourceRuntimeSettingsBySourceContextId: SourceRuntimeSettingsBySourceContextId, sourceRuntimeSettingDescriptionsBySourceContextId: SourceRuntimeSettingDescriptionsBySourceContextId, sourceExecutionPlans: SourceExecutionPlans, logger: Logger, queryProgress: QueryProgress);
-            return QueryRows.DeferredTable<ResultRow0WithSortKeys>("result", __columns_compiled_result_1, (queryToken) => ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext), queryContext.CancellationToken);
-        }
-
-        public Table Run(QueryRunContext queryContext)
-        {
-            return QueryRows.DeferredTable<ResultRow0WithSortKeys>("result", __columns_compiled_result_1, (queryToken) => ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext), queryContext.CancellationToken);
+            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
         }
 
         private IEnumerable<ResultRow0WithSortKeys> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)

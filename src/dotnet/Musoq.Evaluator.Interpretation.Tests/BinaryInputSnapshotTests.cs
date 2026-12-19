@@ -42,7 +42,7 @@ public sealed class BinaryInputSnapshotTests
             new TestsLoggerResolver(),
             new CompilationOptions(usePrimitiveTypeValidation: false)
         );
-        using var result = query.Run();
+        using var result = query.RunTable();
         var row = result.Single();
         Assert.AreEqual((byte)2, row.GetValue<byte>(0));
         CollectionAssert.AreEqual(new short[] { 1, 2 }, row.GetValue<short[]>(1));
@@ -81,7 +81,7 @@ public sealed class BinaryInputSnapshotTests
             new TestsLoggerResolver(),
             options
         );
-        using var result = query.Run();
+        using var result = query.RunTable();
         var row = result.Single();
         Assert.AreEqual(branch, row.GetValue<string>(0));
         Assert.AreEqual(tail, row.GetValue<byte>(1));
@@ -100,7 +100,7 @@ public sealed class BinaryInputSnapshotTests
             new TestsLoggerResolver(),
             new CompilationOptions(usePrimitiveTypeValidation: false)
         );
-        using var result = query.Run();
+        using var result = query.RunTable();
         var copy = result.Single().GetValue<byte[]>(0);
         input[0] = 99;
         CollectionAssert.AreEqual(new byte[] { 7, 8, 9 }, copy);
@@ -136,7 +136,7 @@ public sealed class BinaryInputSnapshotTests
             new TestsLoggerResolver(),
             new CompilationOptions(usePrimitiveTypeValidation: false)
         );
-        using var result = query.Run();
+        using var result = query.RunTable();
         Assert.AreEqual((byte)7, result.Single().GetValue<byte>(0));
     }
 
@@ -154,7 +154,7 @@ public sealed class BinaryInputSnapshotTests
             new TestsLoggerResolver(),
             new CompilationOptions(usePrimitiveTypeValidation: false)
         );
-        using var result = query.Run();
+        using var result = query.RunTable();
         Assert.HasCount(1, result);
         Assert.IsNull(result.Single().GetValue<byte?>(0));
     }
@@ -188,10 +188,10 @@ public sealed class BinaryInputSnapshotTests
             new TestsLoggerResolver(),
             new CompilationOptions(usePrimitiveTypeValidation: false)
         );
-        using var first = query.Run();
+        using var first = query.RunTable();
         Assert.AreEqual((byte)7, first.Single().GetValue<byte>(0));
         Assert.AreEqual(1, entity.Calls);
-        using var second = query.Run();
+        using var second = query.RunTable();
         Assert.AreEqual((byte)7, second.Single().GetValue<byte>(0));
         Assert.AreEqual(2, entity.Calls);
     }

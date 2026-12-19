@@ -46,7 +46,7 @@ public sealed partial class LibraryExecutionProviderQueryTests
     {
         var sql = $"select Position, Value from #schema.first() where {predicate} order by Position";
         using var compiled = CreateAndRunVirtualMachine(sql, rows);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var actual = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)), ("Value", typeof(T?)));
         Assert.HasCount(1, actual);

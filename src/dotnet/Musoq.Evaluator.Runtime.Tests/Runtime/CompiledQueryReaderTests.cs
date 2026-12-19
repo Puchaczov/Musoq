@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
-using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -17,7 +17,7 @@ using Musoq.Tests.Common;
 namespace Musoq.Evaluator.Tests.Runtime;
 
 [TestClass]
-public sealed class CompiledQueryDeferredTableTests
+public sealed partial class CompiledQueryReaderTests
 {
     private static readonly Column[] Columns = [new("Value", typeof(string), 0)];
 
@@ -25,10 +25,10 @@ public sealed class CompiledQueryDeferredTableTests
     public void Run_WhenUnexpectedRunnableFailureOccurs_ShouldExposeSafeExecutionDiagnostic()
     {
         var query = new CompiledQuery(
-            new DeferredTableRunnable((_, _) => throw new InvalidOperationException("private execution detail"))
+            new RowRunnable((_, _) => throw new InvalidOperationException("private execution detail"))
         );
 
-        var exception = Assert.Throws<QueryExecutionException>(() => query.Run());
+        var exception = Assert.Throws<QueryExecutionException>(() => query.Run().First());
 
         Assert.AreEqual(DiagnosticCode.MQ9002_InternalExecutionError, exception.Envelope!.Code);
         Assert.IsFalse(exception.FormatText().Contains("private execution detail", StringComparison.Ordinal));
@@ -38,12 +38,10 @@ public sealed class CompiledQueryDeferredTableTests
     [TestMethod]
     public void Run_WhenDeferredRowsRaiseUnexpectedFailure_ShouldExposeSafeExecutionDiagnostic()
     {
-        var query = new CompiledQuery(
-            new DeferredTableRunnable((_, token) => QueryRows.DeferredTable("result", Columns, Rows, token))
-        );
+        var query = new CompiledQuery(new RowRunnable((_, token) => Rows(token)));
 
         var table = query.Run();
-        var exception = Assert.Throws<QueryExecutionException>(() => _ = table.Count);
+        var exception = Assert.Throws<QueryExecutionException>(() => _ = table.Count());
 
         Assert.AreEqual(DiagnosticCode.MQ9002_InternalExecutionError, exception.Envelope!.Code);
         Assert.IsFalse(exception.FormatText().Contains("private deferred detail", StringComparison.Ordinal));
@@ -57,27 +55,26 @@ public sealed class CompiledQueryDeferredTableTests
     }
 
     [TestMethod]
-    public void Run_WhenRunnableReturnsDeferredTable_ShouldMaterializeOnlyOnFirstAccess()
+    public void Run_ShouldReadOneRowPerMove()
     {
         var factoryCalls = 0;
         var enumeratedRows = 0;
-        var query = new CompiledQuery(
-            new DeferredTableRunnable((_, token) => QueryRows.DeferredTable("result", Columns, Rows, token))
-        );
+        var query = new CompiledQuery(new RowRunnable((_, token) => Rows(token)));
 
         var table = query.Run(CancellationToken.None);
 
         Assert.AreEqual(0, factoryCalls);
         Assert.AreEqual(0, enumeratedRows);
 
-        Assert.AreEqual(2, table.Count);
+        using var reader = table.GetEnumerator();
+        Assert.IsTrue(reader.MoveNext());
         Assert.AreEqual(1, factoryCalls);
+        Assert.AreEqual(1, enumeratedRows);
+        Assert.AreEqual("a", reader.Current.GetValue<string>(0));
+        Assert.IsTrue(reader.MoveNext());
         Assert.AreEqual(2, enumeratedRows);
-        Assert.AreEqual("a", table[0].ReadValue(0));
-
-        Assert.AreEqual(2, table.Count);
-        Assert.AreEqual(1, factoryCalls);
-        Assert.AreEqual(2, enumeratedRows);
+        Assert.IsFalse(reader.MoveNext());
+        Assert.ThrowsExactly<InvalidOperationException>(() => table.GetEnumerator());
         return;
 
         IEnumerable<TestRow> Rows(CancellationToken token)
@@ -95,14 +92,12 @@ public sealed class CompiledQueryDeferredTableTests
     public void Run_WhenTokenIsCancelledAfterRun_ShouldThrowOnFirstAccess()
     {
         using var cancellation = new CancellationTokenSource();
-        var query = new CompiledQuery(
-            new DeferredTableRunnable((_, token) => QueryRows.DeferredTable("result", Columns, Rows, token))
-        );
+        var query = new CompiledQuery(new RowRunnable((_, token) => Rows(token)));
 
         var table = query.Run(cancellation.Token);
         cancellation.Cancel();
 
-        Assert.Throws<OperationCanceledException>(() => _ = table.Count);
+        Assert.Throws<OperationCanceledException>(() => _ = table.Count());
         return;
 
         static IEnumerable<TestRow> Rows(CancellationToken token)
@@ -115,12 +110,10 @@ public sealed class CompiledQueryDeferredTableTests
     [TestMethod]
     public void Run_WhenDeferredScriptParameterBindingFails_ShouldWrapOnFirstAccess()
     {
-        var query = new CompiledQuery(
-            new DeferredTableRunnable((_, token) => QueryRows.DeferredTable("result", Columns, Rows, token))
-        );
+        var query = new CompiledQuery(new RowRunnable((_, token) => Rows(token)));
 
         var table = query.Run(CancellationToken.None);
-        var exception = Assert.Throws<QueryExecutionException>(() => _ = table.Count);
+        var exception = Assert.Throws<QueryExecutionException>(() => _ = table.Count());
 
         Assert.IsInstanceOfType<ScriptParameterBindingException>(exception.InnerException);
         return;
@@ -135,12 +128,7 @@ public sealed class CompiledQueryDeferredTableTests
     [TestMethod]
     public void Run_WhenDeferredRowsRaiseEvents_ShouldForwardThemAtMaterializationTime()
     {
-        var query = new CompiledQuery(
-            new DeferredTableRunnable(
-                (runnable, token) =>
-                    QueryRows.DeferredTable("result", Columns, rowToken => Rows(runnable, rowToken), token)
-            )
-        );
+        var query = new CompiledQuery(new RowRunnable((runnable, token) => Rows(runnable, token)));
         var phaseEvents = 0;
         var dataSourceEvents = 0;
         query.PhaseChanged += (_, args) =>
@@ -158,110 +146,18 @@ public sealed class CompiledQueryDeferredTableTests
         Assert.AreEqual(0, phaseEvents);
         Assert.AreEqual(0, dataSourceEvents);
 
-        Assert.AreEqual(1, table.Count);
+        Assert.AreEqual(1, table.Count());
         Assert.AreEqual(1, phaseEvents);
         Assert.AreEqual(1, dataSourceEvents);
         return;
 
-        static IEnumerable<TestRow> Rows(DeferredTableRunnable runnable, CancellationToken token)
+        static IEnumerable<TestRow> Rows(RowRunnable runnable, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
             runnable.RaisePhase(QueryPhase.Select);
             runnable.RaiseDataSourceProgress(DataSourcePhase.RowsRead);
             yield return new TestRow("a");
         }
-    }
-
-    [TestMethod]
-    public async Task Dispose_ShouldWaitUntilDeferredResultIsMaterialized()
-    {
-        using var watchdog = new TestWatchdog();
-        var probe = new CompiledQueryDrainProbe(CompiledQuery.DrainStage.DeferredResults, watchdog);
-        var materialized = 0;
-        var owner = new TrackingLifetimeOwner(() => Volatile.Read(ref materialized) != 0);
-        var query = new CompiledQuery(
-            new DeferredTableRunnable((_, token) => QueryRows.DeferredTable("result", Columns, Rows, token)),
-            owner
-        )
-        {
-            DisposalWait = probe.Wait,
-        };
-
-        using var table = query.Run(CancellationToken.None);
-        await AssertDisposalWaits(query, table, () => Assert.AreEqual(1, table.Count), probe, watchdog);
-        Assert.IsFalse(owner.DisposedBeforeRelease);
-        Assert.IsTrue(owner.IsDisposed);
-        return;
-
-        IEnumerable<TestRow> Rows(CancellationToken token)
-        {
-            token.ThrowIfCancellationRequested();
-            Volatile.Write(ref materialized, 1);
-            yield return new TestRow("a");
-        }
-    }
-
-    [TestMethod]
-    public async Task TableDispose_ShouldReleaseDeferredResultLifetime()
-    {
-        using var watchdog = new TestWatchdog();
-        var probe = new CompiledQueryDrainProbe(CompiledQuery.DrainStage.DeferredResults, watchdog);
-        var tableDisposeStarted = 0;
-        var owner = new TrackingLifetimeOwner(() => Volatile.Read(ref tableDisposeStarted) != 0);
-        var query = new CompiledQuery(
-            new DeferredTableRunnable((_, token) => QueryRows.DeferredTable("result", Columns, Rows, token)),
-            owner
-        )
-        {
-            DisposalWait = probe.Wait,
-        };
-
-        using var table = query.Run(CancellationToken.None);
-        await AssertDisposalWaits(
-            query,
-            table,
-            () =>
-            {
-                Volatile.Write(ref tableDisposeStarted, 1);
-                table.Dispose();
-            },
-            probe,
-            watchdog
-        );
-        Assert.IsFalse(owner.DisposedBeforeRelease);
-        Assert.IsTrue(owner.IsDisposed);
-        return;
-
-        static IEnumerable<TestRow> Rows(CancellationToken token)
-        {
-            token.ThrowIfCancellationRequested();
-            yield return new TestRow("a");
-        }
-    }
-
-    private static async Task AssertDisposalWaits(
-        CompiledQuery query,
-        Table table,
-        Action releaseResult,
-        CompiledQueryDrainProbe probe,
-        TestWatchdog watchdog
-    )
-    {
-        var disposal = TestWatchdog.StartWorker(query.Dispose);
-        await TestWatchdog.WithCleanupAsync(
-            async () =>
-            {
-                await probe.ObserveAsync(disposal);
-                Assert.ThrowsExactly<ObjectDisposedException>(() => query.Run());
-                releaseResult();
-                await watchdog.WaitAsync(disposal, "query disposal");
-            },
-            () =>
-            {
-                table.Dispose();
-                return disposal;
-            }
-        );
     }
 
     private sealed class TrackingLifetimeOwner(Func<bool> releaseObserved) : IDisposable
@@ -277,8 +173,7 @@ public sealed class CompiledQueryDeferredTableTests
         }
     }
 
-    private sealed class DeferredTableRunnable(Func<DeferredTableRunnable, CancellationToken, Table> run)
-        : ITableRunnable
+    private class RowRunnable(Func<RowRunnable, CancellationToken, IEnumerable<IReadOnlyRow>> run) : IRowRunnable
     {
         public ISchemaProvider Provider { get; set; } = null!;
 
@@ -303,9 +198,13 @@ public sealed class CompiledQueryDeferredTableTests
 
         public event DataSourceEventHandler? DataSourceProgress;
 
-        public Table Run(CancellationToken token)
+        public virtual ResultColumns ResultColumns { get; init; } = new(Columns);
+
+        public virtual IEnumerable<IReadOnlyRow> Stream(QueryRunContext context)
         {
-            return run(this, token);
+            PhaseChanged = context.PhaseChanged;
+            DataSourceProgress = context.DataSourceProgress;
+            return run(this, context.CancellationToken);
         }
 
         public void RaisePhase(QueryPhase phase)

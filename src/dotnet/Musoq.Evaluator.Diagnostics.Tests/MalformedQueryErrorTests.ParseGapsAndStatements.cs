@@ -14,7 +14,7 @@ public partial class MalformedQueryErrorTests
     public void WhenInvalidEscapeSequence_ShouldBeTreatedAsLiteral()
     {
         var vm = CompileQuery("SELECT '\\q' FROM #test.single()");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(typeof(string), table.Columns.Single().ColumnType);
@@ -87,7 +87,7 @@ public partial class MalformedQueryErrorTests
     public void WhenDerivedTableInFrom_ShouldCompileAndRun()
     {
         var vm = CompileQuery("SELECT sub.Name FROM (SELECT Name FROM #test.people()) AS sub ORDER BY sub.Name");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(5, table.Count);
         Assert.AreEqual("Alice", table[0].ReadValues()[0]);
@@ -108,7 +108,7 @@ public partial class MalformedQueryErrorTests
     public void WhenSkipBeforeTake_ShouldProperlyWork()
     {
         var vm = CompileQuery("SELECT Name FROM #test.people() ORDER BY Name SKIP 1 TAKE 2");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(2, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -119,7 +119,7 @@ public partial class MalformedQueryErrorTests
     public void WhenTakeWithZero_ShouldReturnEmpty()
     {
         var vm = CompileQuery("SELECT Name FROM #test.people() TAKE 0");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(0, table.Count);
     }
@@ -128,7 +128,7 @@ public partial class MalformedQueryErrorTests
     public void WhenSkipWithZero_ShouldReturnAll()
     {
         var vm = CompileQuery("SELECT Name FROM #test.people() SKIP 0 TAKE 100");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(5, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));

@@ -137,7 +137,7 @@ public sealed class DiagnosticRec134SecretSafeDiagnosticsTests : BinaryOrTextual
                     TestCompilationOptions
                 );
 
-                exception = Assert.ThrowsExactly<QueryExecutionException>(() => _ = compiled.Run().Count, caseId);
+                exception = Assert.ThrowsExactly<QueryExecutionException>(() => _ = compiled.RunTable().Count, caseId);
                 break;
             }
             default:
@@ -240,7 +240,7 @@ public sealed class DiagnosticRec134SecretSafeDiagnosticsTests : BinaryOrTextual
             )
         )
         {
-            var selectedValue = selected.Run()[0].ReadValue(0);
+            var selectedValue = selected.RunTable()[0].ReadValue(0);
             Assert.AreEqual(sentinel, selectedValue, caseId);
         }
 
@@ -251,7 +251,7 @@ public sealed class DiagnosticRec134SecretSafeDiagnosticsTests : BinaryOrTextual
             new TestsLoggerResolver(),
             options
         );
-        var table = described.Run();
+        var table = described.RunTable();
         var renderedValues = table
             .Rows.SelectMany(static row => row.ReadValues())
             .Select(static value => value?.ToString() ?? string.Empty)
@@ -305,7 +305,7 @@ public sealed class DiagnosticRec134SecretSafeDiagnosticsTests : BinaryOrTextual
             resolver,
             TestCompilationOptions
         );
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count, caseId);
         Assert.IsNotEmpty(resolver.Entries, caseId);

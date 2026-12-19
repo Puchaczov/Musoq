@@ -77,7 +77,7 @@ public sealed partial class ExecutionCSharpRenderer
     private static bool CanRenderParallelTaskOutput(ExecutionParallelTask task)
     {
         if (
-            task.Output.Type.RequireClrType() == typeof(Table)
+            task.Output.Type.RequireClrType() == typeof(List<Row>)
             || !string.IsNullOrWhiteSpace(task.Output.GeneratedRowTypeName)
         )
         {

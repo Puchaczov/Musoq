@@ -26,7 +26,7 @@ order by a.City, b.Ordinal";
             new PrimitiveArrayRow { City = "Beta", Values = [30d] },
         };
 
-        var table = CreateAndRunVirtualMachine(query, source).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, source).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -54,7 +54,7 @@ order by child.Ordinal";
             },
         };
 
-        var table = CreateAndRunVirtualMachine(query, source).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, source).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -80,7 +80,7 @@ order by a.City, b.Ordinal";
             new PrimitiveArrayRow { City = "Full", Values = [40d, 50d] },
         };
 
-        var table = CreateAndRunVirtualMachine(query, source).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, source).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Ordinal", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Empty", null], ["Full", 0], ["Full", 1]);
@@ -104,7 +104,7 @@ order by a.City, b.Ordinal";
             new PrimitiveArrayRow { City = "Beta", Values = [] },
         };
 
-        var table = CreateAndRunVirtualMachine(query, source).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, source).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -142,7 +142,7 @@ order by leftValue.Ordinal, rightValue.Ordinal";
             },
         };
 
-        var table = CreateAndRunVirtualMachine(query, source).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, source).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -175,7 +175,7 @@ order by b.Ordinal";
             new EnumerableRow { City = "Alpha", Values = Enumerate(3d, 5d, 8d) },
         };
 
-        var table = CreateAndRunVirtualMachine(query, source).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, source).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -203,10 +203,10 @@ order by b.Ordinal";
         var source = new[] { new ObjectArrayRow { Children = [new ChildRow { Name = "parent" }] } };
 
         var noOrdinalityTable = CreateAndRunVirtualMachine(noOrdinalityQuery, source)
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(noOrdinalityTable, ["one"], ["two"]);
 
-        var table = CreateAndRunVirtualMachine(query, source).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, source).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["one", 0], ["two", 1]);
     }
@@ -228,10 +228,11 @@ order by b.Ordinal";
         var source = new[] { new ObjectArrayRow { Children = [new ChildRow { Name = "parent" }] } };
 
         var noOrdinalityTable = CreateAndRunVirtualMachine(noOrdinalityQuery, source)
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(noOrdinalityTable, ["one"], ["two"]);
 
-        var ordinalityTable = CreateAndRunVirtualMachine(ordinalityQuery, source).Run(TestContext.CancellationToken);
+        var ordinalityTable = CreateAndRunVirtualMachine(ordinalityQuery, source)
+            .RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(ordinalityTable, ["one", 0], ["two", 1]);
     }
 

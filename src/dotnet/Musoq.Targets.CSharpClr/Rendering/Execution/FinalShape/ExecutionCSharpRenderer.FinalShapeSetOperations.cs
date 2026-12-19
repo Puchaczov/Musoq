@@ -20,7 +20,7 @@ public sealed partial class ExecutionCSharpRenderer
         [
             StatementEmitter.CreateForeach(
                 leftRowName,
-                CreateRowsRead(setOperation.Left, context),
+                CreateTableRowsRead(setOperation.Left.Name),
                 StatementEmitter.CreateBlock(
                     CreateFinalShapeOutputStatement(
                         CreateFinalShapeCreationFromSetRow(leftRowName, setOperation.Left, context),
@@ -30,7 +30,7 @@ public sealed partial class ExecutionCSharpRenderer
             ),
             StatementEmitter.CreateForeach(
                 rightRowName,
-                CreateRowsRead(setOperation.Right, context),
+                CreateTableRowsRead(setOperation.Right.Name),
                 StatementEmitter.CreateBlock(
                     CreateFinalShapeOutputStatement(
                         CreateFinalShapeCreationFromSetRow(rightRowName, setOperation.Right, context),
@@ -102,7 +102,7 @@ public sealed partial class ExecutionCSharpRenderer
             ),
             StatementEmitter.CreateForeach(
                 leftRowName,
-                CreateRowsRead(setOperation.Left, context),
+                CreateTableRowsRead(setOperation.Left.Name),
                 StatementEmitter.CreateBlock(
                     CreateLocalDeclaration(
                         SyntaxFactory.IdentifierName("var"),
@@ -129,7 +129,7 @@ public sealed partial class ExecutionCSharpRenderer
             ),
             StatementEmitter.CreateForeach(
                 rightRowName,
-                CreateRowsRead(setOperation.Right, context),
+                CreateTableRowsRead(setOperation.Right.Name),
                 StatementEmitter.CreateBlock(
                     CreateLocalDeclaration(
                         SyntaxFactory.IdentifierName("var"),
@@ -169,13 +169,13 @@ public sealed partial class ExecutionCSharpRenderer
         [
             StatementEmitter.CreateForeach(
                 leftRowName,
-                CreateRowsRead(setOperation.Left, context),
+                CreateTableRowsRead(setOperation.Left.Name),
                 StatementEmitter.CreateBlock(
                     SyntaxFactory.IfStatement(
                         SyntaxFactory.PrefixUnaryExpression(
                             SyntaxKind.LogicalNotExpression,
                             CreateSetRowsAnyMatch(
-                                CreateRowsRead(setOperation.Right, context),
+                                CreateTableRowsRead(setOperation.Right.Name),
                                 rightRowName,
                                 leftRowName,
                                 setOperation.Right,
@@ -209,11 +209,11 @@ public sealed partial class ExecutionCSharpRenderer
             CreateIntersectDistinctState(setOperation, context),
             StatementEmitter.CreateForeach(
                 leftRowName,
-                CreateRowsRead(setOperation.Left, context),
+                CreateTableRowsRead(setOperation.Left.Name),
                 StatementEmitter.CreateBlock(
                     SyntaxFactory.IfStatement(
                         CreateSetRowsAnyMatch(
-                            CreateRowsRead(setOperation.Right, context),
+                            CreateTableRowsRead(setOperation.Right.Name),
                             rightRowName,
                             leftRowName,
                             setOperation.Right,
@@ -256,7 +256,7 @@ public sealed partial class ExecutionCSharpRenderer
             ),
             StatementEmitter.CreateForeach(
                 leftRowName,
-                CreateRowsRead(setOperation.Left, context),
+                CreateTableRowsRead(setOperation.Left.Name),
                 StatementEmitter.CreateBlock(
                     CreateConditionalSetRowOutput(
                         keysName,
@@ -270,7 +270,7 @@ public sealed partial class ExecutionCSharpRenderer
             ),
             StatementEmitter.CreateForeach(
                 rightRowName,
-                CreateRowsRead(setOperation.Right, context),
+                CreateTableRowsRead(setOperation.Right.Name),
                 StatementEmitter.CreateBlock(
                     CreateConditionalSetRowOutput(
                         keysName,
@@ -303,14 +303,14 @@ public sealed partial class ExecutionCSharpRenderer
             ),
             StatementEmitter.CreateForeach(
                 rightRowName,
-                CreateRowsRead(setOperation.Right, context),
+                CreateTableRowsRead(setOperation.Right.Name),
                 StatementEmitter.CreateBlock(
                     CreateHashSetAddStatement(rightKeysName, rightRowName, setOperation, setOperation.Right, context)
                 )
             ),
             StatementEmitter.CreateForeach(
                 leftRowName,
-                CreateRowsRead(setOperation.Left, context),
+                CreateTableRowsRead(setOperation.Left.Name),
                 StatementEmitter.CreateBlock(
                     CreateConditionalSetRowOutput(
                         rightKeysName,
@@ -344,14 +344,14 @@ public sealed partial class ExecutionCSharpRenderer
             ),
             StatementEmitter.CreateForeach(
                 rightRowName,
-                CreateRowsRead(setOperation.Right, context),
+                CreateTableRowsRead(setOperation.Right.Name),
                 StatementEmitter.CreateBlock(
                     CreateHashSetAddStatement(rightKeysName, rightRowName, setOperation, setOperation.Right, context)
                 )
             ),
             StatementEmitter.CreateForeach(
                 leftRowName,
-                CreateRowsRead(setOperation.Left, context),
+                CreateTableRowsRead(setOperation.Left.Name),
                 StatementEmitter.CreateBlock(
                     CreateConditionalSetRowOutput(
                         rightKeysName,

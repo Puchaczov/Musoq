@@ -30,7 +30,7 @@ public sealed partial class LibraryExecutionBoundaryQueryTests
         const string query = "select Label, Value from #schema.first() where Value > 10 order by Label";
         ConcreteNumericInput[] input = [new("above", 42m), new("below", 5m), new("null", null)];
         using var compiled = CreateAndRunVirtualMachine<ConcreteNumericInput, LibraryBase>(query, input);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(table, ("Label", typeof(string)), ("Value", typeof(decimal?)));
         Assert.HasCount(1, rows);
@@ -78,21 +78,21 @@ public sealed partial class LibraryExecutionBoundaryQueryTests
     }
 
     [TestMethod]
-    public void ReadOnlyTableContract_WhenConsumed_ShouldExposeConcreteNullableValues()
+    public void ReadOnlyRowContract_WhenConsumed_ShouldExposeConcreteNullableValues()
     {
         const string query = "select Label, Value from #schema.first() order by Label";
         using var compiled = CreateAndRunVirtualMachine<ConcreteNumericInput, LibraryBase>(
             query,
             [new("first", 42m), new("second", null)]
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
-        IReadOnlyTable contract = result;
-        Assert.HasCount(2, contract.Rows);
-        Assert.AreEqual(2, contract.Rows[0].Count);
-        Assert.AreEqual("first", contract.Rows[0].GetValue<string>(0));
-        Assert.AreEqual(42m, contract.Rows[0].GetValue<decimal?>(1));
-        Assert.AreEqual("second", contract.Rows[1].GetValue<string>(0));
-        Assert.IsNull(contract.Rows[1].GetValue<decimal?>(1));
+        Musoq.Runtime.IQueryResult<IReadOnlyRow> result = compiled.Run(TestContext.CancellationToken);
+        var rows = System.Linq.Enumerable.ToArray(result);
+        Assert.HasCount(2, rows);
+        Assert.AreEqual(2, rows[0].Count);
+        Assert.AreEqual("first", rows[0].GetValue<string>(0));
+        Assert.AreEqual(42m, rows[0].GetValue<decimal?>(1));
+        Assert.AreEqual("second", rows[1].GetValue<string>(0));
+        Assert.IsNull(rows[1].GetValue<decimal?>(1));
     }
 
     [TestMethod]

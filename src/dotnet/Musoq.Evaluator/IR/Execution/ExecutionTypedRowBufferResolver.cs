@@ -35,23 +35,14 @@ internal static class ExecutionTypedRowBufferResolver
             .OfType<ExecutionStoreTable>()
             .Select(static store => store.Table.Name)
             .ToHashSet(StringComparer.Ordinal);
-        var structurallyDemandedStoredNames = CollectStructurallyDemandedStoredTableNames(nodes);
-        var blocked = CreateBlockedSetOperationTypedRowBuffers(
-            nodes,
-            tableStoredNames,
-            structurallyDemandedStoredNames
-        );
+        var typedStores = CollectTypedSetStores(nodes, rowShapesByTableName);
+        var blocked = CreateBlockedSetOperationTypedRowBuffers(nodes, tableStoredNames, typedStores);
 
         foreach (
             var setOperation in nodes
                 .OfType<ExecutionSetOperation>()
                 .Where(setOperation =>
-                    CanUseTypedSetOperationBuffers(
-                        setOperation,
-                        tableStoredNames,
-                        structurallyDemandedStoredNames,
-                        blocked
-                    )
+                    CanUseTypedSetOperationBuffers(setOperation, tableStoredNames, typedStores, blocked)
                 )
         )
         {
@@ -86,12 +77,7 @@ internal static class ExecutionTypedRowBufferResolver
 
                 if (
                     node is ExecutionSetOperation setOperation
-                    && CanUseTypedSetOperationBuffers(
-                        setOperation,
-                        tableStoredNames,
-                        structurallyDemandedStoredNames,
-                        blocked
-                    )
+                    && CanUseTypedSetOperationBuffers(setOperation, tableStoredNames, typedStores, blocked)
                     && candidates.Contains(setOperation.Target.Name)
                 )
                 {
@@ -267,14 +253,11 @@ internal static class ExecutionTypedRowBufferResolver
     private static bool CanUseTypedSetOperationBuffers(
         ExecutionSetOperation setOperation,
         IReadOnlySet<string> tableStoredNames,
-        IReadOnlySet<string> structurallyDemandedStoredNames,
+        IReadOnlySet<string> typedStores,
         IReadOnlySet<string> blocked
     )
     {
-        return (
-                !tableStoredNames.Contains(setOperation.Target.Name)
-                || structurallyDemandedStoredNames.Contains(setOperation.Target.Name)
-            )
+        return (!tableStoredNames.Contains(setOperation.Target.Name) || typedStores.Contains(setOperation.Target.Name))
             && !blocked.Contains(setOperation.Target.Name)
             && !blocked.Contains(setOperation.Left.Name)
             && !blocked.Contains(setOperation.Right.Name)
@@ -288,7 +271,7 @@ internal static class ExecutionTypedRowBufferResolver
     private static HashSet<string> CreateBlockedSetOperationTypedRowBuffers(
         IReadOnlyList<ExecutionNode> nodes,
         IReadOnlySet<string> tableStoredNames,
-        IReadOnlySet<string> structurallyDemandedStoredNames
+        IReadOnlySet<string> typedStores
     )
     {
         var blocked = new HashSet<string>(StringComparer.Ordinal);
@@ -296,10 +279,7 @@ internal static class ExecutionTypedRowBufferResolver
         foreach (var setOperation in nodes.OfType<ExecutionSetOperation>())
         {
             if (
-                (
-                    !tableStoredNames.Contains(setOperation.Target.Name)
-                    || structurallyDemandedStoredNames.Contains(setOperation.Target.Name)
-                )
+                (!tableStoredNames.Contains(setOperation.Target.Name) || typedStores.Contains(setOperation.Target.Name))
                 && (
                     setOperation.Kind == SetOpKind.UnionAll
                     || setOperation.Strategy == ExecutionSetOperationStrategy.HashSet
@@ -343,33 +323,61 @@ internal static class ExecutionTypedRowBufferResolver
         return blocked;
     }
 
-    private static HashSet<string> CollectStructurallyDemandedStoredTableNames(IReadOnlyList<ExecutionNode> nodes)
+    private static bool AreSetArmShapesCompatible(GeneratedRowShape left, GeneratedRowShape right)
     {
-        // A flattened execution body can contain stores from nested scopes
-        // that reuse a table index.  Keep the first stable mapping instead of
-        // letting an unrelated nested store make planning fail with a
-        // duplicate-key exception.
-        var namesByIndex = new Dictionary<int, string>();
-        foreach (var store in nodes.OfType<ExecutionStoreTable>())
-            namesByIndex.TryAdd(store.TableIndex, store.Table.Name);
-        var result = new HashSet<string>(StringComparer.Ordinal);
+        if (left.Fields.Count != right.Fields.Count)
+            return false;
 
-        foreach (
-            var input in ExecutionIrAnalysis.CollectExpressions<ExecutionCteCollectionInput>(new ExecutionBlock(nodes))
-        )
+        for (var index = 0; index < left.Fields.Count; index++)
         {
-            if (!IsStructuralCteConsumer(input))
-                continue;
-
-            if (
-                input.Rows is ExecutionStoredTableRows rows
-                && namesByIndex.TryGetValue(rows.TableIndex, out var tableName)
-            )
+            var leftField = left.Fields[index];
+            var rightField = right.Fields[index];
+            if (!string.Equals(leftField.Type.StableId, rightField.Type.StableId, StringComparison.Ordinal))
             {
-                result.Add(tableName);
+                return false;
             }
         }
 
+        return true;
+    }
+
+    internal static HashSet<string> CollectTypedSetStores(
+        IReadOnlyList<ExecutionNode> nodes,
+        IReadOnlyDictionary<string, GeneratedRowShape> shapes
+    )
+    {
+        if (!nodes.OfType<ExecutionSetOperation>().Any())
+            return [];
+        var block = new ExecutionBlock(nodes);
+        var stores = nodes.OfType<ExecutionStoreTable>().ToLookup(store => store.TableIndex);
+        // Row-wise consumers accept the generated rows. Keep legacy collection
+        // inputs and whole-relation consumers on their original representation.
+        var excluded = ExecutionIrAnalysis
+            .CollectExpressions<ExecutionStoredTable>(block)
+            .Select(table => table.TableIndex)
+            .ToHashSet();
+        foreach (var input in ExecutionIrAnalysis.CollectExpressions<ExecutionCteCollectionInput>(block))
+        {
+            if (input.Rows is ExecutionStoredTableRows rows && !IsStructuralCteConsumer(input))
+                excluded.Add(rows.TableIndex);
+        }
+
+        var compatible = nodes
+            .OfType<ExecutionSetOperation>()
+            .Where(operation =>
+                shapes.TryGetValue(operation.Left.Name, out var left)
+                && shapes.TryGetValue(operation.Right.Name, out var right)
+                && AreSetArmShapesCompatible(left, right)
+            )
+            .Select(operation => operation.Target.Name)
+            .ToHashSet(StringComparer.Ordinal);
+        var result = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var rows in ExecutionIrAnalysis.CollectExpressions<ExecutionStoredTableRows>(block))
+        {
+            if (!excluded.Contains(rows.TableIndex) && stores[rows.TableIndex].Count() == 1)
+                result.Add(stores[rows.TableIndex].Single().Table.Name);
+        }
+        result.IntersectWith(compatible);
         return result;
     }
 

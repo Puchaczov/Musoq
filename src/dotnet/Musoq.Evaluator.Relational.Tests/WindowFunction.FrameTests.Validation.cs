@@ -24,7 +24,7 @@ public partial class WindowFunctionFrameTests
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("RunAvg", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice", 100m], ["Bob", 200m], ["Charlie", 200m]);
@@ -54,7 +54,7 @@ public partial class WindowFunctionFrameTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -91,7 +91,7 @@ public partial class WindowFunctionFrameTests
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("RunSum", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -121,7 +121,7 @@ public partial class WindowFunctionFrameTests
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -162,7 +162,7 @@ public partial class WindowFunctionFrameTests
         var ex = Assert.Throws<MusoqQueryException>(() =>
         {
             var vm = CreateAndRunVirtualMachine(query, sources);
-            vm.Run(TestContext.CancellationToken);
+            vm.RunTable(TestContext.CancellationToken);
         });
 
         Assert.AreEqual(DiagnosticCode.MQ3052_RangeFrameRequiresOrderBy, ex.PrimaryEnvelope.Code);
@@ -180,7 +180,7 @@ public partial class WindowFunctionFrameTests
         var ex = Assert.Throws<MusoqQueryException>(() =>
         {
             var vm = CreateAndRunVirtualMachine(query, sources);
-            vm.Run(TestContext.CancellationToken);
+            vm.RunTable(TestContext.CancellationToken);
         });
 
         Assert.AreEqual(DiagnosticCode.MQ3098_InvalidRangeFrameOrderKey, ex.PrimaryEnvelope.Code);
@@ -213,7 +213,7 @@ public partial class WindowFunctionFrameTests
         var ex = Assert.Throws<MusoqQueryException>(() =>
         {
             var vm = CreateAndRunVirtualMachine(query, sources);
-            vm.Run(TestContext.CancellationToken);
+            vm.RunTable(TestContext.CancellationToken);
         });
 
         Assert.AreEqual(DiagnosticCode.MQ3053_InvalidWindowFrameBounds, ex.PrimaryEnvelope.Code);
@@ -245,7 +245,7 @@ public partial class WindowFunctionFrameTests
         var ex = Assert.Throws<MusoqQueryException>(() =>
         {
             var vm = CreateAndRunVirtualMachine(query, sources);
-            vm.Run(TestContext.CancellationToken);
+            vm.RunTable(TestContext.CancellationToken);
         });
 
         Assert.AreEqual(DiagnosticCode.MQ3053_InvalidWindowFrameBounds, ex.PrimaryEnvelope.Code);
@@ -277,7 +277,7 @@ public partial class WindowFunctionFrameTests
         var ex = Assert.Throws<MusoqQueryException>(() =>
         {
             var vm = CreateAndRunVirtualMachine(query, sources);
-            vm.Run(TestContext.CancellationToken);
+            vm.RunTable(TestContext.CancellationToken);
         });
 
         Assert.AreEqual(DiagnosticCode.MQ3053_InvalidWindowFrameBounds, ex.PrimaryEnvelope.Code);

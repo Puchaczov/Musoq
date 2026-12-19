@@ -18,7 +18,7 @@ public sealed class Core031DescAndFromFirstTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, CreateSingleSource(new BasicEntity("Ada")));
         var exception = Assert.Throws<ColumnMustBeAnArrayOrImplementIEnumerableException>(() =>
-            vm.Run(TestContext.CancellationToken)
+            vm.RunTable(TestContext.CancellationToken)
         );
         var envelope = MusoqErrorEnvelope.FromException(exception, query);
 
@@ -80,8 +80,12 @@ public sealed class Core031DescAndFromFirstTests : BasicEntityTestBase
 
         var standardVm = CreateAndRunVirtualMachine(standard, sources);
         var fromFirstVm = CreateAndRunVirtualMachine(fromFirst, sources);
-        var standardTable = TableMaterializationTestHelper.Materialize(standardVm.Run(TestContext.CancellationToken));
-        var fromFirstTable = TableMaterializationTestHelper.Materialize(fromFirstVm.Run(TestContext.CancellationToken));
+        var standardTable = TableMaterializationTestHelper.Materialize(
+            standardVm.RunTable(TestContext.CancellationToken)
+        );
+        var fromFirstTable = TableMaterializationTestHelper.Materialize(
+            fromFirstVm.RunTable(TestContext.CancellationToken)
+        );
 
         TableMaterializationTestHelper.AssertColumns(
             standardTable,

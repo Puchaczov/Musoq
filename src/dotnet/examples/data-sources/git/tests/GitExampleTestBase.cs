@@ -39,7 +39,7 @@ public abstract class GitExampleTestBase
         CancellationToken cancellationToken = default
     )
     {
-        return Compile(query, provider, options).Run(cancellationToken);
+        return Compile(query, provider, options).RunTable(cancellationToken);
     }
 
     protected static BuildResult CompileWithDiagnostics(

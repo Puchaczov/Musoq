@@ -171,8 +171,8 @@ public sealed class PortableExecutionCoreFinalGuardrailTests
                 "TargetContractVersions.cs"
             )
         );
-        StringAssert.Contains(versionsText, "const int ExecutionIr = 14");
-        StringAssert.Contains(versionsText, "const int HostAbi = 10");
+        StringAssert.Contains(versionsText, "const int ExecutionIr = 15");
+        StringAssert.Contains(versionsText, "const int HostAbi = 11");
         StringAssert.Contains(versionsText, "const int PackageFormat = 2");
     }
 

@@ -51,7 +51,7 @@ group by a.City";
 
         var vm = CreateAndRunVirtualMachine(query, schemaProvider: CreateAmbiguousAggregateSchemaProvider());
 
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Warsaw", table[0].ReadValues()[0]);

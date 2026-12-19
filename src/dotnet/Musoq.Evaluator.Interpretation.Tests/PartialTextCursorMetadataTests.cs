@@ -44,7 +44,7 @@ public sealed class PartialTextCursorMetadataTests : BinaryOrTextualEvaluatorTes
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [position, 0, success, json]);
     }
 }

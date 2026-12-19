@@ -140,7 +140,7 @@ public sealed class TableColumnReadModifierDatasourceTests : BasicEntityTestBase
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = result.CompiledQuery!.Run();
+        var table = result.CompiledQuery!.RunTable();
 
         Assert.IsTrue(result.Succeeded);
         Assert.IsFalse(result.Warnings.Any(static item => item.Code == DiagnosticCode.MQ5013_SourceContractWarning));
@@ -168,7 +168,7 @@ public sealed class TableColumnReadModifierDatasourceTests : BasicEntityTestBase
         Assert.Contains("column=Name", warning.Message);
         Assert.Contains("modifier=encoding", warning.Message);
         Assert.AreEqual(CreateExpectedSpan(query, "encoding 'windows-1250'"), warning.Span);
-        var table = result.CompiledQuery!.Run();
+        var table = result.CompiledQuery!.RunTable();
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Lenient text"]);
     }
@@ -294,7 +294,7 @@ public sealed class TableColumnReadModifierDatasourceTests : BasicEntityTestBase
         var rows = new[] { Row(("Name", Encoding.UTF8.GetBytes("  API text  ")), ("Payload", "cGF5bG9hZA==")) };
         var provider = new ReadModifiersSchemaProvider(rows);
 
-        var table = CreateAndRunVirtualMachine(query, schemaProvider: provider).Run();
+        var table = CreateAndRunVirtualMachine(query, schemaProvider: provider).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Payload", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["API text", "payload"]);
@@ -330,7 +330,7 @@ public sealed class TableColumnReadModifierDatasourceTests : BasicEntityTestBase
         };
         var provider = new ReadModifiersSchemaProvider(rows);
 
-        var table = CreateAndRunVirtualMachine(query, schemaProvider: provider).Run();
+        var table = CreateAndRunVirtualMachine(query, schemaProvider: provider).RunTable();
         var request = provider.Recorder.PlanRequests.Single();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -359,7 +359,7 @@ public sealed class TableColumnReadModifierDatasourceTests : BasicEntityTestBase
         };
         var provider = new ReadModifiersSchemaProvider(rows);
 
-        var table = CreateAndRunVirtualMachine(query, schemaProvider: provider).Run();
+        var table = CreateAndRunVirtualMachine(query, schemaProvider: provider).RunTable();
         var requiredColumns = provider
             .Recorder.PlanRequests.SelectMany(static request => request.RequiredColumns)
             .ToArray();
@@ -428,9 +428,9 @@ public sealed class TableColumnReadModifierDatasourceTests : BasicEntityTestBase
         Assert.IsFalse(sourceColumnRef.ReadModifiers.ContainsKey(ColumnReadModifiers.Trim));
     }
 
-    private Musoq.Runtime.Tables.Table Run(string query, IReadOnlyList<IReadOnlyDictionary<string, object?>> rows)
+    private Musoq.Testing.Results.Table Run(string query, IReadOnlyList<IReadOnlyDictionary<string, object?>> rows)
     {
-        return CreateAndRunVirtualMachine(query, schemaProvider: new ReadModifiersSchemaProvider(rows)).Run();
+        return CreateAndRunVirtualMachine(query, schemaProvider: new ReadModifiersSchemaProvider(rows)).RunTable();
     }
 
     private BuildResult CompileWithDiagnostics(

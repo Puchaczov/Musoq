@@ -1,10 +1,9 @@
 using Musoq.Runtime.Diagnostics;
-using Musoq.Runtime.Tables;
 
 namespace Musoq.Evaluator.Diagnostics;
 
 public sealed record ExplainAnalyzeResult(
-    Table Result,
+    long RowCount,
     QueryProfileSnapshot Profile,
     string ExecutionPlanText,
     string ExplainAnalyzeText

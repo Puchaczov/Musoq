@@ -20,7 +20,7 @@ public partial class DescStatementTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(4, table.Columns.Count(), "Should have 4 columns: Method, Description, Category, and Source");
         Assert.AreEqual("Method", table.Columns.ElementAt(0).ColumnName);
@@ -70,7 +70,7 @@ public partial class DescStatementTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         var trimRow = table.FirstOrDefault(row => ((string)row.ReadValue(0)).Contains("Trim("));
         Assert.IsNotNull(trimRow, "Should have Trim method from library");
@@ -88,7 +88,7 @@ public partial class DescStatementTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(4, table.Columns.Count(), "Should have 4 columns even with semicolon");
         Assert.IsGreaterThan(0, table.Count, "Should return methods even with semicolon");
@@ -102,7 +102,7 @@ public partial class DescStatementTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsGreaterThan(0, table.Count, "DESC FUNCTIONS should be case insensitive");
     }
@@ -115,7 +115,7 @@ public partial class DescStatementTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsGreaterThan(0, table.Count, "Should return library methods even with empty source");
         Assert.AreEqual(4, table.Columns.Count(), "Should have Method, Description, Category, and Source columns");
@@ -133,7 +133,7 @@ public partial class DescStatementTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsGreaterThan(0, table.Count, "Should return methods");
         Assert.AreEqual(4, table.Columns.Count(), "Should have 4 columns");
@@ -147,7 +147,7 @@ public partial class DescStatementTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(typeof(string), table.Columns.ElementAt(0).ColumnType, "Method column should be string");
         Assert.AreEqual(typeof(string), table.Columns.ElementAt(1).ColumnType, "Description column should be string");
@@ -163,7 +163,7 @@ public partial class DescStatementTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         var methodSignatures = table.Select(row => (string)row.ReadValue(0)).ToList();
 
@@ -294,7 +294,7 @@ public partial class DescStatementTests
         );
 
         var vm = InstanceCreator.CompileForExecution(query, Guid.NewGuid().ToString(), schemaProvider, LoggerResolver);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(
             4,
@@ -326,7 +326,7 @@ public partial class DescStatementTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(4, table.Columns.Count(), "Should have 4 columns: Method, Description, Category, and Source");
         Assert.AreEqual("Method", table.Columns.ElementAt(0).ColumnName);
@@ -351,7 +351,7 @@ public partial class DescStatementTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(4, table.Columns.Count(), "Should have 4 columns: Method, Description, Category, and Source");
         Assert.AreEqual("Method", table.Columns.ElementAt(0).ColumnName);
@@ -376,7 +376,7 @@ public partial class DescStatementTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(4, table.Columns.Count(), "Should have 4 columns: Method, Description, Category, and Source");
         Assert.IsGreaterThan(0, table.Count, "Should return at least one method");
@@ -394,10 +394,10 @@ public partial class DescStatementTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vmFunctionsOnly = CreateAndRunVirtualMachine("desc functions #A", sources);
-        var tableFunctionsOnly = vmFunctionsOnly.Run(TestContext.CancellationToken);
+        var tableFunctionsOnly = vmFunctionsOnly.RunTable(TestContext.CancellationToken);
 
         var vmFunctionsWithMethod = CreateAndRunVirtualMachine("desc functions #A.entities()", sources);
-        var tableFunctionsWithMethod = vmFunctionsWithMethod.Run(TestContext.CancellationToken);
+        var tableFunctionsWithMethod = vmFunctionsWithMethod.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(
             tableFunctionsOnly.Columns.Count(),
@@ -425,10 +425,10 @@ public partial class DescStatementTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vmFunctionsOnly = CreateAndRunVirtualMachine("desc functions #A", sources);
-        var tableFunctionsOnly = vmFunctionsOnly.Run(TestContext.CancellationToken);
+        var tableFunctionsOnly = vmFunctionsOnly.RunTable(TestContext.CancellationToken);
 
         var vmFunctionsWithMethod = CreateAndRunVirtualMachine("desc functions #A.entities('filter')", sources);
-        var tableFunctionsWithMethod = vmFunctionsWithMethod.Run(TestContext.CancellationToken);
+        var tableFunctionsWithMethod = vmFunctionsWithMethod.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(
             tableFunctionsOnly.Columns.Count(),
@@ -450,7 +450,7 @@ public partial class DescStatementTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         var methodSignatures = table.Select(row => (string)row.ReadValue(0)).ToList();
 
@@ -486,7 +486,7 @@ public partial class DescStatementTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         var methodSignatures = table.Select(row => (string)row.ReadValue(0)).ToList();
 
@@ -518,7 +518,7 @@ public partial class DescStatementTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         var methodSignatures = table.Select(row => (string)row.ReadValue(0)).ToList();
 

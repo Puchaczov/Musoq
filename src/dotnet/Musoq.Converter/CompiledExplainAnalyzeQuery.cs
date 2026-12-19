@@ -32,7 +32,7 @@ public sealed class CompiledExplainAnalyzeQuery : IDisposable
     {
         EnsureNotDisposed();
 
-        var profileResult = _compiledQuery.RunWithProfile(token, emitTelemetry: false);
+        var profileResult = _compiledQuery.RunWithProfile(token, emitTelemetry: false).Drain();
         var executionPlanText = _operatorCatalog.AnnotatedExecutionPlanText;
         var operators = ExecutionPlanOperatorIdAnnotator.CreateOperatorSnapshots(
             _operatorCatalog,
@@ -42,7 +42,7 @@ public sealed class CompiledExplainAnalyzeQuery : IDisposable
         QueryProfileTelemetry.Emit(profile);
 
         return new ExplainAnalyzeResult(
-            profileResult.Result,
+            profileResult.RowCount,
             profile,
             executionPlanText,
             ExplainAnalyzeTextPrinter.Print(executionPlanText, profile)

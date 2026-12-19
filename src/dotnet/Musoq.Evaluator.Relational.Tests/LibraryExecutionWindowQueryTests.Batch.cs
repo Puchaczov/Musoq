@@ -23,7 +23,7 @@ public sealed partial class LibraryExecutionWindowQueryTests
             new(4, 2, null),
         ];
         using var compiled = CreateAndRunVirtualMachine(query, input);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         var values = result.Select(static row => row.GetValue<decimal?>(1)).ToArray();
 
@@ -48,7 +48,7 @@ public sealed partial class LibraryExecutionWindowQueryTests
             ))
             .ToArray();
         using var compiled = CreateAndRunVirtualMachine(query, input);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(
@@ -97,7 +97,7 @@ public sealed partial class LibraryExecutionWindowQueryTests
             new(5, null),
         ];
         using var compiled = CreateAndRunVirtualMachine(query, input);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(result, ("Position", typeof(int)), ("Total", typeof(decimal?)));

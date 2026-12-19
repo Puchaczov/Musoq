@@ -21,7 +21,7 @@ public partial class BugProbeTextRepeatFieldTests
             new TextEntity { Name = "lowercase", Text = "cab" },
             new TextEntity { Name = "uppercase", Text = "A" }
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(result, ("Name", typeof(string)), ("Letter", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(
@@ -46,7 +46,7 @@ public partial class BugProbeTextRepeatFieldTests
         var query =
             $"text Letters {{ Items: repeat {element} until '|', Tail: chars[1] }} select item.Value as Value, p.Tail as Tail from #letters.entities() r cross apply Parse<Letters>(r.Text) p cross apply p.Items item";
         using var compiled = CompileInlineTextRepeat(query, new TextEntity { Text = input });
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(result, ("Value", typeof(string)), ("Tail", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -62,7 +62,7 @@ public partial class BugProbeTextRepeatFieldTests
         const string query =
             "text Letters { Items: repeat chars[1] until end } select item.Value as Value from #letters.entities() r cross apply Parse<Letters>(r.Text) p cross apply p.Items item";
         using var compiled = CompileInlineTextRepeat(query, new TextEntity { Text = string.Empty });
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(result, ("Value", typeof(string)));
         Assert.AreEqual(0, result.Count);
@@ -79,7 +79,7 @@ public partial class BugProbeTextRepeatFieldTests
 
         var failure = Assert.Throws<ParseException>(() =>
         {
-            using var result = compiled.Run();
+            using var result = compiled.RunTable();
             _ = result.Count;
         });
 
@@ -96,7 +96,7 @@ public partial class BugProbeTextRepeatFieldTests
 
         var failure = Assert.Throws<ParseException>(() =>
         {
-            using var result = compiled.Run();
+            using var result = compiled.RunTable();
             _ = result.Count;
         });
 
@@ -111,7 +111,7 @@ public partial class BugProbeTextRepeatFieldTests
         const string query =
             "text Letters { Items: repeat pattern '(?<Value>[a-z])' capture (Value) until end } select p.Items as Items from #letters.entities() r cross apply Parse<Letters>(r.Text) p";
         using var compiled = CompileInlineTextRepeat(query, new TextEntity { Text = "ab" });
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         var itemsType = System.Linq.Enumerable.Single(result.Columns).ColumnType;
         Assert.IsTrue(itemsType.IsArray);

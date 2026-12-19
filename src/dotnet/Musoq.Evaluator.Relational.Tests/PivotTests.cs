@@ -18,7 +18,7 @@ public class PivotTests : BasicEntityTestBase
             + "order by City"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run();
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -40,7 +40,7 @@ public class PivotTests : BasicEntityTestBase
             + "order by City"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run();
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -60,7 +60,7 @@ public class PivotTests : BasicEntityTestBase
             "pivot #A.Entities()\n" + "on Month in ('Jan' as Jan, 'Feb' as Feb)\n" + "using Sum(Money) as Sales"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run();
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Jan", typeof(decimal?)), ("Feb", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [15m, 35m]);
@@ -79,7 +79,7 @@ public class PivotTests : BasicEntityTestBase
             + "take 1"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateSourcesWithThreeCities()).Run();
+        var table = CreateAndRunVirtualMachine(query, CreateSourcesWithThreeCities()).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,

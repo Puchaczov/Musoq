@@ -66,7 +66,7 @@ internal static class TestOnlyExecutionTarget
             throw new NotSupportedException("Test-only activator does not create loaded executable artifacts.");
         }
 
-        public ITableRunnable ActivateTable(ExecutableQueryArtifact executable, QueryRuntimeBinding binding)
+        public IRowRunnable ActivateRows(ExecutableQueryArtifact executable, QueryRuntimeBinding binding)
         {
             throw new NotSupportedException("Test-only activator does not activate.");
         }

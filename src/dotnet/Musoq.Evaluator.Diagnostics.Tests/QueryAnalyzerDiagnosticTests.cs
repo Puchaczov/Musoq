@@ -524,7 +524,7 @@ public class QueryAnalyzerDiagnosticTests : BasicEntityTestBase
 
         // Act & Assert - Should not throw when properly qualified
         using var compiled = CreateAndRunVirtualMachine(query, sources);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(result, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, ["Alice"]);
     }

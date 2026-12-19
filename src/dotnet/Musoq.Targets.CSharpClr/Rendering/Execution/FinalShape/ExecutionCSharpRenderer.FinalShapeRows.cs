@@ -202,14 +202,17 @@ public sealed partial class ExecutionCSharpRenderer
             CreateOperatorHandleDeclarations(operatorProfileUsage, context)
                 .Concat(CreateOperatorCounterDeclarations(operatorProfileUsage, context))
         );
-        tryStatements.AddRange(
-            AddOperatorCounterFlushesBeforeTopLevelReturns(
-                bodyStatements,
-                operatorProfileUsage,
-                context,
-                appendAtEnd: true
-            )
-        );
+        var flush = CreateOperatorCounterFlushStatements(operatorProfileUsage, context).ToArray();
+        if (flush.Length == 0)
+            tryStatements.AddRange(bodyStatements);
+        else
+            tryStatements.Add(
+                SyntaxFactory.TryStatement(
+                    SyntaxFactory.Block(bodyStatements),
+                    default,
+                    SyntaxFactory.FinallyClause(SyntaxFactory.Block(flush))
+                )
+            );
 
         statements.Add(
             SyntaxFactory.TryStatement(

@@ -42,7 +42,7 @@ public sealed partial class LibraryExecutionConcurrencyQueryTests
             _logger,
             ParallelOptions
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
         TableMaterializationTestHelper.AssertColumns(result, ("Partition", typeof(int)), ("Total", typeof(long)));
         Assert.HasCount(8, rows);
@@ -75,7 +75,7 @@ public sealed partial class LibraryExecutionConcurrencyQueryTests
         );
         for (var execution = 0; execution < 3; execution++)
         {
-            using var result = compiled.Run(TestContext.CancellationToken);
+            using var result = compiled.RunTable(TestContext.CancellationToken);
             var rows = result.ToArray();
             TableMaterializationTestHelper.AssertColumns(result, ("Partition", typeof(int)), ("Total", typeof(long)));
             Assert.HasCount(8, rows);
@@ -108,7 +108,7 @@ public sealed partial class LibraryExecutionConcurrencyQueryTests
             _logger,
             ParallelOptions
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
         TableMaterializationTestHelper.AssertColumns(result, ("Partition", typeof(int)), ("Total", typeof(int?)));
         Assert.HasCount(8, rows);

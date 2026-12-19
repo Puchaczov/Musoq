@@ -14,7 +14,7 @@ public sealed partial class ExecutionCSharpRenderer
         bodyStatements.Add(SyntaxFactory.ReturnStatement(SyntaxFactory.IdentifierName(helper.Sort.Target.Name)));
 
         return SyntaxFactory
-            .MethodDeclaration(CreateTypeSyntax(typeof(Table)), helper.FunctionName)
+            .MethodDeclaration(CreateTypeSyntax(typeof(List<Row>)), helper.FunctionName)
             .WithAttributeLists(SyntaxFactory.SingletonList(CreateAggressiveInliningAttribute()))
             .WithModifiers(CreatePrivateStaticModifiers())
             .WithParameterList(CreateSortedCopyParameterList(helper))
@@ -36,7 +36,7 @@ public sealed partial class ExecutionCSharpRenderer
     {
         return SyntaxFactory.ParameterList(
             SyntaxFactory.SingletonSeparatedList(
-                CreateParameter(helper.Sort.Source.Name, CreateTypeSyntax(typeof(Table)))
+                CreateParameter(helper.Sort.Source.Name, CreateTypeSyntax(typeof(List<Row>)))
             )
         );
     }

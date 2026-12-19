@@ -22,7 +22,7 @@ public partial class ValuesFromTests
             """;
         var vm = CreateAndRunVirtualMachine(query, EmptySources());
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Label", typeof(string)), ("Books", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [firstKey, firstCount], [secondKey, secondCount]);
@@ -38,7 +38,7 @@ public partial class ValuesFromTests
             """;
         var vm = CreateAndRunVirtualMachine(query, EmptySources());
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["2", 1L], ["10", 1L], [null, 1L]);
     }
@@ -56,7 +56,7 @@ public partial class ValuesFromTests
             """;
         var vm = CreateAndRunVirtualMachine(query, EmptySources());
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -77,7 +77,7 @@ public partial class ValuesFromTests
             """;
         var vm = CreateAndRunVirtualMachine(query, EmptySources());
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["2", 2L]);
     }
@@ -99,7 +99,7 @@ public partial class ValuesFromTests
             """;
         var vm = CreateAndRunVirtualMachine(query, EmptySources());
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -125,7 +125,8 @@ public partial class ValuesFromTests
 
         var result = vm.RunWithProfile(TestContext.CancellationToken);
 
-        TableMaterializationTestHelper.AssertColumns(result.Result, ("Label", typeof(string)), ("Books", typeof(long)));
-        TableMaterializationTestHelper.AssertRowsInOrder(result.Result, ["2", 2L], ["10", 1L]);
+        using var table = result.Rows.ToTestTable();
+        TableMaterializationTestHelper.AssertColumns(table, ("Label", typeof(string)), ("Books", typeof(long)));
+        TableMaterializationTestHelper.AssertRowsInOrder(table, ["2", 2L], ["10", 1L]);
     }
 }

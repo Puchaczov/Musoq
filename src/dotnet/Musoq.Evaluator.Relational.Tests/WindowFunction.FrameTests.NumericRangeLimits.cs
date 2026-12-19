@@ -19,7 +19,7 @@ public partial class WindowFunctionFrameTests
         var sql =
             $"select Sum(N) over (order by K::{type} range between {bounds}) as S from values {{ (K: '{key}', N: 2) }} v";
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [expected]);
     }
@@ -32,7 +32,7 @@ public partial class WindowFunctionFrameTests
             from values { (K: '1e-100', N: 1), (K: '2e-100', N: 2) } v order by N
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(result, [1, 1], [2, 2]);
     }
@@ -47,7 +47,7 @@ public partial class WindowFunctionFrameTests
             from values { (K: '{{first}}', N: 1), (K: '{{offset}}', N: 2) } v order by N
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(result, [1, 1], [2, 2]);
     }

@@ -16,7 +16,7 @@ public sealed partial class LibraryExecutionWindowQueryTests
             $"select Sum(NextValue()){frame} as Total, FirstValue(NextValue()){frame} as First from #schema.first()";
         VolatileWindowRow[] input = [new(1), new(2), new(3)];
         using var compiled = CreateAndRunVirtualMachine<VolatileWindowRow, VolatileWindowLibrary>(query, input);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         Assert.HasCount(3, result.ToArray());
         CollectionAssert.AreEqual(new[] { 2, 2, 2 }, input.Select(row => row.ValueCalls).ToArray());
     }
@@ -31,7 +31,7 @@ public sealed partial class LibraryExecutionWindowQueryTests
             $"select Position, Sum(NextValue()) {filter} over (order by Position rows between 2 preceding and current row) as Total from #schema.first() order by Position";
         VolatileWindowRow[] input = [new(1), new(2), new(3), new(4)];
         using var compiled = CreateAndRunVirtualMachine<VolatileWindowRow, VolatileWindowLibrary>(query, input);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(result, ("Position", typeof(int)), ("Total", typeof(double?)));

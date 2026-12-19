@@ -65,7 +65,7 @@ public sealed class IntervalPlanContractTests : BasicEntityTestBase
         );
         var error = Assert.Throws<Exception>(() =>
         {
-            using var rows = compiled.Run();
+            using var rows = compiled.RunTable();
             _ = rows.Count;
         });
         Assert.IsInstanceOfType<ReversedIntervalException>(error.GetBaseException());
@@ -100,7 +100,7 @@ public sealed class IntervalPlanContractTests : BasicEntityTestBase
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
         Assert.AreEqual(expected, table.Count);
     }
 
@@ -117,7 +117,7 @@ public sealed class IntervalPlanContractTests : BasicEntityTestBase
             LoggerResolver,
             TestCompilationOptions
         );
-        using var empty = guarded.Run();
+        using var empty = guarded.RunTable();
         Assert.AreEqual(0, empty.Count);
         using var exposed = InstanceCreator.CompileForExecution(
             "select a.Id" + Join + reversed + " and " + noMatch,
@@ -128,7 +128,7 @@ public sealed class IntervalPlanContractTests : BasicEntityTestBase
         );
         var failure = Assert.Throws<Exception>(() =>
         {
-            using var table = exposed.Run();
+            using var table = exposed.RunTable();
             _ = table.Count;
         });
         Assert.IsInstanceOfType<ReversedIntervalException>(failure.GetBaseException());
@@ -162,7 +162,7 @@ public sealed class IntervalPlanContractTests : BasicEntityTestBase
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         var expected = (
             from a in Enumerable.Range(0, 40)
             from b in Enumerable.Range(0, 40)

@@ -30,7 +30,7 @@ public partial class InvalidQueryOutputTypeTests
         };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -59,7 +59,7 @@ public partial class InvalidQueryOutputTypeTests
         };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["", "city1"]);
@@ -72,7 +72,7 @@ public partial class InvalidQueryOutputTypeTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachineWithValidation(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(table, ("NullableValue", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, new object?[] { null });

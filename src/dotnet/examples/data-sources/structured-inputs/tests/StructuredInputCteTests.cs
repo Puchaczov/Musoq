@@ -35,7 +35,7 @@ public sealed class StructuredInputCteTests
             outer apply #inputs.match(s.S, patterns: {{source}}) m {{ordinality}}
             """;
         using var compiled = Compile(sql, "structural-cte-outer-apply");
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
 
         CollectionAssert.AreEquivalent(
             new (int, string?, int?)[]
@@ -83,7 +83,7 @@ public sealed class StructuredInputCteTests
                     inner join patterns p on m.PatternId = p.Id
                     """;
         using var compiled = Compile(sql, "structural-cte-join-readers");
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
 
         CollectionAssert.AreEquivalent(
             new[] { ("todo", "TODO"), ("todo", "TODO"), ("todo", "TODO"), ("todo", "TODO"), ("fixme", "FIXME") },
@@ -108,7 +108,7 @@ public sealed class StructuredInputCteTests
             select p.Id, null as Payload from patterns p {{condition}}
             """;
         using var compiled = Compile(sql, "structural-cte-fanout");
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
 
         CollectionAssert.AreEquivalent(
             new (string, string?)[]
@@ -134,7 +134,7 @@ public sealed class StructuredInputCteTests
             + "where p.Id = 'todo') "
             + "select m.PatternId, m.MatchText from #inputs.match('TODO TODO', patterns: patterns) m";
         using var compiled = Compile(query, "structured-input-cte-filter");
-        var table = compiled.Run();
+        var table = compiled.RunTable();
         Assert.AreEqual(4, table.Rows.Count);
         Assert.AreEqual("todo", table.Rows[0].ReadValue(0));
         Assert.AreEqual("todo", table.Rows[1].ReadValue(0));
@@ -150,7 +150,7 @@ public sealed class StructuredInputCteTests
             + "select p.Value from values { (Value: 1), (Value: 2) } p where p.Value > 100) "
             + "select n.Value from #inputs.numbers(values: numbers) n";
         using var compiled = Compile(query, "structured-input-cte-empty");
-        var table = compiled.Run();
+        var table = compiled.RunTable();
         Assert.AreEqual(0, table.Rows.Count);
         Assert.AreEqual(1, StructuredInputSourceCounters.NumbersConstructed);
     }
@@ -164,7 +164,7 @@ public sealed class StructuredInputCteTests
             + "select p.Value from values { (Value: 1), (Value: 2) } p) "
             + "select n.Value from #inputs.numbers((numbers)) n";
         using var compiled = Compile(query, "structured-input-cte-grouped");
-        var table = compiled.Run();
+        var table = compiled.RunTable();
         CollectionAssert.AreEqual(new[] { 1, 2 }, table.Rows.Select(static row => (int)row.ReadValue(0)!).ToArray());
         Assert.AreEqual(1, StructuredInputSourceCounters.NumbersConstructed);
     }
@@ -200,7 +200,7 @@ public sealed class StructuredInputCteTests
         );
 
         using var compiled = Compile(query, "structured-input-cte-union-all-typed-execution");
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
         CollectionAssert.AreEqual(
             new[] { "todo:TODO", "fixme:FIXME" },
             table.Rows.Select(static row => $"{row.ReadValue(0)}:{row.ReadValue(1)}").ToArray()

@@ -38,7 +38,7 @@ public class StarTestsWithDateTimeOffset : UnknownQueryTestsBase
         // Act
         var vm = CreateAndRunVirtualMachine(query, [first, second]);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         // Assert
         Assert.AreEqual(2, table.Count);

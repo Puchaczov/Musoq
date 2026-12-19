@@ -61,7 +61,6 @@ internal static class BuildItemKeys
     public const string PipelineInferredColumns = "PIPELINE_INFERRED_COLUMNS";
     public const string PipelineUsedColumns = "PIPELINE_USED_COLUMNS";
     public const string StopAfterPlanning = "STOP_AFTER_PLANNING";
-    public const string EnableContextualExecution = "ENABLE_CONTEXTUAL_EXECUTION";
 
     public const string InitialLogicalPlan = "INITIAL_LOGICAL_PLAN";
     public const string OptimizedLogicalPlan = "OPTIMIZED_LOGICAL_PLAN";

@@ -67,7 +67,7 @@ internal sealed partial class PhysicalLoweringImplementation
                     $"__parallelCteLevel{level.Level.ToString(CultureInfo.InvariantCulture)}Task{taskIndex.ToString(CultureInfo.InvariantCulture)}Result",
                     0
                 ),
-                sidecarSpecs.Count > 0 || usesTypedRowResult ? typeof(object) : typeof(Table),
+                sidecarSpecs.Count > 0 || usesTypedRowResult ? typeof(object) : typeof(List<Row>),
                 usesTypedRowResult ? $"List<{result.RowShape.TypeName}>" : null
             );
             var taskNodes = new List<ExecutionNode>(result.Nodes);

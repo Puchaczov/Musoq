@@ -24,7 +24,7 @@ public partial class JoinFullOuterJoinTests : BasicEntityTestBase
             + key
             + " as K from values {(Id:7,K:1),(Id:7,K:1),(Id:9,K:4)} i) r on l.K=r.K";
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [1, 7], [1, 7], [2, null], [null, 9]);
     }
@@ -266,7 +266,7 @@ public partial class JoinFullOuterJoinTests : BasicEntityTestBase
     {
         var vm = CreateAndRunVirtualMachine(query, sources, options);
 
-        return TableMaterializationTestHelper.Materialize(vm.Run(TestContext.CancellationToken));
+        return TableMaterializationTestHelper.Materialize(vm.RunTable(TestContext.CancellationToken));
     }
 
     private QueryInspectionResult Inspect(string query, CompilationOptions options)

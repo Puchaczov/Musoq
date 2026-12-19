@@ -67,7 +67,7 @@ internal static class ExecutionPortableSymbolCatalog
     private static readonly IReadOnlySet<Type> HostImportTypes = new HashSet<Type>
     {
         typeof(IQueryRunnable),
-        typeof(ITableRunnable),
+        typeof(IRowRunnable),
         typeof(ISchemaProvider),
         typeof(ISchema),
         typeof(IQueryScopedRowSourceSchema),
@@ -83,7 +83,6 @@ internal static class ExecutionPortableSymbolCatalog
         typeof(SourcePlanRequest),
         typeof(SourcePlanResult),
         typeof(SourceIdentity),
-        typeof(Table),
         typeof(Row),
     };
 
@@ -92,10 +91,10 @@ internal static class ExecutionPortableSymbolCatalog
         string
     >
     {
+        [typeof(IQueryResult<>)] = "Musoq.Runtime.IQueryResult",
+        [typeof(IAsyncQueryResult<>)] = "Musoq.Runtime.IAsyncQueryResult",
         [typeof(IQueryRows<>)] = "Musoq.Runtime.IQueryRows",
-        [typeof(ITableRowBatchSource<>)] = "Musoq.Runtime.ITableRowBatchSource",
-        [typeof(TableRows<>)] = "Musoq.Runtime.TableRows",
-        [typeof(QueryTableEnumerable<>)] = "Musoq.Runtime.QueryTableEnumerable",
+        [typeof(QueryEnumerable<>)] = "Musoq.Runtime.QueryEnumerable",
         [typeof(QueryRowShardedEnumerable<>)] = "Musoq.Runtime.QueryRowShardedEnumerable",
     };
 

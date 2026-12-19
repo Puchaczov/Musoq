@@ -56,7 +56,7 @@ public sealed partial class QueryResultOracleTests
             .Select(group => PivotOracleMeasures(group.ToArray()).Prepend(group.Key).ToArray())
             .ToArray();
         using var query = CreateAndRunVirtualMachine(OracleGroupedPivotQuery, Sources(input));
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             result,
@@ -85,7 +85,7 @@ public sealed partial class QueryResultOracleTests
         var input = OraclePivotInputs(seed, rowCount);
         var expected = PivotOracleMeasures(input);
         using var query = CreateAndRunVirtualMachine(OracleGlobalPivotQuery, Sources(input));
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             result,
@@ -113,7 +113,7 @@ public sealed partial class QueryResultOracleTests
         var input = OraclePivotInputs(seed, rowCount);
         var expected = ExpectedPivotExpansion(input);
         using var query = CreateAndRunVirtualMachine(OraclePivotUnpivotQuery, Sources(input));
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             result,
@@ -140,7 +140,7 @@ public sealed partial class QueryResultOracleTests
             .SelectMany(row => new object?[][] { [row.Id, "Optional", row.NullableValue], [row.Id, "Missing", null] })
             .ToArray();
         using var query = CreateAndRunVirtualMachine(OracleNullableUnpivotQuery, Sources(input));
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             result,

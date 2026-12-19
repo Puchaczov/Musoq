@@ -26,8 +26,7 @@ public sealed class StreamingChunkParallelAggregateQueryTests
         var compilationOptions = new CompilationOptions(
             ParallelizationMode.Full,
             usePrimitiveTypeValidation: false,
-            maxDegreeOfParallelismOverride: 2,
-            forceTableResultMaterialization: true
+            maxDegreeOfParallelismOverride: 2
         );
         using var watchdog = new TestWatchdog();
         var probe = new AggregateStreamingProbe(watchdog);
@@ -64,7 +63,7 @@ public sealed class StreamingChunkParallelAggregateQueryTests
                 compilationOptions
             );
 
-            using var table = vm.Run(watchdog.Token);
+            using var table = vm.RunTable(watchdog.Token);
             var rows = table.ToDictionary(
                 static row => (string)row.ReadValue(0),
                 static row => Convert.ToInt64(row.ReadValue(1))

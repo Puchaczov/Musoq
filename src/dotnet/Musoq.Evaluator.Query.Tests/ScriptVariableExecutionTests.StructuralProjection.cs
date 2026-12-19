@@ -23,7 +23,7 @@ public sealed partial class ScriptVariableExecutionTests
             TestContext.CancellationToken
         );
 
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(
@@ -55,7 +55,7 @@ public sealed partial class ScriptVariableExecutionTests
             new CompilationOptions(usePrimitiveTypeValidation: false),
             TestContext.CancellationToken
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, result.Count);
         var items = NativeStructuralProjectionAssertions
             .Read(result[0].ReadValue(0), NativeStructuralProjectionAssertions.RecordsWithOptionalMode)
@@ -84,7 +84,7 @@ public sealed partial class ScriptVariableExecutionTests
             TestContext.CancellationToken
         );
 
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         var projected = NativeStructuralProjectionAssertions.Read(

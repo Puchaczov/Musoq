@@ -21,7 +21,7 @@ public partial class DescColumnNestedPropertyTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         var nameRow = table.FirstOrDefault(row =>
             ((string)row.ReadValue(0)).Equals("Name", StringComparison.OrdinalIgnoreCase)
@@ -63,7 +63,7 @@ public partial class DescColumnNestedPropertyTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         var columnNames = table.Select(row => (string)row.ReadValue(0)).ToList();
 
@@ -87,7 +87,7 @@ public partial class DescColumnNestedPropertyTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Columns.Count(), "Should have exactly 3 columns");
 
@@ -112,7 +112,7 @@ public partial class DescColumnNestedPropertyTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count, "Primitive array should have exactly 1 row for element type");
 
@@ -134,7 +134,7 @@ public partial class DescColumnNestedPropertyTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         var columnNames = table.Select(row => (string)row.ReadValue(0)).ToList();
 
@@ -159,7 +159,7 @@ public partial class DescColumnNestedPropertyTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         var indices = table.Select(row => (int)row.ReadValue(1)).Distinct().ToList();
 

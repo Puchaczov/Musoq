@@ -151,7 +151,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         );
         Assert.Contains("string groupKey0 = ko3iko.Department;", conflict);
         Assert.Contains(
-            "__musoqFinalShapeRows.Add(new ResultRow0(finalGroup.__key1, finalGroup.__key0, finalGroup.__agg0.Count));",
+            "yield return new ResultRow0(finalGroup.__key1, finalGroup.__key0, finalGroup.__agg0.Count);",
             conflict
         );
 

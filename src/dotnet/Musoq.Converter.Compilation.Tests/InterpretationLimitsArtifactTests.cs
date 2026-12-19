@@ -70,7 +70,7 @@ public sealed class InterpretationLimitsArtifactTests
         );
         Assert.IsTrue(loaded.Succeeded, string.Join("\n", loaded.Diagnostics));
         using var executable = loaded.CompiledQuery!;
-        using var table = executable.Run();
+        using var table = executable.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(3L, table[0].ReadValue(0));

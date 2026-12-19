@@ -23,7 +23,7 @@ public sealed partial class ApplyOrdinalityTests
             """,
             input
         );
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [4, 0], [8, 1]);
     }
@@ -39,7 +39,7 @@ public sealed partial class ApplyOrdinalityTests
             """,
             input
         );
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [3, 0], [5, 1]);
         var compute = GeneratedExecutionIlInspection.GetGeneratedComputeMethods(query).ToArray();
@@ -69,9 +69,9 @@ public sealed partial class ApplyOrdinalityTests
         };
         using var queryInstance = CreateAndRunVirtualMachine(query, source);
 
-        var first = queryInstance.Run(TestContext.CancellationToken);
+        var first = queryInstance.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(6, first.Count);
-        var second = queryInstance.Run(TestContext.CancellationToken);
+        var second = queryInstance.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(6, second.Count);
 
         TableMaterializationTestHelper.AssertRowsInOrder(
@@ -109,7 +109,7 @@ public sealed partial class ApplyOrdinalityTests
         row.Disposals = 0;
         row.Enumerations = 0;
 
-        var table = query.Run(TestContext.CancellationToken);
+        var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [3, 0], [3, 1], [7, 2]);
         Assert.AreEqual(1, row.Enumerations);
@@ -131,7 +131,7 @@ public sealed partial class ApplyOrdinalityTests
 
         row.Reads = 0;
         row.Disposals = 0;
-        Assert.Throws<OperationCanceledException>(() => _ = query.Run(cancellation.Token).Count);
+        Assert.Throws<OperationCanceledException>(() => _ = query.RunTable(cancellation.Token).Count);
         Assert.AreEqual(1, row.Disposals);
     }
 

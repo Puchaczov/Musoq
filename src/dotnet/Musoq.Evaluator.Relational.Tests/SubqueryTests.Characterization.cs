@@ -32,7 +32,7 @@ public partial class SubqueryTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreateCharacterizationSources())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("HasMatch", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["BERLIN", "Y"], ["PARIS", "Y"], ["WARSAW", "Y"]);
@@ -58,7 +58,7 @@ public partial class SubqueryTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreateCharacterizationSources())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["BERLIN", "MUNICH"], ["WARSAW", "KRAKOW"]);
@@ -81,7 +81,7 @@ public partial class SubqueryTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreateCharacterizationSources())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["WARSAW"]);
@@ -110,7 +110,7 @@ public partial class SubqueryTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreateCharacterizationSources())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(
@@ -150,7 +150,7 @@ public partial class SubqueryTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreateCharacterizationSources())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
         var inspection = CompileSubqueryForInspection(query);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("City", typeof(string)));
@@ -184,7 +184,7 @@ public partial class SubqueryTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreateCharacterizationSources())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
         var inspection = CompileSubqueryForInspection(query);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
@@ -212,7 +212,7 @@ public partial class SubqueryTests
         );
 
         var table = CreateAndRunVirtualMachine(query, CreateCharacterizationSources())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
         var inspection = CompileSubqueryForInspection(query);
 
         TableMaterializationTestHelper.AssertColumns(table, ("TopCity", typeof(string)));

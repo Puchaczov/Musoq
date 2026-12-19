@@ -42,12 +42,12 @@ public sealed class ReportedDataSourceWarningTests
             new TestsLoggerResolver()
         );
         var first = new DataSourceWarningCollector();
-        var table = compiled.Run(new TypedQueryRunOptions { DataSourceWarnings = first });
+        var table = compiled.RunTable(new TypedQueryRunOptions { DataSourceWarnings = first });
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("CSV.SKIPPED", first.Snapshot().Single().Arguments["providerCode"]);
         Assert.AreEqual("e", first.Snapshot().Single().Arguments["alias"]);
         var second = new DataSourceWarningCollector();
-        var next = await compiled.RunAsync(new TypedQueryRunOptions { DataSourceWarnings = second });
+        var next = await compiled.RunAsync(new TypedQueryRunOptions { DataSourceWarnings = second }).ToTestTableAsync();
         Assert.AreEqual(2, next.Count);
         Assert.AreEqual("1", first.Snapshot().Single().Arguments["occurrenceCount"]);
         Assert.AreEqual("1", second.Snapshot().Single().Arguments["occurrenceCount"]);
@@ -109,7 +109,7 @@ public sealed class ReportedDataSourceWarningTests
         var collector = new DataSourceWarningCollector();
         var exception = Assert.Throws<QueryExecutionException>(() =>
         {
-            var table = compiled.Run(new TypedQueryRunOptions { DataSourceWarnings = collector });
+            var table = compiled.RunTable(new TypedQueryRunOptions { DataSourceWarnings = collector });
             _ = table.Count;
         });
         Assert.AreEqual(DiagnosticCode.MQ7020_ReportedDataSourceFailure, exception.Envelope!.Code);

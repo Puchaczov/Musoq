@@ -43,7 +43,7 @@ public partial class BinaryOrTextualRealWorldAndFeatureTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(0x80L, table[0].ReadValue(0));
@@ -84,7 +84,7 @@ public partial class BinaryOrTextualRealWorldAndFeatureTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(0xFF, Convert.ToInt32(table[0].ReadValue(0)));
@@ -125,7 +125,7 @@ public partial class BinaryOrTextualRealWorldAndFeatureTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(0xFF, Convert.ToInt32(table[0].ReadValue(0)));
@@ -165,7 +165,7 @@ public partial class BinaryOrTextualRealWorldAndFeatureTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(0xF0, Convert.ToInt32(table[0].ReadValue(0)));
@@ -205,7 +205,7 @@ public partial class BinaryOrTextualRealWorldAndFeatureTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(0x0F, Convert.ToInt32(table[0].ReadValue(0)));
@@ -247,7 +247,7 @@ public partial class BinaryOrTextualRealWorldAndFeatureTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
 
@@ -292,7 +292,7 @@ public partial class BinaryOrTextualRealWorldAndFeatureTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(0x80L, table[0].ReadValue(0));

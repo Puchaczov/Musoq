@@ -34,7 +34,7 @@ public sealed class NullableBase64BindingTests
             provider,
             new TestsLoggerResolver()
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, new object?[] { expected });
     }
 }

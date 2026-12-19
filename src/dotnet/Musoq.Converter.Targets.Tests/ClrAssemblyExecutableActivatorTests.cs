@@ -24,13 +24,13 @@ public sealed class ClrAssemblyExecutableActivatorTests
     }
 
     [TestMethod]
-    public void ActivateTable_WhenArtifactIsNotClrAssembly_ShouldReject()
+    public void ActivateRows_WhenArtifactIsNotClrAssembly_ShouldReject()
     {
         var activator = new ClrAssemblyExecutableActivator();
         var artifact = new TestOnlyExecutableQueryArtifact("payload");
 
         var exception = Assert.Throws<InvalidOperationException>(() =>
-            activator.ActivateTable(artifact, CreateBinding())
+            activator.ActivateRows(artifact, CreateBinding())
         );
 
         Assert.Contains("CLR executable artifact", exception.Message);
@@ -79,8 +79,8 @@ public sealed class ClrAssemblyExecutableActivatorTests
             Assert.AreSame(firstContext, secondContext);
             Assert.IsTrue(firstContext.IsCollectible);
 
-            using var firstTable = first.Run();
-            using var secondTable = second.Run();
+            using var firstTable = first.RunTable();
+            using var secondTable = second.RunTable();
             Assert.AreEqual("alpha", firstTable[0].ReadValue(0));
             Assert.AreEqual("beta", secondTable[0].ReadValue(0));
         }
@@ -92,7 +92,7 @@ public sealed class ClrAssemblyExecutableActivatorTests
     }
 
     [TestMethod]
-    public void ActivateTableBatch_WhenOneTypeIsMissing_ShouldKeepSuccessfulSibling()
+    public void ActivateRowsBatch_WhenOneTypeIsMissing_ShouldKeepSuccessfulSibling()
     {
         var build = InstanceCreator.CompileWithDiagnostics(
             "select d.Dummy as Value from #system.dual() d",
@@ -107,11 +107,11 @@ public sealed class ClrAssemblyExecutableActivatorTests
             var activator = new ClrAssemblyExecutableActivator();
             var requests = new[]
             {
-                new ClrBatchTableActivationRequest(items.AccessToClassPath, CreateBinding()),
-                new ClrBatchTableActivationRequest("Missing.Batch.Runnable", CreateBinding()),
+                new ClrBatchRowActivationRequest(items.AccessToClassPath, CreateBinding()),
+                new ClrBatchRowActivationRequest("Missing.Batch.Runnable", CreateBinding()),
             };
 
-            var results = activator.ActivateTableBatch(items.ExecutableArtifact!, requests);
+            var results = activator.ActivateRowsBatch(items.ExecutableArtifact!, requests);
 
             Assert.AreEqual(2, results.Count);
             Assert.IsTrue(results[0].Succeeded);

@@ -19,7 +19,7 @@ public partial class SubqueryTests
             + "            FROM #A.entities() a"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("MatchCity", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -47,7 +47,7 @@ public partial class SubqueryTests
             + "            FROM #A.entities() a"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -81,7 +81,7 @@ public partial class SubqueryTests
             + "            FROM #A.entities() a"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("MatchCity", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -108,7 +108,7 @@ public partial class SubqueryTests
             + "            )"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["WARSAW", "KRAKOW"], ["PARIS", "PARIS"]);
@@ -127,10 +127,7 @@ public partial class SubqueryTests
             inspection.GeneratedCSharpCode
         );
         Assert.Contains("a_sq_1Hash", inspection.GeneratedCSharpCode);
-        Assert.Contains(
-            "__musoqFinalShapeRows.Add(new ResultRow0(a_sq_1.a_City, b.City));",
-            inspection.GeneratedCSharpCode
-        );
+        Assert.Contains("yield return new ResultRow0(a_sq_1.a_City, b.City);", inspection.GeneratedCSharpCode);
         Assert.IsFalse(
             inspection.GeneratedCSharpCode.Contains(
                 "AppendHashJoinRows(bRows, a_sq_1Hash, result, token);",
@@ -156,7 +153,7 @@ public partial class SubqueryTests
             + "            FROM #A.entities() a"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Verdict", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["yes"], ["yes"], ["yes"]);
@@ -174,7 +171,7 @@ public partial class SubqueryTests
             + "            ) DESC"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["PARIS"], ["WARSAW"], ["BERLIN"]);
@@ -195,7 +192,7 @@ public partial class SubqueryTests
             + "            SELECT m.City, m.MatchCity FROM matched m"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("MatchCity", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -222,7 +219,7 @@ public partial class SubqueryTests
             + "            )"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("KeyCity", typeof(string)), ("Count", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["PARIS", 3L]);
@@ -242,7 +239,7 @@ public partial class SubqueryTests
             + "            )"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -270,7 +267,7 @@ public partial class SubqueryTests
             + "            )"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("RowNo", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["BERLIN", 1L]);
@@ -291,7 +288,7 @@ public partial class SubqueryTests
             + "            )"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("RowNo", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["PARIS", 1L], ["WARSAW", 2L], ["BERLIN", 3L]);

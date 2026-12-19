@@ -20,12 +20,12 @@ public partial class ScriptParameterExecutionTests
             """,
             CreateEnvironmentVariableSources()
         );
-        using var first = query.Run(TestContext.CancellationToken);
+        using var first = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(first, [2, 21, 0], [2, 21, 0], [9, null, null]);
 
         NativeParameterFixture.Set(query.TypedParameters, query.ParameterDefinitions, "offset", 0);
         NativeParameterFixture.Set(query.TypedParameters, query.ParameterDefinitions, "limit", 2);
-        using var second = query.Run(TestContext.CancellationToken);
+        using var second = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(
             second,
             [2, 20, 0],
@@ -36,7 +36,7 @@ public partial class ScriptParameterExecutionTests
         );
 
         NativeParameterFixture.Set(query.TypedParameters, query.ParameterDefinitions, "limit", 0);
-        using var empty = query.Run(TestContext.CancellationToken);
+        using var empty = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(empty, [2, null, null], [2, null, null], [9, null, null]);
     }
 
@@ -50,14 +50,14 @@ public partial class ScriptParameterExecutionTests
             """,
             CreateEnvironmentVariableSources()
         );
-        Assert.AreEqual("KEY_1", query.Run(TestContext.CancellationToken)[0].ReadValue(0));
+        Assert.AreEqual("KEY_1", query.RunTable(TestContext.CancellationToken)[0].ReadValue(0));
         NativeParameterFixture.Set(query.TypedParameters, query.ParameterDefinitions, "offset", 1);
-        Assert.AreEqual("KEY_2", query.Run(TestContext.CancellationToken)[0].ReadValue(0));
+        Assert.AreEqual("KEY_2", query.RunTable(TestContext.CancellationToken)[0].ReadValue(0));
         NativeParameterFixture.Set(query.TypedParameters, query.ParameterDefinitions, "limit", 0);
-        Assert.AreEqual(0, query.Run(TestContext.CancellationToken).Count);
+        Assert.AreEqual(0, query.RunTable(TestContext.CancellationToken).Count);
         NativeParameterFixture.Set(query.TypedParameters, query.ParameterDefinitions, "offset", 0);
         NativeParameterFixture.Set(query.TypedParameters, query.ParameterDefinitions, "limit", 2);
-        Assert.AreEqual(2, query.Run(TestContext.CancellationToken).Count);
+        Assert.AreEqual(2, query.RunTable(TestContext.CancellationToken).Count);
     }
 
     [TestMethod]
@@ -71,7 +71,7 @@ public partial class ScriptParameterExecutionTests
             $"param(count: int = 1) select Key from #EnvironmentVariables.All() {paging}",
             CreateEnvironmentVariableSources()
         );
-        Assert.AreEqual(expectedCount, query.Run(TestContext.CancellationToken).Count);
+        Assert.AreEqual(expectedCount, query.RunTable(TestContext.CancellationToken).Count);
     }
 
     [TestMethod]
@@ -91,7 +91,7 @@ public partial class ScriptParameterExecutionTests
             CreateEnvironmentVariableSources()
         );
         NativeParameterFixture.Set(query.TypedParameters, query.ParameterDefinitions, "count", value);
-        Assert.AreEqual("KEY_2", query.Run(TestContext.CancellationToken)[0].ReadValue(0));
+        Assert.AreEqual("KEY_2", query.RunTable(TestContext.CancellationToken)[0].ReadValue(0));
     }
 
     [TestMethod]
@@ -107,7 +107,7 @@ public partial class ScriptParameterExecutionTests
         );
         NativeParameterFixture.Set(query.TypedParameters, query.ParameterDefinitions, "count", value);
         var exception = Assert.ThrowsExactly<PagingCountException>(() =>
-            _ = query.Run(TestContext.CancellationToken).Count
+            _ = query.RunTable(TestContext.CancellationToken).Count
         );
         Assert.AreEqual(DiagnosticCode.MQ7019_InvalidRuntimePagingCount, exception.Code);
         StringAssert.Contains(exception.Message, "TAKE count '$count'");
@@ -122,7 +122,7 @@ public partial class ScriptParameterExecutionTests
             $"{declaration} select Key from #EnvironmentVariables.All() order by Key {paging}",
             CreateEnvironmentVariableSources()
         );
-        Assert.AreEqual(expected, query.Run(TestContext.CancellationToken)[0].ReadValue(0));
+        Assert.AreEqual(expected, query.RunTable(TestContext.CancellationToken)[0].ReadValue(0));
     }
 
     [TestMethod]
@@ -135,7 +135,7 @@ public partial class ScriptParameterExecutionTests
             $"param(count: int = 2147483647) select Key from #EnvironmentVariables.All() order by Key {paging}",
             CreateEnvironmentVariableSources()
         );
-        Assert.AreEqual(expected, query.Run(TestContext.CancellationToken).Count);
+        Assert.AreEqual(expected, query.RunTable(TestContext.CancellationToken).Count);
     }
 
     [TestMethod]
@@ -169,6 +169,6 @@ public partial class ScriptParameterExecutionTests
             $"params(offset: int = 1, limit: int = 1) {sql}",
             CreateEnvironmentVariableSources()
         );
-        Assert.AreEqual(expected, query.Run(TestContext.CancellationToken)[0].ReadValue(0));
+        Assert.AreEqual(expected, query.RunTable(TestContext.CancellationToken)[0].ReadValue(0));
     }
 }

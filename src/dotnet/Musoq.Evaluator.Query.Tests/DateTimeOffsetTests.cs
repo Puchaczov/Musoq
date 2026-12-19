@@ -27,7 +27,7 @@ public class DateTimeOffsetTests : UnknownQueryTestsBase
 
         var vm = CreateAndRunVirtualMachine(query, [first, second]);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
         Assert.AreEqual("MinDateTimeOffset(Date)", table.Columns.ElementAt(0).ColumnName);
@@ -55,7 +55,7 @@ public class DateTimeOffsetTests : UnknownQueryTestsBase
 
         var vm = CreateAndRunVirtualMachine(query, [first, second]);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.IsNull(table[0].ReadValues()[0]);
@@ -80,7 +80,7 @@ public class DateTimeOffsetTests : UnknownQueryTestsBase
 
         var vm = CreateAndRunVirtualMachine(query, [first, second]);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
         Assert.AreEqual("MaxDateTimeOffset(Date)", table.Columns.ElementAt(0).ColumnName);
@@ -107,7 +107,7 @@ public class DateTimeOffsetTests : UnknownQueryTestsBase
 
         var vm = CreateAndRunVirtualMachine(query, [first]);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
         Assert.AreEqual("SubtractDateTimeOffsets(Date1, Date2)", table.Columns.ElementAt(0).ColumnName);
@@ -134,7 +134,7 @@ public class DateTimeOffsetTests : UnknownQueryTestsBase
 
         var vm = CreateAndRunVirtualMachine(query, [first]);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
         Assert.AreEqual("Date1 - Date2", table.Columns.ElementAt(0).ColumnName);

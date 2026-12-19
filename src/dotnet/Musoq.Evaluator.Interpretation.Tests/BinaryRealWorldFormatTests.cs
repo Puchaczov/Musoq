@@ -109,6 +109,6 @@ public partial class BinaryRealWorldFormatTests : BinaryOrTextualEvaluatorTestBa
             TestCompilationOptions
         );
 
-        return TableMaterializationTestHelper.Materialize(vm.Run(CancellationToken.None));
+        return TableMaterializationTestHelper.Materialize(vm.RunTable(CancellationToken.None));
     }
 }

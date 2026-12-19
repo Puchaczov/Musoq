@@ -459,15 +459,12 @@ public sealed partial class RuntimeV2MaintainabilityBudgetTests
         string[] expectedSignatures =
         [
             "CreateContextProfiledRunMethodWithBody(BlockSyntax):MethodDeclarationSyntax",
-            "CreateContextRunMethodWithBody(BlockSyntax):MethodDeclarationSyntax",
             "CreateDataSourceProgressEvent():EventFieldDeclarationSyntax",
             "CreateOnDataSourceProgressMethod():MethodDeclarationSyntax",
             "CreateOnPhaseChangedMethod():MethodDeclarationSyntax",
             "CreatePhaseChangedEvent():EventFieldDeclarationSyntax",
             "CreatePublicProperty(String,String):PropertyDeclarationSyntax",
             "CreateQueryProgressEvent():EventFieldDeclarationSyntax",
-            "CreateRunMethod(String):MethodDeclarationSyntax",
-            "CreateRunMethodWithBody(BlockSyntax):MethodDeclarationSyntax",
             "CreateSourceExecutionPlansProperty():PropertyDeclarationSyntax",
             "CreateSourceRuntimeSettingDescriptionsBySourceContextIdProperty():PropertyDeclarationSyntax",
             "CreateSourceRuntimeSettingsBySourceContextIdProperty():PropertyDeclarationSyntax",

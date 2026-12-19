@@ -45,7 +45,7 @@ public partial class BinaryOrTextualRealWorldAndFeatureTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -87,7 +87,7 @@ public partial class BinaryOrTextualRealWorldAndFeatureTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("X", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1]);
@@ -125,7 +125,7 @@ public partial class BinaryOrTextualRealWorldAndFeatureTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Key", typeof(string)), ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["host", "localhost"]);
@@ -167,7 +167,7 @@ public partial class BinaryOrTextualRealWorldAndFeatureTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -212,7 +212,7 @@ public partial class BinaryOrTextualRealWorldAndFeatureTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Timestamp", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, new object?[] { null });

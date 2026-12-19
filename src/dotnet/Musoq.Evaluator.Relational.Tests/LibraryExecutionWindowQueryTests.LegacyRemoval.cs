@@ -18,7 +18,7 @@ public sealed partial class LibraryExecutionWindowQueryTests
         NumericRow<int>[] input = [new(3, 30), new(1, 10), new(2, 20)];
         CleanupLibrary.OrderKeyCalls = 0;
         using var compiled = CreateAndRunVirtualMachine<NumericRow<int>, CleanupLibrary>(query, input);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)), ("Total", typeof(int?)));
         Assert.HasCount(3, rows);

@@ -72,7 +72,7 @@ public sealed class StructuredInputQueryResourceTests
                     CreateHostPatterns()
                 );
 
-            using var table = compiled.Run();
+            using var table = compiled.RunTable();
             if (testCase.Columns is int expectedColumns)
                 Assert.AreEqual(expectedColumns, table.Columns.Count(), testCase.Name);
             if (testCase.Rows is int expectedRows)

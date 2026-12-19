@@ -34,7 +34,7 @@ public class AutomaticNumericTypeInferenceRuntimeTypeDetectionTests : UnknownQue
         item3.Name = "Large";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2, item3]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         var results = table.Select(row => row.ReadValues()[0]).Cast<string>().OrderBy(x => x).ToList();
@@ -66,7 +66,7 @@ public class AutomaticNumericTypeInferenceRuntimeTypeDetectionTests : UnknownQue
         item3.Name = "Large";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2, item3]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         var results = table.Select(row => row.ReadValues()[0]).Cast<string>().OrderBy(x => x).ToList();
@@ -98,7 +98,7 @@ public class AutomaticNumericTypeInferenceRuntimeTypeDetectionTests : UnknownQue
         item3.Name = "Item C";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2, item3]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         var results = table.Select(row => row.ReadValues()[0]).Cast<string>().OrderBy(x => x).ToList();
@@ -130,7 +130,7 @@ public class AutomaticNumericTypeInferenceRuntimeTypeDetectionTests : UnknownQue
         item3.Name = "Item C";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2, item3]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Item B", table[0].ReadValues()[0]);
@@ -168,7 +168,7 @@ public class AutomaticNumericTypeInferenceRuntimeTypeDetectionTests : UnknownQue
         item5.Name = "Decimal450";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2, item3, item4, item5]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(4, table.Count);
         var results = table.Select(row => row.ReadValues()[0]).Cast<string>().OrderBy(x => x).ToList();
@@ -202,7 +202,7 @@ public class AutomaticNumericTypeInferenceRuntimeTypeDetectionTests : UnknownQue
         item3.Name = "Large";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2, item3]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         var results = table.Select(row => row.ReadValues()[0]).Cast<string>().OrderBy(x => x).ToList();
@@ -234,7 +234,7 @@ public class AutomaticNumericTypeInferenceRuntimeTypeDetectionTests : UnknownQue
         item3.Name = "Large";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2, item3]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Medium", table[0].ReadValues()[0]);

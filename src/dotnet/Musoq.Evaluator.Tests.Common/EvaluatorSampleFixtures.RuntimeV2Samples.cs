@@ -55,7 +55,7 @@ internal static partial class EvaluatorSampleFixtures
             Category = "RuntimeV2",
             Format = GeneratedCodeSampleFormat.GeneratedCodeOnly,
             CreateSchemaProvider = CreateBenchmarkParitySchemaProvider,
-            CompilationOptions = compilationOptions.WithTableResultMaterialization(),
+            CompilationOptions = compilationOptions,
         };
     }
 

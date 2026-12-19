@@ -25,7 +25,7 @@ public sealed partial class ComputedSourceArgumentTests
             provider
         );
         Assert.IsEmpty(provider.Opened);
-        using var result = query.Run();
+        using var result = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(result, [expected]);
         Assert.AreEqual(expected, provider.Opened.Single().Path);
     }
@@ -40,13 +40,13 @@ public sealed partial class ComputedSourceArgumentTests
             $"{declaration}(root: string = 'C:/temp') select e.Path from #args.echo($root + '/file') e",
             provider
         );
-        using (var first = query.Run())
+        using (var first = query.RunTable())
             TableMaterializationTestHelper.AssertRowsInOrder(first, ["C:/temp/file"]);
         Set(query, "root", "D:/other");
-        using (var second = query.Run())
+        using (var second = query.RunTable())
             TableMaterializationTestHelper.AssertRowsInOrder(second, ["D:/other/file"]);
         Set(query, "root", "E:/last");
-        using (var third = query.Run())
+        using (var third = query.RunTable())
             TableMaterializationTestHelper.AssertRowsInOrder(third, ["E:/last/file"]);
         CollectionAssert.AreEqual(
             new[] { "C:/temp/file", "D:/other/file", "E:/last/file" },
@@ -64,7 +64,7 @@ public sealed partial class ComputedSourceArgumentTests
         );
         var failure = Assert.Throws<QueryExecutionException>(() =>
         {
-            using var result = query.Run();
+            using var result = query.RunTable();
             _ = result.Count;
         });
         Assert.IsNotNull(failure.Envelope);
@@ -72,7 +72,7 @@ public sealed partial class ComputedSourceArgumentTests
         Assert.IsEmpty(provider.Opened);
         Assert.AreEqual(0, provider.OpenCount);
         Set(query, "root", "root/");
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["root/a"], ["root/b"]);
         CollectionAssert.AreEqual(new[] { "root/a", "root/b" }, provider.Opened.Select(r => r.Path).ToArray());
     }
@@ -86,7 +86,7 @@ public sealed partial class ComputedSourceArgumentTests
                 + "select e.Path, e.Suffix, e.Number from #args.echo(number: $n * 2 + 2, suffix: $suffix + '.x', path: $root + '/file') e",
             provider
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["root/file", ".bin.x", 42]);
         var opened = provider.Opened.Single();
         Assert.AreEqual("root/file", opened.Path);
@@ -102,11 +102,11 @@ public sealed partial class ComputedSourceArgumentTests
             "param(n: int? = null) select e.Number from #args.echo('path', '', $n + 1) e",
             provider
         );
-        using (var first = query.Run())
+        using (var first = query.RunTable())
             TableMaterializationTestHelper.AssertRowsInOrder(first, new object?[] { null });
         Assert.IsNull(provider.Opened.Single().Number);
         Set(query, "n", 41);
-        using var second = query.Run();
+        using var second = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(second, [42]);
         Assert.AreEqual(42, provider.Opened.Last().Number);
     }
@@ -125,7 +125,7 @@ public sealed partial class ComputedSourceArgumentTests
                 provider
             );
             Assert.IsEmpty(provider.Opened);
-            using var table = query.Run();
+            using var table = query.RunTable();
             TableMaterializationTestHelper.AssertRowsInOrder(table, ["root/a"], ["root/b"]);
             CollectionAssert.AreEqual(
                 new[] { "left", "right", "open", "left", "right", "open" },
@@ -148,7 +148,7 @@ public sealed partial class ComputedSourceArgumentTests
             "param(root: string = 'root') " + prefix + "select e.Path from #args.echo(ToUpper($root)) e",
             provider
         );
-        using var result = query.Run();
+        using var result = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(result, ["ROOT"]);
         Assert.AreEqual("ROOT", provider.Opened.Single().Path);
     }
@@ -167,7 +167,7 @@ public sealed partial class ComputedSourceArgumentTests
                 provider
             );
             Assert.AreEqual(0, provider.OpenCount);
-            using var result = query.Run();
+            using var result = query.RunTable();
             TableMaterializationTestHelper.AssertRowsInOrder(result, ["root"]);
             CollectionAssert.AreEqual(new[] { "selected", "open" }, ArgumentLibrary.End(id));
         }
@@ -182,7 +182,7 @@ public sealed partial class ComputedSourceArgumentTests
     {
         var provider = new CapturingProvider();
         using var query = Compile("param(root: string = 'root') select Path from #args.echo(ToUpper($root))", provider);
-        using var result = query.Run();
+        using var result = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(result, ["ROOT"]);
         Assert.AreEqual("ROOT", provider.Opened.Single().Path);
     }
@@ -200,7 +200,7 @@ public sealed partial class ComputedSourceArgumentTests
                     + $"suffix: Touch('{id}', 'right', '/suffix'), path: Touch('{id}', 'left', $root) + '/file') e",
                 provider
             );
-            using var result = query.Run();
+            using var result = query.RunTable();
             TableMaterializationTestHelper.AssertRowsInOrder(result, ["root/file", "/suffix"]);
             CollectionAssert.AreEqual(new[] { "left", "right", "open" }, ArgumentLibrary.End(id));
         }

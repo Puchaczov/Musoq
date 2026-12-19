@@ -43,7 +43,7 @@ public sealed class DiagnosticRec136ConcurrentSessionIsolationTests
                             new TestsLoggerResolver(),
                             TestCompilationOptions
                         );
-                        using var table = compiled.Run();
+                        using var table = compiled.RunTable();
 
                         Assert.HasCount(1, table, $"provider case {index}");
                         Assert.AreEqual(expected, table[0].ReadValue(0), $"provider case {index}");
@@ -85,7 +85,7 @@ public sealed class DiagnosticRec136ConcurrentSessionIsolationTests
                             expected
                         );
 
-                        using var table = compiled.Run();
+                        using var table = compiled.RunTable();
                         Assert.HasCount(1, table, $"parameter case {index}");
                         Assert.AreEqual(expected, table[0].ReadValue(0), $"parameter case {index}");
                         return expected;
@@ -112,7 +112,7 @@ public sealed class DiagnosticRec136ConcurrentSessionIsolationTests
                             new CompilationOptions(sourceRuntimeSettingsResolver: new SessionSettingsResolver(expected))
                         );
 
-                        using var table = compiled.Run();
+                        using var table = compiled.RunTable();
                         Assert.HasCount(1, table, $"settings case {index}");
                         Assert.AreEqual(expected, table[0].ReadValue(0), $"settings case {index}");
                         return (string)table[0].ReadValue(0);
@@ -274,7 +274,7 @@ public sealed class DiagnosticRec136ConcurrentSessionIsolationTests
                             new TestsLoggerResolver(),
                             TestCompilationOptions
                         );
-                        using var table = compiled.Run();
+                        using var table = compiled.RunTable();
 
                         Assert.HasCount(1, table, $"star case {index}");
                         Assert.IsFalse(

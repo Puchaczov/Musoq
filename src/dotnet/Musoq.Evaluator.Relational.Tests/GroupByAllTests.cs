@@ -25,7 +25,7 @@ public class GroupByAllTests : BasicEntityTestBase
             $"select {column} as A,{predicate} as B,Count(*) as N "
             + "from values {(X:null,[X IS NULL]:false),(X:7,[X IS NULL]:false),(X:7,[X IS NULL]:false)} v group by all";
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
@@ -44,7 +44,7 @@ public class GroupByAllTests : BasicEntityTestBase
     {
         var sql = $"select {expression} from values {{(N:1),(N:1)}} v group by all";
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [expected]);
     }
 
@@ -56,7 +56,7 @@ public class GroupByAllTests : BasicEntityTestBase
             from values {(N:1),(N:2),(N:2)} o group by all
             """;
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [null, 1L], [2, 2L]);
     }
 
@@ -66,7 +66,7 @@ public class GroupByAllTests : BasicEntityTestBase
         const string sql =
             "select v.N as N,Count(1) as C from values {(I:1,N:null),(I:1,N:null),(I:2,N:null)} v group by v.N";
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [null, 3L]);
     }
 
@@ -75,7 +75,7 @@ public class GroupByAllTests : BasicEntityTestBase
     {
         const string sql = "select null as N,v.I,Count(1) as C from values {(I:1),(I:1),(I:2)} v group by null,v.I";
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [null, 1, 2L], [null, 2, 1L]);
     }
 
@@ -90,7 +90,7 @@ public class GroupByAllTests : BasicEntityTestBase
         var sql =
             $"select {key} as M,Count(1) as C from values {{(K:1),(K:1),(K:2)}} o group by {(grouping == "explicit" ? key : grouping)}";
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [7, 3L]);
     }
 
@@ -102,7 +102,7 @@ public class GroupByAllTests : BasicEntityTestBase
             group by case when o.K=1 then (select b.X from values {(K:1,X:7),(K:2,X:7)} b where b.K=o.K) else 7 end
             """;
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [7, 3L]);
     }
 
@@ -115,7 +115,7 @@ public class GroupByAllTests : BasicEntityTestBase
             select x.S='a' as L,x.S='{{secondLiteral}}' as U from values { (S:'a') } x group by all
             """;
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [true, expectedUpper]);
     }
 
@@ -124,7 +124,7 @@ public class GroupByAllTests : BasicEntityTestBase
     {
         const string query = "select City, Count(Name) as C from #A.Entities() group by all order by City";
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("C", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Berlin", 2L], ["Paris", 2L], ["Warsaw", 2L]);
@@ -136,7 +136,7 @@ public class GroupByAllTests : BasicEntityTestBase
         const string query =
             "select Country, City, Sum(Population) as Total from #A.Entities() group by all order by Country, City";
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -158,7 +158,7 @@ public class GroupByAllTests : BasicEntityTestBase
         const string query =
             "select ToLower(City) as CityKey, Count(Name) as C from #A.Entities() group by all order by CityKey";
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(table, ("CityKey", typeof(string)), ("C", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["berlin", 2L], ["paris", 2L], ["warsaw", 2L]);
@@ -170,7 +170,7 @@ public class GroupByAllTests : BasicEntityTestBase
         const string query =
             "select Country, 'x' as Marker, Count(Name) as C from #A.Entities() group by all order by Country";
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -186,7 +186,7 @@ public class GroupByAllTests : BasicEntityTestBase
     {
         const string query = "select City as A, City as B, Count(Name) as C from #A.Entities() group by all order by A";
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -207,7 +207,7 @@ public class GroupByAllTests : BasicEntityTestBase
     {
         const string query = "select Count(Name), Sum(Population) from #A.Entities() group by all";
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -223,7 +223,7 @@ public class GroupByAllTests : BasicEntityTestBase
         const string query =
             "select City, Sum(Population) as Total from #A.Entities() group by all having Sum(Population) > 100 order by City";
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Total", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Berlin", 250m], ["Warsaw", 250m]);
@@ -245,7 +245,7 @@ public class GroupByAllTests : BasicEntityTestBase
     {
         const string query = "select Country, City from #A.Entities() group by all order by Country, City";
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Country", typeof(string)), ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["DE", "Berlin"], ["FR", "Paris"], ["PL", "Warsaw"]);
@@ -257,7 +257,7 @@ public class GroupByAllTests : BasicEntityTestBase
         const string query =
             "select * like 'C%', Count(Name) as C from #A.Entities() group by all order by Country, City";
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -285,7 +285,7 @@ public class GroupByAllTests : BasicEntityTestBase
             + "            order by a.Country, a.City"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateJoinSources()).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, CreateJoinSources()).RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -302,7 +302,7 @@ public class GroupByAllTests : BasicEntityTestBase
         const string query =
             "select * like 'P%' replace (Population + 1 as Population), Count(Name) as C from #A.Entities() group by all order by Population";
 
-        var table = CreateAndRunVirtualMachine(query, CreatePopulationSources()).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, CreatePopulationSources()).RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Population", typeof(decimal)), ("C", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [11m, 2L], [21m, 1L]);
@@ -324,7 +324,7 @@ public class GroupByAllTests : BasicEntityTestBase
             + "            order by Country"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Country", typeof(string)), ("Total", typeof(long?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["DE", 2L], ["FR", 2L], ["PL", 2L]);

@@ -196,7 +196,7 @@ public sealed partial class ExecutionCSharpRenderer
             TryGetFinalShapeSourceBuffer(table.Name, context, out var finalShapeBuffer)
                 ? CreateListTypeSyntax(finalShapeBuffer.ShapeTypeName)
             : TryGetTypedRowBufferShape(table.Name, context, out var rowShape) ? CreateListTypeSyntax(rowShape.TypeName)
-            : CreateTypeSyntax(typeof(Table));
+            : CreateTypeSyntax(typeof(List<Row>));
 
         return CreateLocalDeclaration(
             type,

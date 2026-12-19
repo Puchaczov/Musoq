@@ -16,6 +16,21 @@ public sealed partial class ExecutionCSharpRenderer
         var parallelRowsName = $"{parallelProject.AppendRow.Table.Name}ParallelProjectRows";
         var projectedRowsName = $"{parallelProject.AppendRow.Table.Name}ParallelProjectedShapes";
         var projectedShapeName = "__musoqProjectedShape";
+        var output = StatementEmitter.CreateBlock(
+            CreateFinalShapeOutputStatement(SyntaxFactory.IdentifierName(projectedShapeName), context)
+        );
+        if (sink.BufferName == null)
+        {
+            var stream = CreateFinalShapeParallelProjectionInvocation(
+                parallelProject,
+                nameof(TypedProjectionRows.ProjectChunkedOptionalValuesParallel),
+                RenderExpression(parallelProject.SourceRows, context),
+                sink.ShapeTypeName,
+                context
+            );
+            return [StatementEmitter.CreateForeach(projectedShapeName, stream, output)];
+        }
+
         var parallelRowsDeclaration = CreateParallelProjectionRowsDeclaration(
             parallelProject,
             parallelRowsName,
@@ -25,14 +40,18 @@ public sealed partial class ExecutionCSharpRenderer
         var projectedRowsDeclaration = CreateLocalDeclaration(
             SyntaxFactory.IdentifierName("var"),
             projectedRowsName,
-            CreateFinalShapeParallelProjectionInvocation(parallelProject, parallelRowsName, sink.ShapeTypeName, context)
+            CreateFinalShapeParallelProjectionInvocation(
+                parallelProject,
+                nameof(TypedProjectionRows.ProjectOptionalValuesParallel),
+                SyntaxFactory.IdentifierName(parallelRowsName),
+                sink.ShapeTypeName,
+                context
+            )
         );
         var appendProjectedShapes = StatementEmitter.CreateForeach(
             projectedShapeName,
             CreateQueryRowsFromShardsInvocation(projectedRowsName),
-            StatementEmitter.CreateBlock(
-                CreateFinalShapeOutputStatement(SyntaxFactory.IdentifierName(projectedShapeName), context)
-            )
+            output
         );
 
         return [parallelRowsDeclaration, projectedRowsDeclaration, appendProjectedShapes];
@@ -40,7 +59,8 @@ public sealed partial class ExecutionCSharpRenderer
 
     private InvocationExpressionSyntax CreateFinalShapeParallelProjectionInvocation(
         ExecutionParallelFilterProjectLoop parallelProject,
-        string parallelRowsName,
+        string methodName,
+        ExpressionSyntax rows,
         string shapeTypeName,
         ExecutionRenderContext context
     )
@@ -51,7 +71,7 @@ public sealed partial class ExecutionCSharpRenderer
                     SyntaxKind.SimpleMemberAccessExpression,
                     SyntaxFactory.IdentifierName(nameof(TypedProjectionRows)),
                     SyntaxFactory
-                        .GenericName(nameof(TypedProjectionRows.ProjectOptionalValuesParallel))
+                        .GenericName(methodName)
                         .WithTypeArgumentList(
                             SyntaxFactory.TypeArgumentList(
                                 SyntaxFactory.SeparatedList([
@@ -64,7 +84,7 @@ public sealed partial class ExecutionCSharpRenderer
             )
             .WithArgumentList(
                 CreateArgumentList(
-                    SyntaxFactory.IdentifierName(parallelRowsName),
+                    rows,
                     SyntaxFactory.LiteralExpression(
                         SyntaxKind.NumericLiteralExpression,
                         SyntaxFactory.Literal(parallelProject.MaxDegreeOfParallelism)

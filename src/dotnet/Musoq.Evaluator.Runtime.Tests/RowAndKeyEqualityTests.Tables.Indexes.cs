@@ -12,7 +12,7 @@ public partial class RowAndKeyEqualityTests
         const string query =
             "select a.One as One from #schema.first() a inner join #schema.first() b on a.Position = b.Position where b.Position = 999";
         using var compiled = CreateAndRunVirtualMachine<ContextInput, ContextLibrary>(query, ContextRows());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("One", typeof(int)));
         Assert.AreEqual(0, table.Count);
         foreach (var row in table)
@@ -25,7 +25,7 @@ public partial class RowAndKeyEqualityTests
         const string query =
             "select a.One as One from #schema.first() a inner join #schema.first() b on a.Position = b.Position where a.One = 100";
         using var compiled = CreateAndRunVirtualMachine<ContextInput, ContextLibrary>(query, ContextRows());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("One", typeof(int)));
         Assert.AreEqual(0, table.Count);
         foreach (var row in table)

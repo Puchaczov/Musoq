@@ -15,7 +15,7 @@ public sealed class LibraryExecutionNativeConversionQueryTests : GenericEntityTe
             Query,
             new Input[] { new(1, 1.5m), new(2, 2.5m), new(3, -1.5m), new(4, null) }
         );
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             table,
             ("Position", typeof(int)),

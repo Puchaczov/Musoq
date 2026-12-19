@@ -32,9 +32,9 @@ public sealed class RenderContext
 
     public FinalResultSinkKind FinalResultSinkKind { get; }
 
-    public bool ForceTableResultMaterialization { get; }
+    internal string? AsyncOutputType { get; set; }
 
-    public bool EnableContextualExecution { get; }
+    internal bool IsDescription { get; set; }
 
     public bool IsMetadataOnly { get; }
 
@@ -54,8 +54,6 @@ public sealed class RenderContext
         ResultMode = options.ResultMode;
         OutputType = options.OutputType;
         FinalResultSinkKind = options.FinalResultSinkKind;
-        ForceTableResultMaterialization = options.ForceTableResultMaterialization;
-        EnableContextualExecution = options.EnableContextualExecution;
         IsMetadataOnly = options.IsMetadataOnly;
     }
 

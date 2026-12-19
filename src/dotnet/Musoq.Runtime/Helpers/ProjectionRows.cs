@@ -11,9 +11,7 @@ internal static class ProjectionRows
     private const int CancellationCheckMask = 1023;
     private const int TargetRowsPerWorker = 512;
     private const int ChunkParallelMinimumSourceRows = 4_096;
-    private const int ChunkParallelMinimumSourceChunks = 2;
-    private const int ChunkParallelMaximumProbeChunks = 64;
-    private const int ChunkParallelInFlightMultiplier = 2;
+    private const int LargeChunkRows = ChunkParallelMinimumSourceRows / 2;
 
     public static IEnumerable<TOut> ProjectSerial<TSource, TOut>(
         IEnumerable<TSource> rows,
@@ -115,7 +113,10 @@ internal static class ProjectionRows
         ArgumentNullException.ThrowIfNull(project);
 
         var workerCount = Math.Max(1, maxDegreeOfParallelism);
-        return workerCount == 1
+        // An iterator may reuse its storage as soon as the reader advances.
+        return
+            workerCount == 1
+            || chunks is not (IReadOnlyList<TSource>[] or IRetainedSourceChunks { RetainsSuppliedChunks: true })
             ? ProjectChunksSerialCore(chunks, predicate, project, includeProjected, cancellationToken)
             : ProjectChunksParallelCore(chunks, workerCount, predicate, project, includeProjected, cancellationToken);
     }
@@ -137,94 +138,51 @@ internal static class ProjectionRows
         CancellationToken cancellationToken
     )
     {
-        using var linkedCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         using var chunkEnumerator = chunks.GetEnumerator();
-
-        var bufferedChunks = new Queue<IReadOnlyList<TSource>>(ChunkParallelMaximumProbeChunks);
-        var bufferedRows = 0;
-        var sourceCompleted = false;
-        var shouldUseParallel = false;
-
-        while (true)
+        IReadOnlyList<TSource>? remainder = null;
+        var prefixRows = 0;
+        var delivered = false;
+        // Never start workers or advance past the first match until the consumer
+        // resumes. Small chunks stay serial until the source justifies scheduling.
+        while (!delivered || prefixRows < ChunkParallelMinimumSourceRows)
         {
-            linkedCancellation.Token.ThrowIfCancellationRequested();
-
+            cancellationToken.ThrowIfCancellationRequested();
             if (!chunkEnumerator.MoveNext())
-            {
-                sourceCompleted = true;
-                break;
-            }
+                yield break;
 
             var chunk = chunkEnumerator.Current ?? Array.Empty<TSource>();
-            bufferedChunks.Enqueue(chunk);
-            bufferedRows = (int)Math.Min(ChunkParallelMinimumSourceRows, (long)bufferedRows + chunk.Count);
-
-            if (
-                bufferedChunks.Count >= ChunkParallelMinimumSourceChunks
-                && bufferedRows >= ChunkParallelMinimumSourceRows
-            )
+            for (var index = 0; index < chunk.Count; index++)
             {
-                shouldUseParallel = true;
-                break;
-            }
+                cancellationToken.ThrowIfCancellationRequested();
+                var row = chunk[index];
+                if (!predicate(row))
+                    continue;
 
-            if (bufferedChunks.Count >= ChunkParallelMaximumProbeChunks)
-                break;
-        }
-
-        if (!shouldUseParallel)
-        {
-            var canSwitch = chunks is IReadOnlyList<TSource>[] or IRetainedSourceChunks { RetainsSuppliedChunks: true };
-            while (bufferedChunks.Count > 0)
-            {
-                foreach (
-                    var projected in ProjectChunkSerial(
-                        bufferedChunks.Dequeue(),
-                        predicate,
-                        project,
-                        includeProjected,
-                        linkedCancellation.Token
-                    )
-                )
+                var value = project(row);
+                if (includeProjected != null && !includeProjected(value))
+                    continue;
+                delivered = true;
+                yield return value;
+                if (chunk.Count >= LargeChunkRows)
                 {
-                    yield return projected;
+                    if (index + 1 < chunk.Count)
+                        remainder = new RowChunk<TSource>(chunk, index + 1, chunk.Count - index - 1);
+                    break;
                 }
             }
 
-            while (!sourceCompleted && (!canSwitch || bufferedRows < ChunkParallelMinimumSourceRows))
-            {
-                linkedCancellation.Token.ThrowIfCancellationRequested();
-                if (!chunkEnumerator.MoveNext())
-                    yield break;
-
-                var chunk = chunkEnumerator.Current ?? Array.Empty<TSource>();
-                foreach (
-                    var projected in ProjectChunkSerial(
-                        chunk,
-                        predicate,
-                        project,
-                        includeProjected,
-                        linkedCancellation.Token
-                    )
-                )
-                {
-                    yield return projected;
-                }
-
-                if (canSwitch)
-                    bufferedRows = (int)Math.Min(ChunkParallelMinimumSourceRows, (long)bufferedRows + chunk.Count);
-            }
-
-            if (sourceCompleted || !canSwitch)
-                yield break;
+            if (delivered && chunk.Count >= LargeChunkRows)
+                break;
+            prefixRows = (int)Math.Min(ChunkParallelMinimumSourceRows, (long)prefixRows + chunk.Count);
         }
 
-        var preserveSerialFailures = !shouldUseParallel;
+        cancellationToken.ThrowIfCancellationRequested();
+        using var linkedCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var sourceCompleted = false;
         ExceptionDispatchInfo? sourceFailure = null;
-        var maxInFlight = checked(workerCount * ChunkParallelInFlightMultiplier);
-        var inFlight = new Queue<Task<ChunkProjectionResult<TOut>>>(maxInFlight);
-        var concurrencyLimiter = new SemaphoreSlim(workerCount, workerCount);
-        var disposeConcurrencyLimiter = true;
+        // A queue slot is a worker permit. Consuming the head before scheduling
+        // another chunk bounds both active work and out-of-order results.
+        var inFlight = new Queue<Task<ChunkProjectionResult<TOut>>>(Math.Min(workerCount, 16));
 
         try
         {
@@ -232,43 +190,7 @@ internal static class ProjectionRows
             {
                 linkedCancellation.Token.ThrowIfCancellationRequested();
 
-                while (!sourceCompleted && inFlight.Count < maxInFlight)
-                {
-                    try
-                    {
-                        IReadOnlyList<TSource> chunk;
-                        if (bufferedChunks.Count > 0)
-                        {
-                            chunk = bufferedChunks.Dequeue();
-                        }
-                        else if (!chunkEnumerator.MoveNext())
-                        {
-                            sourceCompleted = true;
-                            break;
-                        }
-                        else
-                        {
-                            chunk = chunkEnumerator.Current ?? Array.Empty<TSource>();
-                        }
-
-                        inFlight.Enqueue(
-                            StartChunkProjection(
-                                chunk,
-                                predicate,
-                                project,
-                                includeProjected,
-                                linkedCancellation.Token,
-                                concurrencyLimiter,
-                                preserveSerialFailures
-                            )
-                        );
-                    }
-                    catch (Exception exception) when (preserveSerialFailures)
-                    {
-                        sourceFailure = ExceptionDispatchInfo.Capture(exception);
-                        sourceCompleted = true;
-                    }
-                }
+                FillQueue();
 
                 if (inFlight.Count == 0)
                 {
@@ -276,23 +198,80 @@ internal static class ProjectionRows
                     yield break;
                 }
 
-                var result = inFlight.Dequeue().GetAwaiter().GetResult();
-                for (var index = 0; index < result.Count; index++)
-                    yield return result.Values[index];
+                var head = inFlight.Peek();
+                var result =
+                    cancellationToken.CanBeCanceled && !head.IsCompleted
+                        ? head.WaitAsync(cancellationToken).GetAwaiter().GetResult()
+                        : head.GetAwaiter().GetResult();
+                inFlight.Dequeue();
+                if (result.Failure == null && result.Count >= TargetRowsPerWorker)
+                    FillQueue();
+                if (cancellationToken.CanBeCanceled)
+                {
+                    for (var index = 0; index < result.Count; index++)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                        yield return result.Values[index];
+                    }
+                }
+                else
+                {
+                    for (var index = 0; index < result.Count; index++)
+                        yield return result.Values[index];
+                }
                 result.Failure?.Throw();
             }
         }
         finally
         {
-            if (!sourceCompleted || inFlight.Count > 0)
+            if (inFlight.Count != 0)
             {
                 linkedCancellation.Cancel();
-                disposeConcurrencyLimiter = false;
-                DisposeConcurrencyLimiterWhenTasksComplete(concurrencyLimiter, inFlight.ToArray());
+                _ = Task.WhenAll(inFlight)
+                    .ContinueWith(
+                        static work =>
+                        {
+                            _ = work.Exception;
+                        },
+                        CancellationToken.None,
+                        TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+                        TaskScheduler.Default
+                    );
             }
+        }
 
-            if (disposeConcurrencyLimiter)
-                concurrencyLimiter.Dispose();
+        void FillQueue()
+        {
+            while (!sourceCompleted && inFlight.Count < workerCount)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var first = remainder ?? ReadNext();
+                remainder = null;
+                if (first == null)
+                    break;
+                // Amortize scheduling for tiny chunks without probing an
+                // unbounded tail. Never retain more than two per worker.
+                var second = first.Count < TargetRowsPerWorker ? ReadNext() : null;
+                inFlight.Enqueue(
+                    StartChunkProjection(first, second, predicate, project, includeProjected, linkedCancellation.Token)
+                );
+            }
+        }
+
+        IReadOnlyList<TSource>? ReadNext()
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            try
+            {
+                if (chunkEnumerator.MoveNext())
+                    return chunkEnumerator.Current ?? Array.Empty<TSource>();
+            }
+            catch (Exception exception)
+            {
+                sourceFailure = ExceptionDispatchInfo.Capture(exception);
+            }
+            sourceCompleted = true;
+            return null;
         }
     }
 
@@ -311,168 +290,47 @@ internal static class ProjectionRows
             if (!chunkEnumerator.MoveNext())
                 yield break;
 
-            foreach (
-                var projected in ProjectChunkSerial(
-                    chunkEnumerator.Current ?? Array.Empty<TSource>(),
-                    predicate,
-                    project,
-                    includeProjected,
-                    cancellationToken
-                )
-            )
+            var chunk = chunkEnumerator.Current ?? Array.Empty<TSource>();
+            for (var index = 0; index < chunk.Count; index++)
             {
-                yield return projected;
+                cancellationToken.ThrowIfCancellationRequested();
+                var row = chunk[index];
+                if (!predicate(row))
+                    continue;
+
+                var value = project(row);
+                if (includeProjected == null || includeProjected(value))
+                    yield return value;
             }
         }
     }
 
     private static Task<ChunkProjectionResult<TOut>> StartChunkProjection<TSource, TOut>(
-        IReadOnlyList<TSource>? chunk,
+        IReadOnlyList<TSource> chunk,
+        IReadOnlyList<TSource>? second,
         Func<TSource, bool> predicate,
         Func<TSource, TOut> project,
         Func<TOut, bool>? includeProjected,
-        CancellationToken cancellationToken,
-        SemaphoreSlim concurrencyLimiter,
-        bool preserveSerialFailures
+        CancellationToken cancellationToken
     )
     {
-        if (chunk is not { Count: > 0 })
+        if (chunk.Count == 0 && second is not { Count: > 0 })
             return Task.FromResult(ChunkProjectionResult<TOut>.Empty);
 
-        return ProjectChunkWithConcurrencyLimit(
-            chunk,
-            predicate,
-            project,
-            includeProjected,
+        return Task.Factory.StartNew(
+            static state => ProjectChunkWithFailure((ChunkProjectionWork<TSource, TOut>)state!),
+            new ChunkProjectionWork<TSource, TOut>(
+                chunk,
+                second,
+                predicate,
+                project,
+                includeProjected,
+                cancellationToken
+            ),
             cancellationToken,
-            concurrencyLimiter,
-            preserveSerialFailures
+            TaskCreationOptions.DenyChildAttach,
+            TaskScheduler.Default
         );
-    }
-
-    private static async Task<ChunkProjectionResult<TOut>> ProjectChunkWithConcurrencyLimit<TSource, TOut>(
-        IReadOnlyList<TSource> chunk,
-        Func<TSource, bool> predicate,
-        Func<TSource, TOut> project,
-        Func<TOut, bool>? includeProjected,
-        CancellationToken cancellationToken,
-        SemaphoreSlim concurrencyLimiter,
-        bool preserveSerialFailures
-    )
-    {
-        await concurrencyLimiter.WaitAsync(cancellationToken).ConfigureAwait(false);
-        try
-        {
-            return await Task
-                .Factory.StartNew(
-                    static state =>
-                    {
-                        var work = (ChunkProjectionWork<TSource, TOut>)state!;
-                        if (work.PreserveSerialFailures)
-                            return ProjectChunkWithFailure(work);
-
-                        return ProjectChunk(
-                            work.Chunk,
-                            work.Predicate,
-                            work.Project,
-                            work.IncludeProjected,
-                            work.CancellationToken
-                        );
-                    },
-                    new ChunkProjectionWork<TSource, TOut>(
-                        chunk,
-                        predicate,
-                        project,
-                        includeProjected,
-                        cancellationToken,
-                        preserveSerialFailures
-                    ),
-                    CancellationToken.None,
-                    TaskCreationOptions.DenyChildAttach,
-                    TaskScheduler.Default
-                )
-                .ConfigureAwait(false);
-        }
-        finally
-        {
-            concurrencyLimiter.Release();
-        }
-    }
-
-    private static void DisposeConcurrencyLimiterWhenTasksComplete<TOut>(
-        SemaphoreSlim concurrencyLimiter,
-        IReadOnlyList<Task<ChunkProjectionResult<TOut>>> tasks
-    )
-    {
-        if (tasks.Count == 0)
-        {
-            concurrencyLimiter.Dispose();
-            return;
-        }
-
-        _ = Task.WhenAll(tasks)
-            .ContinueWith(
-                static (completed, state) =>
-                {
-                    _ = completed.Exception;
-                    ((SemaphoreSlim)state!).Dispose();
-                },
-                concurrencyLimiter,
-                CancellationToken.None,
-                TaskContinuationOptions.ExecuteSynchronously,
-                TaskScheduler.Default
-            );
-    }
-
-    private static ChunkProjectionResult<TOut> ProjectChunk<TSource, TOut>(
-        IReadOnlyList<TSource> chunk,
-        Func<TSource, bool> predicate,
-        Func<TSource, TOut> project,
-        Func<TOut, bool>? includeProjected,
-        CancellationToken cancellationToken
-    )
-    {
-        var projectedRows = new TOut[chunk.Count];
-        var count = 0;
-
-        for (var index = 0; index < chunk.Count; index++)
-        {
-            if (cancellationToken.CanBeCanceled && (index & CancellationCheckMask) == 0)
-                cancellationToken.ThrowIfCancellationRequested();
-
-            var row = chunk[index];
-            if (!predicate(row))
-                continue;
-
-            var projected = project(row);
-            if (includeProjected == null || includeProjected(projected))
-                projectedRows[count++] = projected;
-        }
-
-        return count == 0 ? ChunkProjectionResult<TOut>.Empty : new ChunkProjectionResult<TOut>(projectedRows, count);
-    }
-
-    private static IEnumerable<TOut> ProjectChunkSerial<TSource, TOut>(
-        IReadOnlyList<TSource> chunk,
-        Func<TSource, bool> predicate,
-        Func<TSource, TOut> project,
-        Func<TOut, bool>? includeProjected,
-        CancellationToken cancellationToken
-    )
-    {
-        for (var index = 0; index < chunk.Count; index++)
-        {
-            if (cancellationToken.CanBeCanceled && (index & CancellationCheckMask) == 0)
-                cancellationToken.ThrowIfCancellationRequested();
-
-            var row = chunk[index];
-            if (!predicate(row))
-                continue;
-
-            var projected = project(row);
-            if (includeProjected == null || includeProjected(projected))
-                yield return projected;
-        }
     }
 
     private static ChunkProjectionResult<TOut> ProjectChunkWithFailure<TSource, TOut>(
@@ -483,16 +341,9 @@ internal static class ProjectionRows
         var count = 0;
         try
         {
-            foreach (
-                var value in ProjectChunkSerial(
-                    work.Chunk,
-                    work.Predicate,
-                    work.Project,
-                    work.IncludeProjected,
-                    work.CancellationToken
-                )
-            )
-                (values ??= new TOut[work.Chunk.Count])[count++] = value;
+            Project(work.Chunk);
+            if (work.Second != null)
+                Project(work.Second);
         }
         catch (Exception exception)
         {
@@ -500,6 +351,29 @@ internal static class ProjectionRows
         }
 
         return values is null ? ChunkProjectionResult<TOut>.Empty : new ChunkProjectionResult<TOut>(values, count);
+
+        void Project(IReadOnlyList<TSource> chunk)
+        {
+            var length = chunk.Count;
+            var array = chunk as TSource[];
+            var offset = 0;
+            if (chunk is RowChunk<TSource> { Source: TSource[] source } view)
+            {
+                array = source;
+                offset = view.Offset;
+            }
+            for (var index = 0; index < length; index++)
+            {
+                if ((index & CancellationCheckMask) == 0)
+                    work.CancellationToken.ThrowIfCancellationRequested();
+                var row = array == null ? chunk[index] : array[offset + index];
+                if (!work.Predicate(row))
+                    continue;
+                var value = work.Project(row);
+                if (work.IncludeProjected == null || work.IncludeProjected(value))
+                    (values ??= new TOut[checked(work.Chunk.Count + (work.Second?.Count ?? 0))])[count++] = value;
+            }
+        }
     }
 
     private static TShard ProjectShard<TSource, TOut, TShard>(
@@ -594,11 +468,11 @@ internal static class ProjectionRows
 
     private readonly record struct ChunkProjectionWork<TSource, TOut>(
         IReadOnlyList<TSource> Chunk,
+        IReadOnlyList<TSource>? Second,
         Func<TSource, bool> Predicate,
         Func<TSource, TOut> Project,
         Func<TOut, bool>? IncludeProjected,
-        CancellationToken CancellationToken,
-        bool PreserveSerialFailures
+        CancellationToken CancellationToken
     );
 
     private readonly record struct ChunkProjectionResult<TOut>(

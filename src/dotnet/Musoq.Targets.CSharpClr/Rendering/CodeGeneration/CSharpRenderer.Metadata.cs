@@ -4,7 +4,7 @@ public sealed partial class CSharpRenderer
 {
     private static QueryMethodRenderMetadata CreateTableDirectMetadata()
     {
-        return new QueryMethodRenderMetadata(FinalResultSinkKind.TableDirect, QueryResultRowPathKind.Unknown, false);
+        return new QueryMethodRenderMetadata(FinalResultSinkKind.Metadata, QueryResultRowPathKind.Unknown, false);
     }
 
     private static QueryMethodRenderMetadata CreateMaterializedTableRowsMetadata(
@@ -12,7 +12,7 @@ public sealed partial class CSharpRenderer
     )
     {
         return new QueryMethodRenderMetadata(
-            FinalResultSinkKind.TableRowsMaterialized,
+            FinalResultSinkKind.RowEnumerable,
             QueryResultRowPathKind.MaterializedTableRows,
             true,
             rejectedSinkPlan?.RejectionKind ?? FinalProjectionSinkRejectionKind.None,

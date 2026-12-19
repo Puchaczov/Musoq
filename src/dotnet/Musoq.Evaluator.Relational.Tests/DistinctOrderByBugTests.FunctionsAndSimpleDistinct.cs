@@ -29,7 +29,7 @@ public partial class DistinctOrderByBugTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("ToUpperInvariant(Country)", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["FRANCE"], ["GERMANY"], ["POLAND"]);
@@ -59,7 +59,7 @@ public partial class DistinctOrderByBugTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("ToUpperInvariant(Country)", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["FRANCE"], ["GERMANY"], ["POLAND"]);
@@ -87,7 +87,7 @@ public partial class DistinctOrderByBugTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Country", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["France"], ["Germany"], ["Poland"]);
@@ -118,7 +118,7 @@ public partial class DistinctOrderByBugTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Country", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Austria"], ["France"], ["Germany"], ["Poland"]);
@@ -145,7 +145,7 @@ public partial class DistinctOrderByBugTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Country", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Poland"], ["Germany"], ["France"], ["Austria"]);
@@ -172,7 +172,7 @@ public partial class DistinctOrderByBugTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Country", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Austria"], ["France"], ["Germany"], ["Poland"]);

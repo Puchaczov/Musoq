@@ -158,11 +158,11 @@ public static class ResultAssertions
 {
     public static void Execution(ExpectedResult expected, Musoq.Runtime.CompiledQuery query, Scenario scenario)
     {
-        using var table = query.Run();
+        using var table = query.RunTable();
         Table(expected, table, scenario);
     }
 
-    public static void Table(ExpectedResult expected, Musoq.Runtime.Tables.Table table, Scenario scenario)
+    public static void Table(ExpectedResult expected, Musoq.Testing.Results.Table table, Scenario scenario)
     {
         var columns = table.Columns.OrderBy(column => column.ColumnIndex).ToArray();
         Assert.HasCount(expected.Columns.Length, columns, scenario.Id);

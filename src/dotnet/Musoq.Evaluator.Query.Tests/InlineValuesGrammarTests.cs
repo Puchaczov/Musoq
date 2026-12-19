@@ -15,7 +15,7 @@ public sealed class InlineValuesGrammarTests : BasicEntityTestBase
         const string sql =
             "select * from values {(Text:'a' || 'b', Compared:1 < 2, Fallback:null ?? 7, Bits:5 ^ 3, Flag:not true, Different:2 is distinct from 1)} v";
         using var compiled = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var rows = compiled.Run(TestContext.CancellationToken);
+        using var rows = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(rows, ["ab", true, 7, 6, false, true]);
         TableMaterializationTestHelper.AssertColumns(
             rows,
@@ -56,7 +56,7 @@ public sealed class InlineValuesGrammarTests : BasicEntityTestBase
             "param(n:int=-1) select $n as Value from values {(Seed:1)} s",
             schema
         );
-        using var rows = compiled.Run(TestContext.CancellationToken);
+        using var rows = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(rows, ("Value", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(rows, [-1]);
     }

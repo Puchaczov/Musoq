@@ -24,7 +24,7 @@ public partial class MalformedQueryErrorTests
     public void WhenOuterApplyWithoutExplicitAlias_ShouldCompileSuccessfully()
     {
         var vm = CompileQuery("SELECT * FROM #test.people() a OUTER APPLY #test.orders() AS o");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.IsGreaterThanOrEqualTo(0, table.Count, "OUTER APPLY should compile and execute");
     }

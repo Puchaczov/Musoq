@@ -73,7 +73,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         foreach (var expectation in expectations)
         {
             using var query = CompileSampleForExecution(expectation.FileName);
-            using var table = query.Run();
+            using var table = query.RunTable();
             Assert.AreEqual(expectation.Count, table.Count, expectation.FileName);
         }
     }

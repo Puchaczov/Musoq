@@ -14,9 +14,9 @@ using Musoq.Schema;
 
 namespace Musoq.Targets.CSharpClr;
 
-internal sealed record ClrBatchTableActivationRequest(string RunnableTypeName, QueryRuntimeBinding Binding);
+internal sealed record ClrBatchRowActivationRequest(string RunnableTypeName, QueryRuntimeBinding Binding);
 
-internal sealed record ClrBatchTableActivationResult(ITableRunnable? Runnable, Exception? Exception)
+internal sealed record ClrBatchRowActivationResult(IRowRunnable? Runnable, Exception? Exception)
 {
     public bool Succeeded => Runnable is not null && Exception is null;
 }
@@ -35,23 +35,23 @@ internal sealed class ClrAssemblyExecutableActivator : IClrExecutableQueryActiva
         return new ClrLoadedExecutableArtifact(runnableType, lifetimeOwner);
     }
 
-    public ITableRunnable ActivateTable(ExecutableQueryArtifact executable, QueryRuntimeBinding binding)
+    public IRowRunnable ActivateRows(ExecutableQueryArtifact executable, QueryRuntimeBinding binding)
     {
         return executable switch
         {
-            ClrLoadedExecutableArtifact loadedArtifact => ActivateTable(loadedArtifact.RunnableType, binding),
-            ClrAssemblyExecutableArtifact assemblyArtifact => ActivateAssemblyTable(assemblyArtifact, binding),
+            ClrLoadedExecutableArtifact loadedArtifact => ActivateRows(loadedArtifact.RunnableType, binding),
+            ClrAssemblyExecutableArtifact assemblyArtifact => ActivateAssemblyRows(assemblyArtifact, binding),
             _ => throw CreateUnsupportedArtifactException(executable),
         };
     }
 
-    public ITableRunnable ActivateTable(
+    public IRowRunnable ActivateRows(
         ExecutableQueryArtifact executable,
         QueryRuntimeBinding binding,
         Func<Assembly> loadAssembly
     )
     {
-        return ActivateTable(LoadRunnableType(executable, loadAssembly), binding);
+        return ActivateRows(LoadRunnableType(executable, loadAssembly), binding);
     }
 
     public ITypedRunnable<TOut> ActivateTyped<TOut>(ExecutableQueryArtifact executable, QueryRuntimeBinding binding)
@@ -59,15 +59,15 @@ internal sealed class ClrAssemblyExecutableActivator : IClrExecutableQueryActiva
         return ActivateTyped<TOut>(LoadRunnableType(executable), binding);
     }
 
-    internal IReadOnlyList<ClrBatchTableActivationResult> ActivateTableBatch(
+    internal IReadOnlyList<ClrBatchRowActivationResult> ActivateRowsBatch(
         ExecutableQueryArtifact executable,
-        IReadOnlyList<ClrBatchTableActivationRequest> requests
+        IReadOnlyList<ClrBatchRowActivationRequest> requests
     )
     {
         ArgumentNullException.ThrowIfNull(executable);
         ArgumentNullException.ThrowIfNull(requests);
         if (requests.Count == 0)
-            return Array.Empty<ClrBatchTableActivationResult>();
+            return Array.Empty<ClrBatchRowActivationResult>();
 
         var artifact =
             executable as ClrAssemblyExecutableArtifact ?? throw CreateUnsupportedArtifactException(executable);
@@ -76,12 +76,12 @@ internal sealed class ClrAssemblyExecutableActivator : IClrExecutableQueryActiva
         try
         {
             var assembly = LoadAssembly(artifact, loadContext);
-            var results = new ClrBatchTableActivationResult[requests.Count];
+            var results = new ClrBatchRowActivationResult[requests.Count];
             for (var index = 0; index < requests.Count; index++)
             {
                 var request = requests[index];
                 IDisposable? lease = null;
-                ITableRunnable? runnable = null;
+                IRowRunnable? runnable = null;
                 try
                 {
                     if (string.IsNullOrWhiteSpace(request.RunnableTypeName))
@@ -92,18 +92,18 @@ internal sealed class ClrAssemblyExecutableActivator : IClrExecutableQueryActiva
                         ?? throw new InvalidOperationException(
                             $"Type {request.RunnableTypeName} was not found in assembly {assembly.FullName}."
                         );
-                    runnable = ActivateTable(runnableType, request.Binding);
+                    runnable = ActivateRows(runnableType, request.Binding);
                     lease = lifetime.Acquire();
-                    runnable = OwnedTableRunnable.Wrap(runnable, lease);
+                    runnable = new OwnedRowRunnable(runnable, lease);
                     lease = null;
-                    results[index] = new ClrBatchTableActivationResult(runnable, null);
+                    results[index] = new ClrBatchRowActivationResult(runnable, null);
                     runnable = null;
                 }
                 catch (Exception exception)
                 {
                     (runnable as IDisposable)?.Dispose();
                     lease?.Dispose();
-                    results[index] = new ClrBatchTableActivationResult(null, exception);
+                    results[index] = new ClrBatchRowActivationResult(null, exception);
                 }
             }
 
@@ -115,12 +115,12 @@ internal sealed class ClrAssemblyExecutableActivator : IClrExecutableQueryActiva
         }
     }
 
-    internal ITableRunnable ActivateTable(Type runnableType, QueryRuntimeBinding binding)
+    internal IRowRunnable ActivateRows(Type runnableType, QueryRuntimeBinding binding)
     {
         ArgumentNullException.ThrowIfNull(runnableType);
         ArgumentNullException.ThrowIfNull(binding);
 
-        var runnable = Activator.CreateInstance(runnableType) as ITableRunnable;
+        var runnable = Activator.CreateInstance(runnableType) as IRowRunnable;
         if (runnable is null)
             throw new InvalidOperationException($"Could not create instance of type {runnableType.FullName}.");
 
@@ -290,7 +290,7 @@ internal sealed class ClrAssemblyExecutableActivator : IClrExecutableQueryActiva
         }
     }
 
-    private ITableRunnable ActivateAssemblyTable(ClrAssemblyExecutableArtifact artifact, QueryRuntimeBinding binding)
+    private IRowRunnable ActivateAssemblyRows(ClrAssemblyExecutableArtifact artifact, QueryRuntimeBinding binding)
     {
         var loadContext = new RuntimeQueryAssemblyLoadContext($"musoq-query-{Guid.NewGuid():N}");
         try
@@ -302,8 +302,8 @@ internal sealed class ClrAssemblyExecutableActivator : IClrExecutableQueryActiva
                 ?? throw new InvalidOperationException(
                     $"Type {artifact.RunnableTypeName} was not found in assembly {assembly.FullName}."
                 );
-            var runnable = ActivateTable(runnableType, binding);
-            return OwnedTableRunnable.Wrap(runnable, new AssemblyLoadContextLifetime(loadContext));
+            var runnable = ActivateRows(runnableType, binding);
+            return new OwnedRowRunnable(runnable, new AssemblyLoadContextLifetime(loadContext));
         }
         catch
         {
@@ -441,25 +441,25 @@ internal sealed class ClrAssemblyExecutableActivator : IClrExecutableQueryActiva
         }
     }
 
-    private abstract class OwnedTableRunnableBase(ITableRunnable inner, IDisposable lifetimeOwner)
-        : ITableRunnable,
+    private sealed class OwnedRowRunnable(IRowRunnable inner, IDisposable lifetimeOwner)
+        : IRowRunnable,
+            IAsyncStreamRunnable<IReadOnlyRow>,
             IQueryProgressSource,
             IParameterizedRunnable,
             ITypedParameterizedRunnable,
             IMetadataOnlyRunnable,
             IProfiledRunnable,
-            IContextProfiledRunnable,
             IDisposable
     {
         private readonly IParameterizedRunnable? _parameterized = inner as IParameterizedRunnable;
         private int _disposed;
 
-        ~OwnedTableRunnableBase()
+        ~OwnedRowRunnable()
         {
             Dispose();
         }
 
-        protected ITableRunnable Inner { get; } = inner ?? throw new ArgumentNullException(nameof(inner));
+        private IRowRunnable Inner { get; } = inner ?? throw new ArgumentNullException(nameof(inner));
 
         private IDisposable LifetimeOwner { get; } =
             lifetimeOwner ?? throw new ArgumentNullException(nameof(lifetimeOwner));
@@ -544,21 +544,26 @@ internal sealed class ClrAssemblyExecutableActivator : IClrExecutableQueryActiva
             }
         }
 
-        public abstract Table Run(CancellationToken token);
+        public ResultColumns ResultColumns => Inner.ResultColumns;
 
-        public Table RunWithProfile(CancellationToken token, QueryProfileRecorder profileRecorder)
-        {
-            return Inner is IProfiledRunnable profiled
-                ? profiled.RunWithProfile(token, profileRecorder)
+        public IEnumerable<IReadOnlyRow> Stream(QueryRunContext context) => Inner.Stream(context);
+
+        public IAsyncEnumerable<IReadOnlyRow>? StreamAsync(QueryRunContext context) =>
+            (Inner as IAsyncStreamRunnable<IReadOnlyRow>)?.StreamAsync(context);
+
+        public IQueryResult<Row>? Describe(QueryRunContext context) => Inner.Describe(context);
+
+        public ResultColumns ProfileColumns =>
+            Inner is IProfiledRunnable profiled
+                ? profiled.ProfileColumns
                 : throw new InvalidOperationException("Query was not compiled with profiling instrumentation.");
-        }
 
-        public Table RunWithProfile(QueryRunContext context, QueryProfileRecorder profileRecorder)
+        public IEnumerable<Row> RunWithProfile(QueryRunContext context, QueryProfileRecorder profileRecorder)
         {
             ArgumentNullException.ThrowIfNull(context);
-            return Inner is IContextProfiledRunnable contextual
+            return Inner is IProfiledRunnable contextual
                 ? contextual.RunWithProfile(context, profileRecorder)
-                : RunWithProfile(context.CancellationToken, profileRecorder);
+                : throw new InvalidOperationException("Query was not compiled with profiling instrumentation.");
         }
 
         public void Dispose()
@@ -575,67 +580,6 @@ internal sealed class ClrAssemblyExecutableActivator : IClrExecutableQueryActiva
                 LifetimeOwner.Dispose();
                 GC.SuppressFinalize(this);
             }
-        }
-    }
-
-    private sealed class OwnedLegacyTableRunnable(ITableRunnable inner, IDisposable lifetimeOwner)
-        : OwnedTableRunnableBase(inner, lifetimeOwner)
-    {
-        public override Table Run(CancellationToken token) => Inner.Run(token);
-    }
-
-    private class OwnedContextTableRunnable(ITableRunnable inner, IDisposable lifetimeOwner)
-        : OwnedTableRunnableBase(inner, lifetimeOwner),
-            IContextTableRunnable
-    {
-        public override Table Run(CancellationToken token) => Inner.Run(token);
-
-        public Table Run(QueryRunContext context)
-        {
-            return Inner is IContextTableRunnable contextual
-                ? contextual.Run(context)
-                : Inner.Run(context.CancellationToken);
-        }
-    }
-
-    private sealed class OwnedContextAsyncTableRunnable(ITableRunnable inner, IDisposable lifetimeOwner)
-        : OwnedContextTableRunnable(inner, lifetimeOwner),
-            IContextAsyncTableRunnable
-    {
-        public async ValueTask<Table> RunAsync(QueryRunContext context)
-        {
-            return Inner is IContextAsyncTableRunnable contextual
-                ? await contextual.RunAsync(context).ConfigureAwait(false)
-                : await Task.Run(() => Inner.Run(context.CancellationToken), context.CancellationToken)
-                    .ConfigureAwait(false);
-        }
-    }
-
-    private sealed class OwnedLegacyAsyncTableRunnable(ITableRunnable inner, IDisposable lifetimeOwner)
-        : OwnedTableRunnableBase(inner, lifetimeOwner),
-            IAsyncTableRunnable
-    {
-        public override Table Run(CancellationToken token) => Inner.Run(token);
-
-        public ValueTask<Table> RunAsync(CancellationToken token)
-        {
-            return Inner is IAsyncTableRunnable asyncRunnable
-                ? asyncRunnable.RunAsync(token)
-                : new ValueTask<Table>(Task.Run(() => Inner.Run(token), token));
-        }
-    }
-
-    private static class OwnedTableRunnable
-    {
-        public static ITableRunnable Wrap(ITableRunnable runnable, IDisposable lifetimeOwner)
-        {
-            if (runnable is IContextAsyncTableRunnable)
-                return new OwnedContextAsyncTableRunnable(runnable, lifetimeOwner);
-            if (runnable is IContextTableRunnable)
-                return new OwnedContextTableRunnable(runnable, lifetimeOwner);
-            if (runnable is IAsyncTableRunnable)
-                return new OwnedLegacyAsyncTableRunnable(runnable, lifetimeOwner);
-            return new OwnedLegacyTableRunnable(runnable, lifetimeOwner);
         }
     }
 }

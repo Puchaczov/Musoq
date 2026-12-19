@@ -106,7 +106,7 @@ public sealed class WindowIntOrderBuilderTests : GenericEntityTestBase
             + " order by Position";
         var input = keys.Select((key, index) => new RankingInput(index, partitions[index], key)).ToArray();
         using var query = CreateAndRunVirtualMachine(sql, input);
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         positions ??= Enumerable.Range(0, input.Length).ToArray();
         TableMaterializationTestHelper.AssertColumns(

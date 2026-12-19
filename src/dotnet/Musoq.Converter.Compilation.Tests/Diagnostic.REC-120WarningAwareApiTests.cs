@@ -95,14 +95,14 @@ public sealed class DiagnosticREC120WarningAwareApiTests
             Assert.IsNotNull(inspection.ExecutionPlan, candidate.Id);
             Assert.IsFalse(string.IsNullOrWhiteSpace(inspection.GeneratedCSharpCode), candidate.Id);
 
-            using var diagnosticTable = build.CompiledQuery!.Run();
+            using var diagnosticTable = build.CompiledQuery!.RunTable();
             using var convenienceQuery = InstanceCreator.CompileForExecution(
                 candidate.Query,
                 $"REC120_convenience_{candidate.Id}_{Guid.NewGuid():N}",
                 new SystemSchemaProvider(),
                 loggerResolver
             );
-            using var convenienceTable = convenienceQuery.Run();
+            using var convenienceTable = convenienceQuery.RunTable();
             AssertTablesEqual(candidate.Id, diagnosticTable, convenienceTable);
         }
     }
@@ -205,7 +205,7 @@ public sealed class DiagnosticREC120WarningAwareApiTests
             );
             Assert.IsNotNull(warningBuild.BuildItems, candidate.Id);
 
-            using var warningTable = warningBuild.CompiledQuery!.Run();
+            using var warningTable = warningBuild.CompiledQuery!.RunTable();
             if (candidate.QuietQuery is not null)
             {
                 using var quietQuery = InstanceCreator.CompileForExecution(
@@ -214,7 +214,7 @@ public sealed class DiagnosticREC120WarningAwareApiTests
                     new SystemSchemaProvider(),
                     loggerResolver
                 );
-                using var quietTable = quietQuery.Run();
+                using var quietTable = quietQuery.RunTable();
                 AssertTablesEqual(candidate.Id, warningTable, quietTable);
             }
 

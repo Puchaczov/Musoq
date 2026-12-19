@@ -39,7 +39,7 @@ public sealed partial class QueryResultOracleTests
             select Id from walk order by Id
             """;
         using var query = CreateAndRunVirtualMachine(sql, schemaProvider: new RecursiveGraphSchemaProvider(input));
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Id", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(result, expected);

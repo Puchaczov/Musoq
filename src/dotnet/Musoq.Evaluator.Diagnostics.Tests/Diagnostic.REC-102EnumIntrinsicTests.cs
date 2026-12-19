@@ -199,7 +199,7 @@ public sealed class DiagnosticREC102EnumIntrinsicTests : GenericEntityTestBase
         Assert.IsFalse(string.IsNullOrWhiteSpace(caseId));
 
         using var compiledQuery = CreateAndRunVirtualMachine(query, Rows);
-        using var table = compiledQuery.Run(TestContext.CancellationToken);
+        using var table = compiledQuery.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         Assert.AreEqual(expectedValue, table[0].ReadValues()[0]);
@@ -217,7 +217,7 @@ public sealed class DiagnosticREC102EnumIntrinsicTests : GenericEntityTestBase
         Assert.IsFalse(string.IsNullOrWhiteSpace(caseId));
 
         using var compiledQuery = CreateAndRunVirtualMachine(query, useUnknownRows ? UnknownRows : NullRows);
-        using var table = compiledQuery.Run(TestContext.CancellationToken);
+        using var table = compiledQuery.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         CollectionAssert.AreEqual(expectedValues, table[0].ReadValues());
@@ -234,7 +234,7 @@ public sealed class DiagnosticREC102EnumIntrinsicTests : GenericEntityTestBase
                 + "from #schema.first() e",
             Rows
         );
-        using var table = compiledQuery.Run(TestContext.CancellationToken);
+        using var table = compiledQuery.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         CollectionAssert.AreEqual(new object?[] { (short)20, "Running", true, true, true }, table[0].ReadValues());
@@ -248,7 +248,7 @@ public sealed class DiagnosticREC102EnumIntrinsicTests : GenericEntityTestBase
             "select HasAnyFlags(e.Access), HasAllFlags(e.Access) from #schema.first() e",
             Rows
         );
-        using var table = compiledQuery.Run(TestContext.CancellationToken);
+        using var table = compiledQuery.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         CollectionAssert.AreEqual(new object?[] { false, true }, table[0].ReadValues());
@@ -258,7 +258,7 @@ public sealed class DiagnosticREC102EnumIntrinsicTests : GenericEntityTestBase
     public void CompositeNameControl_ShouldReturnOnlyTheDeclaredCompositeName()
     {
         using var compiledQuery = CreateAndRunVirtualMachine("select EnumName(e.Access) from #schema.first() e", Rows);
-        using var table = compiledQuery.Run(TestContext.CancellationToken);
+        using var table = compiledQuery.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         Assert.AreEqual("ReadWrite", table[0].ReadValues()[0]);
@@ -272,7 +272,7 @@ public sealed class DiagnosticREC102EnumIntrinsicTests : GenericEntityTestBase
             "select e.Status, EnumName(e.Status), IsDefined(e.Status) from #schema.first() e",
             UnknownRows
         );
-        using var table = compiledQuery.Run(TestContext.CancellationToken);
+        using var table = compiledQuery.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         CollectionAssert.AreEqual(new object?[] { (short)99, null, false }, table[0].ReadValues());

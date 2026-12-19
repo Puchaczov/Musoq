@@ -35,7 +35,7 @@ public sealed class IntervalDomainTests : GenericEntityTestBase
             "select a.Period as Native, Interval(a.Period.Start,a.Period.End) as Constructed from #schema.first() a where a.Period overlaps (2,6)",
             new[] { new Observation() }
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         var value = new Musoq.Plugins.Interval<int>(1, 4);
         TableMaterializationTestHelper.AssertRowsUnordered(table, new object?[] { value, value });
     }
@@ -79,7 +79,7 @@ public sealed class IntervalDomainTests : GenericEntityTestBase
             """,
             new[] { new Observation() }
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
             new object?[] { 1.25, 1.5, TimeSpan.FromDays(1), TimeSpan.FromHours(3), new DateOnly(2025, 1, 2) }
@@ -108,7 +108,7 @@ public sealed class IntervalDomainTests : GenericEntityTestBase
                 },
             }
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsUnordered(table, new object?[] { true, true, false, false });
     }
 
@@ -138,7 +138,7 @@ public sealed class IntervalDomainTests : GenericEntityTestBase
             source,
             source
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         var two = TimeSpan.FromHours(2);
         var three = TimeSpan.FromHours(3);
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -157,7 +157,7 @@ public sealed class IntervalDomainTests : GenericEntityTestBase
             "select OverlapDuration(a.Payload[0],a.Payload[1],1,3) as D,OverlapEnd(a.Low,a.Huge,a.High,a.Huge) as E,OverlapDuration(a.Low,a.High,1,6) as Mixed from #schema.first() a where (a.Low,a.High) overlaps (a.Payload[0],a.Payload[1])",
             new[] { new Observation() }
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsUnordered(table, new object?[] { 2L, (decimal)ulong.MaxValue, 4L });
     }
 }

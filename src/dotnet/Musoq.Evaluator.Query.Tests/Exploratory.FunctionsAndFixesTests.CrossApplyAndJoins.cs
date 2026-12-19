@@ -36,7 +36,7 @@ public partial class ExploratoryFunctionsAndFixesTests : ExploratoryEvaluatorTes
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsNotNull(table);
         Assert.AreEqual(2, table.Count);
@@ -83,7 +83,7 @@ public partial class ExploratoryFunctionsAndFixesTests : ExploratoryEvaluatorTes
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsNotNull(table);
         Assert.AreEqual(1, table.Count);
@@ -132,7 +132,7 @@ public partial class ExploratoryFunctionsAndFixesTests : ExploratoryEvaluatorTes
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsNotNull(table);
         Assert.AreEqual(1, table.Count);
@@ -165,7 +165,7 @@ public partial class ExploratoryFunctionsAndFixesTests : ExploratoryEvaluatorTes
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsNotNull(table);
         Assert.AreEqual(3, table.Count);
@@ -200,7 +200,7 @@ public partial class ExploratoryFunctionsAndFixesTests : ExploratoryEvaluatorTes
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, persons, orders);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsNotNull(table);
 
@@ -241,7 +241,7 @@ public partial class ExploratoryFunctionsAndFixesTests : ExploratoryEvaluatorTes
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsNotNull(table);
         Assert.AreEqual(1, table.Count);
@@ -289,7 +289,7 @@ public partial class ExploratoryFunctionsAndFixesTests : ExploratoryEvaluatorTes
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsNotNull(table);
         Assert.AreEqual(1, table.Count);
@@ -323,7 +323,7 @@ public partial class ExploratoryFunctionsAndFixesTests : ExploratoryEvaluatorTes
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsNotNull(table);
         Assert.AreEqual(2, table.Count);
@@ -357,7 +357,7 @@ public partial class ExploratoryFunctionsAndFixesTests : ExploratoryEvaluatorTes
         }.ToArray();
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsNotNull(table);
         Assert.AreEqual(2, table.Count);

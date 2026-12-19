@@ -3,8 +3,6 @@ using System.Threading;
 using Musoq.Evaluator;
 using Musoq.Evaluator.Diagnostics;
 using Musoq.Runtime;
-using Musoq.Runtime.Diagnostics;
-using Musoq.Runtime.Tables;
 using Musoq.Schema;
 
 namespace Musoq.Converter;
@@ -68,46 +66,6 @@ public sealed class CompiledTypedProfileQuery<TOut>
         ArgumentNullException.ThrowIfNull(options);
 
         var compiledQuery = _factory.CreateCompiledQuery(_schemaProvider);
-        if (options.TypedParameters.Count != 0)
-            compiledQuery.TypedParameters.ReplaceWith(options.TypedParameters);
-        if (options.PhaseChanged != null)
-            compiledQuery.PhaseChanged += options.PhaseChanged;
-        if (options.DataSourceProgress != null)
-            compiledQuery.DataSourceProgress += options.DataSourceProgress;
-        if (options.QueryProgress != null)
-            compiledQuery.QueryProgress += options.QueryProgress;
-
-        try
-        {
-            var profileResult = options.QueryProgressOptions is { } progressOptions
-                ? compiledQuery.RunWithProfile(progressOptions, options.CancellationToken)
-                : compiledQuery.RunWithProfile(options.CancellationToken);
-            return CreateTypedProfileResult(profileResult);
-        }
-        finally
-        {
-            if (options.PhaseChanged != null)
-                compiledQuery.PhaseChanged -= options.PhaseChanged;
-            if (options.DataSourceProgress != null)
-                compiledQuery.DataSourceProgress -= options.DataSourceProgress;
-            if (options.QueryProgress != null)
-                compiledQuery.QueryProgress -= options.QueryProgress;
-        }
-    }
-
-    private TypedQueryProfileResult<TOut> CreateTypedProfileResult(QueryProfileResult profileResult)
-    {
-        return new TypedQueryProfileResult<TOut>(
-            ProjectRows(profileResult.Result, _factory.Projector),
-            profileResult.Profile,
-            profileResult.ProfileText,
-            isSourceExecutionComplete: true
-        );
-    }
-
-    private static IEnumerable<TOut> ProjectRows(Table table, TableTypedRowProjector<TOut> projector)
-    {
-        foreach (var row in table)
-            yield return projector.Project(row);
+        return compiledQuery.RunTypedProfile(options, _factory.Projector.Project);
     }
 }

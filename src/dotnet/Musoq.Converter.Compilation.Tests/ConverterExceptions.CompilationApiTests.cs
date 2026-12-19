@@ -47,7 +47,7 @@ public class ConverterExceptionsCompilationApiTests
             new TestsLoggerResolver()
         );
 
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(1, result[0].ReadValue(0));
@@ -149,11 +149,11 @@ public class ConverterExceptionsCompilationApiTests
             new TestsLoggerResolver()
         );
 
-        using var table = result.CompiledQuery!.Run();
+        using var table = result.CompiledQuery!.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(1, table[0].ReadValue(0));
-        result.CompiledQuery.Dispose();
+        result.CompiledQuery!.Dispose();
     }
 
     [TestMethod]

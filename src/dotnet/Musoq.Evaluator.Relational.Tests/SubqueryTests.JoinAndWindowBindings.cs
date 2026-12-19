@@ -33,7 +33,7 @@ public partial class SubqueryTests
             + (named ? $" window w as ({keys})" : string.Empty);
 
         using var compiled = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1, 1L], [1, 1L], [2, 4L], [null, 3L]);
     }
 }

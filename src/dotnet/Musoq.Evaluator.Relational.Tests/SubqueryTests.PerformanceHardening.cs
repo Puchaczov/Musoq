@@ -15,7 +15,7 @@ public partial class SubqueryTests
             + "            WHERE a.City IN (SELECT b.City FROM #B.entities() b)"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["PARIS"]);
 
@@ -41,7 +41,7 @@ public partial class SubqueryTests
             + "            )"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["BERLIN"]);
 
@@ -68,7 +68,7 @@ public partial class SubqueryTests
             + "            )"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table);
 
@@ -95,7 +95,7 @@ public partial class SubqueryTests
             + "            FROM #A.entities() a"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             table,
             ("City", typeof(string)),
@@ -133,7 +133,7 @@ public partial class SubqueryTests
             + "            FROM #A.entities() a"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("LargestCity", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
@@ -163,7 +163,7 @@ public partial class SubqueryTests
             + "            FROM #A.entities() a"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             table,
             ("City", typeof(string)),
@@ -198,7 +198,7 @@ public partial class SubqueryTests
             + "            FROM #A.entities() a"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("MatchCity", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
@@ -226,7 +226,7 @@ public partial class SubqueryTests
             + "            ) d"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,

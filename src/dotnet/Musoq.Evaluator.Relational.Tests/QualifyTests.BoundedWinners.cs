@@ -18,7 +18,7 @@ public partial class QualifyTests
             """;
         var sql = wrap ? $"with m as ({ranked}) select m.N,m.K from m" : ranked;
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1, 1], [2, 1], [3, null], [4, null]);
     }
 
@@ -83,7 +83,7 @@ public partial class QualifyTests
         var sql =
             $"select Name, RowNumber() over (partition by City order by NullableValue desc nulls last, Id desc) as rn from #A.Entities() qualify rn <= {bound}";
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource(rows));
-        TableMaterializationTestHelper.AssertRowsInOrder(query.Run(TestContext.CancellationToken), expected);
+        TableMaterializationTestHelper.AssertRowsInOrder(query.RunTable(TestContext.CancellationToken), expected);
     }
 
     [TestMethod]

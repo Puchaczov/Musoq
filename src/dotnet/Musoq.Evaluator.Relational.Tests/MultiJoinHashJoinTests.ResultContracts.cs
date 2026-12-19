@@ -53,7 +53,7 @@ public partial class MultiJoinHashJoinTests
                 sources,
                 new CompilationOptions(useHashJoin: true, useSortMergeJoin: false)
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

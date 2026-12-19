@@ -96,7 +96,7 @@ public sealed class InterpretationCarrierPruningTests
             new TestsLoggerResolver(),
             options
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["A", 6L], ["B", 2L]);
         var inspection = InstanceCreator.CompileForInspection(
             sql,
@@ -119,7 +119,7 @@ public sealed class InterpretationCarrierPruningTests
             new TestsLoggerResolver(),
             options
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["A", 6L, 10L], ["B", 2L, 4L]);
         var inspection = InstanceCreator.CompileForInspection(
             sql,
@@ -162,7 +162,7 @@ public sealed class InterpretationCarrierPruningTests
         );
         for (var run = 0; run < 2; ++run)
         {
-            using var table = query.Run();
+            using var table = query.RunTable();
             TableMaterializationTestHelper.AssertRowsInOrder(table, ["A"], ["A"], ["a"], ["B"], ["B"]);
         }
         var inspection = InstanceCreator.CompileForInspection(
@@ -198,7 +198,7 @@ public sealed class InterpretationCarrierPruningTests
     {
         var input = new PacketInput();
         using var query = Compile(input);
-        using var table = query.Run();
+        using var table = query.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -217,7 +217,7 @@ public sealed class InterpretationCarrierPruningTests
     {
         var input = new PacketInput { Text = "malformed" };
         using var query = Compile(input);
-        using var table = query.Run();
+        using var table = query.RunTable();
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [null, 18L, 2L]);
         Assert.AreEqual(1, input.PayloadCalls);
@@ -229,9 +229,9 @@ public sealed class InterpretationCarrierPruningTests
     {
         var input = new PacketInput { ThrowText = true };
         using var query = Compile(input);
-        using var table = query.Run();
+        var table = query.Run();
 
-        var exception = Assert.Throws<QueryExecutionException>(() => _ = table.Count);
+        var exception = Assert.Throws<QueryExecutionException>(() => table.ToTestTable());
         Assert.IsInstanceOfType<InvalidOperationException>(exception.InnerException);
         Assert.AreEqual("Text argument failed", exception.InnerException.Message);
         Assert.AreEqual(1, input.TextCalls);

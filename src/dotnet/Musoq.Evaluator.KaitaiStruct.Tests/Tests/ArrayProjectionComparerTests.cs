@@ -23,7 +23,7 @@ public sealed class ArrayProjectionComparerTests
             "{\"expected\":{\"kind\":\"array\",\"value\":[{\"kind\":\"integer\",\"value\":\"1\"},{\"kind\":\"integer\",\"value\":\"2\"}]},\"resultColumns\":{\"length\":0,\"elements\":[2,1]}}"
         );
         using var query = Compile();
-        using var result = query.Run();
+        using var result = query.RunTable();
         var actual = AssertionValues.Read(assertion.RootElement, result[0], 0);
         Assert.Throws<AssertFailedException>(() =>
             AssertionComparer.Compare(assertion.RootElement, actual, "reversed")
@@ -35,7 +35,7 @@ public sealed class ArrayProjectionComparerTests
     {
         using var assertion = JsonDocument.Parse("{\"resultColumns\":{\"length\":0,\"elements\":[1]}}");
         using var query = Compile();
-        using var result = query.Run();
+        using var result = query.RunTable();
         Assert.Throws<AssertFailedException>(() => AssertionValues.Read(assertion.RootElement, result[0], 0));
     }
 }

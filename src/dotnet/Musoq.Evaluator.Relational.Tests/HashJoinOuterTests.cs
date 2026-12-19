@@ -52,7 +52,7 @@ public class HashJoinOuterTests : BasicEntityTestBase
             sources,
             new CompilationOptions(useHashJoin: true, useSortMergeJoin: false)
         );
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count, "HashJoin Left Join failed");
 
@@ -90,7 +90,7 @@ public class HashJoinOuterTests : BasicEntityTestBase
             sources,
             new CompilationOptions(useHashJoin: true, useSortMergeJoin: false)
         );
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count, "HashJoin Right Join failed");
 
@@ -128,7 +128,7 @@ public class HashJoinOuterTests : BasicEntityTestBase
             sources,
             new CompilationOptions(useHashJoin: true, useSortMergeJoin: false)
         );
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count, "HashJoin Left Join failed");
 

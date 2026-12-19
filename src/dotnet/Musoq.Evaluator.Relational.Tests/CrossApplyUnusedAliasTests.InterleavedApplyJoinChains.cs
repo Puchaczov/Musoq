@@ -51,7 +51,7 @@ public partial class CrossApplyUnusedAliasTests
 
         var vm = CreateAndRunVirtualMachine(query, firstSource, secondSource, thirdSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -108,7 +108,7 @@ public partial class CrossApplyUnusedAliasTests
 
         var vm = CreateAndRunVirtualMachine(query, firstSource, secondSource, thirdSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -168,7 +168,7 @@ public partial class CrossApplyUnusedAliasTests
 
         var vm = CreateAndRunVirtualMachine(query, firstSource, secondSource, thirdSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -225,7 +225,7 @@ public partial class CrossApplyUnusedAliasTests
 
         var vm = CreateAndRunVirtualMachine(query, firstSource, secondSource, thirdSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -271,7 +271,7 @@ public partial class CrossApplyUnusedAliasTests
 
         var vm = CreateAndRunVirtualMachine(query, firstSource, secondSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["City1"]);
@@ -312,7 +312,7 @@ public partial class CrossApplyUnusedAliasTests
 
         var vm = CreateAndRunVirtualMachine(query, firstSource, secondSource, thirdSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["City1"]);

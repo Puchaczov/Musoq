@@ -16,8 +16,8 @@ public sealed partial class ProjectionSensitiveWildcardTests
         var distinctRecorder = new ProjectionSensitiveWildcardRecorder();
         using var control = Compile($"select {projection} {source}", controlRecorder);
         using var compiled = Compile($"select distinct {projection} {source}", distinctRecorder);
-        using var controlResult = control.Run();
-        using var result = compiled.Run();
+        using var controlResult = control.RunTable();
+        using var result = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             result,

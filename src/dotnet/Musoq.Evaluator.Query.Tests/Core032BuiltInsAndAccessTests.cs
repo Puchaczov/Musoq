@@ -21,7 +21,7 @@ public sealed class Core032BuiltInsAndAccessTests : BasicEntityTestBase
                 query,
                 CreateSingleSource(new BasicEntity { Name = null, NullableValue = null })
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.IsTrue(
@@ -42,7 +42,7 @@ public sealed class Core032BuiltInsAndAccessTests : BasicEntityTestBase
             ["#A"] = [new BasicEntity("Hello"), new BasicEntity("hello")],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         CollectionAssert.AreEqual(new object?[] { "Hello", false, true, true, "Hi", 0 }, table[0].ReadValues());
@@ -55,7 +55,7 @@ public sealed class Core032BuiltInsAndAccessTests : BasicEntityTestBase
         const string query = "select a.Children[-1].Name, a.Children[100].Name, a.Array[-100] from #A.Entities() a";
 
         var table = CreateAndRunVirtualMachine(query, CreateSingleSource(new BasicEntity("root")))
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         CollectionAssert.AreEqual(new object?[] { "child2", null, 2 }, table[0].ReadValues());
@@ -77,7 +77,7 @@ public sealed class Core032BuiltInsAndAccessTests : BasicEntityTestBase
             + "Named['missing'].Name as MissingName from #schema.first()";
         var runner = new NativeAccessRunner();
         using var compiled = runner.Compile(query, value);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var row = table.Single();
         TableMaterializationTestHelper.AssertColumns(
             table,

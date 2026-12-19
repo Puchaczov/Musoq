@@ -26,7 +26,7 @@ public partial class QualifyTests
             new BasicEntity("Frank") { Country = "UK", City = "Manchester" }
         );
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

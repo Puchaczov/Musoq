@@ -19,7 +19,7 @@ public static class ReadmeComparison
             BenchmarkLogger.Instance,
             new CompilationOptions(usePrimitiveTypeValidation: false)
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         var rows = table.Rows.Select(row => new Comparison(
             row.GetValue<int?>(0) ?? throw new InvalidDataException("Missing comparison sequence."),
             row.GetValue<string>(1),

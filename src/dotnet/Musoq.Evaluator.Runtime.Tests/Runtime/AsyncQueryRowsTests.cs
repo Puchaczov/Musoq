@@ -17,47 +17,40 @@ public sealed class AsyncQueryRowsTests
         using var cancellation = new CancellationTokenSource();
         var rows = CreateRows(cancellation.Token);
 
-        var table = await QueryRows.MaterializeTableAsync(
-            "result",
+        var result = new AsyncQueryResult<Row>(
             [new Column("Value", typeof(int), 0)],
-            rows,
-            cancellation.Token
+            cancellation.Token,
+            rows.GetAsyncEnumerator
         );
-
+        var table = await result.ToTestTableAsync();
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual(1, table[0].ReadValue(0));
         Assert.AreEqual(2, table[1].ReadValue(0));
     }
 
     [TestMethod]
-    public async Task MaterializeChunkedTableAsync_ShouldMaterializeProviderChunks()
+    public async Task Collection_WhenCancelledDuringEnumeration_ShouldPropagateCancellation()
     {
-        var table = await QueryRows.MaterializeChunkedTableAsync(
-            "result",
+        using var source = new CancellationTokenSource();
+        var result = new AsyncQueryResult<Row>(
             [new Column("Value", typeof(int), 0)],
-            CreateChunks(),
-            CancellationToken.None
+            source.Token,
+            token => CreateRows(token, source.Cancel).GetAsyncEnumerator(token)
         );
-
-        Assert.AreEqual(3, table.Count);
-        Assert.AreEqual(3, table[2].ReadValue(0));
+        await Assert.ThrowsAsync<System.OperationCanceledException>(() => result.ToTestTableAsync());
     }
 
-    private static async IAsyncEnumerable<Row> CreateRows([EnumeratorCancellation] CancellationToken cancellationToken)
+    private static async IAsyncEnumerable<Row> CreateRows(
+        [EnumeratorCancellation] CancellationToken cancellationToken,
+        System.Action? afterFirst = null
+    )
     {
         await Task.Yield();
         yield return new ValueRow(1);
+        afterFirst?.Invoke();
         await Task.Yield();
         yield return new ValueRow(2);
         cancellationToken.ThrowIfCancellationRequested();
-    }
-
-    private static async IAsyncEnumerable<IReadOnlyList<ValueRow>> CreateChunks()
-    {
-        await Task.Yield();
-        yield return [new ValueRow(1), new ValueRow(2)];
-        await Task.Yield();
-        yield return [new ValueRow(3)];
     }
 
     private sealed class ValueRow(int value) : Row

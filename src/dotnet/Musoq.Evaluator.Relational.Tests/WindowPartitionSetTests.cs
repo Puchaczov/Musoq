@@ -147,7 +147,7 @@ public sealed class WindowPartitionSetTests : GenericEntityTestBase
             + "Lead(Value, Offset, Fallback) over w as Next from #schema.first() "
             + "window w as (partition by Partition order by Key desc, Position) order by Position";
         using var compiled = CreateAndRunVirtualMachine(sql, input);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -182,7 +182,7 @@ public sealed class WindowPartitionSetTests : GenericEntityTestBase
             new(6, null, 10, 70m),
         ];
         using var compiled = CreateAndRunVirtualMachine<NullablePartitionRow, LibraryBase>(query, input);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -224,7 +224,7 @@ public sealed class WindowPartitionSetTests : GenericEntityTestBase
         const string query =
             "select Position, Sum(Value) over (partition by Partition order by OrderKey rows between unbounded preceding and current row) as Running, Sum(Value) over (partition by Partition) as Whole from #schema.first() order by Position";
         using var compiled = CreateAndRunVirtualMachine<PartitionRow, LibraryBase>(query, CreatePartitionRows());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -250,7 +250,7 @@ public sealed class WindowPartitionSetTests : GenericEntityTestBase
         const string query =
             "select Position, Sum(Value) over (partition by Partition order by OrderKey rows between 1 preceding and current row) as Total from #schema.first() order by Position";
         using var compiled = CreateAndRunVirtualMachine<PartitionRow, LibraryBase>(query, CreatePartitionRows());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)), ("Total", typeof(decimal?)));
         Assert.HasCount(5, rows);
@@ -270,7 +270,7 @@ public sealed class WindowPartitionSetTests : GenericEntityTestBase
     {
         var sql = $"select Position, RowNumber() over ({specification}) as N from #schema.first() order by Position";
         using var compiled = CreateAndRunVirtualMachine(sql, input);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)), ("N", typeof(long)));
         Assert.HasCount(expected.Length, rows);
@@ -287,7 +287,7 @@ public sealed class WindowPartitionSetTests : GenericEntityTestBase
             $"select Position, Rank() over ({specification}) as R, DenseRank() over ({specification}) as D "
             + "from #schema.first() order by Position";
         using var compiled = CreateAndRunVirtualMachine(sql, input);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(
             table,

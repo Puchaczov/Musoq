@@ -17,7 +17,7 @@ public partial class WindowFunctionFrameTests
             $"select s.K,Count(*) over ({frame}) as N,{valueFunction}(s.K) over ({frame}) as V"
             + " from values { (K:1),(K:null),(K:null) } s";
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [1, 1L, 1], [null, 2L, null], [null, 2L, null]);
     }
@@ -44,7 +44,7 @@ public partial class WindowFunctionFrameTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(
             result,
             ("Category", typeof(string)),

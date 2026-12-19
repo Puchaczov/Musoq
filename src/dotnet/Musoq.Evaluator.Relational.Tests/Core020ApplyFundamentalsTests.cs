@@ -47,7 +47,7 @@ public sealed class Core020ApplyFundamentalsTests : GenericEntityTestBase
             }
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -95,7 +95,7 @@ public sealed class Core020ApplyFundamentalsTests : GenericEntityTestBase
             }
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -124,7 +124,7 @@ public sealed class Core020ApplyFundamentalsTests : GenericEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, parents);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -150,7 +150,7 @@ public sealed class Core020ApplyFundamentalsTests : GenericEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, parents);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -184,7 +184,7 @@ public sealed class Core020ApplyFundamentalsTests : GenericEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, parents);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -215,7 +215,7 @@ public sealed class Core020ApplyFundamentalsTests : GenericEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, parents);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Label", typeof(string)), ("Score", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["nested", 3]);

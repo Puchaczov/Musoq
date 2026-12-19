@@ -35,7 +35,7 @@ public partial class CouplingSyntaxTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var positionalResult = positional.Run();
+        using var positionalResult = positional.RunTable();
         AssertNamedCapturedRows(positionalResult, enabledName, countType, enabledType);
         using var named = InstanceCreator.CompileForExecution(
             NamedCapturedQuery,
@@ -44,7 +44,7 @@ public partial class CouplingSyntaxTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var namedResult = named.Run();
+        using var namedResult = named.RunTable();
         AssertNamedCapturedRows(namedResult, enabledName, countType, enabledType);
     }
 

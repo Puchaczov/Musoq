@@ -10,7 +10,7 @@ public sealed partial class ProjectionSensitiveWildcardTests
     public void Like_WithPredicate_ShouldFilterCompleteDynamicSchema()
     {
         var recorder = new ProjectionSensitiveWildcardRecorder();
-        var table = Compile("select * like 'S%' from #wildcard.rows() a where a.Id > 0", recorder).Run();
+        var table = Compile("select * like 'S%' from #wildcard.rows() a where a.Id > 0", recorder).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Score", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [10]);
@@ -21,7 +21,7 @@ public sealed partial class ProjectionSensitiveWildcardTests
     public void NotLike_WithOrderByOnExcludedColumn_ShouldRetainCompleteSchemaForBinding()
     {
         var recorder = new ProjectionSensitiveWildcardRecorder();
-        var table = Compile("select * not like 'O%' from #wildcard.rows() a order by a.Other", recorder).Run();
+        var table = Compile("select * not like 'O%' from #wildcard.rows() a order by a.Other", recorder).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -41,7 +41,7 @@ public sealed partial class ProjectionSensitiveWildcardTests
                 "select * exclude (Other) from #wildcard.rows() a where a.Other = 'source-column'",
                 recorder
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -58,7 +58,7 @@ public sealed partial class ProjectionSensitiveWildcardTests
     {
         var recorder = new ProjectionSensitiveWildcardRecorder();
         var table = Compile("select * replace (Score + 1 as Score) from #wildcard.rows() a where a.Id > 0", recorder)
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -76,7 +76,7 @@ public sealed partial class ProjectionSensitiveWildcardTests
     {
         var recorder = new ProjectionSensitiveWildcardRecorder();
         var table = Compile("select * rename (Name as DisplayName) from #wildcard.rows() a where a.Id > 0", recorder)
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -98,7 +98,7 @@ public sealed partial class ProjectionSensitiveWildcardTests
                     + "from #wildcard.rows() a where a.Other = 'source-column' order by a.Score desc",
                 recorder
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,

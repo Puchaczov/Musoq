@@ -20,7 +20,7 @@ public class AdditionalQueryPipelineIntegrationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Test1"], ["Test2"]);
@@ -43,7 +43,7 @@ public class AdditionalQueryPipelineIntegrationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Count(City)", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["NYC", 2L], ["LA", 1L]);
@@ -64,7 +64,7 @@ public class AdditionalQueryPipelineIntegrationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("PersonA", table[0].ReadValue(0));
@@ -86,7 +86,7 @@ public class AdditionalQueryPipelineIntegrationTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Test1"], ["Test2"]);

@@ -48,7 +48,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "    ChunkedForEach [p in pRows]",
             "      If [(p.Age > 18)]",
             "        AppendShape [result <- ResultRow0(Name: p.Name)]",
-            "    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]"
+            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -207,7 +207,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             printed,
             "MaterializeRecordListToShapeRows [resultOrderRecords -> result: ResultShape0 fields 0; capacity: Candidate(result <- 2)]"
         );
-        StringAssert.Contains(printed, "ReturnDeferredTable [result: ResultRow0 <- ResultShape0]");
+        StringAssert.Contains(printed, "ReturnRows [result: ResultRow0 <- ResultShape0]");
     }
 
     [TestMethod]

@@ -34,7 +34,7 @@ public partial class CteTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(result, (outputName, typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(
             result,

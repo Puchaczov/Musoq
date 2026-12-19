@@ -38,7 +38,7 @@ public class AutomaticNumericTypeInferenceComplexExpressionTests : UnknownQueryT
         item3.Name = "PriceTooHigh";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2, item3]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Match", table[0].ReadValues()[0]);
@@ -68,7 +68,7 @@ public class AutomaticNumericTypeInferenceComplexExpressionTests : UnknownQueryT
         item3.Name = "Large";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2, item3]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         var results = table.Select(row => row.ReadValues()[0]).Cast<string>().ToList();
@@ -100,7 +100,7 @@ public class AutomaticNumericTypeInferenceComplexExpressionTests : UnknownQueryT
         item3.Name = "TooLarge";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2, item3]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("InRange", table[0].ReadValues()[0]);
@@ -129,7 +129,7 @@ public class AutomaticNumericTypeInferenceComplexExpressionTests : UnknownQueryT
         item2.Name = "NoMatch";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Match", table[0].ReadValues()[0]);

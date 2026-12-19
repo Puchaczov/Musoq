@@ -80,7 +80,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
         Assert.IsFalse(printed.Contains("Generated [Cte0Row0]", StringComparison.Ordinal));
         Assert.IsFalse(printed.Contains("StoreTable [cte0 -> _tableResults[0]]", StringComparison.Ordinal));
         Assert.IsFalse(printed.Contains("ForEach [c in _tableResults[0].Rows]", StringComparison.Ordinal));
-        StringAssert.Contains(printed, "ReturnDeferredTable [result: ResultRow0 <- ResultRow0]");
+        StringAssert.Contains(printed, "ReturnRows [result: ResultRow0 <- ResultRow0]");
         StringAssert.Contains(
             ExecutionPlanPrinter.Print(new ExecutionIrOptimizer().Optimize(plan).OptimizedPlan),
             "PhaseBoundary [Begin:cte0]"
@@ -281,7 +281,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
         Assert.Contains("AppendShape [result <- ResultRow0(Name: l.Name)]", planText);
         Assert.Contains("ForEach [r in _cteRowResults.Slot1]", planText);
         Assert.Contains("AppendShape [result <- ResultRow0(Name: r.Name)]", planText);
-        Assert.Contains("ReturnDeferredTable [result: ResultRow0 <- ResultRow0]", planText);
+        Assert.Contains("ReturnRows [result: ResultRow0 <- ResultRow0]", planText);
         Assert.IsFalse(planText.Contains("CreateTable [left:", StringComparison.Ordinal));
         Assert.IsFalse(planText.Contains("CreateTable [right:", StringComparison.Ordinal));
         Assert.IsFalse(planText.Contains("SetOperation [result = left UnionAll right]", StringComparison.Ordinal));

@@ -26,7 +26,7 @@ public sealed partial class LibraryExecutionBoundaryQueryTests
             query,
             [new(1, 10), new(2, null)]
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)), ("Value", typeof(int?)));
         Assert.HasCount(2, rows);
@@ -39,7 +39,7 @@ public sealed partial class LibraryExecutionBoundaryQueryTests
     {
         NativeRecordInput[] input = [new(1, 10), new(2, null)];
         using var compiled = CreateAndRunVirtualMachine<NativeRecordInput, LibraryBase>(NativeRecordQuery, input);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         Assert.HasCount(2, rows);
         var column = table.Columns.Single();

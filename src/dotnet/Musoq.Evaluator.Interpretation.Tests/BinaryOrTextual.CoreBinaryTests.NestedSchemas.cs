@@ -55,7 +55,7 @@ public partial class BinaryOrTextualCoreBinaryTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert
         TableMaterializationTestHelper.AssertColumns(
@@ -118,7 +118,7 @@ public partial class BinaryOrTextualCoreBinaryTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert
         TableMaterializationTestHelper.AssertColumns(

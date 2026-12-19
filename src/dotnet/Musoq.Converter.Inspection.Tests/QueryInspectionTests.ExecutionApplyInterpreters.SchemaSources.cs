@@ -48,7 +48,7 @@ public partial class QueryInspectionTests
             CreateApplyCandidateSchemaProvider()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.IsTrue(table.Any(row => string.Equals(row.ReadValue(0) as string, "left", StringComparison.Ordinal)));
@@ -63,7 +63,7 @@ public partial class QueryInspectionTests
             CreateApplyCandidateSchemaProvider()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
         var pairs = Enumerable
             .Range(0, table.Count)
             .Select(index => $"{table[index].ReadValue(0)}:{table[index].ReadValue(1)}")
@@ -99,7 +99,7 @@ public partial class QueryInspectionTests
             CreateApplyCandidateSchemaProvider()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("left", table[0].ReadValue(0));
@@ -131,7 +131,7 @@ public partial class QueryInspectionTests
             CreateApplyCandidateSchemaProvider()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("left", table[0].ReadValue(0));
@@ -173,7 +173,7 @@ public partial class QueryInspectionTests
             ])
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("empty", table[0].ReadValue(0));
@@ -219,7 +219,7 @@ public partial class QueryInspectionTests
             ])
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("empty", table[0].ReadValue(0));

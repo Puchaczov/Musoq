@@ -63,7 +63,7 @@ namespace Musoq.Evaluator.Tests
                     _loggerResolver,
                     new CompilationOptions(usePrimitiveTypeValidation: false)
                 )
-                .Run(CancellationToken.None);
+                .RunTable(CancellationToken.None);
 
             Assert.AreEqual(1, table.Count);
             Assert.AreEqual(0, row.GetAccessCount("RuntimeKey"));
@@ -85,7 +85,7 @@ namespace Musoq.Evaluator.Tests
                     _loggerResolver,
                     new CompilationOptions(usePrimitiveTypeValidation: false)
                 )
-                .Run(CancellationToken.None);
+                .RunTable(CancellationToken.None);
 
             Assert.AreEqual(1, table.Count);
             Assert.AreEqual("accepted", table[0].ReadValue(0));
@@ -116,7 +116,7 @@ namespace Musoq.Evaluator.Tests
                     _loggerResolver,
                     new CompilationOptions(usePrimitiveTypeValidation: false)
                 )
-                .Run(CancellationToken.None);
+                .RunTable(CancellationToken.None);
 
             Assert.AreEqual(1, table.Count);
             Assert.AreEqual(4.25, table[0].ReadValue(0));
@@ -143,7 +143,7 @@ namespace Musoq.Evaluator.Tests
                     _loggerResolver,
                     new CompilationOptions(usePrimitiveTypeValidation: false)
                 )
-                .Run(CancellationToken.None);
+                .RunTable(CancellationToken.None);
 
             Assert.AreEqual(1, table.Count);
             Assert.AreEqual(6.5, table[0].ReadValue(0));
@@ -181,7 +181,7 @@ namespace Musoq.Evaluator.Tests
                     _loggerResolver,
                     new CompilationOptions(usePrimitiveTypeValidation: false)
                 )
-                .Run(CancellationToken.None);
+                .RunTable(CancellationToken.None);
 
             Assert.AreEqual(1, table.Count);
             Assert.AreEqual(7, (double)table[0].ReadValue(0));
@@ -215,7 +215,7 @@ namespace Musoq.Evaluator.Tests
                         _loggerResolver,
                         new CompilationOptions(usePrimitiveTypeValidation: false)
                     )
-                    .Run(CancellationToken.None);
+                    .RunTable(CancellationToken.None);
 
                 Assert.AreEqual(1, table.Count);
                 Assert.AreEqual(expected, table[0].ReadValue(0));
@@ -237,7 +237,7 @@ namespace Musoq.Evaluator.Tests
                 _loggerResolver,
                 new CompilationOptions(usePrimitiveTypeValidation: false)
             );
-            Assert.AreEqual(11, warmQuery.Run(CancellationToken.None)[0].ReadValue(0));
+            Assert.AreEqual(11, warmQuery.RunTable(CancellationToken.None)[0].ReadValue(0));
 
             var warmQueryHit = InstanceCreator.CompileForExecution(
                 "select alphakey from #runtime.events()",
@@ -246,7 +246,7 @@ namespace Musoq.Evaluator.Tests
                 _loggerResolver,
                 new CompilationOptions(usePrimitiveTypeValidation: false)
             );
-            Assert.AreEqual(11, warmQueryHit.Run(CancellationToken.None)[0].ReadValue(0));
+            Assert.AreEqual(11, warmQueryHit.RunTable(CancellationToken.None)[0].ReadValue(0));
         }
 
         [TestMethod]
@@ -265,7 +265,7 @@ namespace Musoq.Evaluator.Tests
             );
 
             var exception = Assert.ThrowsExactly<QueryExecutionException>(() =>
-                query.Run(CancellationToken.None).Count
+                query.RunTable(CancellationToken.None).Count
             );
             Assert.IsNotNull(exception.Envelope);
             Assert.AreEqual(DiagnosticCode.MQ9002_InternalExecutionError, exception.Envelope.Code);

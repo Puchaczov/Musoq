@@ -65,7 +65,7 @@ public sealed class DiagnosticRec127ProviderBoundaryTests
             var provider = new BoundaryProvider(BoundaryOperation.None);
             using var compiled = Compile(query, provider);
 
-            var table = TableMaterializationTestHelper.Materialize(compiled.Run());
+            var table = TableMaterializationTestHelper.Materialize(compiled.RunTable());
 
             Assert.IsGreaterThan(0, table.Count, query);
             Assert.AreEqual(
@@ -91,7 +91,7 @@ public sealed class DiagnosticRec127ProviderBoundaryTests
 
             if (candidate.Id == "E02")
             {
-                var exception = Assert.Throws<QueryExecutionException>(() => _ = compiled.Run().Count);
+                var exception = Assert.Throws<QueryExecutionException>(() => _ = compiled.RunTable().Count);
 
                 AssertParameterEnvelope(exception, candidate.Id);
                 Assert.AreEqual(0, provider.OpenCount, candidate.Id);
@@ -100,7 +100,7 @@ public sealed class DiagnosticRec127ProviderBoundaryTests
 
             provider.Operation = BoundaryOperation.Open;
             var openException = Assert.Throws<QueryExecutionException>(() =>
-                _ = TableMaterializationTestHelper.Materialize(compiled.Run()).Count
+                _ = TableMaterializationTestHelper.Materialize(compiled.RunTable()).Count
             );
 
             AssertBoundaryEnvelope(openException.Envelope, candidate, candidate.ExpectedOperation);

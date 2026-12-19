@@ -154,6 +154,6 @@ public sealed class TextCaptureResultContractTests : BinaryOrTextualEvaluatorTes
             LoggerResolver,
             TestCompilationOptions
         );
-        return TableMaterializationTestHelper.Materialize(compiled.Run());
+        return TableMaterializationTestHelper.Materialize(compiled.RunTable());
     }
 }

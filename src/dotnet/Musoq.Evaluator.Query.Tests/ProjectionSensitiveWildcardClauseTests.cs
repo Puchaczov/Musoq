@@ -10,7 +10,8 @@ public sealed partial class ProjectionSensitiveWildcardTests
     public void ExplicitSelectReference_ShouldCoexistWithWildcardDiscovery()
     {
         var recorder = new ProjectionSensitiveWildcardRecorder();
-        var table = Compile("select *, a.Id as CopyId from #wildcard.rows() a where a.Name = 'Ada'", recorder).Run();
+        var table = Compile("select *, a.Id as CopyId from #wildcard.rows() a where a.Name = 'Ada'", recorder)
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -33,7 +34,7 @@ public sealed partial class ProjectionSensitiveWildcardTests
                     + "group by a.Id, a.Name, a.Other having Sum(a.Score) > 0",
                 recorder
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -54,7 +55,7 @@ public sealed partial class ProjectionSensitiveWildcardTests
                     + "from #wildcard.rows() a qualify RowNumber() over (order by a.Score) <= 1",
                 recorder
             )
-            .Run();
+            .RunTable();
 
         var columnNames = table.Columns.Select(static column => column.ColumnName).ToArray();
 

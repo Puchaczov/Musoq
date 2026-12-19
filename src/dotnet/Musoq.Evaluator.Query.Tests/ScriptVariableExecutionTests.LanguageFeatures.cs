@@ -18,7 +18,7 @@ public sealed partial class ScriptVariableExecutionTests
             + "from #EnvironmentVariables.All() where Key = $key";
         var vm = CreateAndRunVirtualMachine(query, CreateExtendedEnvironmentVariableSources());
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("VALUE_1", table[0].ReadValue(0));
@@ -37,7 +37,7 @@ public sealed partial class ScriptVariableExecutionTests
             + "having Count(Key) >= $minCount";
         var vm = CreateAndRunVirtualMachine(query, CreateGroupedEnvironmentVariableSources());
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("VALUE_A_group", table[0].ReadValue(0));
@@ -54,7 +54,7 @@ public sealed partial class ScriptVariableExecutionTests
             + "inner join #EnvironmentVariables.All() b on a.Key = b.Key and b.Value = $value";
         var vm = CreateAndRunVirtualMachine(query, CreateExtendedEnvironmentVariableSources());
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("KEY_2", table[0].ReadValue(0));
@@ -71,7 +71,7 @@ public sealed partial class ScriptVariableExecutionTests
             + ") select Key, Value from filtered";
         var vm = CreateAndRunVirtualMachine(query, CreateUnionEnvironmentVariableSources());
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("KEY_3", table[0].ReadValue(0));
@@ -89,7 +89,7 @@ public sealed partial class ScriptVariableExecutionTests
             + "select Key from #EnvironmentVariables.All() where Value = $secondValue";
         var vm = CreateAndRunVirtualMachine(query, CreateExtendedEnvironmentVariableSources());
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
         var keys = table.Select(row => (string)row.ReadValue(0)).OrderBy(key => key).ToArray();
 
         CollectionAssert.AreEqual(new[] { "KEY_1", "KEY_3" }, keys);
@@ -103,7 +103,7 @@ public sealed partial class ScriptVariableExecutionTests
             + "select Key from #EnvironmentVariables.All() order by Key + $suffix desc";
         var vm = CreateAndRunVirtualMachine(query, CreateExtendedEnvironmentVariableSources());
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual("KEY_3", table[0].ReadValue(0));
         Assert.AreEqual("KEY_2", table[1].ReadValue(0));
@@ -119,7 +119,7 @@ public sealed partial class ScriptVariableExecutionTests
             + "from #EnvironmentVariables.All() order by Key";
         var vm = CreateAndRunVirtualMachine(query, CreateExtendedEnvironmentVariableSources());
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual("miss", table[0].ReadValue(1));
         Assert.AreEqual("hit", table[1].ReadValue(1));
@@ -138,7 +138,7 @@ public sealed partial class ScriptVariableExecutionTests
             + "from #EnvironmentVariables.All()";
         var vm = CreateAndRunVirtualMachine(query, CreateGroupedEnvironmentVariableSources());
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
         var rows = table
             .Select(row => new KeyValuePair<string, int>((string)row.ReadValue(0), Convert.ToInt32(row.ReadValue(1))))
             .OrderBy(row => row.Key)
@@ -162,7 +162,7 @@ public sealed partial class ScriptVariableExecutionTests
         Assert.AreEqual("key", vm.ParameterDefinitions[0].Name);
         Assert.IsEmpty(vm.RequiredParameters);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("KEY_1", table[0].ReadValue(0));
@@ -175,7 +175,7 @@ public sealed partial class ScriptVariableExecutionTests
         const string query = "let value: int? = null; select $value from #EnvironmentVariables.All()";
         var vm = CreateAndRunVirtualMachine(query, CreateExtendedEnvironmentVariableSources());
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Count);
         Assert.IsNull(table[0].ReadValue(0));
@@ -196,7 +196,7 @@ public sealed partial class ScriptVariableExecutionTests
             + "from #EnvironmentVariables.All() where Key = 'KEY_1'";
         var vm = CreateAndRunVirtualMachine(query, CreateExtendedEnvironmentVariableSources());
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(1, table[0].ReadValue(0));
@@ -214,7 +214,7 @@ public sealed partial class ScriptVariableExecutionTests
         var provider = new ParameterizedEnvironmentSchemaProvider();
         var vm = CompileWithProvider(query, provider);
 
-        var table = TableMaterializationTestHelper.Materialize(vm.Run(TestContext.CancellationToken));
+        var table = TableMaterializationTestHelper.Materialize(vm.RunTable(TestContext.CancellationToken));
 
         Assert.AreEqual(1, provider.OpenCount);
         Assert.AreEqual(1, table.Count);

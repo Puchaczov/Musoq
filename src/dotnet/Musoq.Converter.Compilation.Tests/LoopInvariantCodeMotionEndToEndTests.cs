@@ -194,7 +194,7 @@ public sealed class LoopInvariantCodeMotionEndToEndTests
             _loggerResolver,
             CreateOptions(enabled, useCse)
         );
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
         var rowCount = table.Count;
         var values = Enumerable
             .Range(0, rowCount)

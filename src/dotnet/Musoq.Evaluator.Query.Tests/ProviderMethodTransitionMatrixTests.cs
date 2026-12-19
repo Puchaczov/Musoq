@@ -407,7 +407,7 @@ public sealed class ProviderMethodTransitionMatrixTests : BasicEntityTestBase
     private Table Run(string query, IDictionary<string, IEnumerable<BasicEntity>> sources)
     {
         return TableMaterializationTestHelper.Materialize(
-            CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken)
+            CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken)
         );
     }
 

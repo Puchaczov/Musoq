@@ -138,11 +138,7 @@ public sealed partial class ExecutionCSharpRenderer
         if (TryGetTypedStoredTableResult(tableIndex, context, out _))
             return CreateCteRowResultSlotAccess(tableIndex);
 
-        return SyntaxFactory.MemberAccessExpression(
-            SyntaxKind.SimpleMemberAccessExpression,
-            CreateStoredTableRead(tableIndex),
-            SyntaxFactory.IdentifierName("Rows")
-        );
+        return CreateStoredTableRead(tableIndex);
     }
 
     private ExpressionSyntax RenderRowPresence(ExecutionRowPresence rowPresence, ExecutionRenderContext context)
@@ -196,11 +192,7 @@ public sealed partial class ExecutionCSharpRenderer
         var rows =
             storedRows.GeneratedRowShape == null
                 ? CreateStoredTableRowsRead(storedRows.TableIndex, context)
-                : SyntaxFactory.MemberAccessExpression(
-                    SyntaxKind.SimpleMemberAccessExpression,
-                    CreateStoredTableRead(storedRows.TableIndex),
-                    SyntaxFactory.IdentifierName("Rows")
-                );
+                : CreateStoredTableRead(storedRows.TableIndex);
 
         if (storedRows.GeneratedRowShape == null)
         {

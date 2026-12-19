@@ -20,7 +20,7 @@ public partial class SubqueryTests
             + "            ORDER BY a.Name"
         );
         var table = CreateAndRunVirtualMachine(query, CreatePartitionedRangeSources())
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("SmallerCity", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(
@@ -113,7 +113,7 @@ public partial class SubqueryTests
             ],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("HasEarlier", typeof(bool)));
         TableMaterializationTestHelper.AssertRowsInOrder(
             table,

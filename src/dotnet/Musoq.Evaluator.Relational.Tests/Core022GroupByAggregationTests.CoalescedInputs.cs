@@ -30,7 +30,7 @@ public sealed partial class Core022GroupByAggregationTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(
             result,
             ("Bucket", typeof(System.String)),
@@ -55,7 +55,7 @@ public sealed partial class Core022GroupByAggregationTests
     {
         var query = $"select {function}(v.Score ?? 0) as Result from values {{ (Score: null), (Score: 2) }} v";
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(result, ("Result", resultType));
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { expected });
     }
@@ -65,7 +65,7 @@ public sealed partial class Core022GroupByAggregationTests
     {
         const string query = "select Avg(v.Score ?? 0) as Result from values { (Score: null), (Score: 2) } v";
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(result, ("Result", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { 1m });
     }
@@ -75,7 +75,7 @@ public sealed partial class Core022GroupByAggregationTests
     {
         const string query = "select Count(v.Score ?? 0) as Result from values { (Score: null), (Score: 2) } v";
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(result, ("Result", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { 2L });
     }

@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Runtime.CompilerServices;
 using Musoq.Evaluator.IR.Execution;
 
@@ -6,6 +7,30 @@ namespace Musoq.Evaluator.IR.CodeGeneration;
 internal static class TableViaRowsResultInfoResolver
 {
     private static readonly ConditionalWeakTable<ExecutionPlan, TableViaRowsRenderPlan> Plans = new();
+
+    // Standalone IR can return a declared buffer without a separate final shape.
+    // Bind that declaration before selecting sinks so the buffer stays internal.
+    public static ExecutionPlan BindReturnedRows(ExecutionPlan plan)
+    {
+        if (plan.FinalResult != null || plan.Body.Nodes.LastOrDefault() is not ExecutionReturnTable returned)
+            return plan;
+
+        var declaration = plan
+            .Body.Nodes.OfType<ExecutionCreateTable>()
+            .LastOrDefault(create => create.Table.Name == returned.Table.Name);
+        if (declaration == null)
+            return plan;
+
+        var shape = declaration.RowShape;
+        var metadata =
+            declaration.ColumnMetadata
+            ?? new ExecutionColumnMetadata(
+                returned.Table.Name,
+                shape.Fields.Select(ExecutionColumnMetadataFields.FromFieldBinding).ToArray(),
+                ExecutionColumnMetadataKind.TableColumns
+            );
+        return plan with { FinalResult = new FinalShapeResult(returned.Table.Name, returned.Table, shape, metadata) };
+    }
 
     public static bool TryResolveRenderPlan(ExecutionPlan plan, out TableViaRowsRenderPlan renderPlan)
     {

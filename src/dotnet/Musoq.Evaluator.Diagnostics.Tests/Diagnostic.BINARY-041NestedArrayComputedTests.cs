@@ -63,7 +63,7 @@ public sealed class DiagnosticBinary041NestedArrayComputedTests : BinaryOrTextua
                 LoggerResolver,
                 CompilationOptions
             )
-            .Run(CancellationToken.None);
+            .RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count);
 
@@ -124,7 +124,7 @@ public sealed class DiagnosticBinary041NestedArrayComputedTests : BinaryOrTextua
             )
             .Run(CancellationToken.None);
 
-        var exception = Assert.Throws<Musoq.Schema.Interpreters.ParseException>(() => _ = table.Count);
+        var exception = Assert.Throws<Musoq.Schema.Interpreters.ParseException>(() => table.ToTestTable());
         Assert.AreEqual(Musoq.Schema.Interpreters.ParseErrorCode.InvalidSize, exception.ErrorCode);
     }
 
@@ -159,7 +159,7 @@ public sealed class DiagnosticBinary041NestedArrayComputedTests : BinaryOrTextua
                 LoggerResolver,
                 CompilationOptions
             )
-            .Run(CancellationToken.None);
+            .RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.IsEmpty((object[])table[0].ReadValue(0));

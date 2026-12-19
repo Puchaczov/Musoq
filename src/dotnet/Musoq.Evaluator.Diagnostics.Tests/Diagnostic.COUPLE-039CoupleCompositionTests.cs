@@ -265,7 +265,7 @@ public sealed class DiagnosticCouple039CoupleCompositionTests
             new TestsLoggerResolver(),
             CompilationOptions
         );
-        return compiled.Run();
+        return compiled.RunTable();
     }
 
     private static DynamicCoupleSchemaProvider CreateProvider(

@@ -37,7 +37,7 @@ public partial class ParallelismOutputRowsTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", entities } };
 
         var vm = CreateVirtualMachineWithOptions(query, sources, new CompilationOptions(ParallelizationMode.Full));
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(rowCount, table.Count, $"Expected {rowCount} rows but got {table.Count}");
 
@@ -56,7 +56,7 @@ public partial class ParallelismOutputRowsTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", entities } };
 
         var vm = CreateVirtualMachineWithOptions(query, sources, new CompilationOptions(ParallelizationMode.None));
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(rowCount, table.Count, $"Expected {rowCount} rows but got {table.Count}");
 
@@ -86,8 +86,8 @@ public partial class ParallelismOutputRowsTests
             new CompilationOptions(ParallelizationMode.None)
         );
 
-        var tableParallel = vmParallel.Run();
-        var tableNonParallel = vmNonParallel.Run();
+        var tableParallel = vmParallel.RunTable();
+        var tableNonParallel = vmNonParallel.RunTable();
 
         Assert.AreEqual(
             tableNonParallel.Count,
@@ -118,7 +118,7 @@ public partial class ParallelismOutputRowsTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", entities } };
 
         var vm = CreateVirtualMachineWithOptions(query, sources, new CompilationOptions(ParallelizationMode.Full));
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(2500, table.Count, $"Expected 2500 rows but got {table.Count}");
 
@@ -139,7 +139,7 @@ public partial class ParallelismOutputRowsTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", entities } };
 
         var vm = CreateVirtualMachineWithOptions(query, sources, new CompilationOptions(ParallelizationMode.None));
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(2500, table.Count, $"Expected 2500 rows but got {table.Count}");
 
@@ -171,8 +171,8 @@ public partial class ParallelismOutputRowsTests
             new CompilationOptions(ParallelizationMode.None)
         );
 
-        var tableParallel = vmParallel.Run();
-        var tableNonParallel = vmNonParallel.Run();
+        var tableParallel = vmParallel.RunTable();
+        var tableNonParallel = vmNonParallel.RunTable();
 
         Assert.AreEqual(
             tableNonParallel.Count,
@@ -199,7 +199,7 @@ public partial class ParallelismOutputRowsTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", entities } };
 
         var vm = CreateVirtualMachineWithOptions(query, sources, new CompilationOptions(ParallelizationMode.Full));
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         var expectedCount = entities.Count(e => e.Name?.Contains("500") == true);
         Assert.AreEqual(expectedCount, table.Count, $"Expected {expectedCount} rows but got {table.Count}");
@@ -290,7 +290,7 @@ public partial class ParallelismOutputRowsTests
 
         var vm = CreateVirtualMachineWithOptions(query, sources, new CompilationOptions(parallelizationMode));
 
-        return TableMaterializationTestHelper.Materialize(vm.Run());
+        return TableMaterializationTestHelper.Materialize(vm.RunTable());
     }
 
     private static List<string> NormalizeRows(Table table)

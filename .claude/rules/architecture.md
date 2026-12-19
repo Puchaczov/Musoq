@@ -9,7 +9,7 @@
 6. **Build Execution IR**: `PhysicalToExecutionPlanBuilder` lowers physical strategies into explicit executable operations and metadata
 7. **Render C#**: `Musoq.Targets.CSharpClr` owns `CSharpRenderer` and `ExecutionCSharpRenderer`, which emit Roslyn syntax from Execution IR
 8. **Compile**: `TurnQueryIntoRunnableCode` compiles the generated C# into an in-memory assembly
-9. **Execute**: `CompiledQuery.Run()` executes against data sources from schema providers and returns table results
+9. **Execute** by enumerating the single-pass rows returned by `CompiledQuery.Run()` or `CompiledQuery.RunAsync()`. The selected operators determine when the first row is available.
 
 ### Current Pipeline
 
@@ -34,7 +34,8 @@ SQL text
   -> Roslyn CompilationUnitSyntax
   -> CSharpCompilation
   -> in-memory assembly
-  -> CompiledQuery.Run()
+  -> CompiledQuery.Run() or RunAsync()
+  -> single-pass row enumeration
 ```
 
 ### IR Planner Concepts

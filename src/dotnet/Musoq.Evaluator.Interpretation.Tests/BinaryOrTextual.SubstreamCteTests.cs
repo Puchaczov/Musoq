@@ -39,7 +39,7 @@ public partial class BinaryOrTextualSubstreamTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(
             result,
             ("Prefix", typeof(byte)),

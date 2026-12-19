@@ -175,7 +175,7 @@ public sealed class CsvFileSourceStreamingTests : CsvExampleTestBase
 
         var compiled = Compile(query);
         compiled.DataSourceProgress += (_, args) => progress.Add(args);
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(35, table.Count);
         CollectionAssert.AreEqual(

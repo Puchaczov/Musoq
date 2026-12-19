@@ -29,7 +29,7 @@ public sealed partial class LibraryExecutionConcurrencyQueryTests
         );
         var execution = TestWatchdog.StartWorker(() =>
         {
-            using var result = compiled.Run(probe.CancellationToken);
+            using var result = compiled.RunTable(probe.CancellationToken);
             _ = result.ToArray();
         });
         async Task ObserveCancellation() => await Assert.ThrowsAsync<OperationCanceledException>(() => execution);

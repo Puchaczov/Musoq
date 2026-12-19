@@ -32,7 +32,7 @@ public class HashJoinIntegrationTests : MultiSchemaTestBase
 
         var vm = CreateAndRunVirtualMachine(query, first, second, new CompilationOptions(useHashJoin: true));
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
 
@@ -62,7 +62,7 @@ public class HashJoinIntegrationTests : MultiSchemaTestBase
 
         var vm = CreateAndRunVirtualMachine(query, first, second, new CompilationOptions(useHashJoin: true));
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
 
@@ -92,7 +92,7 @@ public class HashJoinIntegrationTests : MultiSchemaTestBase
 
         var vm = CreateAndRunVirtualMachine(query, first, second, new CompilationOptions(useHashJoin: false));
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("1", table[0].ReadValue(0));

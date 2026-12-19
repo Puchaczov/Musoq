@@ -20,7 +20,7 @@ public sealed class ScalarReuseEndToEndTests
         LoopInvariantSampleCounters.Reset();
 
         using var query = Compile(StableProjection, new CompilationOptions());
-        using var table = query.Run();
+        using var table = query.RunTable();
 
         Assert.AreEqual(24, table.Count);
         Assert.AreEqual(2, LoopInvariantSampleCounters.OuterStableValueReads);
@@ -34,7 +34,7 @@ public sealed class ScalarReuseEndToEndTests
         LoopInvariantSampleCounters.Reset();
 
         using var query = Compile(StableProjection, new CompilationOptions().WithLoopInvariantCodeMotion(false));
-        using var table = query.Run();
+        using var table = query.RunTable();
 
         Assert.AreEqual(24, table.Count);
         Assert.AreEqual(6, LoopInvariantSampleCounters.OuterStableValueReads);
@@ -50,7 +50,7 @@ public sealed class ScalarReuseEndToEndTests
         const string queryText =
             "select a.VolatileValue, a.VolatileValue, a.VolatileOf(c.Value) as first, a.VolatileOf(c.Value) as second from #licm.outers() a cross apply a.Middles b cross apply b.Leaves c";
         using var query = Compile(queryText, new CompilationOptions());
-        using var table = query.Run();
+        using var table = query.RunTable();
 
         Assert.AreEqual(24, table.Count);
         Assert.AreEqual(6, LoopInvariantSampleCounters.OuterVolatileValueReads);
@@ -64,7 +64,7 @@ public sealed class ScalarReuseEndToEndTests
 
         var sample = EvaluatorSampleFixtures.GetByFileName("Q250_LoopInvariantStableAndVolatileFunctions.cs");
         using var query = Compile(sample.Query, sample.CompilationOptions);
-        using var table = query.Run();
+        using var table = query.RunTable();
 
         Assert.AreEqual(6, table.Count);
         Assert.AreEqual(2, LoopInvariantSampleCounters.StableOfCalls);
@@ -79,7 +79,7 @@ public sealed class ScalarReuseEndToEndTests
 
         var sample = EvaluatorSampleFixtures.GetByFileName("Q251_LoopInvariantEmptyApply.cs");
         using var query = Compile(sample.Query, sample.CompilationOptions);
-        using var table = query.Run();
+        using var table = query.RunTable();
 
         Assert.AreEqual(0, table.Count);
         Assert.AreEqual(2, LoopInvariantSampleCounters.OuterStableValueReads);

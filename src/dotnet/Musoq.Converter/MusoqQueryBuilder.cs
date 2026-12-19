@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using Musoq.Evaluator;
+using Musoq.Runtime;
 using Musoq.Schema.Optimization;
 
 namespace Musoq.Converter;
@@ -137,15 +138,22 @@ public sealed class MusoqQueryBuilder
         );
     }
 
-    public IEnumerable<TOut> CompileAndRun<TOut>()
+    public IQueryResult<TOut> CompileAndRun<TOut>()
     {
         return CompileAndRun<TOut>(CancellationToken.None);
     }
 
-    public IEnumerable<TOut> CompileAndRun<TOut>(CancellationToken token)
+    public IQueryResult<TOut> CompileAndRun<TOut>(CancellationToken token)
     {
         var sourceBinding = CreateSourceBinding();
         return Compile<TOut>(token).Run(token, sourceBinding.SnapshotDefaultRows(_defaultRows.Values));
+    }
+
+    /// <summary>Compiles synchronously and returns a single asynchronous row stream.</summary>
+    public IAsyncQueryResult<TOut> CompileAndRunAsync<TOut>(CancellationToken token = default)
+    {
+        var sourceBinding = CreateSourceBinding();
+        return Compile<TOut>(token).RunAsync(token, sourceBinding.SnapshotDefaultRows(_defaultRows.Values));
     }
 
     private InMemorySourceBinding CreateSourceBinding()

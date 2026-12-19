@@ -22,7 +22,7 @@ public partial class DescStatementTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
         Assert.IsGreaterThan(0, table.Count, "Should return at least one method");
@@ -39,7 +39,7 @@ public partial class DescStatementTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
         Assert.AreEqual(1, table.Count, "Should return exactly one method name");
@@ -54,7 +54,7 @@ public partial class DescStatementTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Columns.Count(), "Should have 3 columns: Name, Index, Type");
         Assert.AreEqual("Name", table.Columns.ElementAt(0).ColumnName);
@@ -78,7 +78,7 @@ public partial class DescStatementTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsTrue(
             table.Any(row => (string)row.ReadValue(0) == "Name" && ((string)row.ReadValue(2)).Contains("String")),
@@ -111,7 +111,7 @@ public partial class DescStatementTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         var expected = new BasicEntityTable()
             .Columns.Select(column => (column.ColumnName, column.ColumnIndex))
@@ -143,7 +143,7 @@ public partial class DescStatementTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [entity] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         var columnNames = table.Select(row => (string)row.ReadValue(0)).ToList();
 
@@ -167,7 +167,7 @@ public partial class DescStatementTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         var nullableValueRow = table.FirstOrDefault(row => (string)row.ReadValue(0) == "NullableValue");
         Assert.IsNotNull(nullableValueRow, "Should have NullableValue column");
@@ -187,7 +187,7 @@ public partial class DescStatementTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsGreaterThan(0, table.Count, "Should return columns even with semicolon");
     }
@@ -204,7 +204,7 @@ public partial class DescStatementTests : BasicEntityTestBase
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsGreaterThan(0, table.Count, "Should return methods");
         Assert.AreEqual(1, table.Columns.Count(), "Should have 1 column");
@@ -218,7 +218,7 @@ public partial class DescStatementTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsGreaterThan(0, table.Count, "Should return schema even with empty source");
         Assert.AreEqual(3, table.Columns.Count(), "Should have Name, Index, and Type columns");
@@ -232,7 +232,7 @@ public partial class DescStatementTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(typeof(string), table.Columns.ElementAt(0).ColumnType, "Name column should be string");
         Assert.AreEqual(typeof(int), table.Columns.ElementAt(1).ColumnType, "Index column should be int");
@@ -247,7 +247,7 @@ public partial class DescStatementTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         var arrayRow = table.FirstOrDefault(row => (string)row.ReadValue(0) == "Array");
         if (arrayRow != null)
@@ -268,7 +268,7 @@ public partial class DescStatementTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         var selfRow = table.FirstOrDefault(row => (string)row.ReadValue(0) == "Self");
         Assert.IsNotNull(selfRow, "Should have Self column");
@@ -285,7 +285,7 @@ public partial class DescStatementTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         var dictRow = table.FirstOrDefault(row => (string)row.ReadValue(0) == "Dictionary");
         if (dictRow != null)
@@ -307,7 +307,7 @@ public partial class DescStatementTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsGreaterThan(0, table.Count, "DESC keyword should be case insensitive");
     }
@@ -343,7 +343,7 @@ public partial class DescStatementTests : BasicEntityTestBase
         );
 
         var vm = InstanceCreator.CompileForExecution(query, Guid.NewGuid().ToString(), schemaProvider, LoggerResolver);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count(), "Should have exactly 1 column");
         Assert.AreEqual(2, table.Count, "Should return exactly 2 methods");
@@ -379,7 +379,7 @@ public partial class DescStatementTests : BasicEntityTestBase
         );
 
         var vm = InstanceCreator.CompileForExecution(query, Guid.NewGuid().ToString(), schemaProvider, LoggerResolver);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(4, table.Columns.Count(), "Should have exactly 4 column");
         Assert.AreEqual(2, table.Count, "Should return exactly 2 method overloads");
@@ -428,7 +428,7 @@ public partial class DescStatementTests : BasicEntityTestBase
         );
 
         var vm = InstanceCreator.CompileForExecution(query, Guid.NewGuid().ToString(), schemaProvider, LoggerResolver);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Columns.Count(), "Should have 3 columns: Name, Index, Type");
         Assert.AreEqual("Name", table.Columns.ElementAt(0).ColumnName);

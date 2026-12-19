@@ -40,7 +40,7 @@ public sealed partial class ExecutionCSharpRenderer
                 SyntaxFactory.MemberAccessExpression(
                     SyntaxKind.SimpleMemberAccessExpression,
                     SyntaxFactory.IdentifierName(nameof(EvaluationHelper)),
-                    SyntaxFactory.IdentifierName(nameof(EvaluationHelper.ToDistinctTable))
+                    SyntaxFactory.IdentifierName(nameof(EvaluationHelper.DistinctRows))
                 )
             )
             .WithArgumentList(CreateArgumentList(SyntaxFactory.IdentifierName(distinct.Source.Name)));
@@ -135,7 +135,7 @@ public sealed partial class ExecutionCSharpRenderer
         var statements = new List<StatementSyntax>
         {
             SyntaxFactory.ParseStatement(
-                $"var {sourceRowsVariableName} = new List<{rowShape.TypeName}>({topOffset.Source.Name}.Rows.Count);"
+                $"var {sourceRowsVariableName} = new List<{rowShape.TypeName}>({topOffset.Source.Name}.Count);"
             ),
             SyntaxFactory.ForEachStatement(
                 SyntaxFactory.IdentifierName(rowShape.TypeName),
@@ -182,15 +182,7 @@ public sealed partial class ExecutionCSharpRenderer
     {
         var statements = new List<StatementSyntax>();
 
-        statements.AddRange(
-            CreateDerivedTableStatements(
-                topOffset.Target,
-                topOffset.Source,
-                topOffset.CapacityHint,
-                topOffset.ColumnMetadata,
-                context
-            )
-        );
+        statements.AddRange(CreateDerivedTableStatements(topOffset.Target, topOffset.CapacityHint, context));
         statements.Add(CreateAppendBoundedTopOffsetRowsStatement(topOffset));
         statements.AddRange(
             topOffset.RenumberFieldIndexes.Select(index => CreateRenumberRowsStatement(topOffset.Target.Name, index))

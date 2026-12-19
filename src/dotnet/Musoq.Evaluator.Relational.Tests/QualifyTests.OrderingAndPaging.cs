@@ -12,7 +12,7 @@ public partial class QualifyTests
     {
         var sql = "select distinct o.K as X from values {(K:1),(K:1),(K:2),(K:null),(K:null)} o " + clause;
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1], [null]);
     }
 
@@ -38,7 +38,7 @@ public partial class QualifyTests
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("rn", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Charlie", 3L], ["Bob", 2L]);

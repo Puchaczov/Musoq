@@ -55,7 +55,7 @@ public sealed class CompiledQueryClassRendererTests : IDisposable
         StringAssert.Contains(code, "using Musoq.Runtime.Tables;");
         StringAssert.Contains(
             code,
-            "public sealed class CompiledQuery : BaseOperations, ITableRunnable, IQueryProgressSource, IParameterizedRunnable"
+            "public sealed class CompiledQuery : BaseOperations, IRowRunnable, IQueryProgressSource, IParameterizedRunnable"
         );
         Assert.IsFalse(code.Contains("_tableResults", StringComparison.Ordinal));
         StringAssert.Contains(
@@ -69,31 +69,25 @@ public sealed class CompiledQueryClassRendererTests : IDisposable
         );
         StringAssert.Contains(code, "public event QueryPhaseEventHandler PhaseChanged;");
         StringAssert.Contains(code, "public event DataSourceEventHandler DataSourceProgress;");
-        StringAssert.Contains(code, "public Table Run(CancellationToken token)");
+        StringAssert.Contains(code, "public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)");
         StringAssert.Contains(
             code,
-            "return ComputeTable_ab_0(Provider, SourceRuntimeSettingsBySourceContextId, SourceExecutionPlans, Logger, token);"
+            "=> ComputeTable_ab_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext.CancellationToken);"
         );
-        StringAssert.Contains(code, "private Table ComputeTable_ab_0(");
+        StringAssert.Contains(code, "private IQueryResult<Row> ComputeTable_ab_0(");
         StringAssert.Contains(code, "throw new NotImplementedException();");
     }
 
     [TestMethod]
-    public void WhenContextualExecutionIsEnabled_ShouldEmitPerRunContract()
+    public void WhenRenderingTheDescriptionShell_ShouldEmitPerRunContract()
     {
-        var context = new RenderContext(
-            _generator,
-            new RenderContextOptions(AssemblyName: "Query.Compiled_Test", EnableContextualExecution: true)
-        );
+        var context = new RenderContext(_generator, new RenderContextOptions(AssemblyName: "Query.Compiled_Test"));
         var renderer = new CompiledQueryClassRenderer(context);
 
         var code = Normalize(renderer.Render("ab"));
 
-        StringAssert.Contains(
-            code,
-            "ITableRunnable, IContextTableRunnable, IQueryProgressSource, IParameterizedRunnable"
-        );
-        StringAssert.Contains(code, "public Table Run(QueryRunContext queryContext)");
+        StringAssert.Contains(code, "IRowRunnable, IQueryProgressSource, IParameterizedRunnable");
+        StringAssert.Contains(code, "public IQueryResult<Row> Describe(QueryRunContext queryContext)");
     }
 
     [TestMethod]
@@ -112,9 +106,9 @@ public sealed class CompiledQueryClassRendererTests : IDisposable
             code,
             "public ISchemaProvider Provider",
             "public event QueryPhaseEventHandler PhaseChanged",
-            "public Table Run(CancellationToken token)",
+            "public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)",
             "protected void ProtectedHook()",
-            "private Table ComputeTable_ab_0(",
+            "private IQueryResult<Row> ComputeTable_ab_0(",
             "private static void StaticHelper()",
             "private sealed class Nested"
         );
@@ -229,9 +223,9 @@ public sealed class CompiledQueryClassRendererTests : IDisposable
 
         StringAssert.Contains(
             code,
-            "return ComputeTable_scope_7(Provider, SourceRuntimeSettingsBySourceContextId, SourceExecutionPlans, Logger, token);"
+            "=> ComputeTable_scope_7(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext.CancellationToken);"
         );
-        StringAssert.Contains(code, "private Table ComputeTable_scope_7(");
+        StringAssert.Contains(code, "private IQueryResult<Row> ComputeTable_scope_7(");
         Assert.IsFalse(code.Contains("ComputeTable_ab_0", StringComparison.Ordinal));
     }
 
@@ -251,7 +245,7 @@ public sealed class CompiledQueryClassRendererTests : IDisposable
         var result = renderer.Render("ab");
         var code = Normalize(result);
 
-        Assert.AreEqual(1, CountOccurrences(code, "private Table ComputeTable_existing_2("));
+        Assert.AreEqual(1, CountOccurrences(code, "private IQueryResult<Row> ComputeTable_existing_2("));
         StringAssert.Contains(code, "throw new InvalidOperationException();");
     }
 

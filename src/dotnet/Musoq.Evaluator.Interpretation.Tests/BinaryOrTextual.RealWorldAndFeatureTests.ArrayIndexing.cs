@@ -64,7 +64,7 @@ public partial class BinaryOrTextualRealWorldAndFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count);
         var names = table.Select(r => (string)r.ReadValue(0)).OrderBy(n => n).ToList();
@@ -114,7 +114,7 @@ public partial class BinaryOrTextualRealWorldAndFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)0x7F, table[0].ReadValue(0));

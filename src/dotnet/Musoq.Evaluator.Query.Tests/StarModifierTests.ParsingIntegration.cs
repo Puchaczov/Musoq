@@ -36,7 +36,7 @@ public partial class StarModifierTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         var columnNames = table.Columns.Select(c => c.ColumnName).ToList();
@@ -68,7 +68,7 @@ public partial class StarModifierTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         var columnNames = table.Columns.Select(c => c.ColumnName).ToList();
@@ -97,7 +97,7 @@ public partial class StarModifierTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         var columnNames = table.Columns.Select(c => c.ColumnName).ToList();
@@ -149,7 +149,7 @@ public partial class StarModifierTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         var columnNames = table.Columns.Select(c => c.ColumnName).ToList();
@@ -181,7 +181,7 @@ public partial class StarModifierTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         var uk = table.Single(r => (string)r.ReadValues()[0] == "UK");

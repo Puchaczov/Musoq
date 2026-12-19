@@ -175,10 +175,12 @@ public sealed class ResidualArchitectureCharacterizationTests
             [],
             new ExecutionBlock([
                 new ExecutionCreateTable(
-                    new ExecutionVariable("results", typeof(Table)),
+                    new ExecutionVariable("results", typeof(System.Collections.Generic.List<Musoq.Runtime.Tables.Row>)),
                     new GeneratedRowShape("ResultRow", [])
                 ),
-                new ExecutionReturnTable(new ExecutionVariable("results", typeof(Table))),
+                new ExecutionReturnTable(
+                    new ExecutionVariable("results", typeof(System.Collections.Generic.List<Musoq.Runtime.Tables.Row>))
+                ),
             ])
         );
 
@@ -208,17 +210,16 @@ public sealed class ResidualArchitectureCharacterizationTests
     }
 
     [TestMethod]
-    public async Task CompiledQuery_ShouldCurrentlySerializeRunsThroughOneGate()
+    public void CompiledQuery_ShouldGiveEachInvocationAnIndependentSingleUseReader()
     {
-        using var contention = new global::Musoq.Tests.Common.SynchronousContention();
-        var runnable = new ConcurrencyCharacterizationRunnable(contention);
-        using var query = new CompiledQuery(runnable) { SynchronousAdmissionWait = contention.WaitForAdmission };
-        _ = await contention.RunAsync(() =>
-        {
-            using var table = query.Run();
-            return table.Count;
-        });
-        Assert.AreEqual(1, runnable.MaximumConcurrentRuns);
+        using var query = new CompiledQuery(new CharacterizationRunnable());
+        var first = query.Run();
+        var second = query.Run();
+        Assert.AreNotSame(first, second);
+        using var reader = first.GetEnumerator();
+        Assert.ThrowsExactly<InvalidOperationException>(() => first.GetEnumerator());
+        Assert.IsFalse(reader.MoveNext());
+        Assert.IsFalse(second.Any());
     }
 
     [TestMethod]
@@ -266,7 +267,7 @@ public sealed class ResidualArchitectureCharacterizationTests
         Assert.IsTrue(source.Contains("AssemblyLoadContext", StringComparison.Ordinal));
     }
 
-    private class CharacterizationRunnable : ITableRunnable
+    private class CharacterizationRunnable : IRowRunnable
     {
         public ISchemaProvider Provider { get; set; } = new ThrowingSchemaProvider();
 
@@ -299,37 +300,9 @@ public sealed class ResidualArchitectureCharacterizationTests
             remove { }
         }
 
-        public virtual Table Run(CancellationToken token) => new("empty", []);
-    }
+        public ResultColumns ResultColumns { get; } = new();
 
-    private sealed class ConcurrencyCharacterizationRunnable(
-        global::Musoq.Tests.Common.SynchronousContention contention
-    ) : CharacterizationRunnable
-    {
-        private int _activeRuns;
-
-        public override Table Run(CancellationToken token)
-        {
-            var active = Interlocked.Increment(ref _activeRuns);
-            while (true)
-            {
-                var current = Volatile.Read(ref _maximumConcurrentRuns);
-                if (
-                    active <= current
-                    || Interlocked.CompareExchange(ref _maximumConcurrentRuns, active, current) == current
-                )
-                {
-                    break;
-                }
-            }
-            contention.HoldOwner();
-            Interlocked.Decrement(ref _activeRuns);
-            return new Table("empty", []);
-        }
-
-        private int _maximumConcurrentRuns;
-
-        public int MaximumConcurrentRuns => Volatile.Read(ref _maximumConcurrentRuns);
+        public IEnumerable<IReadOnlyRow> Stream(QueryRunContext context) => [];
     }
 
     private sealed class ThrowingSchemaProvider : ISchemaProvider

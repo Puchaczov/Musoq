@@ -70,6 +70,23 @@ public sealed class BasicQueryWorkloadTests
                 options
             );
             CollectionAssert.AreEquivalent(expected, typed.Run().ToArray());
+
+            var streaming = new BasicStreamingBenchmark();
+            streaming.Prepare(scenario, Count);
+            try
+            {
+                var rows = streaming.ReadRows();
+                CollectionAssert.AreEqual(new[] { "Id", "Name" }, rows.Columns.Select(c => c.ColumnName).ToArray());
+                CollectionAssert.AreEqual(
+                    expected,
+                    rows.Select(row => new ProjectionOutput(row.GetValue<int>(0), row.GetValue<string>(1))).ToArray()
+                );
+                Assert.AreEqual(expected.LongLength, streaming.Execute());
+            }
+            finally
+            {
+                streaming.Cleanup();
+            }
         }
     }
 }

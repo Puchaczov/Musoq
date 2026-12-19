@@ -86,7 +86,7 @@ ExecutionPlan [compiled]
       AppendShape [result <- ResultShape0(Name: gougbq.Name)]
     PhaseBoundary [End:right]
     SortOwnedBuffer [result by Label DESC, stable sequence __musoqSequence]
-    ReturnDeferredTable [resultSorted: ResultShape0 from owned buffer result]
+    ReturnRows [resultSorted: ResultShape0 from owned buffer result]
 */
 
 // === Generated C# ===
@@ -107,7 +107,7 @@ namespace GeneratedSample_Q292_SpecCoreSetBranchLocalSlice
     using Musoq.Schema.DataSources;
     using System.Linq;
 
-    public sealed class CompiledQuery : BaseOperations, ITableRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable
+    public sealed class CompiledQuery : BaseOperations, IRowRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable
     {
         private static readonly Column[] __columns_compiled_cte0_1 = new Column[]
         {
@@ -122,6 +122,7 @@ namespace GeneratedSample_Q292_SpecCoreSetBranchLocalSlice
         public IReadOnlyList<ScriptParameterContract> ParameterContracts { get; } = Array.Empty<ScriptParameterContract>();
         public IReadOnlyList<ScriptParameterDefinition> ParameterDefinitions { get; } = Array.Empty<ScriptParameterDefinition>();
         public ISchemaProvider Provider { get; set; }
+        public ResultColumns ResultColumns { get; } = new ResultColumns(__columns_compiled_result_2);
         public IReadOnlyDictionary<string, SourceExecutionPlan> SourceExecutionPlans { get; set; }
         public IReadOnlyDictionary<string, IReadOnlyList<SourceRuntimeSettingDescription>> SourceRuntimeSettingDescriptionsBySourceContextId { get; set; }
         public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> SourceRuntimeSettingsBySourceContextId { get; set; }
@@ -130,33 +131,35 @@ namespace GeneratedSample_Q292_SpecCoreSetBranchLocalSlice
         public event DataSourceEventHandler DataSourceProgress;
         public event QueryPhaseEventHandler PhaseChanged;
         public event QueryProgressEventHandler QueryProgress;
-        public Table Run(CancellationToken token)
+        public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return QueryRows.DeferredTable<ResultShape0>("resultSorted", __columns_compiled_result_2, (queryToken) => ComputeRows_compiled_0(Provider, SourceRuntimeSettingsBySourceContextId, SourceExecutionPlans, Logger, queryToken), token);
+            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
         }
 
-        private IEnumerable<ResultShape0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, CancellationToken token)
+        private IEnumerable<ResultShape0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token))
+            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
             {
                 yield return __musoqShapeRow;
             }
         }
 
-        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, CancellationToken token)
+        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
         {
-            QueryProgressEventHandler OnQueryProgress = QueryProgress;
-            var __musoqProgressContext = OnQueryProgress == null ? null : new QueryRunContext(token, queryProgress: OnQueryProgress, sender: this, queryId: "compiled");
-            Action<string, QueryPhase> OnPhaseChanged = this.OnPhaseChanged;
+            var token = queryContext.CancellationToken;
+            var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
+            Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
+            DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
+            QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var _tableResults = new Musoq.Runtime.Tables.Table[1];
-                var __musoqExecutionState = ExecutionState.Capture(TypedParameters);
+                var _tableResults = new List<Musoq.Runtime.Tables.Row>[1];
+                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
                 ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 OnPhaseChanged("compiled:cte0", QueryPhase.Begin);
-                Musoq.Runtime.Tables.Table cte0 = null!;
+                List<Musoq.Runtime.Tables.Row> cte0 = null!;
                 try
                 {
                     OnPhaseChanged("compiled", QueryPhase.Select);
@@ -164,7 +167,7 @@ namespace GeneratedSample_Q292_SpecCoreSetBranchLocalSlice
                     var __cte0_ko3ikoSchema = provider.GetSchema("#A");
                     var cte0_ko3ikoRowsSource = SourceInvocation<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>.Open(__cte0_ko3ikoSchema, "entities", new SourceExecutionContext("ko3iko:1", sourceExecutionPlans["ko3iko:1"], token, __schemaColumns_compiled_ko3iko_0, sourceRuntimeSettingsBySourceContextId["ko3iko:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["ko3iko:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
                     var cte0_ko3ikoRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>(cte0_ko3ikoRowsSource.Chunks, __musoqProgressContext, "ko3iko:1") : cte0_ko3ikoRowsSource.Chunks;
-                    cte0 = new Table("cte0", __columns_compiled_cte0_1);
+                    cte0 = new List<Row>();
                     OnPhaseChanged("compiled:cte0", QueryPhase.Select);
                     foreach (var ko3ikoChunk in cte0_ko3ikoRows)
                     {
@@ -181,7 +184,7 @@ namespace GeneratedSample_Q292_SpecCoreSetBranchLocalSlice
                                     }
 
                                     var ko3iko = ko3ikoChunkViewArray[ko3ikoChunkViewOffset + ko3ikoIndex];
-                                    cte0.AddDirect(new Cte0Row0(ko3iko.Name));
+                                    cte0.Add(new Cte0Row0(ko3iko.Name));
                                 }
 
                                 continue;
@@ -198,7 +201,7 @@ namespace GeneratedSample_Q292_SpecCoreSetBranchLocalSlice
                                     }
 
                                     var ko3iko = ko3ikoChunkViewList[ko3ikoChunkViewOffset + ko3ikoIndex];
-                                    cte0.AddDirect(new Cte0Row0(ko3iko.Name));
+                                    cte0.Add(new Cte0Row0(ko3iko.Name));
                                 }
 
                                 continue;
@@ -213,16 +216,16 @@ namespace GeneratedSample_Q292_SpecCoreSetBranchLocalSlice
                             }
 
                             var ko3iko = ko3ikoChunk[ko3ikoIndex];
-                            cte0.AddDirect(new Cte0Row0(ko3iko.Name));
+                            cte0.Add(new Cte0Row0(ko3iko.Name));
                         }
                     }
 
-                    var cte0TopNRows = EvaluationHelper.CastGeneratedRows<Cte0Row0>(cte0.Rows).OrderBy((row) => row, Cte0Row0OrderBy_0AComparer.Instance).Take(1);
-                    var cte0TopN = new Table("cte0TopN", __columns_compiled_cte0_1);
+                    var cte0TopNRows = EvaluationHelper.CastGeneratedRows<Cte0Row0>(cte0).OrderBy((row) => row, Cte0Row0OrderBy_0AComparer.Instance).Take(1);
+                    var cte0TopN = new List<Row>();
                     cte0TopN.EnsureCapacity(Math.Min(cte0.Count, 1));
                     foreach (var copiedRow in cte0TopNRows)
                     {
-                        cte0TopN.AddDirect(copiedRow);
+                        cte0TopN.Add(copiedRow);
                     }
 
                     _tableResults[0] = cte0TopN;
@@ -235,7 +238,7 @@ namespace GeneratedSample_Q292_SpecCoreSetBranchLocalSlice
                 var result = new List<ResultShape0>();
                 OnPhaseChanged("compiled:left", QueryPhase.Begin);
                 OnPhaseChanged("compiled:left", QueryPhase.From);
-                var __storedTable0Rows = EvaluationHelper.CastGeneratedRows<Cte0Row0>(_tableResults[0].Rows);
+                var __storedTable0Rows = EvaluationHelper.CastGeneratedRows<Cte0Row0>(_tableResults[0]);
                 for (int __storedTable0Index = 0; __storedTable0Index < __storedTable0Rows.Count; ++__storedTable0Index)
                 {
                     if ((__storedTable0Index & 1023) == 0)

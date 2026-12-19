@@ -35,7 +35,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
         ];
         sources["#B"] = [new BasicEntity { Id = 2, NullableValue = 2 }, new BasicEntity { Id = 3 }];
         using var compiled = CreateAndRunVirtualMachine(query, sources);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)), ("Matched", typeof(bool?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, first], [2, second], [4, last]);
@@ -56,7 +56,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
         ];
 
         using var compiled = CreateAndRunVirtualMachine(query, sources);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, "first"], [2, "first"], [4, null]);
     }
@@ -69,7 +69,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
         using var compiled = CreateAndRunVirtualMachine(query, Sources());
 
         var exception = Assert.Throws<QueryExecutionException>(() =>
-            _ = compiled.Run(TestContext.CancellationToken).Count
+            _ = compiled.RunTable(TestContext.CancellationToken).Count
         );
 
         AssertRuntimeError(exception, DiagnosticCode.MQ7016_ScalarSubqueryCardinalityViolation);
@@ -83,7 +83,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
             + "where j.Id > i.Id order by j.Id take 1) from #B.entities() i "
             + "where i.Id > o.Id order by i.Id take 1) as Value from #A.entities() o order by o.Id";
         using var compiled = CreateAndRunVirtualMachine(query, Sources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 6], [2, null], [4, null]);
     }
@@ -95,7 +95,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
             "select o.Id, (select c.Id + o.Id from (select i.Id from #B.entities() i) c where c.Id > o.Id order by c.Id take 1) as Value "
             + "from #A.entities() o order by o.Id";
         using var compiled = CreateAndRunVirtualMachine(query, Sources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 3], [2, 5], [4, null]);
     }
@@ -108,7 +108,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
             + "select o.Id, (select c.Id + o.Id from candidates c where c.Id > o.Id order by c.Id take 1) as Value "
             + "from #A.entities() o order by o.Id";
         using var compiled = CreateAndRunVirtualMachine(query, Sources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 3], [2, 5], [4, null]);
     }
@@ -122,7 +122,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
         var sources = Sources();
         sources["#B"] = [new BasicEntity { Id = 2 }, new BasicEntity { Id = 2 }, new BasicEntity { Id = 3 }];
         using var compiled = CreateAndRunVirtualMachine(query, sources);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 4], [2, null], [4, null]);
     }
@@ -134,7 +134,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
             "select o.Id, (select i.Id + o.Id from #B.entities() i where i.Id > o.Id order by i.Id take 1) as Value "
             + "from #A.entities() o order by o.Id";
         using var compiled = CreateAndRunVirtualMachine(query, Sources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)), ("Value", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 3], [2, 5], [4, null]);
@@ -147,7 +147,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
             "select o.Id, exists(select i.Id from #B.entities() i where i.Id = o.Id or i.Id > o.Id + 1) as Matched "
             + "from #A.entities() o order by o.Id";
         using var compiled = CreateAndRunVirtualMachine(query, Sources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, true], [2, true], [4, false]);
     }
@@ -162,7 +162,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
         var sources = Sources();
         sources["#B"] = [new BasicEntity("7") { Id = 2 }, new BasicEntity("bad") { Id = 3 }];
         using var compiled = CreateAndRunVirtualMachine(query, sources);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 7], [2, 0], [4, 0]);
     }
@@ -177,7 +177,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
         var sources = Sources();
         sources["#B"] = [new BasicEntity("7") { Id = 2 }, new BasicEntity("bad") { Id = 3 }];
         using var compiled = CreateAndRunVirtualMachine(query, sources);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 7], [2, 0], [4, 0]);
     }
@@ -191,7 +191,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
             + "(select d.Id + o.Id from (select j.Id from #B.entities() j) d where d.Id > o.Id order by d.Id desc take 1) as LastValue "
             + "from #A.entities() o order by o.Id";
         using var compiled = CreateAndRunVirtualMachine(query, Sources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 3, 4], [2, 5, 5], [4, null, null]);
     }
@@ -207,7 +207,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
             + page
             + ") as Selected from values {(K:1),(K:1),(K:2),(K:3)} o";
         using var compiled = CreateAndRunVirtualMachine(query, Sources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
@@ -231,7 +231,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
             + page
             + ") as Selected from values {(K:1),(K:1),(K:2),(K:3)} o";
         using var compiled = CreateAndRunVirtualMachine(query, Sources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
@@ -255,7 +255,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
             + inner
             + ")) as Hit from values {(K:1),(K:2),(K:2),(K:4),(K:null)} o";
         using var compiled = CreateAndRunVirtualMachine(query, Sources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
@@ -285,7 +285,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
             + filter
             + ")) as H from values {(K:1),(K:2),(K:2),(K:4),(K:null)} o";
         using var compiled = CreateAndRunVirtualMachine(query, Sources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
@@ -310,7 +310,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
             + inner
             + ")) as H from values {(K:1),(K:2),(K:2),(K:4),(K:null)} o";
         using var compiled = CreateAndRunVirtualMachine(query, Sources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
@@ -329,7 +329,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
             "let offset: int = 10; select o.Id, (select i.Id + o.Id + $offset from #B.entities() i "
             + "where i.Id > o.Id order by i.Id take 1) as Value from #A.entities() o order by o.Id";
         using var compiled = CreateAndRunVirtualMachine(query, Sources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 13], [2, 15], [4, null]);
     }
@@ -341,7 +341,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
             "select o.OuterId, (select i.Id + OuterId from #B.entities() i where i.Id > OuterId "
             + "order by i.Id take 1) as Value from (select a.Id as OuterId from #A.entities() a) o order by o.OuterId";
         using var compiled = CreateAndRunVirtualMachine(query, Sources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 3], [2, 5], [4, null]);
     }
@@ -353,7 +353,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
             "select o.Id, (select Id from #B.entities() i where i.Id > o.Id "
             + "order by i.Id take 1) as Value from #A.entities() o order by o.Id";
         using var compiled = CreateAndRunVirtualMachine(query, Sources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 2], [2, 3], [4, null]);
     }
@@ -366,7 +366,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
             + "on b.Id = (select i.Id + o.Id - b.Id from #B.entities() i where i.Id >= b.Id order by i.Id take 1) "
             + "order by o.Id, b.Id";
         using var compiled = CreateAndRunVirtualMachine(query, Sources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [2, 2]);
     }
@@ -380,7 +380,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
             + "order by c.Id take 1) from #B.entities() i where i.Id > o.Id order by i.Id take 1) as Value "
             + "from #A.entities() o order by o.Id";
         using var compiled = CreateAndRunVirtualMachine(query, Sources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 6], [2, null], [4, null]);
     }
@@ -394,7 +394,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
         var sources = Sources();
         sources["#B"] = [new BasicEntity("bad") { Id = 2 }, new BasicEntity("bad") { Id = 3 }];
         using var compiled = CreateAndRunVirtualMachine(query, sources);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, true], [2, true], [4, false]);
     }
@@ -418,7 +418,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
             from values { (K: 1) } a
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [1L]);
     }
@@ -431,7 +431,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
             from values { (K: 1) } a
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [7]);
     }
@@ -445,7 +445,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
             ) then 1 else 0 end as S from values { (K: 1) } v
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [1]);
     }
@@ -458,7 +458,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
             + "where i.Id > o.Id or i.Id = o.Id + 100)) over (order by o.Id rows between current row and current row) as Value "
             + "from #A.entities() o order by o.Id";
         using var compiled = CreateAndRunVirtualMachine(query, Sources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 2L], [2, 1L], [4, 0L]);
     }
@@ -470,7 +470,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
             "select o.Id, Count(o.Id) as Total from #A.entities() o group by o.Id "
             + "having exists(select i.Id from #B.entities() i where i.Id = o.Id + 1 or i.Id > o.Id + 1) order by o.Id";
         using var compiled = CreateAndRunVirtualMachine(query, Sources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 1L], [2, 1L]);
     }
@@ -482,7 +482,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
             "select o.Id, RowNumber() over (order by o.Id) as RowId from #A.entities() o "
             + "qualify RowId = 1 or exists(select i.Id from #B.entities() i where i.Id > o.Id + 1 or i.Id = o.Id + 1) order by o.Id";
         using var compiled = CreateAndRunVirtualMachine(query, Sources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 1L], [2, 2L]);
     }
@@ -503,7 +503,7 @@ public sealed class CorrelatedSubqueryFallbackTests : BasicEntityTestBase
         sources["#B"] = innerRows;
         using var compiled = CreateAndRunVirtualMachine(query, sources);
         innerRows.ThrowOnRead = true;
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, false], [2, false], [4, false]);
     }

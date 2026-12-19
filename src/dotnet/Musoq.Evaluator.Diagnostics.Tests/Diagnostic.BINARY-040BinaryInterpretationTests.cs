@@ -74,7 +74,7 @@ public sealed class DiagnosticBinary040BinaryInterpretationTests : BinaryOrTextu
                 LoggerResolver,
                 TestCompilationOptions
             )
-            .Run(CancellationToken.None);
+            .RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)0xA5, table[0].ReadValue(0));
@@ -154,7 +154,7 @@ public sealed class DiagnosticBinary040BinaryInterpretationTests : BinaryOrTextu
                 LoggerResolver,
                 TestCompilationOptions
             )
-            .Run(CancellationToken.None);
+            .RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)3, table[0].ReadValue(0));
@@ -198,7 +198,7 @@ public sealed class DiagnosticBinary040BinaryInterpretationTests : BinaryOrTextu
                 LoggerResolver,
                 TestCompilationOptions
             )
-            .Run(CancellationToken.None);
+            .RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.IsEmpty((byte[])table[0].ReadValue(0));

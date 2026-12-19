@@ -15,7 +15,7 @@ public sealed class LibraryExecutionNativeVariadicQueryTests : GenericEntityTest
     public void NativeVariadicQuery_ShouldBindConcreteSpanAndConsumeExpectedResults()
     {
         using var query = CreateAndRunVirtualMachine<Input, SpanLibrary>(Query, [new(1, 10), new(2, -20)]);
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             table,
             ("Position", typeof(int)),
@@ -58,7 +58,7 @@ public sealed class LibraryExecutionNativeVariadicQueryTests : GenericEntityTest
     {
         const string sql = "select NativeNumberTotal(Value, 1, 2) as Total from #schema.first() order by Position";
         using var query = CreateAndRunVirtualMachine<Input, SpanLibrary>(sql, [new(1, 10), new(2, -20)]);
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Total", typeof(int)));
         CollectionAssert.AreEqual(new[] { 13, -17 }, table.Select(row => row.GetValue<int>(0)).ToArray());
     }
@@ -67,7 +67,7 @@ public sealed class LibraryExecutionNativeVariadicQueryTests : GenericEntityTest
     public void NativeVariadicDiscovery_ShouldExposeSqlArgumentsWithoutSpanStorage()
     {
         using var query = CreateAndRunVirtualMachine<Input, SpanLibrary>("desc functions #schema", [new(1, 10)]);
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         var signatures = table.Select(row => row.GetValue<string>(0)).ToArray();
         Assert.Contains("int NativeTotal(int... values)", signatures);
         Assert.IsFalse(signatures.Any(signature => signature.Contains("ReadOnlySpan", StringComparison.Ordinal)));

@@ -22,7 +22,7 @@ public sealed partial class ExecutionCSharpRenderer
     {
         return CreateEvaluationHelperInvocation(
             nameof(EvaluationHelper.OrderRows),
-            CreateRowsRead(source, context),
+            CreateTableRowsRead(source.Name),
             CreateArrayCreation(nameof(RowOrderKey), keys.Select(CreateRowOrderKeyCreation))
         );
     }

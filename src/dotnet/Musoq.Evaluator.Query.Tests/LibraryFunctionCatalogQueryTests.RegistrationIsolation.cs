@@ -42,7 +42,7 @@ public sealed partial class LibraryFunctionCatalogQueryTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(string)));
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(expected, table.Single().GetValue<string>(0));

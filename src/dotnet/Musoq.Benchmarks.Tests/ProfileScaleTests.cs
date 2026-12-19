@@ -33,13 +33,13 @@ public sealed class ProfileScaleTests
             BenchmarkLogger.Instance,
             ExecutionSettings.Create(scenario, count)
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         var result = Consume(table);
         Assert.AreEqual(expectedRows, result.Rows, id);
         Assert.AreEqual(expectedSum, result.Sum, id);
     }
 
-    private static (long Rows, long Sum) Consume(Musoq.Runtime.Tables.Table table)
+    private static (long Rows, long Sum) Consume(Musoq.Testing.Results.Table table)
     {
         var visitor = new IdSumVisitor();
         long count = 0;

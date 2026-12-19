@@ -65,7 +65,7 @@ public sealed partial class LibraryExecutionWindowQueryTests
             + $"Count(Value) over (order by {order} range between 2 preceding and 1 following) as Present "
             + "from #schema.first() order by Position";
         using var compiled = CreateAndRunVirtualMachine(query, input);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(
             table,

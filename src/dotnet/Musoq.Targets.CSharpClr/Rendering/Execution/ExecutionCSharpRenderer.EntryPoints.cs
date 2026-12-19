@@ -52,7 +52,12 @@ public sealed partial class ExecutionCSharpRenderer
         session.SingleKeyAggregateUpdateHelpersByBlock = CollectSingleKeyAggregateUpdateHelpersByBlock(plan.Body);
         session.EnumerableTraversalHelpersByBlock = CollectEnumerableTraversalHelpersByBlock(plan.Body, context);
 
-        return CreateQueryMethod(methodName, RenderMethodBody(plan, queryIdentifier, context), context);
+        var method = CreateQueryMethod(methodName, RenderMethodBody(plan, queryIdentifier, context), context);
+        if (plan.Body.Nodes.Any(static node => node is ExecutionReturnDesc))
+            return method.WithReturnType(
+                Microsoft.CodeAnalysis.CSharp.SyntaxFactory.ParseTypeName("IQueryResult<Row>")
+            );
+        return plan.FinalResult == null ? method : method.WithReturnType(CreateListTypeSyntax("Row"));
     }
 
     public BlockSyntax RenderBlock(ExecutionBlock block)

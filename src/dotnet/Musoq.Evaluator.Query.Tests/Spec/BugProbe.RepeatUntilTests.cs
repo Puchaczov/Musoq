@@ -61,7 +61,7 @@ public class BugProbeRepeatUntilTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual((byte)10, table[0].ReadValue(1));

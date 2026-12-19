@@ -312,7 +312,7 @@ public sealed class DiagnosticCouple037CoupleInvocationTests
             new TestsLoggerResolver(),
             CompilationOptions
         );
-        return compiled.Run(CancellationToken.None);
+        return compiled.RunTable(CancellationToken.None);
     }
 
     private sealed class Couple037SchemaProvider : ISchemaProvider

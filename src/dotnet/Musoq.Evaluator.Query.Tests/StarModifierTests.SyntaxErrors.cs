@@ -74,7 +74,7 @@ public partial class StarModifierTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(8, table.Columns.Count());
@@ -94,7 +94,7 @@ public partial class StarModifierTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(1, table.Columns.Count());
@@ -112,7 +112,7 @@ public partial class StarModifierTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(9, table.Columns.Count());
@@ -144,7 +144,7 @@ public partial class StarModifierTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        using var table = vm.Run(TestContext.CancellationToken);
+        using var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(7, table.Columns.Count());
 
@@ -170,7 +170,7 @@ public partial class StarModifierTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(9, table.Columns.Count());
 

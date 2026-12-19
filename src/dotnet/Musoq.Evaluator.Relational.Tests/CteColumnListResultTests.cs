@@ -17,7 +17,7 @@ public sealed class CteColumnListResultTests : BasicEntityTestBase
             $"with a{firstGap}(X) as (select n from values {{(n:7),(n:2),(n:7)}} v), "
             + $"b{secondGap}(Y) as (select X from a) select Y from b order by Y";
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Y", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [2], [7], [7]);
     }
@@ -32,7 +32,7 @@ public sealed class CteColumnListResultTests : BasicEntityTestBase
             ) select n from walk order by n
             """;
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("n", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1], [2], [3]);
     }

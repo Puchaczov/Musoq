@@ -39,14 +39,14 @@ public partial class ScriptParameterLanguageRegressionTests
             CreateCollectionHost(hostKind, values)
         );
 
-        using var first = compiled.Run(TestContext.CancellationToken);
+        using var first = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, first.Count);
         Assert.IsTrue(sourceOpened);
         CollectionAssert.AreEqual(new[] { 70, 90 }, values);
         CollectionAssert.AreEqual(new[] { 7, 9 }, ((IEnumerable<int>)first[0].ReadValue(0)!).ToArray());
 
-        using var second = compiled.Run(TestContext.CancellationToken);
+        using var second = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, second.Count);
         CollectionAssert.AreEqual(new[] { 70, 90 }, ((IEnumerable<int>)second[0].ReadValue(0)!).ToArray());
@@ -98,7 +98,7 @@ public partial class ScriptParameterLanguageRegressionTests
             "values",
             values
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, result.Count);
         Assert.IsTrue(callbackRan);
         CollectionAssert.AreEqual(new[] { 70, 90 }, values.ToArray());
@@ -145,7 +145,7 @@ public partial class ScriptParameterLanguageRegressionTests
         hostValues[0] = 7;
         hostValues[1] = 9;
 
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, table.Count);
         var projectedValues = System.Linq.Enumerable.ToArray(
             (System.Collections.Generic.IEnumerable<int>)table[0].ReadValues()[0]!

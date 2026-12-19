@@ -21,7 +21,7 @@ public sealed class ByteBufferBoundaryTests
     {
         var entity = new BufferFlowEntity();
         using var query = Compile($"select {expression} as Value from #schema.first() f", entity);
-        using var result = query.Run();
+        var result = query.Run();
         var exception = Assert.ThrowsExactly<QueryExecutionException>(() => result.ToArray());
         Assert.IsInstanceOfType<InvalidOperationException>(exception.GetBaseException());
         Assert.AreEqual("buffer producer failure", exception.GetBaseException().Message);
@@ -35,7 +35,7 @@ public sealed class ByteBufferBoundaryTests
     {
         var entity = new BufferFlowEntity();
         using var query = Compile($"select {expression} as Value from #schema.first() f", entity);
-        using var result = query.Run();
+        var result = query.Run();
         var exception = Assert.ThrowsExactly<QueryExecutionException>(() => result.ToArray());
         Assert.IsInstanceOfType<NullReferenceException>(exception.GetBaseException());
         CollectionAssert.AreEqual(new[] { "produce", "null" }, entity.Events);
@@ -50,7 +50,7 @@ public sealed class ByteBufferBoundaryTests
             "select Length(EnumerableToArray(Take(MergeArrays(Produce(f.Content), Fail(f.Content)), 0))) as Value from #schema.first() f",
             entity
         );
-        using var result = query.Run();
+        var result = query.Run();
         var exception = Assert.ThrowsExactly<QueryExecutionException>(() => result.ToArray());
         Assert.IsInstanceOfType<InvalidOperationException>(exception.GetBaseException());
         Assert.AreEqual("buffer producer failure", exception.GetBaseException().Message);
@@ -70,7 +70,7 @@ public sealed class ByteBufferBoundaryTests
             $"select Length({expression}) as Size, FromBytesToInt32({expression}, true) as Value from #schema.first() f",
             entity
         );
-        using var result = query.Run();
+        using var result = query.RunTable();
         var row = result.Single();
         Assert.AreEqual(length, row.GetValue<int?>(0));
         Assert.AreEqual(value, row.GetValue<int?>(1));
@@ -84,7 +84,7 @@ public sealed class ByteBufferBoundaryTests
             "select Length(EnumerableToArray(Skip(Skip(f.Content, 2147483647), 2147483647))) as Value from #schema.first() f",
             entity
         );
-        using var result = query.Run();
+        using var result = query.RunTable();
         Assert.AreEqual(0, result.Single().GetValue<int?>(0));
     }
 
@@ -96,7 +96,7 @@ public sealed class ByteBufferBoundaryTests
             "select EnumerableToArray(f.Content) as First, EnumerableToArray(f.Content) as Second from #schema.first() f",
             entity
         );
-        using var result = query.Run();
+        using var result = query.RunTable();
         var row = result.Single();
         Assert.AreNotSame(row.GetValue<byte[]>(0), row.GetValue<byte[]>(1));
         Assert.AreNotSame(entity.Content, row.GetValue<byte[]>(0));
@@ -110,7 +110,7 @@ public sealed class ByteBufferBoundaryTests
             "with bytes as (select f.Content as Content from #schema.first() f) select b.Content as Bytes from bytes b",
             entity
         );
-        using var result = query.Run();
+        using var result = query.RunTable();
         var bytes = result.Single().GetValue<byte[]>(0);
         Assert.AreSame(entity.Content, bytes);
         entity.Content[0] = 99;
@@ -124,7 +124,7 @@ public sealed class ByteBufferBoundaryTests
     {
         var entity = new BufferFlowEntity();
         using var query = Compile($"select FromBytesToInt32({expression}) as Value from #schema.first() f", entity);
-        using var result = query.Run();
+        using var result = query.RunTable();
         Assert.AreEqual(0x04030201, result.Single().GetValue<int?>(0));
         CollectionAssert.AreEqual(new[] { "produce", "mutate" }, entity.Events);
         Assert.AreEqual((byte)99, entity.Content[0]);
@@ -138,7 +138,7 @@ public sealed class ByteBufferBoundaryTests
             "select Length(EnumerableToArray(Skip(MergeArrays(Produce(f.Content), NullBuffer()), Mutate(f.Content)))) as Value from #schema.first() f",
             entity
         );
-        using var result = query.Run();
+        var result = query.Run();
         var exception = Assert.ThrowsExactly<QueryExecutionException>(() => result.ToArray());
         Assert.IsInstanceOfType<NullReferenceException>(exception.GetBaseException());
         CollectionAssert.AreEqual(new[] { "produce", "null" }, entity.Events);
@@ -151,7 +151,7 @@ public sealed class ByteBufferBoundaryTests
     public void NullableSliceArgument_PreservesNullResult(string expression)
     {
         using var query = Compile($"select Length({expression}) as Value from #schema.first() f", new());
-        using var result = query.Run();
+        using var result = query.RunTable();
         Assert.IsNull(result.Single().GetValue<int?>(0));
     }
 
@@ -164,7 +164,7 @@ public sealed class ByteBufferBoundaryTests
             $"select FromBytesToInt32(EnumerableToArray(Take(MergeArrays({arguments}), 0))) as Value from #schema.first() f",
             entity
         );
-        using var result = query.Run();
+        var result = query.Run();
         var exception = Assert.ThrowsExactly<QueryExecutionException>(() => result.ToArray());
         Assert.IsInstanceOfType<OverflowException>(exception.GetBaseException());
     }
@@ -181,10 +181,10 @@ public sealed class ByteBufferBoundaryTests
             new TestsLoggerResolver(),
             new CompilationOptions(usePrimitiveTypeValidation: false)
         );
-        using var first = query.Run();
+        using var first = query.RunTable();
         CollectionAssert.AreEqual(new int?[] { 0, 0 }, first.Select(row => row.GetValue<int?>(0)).ToArray());
         Assert.AreEqual(2, entity.Calls);
-        using var second = query.Run();
+        using var second = query.RunTable();
         CollectionAssert.AreEqual(new int?[] { 0, 0 }, second.Select(row => row.GetValue<int?>(0)).ToArray());
         Assert.AreEqual(4, entity.Calls);
     }

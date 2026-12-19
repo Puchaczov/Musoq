@@ -17,7 +17,7 @@ public sealed class Core014PredicateSubqueryTests : BasicEntityTestBase
     {
         const string query = "select a.City from #A.Entities() a where a.City in ('WARSAW', null)";
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["WARSAW"]);
@@ -28,7 +28,7 @@ public sealed class Core014PredicateSubqueryTests : BasicEntityTestBase
     {
         const string query = "select a.City from #A.Entities() a where a.City not in ('WARSAW', null)";
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(0, table.Count);
     }
@@ -45,7 +45,7 @@ public sealed class Core014PredicateSubqueryTests : BasicEntityTestBase
             new string?[] { "WARSAW", null }
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["WARSAW"]);
@@ -63,7 +63,7 @@ public sealed class Core014PredicateSubqueryTests : BasicEntityTestBase
             new string?[] { "WARSAW", null }
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(0, table.Count);
     }
@@ -81,7 +81,7 @@ public sealed class Core014PredicateSubqueryTests : BasicEntityTestBase
 
         var sources = CreateSources();
         sources["#A"] = sources["#A"].Where(entity => entity.City != null).ToArray();
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["PARIS"], ["WARSAW"], ["BERLIN"]);
@@ -143,7 +143,7 @@ public sealed class Core014PredicateSubqueryTests : BasicEntityTestBase
             """;
 
         using var compiled = CreateAndRunVirtualMachine(query, CreateSources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
             ["WARSAW", true],

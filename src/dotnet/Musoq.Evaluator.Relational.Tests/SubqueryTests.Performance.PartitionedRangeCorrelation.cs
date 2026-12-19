@@ -66,7 +66,7 @@ public partial class SubqueryTests
             ],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("HasMatch", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(
             table,
@@ -91,7 +91,7 @@ public partial class SubqueryTests
         );
         var sources = CreatePartitionedRangeSources();
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["NULL_PART"], ["PL_LOW"]);
@@ -122,7 +122,7 @@ public partial class SubqueryTests
         var sources = CreatePartitionedRangeSources();
         sources["#C"] = [new BasicEntity { City = "P_SMALL" }];
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["PL_MATCH"]);
@@ -142,7 +142,8 @@ public partial class SubqueryTests
     {
         var query =
             $"\n            SELECT a.Name FROM #A.entities() a\n            WHERE EXISTS (\n                SELECT b.City FROM #B.entities() b\n                WHERE b.Country = a.Country AND {predicate}\n            )\n            ORDER BY a.Name";
-        var table = CreateAndRunVirtualMachine(query, CreateRangeMatrixSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateRangeMatrixSources())
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ExpectedRangeSemiRows(predicate));
@@ -162,7 +163,8 @@ public partial class SubqueryTests
     {
         var query =
             $"\n            SELECT a.Name FROM #A.entities() a\n            WHERE NOT EXISTS (\n                SELECT b.City FROM #B.entities() b\n                WHERE b.Country = a.Country AND {predicate}\n            )\n            ORDER BY a.Name";
-        var table = CreateAndRunVirtualMachine(query, CreateRangeMatrixSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateRangeMatrixSources())
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ExpectedRangeAntiRows(predicate));
@@ -182,7 +184,8 @@ public partial class SubqueryTests
     {
         var query =
             $"\n            SELECT a.Name, (\n                SELECT b.City FROM #B.entities() b\n                WHERE b.Country = a.Country AND {predicate}\n            ) AS MatchCity\n            FROM #A.entities() a\n            ORDER BY a.Name";
-        var table = CreateAndRunVirtualMachine(query, CreateRangeMatrixSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateRangeMatrixSources())
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("MatchCity", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ExpectedRangeScalarRows(predicate));

@@ -19,7 +19,7 @@ public partial class CteTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(result, ("First", typeof(long?)), ("Second", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(
             result,
@@ -42,7 +42,7 @@ public partial class CteTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(result, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
             result,

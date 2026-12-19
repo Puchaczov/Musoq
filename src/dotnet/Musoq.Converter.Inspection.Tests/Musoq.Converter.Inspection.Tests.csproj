@@ -166,4 +166,9 @@
     <ItemGroup>
         <ProjectReference Include="..\Musoq.Converter.Tests.Common\Musoq.Converter.Tests.Common.csproj" />
     </ItemGroup>
+    <ItemGroup>
+        <Using Include="Musoq.Testing" />
+        <Using Include="Musoq.Testing.Results" />
+        <ProjectReference Include="..\Musoq.Testing.Results\Musoq.Testing.Results.csproj" />
+    </ItemGroup>
 </Project>

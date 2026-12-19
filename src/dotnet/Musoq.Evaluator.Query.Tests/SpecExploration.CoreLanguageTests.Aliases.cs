@@ -50,7 +50,7 @@ public partial class SpecExplorationCoreLanguageTests
         Assert.IsTrue(build.Succeeded, FormatDiagnostics(build.Diagnostics, query));
         Assert.IsEmpty(build.Diagnostics, FormatDiagnostics(build.Diagnostics, query));
 
-        using var table = build.CompiledQuery!.Run(TokenSource.Token);
+        using var table = build.CompiledQuery!.RunTable(TokenSource.Token);
         CollectionAssert.AreEqual(
             new[] { "word:child1", "word:child2" },
             table.Select(row => $"{row.ReadValue(0)}:{row.ReadValue(1)}").ToArray()
@@ -73,7 +73,7 @@ public partial class SpecExplorationCoreLanguageTests
 
         Assert.IsTrue(bracketedBuild.Succeeded, FormatDiagnostics(bracketedBuild.Diagnostics, bracketedQuery));
         Assert.IsEmpty(bracketedBuild.Diagnostics, FormatDiagnostics(bracketedBuild.Diagnostics, bracketedQuery));
-        using (var bracketedTable = bracketedBuild.CompiledQuery!.Run(TokenSource.Token))
+        using (var bracketedTable = bracketedBuild.CompiledQuery!.RunTable(TokenSource.Token))
         {
             CollectionAssert.AreEqual(
                 new[] { "word:child1", "word:child2" },
@@ -109,7 +109,7 @@ public partial class SpecExplorationCoreLanguageTests
             build.Diagnostics.Any(static diagnostic => diagnostic.Code == DiagnosticCode.MQ2035_MissingRequiredAlias),
             FormatDiagnostics(build.Diagnostics, query)
         );
-        using var table = build.CompiledQuery!.Run(TokenSource.Token);
+        using var table = build.CompiledQuery!.RunTable(TokenSource.Token);
         Assert.IsTrue(table.Count > 0, query);
     }
 

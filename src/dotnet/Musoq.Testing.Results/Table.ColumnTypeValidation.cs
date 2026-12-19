@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using Musoq.Runtime;
+using Musoq.Runtime.Tables;
 using Musoq.Schema;
 
-namespace Musoq.Runtime.Tables;
+namespace Musoq.Testing.Results;
 
 public partial class Table
 {

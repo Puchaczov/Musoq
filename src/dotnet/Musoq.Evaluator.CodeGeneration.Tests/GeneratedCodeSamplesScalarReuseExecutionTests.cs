@@ -13,7 +13,7 @@ public sealed class GeneratedCodeSamplesScalarReuseExecutionTests
     public void VolatileFilterProjection_ShouldPreserveRowsAndValues()
     {
         using var query = Compile("Q253_VolatileFilterProjectionReuse.cs");
-        using var table = query.Run();
+        using var table = query.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.IsTrue(table.Rows.All(row => row.ReadValue(0) is int));
@@ -24,7 +24,7 @@ public sealed class GeneratedCodeSamplesScalarReuseExecutionTests
     public void VolatileWindowInputs_ShouldPreserveRowNumberAndValues()
     {
         using var query = Compile("Q255_VolatileWindowInputs.cs");
-        using var table = query.Run();
+        using var table = query.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.IsTrue(table.Rows.All(row => row.ReadValue(0) is int));
@@ -35,7 +35,7 @@ public sealed class GeneratedCodeSamplesScalarReuseExecutionTests
     public void GuardedStableApply_ShouldReturnEveryMatchingChild()
     {
         using var query = Compile("Q258_GuardedStableApplyPredicate.cs");
-        using var table = query.Run();
+        using var table = query.RunTable();
 
         Assert.AreEqual(6, table.Count);
         Assert.AreEqual(10, table[0].ReadValue(0));
@@ -46,7 +46,7 @@ public sealed class GeneratedCodeSamplesScalarReuseExecutionTests
     public void GuardedVolatileOuterApply_ShouldPreserveOuterRows()
     {
         using var query = Compile("Q259_GuardedVolatileOuterApplyPredicate.cs");
-        using var table = query.Run();
+        using var table = query.RunTable();
 
         Assert.AreEqual(6, table.Count);
         Assert.IsTrue(table.Rows.All(row => row.ReadValue(0) is int));

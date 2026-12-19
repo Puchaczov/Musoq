@@ -59,7 +59,7 @@ public sealed class TargetRequestAndExportImmutabilityTests
             RenderProfile = TargetRenderProfile.StableArtifact,
             AssemblyName = "TargetInputs",
             NamespaceName = "TargetInputs",
-            QueryResultMode = QueryResultMode.Table,
+            QueryResultMode = QueryResultMode.Rows,
             AdditionalReferenceTypes = additionalTypes,
             Scope = new Scope(null, 0),
             ScriptParameterDefinitions = parameters,
@@ -146,10 +146,7 @@ public sealed class TargetRequestAndExportImmutabilityTests
                 )
             ),
         };
-        var entrypoints = new List<TargetRuntimeEntrypoint>
-        {
-            new("run", TargetRuntimeEntrypointKind.TableQuery, "run"),
-        };
+        var entrypoints = new List<TargetRuntimeEntrypoint> { new("run", TargetRuntimeEntrypointKind.RowQuery, "run") };
         var services = new HashSet<TargetRuntimeServiceRequirementKind>
         {
             TargetRuntimeServiceRequirementKind.SourceAccess,

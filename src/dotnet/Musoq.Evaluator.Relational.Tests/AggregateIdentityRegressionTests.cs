@@ -27,7 +27,7 @@ public sealed class AggregateIdentityRegressionTests : BasicEntityTestBase
         );
 
         using var query = CreateAndRunVirtualMachine(sql, Sources(), Options(profile));
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["a", "b"]);
     }
@@ -46,7 +46,7 @@ public sealed class AggregateIdentityRegressionTests : BasicEntityTestBase
         var options = new CompilationOptions(parallel ? ParallelizationMode.Full : ParallelizationMode.None);
 
         using var query = CreateAndRunVirtualMachine(sql, Sources(), options);
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["one", "a", "b"], ["two", null, null]);
     }
@@ -69,7 +69,7 @@ public sealed class AggregateIdentityRegressionTests : BasicEntityTestBase
             $"select {groupColumn}Trim({first}) as A, Trim({second}) as B from #A.Entities() e"
             + (grouped ? " group by e.City order by e.City" : string.Empty);
         using var query = CreateAndRunVirtualMachine(sql, Sources());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         var inspection = InstanceCreator.CompileForInspection(
             sql,
             Guid.NewGuid().ToString(),

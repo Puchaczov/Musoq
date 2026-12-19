@@ -15,7 +15,7 @@ public sealed partial class DiagnosticCore009SelectTests
     {
         const string query = "select (Id: 1), (1) from #specstressnative.rows()";
         using var compiled = CompileStructuralProjection(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, result.Count);
         var record = NativeStructuralProjectionAssertions.Read(
@@ -34,7 +34,7 @@ public sealed partial class DiagnosticCore009SelectTests
     {
         const string query = "select (Id: 0, Value: 1) from #specstressnative.rows()";
         using var compiled = CompileStructuralProjection(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, result.Count);
         var record = NativeStructuralProjectionAssertions.Read(
@@ -53,7 +53,7 @@ public sealed partial class DiagnosticCore009SelectTests
     {
         const string query = "select (Id: 0) from #specstressnative.rows()";
         using var compiled = CompileStructuralProjection(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, result.Count);
         var record = NativeStructuralProjectionAssertions.Read(
@@ -72,7 +72,7 @@ public sealed partial class DiagnosticCore009SelectTests
     public void NestedRecordProjection_ShouldPreservePublicShape(string query)
     {
         using var compiled = CompileStructuralProjection(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(result[0].ReadValue(0)!.GetType(), result.Columns.Single().ColumnType);

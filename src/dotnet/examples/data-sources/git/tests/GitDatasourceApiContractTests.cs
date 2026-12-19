@@ -49,8 +49,8 @@ public sealed class GitDatasourceApiContractTests : GitExampleTestBase
         compiled.DataSourceProgress += (_, args) => progress.Add(args);
         var profile = compiled.RunWithProfile(cancellation.Token);
 
-        Assert.AreEqual(1, profile.Result.Count);
-        Assert.AreEqual("b2c3d4e", profile.Result[0].ReadValue(0));
+        var row = System.Linq.Enumerable.Single(profile.Rows);
+        Assert.AreEqual("b2c3d4e", row.ReadValue(0));
 
         var runtimeSettingsRequest = resolver.Requests.Single();
         Assert.AreEqual("#git", runtimeSettingsRequest.Identity.SchemaName);
@@ -168,7 +168,7 @@ public sealed class GitDatasourceApiContractTests : GitExampleTestBase
             "repo",
             "docs"
         );
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.IsTrue(

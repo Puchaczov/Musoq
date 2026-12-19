@@ -264,7 +264,7 @@ internal sealed record TargetArtifactPackage
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (
-                entrypoint.Kind is TargetRuntimeEntrypointKind.TableQuery or TargetRuntimeEntrypointKind.TypedQuery
+                entrypoint.Kind is TargetRuntimeEntrypointKind.RowQuery or TargetRuntimeEntrypointKind.TypedQuery
                 && !string.IsNullOrWhiteSpace(entrypoint.SymbolName)
             )
                 return;

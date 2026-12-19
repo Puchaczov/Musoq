@@ -39,7 +39,7 @@ public sealed class CostWorkloadTests
     {
         var scenario = ScenarioCatalog.Get(id);
         using var query = Compile(scenario, count);
-        using var table = query.Run();
+        using var table = query.RunTable();
         var visitor = new ScaleVisitor(id);
         long rows = 0;
         foreach (var row in table)
@@ -126,7 +126,7 @@ public sealed class CostWorkloadTests
     {
         var scenario = ScenarioCatalog.Get("B16_PartitionedRowsFrame");
         using var query = Compile(scenario, 2050);
-        using var table = query.Run();
+        using var table = query.RunTable();
         var row = table.Single(row => row.GetValue<int>(0) == id);
         Assert.AreEqual((decimal?)total, row.GetValue<decimal?>(1));
     }

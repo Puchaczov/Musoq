@@ -28,7 +28,7 @@ public sealed class StructuredInputExecutionModeQualificationTests
                     useCteParallelization: mode == ParallelizationMode.Full
                 )
             );
-            using var table = compiled.Run();
+            using var table = compiled.RunTable();
             results[mode] = table.Rows.Select(static row => $"{row.ReadValue(0)}:{row.ReadValue(1)}").ToArray();
             Assert.AreEqual(1, StructuredInputSourceCounters.MatchConstructed);
         }
@@ -53,7 +53,7 @@ public sealed class StructuredInputExecutionModeQualificationTests
                 $"structured-cte-parallel-{enabled}",
                 new CompilationOptions(parallelizationMode: ParallelizationMode.Full, useCteParallelization: enabled)
             );
-            using var table = compiled.Run();
+            using var table = compiled.RunTable();
             results[enabled] = table.Rows.Select(static row => $"{row.ReadValue(0)}:{row.ReadValue(1)}").ToArray();
             Assert.AreEqual(2, StructuredInputSourceCounters.NumbersConstructed);
         }
@@ -76,7 +76,7 @@ public sealed class StructuredInputExecutionModeQualificationTests
             "structured-parallel-cte-source",
             new CompilationOptions(parallelizationMode: ParallelizationMode.Full, useCteParallelization: true)
         );
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
 
         Assert.AreEqual(4, table.Rows.Count);
         Assert.AreEqual(1, StructuredInputSourceCounters.MatchConstructed);

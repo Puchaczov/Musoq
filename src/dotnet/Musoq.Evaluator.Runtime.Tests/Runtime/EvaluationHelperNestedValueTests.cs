@@ -18,7 +18,7 @@ public sealed class EvaluationHelperNestedValueTests : GenericEntityTestBase
     {
         const string query = "select Position, Child.Value as Value from #schema.first() order by Position";
         using var compiled = CreateAndRunVirtualMachine<OuterEntity>(query, [new(1, new("resolved")), new(2, null)]);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(table, ("Position", typeof(int)), ("Value", typeof(string)));
         Assert.HasCount(2, rows);
@@ -35,7 +35,7 @@ public sealed class EvaluationHelperNestedValueTests : GenericEntityTestBase
             "select Children['Child'].Value as Value from #schema.first()",
             [new(new Dictionary<string, InnerEntity> { ["Child"] = new("dictionary") })]
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(string)));
         Assert.AreEqual("dictionary", table.Single().GetValue<string>(0));
     }
@@ -60,7 +60,7 @@ public sealed class EvaluationHelperNestedValueTests : GenericEntityTestBase
             "select Items[0].Value as Numeric, Values['child'].Value as Named from #schema.first()",
             [new([new("numeric")], new Dictionary<string, InnerEntity> { ["child"] = new("string") })]
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Numeric", typeof(string)), ("Named", typeof(string)));
         var row = table.Single();
         Assert.AreEqual("numeric", row.GetValue<string>(0));
@@ -83,7 +83,7 @@ public sealed class EvaluationHelperNestedValueTests : GenericEntityTestBase
         using var compiled = CreateAndRunVirtualMachine<ThrowingEntity>("select Value from #schema.first()", [new()]);
         var error = Assert.Throws<Musoq.Runtime.Exceptions.QueryExecutionException>(() =>
         {
-            using var table = compiled.Run(TestContext.CancellationToken);
+            using var table = compiled.RunTable(TestContext.CancellationToken);
             _ = table.ToArray();
         });
         Assert.IsInstanceOfType<InvalidOperationException>(error.GetBaseException());

@@ -42,7 +42,7 @@ public partial class CouplingSyntaxTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(result, ("Enabled", type));
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { true });
     }

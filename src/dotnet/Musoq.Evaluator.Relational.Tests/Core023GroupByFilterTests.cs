@@ -123,7 +123,7 @@ public sealed class Core023GroupByFilterTests : BasicEntityTestBase
                     }
                 )
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Country", typeof(string)), ("Large", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["DE", 1L], ["FR", 1L]);
@@ -144,7 +144,7 @@ public sealed class Core023GroupByFilterTests : BasicEntityTestBase
                     new BasicEntity { Name = "second", NullableValue = 2 }
                 )
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Names", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["first|second"]);
@@ -166,7 +166,7 @@ public sealed class Core023GroupByFilterTests : BasicEntityTestBase
                     new BasicEntity { City = null, Population = 300m }
                 )
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(table, ("UniqueCities", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [2L]);
@@ -185,7 +185,7 @@ public sealed class Core023GroupByFilterTests : BasicEntityTestBase
                     new BasicEntity { NullableValue = 1 }
                 )
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Rows", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1L]);

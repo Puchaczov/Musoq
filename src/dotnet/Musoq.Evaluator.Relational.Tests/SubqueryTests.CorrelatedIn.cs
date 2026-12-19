@@ -19,7 +19,8 @@ public partial class SubqueryTests
             + "            )"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateCorrelatedInSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateCorrelatedInSources())
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["WARSAW"], ["PARIS"]);
@@ -41,7 +42,8 @@ public partial class SubqueryTests
             + "            )"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateCorrelatedInSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateCorrelatedInSources())
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["BERLIN"]);
@@ -62,7 +64,8 @@ public partial class SubqueryTests
             + "            )"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateCorrelatedInSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateCorrelatedInSources())
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["WARSAW"], ["BERLIN"]);
@@ -88,7 +91,8 @@ public partial class SubqueryTests
             + "            SELECT f.City FROM filtered f"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateCorrelatedInSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateCorrelatedInSources())
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["WARSAW"], ["PARIS"]);
@@ -109,7 +113,8 @@ public partial class SubqueryTests
             + "            )"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateCorrelatedInSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateCorrelatedInSources())
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["WARSAW"], ["PARIS"]);
@@ -132,7 +137,8 @@ public partial class SubqueryTests
             + "            )"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateCorrelatedInSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateCorrelatedInSources())
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["WARSAW"], ["BERLIN"]);

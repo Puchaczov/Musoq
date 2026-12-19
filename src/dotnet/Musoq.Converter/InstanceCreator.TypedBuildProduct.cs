@@ -76,7 +76,7 @@ public static partial class InstanceCreator
             loggerResolver
         )
         {
-            Projector = TableTypedRowProjector<TOut>.Create(product.OutputColumns),
+            Projector = ProfileRowProjector<TOut>.Create(product.OutputColumns),
         };
     }
 }

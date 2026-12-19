@@ -11,5 +11,6 @@ internal sealed record TypedProjectionLoop(
     int Threshold,
     int MaxDegreeOfParallelism,
     ExecutionBlock? OptionalProjectionBody = null,
-    ExecutionBlock? SerialProjectionBody = null
+    ExecutionBlock? SerialProjectionBody = null,
+    ExecutionBlock? AsyncProjectionBody = null
 );

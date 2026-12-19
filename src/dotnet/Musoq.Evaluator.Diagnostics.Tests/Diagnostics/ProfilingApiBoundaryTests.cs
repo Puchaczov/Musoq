@@ -38,7 +38,7 @@ public sealed class ProfilingApiBoundaryTests
     }
 
     [TestMethod]
-    public void RunWithProfile_WhenProfiledRunnableReturnsDeferredTable_ShouldMaterializePublicResult()
+    public void RunWithProfile_ShouldOpenOnDemandAndPublishAfterCompletion()
     {
         var factoryCalls = 0;
         var enumeratedRows = 0;
@@ -49,18 +49,23 @@ public sealed class ProfilingApiBoundaryTests
                     using var scope = recorder.BeginOperator("op1", "FakeOperator");
                     recorder.AddOperatorOutputRows("op1", 2);
 
-                    return QueryRows.DeferredTable("result", Columns, Rows, token);
+                    return Rows(token);
                 }
             )
         );
 
         var profileResult = query.RunWithProfile(CancellationToken.None, emitTelemetry: false);
 
+        Assert.AreEqual(0, factoryCalls);
+        Assert.IsFalse(profileResult.IsFinalized);
+        Assert.Throws<InvalidOperationException>(() => _ = profileResult.Profile);
+        var rows = System.Linq.Enumerable.ToArray(profileResult.Rows);
+        Assert.IsTrue(profileResult.IsComplete);
         Assert.AreEqual(1, factoryCalls);
         Assert.AreEqual(2, enumeratedRows);
-        Assert.AreEqual(2, profileResult.Result.Count);
-        Assert.AreEqual("a", profileResult.Result[0].ReadValue(0));
-        Assert.AreEqual("b", profileResult.Result[1].ReadValue(0));
+        Assert.AreEqual(2, rows.Length);
+        Assert.AreEqual("a", rows[0].ReadValue(0));
+        Assert.AreEqual("b", rows[1].ReadValue(0));
         StringAssert.Contains(profileResult.ProfileText, "Musoq query profile");
         StringAssert.Contains(profileResult.ProfileText, "op1 FakeOperator");
 
@@ -143,7 +148,7 @@ public sealed class ProfilingApiBoundaryTests
             ]
         );
 
-    private sealed class PlainRunnable : ITableRunnable
+    private sealed class PlainRunnable : IRowRunnable
     {
         public ISchemaProvider Provider { get; set; } = new ThrowingSchemaProvider();
 
@@ -176,15 +181,18 @@ public sealed class ProfilingApiBoundaryTests
             remove { }
         }
 
-        public Table Run(CancellationToken token)
+        public ResultColumns ResultColumns { get; } = new();
+
+        public IEnumerable<IReadOnlyRow> Stream(QueryRunContext context)
         {
-            return new Table("empty", []);
+            var token = context.CancellationToken;
+            return [];
         }
     }
 
     private sealed class ProfiledDeferredRunnable(
-        Func<ProfiledDeferredRunnable, CancellationToken, QueryProfileRecorder, Table> run
-    ) : ITableRunnable, IProfiledRunnable
+        Func<ProfiledDeferredRunnable, CancellationToken, QueryProfileRecorder, IEnumerable<Row>> run
+    ) : IRowRunnable, IProfiledRunnable
     {
         public ISchemaProvider Provider { get; set; } = new ThrowingSchemaProvider();
 
@@ -217,14 +225,19 @@ public sealed class ProfilingApiBoundaryTests
             remove { }
         }
 
-        public Table Run(CancellationToken token)
+        public ResultColumns ResultColumns { get; } = new();
+
+        public IEnumerable<IReadOnlyRow> Stream(QueryRunContext context)
         {
-            return new Table("empty", []);
+            var token = context.CancellationToken;
+            return [];
         }
 
-        public Table RunWithProfile(CancellationToken token, QueryProfileRecorder profileRecorder)
+        public ResultColumns ProfileColumns { get; } = new ResultColumns(Columns);
+
+        public IEnumerable<Row> RunWithProfile(QueryRunContext context, QueryProfileRecorder profileRecorder)
         {
-            return run(this, token, profileRecorder);
+            return run(this, context.CancellationToken, profileRecorder);
         }
     }
 

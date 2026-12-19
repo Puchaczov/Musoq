@@ -23,7 +23,7 @@ public partial class SpecExplorationCoreLanguageTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("Alice", table[0].ReadValue(0));

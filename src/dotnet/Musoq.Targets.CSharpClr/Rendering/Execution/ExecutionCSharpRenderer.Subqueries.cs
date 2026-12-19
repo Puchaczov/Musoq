@@ -91,10 +91,6 @@ public sealed partial class ExecutionCSharpRenderer
             .InvocationExpression(SyntaxFactory.IdentifierName(SubqueryMethodName(query.Identifier)))
             .WithArgumentList(CreateArgumentList(arguments));
         ExpressionSyntax rows = table;
-        if (!nativeRows)
-            rows = SyntaxFactory
-                .InvocationExpression(SyntaxFactory.ParseExpression("global::Musoq.Runtime.SubqueryExecution.Rows"))
-                .WithArgumentList(CreateArgumentList(table));
         if (query.Kind == SubqueryResultKind.Rows)
         {
             var tableOutput = output.FinalSinkPlans.TableOutput;

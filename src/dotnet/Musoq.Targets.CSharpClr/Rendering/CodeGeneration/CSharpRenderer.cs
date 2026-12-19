@@ -32,6 +32,7 @@ public sealed partial class CSharpRenderer
 
     public ExecutionQueryRenderOutcome TryRenderExecutionQueryMethod(ExecutionPlan plan, string queryIdentifier)
     {
+        plan = TableViaRowsResultInfoResolver.BindReturnedRows(plan);
         var executionRenderer = new ExecutionCSharpRenderer(
             _context.ScriptParameterDefinitions,
             _context.ScriptVariableDefinitions,
@@ -67,19 +68,13 @@ public sealed partial class CSharpRenderer
         var omitFinalShapeClass =
             _context.InstrumentationMode == QueryInstrumentationMode.Disabled
             && tableDirectSink?.IsAccepted == true
-            && (_context.ResultMode is QueryResultMode.Table or QueryResultMode.TableViaRows)
+            && _context.ResultMode == QueryResultMode.Rows
             && tableDirectSink.ProjectionLoop?.CanUseParallel == false
             && tableDirectSink.ProjectionLoop?.OptionalProjectionBody != null;
         AddExecutionClassMembers(
             unprofiledExecutionRenderer,
             plan,
-            hasTableViaRowsRenderPlan
-            && _context.ResultMode
-                is QueryResultMode.Table
-                    or QueryResultMode.TableViaRows
-                    or QueryResultMode.TypedEnumerable
-                ? precomputedRenderPlan.ResultInfo
-                : null,
+            hasTableViaRowsRenderPlan ? precomputedRenderPlan.ResultInfo : null,
             omitFinalShapeClass
         );
         if (_context.InstrumentationMode != QueryInstrumentationMode.Disabled)
@@ -87,13 +82,7 @@ public sealed partial class CSharpRenderer
             AddExecutionClassMembers(
                 executionRenderer,
                 plan,
-                hasTableViaRowsRenderPlan
-                && _context.ResultMode
-                    is QueryResultMode.Table
-                        or QueryResultMode.TableViaRows
-                        or QueryResultMode.TypedEnumerable
-                    ? precomputedRenderPlan.ResultInfo
-                    : null,
+                hasTableViaRowsRenderPlan ? precomputedRenderPlan.ResultInfo : null,
                 omitFinalShapeClass
             );
         }
@@ -113,7 +102,20 @@ public sealed partial class CSharpRenderer
             };
         }
 
-        if (_context.ResultMode == QueryResultMode.TableViaRows)
+        _context.IsDescription = plan.Body.Nodes.Any(static node => node is ExecutionReturnDesc);
+        if (
+            _context.ResultMode == QueryResultMode.Rows
+            && hasTableViaRowsRenderPlan
+            && _context.InstrumentationMode == QueryInstrumentationMode.Disabled
+        )
+            AddAsyncProjection(
+                plan,
+                executionRenderer,
+                queryIdentifier,
+                precomputedRenderPlan.FinalSinkPlans.TableDirectProjection,
+                null
+            );
+        if (_context.ResultMode == QueryResultMode.Rows && !_context.IsDescription)
             return RenderTableViaRowsExecutionQueryMethod(
                 plan,
                 executionRenderer,
@@ -124,80 +126,6 @@ public sealed partial class CSharpRenderer
 
         if (_context.ResultMode == QueryResultMode.TypedEnumerable)
             return RenderTypedEnumerableExecutionQueryMethod(plan, executionRenderer, queryIdentifier);
-
-        if (_context.ResultMode == QueryResultMode.Table && hasTableViaRowsRenderPlan)
-        {
-            var tableRenderPlan = precomputedRenderPlan;
-            var tableMethodName = QueryMethodNameResolver.ResolveTable(_context, queryIdentifier);
-            var rowsMethodName = QueryMethodNameResolver.ResolveRows(_context, queryIdentifier);
-            var shapeRowsMethodName = QueryMethodNameResolver.ResolveShapeRows(_context, queryIdentifier);
-            var tableResultInfo = tableRenderPlan.ResultInfo;
-            var tableDirectRowsMetadata = CreateTableDirectMetadata();
-            _context.SetTableViaRowsResult(tableResultInfo);
-
-            if (
-                _context.InstrumentationMode == QueryInstrumentationMode.Disabled
-                && TryCreateTableDirectProjectionMethod(
-                    plan,
-                    executionRenderer,
-                    queryIdentifier,
-                    rowsMethodName,
-                    tableResultInfo,
-                    tableRenderPlan.FinalSinkPlans.TableDirectProjection,
-                    useQueryRunContext: _context.EnableContextualExecution,
-                    out var tableDirectRowsMethod,
-                    out tableDirectRowsMetadata
-                )
-            )
-            {
-                return ExecutionQueryRenderOutcome.Rendered(
-                    new QueryMethodRenderResult(rowsMethodName, tableDirectRowsMethod, tableDirectRowsMetadata)
-                );
-            }
-
-            if (
-                TryCreateTableShapeStreamingMethods(
-                    plan,
-                    executionRenderer,
-                    unprofiledExecutionRenderer,
-                    queryIdentifier,
-                    shapeRowsMethodName,
-                    rowsMethodName,
-                    tableRenderPlan.FinalSinkPlans.TableOutput,
-                    useQueryRunContext: _context.EnableContextualExecution,
-                    out var tableShapeStreamingRowsAdapterMethod,
-                    out var tableShapeStreamingRowsMetadata
-                )
-            )
-            {
-                return ExecutionQueryRenderOutcome.Rendered(
-                    new QueryMethodRenderResult(
-                        rowsMethodName,
-                        tableShapeStreamingRowsAdapterMethod,
-                        tableShapeStreamingRowsMetadata
-                    )
-                );
-            }
-
-            if (_context.InstrumentationMode != QueryInstrumentationMode.Disabled)
-                return ExecutionQueryRenderOutcome.Unsupported(
-                    "Profiled table output requires final shape-row streaming."
-                );
-
-            _context.AddClassMember(executionRenderer.RenderMethod(plan, tableMethodName, queryIdentifier));
-            return ExecutionQueryRenderOutcome.Rendered(
-                new QueryMethodRenderResult(
-                    rowsMethodName,
-                    CreateTableBackedRowsFromTableMethod(
-                        rowsMethodName,
-                        tableMethodName,
-                        tableResultInfo.RowTypeName,
-                        _context.EnableContextualExecution
-                    ),
-                    tableDirectRowsMetadata
-                )
-            );
-        }
 
         var methodName = QueryMethodNameResolver.Resolve(_context, queryIdentifier);
         if (_context.InstrumentationMode != QueryInstrumentationMode.Disabled)
@@ -256,7 +184,7 @@ public sealed partial class CSharpRenderer
                 rowsMethodName,
                 resultInfo,
                 renderPlan.FinalSinkPlans.TableDirectProjection,
-                useQueryRunContext: _context.EnableContextualExecution,
+                useQueryRunContext: true,
                 out var tableDirectRowsMethod,
                 out tableDirectRowsMetadata
             )
@@ -275,8 +203,8 @@ public sealed partial class CSharpRenderer
                 queryIdentifier,
                 shapeRowsMethodName,
                 rowsMethodName,
-                renderPlan.FinalSinkPlans.TableOutput,
-                useQueryRunContext: _context.EnableContextualExecution,
+                renderPlan.FinalSinkPlans.StreamOutput,
+                useQueryRunContext: true,
                 out var tableShapeStreamingRowsAdapterMethod,
                 out var tableShapeStreamingRowsMetadata
             )
@@ -300,12 +228,7 @@ public sealed partial class CSharpRenderer
         return ExecutionQueryRenderOutcome.Rendered(
             new QueryMethodRenderResult(
                 rowsMethodName,
-                CreateRowsFromTableMethod(
-                    rowsMethodName,
-                    tableMethodName,
-                    resultInfo.RowTypeName,
-                    _context.EnableContextualExecution
-                ),
+                CreateRowsFromTableMethod(rowsMethodName, tableMethodName, resultInfo.RowTypeName, true),
                 tableDirectRowsMetadata
             )
         );
@@ -424,56 +347,8 @@ public sealed partial class CSharpRenderer
         var tableCall = useQueryRunContext
             ? $"{tableMethodName}(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext.CancellationToken)"
             : $"{tableMethodName}(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token)";
-        var rowsExpression = SyntaxFactory.MemberAccessExpression(
-            SyntaxKind.SimpleMemberAccessExpression,
-            SyntaxFactory.IdentifierName("__musoqRowsTable"),
-            SyntaxFactory.IdentifierName("Rows")
-        );
-        var yieldRow = SyntaxFactory.YieldStatement(
-            SyntaxKind.YieldReturnStatement,
-            SyntaxFactory.CastExpression(
-                SyntaxFactory.ParseTypeName(rowTypeName),
-                SyntaxFactory.IdentifierName("__musoqRow")
-            )
-        );
         var body = SyntaxFactory.Block(
-            SyntaxFactory.ParseStatement($"var __musoqRowsTable = {tableCall};"),
-            SyntaxFactory.ForEachStatement(
-                SyntaxFactory.IdentifierName("var"),
-                SyntaxFactory.Identifier("__musoqRow"),
-                rowsExpression,
-                SyntaxFactory.Block(yieldRow)
-            )
-        );
-
-        return SyntaxFactory
-            .MethodDeclaration(
-                SyntaxFactory.ParseTypeName($"IEnumerable<{rowTypeName}>"),
-                SyntaxFactory.Identifier(rowsMethodName)
-            )
-            .WithModifiers(SyntaxFactory.TokenList(SyntaxFactory.Token(SyntaxKind.PrivateKeyword)))
-            .WithParameterList(
-                useQueryRunContext
-                    ? MethodDeclarationHelper.CreateTypedRunContextParameterList()
-                    : MethodDeclarationHelper.CreateStandardParameterList()
-            )
-            .WithBody(body);
-    }
-
-    private static MethodDeclarationSyntax CreateTableBackedRowsFromTableMethod(
-        string rowsMethodName,
-        string tableMethodName,
-        string rowTypeName,
-        bool useQueryRunContext
-    )
-    {
-        var tableCall = useQueryRunContext
-            ? $"{tableMethodName}(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext.CancellationToken)"
-            : $"{tableMethodName}(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token)";
-        var body = SyntaxFactory.Block(
-            SyntaxFactory.ReturnStatement(
-                SyntaxFactory.ParseExpression($"QueryRows.FromTable<{rowTypeName}>({tableCall})")
-            )
+            SyntaxFactory.ReturnStatement(SyntaxFactory.ParseExpression($"{tableCall}.Cast<{rowTypeName}>()"))
         );
 
         return SyntaxFactory
@@ -513,6 +388,14 @@ public sealed partial class CSharpRenderer
         var resultInfo = renderPlan.ResultInfo;
         TypedOutputBinding.ValidateGeneratedResultType(outputType);
         var binding = TypedOutputBinding.Create(outputType, resultInfo.Columns);
+        AddTypedColumns(resultInfo);
+        AddAsyncProjection(
+            plan,
+            executionRenderer,
+            queryIdentifier,
+            renderPlan.FinalSinkPlans.TypedDirectProjection,
+            binding
+        );
         var rowsMethodName = QueryMethodNameResolver.ResolveRows(_context, queryIdentifier);
         var shapeRowsMethodName = QueryMethodNameResolver.ResolveShapeRows(_context, queryIdentifier);
 

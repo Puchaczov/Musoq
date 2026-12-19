@@ -30,7 +30,7 @@ public sealed partial class LibraryExecutionProviderQueryTests
                 "value",
                 42
             );
-        var table = compiled.Run(TestContext.CancellationToken);
+        var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(table, ("LineNumber", typeof(int)), ("Text", typeof(string)));
         Assert.IsGreaterThan(0, rows.Length);
@@ -58,7 +58,7 @@ public sealed partial class LibraryExecutionProviderQueryTests
             LoggerResolver,
             new CompilationOptions(sourceRuntimeSettingsResolver: new SecretSettingsResolver())
         );
-        var table = compiled.Run(TestContext.CancellationToken);
+        var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(
             table,

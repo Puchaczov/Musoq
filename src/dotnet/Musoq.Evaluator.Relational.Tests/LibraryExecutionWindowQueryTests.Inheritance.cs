@@ -18,7 +18,7 @@ public sealed partial class LibraryExecutionWindowQueryTests
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(result, ("Position", typeof(int)), ("Total", typeof(decimal?)));
@@ -40,7 +40,7 @@ public sealed partial class LibraryExecutionWindowQueryTests
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(
@@ -69,7 +69,7 @@ public sealed partial class LibraryExecutionWindowQueryTests
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(result, ("Position", typeof(int)), ("Total", typeof(decimal?)));

@@ -183,7 +183,7 @@ public sealed class RequiredAliasEndToEndTests
             );
             Assert.IsNotNull(build.CompiledQuery);
 
-            using var table = build.CompiledQuery.Run();
+            using var table = build.CompiledQuery.RunTable();
             Assert.IsNotNull(table, testCase.Name);
             Assert.IsTrue(table.Count >= 0, testCase.Name);
         }
@@ -225,7 +225,7 @@ public sealed class RequiredAliasEndToEndTests
             Assert.IsEmpty(inspection.Diagnostics, FormatDiagnostics(inspection.Diagnostics, query));
             Assert.IsFalse(string.IsNullOrWhiteSpace(inspection.GeneratedCSharpCode));
 
-            using var table = build.CompiledQuery!.Run();
+            using var table = build.CompiledQuery!.RunTable();
             CollectionAssert.AreEqual(
                 new[] { "left:1", "left:2", "right:3" },
                 table.Select(row => $"{row.ReadValue(0)}:{row.ReadValue(1)}").ToArray()

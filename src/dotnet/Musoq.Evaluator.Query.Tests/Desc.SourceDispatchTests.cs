@@ -108,7 +108,7 @@ public sealed class DescSourceDispatchTests
             new TestsLoggerResolver()
         );
 
-        return compiled.Run();
+        return compiled.RunTable();
     }
 
     private sealed class DispatchProbeSchemaProvider(DispatchProbeSchema schema) : ISchemaProvider

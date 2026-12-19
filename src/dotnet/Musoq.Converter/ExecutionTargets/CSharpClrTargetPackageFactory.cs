@@ -70,7 +70,7 @@ internal static class CSharpClrTargetPackageFactory
             );
         }
 
-        RequireTableEntrypoint(frozenEntrypoints, "CSharpClr package", cancellationToken);
+        RequireRowEntrypoint(frozenEntrypoints, "CSharpClr package", cancellationToken);
 
         var abiInventory = hostAbiInventory ?? TargetHostAbiInventory.Empty;
         var runtimeServices = abiInventory.CreateServiceRequirements(
@@ -104,7 +104,7 @@ internal static class CSharpClrTargetPackageFactory
             throw new InvalidOperationException($"Package metadata is missing required value '{key}'.");
     }
 
-    private static void RequireTableEntrypoint(
+    private static void RequireRowEntrypoint(
         IReadOnlyList<TargetRuntimeEntrypoint> entrypoints,
         string packageLabel,
         CancellationToken cancellationToken
@@ -115,14 +115,12 @@ internal static class CSharpClrTargetPackageFactory
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (
-                entrypoint.Kind == TargetRuntimeEntrypointKind.TableQuery
+                entrypoint.Kind == TargetRuntimeEntrypointKind.RowQuery
                 && !string.IsNullOrWhiteSpace(entrypoint.SymbolName)
             )
                 return;
         }
 
-        throw new InvalidOperationException(
-            $"{packageLabel} must include a table-query entrypoint with a symbol name."
-        );
+        throw new InvalidOperationException($"{packageLabel} must include a row query entrypoint with a symbol name.");
     }
 }

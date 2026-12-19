@@ -41,7 +41,7 @@ public partial class CteTests
     private void AssertInlineCteIntegerResult(string query, string outputName)
     {
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, (outputName, typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { 7 });

@@ -20,7 +20,7 @@ public sealed partial class LibraryFunctionCatalogQueryTests : GenericEntityTest
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         var signatures = result.Select(static row => (string)row.ReadValue(0)).ToArray();
 
         Assert.IsTrue(
@@ -62,7 +62,7 @@ public sealed partial class LibraryFunctionCatalogQueryTests : GenericEntityTest
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Total", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsInOrder(result, [12m]);
@@ -91,7 +91,7 @@ public sealed partial class LibraryFunctionCatalogQueryTests : GenericEntityTest
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Total", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsInOrder(result, [9m]);
@@ -105,7 +105,7 @@ public sealed partial class LibraryFunctionCatalogQueryTests : GenericEntityTest
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(result, ["derived:A"]);
@@ -124,7 +124,7 @@ public sealed partial class LibraryFunctionCatalogQueryTests : GenericEntityTest
             query,
             LibraryExecutionFixture.CreateRows()
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Position", typeof(int)), ("Total", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsInOrder(result, [1, 4m], [2, 4m], [3, 4m], [4, 2m], [5, 2m]);
@@ -136,7 +136,7 @@ public sealed partial class LibraryFunctionCatalogQueryTests : GenericEntityTest
         const string query = "select Sum(distinct Integral) as Total from #schema.first()";
         LibraryExecutionEntity[] rows = [new(1, "A", 2, 2m, 2d), new(2, "A", 2, 2m, 2d)];
         using var compiled = CreateAndRunVirtualMachine<LibraryExecutionEntity, LibraryExecutionLibrary>(query, rows);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Total", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(result, [2]);
@@ -156,7 +156,7 @@ public sealed partial class LibraryFunctionCatalogQueryTests : GenericEntityTest
             new() { Id = 4, Amount = 102d },
         ];
         using var compiled = CreateAndRunVirtualMachine<RuntimeV2RegressionEntity, LibraryBase>(query, rows);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Id", typeof(int)), ("Converted", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsInOrder(result, [1, 101m], [4, 102m]);

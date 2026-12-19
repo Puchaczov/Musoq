@@ -23,7 +23,7 @@ public class DynamicSourceWithDynamicTypeHinting : DynamicQueryTestsBase
             new Dictionary<string, Type> { { "Id", typeof(int) }, { "Name", typeof(string) } }
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("Id", table[0].ReadValue(0));
@@ -44,7 +44,7 @@ public class DynamicSourceWithDynamicTypeHinting : DynamicQueryTestsBase
             new Dictionary<string, Type> { { "Id", typeof(int) }, { "Name", typeof(string) } }
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Columns.Count());
         Assert.AreEqual(typeof(int), table.Columns.ElementAt(0).ColumnType);
@@ -75,7 +75,7 @@ public class DynamicSourceWithDynamicTypeHinting : DynamicQueryTestsBase
             new Dictionary<string, Type> { { "Complex", typeof(ComplexExpandoType) } }
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(4, table.Count);
         CollectionAssert.AreEquivalent(
@@ -96,7 +96,7 @@ public class DynamicSourceWithDynamicTypeHinting : DynamicQueryTestsBase
 
         var vm = CreateAndRunVirtualMachine(query, sources, schema);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Columns.Count());
         Assert.AreEqual(typeof(int), table.Columns.ElementAt(0).ColumnType);
@@ -116,7 +116,7 @@ public class DynamicSourceWithDynamicTypeHinting : DynamicQueryTestsBase
 
         var vm = CreateAndRunVirtualMachine(query, sources, schema);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Columns.Count());
         Assert.AreEqual(typeof(short), table.Columns.ElementAt(0).ColumnType);
@@ -139,7 +139,7 @@ public class DynamicSourceWithDynamicTypeHinting : DynamicQueryTestsBase
 
         var vm = CreateAndRunVirtualMachine(query, sources, schema);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Columns.Count());
         Assert.AreEqual(typeof(int), table.Columns.ElementAt(0).ColumnType);
@@ -162,7 +162,7 @@ public class DynamicSourceWithDynamicTypeHinting : DynamicQueryTestsBase
 
         var vm = CreateAndRunVirtualMachine(query, sources, schema);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
         Assert.AreEqual(typeof(int), table.Columns.ElementAt(0).ColumnType);
@@ -180,7 +180,7 @@ public class DynamicSourceWithDynamicTypeHinting : DynamicQueryTestsBase
 
         var vm = CreateAndRunVirtualMachine(query, sources, schema);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
         Assert.AreEqual(1, table.Count);

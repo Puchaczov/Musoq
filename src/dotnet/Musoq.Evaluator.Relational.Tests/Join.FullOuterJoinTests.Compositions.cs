@@ -14,7 +14,7 @@ public partial class JoinFullOuterJoinTests
             + "full outer join values { ( Id: 1 ) } b on a.Id = b.Id"
         );
         var vm = CreateAndRunVirtualMachine(query, CreateSources([], []));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int?)), ("Id", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 1]);
@@ -32,7 +32,7 @@ public partial class JoinFullOuterJoinTests
             + "ORDER BY Id"
         );
         var vm = CreateAndRunVirtualMachine(query, CreateSources([], []));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int?)), ("Change", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(

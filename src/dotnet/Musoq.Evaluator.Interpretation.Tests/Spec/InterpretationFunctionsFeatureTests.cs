@@ -62,7 +62,7 @@ public class InterpretationFunctionsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -115,7 +115,7 @@ public class InterpretationFunctionsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Category", typeof(byte)), ("Total", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)1, 40], [(byte)2, 20]);
@@ -157,7 +157,7 @@ public class InterpretationFunctionsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Magic", typeof(int)), ("Version", typeof(byte)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [0x44434241, (byte)1]);
@@ -199,7 +199,7 @@ public class InterpretationFunctionsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(0x00020001, table[0].ReadValue(0));
@@ -242,7 +242,7 @@ public class InterpretationFunctionsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Key", "Value123"]);
@@ -284,7 +284,7 @@ public class InterpretationFunctionsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("A", table[0].ReadValue(0));
@@ -328,7 +328,7 @@ public class InterpretationFunctionsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(10, table[0].ReadValue(0));
@@ -365,7 +365,7 @@ public class InterpretationFunctionsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(long?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, new object?[] { null });
@@ -407,7 +407,7 @@ public class InterpretationFunctionsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -445,7 +445,7 @@ public class InterpretationFunctionsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Line", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -490,7 +490,7 @@ public class InterpretationFunctionsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(10, table[0].ReadValue(0));
@@ -527,7 +527,7 @@ public class InterpretationFunctionsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(10, table[0].ReadValue(0));
@@ -568,7 +568,7 @@ public class InterpretationFunctionsFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         TableMaterializationTestHelper.AssertColumns(table, ("DataOffset", typeof(int)), ("Value", typeof(short)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [8, (short)42]);

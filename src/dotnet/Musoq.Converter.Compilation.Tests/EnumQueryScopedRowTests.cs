@@ -58,7 +58,7 @@ public sealed class EnumQueryScopedRowTests
         Assert.DoesNotContain("reader.Read<object>", inspection.GeneratedCSharpCode);
         Assert.DoesNotContain("System.Enum", inspection.GeneratedCSharpCode);
 
-        using var table = build.CompiledQuery!.Run();
+        using var table = build.CompiledQuery!.RunTable();
         Assert.AreEqual(3, table.Count);
         CollectionAssert.AreEqual(new object?[] { 20, 3u, "Running" }, table[0].ReadValues());
         CollectionAssert.AreEqual(new object?[] { 10, 1u, "Queued" }, table[1].ReadValues());
@@ -112,7 +112,7 @@ public sealed class EnumQueryScopedRowTests
         );
         Assert.DoesNotContain("reader.Read<object>", inspection.GeneratedCSharpCode);
 
-        using var table = build.CompiledQuery!.Run();
+        using var table = build.CompiledQuery!.RunTable();
         CollectionAssert.AreEqual(new object?[] { (short)20, 3u, (short)20 }, table[0].ReadValues());
         CollectionAssert.AreEqual(new object?[] { (short)10, 1u, (short)10 }, table[1].ReadValues());
         CollectionAssert.AreEqual(new object?[] { (short)99, 8u, (short)99 }, table[2].ReadValues());
@@ -144,7 +144,7 @@ public sealed class EnumQueryScopedRowTests
         );
 
         Assert.IsTrue(build.Succeeded, FormatFailure(build));
-        using var table = build.CompiledQuery!.Run();
+        using var table = build.CompiledQuery!.RunTable();
         Assert.AreEqual(expectedType, table.Columns.Single().ColumnType);
         Assert.AreEqual(expectedKind, table.Columns.Single().EnumType!.UnderlyingKind);
         Assert.IsFalse(table.SelectMany(static row => row.ReadValues()).Any(static value => value is Enum));
@@ -257,8 +257,10 @@ public sealed class EnumQueryScopedRowTests
         Assert.IsTrue(build.Succeeded, FormatFailure(build));
         provider.Schema.DriftAtExecution = true;
 
-        using var table = build.CompiledQuery!.Run();
-        var exception = Assert.Throws<global::Musoq.Runtime.Exceptions.QueryExecutionException>(() => _ = table[0]);
+        var table = build.CompiledQuery!.Run();
+        var exception = Assert.Throws<global::Musoq.Runtime.Exceptions.QueryExecutionException>(() =>
+            table.ToTestTable()
+        );
         Assert.AreEqual(
             global::Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ7010_DataSourceOpenFailed,
             exception.Envelope!.Code
@@ -299,7 +301,7 @@ public sealed class EnumQueryScopedRowTests
                 second.BuildItems!.StopAfterPlanning,
                 "An identical portable enum descriptor did not reuse the execution artifact."
             );
-            using var table = second.CompiledQuery!.Run();
+            using var table = second.CompiledQuery!.RunTable();
             Assert.AreEqual(3, table.Count);
             Assert.IsNotNull(table.Columns.Single().EnumType);
         }

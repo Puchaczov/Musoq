@@ -156,7 +156,7 @@ public sealed class PredicateTransferOuterJoinTests : BasicEntityTestBase
         );
         using var compiled = CreateAndRunVirtualMachine(query, schemaProvider: provider);
         var actual = compiled
-            .Run()
+            .RunTable()
             .Select(row => $"{row.ReadValue(0) ?? "null"}:{row.ReadValue(1) ?? "null"}")
             .Order()
             .ToArray();

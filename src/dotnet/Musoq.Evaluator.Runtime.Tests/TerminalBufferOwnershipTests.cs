@@ -43,7 +43,7 @@ public sealed class TerminalBufferOwnershipTests
         );
         WindowRow[] expected = [new(5, "A", 2m), new(1, "B", 2m), new(2, "B", 2m), new(4, "A", 1m), new(3, "A", null)];
 
-        using var first = tableQuery.Run();
+        using var first = tableQuery.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(
             first,
             [5, "A", 2m],
@@ -53,7 +53,7 @@ public sealed class TerminalBufferOwnershipTests
             [3, "A", null]
         );
         var firstTyped = typedQuery.Run().ToArray();
-        using var second = tableQuery.Run();
+        using var second = tableQuery.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(
             second,
             [5, "A", 2m],
@@ -86,7 +86,7 @@ public sealed class TerminalBufferOwnershipTests
             provider,
             new TestsLoggerResolver()
         );
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Partition", typeof(string)), ("Total", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsInOrder(

@@ -64,11 +64,11 @@ internal static class Program
         Console.WriteLine("=== Testing Join Performance ===");
         Console.WriteLine();
 
-        Console.WriteLine("--- DIRECT JOIN (2 tables, 10k rows each) ---");
+        Console.WriteLine("--- DIRECT JOIN (2 tables, 100 rows each) ---");
         ExpensiveCteCounter.Reset();
         var options = new CompilationOptions(useHashJoin: true, useSortMergeJoin: true);
 
-        var query2 = InstanceCreator.CompileForExecution(
+        using var query2 = InstanceCreator.CompileForExecution(
             directScript2,
             Guid.NewGuid().ToString(),
             provider,
@@ -77,16 +77,16 @@ internal static class Program
         );
 
         var sw = Stopwatch.StartNew();
-        var result2 = query2.Run();
+        var result2Count = query2.Run().Count();
         sw.Stop();
         Console.WriteLine(
-            $"  Time: {sw.ElapsedMilliseconds}ms, Rows: {result2.Count}, Enumerations: {ExpensiveCteCounter.GetCount()}"
+            $"  Time: {sw.ElapsedMilliseconds}ms, Rows: {result2Count}, Enumerations: {ExpensiveCteCounter.GetCount()}"
         );
 
-        Console.WriteLine("--- DIRECT JOIN (4 tables, 10k rows each) ---");
+        Console.WriteLine("--- DIRECT JOIN (4 tables, 100 rows each) ---");
         ExpensiveCteCounter.Reset();
 
-        var query4 = InstanceCreator.CompileForExecution(
+        using var query4 = InstanceCreator.CompileForExecution(
             directScript4,
             Guid.NewGuid().ToString(),
             provider,
@@ -95,16 +95,16 @@ internal static class Program
         );
 
         sw.Restart();
-        var result4 = query4.Run();
+        var result4Count = query4.Run().Count();
         sw.Stop();
         Console.WriteLine(
-            $"  Time: {sw.ElapsedMilliseconds}ms, Rows: {result4.Count}, Enumerations: {ExpensiveCteCounter.GetCount()}"
+            $"  Time: {sw.ElapsedMilliseconds}ms, Rows: {result4Count}, Enumerations: {ExpensiveCteCounter.GetCount()}"
         );
 
-        Console.WriteLine("--- CTE JOIN (4 CTEs, 10k rows each) ---");
+        Console.WriteLine("--- CTE JOIN (4 CTEs, 100 rows each) ---");
         ExpensiveCteCounter.Reset();
 
-        var queryCte = InstanceCreator.CompileForExecution(
+        using var queryCte = InstanceCreator.CompileForExecution(
             cteScript4,
             Guid.NewGuid().ToString(),
             provider,
@@ -113,10 +113,10 @@ internal static class Program
         );
 
         sw.Restart();
-        var resultCte = queryCte.Run();
+        var resultCteCount = queryCte.Run().Count();
         sw.Stop();
         Console.WriteLine(
-            $"  Time: {sw.ElapsedMilliseconds}ms, Rows: {resultCte.Count}, Enumerations: {ExpensiveCteCounter.GetCount()}"
+            $"  Time: {sw.ElapsedMilliseconds}ms, Rows: {resultCteCount}, Enumerations: {ExpensiveCteCounter.GetCount()}"
         );
     }
 }

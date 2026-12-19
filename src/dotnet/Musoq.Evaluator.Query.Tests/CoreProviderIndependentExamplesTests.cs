@@ -23,7 +23,7 @@ public sealed class CoreProviderIndependentExamplesTests : BasicEntityTestBase
             $"select {expression} as Result from values {{ (Seed: 0) }} seed",
             EmptySources()
         );
-        var table = compiled.Run(TestContext.CancellationToken);
+        var table = compiled.RunTable(TestContext.CancellationToken);
         _ = table.Count;
 
         TableMaterializationTestHelper.AssertColumns(table, ("Result", type));
@@ -37,7 +37,7 @@ public sealed class CoreProviderIndependentExamplesTests : BasicEntityTestBase
             "select Name ?? 'Unknown' as DisplayName " + "from values { (Name: null), (Name: 'Ada') } people",
             EmptySources()
         );
-        var table = compiled.Run(TestContext.CancellationToken);
+        var table = compiled.RunTable(TestContext.CancellationToken);
         _ = table.Count;
 
         TableMaterializationTestHelper.AssertColumns(table, ("DisplayName", typeof(string)));
@@ -52,7 +52,7 @@ public sealed class CoreProviderIndependentExamplesTests : BasicEntityTestBase
                 + "values { (Country: 'Poland'), (Country: null), (Country: null) } countries group by Country",
             EmptySources()
         );
-        var table = compiled.Run(TestContext.CancellationToken);
+        var table = compiled.RunTable(TestContext.CancellationToken);
         _ = table.Count;
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Poland", 1L], [null, 0L]);
@@ -66,7 +66,7 @@ public sealed class CoreProviderIndependentExamplesTests : BasicEntityTestBase
                 + "left join values { (City: 'WARSAW', Population: 100d) } b on a.City = b.City",
             EmptySources()
         );
-        var table = compiled.Run(TestContext.CancellationToken);
+        var table = compiled.RunTable(TestContext.CancellationToken);
         _ = table.Count;
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Population", typeof(decimal?)));
@@ -82,7 +82,7 @@ public sealed class CoreProviderIndependentExamplesTests : BasicEntityTestBase
                 + "(Name: 'Cara', Population: 200), (Name: 'Dan', Population: 400) } people order by Name",
             EmptySources()
         );
-        var table = compiled.Run(TestContext.CancellationToken);
+        var table = compiled.RunTable(TestContext.CancellationToken);
         _ = table.Count;
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Ada", 1L], ["Bob", 2L], ["Cara", 2L], ["Dan", 4L]);
@@ -115,7 +115,7 @@ public sealed class CoreProviderIndependentExamplesTests : BasicEntityTestBase
             + "(Name: 'Person07'), (Name: 'Person08'), (Name: 'Person09'), (Name: 'Person10'), "
             + "(Name: 'Person11'), (Name: 'Person12'), (Name: 'Person13'), (Name: 'Person14'), "
             + "(Name: 'Person15') } people order by Name skip 10 take 5";
-        var table = CreateAndRunVirtualMachine(query, EmptySources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, EmptySources()).RunTable(TestContext.CancellationToken);
         _ = table.Count;
 
         TableMaterializationTestHelper.AssertRowsInOrder(
@@ -136,7 +136,7 @@ public sealed class CoreProviderIndependentExamplesTests : BasicEntityTestBase
             + "(Name: 'Bob', City: 'BERLIN') } firstRows union (Name) "
             + "select Name, City from values { (Name: 'Ada', City: 'WARSAW'), "
             + "(Name: 'Bob', City: 'ROME'), (Name: 'Eve', City: 'HAMBURG') } secondRows";
-        var table = CreateAndRunVirtualMachine(query, EmptySources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, EmptySources()).RunTable(TestContext.CancellationToken);
         _ = table.Count;
 
         TableMaterializationTestHelper.AssertRowsUnordered(

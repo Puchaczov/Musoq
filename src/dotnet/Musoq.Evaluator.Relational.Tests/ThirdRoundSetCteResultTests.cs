@@ -28,8 +28,8 @@ public sealed class ThirdRoundSetCteResultTests : BasicEntityTestBase
             ["#B"] = [new BasicEntity("002"), new BasicEntity("003")],
         };
 
-        var union = CreateAndRunVirtualMachine(unionQuery, sources).Run(TestContext.CancellationToken);
-        var unionAll = CreateAndRunVirtualMachine(unionAllQuery, sources).Run(TestContext.CancellationToken);
+        var union = CreateAndRunVirtualMachine(unionQuery, sources).RunTable(TestContext.CancellationToken);
+        var unionAll = CreateAndRunVirtualMachine(unionAllQuery, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(union, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(union, ["001"], ["002"], ["003"]);
@@ -58,8 +58,8 @@ public sealed class ThirdRoundSetCteResultTests : BasicEntityTestBase
             ["#B"] = [new BasicEntity("002"), new BasicEntity("003")],
         };
 
-        var except = CreateAndRunVirtualMachine(exceptQuery, sources).Run(TestContext.CancellationToken);
-        var intersect = CreateAndRunVirtualMachine(intersectQuery, sources).Run(TestContext.CancellationToken);
+        var except = CreateAndRunVirtualMachine(exceptQuery, sources).RunTable(TestContext.CancellationToken);
+        var intersect = CreateAndRunVirtualMachine(intersectQuery, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(except, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(except, ["001"]);
@@ -93,7 +93,7 @@ public sealed class ThirdRoundSetCteResultTests : BasicEntityTestBase
             ],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -152,7 +152,7 @@ public sealed class ThirdRoundSetCteResultTests : BasicEntityTestBase
             ],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Country", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["DE", "Deploy"], ["FR", "Release"]);

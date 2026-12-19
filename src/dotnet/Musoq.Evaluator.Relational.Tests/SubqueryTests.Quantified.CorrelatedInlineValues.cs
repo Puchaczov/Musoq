@@ -32,7 +32,7 @@ public partial class SubqueryTests
             """;
 
         using var compiled = CompileCorrelatedInline(sql);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         object?[][] expected = acceptsNan
             ?
             [
@@ -134,7 +134,7 @@ public partial class SubqueryTests
     private void AssertCorrelatedInlineRows(string query, string outputName, params object?[][] rows)
     {
         using var compiled = CompileCorrelatedInline(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(result, (outputName, typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, rows);
     }

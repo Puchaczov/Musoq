@@ -120,7 +120,7 @@ ExecutionPlan [compiled]
       If [((resultRowNumbers0[windowIndex] > 0) AND (resultRowNumbers0[windowIndex] <= 5))]
         AppendShape [result <- ResultShape0(Position: joined.Position, Partition: joined.Partition, Total: resultSums1[windowIndex], Average: resultAvgs2[windowIndex], Present: resultCounts3[windowIndex], Previous: resultLags4[windowIndex], Number: resultRowNumbers0[windowIndex])]
     SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence]
-    ReturnDeferredTable [resultSorted: ResultShape0 from owned buffer result]
+    ReturnRows [resultSorted: ResultShape0 from owned buffer result]
 */
 
 // === Generated C# ===
@@ -143,7 +143,7 @@ namespace GeneratedSample_P88_NativeJoinedFramesQualify_Full
     using Musoq.Schema.DataSources;
     using System.Linq;
 
-    public sealed class CompiledQuery : BaseOperations, ITableRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable, IProfiledRunnable
+    public sealed class CompiledQuery : BaseOperations, IRowRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable, IProfiledRunnable
     {
         private static readonly Column[] __columns_compiled_cte0_2 = new Column[]
         {
@@ -166,7 +166,9 @@ namespace GeneratedSample_P88_NativeJoinedFramesQualify_Full
         public ILogger Logger { get; set; }
         public IReadOnlyList<ScriptParameterContract> ParameterContracts { get; } = Array.Empty<ScriptParameterContract>();
         public IReadOnlyList<ScriptParameterDefinition> ParameterDefinitions { get; } = Array.Empty<ScriptParameterDefinition>();
+        public ResultColumns ProfileColumns => ResultColumns;
         public ISchemaProvider Provider { get; set; }
+        public ResultColumns ResultColumns { get; } = new ResultColumns(__columns_compiled_result_3);
         public IReadOnlyDictionary<string, SourceExecutionPlan> SourceExecutionPlans { get; set; }
         public IReadOnlyDictionary<string, IReadOnlyList<SourceRuntimeSettingDescription>> SourceRuntimeSettingDescriptionsBySourceContextId { get; set; }
         public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> SourceRuntimeSettingsBySourceContextId { get; set; }
@@ -175,42 +177,44 @@ namespace GeneratedSample_P88_NativeJoinedFramesQualify_Full
         public event DataSourceEventHandler DataSourceProgress;
         public event QueryPhaseEventHandler PhaseChanged;
         public event QueryProgressEventHandler QueryProgress;
-        public Table Run(CancellationToken token)
-        {
-            return QueryRows.DeferredTable<ResultShape0>("resultSorted", __columns_compiled_result_3, (queryToken) => ComputeRows_compiled_0(Provider, SourceRuntimeSettingsBySourceContextId, SourceExecutionPlans, Logger, queryToken), token);
-        }
-
-        public Table RunWithProfile(CancellationToken token, QueryProfileRecorder profileRecorder)
+        public IEnumerable<Row> RunWithProfile(QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
             ArgumentNullException.ThrowIfNull(profileRecorder);
-            return QueryRows.DeferredTable<ResultShape0>("resultSorted", __columns_compiled_result_3, (queryToken) => ComputeRows_compiled_0_Profiled(Provider, SourceRuntimeSettingsBySourceContextId, SourceExecutionPlans, Logger, queryToken, profileRecorder), token);
+            return ComputeRows_compiled_0_Profiled(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext, profileRecorder);
         }
 
-        private IEnumerable<ResultShape0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, CancellationToken token)
+        public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token))
+            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+        }
+
+        private IEnumerable<ResultShape0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        {
+            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
             {
                 yield return __musoqShapeRow;
             }
         }
 
-        private IEnumerable<ResultShape0> ComputeRows_compiled_0_Profiled(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, CancellationToken token, QueryProfileRecorder profileRecorder)
+        private IEnumerable<ResultShape0> ComputeRows_compiled_0_Profiled(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0_Profiled(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, profileRecorder))
+            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0_Profiled(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext, profileRecorder))
             {
                 yield return __musoqShapeRow;
             }
         }
 
-        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, CancellationToken token)
+        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
         {
-            QueryProgressEventHandler OnQueryProgress = QueryProgress;
-            var __musoqProgressContext = OnQueryProgress == null ? null : new QueryRunContext(token, queryProgress: OnQueryProgress, sender: this, queryId: "compiled");
-            Action<string, QueryPhase> OnPhaseChanged = this.OnPhaseChanged;
+            var token = queryContext.CancellationToken;
+            var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
+            Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
+            DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
+            QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
                 var _cteRowResults = new CteRowResults();
-                var __musoqExecutionState = ExecutionState.Capture(TypedParameters);
+                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
                 ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
@@ -380,18 +384,20 @@ namespace GeneratedSample_P88_NativeJoinedFramesQualify_Full
             }
         }
 
-        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0_Profiled(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, CancellationToken token, QueryProfileRecorder profileRecorder)
+        private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0_Profiled(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
             var __profileScopeDepth = profileRecorder?.GetCurrentOperatorScopeDepth() ?? 0;
             try
             {
-                QueryProgressEventHandler OnQueryProgress = QueryProgress;
-                var __musoqProgressContext = OnQueryProgress == null ? null : new QueryRunContext(token, queryProgress: OnQueryProgress, sender: this, queryId: "compiled");
-                Action<string, QueryPhase> OnPhaseChanged = this.OnPhaseChanged;
+                var token = queryContext.CancellationToken;
+                var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
+                Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
+                DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
+                QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
                 try
                 {
                     var _cteRowResults = new CteRowResults();
-                    var __musoqExecutionState = ExecutionState.Capture(TypedParameters);
+                    var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
                     ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
                     var __op27Handle = profileRecorder?.GetOperatorHandle("op27", "PhaseBoundary") ?? OperatorProfileHandle.None;
                     var __op28Handle = profileRecorder?.GetOperatorHandle("op28", "PhaseBoundary") ?? OperatorProfileHandle.None;
@@ -407,202 +413,208 @@ namespace GeneratedSample_P88_NativeJoinedFramesQualify_Full
                     var __op59Handle = profileRecorder?.GetOperatorHandle("op59", "AppendShape") ?? OperatorProfileHandle.None;
                     var __op60Handle = profileRecorder?.GetOperatorHandle("op60", "SortOwnedBuffer") ?? OperatorProfileHandle.None;
                     long __op59OutputRows = 0L;
-                    var __op27Scope = profileRecorder?.BeginOperatorValue(__op27Handle) ?? OperatorProfileValueScope.None;
-                    OnPhaseChanged("compiled", QueryPhase.Begin);
-                    __op27Scope.Dispose();
-                    var __op28Scope = profileRecorder?.BeginOperatorValue(__op28Handle) ?? OperatorProfileValueScope.None;
-                    OnPhaseChanged("compiled", QueryPhase.From);
-                    __op28Scope.Dispose();
-                    var __op31Scope = profileRecorder?.BeginOperatorValue(__op31Handle) ?? OperatorProfileValueScope.None;
-                    OnPhaseChanged("compiled", QueryPhase.Select);
-                    __op31Scope.Dispose();
-                    _cteRowResults.Slot0 = BuildCte0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, profileRecorder, _cteRowResults);
-                    var __op50Scope = profileRecorder?.BeginOperatorValue(__op50Handle) ?? OperatorProfileValueScope.None;
-                    var resultWindowRows = EvaluationHelper.MaterializeGeneratedRows<Cte0Row0>(_cteRowResults.Slot0);
-                    __op50Scope.AddOutputRows(resultWindowRows.Count);
-                    __op50Scope.Dispose();
-                    var __op51Scope = profileRecorder?.BeginOperatorValue(__op51Handle) ?? OperatorProfileValueScope.None;
-                    var resultRowNumbers0PartitionKeys = new int? [resultWindowRows.Count];
-                    var resultRowNumbers0OrderKeys = new WindowResultRowNumbers0OrderKeysKey[resultWindowRows.Count];
-                    ExtractResultRowNumbers0WindowKeys(resultWindowRows, resultRowNumbers0PartitionKeys, resultRowNumbers0OrderKeys);
-                    var resultRowNumbers0Partitions = WindowFunctionHelpers.ResolvePartitionSet(resultWindowRows.Count, resultRowNumbers0PartitionKeys);
-                    WindowFunctionHelpers.SortStructPartitionSetInPlace(resultRowNumbers0Partitions, resultRowNumbers0OrderKeys, false);
-                    var resultRowNumbers0 = new long[resultWindowRows.Count];
-                    for (int resultRowNumbers0PartitionSetIndex = 0; resultRowNumbers0PartitionSetIndex < resultRowNumbers0Partitions.PartitionCount; ++resultRowNumbers0PartitionSetIndex)
-                    {
-                        var resultRowNumbers0PartitionStart = resultRowNumbers0Partitions.GetStart(resultRowNumbers0PartitionSetIndex);
-                        var resultRowNumbers0PartitionCount = resultRowNumbers0Partitions.GetLength(resultRowNumbers0PartitionSetIndex);
-                        var resultRowNumbers0PartitionIndices = resultRowNumbers0Partitions.Indices;
-                        var resultRowNumbers0PartitionLimit = (int)System.Math.Min((long)resultRowNumbers0PartitionCount, 5L);
-                        for (int resultRowNumbers0PartitionIndex = 0; resultRowNumbers0PartitionIndex < resultRowNumbers0PartitionLimit; ++resultRowNumbers0PartitionIndex)
-                        {
-                            var resultRowNumbers0CurrentIndex = resultRowNumbers0PartitionIndices[resultRowNumbers0PartitionStart + resultRowNumbers0PartitionIndex];
-                            var resultRowNumbers0Context = new Musoq.Plugins.WindowRankingContext(resultRowNumbers0PartitionIndex, 0, 0, 0L, resultRowNumbers0PartitionCount, token);
-                            resultRowNumbers0[resultRowNumbers0CurrentIndex] = Musoq.Plugins.RowNumberKernel.Get(in resultRowNumbers0Context);
-                        }
-                    }
-
-                    __op51Scope.Dispose();
-                    var __op52Scope = profileRecorder?.BeginOperatorValue(__op52Handle) ?? OperatorProfileValueScope.None;
-                    var resultSums1 = new int? [resultWindowRows.Count];
-                    var resultSums1BatchValues = new int? [resultWindowRows.Count];
-                    for (int resultSums1CaptureIndex = 0; resultSums1CaptureIndex < resultWindowRows.Count; ++resultSums1CaptureIndex)
-                    {
-                        Cte0Row0 joined = resultWindowRows[resultSums1CaptureIndex];
-                        resultSums1BatchValues[resultSums1CaptureIndex] = (int?)joined.Value;
-                    }
-
-                    for (int resultSums1PartitionSetIndex = 0; resultSums1PartitionSetIndex < resultRowNumbers0Partitions.PartitionCount; ++resultSums1PartitionSetIndex)
-                    {
-                        var resultSums1PartitionStart = resultRowNumbers0Partitions.GetStart(resultSums1PartitionSetIndex);
-                        var resultSums1PartitionCount = resultRowNumbers0Partitions.GetLength(resultSums1PartitionSetIndex);
-                        var resultSums1PartitionIndices = resultRowNumbers0Partitions.Indices;
-                        Musoq.Plugins.SumAggregateKernel<int>.State resultSums1State = default(Musoq.Plugins.SumAggregateKernel<int>.State)!;
-                        Musoq.Plugins.SumAggregateKernel<int>.Reset(ref resultSums1State);
-                        for (int resultSums1PartitionIndex = 0; resultSums1PartitionIndex < resultSums1PartitionCount; ++resultSums1PartitionIndex)
-                        {
-                            var resultSums1OutputIndex = resultSums1PartitionIndices[resultSums1PartitionStart + resultSums1PartitionIndex];
-                            var resultSums1FrameStart = Math.Max(0, resultSums1PartitionIndex - 2);
-                            var resultSums1FrameEnd = resultSums1PartitionIndex + Math.Min(1, resultSums1PartitionCount - 1 - resultSums1PartitionIndex);
-                            Musoq.Plugins.SumAggregateKernel<int>.Reset(ref resultSums1State);
-                            for (var resultSums1FrameIndex = Math.Max(0, resultSums1FrameStart); resultSums1FrameIndex <= resultSums1FrameEnd && resultSums1FrameIndex < resultSums1PartitionCount; resultSums1FrameIndex++)
-                            {
-                                var resultSums1CurrentIndex = resultSums1PartitionIndices[resultSums1PartitionStart + resultSums1FrameIndex];
-                                Musoq.Plugins.SumAggregateKernel<int>.Set(ref resultSums1State, (int?)resultSums1BatchValues[resultSums1CurrentIndex]);
-                            }
-
-                            resultSums1[resultSums1OutputIndex] = Musoq.Plugins.SumAggregateKernel<int>.Get(in resultSums1State);
-                        }
-                    }
-
-                    __op52Scope.Dispose();
-                    var __op53Scope = profileRecorder?.BeginOperatorValue(__op53Handle) ?? OperatorProfileValueScope.None;
-                    var resultAvgs2 = new decimal? [resultWindowRows.Count];
-                    for (int resultAvgs2PartitionSetIndex = 0; resultAvgs2PartitionSetIndex < resultRowNumbers0Partitions.PartitionCount; ++resultAvgs2PartitionSetIndex)
-                    {
-                        var resultAvgs2PartitionStart = resultRowNumbers0Partitions.GetStart(resultAvgs2PartitionSetIndex);
-                        var resultAvgs2PartitionCount = resultRowNumbers0Partitions.GetLength(resultAvgs2PartitionSetIndex);
-                        var resultAvgs2PartitionIndices = resultRowNumbers0Partitions.Indices;
-                        Musoq.Plugins.AverageKernel<int, decimal>.State resultAvgs2State = default(Musoq.Plugins.AverageKernel<int, decimal>.State)!;
-                        Musoq.Plugins.AverageKernel<int, decimal>.Reset(ref resultAvgs2State);
-                        for (int resultAvgs2PartitionIndex = 0; resultAvgs2PartitionIndex < resultAvgs2PartitionCount; ++resultAvgs2PartitionIndex)
-                        {
-                            var resultAvgs2OutputIndex = resultAvgs2PartitionIndices[resultAvgs2PartitionStart + resultAvgs2PartitionIndex];
-                            var resultAvgs2FrameStart = Math.Max(0, resultAvgs2PartitionIndex - 2);
-                            var resultAvgs2FrameEnd = resultAvgs2PartitionIndex + Math.Min(1, resultAvgs2PartitionCount - 1 - resultAvgs2PartitionIndex);
-                            Musoq.Plugins.AverageKernel<int, decimal>.Reset(ref resultAvgs2State);
-                            for (var resultAvgs2FrameIndex = Math.Max(0, resultAvgs2FrameStart); resultAvgs2FrameIndex <= resultAvgs2FrameEnd && resultAvgs2FrameIndex < resultAvgs2PartitionCount; resultAvgs2FrameIndex++)
-                            {
-                                var resultAvgs2CurrentIndex = resultAvgs2PartitionIndices[resultAvgs2PartitionStart + resultAvgs2FrameIndex];
-                                Musoq.Plugins.AverageKernel<int, decimal>.Set(ref resultAvgs2State, (int?)resultSums1BatchValues[resultAvgs2CurrentIndex]);
-                            }
-
-                            resultAvgs2[resultAvgs2OutputIndex] = Musoq.Plugins.AverageKernel<int, decimal>.Get(in resultAvgs2State);
-                        }
-                    }
-
-                    __op53Scope.Dispose();
-                    var __op54Scope = profileRecorder?.BeginOperatorValue(__op54Handle) ?? OperatorProfileValueScope.None;
-                    var resultCounts3 = new long[resultWindowRows.Count];
-                    for (int resultCounts3PartitionSetIndex = 0; resultCounts3PartitionSetIndex < resultRowNumbers0Partitions.PartitionCount; ++resultCounts3PartitionSetIndex)
-                    {
-                        var resultCounts3PartitionStart = resultRowNumbers0Partitions.GetStart(resultCounts3PartitionSetIndex);
-                        var resultCounts3PartitionCount = resultRowNumbers0Partitions.GetLength(resultCounts3PartitionSetIndex);
-                        var resultCounts3PartitionIndices = resultRowNumbers0Partitions.Indices;
-                        Musoq.Plugins.CountNullableAggregateKernel<int>.State resultCounts3State = default(Musoq.Plugins.CountNullableAggregateKernel<int>.State)!;
-                        Musoq.Plugins.CountNullableAggregateKernel<int>.Reset(ref resultCounts3State);
-                        for (int resultCounts3PartitionIndex = 0; resultCounts3PartitionIndex < resultCounts3PartitionCount; ++resultCounts3PartitionIndex)
-                        {
-                            var resultCounts3OutputIndex = resultCounts3PartitionIndices[resultCounts3PartitionStart + resultCounts3PartitionIndex];
-                            var resultCounts3FrameStart = Math.Max(0, resultCounts3PartitionIndex - 2);
-                            var resultCounts3FrameEnd = resultCounts3PartitionIndex + Math.Min(1, resultCounts3PartitionCount - 1 - resultCounts3PartitionIndex);
-                            Musoq.Plugins.CountNullableAggregateKernel<int>.Reset(ref resultCounts3State);
-                            for (var resultCounts3FrameIndex = Math.Max(0, resultCounts3FrameStart); resultCounts3FrameIndex <= resultCounts3FrameEnd && resultCounts3FrameIndex < resultCounts3PartitionCount; resultCounts3FrameIndex++)
-                            {
-                                var resultCounts3CurrentIndex = resultCounts3PartitionIndices[resultCounts3PartitionStart + resultCounts3FrameIndex];
-                                Musoq.Plugins.CountNullableAggregateKernel<int>.Set(ref resultCounts3State, (int?)resultSums1BatchValues[resultCounts3CurrentIndex]);
-                            }
-
-                            resultCounts3[resultCounts3OutputIndex] = Musoq.Plugins.CountNullableAggregateKernel<int>.Get(in resultCounts3State);
-                        }
-                    }
-
-                    __op54Scope.Dispose();
-                    var __op55Scope = profileRecorder?.BeginOperatorValue(__op55Handle) ?? OperatorProfileValueScope.None;
-                    var resultLags4Argument0 = new int[resultWindowRows.Count];
-                    var resultLags4Argument1 = new int? [resultWindowRows.Count];
-                    for (int resultLags4ExtractionIndex = 0; resultLags4ExtractionIndex < resultWindowRows.Count; ++resultLags4ExtractionIndex)
-                    {
-                        Cte0Row0 joined = resultWindowRows[resultLags4ExtractionIndex];
-                        resultLags4Argument0[resultLags4ExtractionIndex] = (int)(int)1;
-                        resultLags4Argument1[resultLags4ExtractionIndex] = (int?)(int?)null;
-                    }
-
-                    var resultLags4 = new int? [resultWindowRows.Count];
-                    for (int resultLags4Partition = 0; resultLags4Partition < resultRowNumbers0Partitions.PartitionCount; ++resultLags4Partition)
-                    {
-                        var resultLags4Start = resultRowNumbers0Partitions.GetStart(resultLags4Partition);
-                        var resultLags4Count = resultRowNumbers0Partitions.GetLength(resultLags4Partition);
-                        var resultLags4Indices = resultRowNumbers0Partitions.Indices;
-                        for (int resultLags4Position = 0; resultLags4Position < resultLags4Count; ++resultLags4Position)
-                        {
-                            if ((resultLags4Position & 1023) == 0)
-                                token.ThrowIfCancellationRequested();
-                            var resultLags4Current = resultLags4Indices[resultLags4Start + resultLags4Position];
-                            var resultLags4FrameStart = 0;
-                            var resultLags4FrameEnd = WindowFunctionHelpers.ResolveRangePeerFrameEnd(resultRowNumbers0OrderKeys, resultLags4Indices, resultLags4Start, resultLags4Count, resultLags4Position);
-                            var resultLags4Context = new Musoq.Plugins.WindowFrameContext<int?>(resultSums1BatchValues, new System.ReadOnlySpan<int>(resultLags4Indices, resultLags4Start, resultLags4Count), resultLags4Position, resultLags4FrameStart, resultLags4FrameEnd, token);
-                            resultLags4[resultLags4Current] = Musoq.Plugins.LagKernel<int>.Get(in resultLags4Context, resultLags4Argument0[resultLags4Current], resultLags4Argument1[resultLags4Current]);
-                        }
-                    }
-
-                    __op55Scope.Dispose();
-                    var __op56Scope = profileRecorder?.BeginOperatorValue(__op56Handle) ?? OperatorProfileValueScope.None;
-                    var result = new List<ResultShape0>(resultWindowRows.Count);
-                    __op56Scope.Dispose();
-                    long __op57InputRows = 0L;
-                    long __op57OutputRows = 0L;
-                    var __op57Scope = profileRecorder?.BeginOperatorValue(__op57Handle) ?? OperatorProfileValueScope.None;
                     try
                     {
-                        for (int windowIndex = 0; windowIndex < resultWindowRows.Count; ++windowIndex)
+                        var __op27Scope = profileRecorder?.BeginOperatorValue(__op27Handle) ?? OperatorProfileValueScope.None;
+                        OnPhaseChanged("compiled", QueryPhase.Begin);
+                        __op27Scope.Dispose();
+                        var __op28Scope = profileRecorder?.BeginOperatorValue(__op28Handle) ?? OperatorProfileValueScope.None;
+                        OnPhaseChanged("compiled", QueryPhase.From);
+                        __op28Scope.Dispose();
+                        var __op31Scope = profileRecorder?.BeginOperatorValue(__op31Handle) ?? OperatorProfileValueScope.None;
+                        OnPhaseChanged("compiled", QueryPhase.Select);
+                        __op31Scope.Dispose();
+                        _cteRowResults.Slot0 = BuildCte0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, profileRecorder, _cteRowResults);
+                        var __op50Scope = profileRecorder?.BeginOperatorValue(__op50Handle) ?? OperatorProfileValueScope.None;
+                        var resultWindowRows = EvaluationHelper.MaterializeGeneratedRows<Cte0Row0>(_cteRowResults.Slot0);
+                        __op50Scope.AddOutputRows(resultWindowRows.Count);
+                        __op50Scope.Dispose();
+                        var __op51Scope = profileRecorder?.BeginOperatorValue(__op51Handle) ?? OperatorProfileValueScope.None;
+                        var resultRowNumbers0PartitionKeys = new int? [resultWindowRows.Count];
+                        var resultRowNumbers0OrderKeys = new WindowResultRowNumbers0OrderKeysKey[resultWindowRows.Count];
+                        ExtractResultRowNumbers0WindowKeys(resultWindowRows, resultRowNumbers0PartitionKeys, resultRowNumbers0OrderKeys);
+                        var resultRowNumbers0Partitions = WindowFunctionHelpers.ResolvePartitionSet(resultWindowRows.Count, resultRowNumbers0PartitionKeys);
+                        WindowFunctionHelpers.SortStructPartitionSetInPlace(resultRowNumbers0Partitions, resultRowNumbers0OrderKeys, false);
+                        var resultRowNumbers0 = new long[resultWindowRows.Count];
+                        for (int resultRowNumbers0PartitionSetIndex = 0; resultRowNumbers0PartitionSetIndex < resultRowNumbers0Partitions.PartitionCount; ++resultRowNumbers0PartitionSetIndex)
                         {
-                            if ((windowIndex & 1023) == 0)
+                            var resultRowNumbers0PartitionStart = resultRowNumbers0Partitions.GetStart(resultRowNumbers0PartitionSetIndex);
+                            var resultRowNumbers0PartitionCount = resultRowNumbers0Partitions.GetLength(resultRowNumbers0PartitionSetIndex);
+                            var resultRowNumbers0PartitionIndices = resultRowNumbers0Partitions.Indices;
+                            var resultRowNumbers0PartitionLimit = (int)System.Math.Min((long)resultRowNumbers0PartitionCount, 5L);
+                            for (int resultRowNumbers0PartitionIndex = 0; resultRowNumbers0PartitionIndex < resultRowNumbers0PartitionLimit; ++resultRowNumbers0PartitionIndex)
                             {
-                                token.ThrowIfCancellationRequested();
-                            }
-
-                            Cte0Row0 joined = resultWindowRows[windowIndex];
-                            __op57InputRows++;
-                            __op57OutputRows++;
-                            if ((((long)resultRowNumbers0[windowIndex] > 0L) && ((long)resultRowNumbers0[windowIndex] <= 5)))
-                            {
-                                result.Add(new ResultShape0(joined.Position, joined.Partition, (int?)resultSums1[windowIndex], (decimal?)resultAvgs2[windowIndex], (long)resultCounts3[windowIndex], (int?)resultLags4[windowIndex], (long)resultRowNumbers0[windowIndex]) { __musoqSequence = result.Count });
-                                __op59OutputRows += 1;
+                                var resultRowNumbers0CurrentIndex = resultRowNumbers0PartitionIndices[resultRowNumbers0PartitionStart + resultRowNumbers0PartitionIndex];
+                                var resultRowNumbers0Context = new Musoq.Plugins.WindowRankingContext(resultRowNumbers0PartitionIndex, 0, 0, 0L, resultRowNumbers0PartitionCount, token);
+                                resultRowNumbers0[resultRowNumbers0CurrentIndex] = Musoq.Plugins.RowNumberKernel.Get(in resultRowNumbers0Context);
                             }
                         }
+
+                        __op51Scope.Dispose();
+                        var __op52Scope = profileRecorder?.BeginOperatorValue(__op52Handle) ?? OperatorProfileValueScope.None;
+                        var resultSums1 = new int? [resultWindowRows.Count];
+                        var resultSums1BatchValues = new int? [resultWindowRows.Count];
+                        for (int resultSums1CaptureIndex = 0; resultSums1CaptureIndex < resultWindowRows.Count; ++resultSums1CaptureIndex)
+                        {
+                            Cte0Row0 joined = resultWindowRows[resultSums1CaptureIndex];
+                            resultSums1BatchValues[resultSums1CaptureIndex] = (int?)joined.Value;
+                        }
+
+                        for (int resultSums1PartitionSetIndex = 0; resultSums1PartitionSetIndex < resultRowNumbers0Partitions.PartitionCount; ++resultSums1PartitionSetIndex)
+                        {
+                            var resultSums1PartitionStart = resultRowNumbers0Partitions.GetStart(resultSums1PartitionSetIndex);
+                            var resultSums1PartitionCount = resultRowNumbers0Partitions.GetLength(resultSums1PartitionSetIndex);
+                            var resultSums1PartitionIndices = resultRowNumbers0Partitions.Indices;
+                            Musoq.Plugins.SumAggregateKernel<int>.State resultSums1State = default(Musoq.Plugins.SumAggregateKernel<int>.State)!;
+                            Musoq.Plugins.SumAggregateKernel<int>.Reset(ref resultSums1State);
+                            for (int resultSums1PartitionIndex = 0; resultSums1PartitionIndex < resultSums1PartitionCount; ++resultSums1PartitionIndex)
+                            {
+                                var resultSums1OutputIndex = resultSums1PartitionIndices[resultSums1PartitionStart + resultSums1PartitionIndex];
+                                var resultSums1FrameStart = Math.Max(0, resultSums1PartitionIndex - 2);
+                                var resultSums1FrameEnd = resultSums1PartitionIndex + Math.Min(1, resultSums1PartitionCount - 1 - resultSums1PartitionIndex);
+                                Musoq.Plugins.SumAggregateKernel<int>.Reset(ref resultSums1State);
+                                for (var resultSums1FrameIndex = Math.Max(0, resultSums1FrameStart); resultSums1FrameIndex <= resultSums1FrameEnd && resultSums1FrameIndex < resultSums1PartitionCount; resultSums1FrameIndex++)
+                                {
+                                    var resultSums1CurrentIndex = resultSums1PartitionIndices[resultSums1PartitionStart + resultSums1FrameIndex];
+                                    Musoq.Plugins.SumAggregateKernel<int>.Set(ref resultSums1State, (int?)resultSums1BatchValues[resultSums1CurrentIndex]);
+                                }
+
+                                resultSums1[resultSums1OutputIndex] = Musoq.Plugins.SumAggregateKernel<int>.Get(in resultSums1State);
+                            }
+                        }
+
+                        __op52Scope.Dispose();
+                        var __op53Scope = profileRecorder?.BeginOperatorValue(__op53Handle) ?? OperatorProfileValueScope.None;
+                        var resultAvgs2 = new decimal? [resultWindowRows.Count];
+                        for (int resultAvgs2PartitionSetIndex = 0; resultAvgs2PartitionSetIndex < resultRowNumbers0Partitions.PartitionCount; ++resultAvgs2PartitionSetIndex)
+                        {
+                            var resultAvgs2PartitionStart = resultRowNumbers0Partitions.GetStart(resultAvgs2PartitionSetIndex);
+                            var resultAvgs2PartitionCount = resultRowNumbers0Partitions.GetLength(resultAvgs2PartitionSetIndex);
+                            var resultAvgs2PartitionIndices = resultRowNumbers0Partitions.Indices;
+                            Musoq.Plugins.AverageKernel<int, decimal>.State resultAvgs2State = default(Musoq.Plugins.AverageKernel<int, decimal>.State)!;
+                            Musoq.Plugins.AverageKernel<int, decimal>.Reset(ref resultAvgs2State);
+                            for (int resultAvgs2PartitionIndex = 0; resultAvgs2PartitionIndex < resultAvgs2PartitionCount; ++resultAvgs2PartitionIndex)
+                            {
+                                var resultAvgs2OutputIndex = resultAvgs2PartitionIndices[resultAvgs2PartitionStart + resultAvgs2PartitionIndex];
+                                var resultAvgs2FrameStart = Math.Max(0, resultAvgs2PartitionIndex - 2);
+                                var resultAvgs2FrameEnd = resultAvgs2PartitionIndex + Math.Min(1, resultAvgs2PartitionCount - 1 - resultAvgs2PartitionIndex);
+                                Musoq.Plugins.AverageKernel<int, decimal>.Reset(ref resultAvgs2State);
+                                for (var resultAvgs2FrameIndex = Math.Max(0, resultAvgs2FrameStart); resultAvgs2FrameIndex <= resultAvgs2FrameEnd && resultAvgs2FrameIndex < resultAvgs2PartitionCount; resultAvgs2FrameIndex++)
+                                {
+                                    var resultAvgs2CurrentIndex = resultAvgs2PartitionIndices[resultAvgs2PartitionStart + resultAvgs2FrameIndex];
+                                    Musoq.Plugins.AverageKernel<int, decimal>.Set(ref resultAvgs2State, (int?)resultSums1BatchValues[resultAvgs2CurrentIndex]);
+                                }
+
+                                resultAvgs2[resultAvgs2OutputIndex] = Musoq.Plugins.AverageKernel<int, decimal>.Get(in resultAvgs2State);
+                            }
+                        }
+
+                        __op53Scope.Dispose();
+                        var __op54Scope = profileRecorder?.BeginOperatorValue(__op54Handle) ?? OperatorProfileValueScope.None;
+                        var resultCounts3 = new long[resultWindowRows.Count];
+                        for (int resultCounts3PartitionSetIndex = 0; resultCounts3PartitionSetIndex < resultRowNumbers0Partitions.PartitionCount; ++resultCounts3PartitionSetIndex)
+                        {
+                            var resultCounts3PartitionStart = resultRowNumbers0Partitions.GetStart(resultCounts3PartitionSetIndex);
+                            var resultCounts3PartitionCount = resultRowNumbers0Partitions.GetLength(resultCounts3PartitionSetIndex);
+                            var resultCounts3PartitionIndices = resultRowNumbers0Partitions.Indices;
+                            Musoq.Plugins.CountNullableAggregateKernel<int>.State resultCounts3State = default(Musoq.Plugins.CountNullableAggregateKernel<int>.State)!;
+                            Musoq.Plugins.CountNullableAggregateKernel<int>.Reset(ref resultCounts3State);
+                            for (int resultCounts3PartitionIndex = 0; resultCounts3PartitionIndex < resultCounts3PartitionCount; ++resultCounts3PartitionIndex)
+                            {
+                                var resultCounts3OutputIndex = resultCounts3PartitionIndices[resultCounts3PartitionStart + resultCounts3PartitionIndex];
+                                var resultCounts3FrameStart = Math.Max(0, resultCounts3PartitionIndex - 2);
+                                var resultCounts3FrameEnd = resultCounts3PartitionIndex + Math.Min(1, resultCounts3PartitionCount - 1 - resultCounts3PartitionIndex);
+                                Musoq.Plugins.CountNullableAggregateKernel<int>.Reset(ref resultCounts3State);
+                                for (var resultCounts3FrameIndex = Math.Max(0, resultCounts3FrameStart); resultCounts3FrameIndex <= resultCounts3FrameEnd && resultCounts3FrameIndex < resultCounts3PartitionCount; resultCounts3FrameIndex++)
+                                {
+                                    var resultCounts3CurrentIndex = resultCounts3PartitionIndices[resultCounts3PartitionStart + resultCounts3FrameIndex];
+                                    Musoq.Plugins.CountNullableAggregateKernel<int>.Set(ref resultCounts3State, (int?)resultSums1BatchValues[resultCounts3CurrentIndex]);
+                                }
+
+                                resultCounts3[resultCounts3OutputIndex] = Musoq.Plugins.CountNullableAggregateKernel<int>.Get(in resultCounts3State);
+                            }
+                        }
+
+                        __op54Scope.Dispose();
+                        var __op55Scope = profileRecorder?.BeginOperatorValue(__op55Handle) ?? OperatorProfileValueScope.None;
+                        var resultLags4Argument0 = new int[resultWindowRows.Count];
+                        var resultLags4Argument1 = new int? [resultWindowRows.Count];
+                        for (int resultLags4ExtractionIndex = 0; resultLags4ExtractionIndex < resultWindowRows.Count; ++resultLags4ExtractionIndex)
+                        {
+                            Cte0Row0 joined = resultWindowRows[resultLags4ExtractionIndex];
+                            resultLags4Argument0[resultLags4ExtractionIndex] = (int)(int)1;
+                            resultLags4Argument1[resultLags4ExtractionIndex] = (int?)(int?)null;
+                        }
+
+                        var resultLags4 = new int? [resultWindowRows.Count];
+                        for (int resultLags4Partition = 0; resultLags4Partition < resultRowNumbers0Partitions.PartitionCount; ++resultLags4Partition)
+                        {
+                            var resultLags4Start = resultRowNumbers0Partitions.GetStart(resultLags4Partition);
+                            var resultLags4Count = resultRowNumbers0Partitions.GetLength(resultLags4Partition);
+                            var resultLags4Indices = resultRowNumbers0Partitions.Indices;
+                            for (int resultLags4Position = 0; resultLags4Position < resultLags4Count; ++resultLags4Position)
+                            {
+                                if ((resultLags4Position & 1023) == 0)
+                                    token.ThrowIfCancellationRequested();
+                                var resultLags4Current = resultLags4Indices[resultLags4Start + resultLags4Position];
+                                var resultLags4FrameStart = 0;
+                                var resultLags4FrameEnd = WindowFunctionHelpers.ResolveRangePeerFrameEnd(resultRowNumbers0OrderKeys, resultLags4Indices, resultLags4Start, resultLags4Count, resultLags4Position);
+                                var resultLags4Context = new Musoq.Plugins.WindowFrameContext<int?>(resultSums1BatchValues, new System.ReadOnlySpan<int>(resultLags4Indices, resultLags4Start, resultLags4Count), resultLags4Position, resultLags4FrameStart, resultLags4FrameEnd, token);
+                                resultLags4[resultLags4Current] = Musoq.Plugins.LagKernel<int>.Get(in resultLags4Context, resultLags4Argument0[resultLags4Current], resultLags4Argument1[resultLags4Current]);
+                            }
+                        }
+
+                        __op55Scope.Dispose();
+                        var __op56Scope = profileRecorder?.BeginOperatorValue(__op56Handle) ?? OperatorProfileValueScope.None;
+                        var result = new List<ResultShape0>(resultWindowRows.Count);
+                        __op56Scope.Dispose();
+                        long __op57InputRows = 0L;
+                        long __op57OutputRows = 0L;
+                        var __op57Scope = profileRecorder?.BeginOperatorValue(__op57Handle) ?? OperatorProfileValueScope.None;
+                        try
+                        {
+                            for (int windowIndex = 0; windowIndex < resultWindowRows.Count; ++windowIndex)
+                            {
+                                if ((windowIndex & 1023) == 0)
+                                {
+                                    token.ThrowIfCancellationRequested();
+                                }
+
+                                Cte0Row0 joined = resultWindowRows[windowIndex];
+                                __op57InputRows++;
+                                __op57OutputRows++;
+                                if ((((long)resultRowNumbers0[windowIndex] > 0L) && ((long)resultRowNumbers0[windowIndex] <= 5)))
+                                {
+                                    result.Add(new ResultShape0(joined.Position, joined.Partition, (int?)resultSums1[windowIndex], (decimal?)resultAvgs2[windowIndex], (long)resultCounts3[windowIndex], (int?)resultLags4[windowIndex], (long)resultRowNumbers0[windowIndex]) { __musoqSequence = result.Count });
+                                    __op59OutputRows += 1;
+                                }
+                            }
+                        }
+                        finally
+                        {
+                            __op57Scope.AddInputRows(__op57InputRows);
+                            __op57Scope.AddOutputRows(__op57OutputRows);
+                            __op57Scope.Dispose();
+                        }
+
+                        var __op60Scope = profileRecorder?.BeginOperatorValue(__op60Handle) ?? OperatorProfileValueScope.None;
+                        __op60Scope.AddInputRows(result.Count);
+                        result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                        {
+                            var comparison = left.Position.CompareTo(right.Position);
+                            if (comparison != 0)
+                                return comparison;
+                            return left.__musoqSequence.CompareTo(right.__musoqSequence);
+                        }));
+                        __op60Scope.AddOutputRows(result.Count);
+                        __op60Scope.Dispose();
+                        return result;
                     }
                     finally
                     {
-                        __op57Scope.AddInputRows(__op57InputRows);
-                        __op57Scope.AddOutputRows(__op57OutputRows);
-                        __op57Scope.Dispose();
+                        if (__op59OutputRows > 0L)
+                            profileRecorder?.AddOperatorOutputRows(__op59Handle, __op59OutputRows);
                     }
-
-                    var __op60Scope = profileRecorder?.BeginOperatorValue(__op60Handle) ?? OperatorProfileValueScope.None;
-                    __op60Scope.AddInputRows(result.Count);
-                    result.Sort(Comparer<ResultShape0>.Create((left, right) =>
-                    {
-                        var comparison = left.Position.CompareTo(right.Position);
-                        if (comparison != 0)
-                            return comparison;
-                        return left.__musoqSequence.CompareTo(right.__musoqSequence);
-                    }));
-                    __op60Scope.AddOutputRows(result.Count);
-                    __op60Scope.Dispose();
-                    if (__op59OutputRows > 0L)
-                        profileRecorder?.AddOperatorOutputRows(__op59Handle, __op59OutputRows);
-                    return result;
                 }
                 finally
                 {

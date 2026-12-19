@@ -28,7 +28,7 @@ public sealed class PatternPredicateNullLiteralTests : BasicEntityTestBase
             + $"null {operation} null as BothNull, Txt {operation} 'x' as ColumnValue {Source} order by Id";
         var schemas = new Dictionary<string, IEnumerable<BasicEntity>>();
         using var projection = CreateAndRunVirtualMachine(sql, schemas);
-        using var values = projection.Run(TestContext.CancellationToken);
+        using var values = projection.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             values,
             ("Id", typeof(int)),
@@ -48,7 +48,7 @@ public sealed class PatternPredicateNullLiteralTests : BasicEntityTestBase
             $"select Id {Source} where case when Id = 2 then null {operation} 'x' "
             + $"else Txt {operation} 'x' end order by Id";
         using var query = CreateAndRunVirtualMachine(filter, schemas);
-        using var filtered = query.Run(TestContext.CancellationToken);
+        using var filtered = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(
             filtered,
             filteredIds.Select(id => new object?[] { id }).ToArray()

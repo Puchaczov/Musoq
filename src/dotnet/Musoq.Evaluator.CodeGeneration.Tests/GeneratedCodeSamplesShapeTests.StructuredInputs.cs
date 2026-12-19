@@ -126,7 +126,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
 
         var parameter = ReadSample("Q337_StructuredParameterDefaults.cs").Content;
         Assert.Contains("ScriptParameterContract(\"patterns\"", parameter);
-        Assert.Contains("ExecutionState.Capture(TypedParameters)", parameter);
+        Assert.Contains("ExecutionState.Capture(queryContext.TypedParameters)", parameter);
         Assert.DoesNotContain("CaptureParameterSnapshot", parameter);
         Assert.Contains("__musoqBindTypedJson_", parameter);
         Assert.Contains("__musoqDecodeTypedJson_", parameter);
@@ -255,7 +255,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("new Musoq.Examples.DataSources.StructuredInputs.MutableInput", mutable);
 
         var parameterSnapshot = ReadSample("Q360_StructuredTypedParameterSnapshot.cs").Content;
-        Assert.Contains("ExecutionState.Capture(TypedParameters)", parameterSnapshot);
+        Assert.Contains("ExecutionState.Capture(queryContext.TypedParameters)", parameterSnapshot);
         Assert.DoesNotContain("CaptureParameterSnapshot", parameterSnapshot);
         Assert.Contains("__musoqBindTypedJson_", parameterSnapshot);
         Assert.Contains("__musoqDecodeTypedJson_", parameterSnapshot);

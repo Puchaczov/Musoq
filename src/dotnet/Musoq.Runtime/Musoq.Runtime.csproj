@@ -47,6 +47,7 @@
         <Compile Update="Tables\Table.PendingRows.cs">
             <DependentUpon>Table.cs</DependentUpon>
         </Compile>
+        <!-- The local streaming benchmark uses the migration entry point until Run returns rows. -->
         <InternalsVisibleTo Include="Musoq.Evaluator" />
         <InternalsVisibleTo Include="Musoq.Converter.Compilation.Tests" />
         <InternalsVisibleTo Include="Musoq.Evaluator.Tests.Common" />

@@ -20,8 +20,7 @@ public partial class LibraryExecutionConcurrencyQueryTestsFixtures
     internal static readonly CompilationOptions ParallelOptions = new(
         ParallelizationMode.Full,
         usePrimitiveTypeValidation: false,
-        maxDegreeOfParallelismOverride: 2,
-        forceTableResultMaterialization: true
+        maxDegreeOfParallelismOverride: 2
     );
 
     internal static ISchemaProvider CreateProvider(
@@ -100,7 +99,7 @@ public partial class LibraryExecutionConcurrencyQueryTestsFixtures
         }
     }
 
-    public sealed class ConcurrencyProbe(bool requireOverlap) : IDisposable
+    public sealed class ConcurrencyProbe(bool requireOverlap, int serialPrefix = 0) : IDisposable
     {
         private readonly Barrier _barrier = new(2);
         private readonly CancellationTokenSource _cancellation = new();
@@ -133,7 +132,7 @@ public partial class LibraryExecutionConcurrencyQueryTestsFixtures
                 maximum = Volatile.Read(ref _maximum);
             try
             {
-                if (Interlocked.Increment(ref _calls) <= 2 && requireOverlap)
+                if (Interlocked.Increment(ref _calls) - serialPrefix is 1 or 2 && requireOverlap)
                     _watchdog.Rendezvous(_barrier, "both authorized library workers", _cancellation.Token);
                 return value + 1;
             }

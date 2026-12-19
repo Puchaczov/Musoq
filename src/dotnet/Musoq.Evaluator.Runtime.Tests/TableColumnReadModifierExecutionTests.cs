@@ -27,7 +27,7 @@ public sealed class TableColumnReadModifierExecutionTests : BasicEntityTestBase
             },
         ]);
 
-        var table = CreateAndRunVirtualMachine(query, schemaProvider: provider).Run();
+        var table = CreateAndRunVirtualMachine(query, schemaProvider: provider).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,

@@ -16,12 +16,6 @@ namespace Musoq.Converter.Build;
 
 public partial class BuildItems
 {
-    internal bool EnableContextualExecution
-    {
-        get => GetFlag(BuildItemKeys.EnableContextualExecution, defaultWhenMissing: false);
-        set => SetFlag(BuildItemKeys.EnableContextualExecution, value);
-    }
-
     internal RenderedQueryArtifact RenderingArtifact
     {
         get
@@ -115,20 +109,20 @@ internal static class CSharpClrBatchCompatibility
             ?? throw new InvalidOperationException(
                 $"Execution target '{executionTarget}' does not expose CLR batch activation."
             );
-        var activationRequests = new ClrBatchTableActivationRequest[requests.Count];
+        var activationRequests = new ClrBatchRowActivationRequest[requests.Count];
         for (var index = 0; index < requests.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            activationRequests[index] = new ClrBatchTableActivationRequest(
+            activationRequests[index] = new ClrBatchRowActivationRequest(
                 requests[index].RunnableTypeName,
                 requests[index].Binding
             );
         }
 
-        IReadOnlyList<ClrBatchTableActivationResult>? results = null;
+        IReadOnlyList<ClrBatchRowActivationResult>? results = null;
         try
         {
-            results = activator.ActivateTableBatch(executable, activationRequests);
+            results = activator.ActivateRowsBatch(executable, activationRequests);
             cancellationToken.ThrowIfCancellationRequested();
             var converted = new CSharpClrBatchActivationResult[results.Count];
             for (var index = 0; index < results.Count; index++)
@@ -425,7 +419,7 @@ internal readonly record struct CSharpGeneratedSyntaxIdentity(string Descriptor,
 
 internal sealed record CSharpClrBatchActivationRequest(string RunnableTypeName, QueryRuntimeBinding Binding);
 
-internal sealed record CSharpClrBatchActivationResult(ITableRunnable? Runnable, Exception? Exception)
+internal sealed record CSharpClrBatchActivationResult(IRowRunnable? Runnable, Exception? Exception)
 {
     public bool Succeeded => Runnable is not null && Exception is null;
 }

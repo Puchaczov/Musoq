@@ -26,7 +26,7 @@ public sealed class InterpretedReferenceNullabilityTests : BasicEntityTestBase
             );
 
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         AssertColumn(table, 0, "V", typeof(byte?));
         object?[][] expected = fixedLength
             ?
@@ -64,7 +64,7 @@ public sealed class InterpretedReferenceNullabilityTests : BasicEntityTestBase
             """;
 
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         AssertColumn(table, 0, "V", typeof(byte));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [(byte)42]);
     }
@@ -79,7 +79,7 @@ public sealed class InterpretedReferenceNullabilityTests : BasicEntityTestBase
             """;
 
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         AssertColumn(table, 0, "V", typeof(byte?));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [null], [null], [(byte)0], [(byte)42]);
     }
@@ -171,7 +171,7 @@ public sealed class InterpretedReferenceNullabilityTests : BasicEntityTestBase
             );
 
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         AssertColumn(table, 0, "N", optional ? typeof(int?) : typeof(int));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [optional ? (int?)null : 1], [3]);
     }
@@ -267,7 +267,7 @@ public sealed class InterpretedReferenceNullabilityTests : BasicEntityTestBase
     private void AssertLengths(string sql, params object?[][] rows)
     {
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         AssertColumn(table, 0, "N", typeof(int?));
         TableMaterializationTestHelper.AssertRowsUnordered(table, rows);
     }

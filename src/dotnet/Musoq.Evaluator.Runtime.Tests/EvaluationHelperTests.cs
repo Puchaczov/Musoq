@@ -50,7 +50,7 @@ public class EvaluationHelperTests
         var secondTie = new TestRow([1, "second"]);
         var high = new TestRow([2, "high"]);
         Row[] rows = [firstTie, high, secondTie, low];
-        var target = new Table("result", [new Column("Score", typeof(int), 0), new Column("Name", typeof(string), 1)]);
+        var target = new System.Collections.Generic.List<Row>();
 
         EvaluationHelper.AppendTopOffsetRowsDirect(
             rows,
@@ -60,7 +60,7 @@ public class EvaluationHelperTests
             [new RowOrderKey(static row => (int)row.ReadValue(0), Descending: false)]
         );
 
-        CollectionAssert.AreEqual(new Row[] { firstTie, secondTie }, target.Rows.ToArray());
+        CollectionAssert.AreEqual(new Row[] { firstTie, secondTie }, target.ToArray());
     }
 
     [TestMethod]
@@ -413,7 +413,7 @@ public class EvaluationHelperTests
     {
         var table = new BasicEntityTable();
 
-        var result = EvaluationHelper.GetSpecificColumnDescription(table, "Array");
+        var result = EvaluationHelper.GetSpecificColumnDescription(table, "Array").ToTestTable();
 
         Assert.IsGreaterThan(0, result.Count, "Should return at least one row for the 'Array' column");
         Assert.AreEqual(3, result.Columns.Count(), "Should have 3 columns: Name, Index, Type");
@@ -437,7 +437,7 @@ public class EvaluationHelperTests
     {
         var table = new BasicEntityTable();
 
-        var result = EvaluationHelper.GetSpecificColumnDescription(table, "array");
+        var result = EvaluationHelper.GetSpecificColumnDescription(table, "array").ToTestTable();
 
         Assert.IsGreaterThan(0, result.Count, "Should find column with case-insensitive match");
         Assert.AreEqual("Array", result[0].ReadValue(0), "Should return the actual column name (Array)");

@@ -28,7 +28,7 @@ order by scores.Score";
             "baseScore",
             10
         );
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Score", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["first", 10], ["second", 15]);
@@ -48,7 +48,7 @@ select scores.Name, scores.Score
 order by scores.Name";
 
         var vm = CreateAndRunVirtualMachine(query, EmptySources());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Score", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, new object?[] { "first", null }, ["second", 20]);
@@ -69,7 +69,7 @@ select scores.Name, scores.Score
 order by scores.Score";
 
         var vm = CreateAndRunVirtualMachine(query, EmptySources());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Score", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["pkg-a", 41], ["pkg-b", 42]);
@@ -95,7 +95,7 @@ order by scores.Score";
             "baseScore",
             12
         );
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Score", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["literal", 7], ["parameter", 12]);

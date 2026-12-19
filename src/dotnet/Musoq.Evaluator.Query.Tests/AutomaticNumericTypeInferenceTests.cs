@@ -24,7 +24,7 @@ public partial class AutomaticNumericTypeInferenceTests : UnknownQueryTestsBase
         item1.Name = "MaxLong";
 
         var vm = CreateAndRunVirtualMachine(query, [item1]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("MaxLong", table[0].ReadValues()[0]);

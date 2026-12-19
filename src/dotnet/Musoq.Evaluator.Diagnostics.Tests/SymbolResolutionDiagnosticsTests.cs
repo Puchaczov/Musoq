@@ -123,7 +123,7 @@ public sealed class SymbolResolutionDiagnosticsTests : Schema.NegativeTests.Nega
         var query = "with people_cte as (select Name from #test.people()) " + "select people_cte.Name from people_cte";
 
         var compiled = CompileQuery(query);
-        var result = compiled.Run(TokenSource.Token);
+        var result = compiled.RunTable(TokenSource.Token);
 
         Assert.IsGreaterThan(0, result.Count);
     }

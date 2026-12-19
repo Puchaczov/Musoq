@@ -54,7 +54,7 @@ public partial class BinaryOrTextualCoreBinaryTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert
         Assert.AreEqual(1, table.Count);
@@ -108,7 +108,7 @@ public partial class BinaryOrTextualCoreBinaryTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert
         Assert.AreEqual(1, table.Count);
@@ -163,7 +163,7 @@ public partial class BinaryOrTextualCoreBinaryTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert: Only files with Active=1 and Error=0
         Assert.AreEqual(2, table.Count);
@@ -222,7 +222,7 @@ public partial class BinaryOrTextualCoreBinaryTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert
         Assert.AreEqual(1, table.Count);
@@ -280,7 +280,7 @@ public partial class BinaryOrTextualCoreBinaryTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert
         Assert.AreEqual(1, table.Count);

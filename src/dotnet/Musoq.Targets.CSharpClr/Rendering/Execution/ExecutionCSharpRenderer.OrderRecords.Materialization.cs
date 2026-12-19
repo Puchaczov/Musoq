@@ -54,7 +54,7 @@ public sealed partial class ExecutionCSharpRenderer
             )
             .ToArray();
         var rowCreation = CreateObjectCreation(materialize.RowShape.TypeName, rowValues);
-        var addRow = CreateTableAddStatement(materialize.Target.Name, rowCreation, materialize.AppendMode);
+        var addRow = CreateRowBufferAddStatement(materialize.Target.Name, rowCreation);
 
         statements.Add(
             StatementEmitter.CreateForeach(

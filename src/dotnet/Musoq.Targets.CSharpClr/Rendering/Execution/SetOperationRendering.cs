@@ -240,40 +240,17 @@ public sealed partial class ExecutionCSharpRenderer
     )
     {
         var renderContext = context ?? CreateIsolatedRenderContext();
-        if (TryGetFinalShapeSourceBuffer(setOperation.Target.Name, renderContext, out var finalShapeBuffer))
-        {
-            var argumentList = capacity == null ? SyntaxFactory.ArgumentList() : CreateArgumentList(capacity);
-
-            return CreateLocalDeclaration(
-                SyntaxFactory.IdentifierName("var"),
-                setOperation.Target.Name,
-                SyntaxFactory
-                    .ObjectCreationExpression(CreateListTypeSyntax(finalShapeBuffer.ShapeTypeName))
-                    .WithArgumentList(argumentList)
-            );
-        }
-
-        if (TryGetTypedRowBufferShape(setOperation.Target.Name, renderContext, out var rowShape))
-        {
-            var argumentList = capacity == null ? SyntaxFactory.ArgumentList() : CreateArgumentList(capacity);
-
-            return CreateLocalDeclaration(
-                SyntaxFactory.IdentifierName("var"),
-                setOperation.Target.Name,
-                SyntaxFactory
-                    .ObjectCreationExpression(CreateListTypeSyntax(rowShape.TypeName))
-                    .WithArgumentList(argumentList)
-            );
-        }
-
+        var rowType =
+            TryGetFinalShapeSourceBuffer(setOperation.Target.Name, renderContext, out var finalShapeBuffer)
+                ? finalShapeBuffer.ShapeTypeName
+            : TryGetTypedRowBufferShape(setOperation.Target.Name, renderContext, out var rowShape) ? rowShape.TypeName
+            : nameof(Row);
         return CreateLocalDeclaration(
             SyntaxFactory.IdentifierName("var"),
             setOperation.Target.Name,
-            CreateObjectCreation(
-                nameof(Table),
-                CreateStringLiteral(setOperation.Target.Name),
-                CreateColumnArrayForSource(setOperation.Left, renderContext)
-            )
+            SyntaxFactory
+                .ObjectCreationExpression(CreateListTypeSyntax(rowType))
+                .WithArgumentList(capacity == null ? SyntaxFactory.ArgumentList() : CreateArgumentList(capacity))
         );
     }
 
@@ -487,11 +464,7 @@ public sealed partial class ExecutionCSharpRenderer
     )
     {
         var rowExpression = CreateSetOperationTargetRowExpression(setOperation, rowName, source, context);
-        return
-            TryGetFinalShapeSourceBuffer(setOperation.Target.Name, context, out _)
-            || TryGetTypedRowBufferShape(setOperation.Target.Name, context, out _)
-            ? CreateRowBufferAddStatement(setOperation.Target.Name, rowExpression)
-            : CreateTableAddStatement(setOperation.Target.Name, rowExpression, ExecutionAppendMode.Direct);
+        return CreateRowBufferAddStatement(setOperation.Target.Name, rowExpression);
     }
 
     private ExpressionSyntax CreateSetOperationTargetRowExpression(

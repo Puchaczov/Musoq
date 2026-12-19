@@ -53,7 +53,7 @@ public partial class BinaryOrTextualRepeatUntilEofSubstreamTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = TableMaterializationTestHelper.Materialize(compiled.Run());
+        using var result = TableMaterializationTestHelper.Materialize(compiled.RunTable());
 
         TableMaterializationTestHelper.AssertColumns(
             result,

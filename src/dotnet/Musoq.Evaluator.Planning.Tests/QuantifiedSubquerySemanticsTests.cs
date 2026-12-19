@@ -59,7 +59,7 @@ public sealed class QuantifiedSubquerySemanticsTests : BasicEntityTestBase
                     .Select(value => new object?[] { value })
                     .ToArray();
                 using var query = CreateAndRunVirtualMachine(sql, sources);
-                using var result = query.Run(TestContext.CancellationToken);
+                using var result = query.RunTable(TestContext.CancellationToken);
                 TableMaterializationTestHelper.AssertRowsUnordered(result, expected);
             }
         }
@@ -115,7 +115,7 @@ public sealed class QuantifiedSubquerySemanticsTests : BasicEntityTestBase
             + "(select i.NullableValue from #B.entities() i where i.Id = o.Id) as Outcome "
             + "from #A.entities() o order by o.Id";
         using var compiled = CreateAndRunVirtualMachine(query, sources);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(result, ("Id", typeof(int)), ("Outcome", typeof(bool?)));
         var expected = outer
             .Select(
@@ -132,7 +132,7 @@ public sealed class QuantifiedSubquerySemanticsTests : BasicEntityTestBase
             $"select o.Id from #A.entities() o where not (o.NullableValue {operation} {quantifier} "
             + "(select i.NullableValue from #B.entities() i where i.Id = o.Id)) order by o.Id";
         using var filtered = CreateAndRunVirtualMachine(negatedQuery, sources);
-        using var filteredResult = filtered.Run(TestContext.CancellationToken);
+        using var filteredResult = filtered.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(
             filteredResult,
             expected.Where(row => row[1] is false).Select(row => new object?[] { row[0] }).ToArray()
@@ -148,7 +148,7 @@ public sealed class QuantifiedSubquerySemanticsTests : BasicEntityTestBase
     {
         var query = $"select 2 > ANY ({body}) as AnyValue, 2 > ALL ({body}) as AllValue from #A.entities() o";
         using var compiled = CreateAndRunVirtualMachine(query, ShapingSources());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(result, [false, false]);
     }
 
@@ -160,7 +160,7 @@ public sealed class QuantifiedSubquerySemanticsTests : BasicEntityTestBase
             $"select 2 > ANY ({body}) as Greater, 2 < ANY ({body}) as Less, "
             + $"2 > ALL ({body}) as AllGreater, 2 < ALL ({body}) as AllLess from #A.entities() o";
         using var compiled = CreateAndRunVirtualMachine(query, ShapingSources());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(result, [false, true, false, true]);
     }
 
@@ -174,7 +174,7 @@ public sealed class QuantifiedSubquerySemanticsTests : BasicEntityTestBase
             $"select 2 > {quantifier} (select distinct i.NullableValue from #B.entities() i "
             + "where i.Id >= o.Id order by i.NullableValue desc skip 0 take 1) as Outcome from #A.entities() o";
         using var compiled = CreateAndRunVirtualMachine(query, ShapingSources());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(result, [false]);
     }
 
@@ -190,7 +190,7 @@ public sealed class QuantifiedSubquerySemanticsTests : BasicEntityTestBase
         var sources = ShapingSources();
         sources["#A"] = [new BasicEntity { Id = 1 }];
         using var compiled = CreateAndRunVirtualMachine(query, sources);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(result, [expected]);
     }
 
@@ -209,7 +209,7 @@ public sealed class QuantifiedSubquerySemanticsTests : BasicEntityTestBase
         var sources = ShapingSources();
         sources["#B"] = [new BasicEntity { Id = 1, NullableValue = 1 }, new BasicEntity { Id = 2 }];
         using var compiled = CreateAndRunVirtualMachine(query, sources);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         object?[] expected = operation switch
         {
             "except (Value)" => [true, true],
@@ -231,7 +231,7 @@ public sealed class QuantifiedSubquerySemanticsTests : BasicEntityTestBase
         var sources = ShapingSources();
         sources["#B"] = [new BasicEntity { Id = 1 }];
         using var compiled = CreateAndRunVirtualMachine(query, sources);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(result, [null, false, true]);
     }
 
@@ -243,7 +243,7 @@ public sealed class QuantifiedSubquerySemanticsTests : BasicEntityTestBase
             + "and i.NullableValue < ANY (select j.NullableValue from #B.entities() j where j.Id = o.Id)) as Outcome "
             + "from #A.entities() o";
         using var compiled = CreateAndRunVirtualMachine(query, ShapingSources());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(result, [false]);
     }
 
@@ -259,7 +259,7 @@ public sealed class QuantifiedSubquerySemanticsTests : BasicEntityTestBase
             ["#B"] = [new BasicEntity { Country = "P", Id = 1 }],
         };
         using var compiled = CreateAndRunVirtualMachine(query, sources);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(result, ["P", 2L]);
     }
 
@@ -271,7 +271,7 @@ public sealed class QuantifiedSubquerySemanticsTests : BasicEntityTestBase
             + "qualify RowNumber() over (order by o.Id) > ANY "
             + "(select i.Id from #B.entities() i where i.Id = o.Id take 0)";
         using var compiled = CreateAndRunVirtualMachine(query, ShapingSources());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(0, result.Count);
     }
 
@@ -288,7 +288,7 @@ public sealed class QuantifiedSubquerySemanticsTests : BasicEntityTestBase
             $"select NextTestValue() > {quantifier} (select i.Id from #B.entities() i where i.Id >= o.Id take {take}) as Outcome, "
             + "NextTestValue() as Calls from #A.entities() o";
         using var compiled = CreateAndRunVirtualMachine(query, schemaProvider: fixture.Provider);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(result, [quantifier == "ALL" && take == 0, 2]);
         Assert.AreEqual(2, fixture.Calls);
     }
@@ -307,7 +307,7 @@ public sealed class QuantifiedSubquerySemanticsTests : BasicEntityTestBase
         sources["#B"] = [new BasicEntity { Id = 1 }];
         var fixture = new EvaluationFixture(new BasicSchemaProvider<BasicEntity>(sources), "A");
         using var compiled = CreateAndRunVirtualMachine(query, schemaProvider: fixture.Provider);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(0, result.Count);
         Assert.AreEqual(1, fixture.Calls);
     }

@@ -37,7 +37,7 @@ public sealed partial class QueryResultOracleTests
         var input = OracleFrameInputs(seed, rowCount);
         var expected = ExpectedRowsFrames(input);
         using var query = CreateAndRunVirtualMachine(OracleRowsFrameQuery, Sources(input));
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             result,
@@ -86,7 +86,7 @@ public sealed partial class QueryResultOracleTests
             order by e.Id
             """;
         using var query = CreateAndRunVirtualMachine(sql, Sources(input));
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             result,

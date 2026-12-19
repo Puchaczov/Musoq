@@ -39,7 +39,7 @@ public partial class BugProbeTextEscapedModifierTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(result, ("Value", typeof(string)), ("Trailer", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { expected, "tail" });

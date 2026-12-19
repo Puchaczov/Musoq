@@ -11,7 +11,7 @@ public sealed class CoreLibraryResultTests : BasicEntityTestBase
     {
         var sql = $"select {expressions} from values {{(seed: 0)}} v";
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(table, expected);
     }
 
@@ -297,7 +297,7 @@ public sealed class CoreLibraryResultTests : BasicEntityTestBase
             select AggregateValues(t) as TextResult, AggregateValues(c) as CharResult from data
             """;
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             table,
             ("TextResult", typeof(string)),
@@ -314,7 +314,7 @@ public sealed class CoreLibraryResultTests : BasicEntityTestBase
             select AggregateValues(t,'/') as TextResult, AggregateValues(c,'/') as CharResult from data
             """;
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             table,
             ("TextResult", typeof(string)),

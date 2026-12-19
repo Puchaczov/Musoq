@@ -150,7 +150,7 @@ public partial class BinarySpecificationRegressionTests
             provider,
             LoggerResolver
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)2, (byte)10, (byte)20]);
         Assert.IsFalse(
             GeneratedExecutionIlInspection

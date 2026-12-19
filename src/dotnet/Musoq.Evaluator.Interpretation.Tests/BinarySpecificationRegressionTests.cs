@@ -31,6 +31,6 @@ public partial class BinarySpecificationRegressionTests : BinaryOrTextualEvaluat
             LoggerResolver,
             options
         );
-        return TableMaterializationTestHelper.Materialize(query.Run());
+        return TableMaterializationTestHelper.Materialize(query.RunTable());
     }
 }

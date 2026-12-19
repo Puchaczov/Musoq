@@ -58,7 +58,7 @@ public static partial class InstanceCreator
     )
     {
         return CompileForProfile(script, assemblyName, schemaProvider, loggerResolver, compilationOptions, token)
-            .RunWithProfile(token);
+            .RunWithProfile(token, emitTelemetry: true, ownsQuery: true);
     }
 
     public static CompiledQuery CompileForProfile(

@@ -19,7 +19,7 @@ public sealed class LibraryExecutionDocumentationQueryTests : GenericEntityTestB
     {
         var query = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Documentation", "grouped.sql"));
         using var compiled = CreateAndRunVirtualMachine<Invoice, InvoiceLibrary>(query, Rows());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -48,7 +48,7 @@ public sealed class LibraryExecutionDocumentationQueryTests : GenericEntityTestB
     {
         var query = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Documentation", "windowed.sql"));
         using var compiled = CreateAndRunVirtualMachine<Invoice, InvoiceLibrary>(query, Rows());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(
             table,

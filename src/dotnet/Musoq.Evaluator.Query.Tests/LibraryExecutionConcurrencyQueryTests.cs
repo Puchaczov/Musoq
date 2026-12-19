@@ -30,7 +30,7 @@ public sealed partial class LibraryExecutionConcurrencyQueryTests : MSTestContex
     )
     {
         var concurrent = sourceAllowed && functionAllowed;
-        using var probe = new ConcurrencyProbe(concurrent);
+        using var probe = new ConcurrencyProbe(concurrent, serialPrefix: 1);
         var provider = CreateProvider(probe, sourceAllowed);
         var function = functionAllowed ? "PermittedWork" : "SerialWork";
         var query = $"select Position, {function}(Probe, Position) as Value from #schema.first()";
@@ -53,7 +53,7 @@ public sealed partial class LibraryExecutionConcurrencyQueryTests : MSTestContex
             _logger,
             ParallelOptions
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(result, ("Position", typeof(int)), ("Value", typeof(int)));

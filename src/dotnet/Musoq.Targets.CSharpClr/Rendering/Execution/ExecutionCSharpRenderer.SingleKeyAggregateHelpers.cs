@@ -213,7 +213,7 @@ public sealed partial class ExecutionCSharpRenderer
     {
         return TryGetTypedRowBufferShape(table.Name, context, out var rowShape)
             ? CreateListTypeSyntax(rowShape.TypeName)
-            : CreateTypeSyntax(typeof(Table));
+            : CreateTypeSyntax(typeof(List<Row>));
     }
 
     private IEnumerable<ParameterSyntax> CreateSingleKeyContextParameters(

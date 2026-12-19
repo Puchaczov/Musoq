@@ -275,7 +275,7 @@ public static partial class InstanceCreator
             cancellationToken.ThrowIfCancellationRequested();
             if (compilationError == null && !Debugger.IsAttached)
             {
-                ITableRunnable? runnable = null;
+                IRowRunnable? runnable = null;
                 CompiledQuery? compiledQuery = null;
                 try
                 {

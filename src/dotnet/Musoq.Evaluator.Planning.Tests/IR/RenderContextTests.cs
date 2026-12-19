@@ -47,8 +47,8 @@ public sealed class RenderContextTests : IDisposable
         Assert.IsEmpty(context.ClassMembers);
         Assert.AreEqual(string.Empty, context.AssemblyName);
         Assert.IsNull(context.Scope);
-        Assert.AreEqual(QueryResultMode.Table, context.ResultMode);
-        Assert.AreEqual(FinalResultSinkKind.TableDirect, context.FinalResultSinkKind);
+        Assert.AreEqual(QueryResultMode.Rows, context.ResultMode);
+        Assert.AreEqual(FinalResultSinkKind.Metadata, context.FinalResultSinkKind);
         Assert.IsNull(context.OutputType);
     }
 

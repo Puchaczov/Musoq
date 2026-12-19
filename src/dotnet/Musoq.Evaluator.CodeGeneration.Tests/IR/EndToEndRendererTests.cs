@@ -144,7 +144,7 @@ public class EndToEndRendererTests
             TestCompilationOptions
         );
 
-        return compiled.Run(CancellationToken.None);
+        return compiled.RunTable(CancellationToken.None);
     }
 
     private Table RunIrRendererPipeline(string query, ISchemaProvider provider)
@@ -197,7 +197,8 @@ public class EndToEndRendererTests
         var irAccessToClassPath = $"{assemblyName}.CompiledQuery";
         var runnable = LoadAndCreateRunnable(dllBytes, irAccessToClassPath, provider, buildItems);
 
-        return runnable.Run(CancellationToken.None);
+        using var compiled = new CompiledQuery(runnable);
+        return compiled.RunTable();
     }
 
     private static Microsoft.CodeAnalysis.CSharp.CSharpCompilation CreateCompilation(
@@ -244,7 +245,7 @@ public class EndToEndRendererTests
         return (dllBuffer.ToArray(), []);
     }
 
-    private static ITableRunnable LoadAndCreateRunnable(
+    private static IRowRunnable LoadAndCreateRunnable(
         byte[] dllBytes,
         string accessToClassPath,
         ISchemaProvider provider,
@@ -256,7 +257,7 @@ public class EndToEndRendererTests
             assembly.GetType(accessToClassPath)
             ?? throw new InvalidOperationException($"Type {accessToClassPath} not found in IR-rendered assembly.");
 
-        var runnable = (ITableRunnable)(
+        var runnable = (IRowRunnable)(
             Activator.CreateInstance(type)
             ?? throw new InvalidOperationException($"Could not create instance of {type.FullName}.")
         );

@@ -64,7 +64,7 @@ public partial class BugProbeTextSwitchFieldTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(result, ("Result", expectedType));
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(expectedValue, result[0].ReadValues()[0]);
@@ -91,7 +91,7 @@ public partial class BugProbeTextSwitchFieldTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         Assert.AreEqual(typeof(object), result.Columns.Single().ColumnType);
         var selected = result[0].ReadValues()[0]!;
         Assert.AreEqual("value", selected.GetType().GetProperty("Value")!.GetValue(selected));
@@ -136,7 +136,7 @@ public partial class BugProbeTextSwitchFieldTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         Assert.AreEqual("Arm", result.Columns.Single().ColumnType.Name);
         Assert.AreEqual(1, result.Count);
@@ -169,7 +169,7 @@ public partial class BugProbeTextSwitchFieldTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(result, ("Typed", typeof(string)), ("Dynamic", typeof(object)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { "value", null });
     }

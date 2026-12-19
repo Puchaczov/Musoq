@@ -23,7 +23,10 @@ public interface ICompiledTypedQuery<out TOut>
 
     TypedQueryDiagnostics Diagnostics { get; }
 
-    IEnumerable<TOut> Run(CancellationToken token, params MusoqSourceRows[] sources);
+    IQueryResult<TOut> Run(CancellationToken token, params MusoqSourceRows[] sources);
 
-    IEnumerable<TOut> Run(TypedQueryRunOptions options, params MusoqSourceRows[] sources);
+    IQueryResult<TOut> Run(TypedQueryRunOptions options, params MusoqSourceRows[] sources);
+    IAsyncQueryResult<TOut> RunAsync(CancellationToken token, params MusoqSourceRows[] sources);
+
+    IAsyncQueryResult<TOut> RunAsync(TypedQueryRunOptions options, params MusoqSourceRows[] sources);
 }

@@ -48,7 +48,7 @@ public partial class BinaryOrTextualAdvancedFormatsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert
         TableMaterializationTestHelper.AssertColumns(table, ("Key", typeof(string)), ("Value", typeof(string)));
@@ -100,7 +100,7 @@ public partial class BinaryOrTextualAdvancedFormatsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert
         TableMaterializationTestHelper.AssertColumns(
@@ -157,7 +157,7 @@ public partial class BinaryOrTextualAdvancedFormatsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert
         TableMaterializationTestHelper.AssertColumns(
@@ -212,7 +212,7 @@ public partial class BinaryOrTextualAdvancedFormatsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert
         TableMaterializationTestHelper.AssertColumns(
@@ -267,7 +267,7 @@ public partial class BinaryOrTextualAdvancedFormatsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert
         TableMaterializationTestHelper.AssertColumns(table, ("Code", typeof(string)), ("Status", typeof(string)));

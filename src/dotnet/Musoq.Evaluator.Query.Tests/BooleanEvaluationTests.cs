@@ -12,7 +12,7 @@ public sealed class BooleanEvaluationTests : BasicEntityTestBase
     {
         const string query = "select null and true as A, null or false as O, not null as N from values { (Id: 1) } v";
         using var compiled = CreateAndRunVirtualMachine(query, EmptySources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -58,8 +58,8 @@ public sealed class BooleanEvaluationTests : BasicEntityTestBase
             EmptySources(),
             new CompilationOptions(useConstantFolding: false)
         );
-        using var foldedTable = folded.Run(TestContext.CancellationToken);
-        using var unfoldedTable = unfolded.Run(TestContext.CancellationToken);
+        using var foldedTable = folded.RunTable(TestContext.CancellationToken);
+        using var unfoldedTable = unfolded.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(foldedTable, new object?[] { expected });
         TableMaterializationTestHelper.AssertRowsUnordered(unfoldedTable, new object?[] { expected });
@@ -78,7 +78,7 @@ public sealed class BooleanEvaluationTests : BasicEntityTestBase
             EmptySources(),
             TestCompilationOptions.WithStabilityAwareScalarReuse().WithLoopInvariantCodeMotion()
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [expected]);
     }
@@ -94,7 +94,7 @@ public sealed class BooleanEvaluationTests : BasicEntityTestBase
             EmptySources(),
             TestCompilationOptions.WithStabilityAwareScalarReuse().WithLoopInvariantCodeMotion()
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(expectedRows, table.Count);
     }
@@ -111,7 +111,7 @@ public sealed class BooleanEvaluationTests : BasicEntityTestBase
         var controlled = expression.Replace("NextValue()", "NextTestValue()", System.StringComparison.Ordinal);
         var query = $"select {controlled} as Value, NextTestValue() as Calls from #A.Entities()";
         using var compiled = CreateAndRunVirtualMachine(query, schemaProvider: fixture.Provider);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [expected, 2]);
         Assert.AreEqual(2, fixture.Calls);

@@ -26,7 +26,7 @@ public partial class ScriptParameterLanguageRegressionTests
             + "\nwith q as (select v.I,$xs as Arr from values {(I:-1),(I:-1),(I:5)} v) "
             + "select q.Arr[q.I] from q";
         using var compiled = CompileCollectionIndex(sql);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [last], [last], [missing]);
     }
@@ -42,7 +42,7 @@ public partial class ScriptParameterLanguageRegressionTests
             + operation
             + " select w.I,$ys as Arr from values {(I:2)} w) select q.Arr[0] from joined q";
         using var compiled = CompileCollectionIndex(sql);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         if (leftOnly)
             TableMaterializationTestHelper.AssertRowsUnordered(table, [7], [7]);
@@ -73,7 +73,7 @@ public partial class ScriptParameterLanguageRegressionTests
             "position",
             index
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(result, ("Selected", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, [expected]);
     }
@@ -90,7 +90,7 @@ public partial class ScriptParameterLanguageRegressionTests
             "values",
             new List<int>()
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(result, ("Selected", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, [0]);
     }
@@ -101,7 +101,7 @@ public partial class ScriptParameterLanguageRegressionTests
         using var compiled = CompileCollectionIndex(
             "param(values: int?[]? = null) select $values[0] as Selected from #specstressnative.rows()"
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(result, ("Selected", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { null });
     }
@@ -112,7 +112,7 @@ public partial class ScriptParameterLanguageRegressionTests
         using var compiled = CompileCollectionIndex(
             "let values: int?[] = array { 7, null }; select $values[0] as Selected from #specstressnative.rows()"
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(result, ("Selected", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, [7]);
     }
@@ -142,7 +142,7 @@ public partial class ScriptParameterLanguageRegressionTests
             + "\nwith q as (select v.K,$xs as Arr from values {(K:1),(K:1),(K:2)} v),"
             + "p as (select q.* from q) select l.K,v.Value,v.Ordinal from p l cross apply l.Arr v with ordinality";
         using var compiled = CompileCollectionIndex(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             result,
@@ -176,7 +176,7 @@ public partial class ScriptParameterLanguageRegressionTests
             + right
             + " as A from values {(K:2)} w) select q.K,q.A[0],q.A[1] from q";
         using var compiled = CompileCollectionIndex(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [1, first, null], [1, first, null], [2, last, null]);
     }
@@ -194,7 +194,7 @@ public partial class ScriptParameterLanguageRegressionTests
             + right
             + " as A from values {(K:2),(K:3),(K:3)} w) select q.K,q.A[0] from q";
         using var compiled = CompileCollectionIndex(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             result,
@@ -219,7 +219,7 @@ public partial class ScriptParameterLanguageRegressionTests
             + choice
             + " as A from values {(K:0),(K:1),(K:1),(K:null)} v) select q.K,q.A[0],q.A[1] from q";
         using var compiled = CompileCollectionIndex(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             result,
@@ -241,7 +241,7 @@ public partial class ScriptParameterLanguageRegressionTests
             + join
             + " join values {(K:1),(K:1),(K:3)} t on q.K=t.K) select p.K,p.R,p.Other[0] from p";
         using var compiled = CompileCollectionIndex(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         List<object?[]> expected =
         [
@@ -268,7 +268,7 @@ public partial class ScriptParameterLanguageRegressionTests
             + apply
             + " apply q.Arr v with ordinality cross apply q.Other w";
         using var compiled = CompileCollectionIndex(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         if (preserves)
             TableMaterializationTestHelper.AssertRowsUnordered(
@@ -294,7 +294,7 @@ public partial class ScriptParameterLanguageRegressionTests
             + "\nwith q as (select v.K,$xs as A from values {(K:0),(K:1),(K:1)} v) "
             + "select q.K,q.A[0],q.A[1] from q";
         using var compiled = CompileCollectionIndex(query);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [0, 7, null], [1, 7, null], [1, 7, null]);
     }
@@ -332,7 +332,7 @@ public partial class ScriptParameterLanguageRegressionTests
             "values",
             new int?[] { 7, null }
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(result, ("SecondValue", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { null });
         global::Musoq.Tests.Common.NativeParameterFixture.Set(
@@ -341,7 +341,7 @@ public partial class ScriptParameterLanguageRegressionTests
             "values",
             new int?[] { 7, 9 }
         );
-        using var populated = compiled.Run(TestContext.CancellationToken);
+        using var populated = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(populated, new object?[] { 9 });
     }
 }

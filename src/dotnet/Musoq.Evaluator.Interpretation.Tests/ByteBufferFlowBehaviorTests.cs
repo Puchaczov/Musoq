@@ -28,13 +28,13 @@ public sealed class ByteBufferFlowBehaviorTests
                 + "select Length(c.Data) as Size, FromBytesToInt32(c.Data) as Value, p.B from forwarded c cross apply Interpret<Pair>(c.Data) p",
             entity
         );
-        using var first = query.Run();
+        using var first = query.RunTable();
         var retained = first.Single();
         Assert.AreEqual(5, retained.GetValue<int?>(0));
         Assert.AreEqual(BitConverter.ToInt32(new byte[] { 2, 3, 4, 5 }), retained.GetValue<int?>(1));
         Assert.AreEqual((byte)3, retained.GetValue<byte>(2));
         entity.Content[1] = 77;
-        using var second = query.Run();
+        using var second = query.RunTable();
         Assert.AreEqual(BitConverter.ToInt32(new byte[] { 77, 3, 4, 5 }), second.Single().GetValue<int?>(1));
         Assert.AreEqual(BitConverter.ToInt32(new byte[] { 2, 3, 4, 5 }), retained.GetValue<int?>(1));
         Assert.AreEqual(2, entity.Calls);
@@ -56,7 +56,7 @@ public sealed class ByteBufferFlowBehaviorTests
             Definition + "select Length(c.Data) as Size, FromBytesToInt32(c.Data, true) as Value from forwarded c",
             entity
         );
-        using var result = query.Run();
+        using var result = query.RunTable();
         var row = result.Single();
         Assert.AreEqual(expectedLength, row.GetValue<int?>(0));
         Assert.AreEqual(expectedValue, row.GetValue<int?>(1));
@@ -76,7 +76,7 @@ public sealed class ByteBufferFlowBehaviorTests
             new TestsLoggerResolver(),
             new CompilationOptions(usePrimitiveTypeValidation: false)
         );
-        using var result = query.Run();
+        using var result = query.RunTable();
         CollectionAssert.AreEqual(
             new int?[]
             {
@@ -101,7 +101,7 @@ public sealed class ByteBufferFlowBehaviorTests
         );
         static int? Read(CompiledQuery query)
         {
-            using var result = query.Run();
+            using var result = query.RunTable();
             return result.Single().GetValue<int?>(1);
         }
         var values = await Task.WhenAll(Task.Run(() => Read(first)), Task.Run(() => Read(second)));
@@ -124,7 +124,7 @@ public sealed class ByteBufferFlowBehaviorTests
         cancellation.Cancel();
         Assert.Throws<OperationCanceledException>(() =>
         {
-            using var result = query.Run(cancellation.Token);
+            using var result = query.RunTable(cancellation.Token);
             result.ToArray();
         });
         Assert.AreEqual(0, entity.Calls);
@@ -142,7 +142,7 @@ public sealed class ByteBufferFlowBehaviorTests
                 + $"select Length(EnumerableToArray(Skip(c.Data, {skip}))) as Size, FromBytesToInt32(EnumerableToArray(Skip(c.Data, {skip})), true) as Value from forwarded c",
             new()
         );
-        using var result = query.Run();
+        using var result = query.RunTable();
         var row = result.Single();
         Assert.AreEqual(size, row.GetValue<int?>(0));
         Assert.AreEqual(value, row.GetValue<int?>(1));
@@ -155,7 +155,7 @@ public sealed class ByteBufferFlowBehaviorTests
             Definition + "select Length(EnumerableToArray(Skip(c.Data, 2))) as Size from forwarded c",
             new()
         );
-        using var result = query.Run();
+        using var result = query.RunTable();
         Assert.AreEqual(3, result.Single().GetValue<int?>(0));
     }
 
@@ -166,7 +166,7 @@ public sealed class ByteBufferFlowBehaviorTests
             "with bytes as (select EnumerableToArray(f.Content) as Content from #schema.first() f), sliced as (select EnumerableToArray(Skip(b.Content, 2)) as Data from bytes b) select Length(c.Data) as Size, FromBytesToInt32(c.Data, true) as Value from sliced c",
             new()
         );
-        using var result = query.Run();
+        using var result = query.RunTable();
         var row = result.Single();
         Assert.AreEqual(4, row.GetValue<int?>(0));
         Assert.AreEqual(BitConverter.ToInt32(new byte[] { 3, 4, 5, 6 }), row.GetValue<int?>(1));
@@ -181,7 +181,7 @@ public sealed class ByteBufferFlowBehaviorTests
             Definition + "select Length(c.Data) as Size, FromBytesToInt32(c.Data) as Value from forwarded c " + suffix,
             new()
         );
-        using var result = query.Run();
+        using var result = query.RunTable();
         var row = result.Single();
         Assert.AreEqual(5, row.GetValue<int?>(0));
         Assert.AreEqual(BitConverter.ToInt32(new byte[] { 2, 3, 4, 5 }), row.GetValue<int?>(1));
@@ -193,7 +193,7 @@ public sealed class ByteBufferFlowBehaviorTests
         const string sql =
             "with bytes as (select EnumerableToArray(f.Content) as Content from #schema.first() f) select Length(a.Content) as Size, FromBytesToInt32(b.Content) as Value from bytes a inner join bytes b on Length(a.Content) = Length(b.Content)";
         using var query = Compile(sql, new());
-        using var result = query.Run();
+        using var result = query.RunTable();
         Assert.AreEqual(6, result.Single().GetValue<int?>(0));
         Assert.AreEqual(BitConverter.ToInt32(new byte[] { 1, 2, 3, 4 }), result.Single().GetValue<int?>(1));
     }
@@ -204,7 +204,7 @@ public sealed class ByteBufferFlowBehaviorTests
     public void GroupingAndWindows_KeepConservativeStoredValues(string tail)
     {
         using var query = Compile(Definition + tail, new());
-        using var result = query.Run();
+        using var result = query.RunTable();
         var row = result.Single();
         Assert.AreEqual(5, row.GetValue<int?>(0));
         Assert.AreEqual(1L, row.GetValue<long>(1));
@@ -217,7 +217,7 @@ public sealed class ByteBufferFlowBehaviorTests
             "select EnumerableToArray(f.Content) as Bytes, EnumerableToArray(Skip(f.Content, 1)) as Bytes from #schema.first() f",
             new()
         );
-        using var result = query.Run();
+        using var result = query.RunTable();
         var row = result.Single();
         CollectionAssert.AreEqual(new byte[] { 1, 2, 3, 4, 5, 6 }, row.GetValue<byte[]>(0));
         CollectionAssert.AreEqual(new byte[] { 2, 3, 4, 5, 6 }, row.GetValue<byte[]>(1));
@@ -229,7 +229,7 @@ public sealed class ByteBufferFlowBehaviorTests
         const string sql =
             "with recursive bytes as (select 0 as Depth, EnumerableToArray(f.Content) as Content from #schema.first() f union all select b.Depth + 1 as Depth, EnumerableToArray(Skip(b.Content, 1)) as Content from bytes b where b.Depth < 2) select Length(b.Content) as Size, FromBytesToInt32(b.Content, true) as Value from bytes b order by b.Depth";
         using var query = Compile(sql, new());
-        using var result = query.Run();
+        using var result = query.RunTable();
         CollectionAssert.AreEqual(new int?[] { 6, 5, 4 }, result.Select(row => row.GetValue<int?>(0)).ToArray());
         CollectionAssert.AreEqual(
             new int?[] { 0x04030201, 0x05040302, 0x06050403 },
@@ -244,7 +244,7 @@ public sealed class ByteBufferFlowBehaviorTests
         const string sql =
             "binary Checked { Prefix: byte[2], Failed: byte check Failed = 0 }; with bytes as (select EnumerableToArray(f.Content) as Content from #schema.first() f) select Length(b.Content) as Size, p.ParsedFields, p.ErrorField, p.BytesConsumed, p.IsSuccess from bytes b cross apply PartialInterpret<Checked>(b.Content) p";
         using var query = Compile(sql, entity);
-        using var result = query.Run();
+        using var result = query.RunTable();
         var row = result.Single();
         Assert.AreEqual(6, row.GetValue<int?>(0));
         Assert.AreEqual("Failed", row.GetValue<string>(2));
@@ -262,7 +262,7 @@ public sealed class ByteBufferFlowBehaviorTests
             "binary Pair { A: byte, B: byte }; with bytes as (select EnumerableToArray(f.Content) as Content from #schema.first() f) select Length(b.Content) as Size, p.A, p.B from bytes b cross apply InterpretAt<Pair>(b.Content, 3) p",
             new()
         );
-        using var result = query.Run();
+        using var result = query.RunTable();
         var row = result.Single();
         Assert.AreEqual(6, row.GetValue<int?>(0));
         Assert.AreEqual((byte)4, row.GetValue<byte>(1));
@@ -276,7 +276,7 @@ public sealed class ByteBufferFlowBehaviorTests
             "binary Child { Value: short be }; binary Parent { Prefix: byte, Nested: Child, Tail: byte at 4 }; with bytes as (select EnumerableToArray(f.Content) as Content from #schema.first() f) select Length(b.Content) as Size, p.Nested.Value as Value, p.Tail from bytes b cross apply Interpret<Parent>(b.Content) p",
             new()
         );
-        using var result = query.Run();
+        using var result = query.RunTable();
         var row = result.Single();
         Assert.AreEqual(6, row.GetValue<int?>(0));
         Assert.AreEqual((short)0x0203, row.GetValue<short>(1));

@@ -25,7 +25,7 @@ public sealed class ApplyCarrierRegressionTests
             + $"binary SampleReading {{ Score: int le }} select batch.Label, reading.Score from #fixture.batches({argument}, false) batch "
             + $"cross apply #fixture.samples({key}) sample cross apply Interpret<SampleReading>(sample.ReadPayload()) reading where sample.Key = 'sample-alpha'";
         using var query = Compile(sql);
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["batch-alpha", 73]);
         Assert.IsFalse(
             GeneratedExecutionIlInspection
@@ -55,7 +55,7 @@ public sealed class ApplyCarrierRegressionTests
             + interpretation
             + " reading";
         using var query = Compile(sql);
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [expected, expected + 1]);
         Assert.IsFalse(
             GeneratedExecutionIlInspection
@@ -97,7 +97,7 @@ public sealed class ApplyCarrierRegressionTests
             new TestsLoggerResolver(),
             new CompilationOptions(parallelizationMode: parallel ? null : ParallelizationMode.None)
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["batch-alpha", 73, 73]);
     }
 

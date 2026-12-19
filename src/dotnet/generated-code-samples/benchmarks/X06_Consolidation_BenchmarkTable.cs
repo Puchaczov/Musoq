@@ -80,32 +80,32 @@ ExecutionPlan [compiled]
     PhaseBoundary [From:left]
     PhaseBoundary [From:cte0]
     SourceScan [r: FixtureRow] -> cte0Left_rRows
-    CreateTable [cte0Left: Cte0LeftRow0]
+    CreateRowBuffer [cte0Left: List<Cte0LeftRow0>]
     PhaseBoundary [Select:left]
     PhaseBoundary [Select:cte0]
     PhaseBoundary [GroupBy]
     ChunkedForEach [r in cte0Left_rRows]
-      AppendRow [cte0Left <- Cte0LeftRow0(Id: r.Key)]
+      AppendRowBuffer [cte0Left <- Cte0LeftRow0(Id: r.Key)]
     PhaseBoundary [End:left]
     PhaseBoundary [Begin:right]
     PhaseBoundary [From:right]
     SourceScan [d: FixtureRow] -> cte0Right_dRows
-    CreateTable [cte0Right: Cte0RightRow0]
+    CreateRowBuffer [cte0Right: List<Cte0RightRow0>]
     PhaseBoundary [Select:right]
     ChunkedForEach [d in cte0Right_dRows]
-      AppendRow [cte0Right <- Cte0RightRow0(Id: d.Key)]
+      AppendRowBuffer [cte0Right <- Cte0RightRow0(Id: d.Key)]
     PhaseBoundary [End:right]
     SetOperation [cte0 = cte0Left Union cte0Right, HashSet]
-    StoreTable [cte0 -> _tableResults[0]]
+    StoreTable [cte0 -> _cteRowResults.Slot0: List<Cte0LeftRow0>]
     PhaseBoundary [End:cte0]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
-    CreateKeySet [distinctKeys: int; capacity: _tableResults[0].Count]
-    ForEach [combined in _tableResults[0].Rows]
+    CreateKeySet [distinctKeys: int; capacity: _cteRowResults.Slot0.Count]
+    ForEach [combined in _cteRowResults.Slot0]
       Let [id: int = combined.Id]
       If [Add(id)]
         AppendShape [result <- ResultShape0(Id: id)]
     TopOffsetShapeRows [result -> resultTopOffset by Id ASC, skip 1, take 2, BoundedHeap]
-    ReturnDeferredTable [resultTopOffset: ResultRow0 <- ResultShape0]
+    ReturnRows [resultTopOffset: ResultRow0 <- ResultShape0]
 */
 
 // === Generated C# ===
@@ -126,7 +126,7 @@ namespace GeneratedSample_X06_Consolidation_BenchmarkTable
     using Musoq.Schema.DataSources;
     using System.Linq;
 
-    public sealed class CompiledQuery : BaseOperations, ITableRunnable, IContextTableRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable
+    public sealed class CompiledQuery : BaseOperations, IRowRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable
     {
         private static readonly IReadOnlyCollection<ISchemaColumn> __schemaColumns_compiled_r_0 = Array.AsReadOnly(new ISchemaColumn[] { new Column("Key", typeof(int), 0) });
         private static readonly Column[] __columns_compiled_cte0Left_1 = new Column[]
@@ -141,19 +141,14 @@ namespace GeneratedSample_X06_Consolidation_BenchmarkTable
         public TypedParameterSnapshot TypedParameters { get; set; } = TypedParameterSnapshot.Empty;
         public IReadOnlyList<ScriptParameterDefinition> ParameterDefinitions { get; } = Array.Empty<ScriptParameterDefinition>();
         public IReadOnlyList<ScriptParameterContract> ParameterContracts { get; } = Array.Empty<ScriptParameterContract>();
+        public ResultColumns ResultColumns { get; } = new ResultColumns(__columns_compiled_cte0Left_1);
 
         public event QueryPhaseEventHandler PhaseChanged;
         public event DataSourceEventHandler DataSourceProgress;
         public event QueryProgressEventHandler QueryProgress;
-        public Table Run(CancellationToken token)
+        public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            var queryContext = new QueryRunContext(token, TypedParameters, PhaseChanged, DataSourceProgress, this, queryId: "compiled", provider: Provider, sourceRuntimeSettingsBySourceContextId: SourceRuntimeSettingsBySourceContextId, sourceRuntimeSettingDescriptionsBySourceContextId: SourceRuntimeSettingDescriptionsBySourceContextId, sourceExecutionPlans: SourceExecutionPlans, logger: Logger, queryProgress: QueryProgress);
-            return QueryRows.DeferredTable<ResultRow0>("resultTopOffset", __columns_compiled_cte0Left_1, (queryToken) => ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext), queryContext.CancellationToken);
-        }
-
-        public Table Run(QueryRunContext queryContext)
-        {
-            return QueryRows.DeferredTable<ResultRow0>("resultTopOffset", __columns_compiled_cte0Left_1, (queryToken) => ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext), queryContext.CancellationToken);
+            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
         }
 
         private IEnumerable<ResultShape0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
@@ -165,16 +160,15 @@ namespace GeneratedSample_X06_Consolidation_BenchmarkTable
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var _tableResults = new Musoq.Runtime.Tables.Table[1];
+                var _cteRowResults = new CteRowResults();
                 var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
                 ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
-                var __musoqFinalShapeRows = new List<ResultShape0>();
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 OnPhaseChanged("compiled:cte0", QueryPhase.Begin);
-                Musoq.Runtime.Tables.Table cte0Left = null!;
-                Musoq.Runtime.Tables.Table cte0Right = null!;
-                Musoq.Runtime.Tables.Table cte0 = null!;
+                List<Cte0LeftRow0> cte0Left = null!;
+                List<Cte0RightRow0> cte0Right = null!;
+                List<Cte0LeftRow0> cte0 = null!;
                 try
                 {
                     OnPhaseChanged("compiled", QueryPhase.Select);
@@ -184,7 +178,7 @@ namespace GeneratedSample_X06_Consolidation_BenchmarkTable
                     var __cte0Left_rSchema = provider.GetSchema("#bench");
                     var cte0Left_rRowsSource = SourceInvocation<Musoq.Benchmarks.Scenarios.FixtureRow>.Open(__cte0Left_rSchema, "rows", new SourceExecutionContext("r:1", sourceExecutionPlans["r:1"], token, __schemaColumns_compiled_r_0, sourceRuntimeSettingsBySourceContextId["r:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["r:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
                     var cte0Left_rRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.FixtureRow>(cte0Left_rRowsSource.Chunks, __musoqProgressContext, "r:1") : cte0Left_rRowsSource.Chunks;
-                    cte0Left = new Table("cte0Left", __columns_compiled_cte0Left_1);
+                    cte0Left = new List<Cte0LeftRow0>();
                     OnPhaseChanged("compiled:left", QueryPhase.Select);
                     OnPhaseChanged("compiled:cte0", QueryPhase.Select);
                     OnPhaseChanged("compiled", QueryPhase.GroupBy);
@@ -203,7 +197,7 @@ namespace GeneratedSample_X06_Consolidation_BenchmarkTable
                                     }
 
                                     var r = rChunkViewArray[rChunkViewOffset + rIndex];
-                                    cte0Left.AddDirect(new Cte0LeftRow0(r.Key));
+                                    cte0Left.Add(new Cte0LeftRow0(r.Key));
                                 }
 
                                 continue;
@@ -220,7 +214,7 @@ namespace GeneratedSample_X06_Consolidation_BenchmarkTable
                                     }
 
                                     var r = rChunkViewList[rChunkViewOffset + rIndex];
-                                    cte0Left.AddDirect(new Cte0LeftRow0(r.Key));
+                                    cte0Left.Add(new Cte0LeftRow0(r.Key));
                                 }
 
                                 continue;
@@ -235,7 +229,7 @@ namespace GeneratedSample_X06_Consolidation_BenchmarkTable
                             }
 
                             var r = rChunk[rIndex];
-                            cte0Left.AddDirect(new Cte0LeftRow0(r.Key));
+                            cte0Left.Add(new Cte0LeftRow0(r.Key));
                         }
                     }
 
@@ -245,7 +239,7 @@ namespace GeneratedSample_X06_Consolidation_BenchmarkTable
                     var __cte0Right_dSchema = provider.GetSchema("#bench");
                     var cte0Right_dRowsSource = SourceInvocation<Musoq.Benchmarks.Scenarios.FixtureRow>.Open(__cte0Right_dSchema, "lookup", new SourceExecutionContext("d:2", sourceExecutionPlans["d:2"], token, __schemaColumns_compiled_r_0, sourceRuntimeSettingsBySourceContextId["d:2"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["d:2"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
                     var cte0Right_dRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.FixtureRow>(cte0Right_dRowsSource.Chunks, __musoqProgressContext, "d:2") : cte0Right_dRowsSource.Chunks;
-                    cte0Right = new Table("cte0Right", __columns_compiled_cte0Left_1);
+                    cte0Right = new List<Cte0RightRow0>();
                     OnPhaseChanged("compiled:right", QueryPhase.Select);
                     foreach (var dChunk in cte0Right_dRows)
                     {
@@ -262,7 +256,7 @@ namespace GeneratedSample_X06_Consolidation_BenchmarkTable
                                     }
 
                                     var d = dChunkViewArray[dChunkViewOffset + dIndex];
-                                    cte0Right.AddDirect(new Cte0RightRow0(d.Key));
+                                    cte0Right.Add(new Cte0RightRow0(d.Key));
                                 }
 
                                 continue;
@@ -279,7 +273,7 @@ namespace GeneratedSample_X06_Consolidation_BenchmarkTable
                                     }
 
                                     var d = dChunkViewList[dChunkViewOffset + dIndex];
-                                    cte0Right.AddDirect(new Cte0RightRow0(d.Key));
+                                    cte0Right.Add(new Cte0RightRow0(d.Key));
                                 }
 
                                 continue;
@@ -294,30 +288,30 @@ namespace GeneratedSample_X06_Consolidation_BenchmarkTable
                             }
 
                             var d = dChunk[dIndex];
-                            cte0Right.AddDirect(new Cte0RightRow0(d.Key));
+                            cte0Right.Add(new Cte0RightRow0(d.Key));
                         }
                     }
 
                     OnPhaseChanged("compiled:right", QueryPhase.End);
-                    cte0 = new Table("cte0", __columns_compiled_cte0Left_1);
-                    var cte0Keys = new HashSet<int>(cte0Left.Rows.Count + cte0Right.Rows.Count);
-                    foreach (var cte0LeftRow in EvaluationHelper.CastGeneratedRows<Cte0LeftRow0>(cte0Left.Rows))
+                    cte0 = new List<Cte0LeftRow0>();
+                    var cte0Keys = new HashSet<int>(cte0Left.Count + cte0Right.Count);
+                    foreach (var cte0LeftRow in cte0Left)
                     {
                         if (cte0Keys.Add((int)cte0LeftRow.Id))
                         {
-                            cte0.AddDirect(cte0LeftRow);
+                            cte0.Add(cte0LeftRow);
                         }
                     }
 
-                    foreach (var cte0RightRow in EvaluationHelper.CastGeneratedRows<Cte0RightRow0>(cte0Right.Rows))
+                    foreach (var cte0RightRow in cte0Right)
                     {
                         if (cte0Keys.Add((int)cte0RightRow.Id))
                         {
-                            cte0.AddDirect(new Cte0LeftRow0((int)cte0RightRow.Id));
+                            cte0.Add(new Cte0LeftRow0((int)cte0RightRow.Id));
                         }
                     }
 
-                    _tableResults[0] = cte0;
+                    _cteRowResults.Slot0 = cte0;
                 }
                 finally
                 {
@@ -325,10 +319,16 @@ namespace GeneratedSample_X06_Consolidation_BenchmarkTable
                 }
 
                 var result = new List<ResultShape0>();
-                var distinctKeys = new HashSet<int>(_tableResults[0].Count);
-                foreach (var combined in _tableResults[0].Rows)
+                var distinctKeys = new HashSet<int>(_cteRowResults.Slot0.Count);
+                var __storedTable0Rows = _cteRowResults.Slot0;
+                for (int __storedTable0Index = 0; __storedTable0Index < __storedTable0Rows.Count; ++__storedTable0Index)
                 {
-                    token.ThrowIfCancellationRequested();
+                    if ((__storedTable0Index & 1023) == 0)
+                    {
+                        token.ThrowIfCancellationRequested();
+                    }
+
+                    Cte0LeftRow0 combined = __storedTable0Rows[__storedTable0Index];
                     int id = combined.GetValue<int>(0);
                     if ((bool)distinctKeys.Add(id))
                     {
@@ -345,10 +345,8 @@ namespace GeneratedSample_X06_Consolidation_BenchmarkTable
                 }));
                 foreach (var resultTopOffsetRowsRow in resultTopOffsetRows)
                 {
-                    __musoqFinalShapeRows.Add(resultTopOffsetRowsRow);
+                    yield return resultTopOffsetRowsRow;
                 }
-
-                return __musoqFinalShapeRows;
             }
             finally
             {
@@ -493,6 +491,11 @@ namespace GeneratedSample_X06_Consolidation_BenchmarkTable
             }
 
             public int Id { get; }
+        }
+
+        private sealed class CteRowResults
+        {
+            public List<Cte0LeftRow0> Slot0;
         }
     }
 }

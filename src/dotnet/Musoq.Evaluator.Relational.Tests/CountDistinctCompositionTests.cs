@@ -194,7 +194,7 @@ public sealed class CountDistinctCompositionTests : BasicEntityTestBase
 
     private Table Run(string query, IDictionary<string, IEnumerable<BasicEntity>> sources)
     {
-        return CreateAndRunVirtualMachine(query, sources).Run();
+        return CreateAndRunVirtualMachine(query, sources).RunTable();
     }
 
     private static IDictionary<string, IEnumerable<BasicEntity>> CreateCompositionSources()

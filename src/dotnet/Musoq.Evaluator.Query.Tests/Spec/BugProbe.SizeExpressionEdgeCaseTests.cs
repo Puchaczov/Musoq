@@ -61,7 +61,7 @@ public class BugProbeSizeExpressionEdgeCaseTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((uint)3, table[0].ReadValue(0));
@@ -105,7 +105,7 @@ public class BugProbeSizeExpressionEdgeCaseTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((ushort)4, table[0].ReadValue(0));
@@ -151,7 +151,7 @@ public class BugProbeSizeExpressionEdgeCaseTests
             TestCompilationOptions
         );
 
-        var ex = Assert.Throws<ParseException>(() => _ = vm.Run(CancellationToken.None).Count);
+        var ex = Assert.Throws<ParseException>(() => _ = vm.RunTable(CancellationToken.None).Count);
         Assert.AreEqual(ParseErrorCode.InvalidSize, ex.ErrorCode);
     }
 
@@ -192,7 +192,7 @@ public class BugProbeSizeExpressionEdgeCaseTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(6, table[0].ReadValue(0));
@@ -239,7 +239,7 @@ public class BugProbeSizeExpressionEdgeCaseTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)6, table[0].ReadValue(0));
@@ -284,7 +284,7 @@ public class BugProbeSizeExpressionEdgeCaseTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((byte)3, table[0].ReadValue(0));
@@ -328,7 +328,7 @@ public class BugProbeSizeExpressionEdgeCaseTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(2L, table[0].ReadValue(0));

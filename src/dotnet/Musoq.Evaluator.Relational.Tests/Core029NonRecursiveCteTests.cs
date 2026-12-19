@@ -277,7 +277,7 @@ public sealed partial class Core029NonRecursiveCteTests : BasicEntityTestBase
     private Table Run(string query, IDictionary<string, IEnumerable<BasicEntity>> sources)
     {
         var vm = CreateAndRunVirtualMachine(query, sources);
-        return TableMaterializationTestHelper.Materialize(vm.Run(TestContext.CancellationToken));
+        return TableMaterializationTestHelper.Materialize(vm.RunTable(TestContext.CancellationToken));
     }
 
     private static QueryAnalysisResult Analyze(string query)

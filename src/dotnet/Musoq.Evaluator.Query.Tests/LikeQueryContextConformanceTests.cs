@@ -13,7 +13,7 @@ public sealed class LikeQueryContextConformanceTests : BasicEntityTestBase
     {
         const string query = "select Id, Name like 'Al%' as Matched from #A.Entities() order by Id";
         var table = CreateAndRunVirtualMachine(query, CreateSingleSource(Row(1, "Alpha"), Row(2, "Beta")))
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)), ("Matched", typeof(bool)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, true], [2, false]);
@@ -28,7 +28,7 @@ public sealed class LikeQueryContextConformanceTests : BasicEntityTestBase
                 query,
                 CreateSingleSource(Row(1, "Alpha", "Al%"), Row(2, "Beta", "Z%"), Row(3, "Gamma", null))
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, "Alpha"], [3, "Gamma"]);
@@ -40,7 +40,7 @@ public sealed class LikeQueryContextConformanceTests : BasicEntityTestBase
         const string query =
             "select Id, case when Name like City then 'hit' else 'miss' end as Status from #A.Entities() order by Id";
         var table = CreateAndRunVirtualMachine(query, CreateSingleSource(Row(1, "Alpha", "Al%"), Row(2, "Beta", "Al%")))
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)), ("Status", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, "hit"], [2, "miss"]);
@@ -55,7 +55,7 @@ public sealed class LikeQueryContextConformanceTests : BasicEntityTestBase
             [Row(1, "Alpha"), Row(2, "Beta"), Row(3, "Alpine")],
             [Row(10, "prefix", "Al%"), Row(11, "exact", "Beta")]
         );
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)), ("Id", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 10], [2, 11], [3, 10]);
@@ -67,7 +67,7 @@ public sealed class LikeQueryContextConformanceTests : BasicEntityTestBase
         const string query =
             "select a.Id, b.Id from #A.Entities() a left join #B.Entities() b on a.Name like b.City order by a.Id, b.Id";
         var sources = TwoSources([Row(1, "Alpha"), Row(2, "Beta")], [Row(10, "prefix", "Al%")]);
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)), ("Id", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 10], [2, null]);
@@ -81,7 +81,7 @@ public sealed class LikeQueryContextConformanceTests : BasicEntityTestBase
                 query,
                 CreateSingleSource(Row(1, "Alpha"), Row(2, "Alphi"), Row(3, "Alpine"))
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Matches", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [2L]);
@@ -96,7 +96,7 @@ public sealed class LikeQueryContextConformanceTests : BasicEntityTestBase
                 query,
                 CreateSingleSource(Row(1, "A", "Łódź"), Row(2, "B", "Łódź"), Row(3, "C", "Warsaw"))
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Rows", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Łódź", 2L]);
@@ -109,7 +109,7 @@ public sealed class LikeQueryContextConformanceTests : BasicEntityTestBase
             "select Name, RowNumber() over (order by Name) as rn from #A.Entities() "
             + "qualify RowNumber() over (order by Name) >= 1 and Name like 'A%' order by Name";
         var table = CreateAndRunVirtualMachine(query, CreateSingleSource(Row(1, "Alice"), Row(2, "Bob"), Row(3, "Ada")))
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("rn", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Ada", 1L], ["Alice", 2L]);
@@ -122,7 +122,7 @@ public sealed class LikeQueryContextConformanceTests : BasicEntityTestBase
             "select Id, Count(Name) filter (where Name like 'A%') over (order by Id) as Matches "
             + "from #A.Entities() order by Id";
         var table = CreateAndRunVirtualMachine(query, CreateSingleSource(Row(1, "Alice"), Row(2, "Bob"), Row(3, "Ada")))
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)), ("Matches", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, 1L], [2, 1L], [3, 2L]);
@@ -138,7 +138,7 @@ public sealed class LikeQueryContextConformanceTests : BasicEntityTestBase
                 query,
                 CreateSingleSource(Row(1, "Alpha", "Al%"), Row(2, "Beta", "B_ta"), Row(3, "Gamma", "Z%"))
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, "Alpha"]);
@@ -154,7 +154,7 @@ public sealed class LikeQueryContextConformanceTests : BasicEntityTestBase
                 query,
                 CreateSingleSource(Row(1, "Alpha", "Al%"), Row(2, "Beta", "Z%"), Row(3, "Gamma", "Ga%"))
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, "Alpha"], [3, "Gamma"]);
@@ -168,7 +168,7 @@ public sealed class LikeQueryContextConformanceTests : BasicEntityTestBase
             + "select 'A', 0 from values {(Seed: 1)} seed union all "
             + "select w.Value + 'x', w.Depth + 1 from words w where w.Value like 'A%' and w.Depth < 2) "
             + "select Value, Depth from words order by Depth";
-        var table = CreateAndRunVirtualMachine(query, CreateSingleSource()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateSingleSource()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(string)), ("Depth", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["A", 0], ["Ax", 1], ["Axx", 2]);
@@ -181,7 +181,7 @@ public sealed class LikeQueryContextConformanceTests : BasicEntityTestBase
             "select Id, Name from #A.Entities() where Name like 'A%' union all (Id, Name) "
             + "select Id, Name from #B.Entities() where Name like '%ta' order by Id";
         var sources = TwoSources([Row(1, "Alpha"), Row(2, "Beta")], [Row(3, "Delta"), Row(4, "Echo")]);
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, "Alpha"], [3, "Delta"]);
@@ -195,7 +195,7 @@ public sealed class LikeQueryContextConformanceTests : BasicEntityTestBase
                 query,
                 CreateSingleSource(Row(1, "Ada"), Row(2, "Alice"), Row(3, "Ada"), Row(4, "Bob"))
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Alice"]);
@@ -209,7 +209,7 @@ public sealed class LikeQueryContextConformanceTests : BasicEntityTestBase
                 query,
                 CreateSingleSource(Row(1, "Alpha", "Warsaw"), Row(2, "Beta", "Athens"), Row(3, "Gamma", "Rome"))
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1], [2]);
@@ -227,7 +227,7 @@ public sealed class LikeQueryContextConformanceTests : BasicEntityTestBase
             [Row(3, "Gamma", "Ga%"), Row(4, "Delta", "Q%")]
         );
         var options = new CompilationOptions(ParallelizationMode.Full);
-        var table = CreateAndRunVirtualMachine(query, sources, options).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources, options).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, "Alpha"], [3, "Gamma"]);

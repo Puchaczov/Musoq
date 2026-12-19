@@ -47,7 +47,7 @@ public sealed partial class NegatedPredicateTests
             NullableRows()
         );
         var actual = TableMaterializationTestHelper
-            .Materialize(compiled.Run())
+            .Materialize(compiled.RunTable())
             .Select(row => $"{row.ReadValue(0) ?? "null"}:{row.ReadValue(1) ?? "null"}")
             .Order(StringComparer.Ordinal)
             .ToArray();
@@ -67,7 +67,7 @@ public sealed partial class NegatedPredicateTests
             NullableRows()
         );
         var actual = TableMaterializationTestHelper
-            .Materialize(compiled.Run())
+            .Materialize(compiled.RunTable())
             .Select(row => (int)row.ReadValue(0)!)
             .ToArray();
 
@@ -82,7 +82,7 @@ public sealed partial class NegatedPredicateTests
             PairQuery("NOT (r.Score < l.Score)", "direct"),
             schemaProvider: provider
         );
-        compiled.Run();
+        compiled.RunTable();
 
         Assert.IsTrue(
             provider.Requests.All(request => request.Predicate == null),
@@ -119,7 +119,7 @@ public sealed partial class NegatedPredicateTests
             rows
         );
         var actual = TableMaterializationTestHelper
-            .Materialize(compiled.Run())
+            .Materialize(compiled.RunTable())
             .Select(row => $"{row.ReadValue(0)}:{row.ReadValue(1) ?? "null"}")
             .Order(StringComparer.Ordinal)
             .ToArray();

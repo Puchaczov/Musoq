@@ -36,7 +36,7 @@ public class PassPrimitiveTypesTests : BasicEntityTestBase
             }
         );
 
-        using var table = vm.Run(TestContext.CancellationToken);
+        using var table = vm.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, table.Count);
         Assert.IsGreaterThan(0, tableCalls);
         Assert.IsGreaterThan(0, sourceCalls);
@@ -49,7 +49,7 @@ public class PassPrimitiveTypesTests : BasicEntityTestBase
 
         using var vm = CreateAndRunVirtualMachine(query, [new TestEntity()]);
 
-        using var table = vm.Run(TestContext.CancellationToken);
+        using var table = vm.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1]);
     }
 

@@ -21,7 +21,7 @@ public partial class ParallelismOutputRowsTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", entities } };
 
         var vm = CreateVirtualMachineWithOptions(query, sources, new CompilationOptions(ParallelizationMode.Full));
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(rowCount, table.Count, $"Expected {rowCount} rows but got {table.Count}");
 
@@ -53,8 +53,8 @@ public partial class ParallelismOutputRowsTests
             new CompilationOptions(ParallelizationMode.None)
         );
 
-        var tableParallel = vmParallel.Run();
-        var tableNonParallel = vmNonParallel.Run();
+        var tableParallel = vmParallel.RunTable();
+        var tableNonParallel = vmNonParallel.RunTable();
 
         Assert.AreEqual(
             tableNonParallel.Count,
@@ -92,8 +92,8 @@ public partial class ParallelismOutputRowsTests
             new CompilationOptions(ParallelizationMode.None)
         );
 
-        var tableParallel = vmParallel.Run();
-        var tableNonParallel = vmNonParallel.Run();
+        var tableParallel = vmParallel.RunTable();
+        var tableNonParallel = vmNonParallel.RunTable();
 
         Assert.AreEqual(
             tableNonParallel.Count,
@@ -127,7 +127,7 @@ public partial class ParallelismOutputRowsTests
         var second = Enumerable.Range(0, size).Select(i => new SecondEntity { FirstItem = i.ToString() }).ToArray();
 
         var vm = CreateJoinVirtualMachine(query, first, second, new CompilationOptions(ParallelizationMode.Full));
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(size, table.Count, $"Expected {size} rows but got {table.Count}");
 
@@ -153,7 +153,7 @@ public partial class ParallelismOutputRowsTests
         var second = Enumerable.Range(0, size).Select(i => new SecondEntity { FirstItem = i.ToString() }).ToArray();
 
         var vm = CreateJoinVirtualMachine(query, first, second, new CompilationOptions(ParallelizationMode.None));
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(size, table.Count, $"Expected {size} rows but got {table.Count}");
     }
@@ -181,8 +181,8 @@ public partial class ParallelismOutputRowsTests
             new CompilationOptions(ParallelizationMode.None)
         );
 
-        var tableParallel = vmParallel.Run();
-        var tableNonParallel = vmNonParallel.Run();
+        var tableParallel = vmParallel.RunTable();
+        var tableNonParallel = vmNonParallel.RunTable();
 
         Assert.AreEqual(
             tableNonParallel.Count,
@@ -214,7 +214,7 @@ public partial class ParallelismOutputRowsTests
             .ToArray();
 
         var vm = CreateJoinVirtualMachine(query, first, second, new CompilationOptions(ParallelizationMode.Full));
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(leftSize, table.Count, $"Expected {leftSize} rows but got {table.Count}");
 
@@ -256,8 +256,8 @@ public partial class ParallelismOutputRowsTests
             new CompilationOptions(ParallelizationMode.None)
         );
 
-        var tableParallel = vmParallel.Run();
-        var tableNonParallel = vmNonParallel.Run();
+        var tableParallel = vmParallel.RunTable();
+        var tableNonParallel = vmNonParallel.RunTable();
 
         Assert.AreEqual(
             tableNonParallel.Count,

@@ -34,7 +34,7 @@ public partial class TypoAndUxDiagnosticProbeTests
     {
         // Common confusion: forgetting GROUP BY with aggregate
         var vm = CompileQuery("SELECT Count(Name) FROM #test.people()");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Count(Name)", typeof(long)));
@@ -122,7 +122,7 @@ public partial class TypoAndUxDiagnosticProbeTests
     public void WhenCrossJoinSyntax_ShouldProduceCartesianProduct()
     {
         var vm = CompileQuery("SELECT a.Name, b.Amount FROM #test.people() a CROSS JOIN #test.orders() b");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(25, table.Count);
     }

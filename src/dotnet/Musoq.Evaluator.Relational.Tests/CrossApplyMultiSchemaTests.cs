@@ -59,7 +59,7 @@ public class CrossApplyMultiSchemaTests : MSTestContextTestBase
 
         var vm = CreateVirtualMachineWithTwoSchemas(query, firstSource, secondSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -102,7 +102,7 @@ public class CrossApplyMultiSchemaTests : MSTestContextTestBase
 
         var vm = CreateVirtualMachineWithTwoSchemas(query, firstSource, secondSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -145,7 +145,7 @@ public class CrossApplyMultiSchemaTests : MSTestContextTestBase
 
         var vm = CreateVirtualMachineWithTwoSchemas(query, firstSource, secondSource);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("FullPath", typeof(string)), ("Country", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(

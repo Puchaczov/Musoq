@@ -17,7 +17,7 @@ public class ColumnsTests : BasicEntityTestBase
     {
         const string query = "select Exclude as Item from values { (Exclude: 7) } p";
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(result, ("Item", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { 7 });
     }
@@ -30,7 +30,7 @@ public class ColumnsTests : BasicEntityTestBase
             "select l.Id, r.Name from values { (Id: 1), (Id: 2) } l inner join values { (Id: 2, Name: 'match'), (Id: 3, Name: 'other') } r on l.Id = r.Id";
 
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [2, "match"]);
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)), ("Name", typeof(string)));
@@ -42,7 +42,7 @@ public class ColumnsTests : BasicEntityTestBase
     public void QualifiedInlineColumnsUseUnqualifiedOutputNames(string query, string columnName)
     {
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1]);
         TableMaterializationTestHelper.AssertColumns(table, (columnName, typeof(int)));
@@ -58,9 +58,9 @@ public class ColumnsTests : BasicEntityTestBase
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { ["#A"] = entities, ["A"] = entities };
 
         using var compiled = CreateAndRunVirtualMachine(query, sources);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         using var unqualifiedCompiled = CreateAndRunVirtualMachine(unqualifiedQuery, sources);
-        using var unqualifiedTable = unqualifiedCompiled.Run(TestContext.CancellationToken);
+        using var unqualifiedTable = unqualifiedCompiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["alpha"]);
         TableMaterializationTestHelper.AssertRowsUnordered(unqualifiedTable, ["alpha"]);
@@ -89,7 +89,7 @@ public class ColumnsTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
         Assert.AreEqual("Self.Name", table.Columns.ElementAt(0).ColumnName);
@@ -107,7 +107,7 @@ public class ColumnsTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
         Assert.AreEqual("Self.Self.Name", table.Columns.ElementAt(0).ColumnName);
@@ -190,7 +190,7 @@ public class ColumnsTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
         Assert.AreEqual("Self.Name[0]", table.Columns.ElementAt(0).ColumnName);
@@ -208,7 +208,7 @@ public class ColumnsTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
         Assert.AreEqual("Self.Self.Name[0]", table.Columns.ElementAt(0).ColumnName);
@@ -226,7 +226,7 @@ public class ColumnsTests : BasicEntityTestBase
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Columns.Count());
         Assert.AreEqual("Self.Dictionary[AA]", table.Columns.ElementAt(0).ColumnName);

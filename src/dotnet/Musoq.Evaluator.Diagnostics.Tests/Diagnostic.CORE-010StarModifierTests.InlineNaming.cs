@@ -98,7 +98,7 @@ public sealed partial class DiagnosticCore010StarModifierTests
     private void AssertInlineModifierResult(string query, (string Name, Type Type)[] columns, object?[] values)
     {
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(result, columns);
         TableMaterializationTestHelper.AssertRowsUnordered(result, values);
     }

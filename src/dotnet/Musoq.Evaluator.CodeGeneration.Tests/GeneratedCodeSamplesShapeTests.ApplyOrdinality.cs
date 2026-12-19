@@ -26,7 +26,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [TestMethod]
     public void ApplyWithOrdinalitySample_WhenCompiledForExecution_ShouldRunExecutableQuery()
     {
-        var table = CompileSampleForExecution(ApplyWithOrdinalitySampleFileName).Run();
+        var table = CompileSampleForExecution(ApplyWithOrdinalitySampleFileName).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,

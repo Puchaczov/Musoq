@@ -30,7 +30,7 @@ public sealed partial class StructuralInputFailureTests
         var snapshot = compiled.TypedParameters.Capture(TestContext.CancellationToken);
         values[0] = 70;
         values[1] = 90;
-        using var result = compiled.Run(new TypedQueryRunOptions(TestContext.CancellationToken, snapshot));
+        using var result = compiled.RunTable(new TypedQueryRunOptions(TestContext.CancellationToken, snapshot));
         TableMaterializationTestHelper.AssertColumns(result, ("Position", typeof(int)));
         CollectionAssert.AreEqual(new[] { 7, 9 }, result.Select(row => row.GetValue<int>(0)).ToArray());
         CollectionAssert.AreEqual(new[] { 70, 90 }, values);

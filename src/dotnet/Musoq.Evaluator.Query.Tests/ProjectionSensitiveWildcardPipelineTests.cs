@@ -47,7 +47,7 @@ public sealed partial class ProjectionSensitiveWildcardTests
             new TestsLoggerResolver()
         );
 
-        using var table = query.Run();
+        using var table = query.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -129,7 +129,7 @@ public sealed partial class ProjectionSensitiveWildcardTests
         Assert.IsTrue(first.Succeeded, string.Join(Environment.NewLine, first.Errors));
         Assert.IsNotNull(first.BuildItems);
         Assert.IsFalse(first.BuildItems.StopAfterPlanning);
-        using (var firstTable = first.CompiledQuery!.Run())
+        using (var firstTable = first.CompiledQuery!.RunTable())
             TableMaterializationTestHelper.AssertRowsInOrder(firstTable, [1, "Ada", 10]);
         first.CompiledQuery.Dispose();
 
@@ -142,7 +142,7 @@ public sealed partial class ProjectionSensitiveWildcardTests
         Assert.IsTrue(second.Succeeded, string.Join(Environment.NewLine, second.Errors));
         Assert.IsNotNull(second.BuildItems);
         Assert.IsTrue(second.BuildItems.StopAfterPlanning);
-        using (var secondTable = second.CompiledQuery!.Run())
+        using (var secondTable = second.CompiledQuery!.RunTable())
             TableMaterializationTestHelper.AssertRowsInOrder(secondTable, [1, "Ada", 10]);
         second.CompiledQuery.Dispose();
     }
@@ -162,7 +162,7 @@ public sealed partial class ProjectionSensitiveWildcardTests
                 ),
                 new TestsLoggerResolver()
             )
-            .Run();
+            .RunTable();
 
         Assert.AreEqual(9, table.Columns.Count());
         Assert.AreEqual(1, table.Count);

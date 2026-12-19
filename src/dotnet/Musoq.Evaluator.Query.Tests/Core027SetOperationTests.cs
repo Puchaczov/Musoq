@@ -21,7 +21,7 @@ public sealed class Core027SetOperationTests : BasicEntityTestBase
             select 9 as Q, 2 as R from values { (N: 0) } b
             """;
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [9, 1], [9, 2]);
     }
@@ -42,8 +42,8 @@ public sealed class Core027SetOperationTests : BasicEntityTestBase
             ["#B"] = [new BasicEntity("one") { Id = 1 }, new BasicEntity("three") { Id = 3 }],
         };
 
-        var distinctTable = CreateAndRunVirtualMachine(union, sources).Run(TestContext.CancellationToken);
-        var allTable = CreateAndRunVirtualMachine(unionAll, sources).Run(TestContext.CancellationToken);
+        var distinctTable = CreateAndRunVirtualMachine(union, sources).RunTable(TestContext.CancellationToken);
+        var allTable = CreateAndRunVirtualMachine(unionAll, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(distinctTable, ("Id", typeof(int)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(distinctTable, [1, "one"], [2, "two"], [3, "three"]);
@@ -76,12 +76,12 @@ public sealed class Core027SetOperationTests : BasicEntityTestBase
                 "select Id, Name from #A.Entities() except (Id) select Id, Name from #B.Entities()",
                 sources
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
         var intersect = CreateAndRunVirtualMachine(
                 "select Id, Name from #A.Entities() intersect (Id) select Id, Name from #C.Entities()",
                 sources
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(except, [1, "first"], [1, "second"]);
         TableMaterializationTestHelper.AssertRowsUnordered(intersect, [1, "first"], [1, "second"]);
@@ -98,7 +98,7 @@ public sealed class Core027SetOperationTests : BasicEntityTestBase
             ["#B"] = [new BasicEntity { Id = 7, City = "right" }],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)), ("Label", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [7, "left"]);
@@ -117,7 +117,7 @@ public sealed class Core027SetOperationTests : BasicEntityTestBase
             ["#D"] = [new BasicEntity("d")],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [2]);
@@ -135,7 +135,7 @@ public sealed class Core027SetOperationTests : BasicEntityTestBase
             ["#C"] = [new BasicEntity("c")],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [2], [1]);
     }
@@ -151,7 +151,7 @@ public sealed class Core027SetOperationTests : BasicEntityTestBase
             ["#B"] = [new BasicEntity { Id = 2, City = "right" }],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)), ("Label", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1, "left"], [2, "right"]);

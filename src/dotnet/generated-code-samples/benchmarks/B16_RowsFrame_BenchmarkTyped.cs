@@ -47,7 +47,7 @@ ExecutionPlan [compiled]
     ForEachIndexed [windowIndex, r in resultWindowRows]
       AppendShape [result <- ResultShape0(Id: r.Id, Total: resultSums0[windowIndex], First: resultFirstValues1[windowIndex])]
     SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence]
-    ReturnDeferredTable [resultSorted: ResultShape0 from owned buffer result]
+    ReturnRows [resultSorted: ResultShape0 from owned buffer result]
     PhaseBoundary [Select]
 */
 
@@ -78,6 +78,7 @@ namespace GeneratedSample_B16_RowsFrame_BenchmarkTyped
             new Column("Total", typeof(decimal?), 1),
             new Column("First", typeof(decimal?), 2)
         };
+        public ResultColumns ResultColumns { get; } = new ResultColumns(new Column[] { new Column("Id", typeof(int), 0), new Column("Total", typeof(decimal?), 1), new Column("First", typeof(decimal?), 2) });
         public ISchemaProvider Provider { get; set; }
         public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> SourceRuntimeSettingsBySourceContextId { get; set; }
         public IReadOnlyDictionary<string, IReadOnlyList<SourceRuntimeSettingDescription>> SourceRuntimeSettingDescriptionsBySourceContextId { get; set; }

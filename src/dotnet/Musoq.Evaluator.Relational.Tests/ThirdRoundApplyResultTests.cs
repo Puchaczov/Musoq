@@ -35,7 +35,7 @@ public sealed class ThirdRoundApplyResultTests : GenericEntityTestBase
             },
         };
 
-        var table = CreateAndRunVirtualMachine(query, source).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, source).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -81,7 +81,7 @@ public sealed class ThirdRoundApplyResultTests : GenericEntityTestBase
             },
         };
 
-        var table = CreateAndRunVirtualMachine(query, source).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, source).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -114,7 +114,7 @@ public sealed class ThirdRoundApplyResultTests : GenericEntityTestBase
             new NullableApplyRow { Name = "B", Values = [2] },
         };
 
-        var table = CreateAndRunVirtualMachine(query, source).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, source).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Value", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["A", 1], ["A", 1], ["A", null], ["B", 2]);

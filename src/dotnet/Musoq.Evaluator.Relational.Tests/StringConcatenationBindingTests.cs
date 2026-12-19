@@ -25,7 +25,7 @@ public sealed class StringConcatenationBindingTests : BasicEntityTestBase
         };
 
         using var query = CreateAndRunVirtualMachine(sql, sources);
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, ["z", null]);
     }
@@ -38,7 +38,7 @@ public sealed class StringConcatenationBindingTests : BasicEntityTestBase
             + "Rank() over (order by s.S || 'z' asc nulls first) as Q from values { (S: null), (S: 'a') } s";
 
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [null, 2L, 1L], ["a", 1L, 2L]);
     }
@@ -51,7 +51,7 @@ public sealed class StringConcatenationBindingTests : BasicEntityTestBase
             + "order by s.S || 'z' asc nulls first take 1";
 
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(result, ["z", null]);
     }

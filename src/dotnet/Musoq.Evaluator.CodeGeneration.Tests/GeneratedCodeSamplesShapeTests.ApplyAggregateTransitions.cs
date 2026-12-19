@@ -56,7 +56,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [TestMethod]
     public void ChainedApplyQualifyWindowSample_WhenCompiledForExecution_ShouldRunExecutableQuery()
     {
-        var table = CompileSampleForExecution(ChainedApplyQualifyWindowSampleFileName).Run();
+        var table = CompileSampleForExecution(ChainedApplyQualifyWindowSampleFileName).RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("left", table[0].ReadValue(0));
@@ -94,7 +94,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [TestMethod]
     public void ChainedApplyGroupedAggregateQualifyWindowSample_WhenCompiledForExecution_ShouldRunExecutableQuery()
     {
-        var table = CompileSampleForExecution(ChainedApplyGroupedAggregateQualifyWindowSampleFileName).Run();
+        var table = CompileSampleForExecution(ChainedApplyGroupedAggregateQualifyWindowSampleFileName).RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("right", table[0].ReadValue(0));
@@ -156,7 +156,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [TestMethod]
     public void AggregateOverHashJoinSample_WhenCompiledForExecution_ShouldRunExecutableQuery()
     {
-        var table = CompileSampleForExecution(AggregateOverHashJoinSampleFileName).Run();
+        var table = CompileSampleForExecution(AggregateOverHashJoinSampleFileName).RunTable();
 
         Assert.AreEqual(0, table.Count);
     }
@@ -220,7 +220,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [TestMethod]
     public void CteBackedAggregateOverHashJoinSample_WhenCompiledForExecution_ShouldRunExecutableQuery()
     {
-        var table = CompileSampleForExecution(CteBackedAggregateOverHashJoinSampleFileName).Run();
+        var table = CompileSampleForExecution(CteBackedAggregateOverHashJoinSampleFileName).RunTable();
 
         Assert.AreEqual(0, table.Count);
     }

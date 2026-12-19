@@ -7,34 +7,13 @@ namespace Musoq.Targets.CSharpClr.Rendering.CodeGeneration;
 
 public static partial class MethodDeclarationHelper
 {
-    public static MethodDeclarationSyntax CreateContextRunMethodWithBody(BlockSyntax body)
-    {
-        ArgumentNullException.ThrowIfNull(body);
-        return SyntaxFactory
-            .MethodDeclaration(
-                SyntaxFactory.IdentifierName(nameof(Table)),
-                SyntaxFactory.Identifier(nameof(IContextTableRunnable.Run))
-            )
-            .WithModifiers(SyntaxFactory.TokenList(SyntaxFactory.Token(SyntaxKind.PublicKeyword)))
-            .WithParameterList(
-                SyntaxFactory.ParameterList(
-                    SyntaxFactory.SingletonSeparatedList(
-                        SyntaxFactory
-                            .Parameter(SyntaxFactory.Identifier("queryContext"))
-                            .WithType(SyntaxFactory.IdentifierName(nameof(QueryRunContext)))
-                    )
-                )
-            )
-            .WithBody(body);
-    }
-
     public static MethodDeclarationSyntax CreateContextProfiledRunMethodWithBody(BlockSyntax body)
     {
         ArgumentNullException.ThrowIfNull(body);
         return SyntaxFactory
             .MethodDeclaration(
-                SyntaxFactory.IdentifierName(nameof(Table)),
-                SyntaxFactory.Identifier(nameof(IContextProfiledRunnable.RunWithProfile))
+                SyntaxFactory.ParseTypeName("IEnumerable<Row>"),
+                SyntaxFactory.Identifier(nameof(IProfiledRunnable.RunWithProfile))
             )
             .WithModifiers(SyntaxFactory.TokenList(SyntaxFactory.Token(SyntaxKind.PublicKeyword)))
             .WithParameterList(

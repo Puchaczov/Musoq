@@ -21,7 +21,7 @@ public partial class SetsOperatorsTests
             ["#B"] = [new BasicEntity("003"), new BasicEntity("004"), new BasicEntity("002")],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["010"]);
@@ -46,7 +46,7 @@ public partial class SetsOperatorsTests
             ["#C"] = [new BasicEntity("005")],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["002"]);
@@ -67,7 +67,7 @@ public partial class SetsOperatorsTests
             ["#B"] = [new BasicEntity("003"), new BasicEntity("004"), new BasicEntity("001"), new BasicEntity("005")],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["005"]);
@@ -91,7 +91,7 @@ public partial class SetsOperatorsTests
             ["#C"] = [new BasicEntity("002"), new BasicEntity("001"), new BasicEntity("005")],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["005"]);

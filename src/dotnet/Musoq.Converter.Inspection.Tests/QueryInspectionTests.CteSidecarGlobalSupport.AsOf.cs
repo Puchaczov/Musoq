@@ -38,7 +38,7 @@ public partial class QueryInspectionTests
             SidecarGlobalOptions
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual("A", table[0].ReadValue(0));
@@ -82,7 +82,7 @@ public partial class QueryInspectionTests
             SidecarGlobalOptions
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual(10, table[0].ReadValue(0));
@@ -116,7 +116,7 @@ public partial class QueryInspectionTests
             SidecarGlobalOptions
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual(5, table[0].ReadValue(0));
@@ -141,7 +141,7 @@ public partial class QueryInspectionTests
             SidecarGlobalOptions
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("A1", table[0].ReadValue(0));

@@ -55,7 +55,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "      ForEach [o in oRowsBuffer]",
             "        If [(p.Age > o.PersonAge)]",
             "          AppendShape [result <- ResultRow0(Name: p.Name, Description: o.Description)]",
-            "    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]"
+            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -101,7 +101,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "    ChunkedForEach [p in pRows]",
             "      ForEach [o in oRowsBuffer]",
             "        AppendShape [result <- ResultRow0(Name: p.Name, Description: o.Description)]",
-            "    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]"
+            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -162,7 +162,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "      RangeProbe [o <- resultRangeIndex where p.Age]",
             "        If [(p.Age > o.PersonAge)]",
             "          AppendShape [result <- ResultRow0(Name: p.Name, Description: o.Description)]",
-            "    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]"
+            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));

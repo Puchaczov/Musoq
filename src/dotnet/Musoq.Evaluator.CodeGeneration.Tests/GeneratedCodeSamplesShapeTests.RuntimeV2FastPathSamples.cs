@@ -429,7 +429,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.Contains("EvaluationHelper.ProjectRowsParallel<", sample);
         Assert.DoesNotContain("TableProjectionRows.ProjectOptionalRowsSerial<", sample);
         Assert.AreEqual(
-            2,
+            3,
             CountOccurrences(
                 sample,
                 "int expensiveCompute = (int)__resultRuntimeV2RegressionLibrary0.ExpensiveCompute(value);"

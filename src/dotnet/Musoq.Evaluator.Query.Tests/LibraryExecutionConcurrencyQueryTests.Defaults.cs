@@ -44,7 +44,7 @@ public sealed partial class LibraryExecutionConcurrencyQueryTests
             _logger,
             ParallelOptions
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
         TableMaterializationTestHelper.AssertColumns(result, ("Partition", typeof(string)), ("Total", typeof(long)));
         Assert.HasCount(2, rows);

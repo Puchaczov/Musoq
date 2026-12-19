@@ -68,7 +68,7 @@ public sealed class Core024PivotUnpivotTests : BasicEntityTestBase
     {
         var sql = $"unpivot values {{(I:1,N:null)}} v on Label in ({entry} as A) using Val";
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual("Val", result.Columns.Last().ColumnName);
         TableMaterializationTestHelper.AssertRowsUnordered(result, ["A", null]);
@@ -82,7 +82,7 @@ public sealed class Core024PivotUnpivotTests : BasicEntityTestBase
             select u.Val+1 as M from u
             """;
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { null });
     }
@@ -92,7 +92,7 @@ public sealed class Core024PivotUnpivotTests : BasicEntityTestBase
     {
         const string sql = "unpivot values { (V:1),(V:null) } s on Label in ((s.V=1) as E) using Answer";
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Label", typeof(string)), ("Answer", typeof(bool?)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, ["E", true], ["E", null]);
@@ -103,7 +103,7 @@ public sealed class Core024PivotUnpivotTests : BasicEntityTestBase
     {
         const string sql = "unpivot values { (V:1),(V:null) } s on Label in (s.V as V) using Value keep (s.V=1) as P";
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             result,
@@ -143,7 +143,7 @@ public sealed class Core024PivotUnpivotTests : BasicEntityTestBase
                     }
                 )
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -171,7 +171,7 @@ public sealed class Core024PivotUnpivotTests : BasicEntityTestBase
                     }
                 )
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -192,7 +192,7 @@ public sealed class Core024PivotUnpivotTests : BasicEntityTestBase
                 query,
                 CreateSingleSource(new BasicEntity { Population = 10m, Money = 1.5m })
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Metric", typeof(string)), ("Amount", typeof(decimal)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Population", 10m], ["Money", 1.5m]);
@@ -207,7 +207,7 @@ public sealed class Core024PivotUnpivotTests : BasicEntityTestBase
                 query,
                 CreateSingleSource(new BasicEntity { Name = "Alice", City = "GDA" })
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Metric", typeof(string)), ("Value", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Name", "Alice"], ["City", "GDA"]);
@@ -220,7 +220,7 @@ public sealed class Core024PivotUnpivotTests : BasicEntityTestBase
             "unpivot #A.Entities() s on Metric in (s.Id as Id, s.Population as Population, null as Missing) using Value";
 
         var table = CreateAndRunVirtualMachine(query, CreateSingleSource(new BasicEntity { Id = 7, Population = 2.5m }))
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Metric", typeof(string)), ("Value", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsInOrder(

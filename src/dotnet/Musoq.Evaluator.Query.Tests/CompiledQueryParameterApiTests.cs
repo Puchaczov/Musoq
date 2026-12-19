@@ -19,7 +19,7 @@ public class CompiledQueryParameterApiTests
         var runnable = new ParameterizedRunnable();
         using var query = new CompiledQuery(runnable);
         query.TypedParameters.Set("author", "Ada");
-        using var result = query.Run(CancellationToken.None);
+        using var result = query.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, query.TypedParameters.Count);
         Assert.AreEqual("Ada", runnable.TypedParameters.GetRequired<string>("author"));
@@ -64,7 +64,7 @@ public class CompiledQueryParameterApiTests
         Assert.IsEmpty(query.RequiredParameters);
     }
 
-    private sealed class ParameterizedRunnable : ITableRunnable, IParameterizedRunnable, ITypedParameterizedRunnable
+    private sealed class ParameterizedRunnable : IRowRunnable, IParameterizedRunnable, ITypedParameterizedRunnable
     {
         public ISchemaProvider Provider { get; set; } = new ThrowingSchemaProvider();
 
@@ -106,13 +106,17 @@ public class CompiledQueryParameterApiTests
             remove { }
         }
 
-        public Table Run(CancellationToken token)
+        public ResultColumns ResultColumns { get; } = new();
+
+        public IEnumerable<IReadOnlyRow> Stream(QueryRunContext context)
         {
-            return new Table("empty", []);
+            var token = context.CancellationToken;
+            TypedParameters = context.TypedParameters;
+            return [];
         }
     }
 
-    private sealed class PlainRunnable : ITableRunnable
+    private sealed class PlainRunnable : IRowRunnable
     {
         public ISchemaProvider Provider { get; set; } = new ThrowingSchemaProvider();
 
@@ -145,9 +149,12 @@ public class CompiledQueryParameterApiTests
             remove { }
         }
 
-        public Table Run(CancellationToken token)
+        public ResultColumns ResultColumns { get; } = new();
+
+        public IEnumerable<IReadOnlyRow> Stream(QueryRunContext context)
         {
-            return new Table("empty", []);
+            var token = context.CancellationToken;
+            return [];
         }
     }
 

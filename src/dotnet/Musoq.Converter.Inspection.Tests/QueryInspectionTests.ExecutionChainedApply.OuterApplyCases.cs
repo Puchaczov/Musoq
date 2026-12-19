@@ -26,7 +26,7 @@ public partial class QueryInspectionTests
             ])
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("filled", table[0].ReadValue(0));
@@ -54,7 +54,7 @@ public partial class QueryInspectionTests
             ])
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("filled", table[0].ReadValue(0));

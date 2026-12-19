@@ -110,7 +110,7 @@ public sealed partial class NegatedPredicateTests : BasicEntityTestBase
         var query = PairQuery(predicate, scenario.Shape);
         var provider = new SourcePlanningSchemaProvider(scenario.Mode, rows);
         var compiled = CreateAndRunVirtualMachine(query, schemaProvider: provider);
-        var table = TableMaterializationTestHelper.Materialize(compiled.Run());
+        var table = TableMaterializationTestHelper.Materialize(compiled.RunTable());
         var actual = table
             .Select(row => $"{row.ReadValue(0)}:{row.ReadValue(1)}")
             .Order(StringComparer.Ordinal)

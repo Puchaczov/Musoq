@@ -50,7 +50,7 @@ ExecutionPlan [compiled]
     PhaseBoundary [Select]
     ForEach [finalGroup in groupsToFinalize]
       AppendShape [result <- ResultRow0(Number: finalGroup.Number, Total: ko3iko.Count(ko3iko.Position))]
-    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]
+    ReturnRows [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -79,6 +79,7 @@ namespace GeneratedSample_K63_NativeTypedGroupedDto
             new Column("Number", typeof(int?), 0),
             new Column("Total", typeof(long), 1)
         };
+        public ResultColumns ResultColumns { get; } = new ResultColumns(new Column[] { new Column("Number", typeof(int?), 0), new Column("Total", typeof(long), 1) });
         public ISchemaProvider Provider { get; set; }
         public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> SourceRuntimeSettingsBySourceContextId { get; set; }
         public IReadOnlyDictionary<string, IReadOnlyList<SourceRuntimeSettingDescription>> SourceRuntimeSettingDescriptionsBySourceContextId { get; set; }
@@ -123,7 +124,6 @@ namespace GeneratedSample_K63_NativeTypedGroupedDto
             {
                 var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
                 ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
-                var __musoqFinalShapeRows = new List<ResultShape0>();
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
                 var __ko3ikoSchema = provider.GetSchema("#schema");
@@ -268,15 +268,12 @@ namespace GeneratedSample_K63_NativeTypedGroupedDto
                     }
                 }
 
-                __musoqFinalShapeRows.EnsureCapacity(groupsToFinalize.Count);
                 OnPhaseChanged("compiled", QueryPhase.Select);
                 foreach (var finalGroup in groupsToFinalize)
                 {
                     token.ThrowIfCancellationRequested();
-                    __musoqFinalShapeRows.Add(new ResultShape0(finalGroup.__key0, finalGroup.__agg0.Count));
+                    yield return new ResultShape0(finalGroup.__key0, finalGroup.__agg0.Count);
                 }
-
-                return __musoqFinalShapeRows;
             }
             finally
             {

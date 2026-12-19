@@ -18,7 +18,7 @@ public partial class QueryInspectionTests
         var sql =
             $"params(offset: int = 1, limit: int = 2) select p.Name from #planning.items() p order by p.Name {paging}";
         using var query = CompileForExecution(sql, provider);
-        var table = query.Run();
+        var table = query.RunTable();
         CollectionAssert.AreEqual(
             new[] { "bravo", "charlie" },
             table.Select(static row => (string)row.ReadValue(0)!).ToArray()

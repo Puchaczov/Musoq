@@ -64,7 +64,7 @@ ExecutionPlan [compiled]
       If [(r.Sum(r.Amount) > 0)]
         AppendShape [result <- ResultShape0(Id: finalGroup.r.Key, Total: r.Sum(r.Amount), Present: r.Count(distinct r.Optional) filter (where r.Id % 2 = 0))]
     SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence]
-    ReturnDeferredTable [resultSorted: ResultShape0 from owned buffer result]
+    ReturnRows [resultSorted: ResultShape0 from owned buffer result]
 */
 
 // === Generated C# ===
@@ -94,6 +94,7 @@ namespace GeneratedSample_B14_Group_BenchmarkTyped
             new Column("Total", typeof(decimal?), 1),
             new Column("Present", typeof(long), 2)
         };
+        public ResultColumns ResultColumns { get; } = new ResultColumns(new Column[] { new Column("Id", typeof(int), 0), new Column("Total", typeof(decimal?), 1), new Column("Present", typeof(long), 2) });
         public ISchemaProvider Provider { get; set; }
         public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> SourceRuntimeSettingsBySourceContextId { get; set; }
         public IReadOnlyDictionary<string, IReadOnlyList<SourceRuntimeSettingDescription>> SourceRuntimeSettingDescriptionsBySourceContextId { get; set; }

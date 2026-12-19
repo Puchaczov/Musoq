@@ -78,7 +78,7 @@ public sealed class NullableConversionBindingTests
     private static void AssertConversion(string expression, string? expected)
     {
         using var query = Compile(expression);
-        using var table = query.Run();
+        using var table = query.RunTable();
         Assert.AreEqual(expected, table.Single().GetValue<string>(0));
     }
 

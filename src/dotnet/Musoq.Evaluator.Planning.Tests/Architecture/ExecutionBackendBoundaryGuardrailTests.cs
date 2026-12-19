@@ -1649,7 +1649,7 @@ public sealed class ExecutionBackendBoundaryGuardrailTests
         {
             var text = File.ReadAllText(file);
             Assert.IsFalse(
-                text.Contains("ITableRunnable", StringComparison.Ordinal)
+                text.Contains("IRowRunnable", StringComparison.Ordinal)
                     || text.Contains("ITypedRunnable", StringComparison.Ordinal),
                 $"{RepositorySourceScan.ToRelative(repositoryRoot, file)} must not expose CLR runnable contracts."
             );

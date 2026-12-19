@@ -29,7 +29,7 @@ public sealed partial class Core026WindowTests : BasicEntityTestBase
                     new BasicEntity("Charlie") { Population = 200 }
                 )
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
@@ -56,7 +56,7 @@ public sealed partial class Core026WindowTests : BasicEntityTestBase
                     new BasicEntity("Bob") { Population = 200 }
                 )
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice", 100m], ["Bob", 300m], ["Charlie", 600m]);
     }
@@ -82,7 +82,7 @@ public sealed partial class Core026WindowTests : BasicEntityTestBase
                     new BasicEntity("Charlie")
                 )
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Bob", 2L]);
     }
@@ -105,7 +105,7 @@ public sealed partial class Core026WindowTests : BasicEntityTestBase
                     new BasicEntity("C") { Population = 180 }
                 )
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["A", 100m], ["B", 220m], ["C", 180m]);
     }

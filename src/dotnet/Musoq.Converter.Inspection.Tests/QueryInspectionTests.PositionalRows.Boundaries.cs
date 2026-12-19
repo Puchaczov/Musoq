@@ -13,7 +13,7 @@ public partial class QueryInspectionTests
         const string query =
             "select current.Key, current.Value from #positional.all() current union (Key, Value) select previous.Key, previous.Value from #positional.all() previous";
         var inspection = Inspect(query, CreateKeyValuePositionalRowsSchemaProvider());
-        var table = CompileForExecution(query, CreateKeyValuePositionalRowsSchemaProvider()).Run();
+        var table = CompileForExecution(query, CreateKeyValuePositionalRowsSchemaProvider()).RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("first", table[0].ReadValue(0));
@@ -28,7 +28,7 @@ public partial class QueryInspectionTests
         const string query =
             "select current.Key, current.Value from #positional.all() current union all (Key, Value) select previous.Key, previous.Value from #positional.all() previous";
         var inspection = Inspect(query, CreateKeyValuePositionalRowsSchemaProvider());
-        var table = CompileForExecution(query, CreateKeyValuePositionalRowsSchemaProvider()).Run();
+        var table = CompileForExecution(query, CreateKeyValuePositionalRowsSchemaProvider()).RunTable();
 
         Assert.AreEqual(4, table.Count);
         Assert.AreEqual("first", table[2].ReadValue(0));
@@ -43,7 +43,7 @@ public partial class QueryInspectionTests
         const string query =
             "select current.Key, current.Value from #positional.all() current intersect (Key, Value) select previous.Key, previous.Value from #positional.all() previous";
         var inspection = Inspect(query, CreateKeyValuePositionalRowsSchemaProvider());
-        var table = CompileForExecution(query, CreateKeyValuePositionalRowsSchemaProvider()).Run();
+        var table = CompileForExecution(query, CreateKeyValuePositionalRowsSchemaProvider()).RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("second", table[1].ReadValue(0));
@@ -58,7 +58,7 @@ public partial class QueryInspectionTests
         const string query =
             "select current.Key, current.Value from #positional.all() current except (Key, Value) select previous.Key, previous.Value from #positional.all() previous";
         var inspection = Inspect(query, CreateKeyValuePositionalRowsSchemaProvider());
-        var table = CompileForExecution(query, CreateKeyValuePositionalRowsSchemaProvider()).Run();
+        var table = CompileForExecution(query, CreateKeyValuePositionalRowsSchemaProvider()).RunTable();
 
         Assert.AreEqual(0, table.Count);
         AssertNativeSourceOrdinal(0, inspection.GeneratedCSharpCode);
@@ -88,7 +88,7 @@ public partial class QueryInspectionTests
                 provider,
                 new CompilationOptions(useCteSidecarIndexes: useSidecarIndexes)
             )
-            .Run();
+            .RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("first", table[0].ReadValue(0));
@@ -104,7 +104,7 @@ public partial class QueryInspectionTests
             "with state as (select * from #positional.all() entity) select distinct state.Key from state where state.Value like 'current-%' order by state.Key";
         var provider = CreateKeyValuePositionalRowsSchemaProvider();
         var inspection = Inspect(query, provider);
-        var table = CompileForExecution(query, provider).Run();
+        var table = CompileForExecution(query, provider).RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("first", table[0].ReadValue(0));
@@ -126,7 +126,7 @@ public partial class QueryInspectionTests
             ]
         );
         var inspection = Inspect(query, provider);
-        var table = CompileForExecution(query, provider).Run();
+        var table = CompileForExecution(query, provider).RunTable();
 
         Assert.AreEqual(2, table.Count);
         Assert.IsNull(table[0].ReadValue(0));

@@ -52,7 +52,7 @@ public class SchemaQueryFeaturesFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual((byte)1, table[0].ReadValue(0));
@@ -99,7 +99,7 @@ public class SchemaQueryFeaturesFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual((byte)3, table[0].ReadValue(0));
@@ -144,7 +144,7 @@ public class SchemaQueryFeaturesFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual((byte)1, table[0].ReadValue(0));
@@ -192,7 +192,7 @@ public class SchemaQueryFeaturesFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual((byte)0x5F, table[0].ReadValue(0));
@@ -242,7 +242,7 @@ public class SchemaQueryFeaturesFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual("ERROR", table[0].ReadValue(0));
@@ -288,7 +288,7 @@ public class SchemaQueryFeaturesFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual((short)3, table[0].ReadValue(0));
@@ -336,7 +336,7 @@ public class SchemaQueryFeaturesFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual("CITY", table[0].ReadValue(0));
@@ -383,7 +383,7 @@ public class SchemaQueryFeaturesFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual("ERROR", table[0].ReadValue(0));
@@ -428,7 +428,7 @@ public class SchemaQueryFeaturesFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual((byte)1, table[0].ReadValue(0));
@@ -469,7 +469,7 @@ public class SchemaQueryFeaturesFeatureTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual((byte)1, table[0].ReadValue(0));

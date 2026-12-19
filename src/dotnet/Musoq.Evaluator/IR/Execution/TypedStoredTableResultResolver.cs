@@ -64,23 +64,15 @@ internal static class TypedStoredTableResultResolver
             .OfType<ExecutionStoreTable>()
             .ToDictionary(static store => store.Table.Name, static store => store.TableIndex, StringComparer.Ordinal);
         var rowShapes = ExecutionTypedRowBufferResolver.CreateTableRowShapeMap(new ExecutionBlock(nodes));
-        var structurallyDemandedTableIndexes = ExecutionIrAnalysis
-            .CollectExpressions<ExecutionCteCollectionInput>(new ExecutionBlock(nodes))
-            .Where(ExecutionTypedRowBufferResolver.IsStructuralCteConsumer)
-            .Select(static input => input.Rows)
-            .OfType<ExecutionStoredTableRows>()
-            .Select(static rows => rows.TableIndex)
-            .ToHashSet();
+        var typedStores = ExecutionTypedRowBufferResolver.CollectTypedSetStores(nodes, rowShapes);
 
         foreach (var setOperation in nodes.OfType<ExecutionSetOperation>())
         {
             if (
                 !storedTables.TryGetValue(setOperation.Target.Name, out var tableIndex)
-                || !structurallyDemandedTableIndexes.Contains(tableIndex)
+                || !typedStores.Contains(setOperation.Target.Name)
                 || !usageShapes.ContainsKey(tableIndex)
                 || !rowShapes.TryGetValue(setOperation.Left.Name, out var leftShape)
-                || !rowShapes.TryGetValue(setOperation.Right.Name, out var rightShape)
-                || !AreSetArmShapesCompatible(leftShape, rightShape)
             )
             {
                 continue;
@@ -88,24 +80,6 @@ internal static class TypedStoredTableResultResolver
 
             yield return new TypedStoredTableResult(tableIndex, leftShape);
         }
-    }
-
-    private static bool AreSetArmShapesCompatible(GeneratedRowShape left, GeneratedRowShape right)
-    {
-        if (left.Fields.Count != right.Fields.Count)
-            return false;
-
-        for (var index = 0; index < left.Fields.Count; index++)
-        {
-            var leftField = left.Fields[index];
-            var rightField = right.Fields[index];
-            if (!string.Equals(leftField.Type.StableId, rightField.Type.StableId, StringComparison.Ordinal))
-            {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     private static IReadOnlyDictionary<int, HashSet<string?>> CollectStoredTableRowsUsageShapes(ExecutionBlock block)

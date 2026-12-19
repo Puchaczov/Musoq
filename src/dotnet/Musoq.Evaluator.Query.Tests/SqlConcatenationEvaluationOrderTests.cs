@@ -38,7 +38,7 @@ public sealed class SqlConcatenationEvaluationOrderTests : BasicEntityTestBase
     {
         ConcatenationOrderLibrary.Calls = [];
         using var query = Compile($"select {expression} as A from #test.entities() e");
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, new object?[] { expected });
         CollectionAssert.AreEqual(expectedCalls, ConcatenationOrderLibrary.Calls);
@@ -50,7 +50,7 @@ public sealed class SqlConcatenationEvaluationOrderTests : BasicEntityTestBase
         ConcatenationOrderLibrary.Calls = [];
         const string expression = "Touch('a', 1) || Touch('b', 2)";
         using var query = Compile($"select {expression} as A, {expression} as B from #test.entities() e");
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["ab", "ab"]);
         CollectionAssert.AreEqual(new[] { 1, 2, 1, 2 }, ConcatenationOrderLibrary.Calls);
@@ -64,7 +64,7 @@ public sealed class SqlConcatenationEvaluationOrderTests : BasicEntityTestBase
 
         Assert.Throws<QueryExecutionException>(() =>
         {
-            using var table = query.Run(TestContext.CancellationToken);
+            using var table = query.RunTable(TestContext.CancellationToken);
             _ = table.Count;
         });
         CollectionAssert.AreEqual(new[] { 1, 2 }, ConcatenationOrderLibrary.Calls);

@@ -8,6 +8,8 @@ public sealed record QueryProfileSnapshot(
     IReadOnlyList<OperatorProfileSnapshot> Operators
 )
 {
+    public bool IsComplete { get; init; } = true;
+
     public string? QueryId { get; init; }
 
     public static QueryProfileSnapshot Empty { get; } =

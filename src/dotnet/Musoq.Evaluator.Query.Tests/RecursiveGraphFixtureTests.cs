@@ -36,7 +36,7 @@ public sealed class RecursiveGraphFixtureTests
         Assert.AreEqual(1, provider.Recorder.NeighborInvocations);
     }
 
-    private Musoq.Runtime.Tables.Table Execute(string query, RecursiveGraphSchemaProvider provider)
+    private Musoq.Testing.Results.Table Execute(string query, RecursiveGraphSchemaProvider provider)
     {
         using var queryInstance = InstanceCreator.CompileForExecution(
             query,
@@ -46,6 +46,6 @@ public sealed class RecursiveGraphFixtureTests
             new CompilationOptions(usePrimitiveTypeValidation: false)
         );
 
-        return TableMaterializationTestHelper.Materialize(queryInstance.Run());
+        return TableMaterializationTestHelper.Materialize(queryInstance.RunTable());
     }
 }

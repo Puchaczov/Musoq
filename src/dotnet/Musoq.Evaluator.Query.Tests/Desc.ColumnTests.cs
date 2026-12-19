@@ -43,7 +43,7 @@ public partial class DescStatementTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Columns.Count(), "Should have 3 columns: Name, Index, Type");
         Assert.AreEqual("Name", table.Columns.ElementAt(0).ColumnName);
@@ -67,7 +67,7 @@ public partial class DescStatementTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count, "Should find column with case-insensitive match");
 
@@ -83,7 +83,7 @@ public partial class DescStatementTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsGreaterThan(
             1,
@@ -110,7 +110,7 @@ public partial class DescStatementTests
         var vm = CreateAndRunVirtualMachine(query, sources);
 
         var exception = Assert.Throws<UnknownColumnOrAliasException>(() =>
-            _ = vm.Run(TestContext.CancellationToken).Count
+            _ = vm.RunTable(TestContext.CancellationToken).Count
         );
         Assert.Contains("NonExistentColumn", exception.Message, "Exception message should contain the column name");
     }
@@ -125,7 +125,7 @@ public partial class DescStatementTests
         var vm = CreateAndRunVirtualMachine(query, sources);
 
         Assert.Throws<ColumnMustBeAnArrayOrImplementIEnumerableException>(() =>
-            _ = vm.Run(TestContext.CancellationToken).Count
+            _ = vm.RunTable(TestContext.CancellationToken).Count
         );
     }
 
@@ -137,7 +137,7 @@ public partial class DescStatementTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsGreaterThan(0, table.Count, "Complex type should show its properties");
         var columnNames = table.Select(row => (string)row.ReadValue(0)).ToList();
@@ -155,7 +155,7 @@ public partial class DescStatementTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count, "Should work with semicolon");
     }
@@ -168,7 +168,7 @@ public partial class DescStatementTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count, "Should work without hash prefix");
     }
@@ -181,7 +181,7 @@ public partial class DescStatementTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count, "Should return column info");
 
@@ -197,7 +197,7 @@ public partial class DescStatementTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsGreaterThan(0, table.Count, "Dictionary implements IEnumerable and should work");
 
@@ -213,7 +213,7 @@ public partial class DescStatementTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Columns.Count(), "Should have exactly 3 columns");
         Assert.AreEqual("Name", table.Columns.ElementAt(0).ColumnName);
@@ -249,7 +249,7 @@ public partial class DescStatementTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(3, table.Columns.Count(), "Should have exactly 3 columns");
         Assert.AreEqual("Name", table.Columns.ElementAt(0).ColumnName);

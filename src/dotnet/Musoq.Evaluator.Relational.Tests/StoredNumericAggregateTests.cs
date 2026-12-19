@@ -25,7 +25,7 @@ public sealed class StoredNumericAggregateTests : GenericEntityTestBase
             Source
             + "select Count(*) filter (where r.Score >= 0) as Positive, Min(r.Score) as Minimum, Max(r.Score) as Maximum from samples r";
         using var query = CreateAndRunVirtualMachine(sql, input, input.Reverse().ToArray());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         var row = table.Single();
         Assert.AreEqual(input.LongCount(r => r.Score >= 0), row.GetValue<long>(0));
         Assert.AreEqual(input.Select(r => (long?)r.Score).Min(), row.GetValue<long?>(1));
@@ -40,7 +40,7 @@ public sealed class StoredNumericAggregateTests : GenericEntityTestBase
             Source
             + "select r.Bucket, Count(*) filter (where r.Score > 0 and r.Bucket <> 3) as Positive, Min(r.Reading) as Minimum, Max(r.Reading) as Maximum from samples r group by r.Bucket";
         using var query = CreateAndRunVirtualMachine(sql, input, input.Reverse().ToArray());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         var actual = table.ToArray();
         var groups = input.GroupBy(r => r.Bucket).ToArray();
         Assert.HasCount(groups.Length, actual);

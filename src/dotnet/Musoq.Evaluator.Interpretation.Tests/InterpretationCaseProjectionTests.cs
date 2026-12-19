@@ -28,7 +28,7 @@ public sealed class InterpretationCaseProjectionTests : BasicEntityTestBase
             """;
 
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         var type = binary ? (useFallback ? typeof(byte) : typeof(byte?)) : typeof(string);
         TableMaterializationTestHelper.AssertColumns(table, ("V", type));
         object first = binary ? (byte)42 : "a";
@@ -67,7 +67,7 @@ public sealed class InterpretationCaseProjectionTests : BasicEntityTestBase
             """;
 
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         var type = binary ? (nullElse ? typeof(byte?) : typeof(byte)) : typeof(string);
         TableMaterializationTestHelper.AssertColumns(table, ("V", type));
         object first = binary ? (byte)42 : "a";

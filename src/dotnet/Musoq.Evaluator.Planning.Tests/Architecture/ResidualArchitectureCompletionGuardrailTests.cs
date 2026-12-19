@@ -156,24 +156,22 @@ public sealed class ResidualArchitectureCompletionGuardrailTests
     {
         var executionGate = CompilerContractSymbols
             .For(typeof(CompiledQuery))
-            .GetField("_executionGate", BindingFlags.Instance | BindingFlags.NonPublic);
+            .GetField("_runtimeGate", BindingFlags.Instance | BindingFlags.NonPublic);
         Assert.IsNotNull(executionGate);
         Assert.IsTrue(
-            SymbolEqualityComparer.Default.Equals(
-                CompilerContractSymbols.For(typeof(SemaphoreSlim)),
-                executionGate!.FieldType
-            )
+            SymbolEqualityComparer.Default.Equals(CompilerContractSymbols.For(typeof(object)), executionGate!.FieldType)
         );
 
         var asyncRun = CompilerContractSymbols
-            .For(typeof(IAsyncTableRunnable))
-            .GetMethod(nameof(IAsyncTableRunnable.RunAsync));
+            .For(typeof(IAsyncStreamRunnable<>))
+            .Construct(CompilerContractSymbols.For(typeof(Musoq.Schema.IReadOnlyRow)))
+            .GetMethod(nameof(IAsyncStreamRunnable<Musoq.Schema.IReadOnlyRow>.StreamAsync));
         Assert.IsNotNull(asyncRun);
         Assert.IsTrue(
             SymbolEqualityComparer.Default.Equals(
                 CompilerContractSymbols
-                    .For(typeof(System.Threading.Tasks.ValueTask<>))
-                    .Construct(CompilerContractSymbols.For(typeof(Musoq.Runtime.Tables.Table))),
+                    .For(typeof(System.Collections.Generic.IAsyncEnumerable<>))
+                    .Construct(CompilerContractSymbols.For(typeof(Musoq.Schema.IReadOnlyRow))),
                 asyncRun!.ReturnType
             )
         );

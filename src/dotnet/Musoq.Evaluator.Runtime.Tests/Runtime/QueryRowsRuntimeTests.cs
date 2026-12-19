@@ -137,7 +137,7 @@ public sealed class QueryRowsRuntimeTests
     }
 
     [TestMethod]
-    public void QueryRowShardedEnumerable_ShouldExposeCountAndAppendByDeferredBatch()
+    public void QueryRowShardedEnumerable_ShouldExposeCountAndPreserveShardOrder()
     {
         var rows = QueryRows.FromRowShards([
             new RowShard<TestRow>([new TestRow("a"), new TestRow("b"), new TestRow("unused")], 2),
@@ -146,7 +146,8 @@ public sealed class QueryRowsRuntimeTests
         ]);
         var table = new Table("result", [new Column("Value", typeof(string), 0)]);
 
-        rows.AddTo(table);
+        foreach (var row in rows)
+            table.Add(row);
 
         Assert.AreEqual(3, rows.Count);
         Assert.AreEqual(3, rows.ShardCount);
@@ -259,154 +260,6 @@ public sealed class QueryRowsRuntimeTests
         CollectionAssert.AreEqual(tableRows, typedRows);
     }
 
-    [TestMethod]
-    public void MaterializeTable_WhenRowsAreBatchSource_ShouldUseBatchFastPath()
-    {
-        var batchRows = new TestBatchRows([new RowShard<TestRow>([new TestRow("a"), new TestRow("b")], 2)]);
-
-        var table = QueryRows.MaterializeTable("result", [new Column("Value", typeof(string), 0)], batchRows);
-
-        Assert.IsTrue(batchRows.AddToCalled);
-        Assert.AreEqual(2, table.Count);
-        Assert.AreEqual("a", table[0].ReadValue(0));
-        Assert.AreEqual("b", table[1].ReadValue(0));
-    }
-
-    [TestMethod]
-    public void MaterializeTable_WhenRowsAreTableBackedWithMatchingShape_ShouldReturnSourceTable()
-    {
-        var columns = new[] { new Column("Value", typeof(string), 0) };
-        var source = new Table("result", columns);
-        source.AddDirect(new TestRow("a"));
-        var rows = QueryRows.FromTable<TestRow>(source);
-
-        var table = QueryRows.MaterializeTable("result", columns, rows);
-
-        Assert.AreSame(source, table);
-        Assert.AreEqual(1, table.Count);
-        Assert.AreEqual("a", table[0].ReadValue(0));
-    }
-
-    [TestMethod]
-    public void QueryTableEnumerable_AddTo_WhenInnerRowsAreBatchSource_ShouldPreserveBatchFastPath()
-    {
-        var completed = false;
-        var batchRows = new TestBatchRows([new RowShard<TestRow>([new TestRow("a"), new TestRow("b")], 2)]);
-        var rows = new QueryTableEnumerable<TestRow>(
-            _ => batchRows,
-            CancellationToken.None,
-            onCompleted: () => completed = true
-        );
-        var table = new Table("result", [new Column("Value", typeof(string), 0)]);
-
-        rows.AddTo(table);
-
-        Assert.IsTrue(batchRows.AddToCalled);
-        Assert.IsTrue(completed);
-        Assert.AreEqual(2, table.Count);
-        Assert.Throws<InvalidOperationException>(() => rows.ToArray());
-    }
-
-    [TestMethod]
-    public void QueryTableEnumerable_WhenEnumeratorAcquisitionThrows_ShouldFireExceptionHook()
-    {
-        Exception? captured = null;
-        var expected = new InvalidOperationException("broken row enumerator");
-        var rows = new QueryTableEnumerable<TestRow>(
-            _ => new ThrowingGetEnumeratorEnumerable<TestRow>(expected),
-            CancellationToken.None,
-            onException: ex => captured = ex
-        );
-
-        var actual = Assert.Throws<QueryExecutionException>(() => rows.ToArray());
-
-        Assert.AreSame(expected, actual.InnerException);
-        Assert.AreEqual(DiagnosticCode.MQ9002_InternalExecutionError, actual.Envelope!.Code);
-        Assert.AreSame(expected, captured);
-    }
-
-    [TestMethod]
-    public void DeferredTable_WhenCreated_ShouldNotEnumerateRowsUntilFirstAccess()
-    {
-        var factoryCalls = 0;
-        var enumeratedRows = 0;
-        var table = QueryRows.DeferredTable(
-            "result",
-            [new Column("Value", typeof(string), 0)],
-            Rows,
-            CancellationToken.None
-        );
-
-        Assert.AreEqual(0, factoryCalls);
-        Assert.AreEqual(0, enumeratedRows);
-
-        Assert.AreEqual(2, table.Count);
-        Assert.AreEqual(1, factoryCalls);
-        Assert.AreEqual(2, enumeratedRows);
-        Assert.AreEqual("a", table[0].ReadValue(0));
-
-        Assert.AreEqual(2, table.Count);
-        Assert.AreEqual(1, factoryCalls);
-        Assert.AreEqual(2, enumeratedRows);
-        return;
-
-        IEnumerable<TestRow> Rows(CancellationToken token)
-        {
-            factoryCalls++;
-            token.ThrowIfCancellationRequested();
-            enumeratedRows++;
-            yield return new TestRow("a");
-            enumeratedRows++;
-            yield return new TestRow("b");
-        }
-    }
-
-    [TestMethod]
-    [DataRow(false)]
-    [DataRow(true)]
-    public void DeferredTable_ShouldReportFactoryAndEnumerationFailuresAtFirstAccess(bool failInFactory)
-    {
-        var failure = new InvalidOperationException("Source failed");
-        using var table = QueryRows.DeferredTable(
-            "result",
-            [new Column("Value", typeof(string), 0)],
-            _ => failInFactory ? throw failure : Rows(),
-            CancellationToken.None
-        );
-
-        var error = Assert.Throws<QueryExecutionException>(() => _ = table.Count);
-        Assert.AreSame(failure, error.InnerException);
-        Assert.AreEqual("RowEnumeration", error.ExecutionPhase);
-
-        IEnumerable<TestRow> Rows()
-        {
-            yield return new TestRow("first");
-            throw failure;
-        }
-    }
-
-    [TestMethod]
-    public void DeferredTable_WhenCancelledBeforeFirstAccess_ShouldThrowAtMaterialization()
-    {
-        using var cancellation = new CancellationTokenSource();
-        cancellation.Cancel();
-        var table = QueryRows.DeferredTable(
-            "result",
-            [new Column("Value", typeof(string), 0)],
-            Rows,
-            cancellation.Token
-        );
-
-        Assert.Throws<OperationCanceledException>(() => _ = table.Count);
-        return;
-
-        static IEnumerable<TestRow> Rows(CancellationToken token)
-        {
-            token.ThrowIfCancellationRequested();
-            yield return new TestRow("a");
-        }
-    }
-
     private static IEnumerable<int> ThrowingRows(Exception exception)
     {
         yield return 1;
@@ -418,31 +271,6 @@ public sealed class QueryRowsRuntimeTests
         public IEnumerator<T> GetEnumerator()
         {
             throw exception;
-        }
-
-        IEnumerator IEnumerable.GetEnumerator()
-        {
-            return GetEnumerator();
-        }
-    }
-
-    private sealed class TestBatchRows(RowShard<TestRow>[] shards) : ITableRowBatchSource<TestRow>
-    {
-        public bool AddToCalled { get; private set; }
-
-        public void AddTo(Table table)
-        {
-            AddToCalled = true;
-            table.AddDirectDeferred(shards);
-        }
-
-        public IEnumerator<TestRow> GetEnumerator()
-        {
-            foreach (var shard in shards)
-            {
-                for (var index = 0; index < shard.Count; index++)
-                    yield return shard[index];
-            }
         }
 
         IEnumerator IEnumerable.GetEnumerator()
@@ -497,6 +325,55 @@ public sealed class QueryRowsRuntimeTests
     }
 
     [TestMethod]
+    public void SerialProjectionStopsAtTheFirstMatchWithoutReadingAhead()
+    {
+        var calls = new List<int>();
+        var values = Enumerable.Range(0, 2056).ToArray();
+        IReadOnlyList<int>[] chunks =
+        [
+            Array.Empty<int>(),
+            new Musoq.Schema.DataSources.RowChunk<int>(values, 3, 2050),
+            new UnreadableChunk(),
+        ];
+        var rows = TableProjectionRows.ProjectRowsSerial<int, TestRow>(
+            chunks,
+            value =>
+            {
+                calls.Add(value);
+                return value == 1028;
+            },
+            value => new TestRow(value),
+            default
+        );
+
+        Assert.AreEqual(0, calls.Count);
+        Assert.AreEqual(1028, rows.First().GetValue<int>(0));
+        CollectionAssert.AreEqual(Enumerable.Range(3, 1026).ToArray(), calls);
+    }
+
+    [TestMethod]
+    public void OptionalProjectionResumesAcrossCancellationBoundariesAndYieldsTheLastPartialSlice()
+    {
+        var values = Enumerable.Range(0, 2056).ToArray();
+        IReadOnlyList<int>[] chunks =
+        [
+            new Musoq.Schema.DataSources.RowChunk<int>(values, 3, 2050),
+            Array.Empty<int>(),
+            new List<int> { 4099 },
+        ];
+        var rows = TableProjectionRows.ProjectOptionalRowsSerial<int, TestRow>(
+            chunks,
+            value => (value - 3) % 1024 < 2 ? new TestRow(value) : null!,
+            default
+        );
+
+        CollectionAssert.AreEqual(
+            new[] { 3, 4, 1027, 1028, 2051, 2052, 4099 },
+            rows.Select(row => row.GetValue<int>(0)).ToArray()
+        );
+    }
+
+    [TestMethod]
     public void OptionalTableProjection_RespectsCovariantSliceAndCustomChunkOrder()
     {
         object[] items = new string[] { "outside", "first", "skip", "last", "outside" };
@@ -510,7 +387,7 @@ public sealed class QueryRowsRuntimeTests
             value => Equals(value, "skip") ? null! : new TestRow(value),
             default
         );
-        using var table = QueryRows.MaterializeTable("result", [new Column("Value", typeof(string), 0)], rows);
+        using var table = new Table([new Column("Value", typeof(string), 0)], rows);
         CollectionAssert.AreEqual(
             new[] { "first", "last", "tail" },
             table.Select(row => (string)row.ReadValue(0)).ToArray()
@@ -536,7 +413,7 @@ public sealed class QueryRowsRuntimeTests
             cancellation.Token
         );
         using var table = new Table("result", [new Column("Value", typeof(int), 0)]);
-        Assert.Throws<OperationCanceledException>(() => ((ITableRowBatchSource<TestRow>)rows).AddTo(table));
+        Assert.Throws<OperationCanceledException>(() => Collect(rows, table));
         Assert.IsTrue(reads is > 0 and <= 1024);
         Assert.AreEqual(0, table.Count);
     }
@@ -574,7 +451,7 @@ public sealed class QueryRowsRuntimeTests
         Assert.Throws<OperationCanceledException>(() =>
         {
             if (materialize)
-                ((ITableRowBatchSource<TestRow>)rows).AddTo(table);
+                Collect(rows, table);
             else
                 _ = rows.ToArray();
         });
@@ -586,7 +463,7 @@ public sealed class QueryRowsRuntimeTests
     {
         var table = new Table("result", [new Column("Value", typeof(int), 0)]);
         var rows = TableProjectionRows.ProjectRowsSerial<int, TestRow>(Chunks(), value => new TestRow(value), default);
-        ((ITableRowBatchSource<TestRow>)rows).AddTo(table);
+        Collect(rows, table);
         Assert.AreEqual(3, table.Count);
         CollectionAssert.AreEqual(new[] { 1, 2, 3 }, table.Select(row => (int)row.ReadValue(0)).ToArray());
 
@@ -609,7 +486,7 @@ public sealed class QueryRowsRuntimeTests
             _ => throw new FormatException("project"),
             default
         );
-        Assert.Throws<FormatException>(() => ((ITableRowBatchSource<TestRow>)rows).AddTo(table));
+        Assert.Throws<FormatException>(() => Collect(rows, table));
         Assert.AreEqual(0, table.Count);
     }
 
@@ -619,9 +496,7 @@ public sealed class QueryRowsRuntimeTests
         var source = new StoredSource();
         var chunks = Musoq.Schema.DataSources.DataSourceLifecycle.Read(source, "schema", "rows", "r", "r:1");
         using var lease = new System.IO.MemoryStream();
-        using var table = QueryRows.DeferredTable<TestRow>(
-            "result",
-            [new Column("Value", typeof(int), 0)],
+        var table = new QueryEnumerable<TestRow>(
             token =>
                 TableProjectionRows.ProjectRowsSerial<int, TestRow>(
                     chunks,
@@ -632,12 +507,19 @@ public sealed class QueryRowsRuntimeTests
                     },
                     token
                 ),
-            default
+            default,
+            onCompleted: lease.Dispose,
+            onDisposed: lease.Dispose
         );
-        Assert.IsTrue(table.TryAttachLifetimeLease(lease));
         CollectionAssert.AreEqual(new[] { 2, 3, 4 }, table.Select(row => (int)row.ReadValue(0)).ToArray());
         Assert.IsFalse(lease.CanRead);
         Assert.AreEqual(1, source.Reads);
+    }
+
+    private static void Collect(IEnumerable<TestRow> rows, Table table)
+    {
+        foreach (var row in rows)
+            table.Add(row);
     }
 
     private sealed class StoredSource : Musoq.Schema.DataSources.RowSource<int>

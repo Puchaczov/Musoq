@@ -51,7 +51,7 @@ public sealed class OuterJoinAdvisoryTests
 
         Assert.IsTrue(build.Succeeded, string.Join(" | ", build.Diagnostics));
         using var compiled = build.CompiledQuery!;
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertRowsUnordered(
             result,
             new object?[] { "L2", null },

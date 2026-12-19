@@ -44,7 +44,7 @@ public sealed class LikeLongPatternRegressionTests : BasicEntityTestBase
             sources
         );
 
-        var result = query.Run(TestContext.CancellationToken);
+        var result = query.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, result);
         Assert.AreEqual(value, result[0].ReadValue(0));

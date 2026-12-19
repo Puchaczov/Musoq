@@ -21,7 +21,7 @@ public sealed class DiagnosticCouple036CoupleContractTests : UnknownQueryTestsBa
             + "select c.Value, t.Value from Rows c cross join rOwS() t;";
 
         var table = CreateAndRunVirtualMachine(query, [new Dictionary<string, object?> { ["Value"] = 7 }])
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [9, 7]);
     }
@@ -42,7 +42,7 @@ public sealed class DiagnosticCouple036CoupleContractTests : UnknownQueryTestsBa
             TestCompilationOptions
         );
 
-        var table = compiled.Run(TestContext.CancellationToken);
+        var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Token", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [string.Empty]);
@@ -63,7 +63,7 @@ public sealed class DiagnosticCouple036CoupleContractTests : UnknownQueryTestsBa
             options
         );
 
-        var table = compiled.Run(TestContext.CancellationToken);
+        var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Token", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["blue-token"]);
@@ -93,7 +93,7 @@ public sealed class DiagnosticCouple036CoupleContractTests : UnknownQueryTestsBa
             options
         );
 
-        var table = compiled.Run(TestContext.CancellationToken);
+        var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Token", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [$"{expectedProfile}-token"]);
@@ -110,7 +110,7 @@ public sealed class DiagnosticCouple036CoupleContractTests : UnknownQueryTestsBa
             + "select Value from Filtered;";
 
         var table = CreateAndRunVirtualMachine(query, [new Dictionary<string, object?> { ["Value"] = 7 }])
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [7]);

@@ -12,7 +12,7 @@ public sealed class LibraryExecutionAsOfQueryTests : GenericEntityTestBase
     public void CompositeAsOfKeys_WhenNullableAndOrdinal_ShouldPreserveExpectedMatches()
     {
         using var compiled = CreateAndRunVirtualMachine<AsOfInput>(CompositeQuery, CreateRows());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         var rows = table.ToArray();
         TableMaterializationTestHelper.AssertColumns(
             table,

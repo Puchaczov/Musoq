@@ -27,7 +27,7 @@ public partial class GroupByTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Count(Name)", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["NYC", 2L], ["LA", 3L]);
@@ -53,7 +53,7 @@ public partial class GroupByTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Count(Name)", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [3L]);
@@ -78,7 +78,7 @@ public partial class GroupByTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Count(Name)", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [2L]);
@@ -103,7 +103,7 @@ public partial class GroupByTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Count(Population)", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [3L]);
@@ -127,7 +127,7 @@ public partial class GroupByTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Count(Name)", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1L]);
@@ -151,7 +151,7 @@ public partial class GroupByTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Count(Name)", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [4L]);
@@ -176,7 +176,7 @@ public partial class GroupByTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Sum(Population)", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [600m]);
@@ -201,7 +201,7 @@ public partial class GroupByTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -229,7 +229,7 @@ public partial class GroupByTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Avg(Population)", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [200m]);
@@ -253,7 +253,7 @@ public partial class GroupByTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Min(Population)", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [100m]);
@@ -277,7 +277,7 @@ public partial class GroupByTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Max(Population)", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [500m]);

@@ -17,7 +17,7 @@ public partial class WindowFunctionFrameTests
             + "from values {(I:1,N:5,F:true),(I:2,N:7,F:null),(I:3,N:9,F:false)} s "
             + "cross join values {(Z:1),(Z:2)} z";
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,

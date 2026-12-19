@@ -64,7 +64,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "      If [NOT oHasMatch]",
             "        If [(p.Name = 'Ada')]",
             "          AppendShape [result <- ResultRow0(Name: p.Name, Description: NULL)]",
-            "    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]"
+            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -119,7 +119,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "        AppendShape [result <- ResultRow0(Name: p.Name, NextAge: (o.PersonAge + 1))]",
             "      If [NOT oHasMatch]",
             "        AppendShape [result <- ResultRow0(Name: p.Name, NextAge: NULL)]",
-            "    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]"
+            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));
@@ -173,7 +173,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "      EnumerableSource [JustReturnArrayOfString() -> bRows]",
             "      ForEach [b in bRows]",
             "        AppendShape [result <- ResultRow0(Name: p.Name, Value: b.Value)]",
-            "    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]"
+            "    ReturnRows [result: ResultRow0 <- ResultRow0]"
         );
 
         Assert.AreEqual(expected, PrintPlanWithoutPhaseBoundaries(plan));

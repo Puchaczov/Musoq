@@ -97,6 +97,6 @@ public sealed class TextRepetitionTerminationTests : BinaryOrTextualEvaluatorTes
             LoggerResolver,
             options
         );
-        return TableMaterializationTestHelper.Materialize(query.Run());
+        return TableMaterializationTestHelper.Materialize(query.RunTable());
     }
 }

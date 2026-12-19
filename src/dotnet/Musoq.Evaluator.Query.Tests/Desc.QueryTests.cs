@@ -21,7 +21,7 @@ public partial class DescStatementTests
         const string query =
             "desc query (select l.Id, r.Id from values { (Id: 7) } l cross join values { (Id: 'seven') } r)";
         using var compiled = CreateAndRunVirtualMachine(query, CreateSingleSource(new BasicEntity("Ada")));
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         AssertDescriptionRows(table, ("Id", typeof(int)), ("Id", typeof(string)));
     }
@@ -32,7 +32,7 @@ public partial class DescStatementTests
         const string query = "desc query (select Name as PersonName, Population + Money as Total from #A.entities())";
 
         var vm = CreateAndRunVirtualMachine(query, CreateSingleSource(new BasicEntity("Ada")));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         AssertDescriptionRows(table, ("PersonName", typeof(string)), ("Total", typeof(decimal)));
     }
@@ -43,7 +43,7 @@ public partial class DescStatementTests
         const string query = "desc query (select * from #A.entities())";
 
         var vm = CreateAndRunVirtualMachine(query, CreateSingleSource(new BasicEntity("Ada")));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         AssertDescriptionRows(
             table,
@@ -79,7 +79,7 @@ desc query (
             "adjust",
             10m
         );
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         AssertDescriptionRows(table, ("Label", typeof(string)), ("Adjusted", typeof(decimal)));
     }
@@ -102,7 +102,7 @@ desc query (
 )";
 
         var vm = CreateAndRunVirtualMachine(query, CreateSingleSource(new BasicEntity("Ada")));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         AssertDescriptionRows(table, ("Label", typeof(string)), ("Amount", typeof(decimal)));
     }
@@ -113,7 +113,7 @@ desc query (
         const string query = "desc query (from #A.entities() select Name as Label, Population + Money as Total)";
 
         var vm = CreateAndRunVirtualMachine(query, CreateSingleSource(new BasicEntity("Ada")));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         AssertDescriptionRows(table, ("Label", typeof(string)), ("Total", typeof(decimal)));
     }
@@ -131,7 +131,7 @@ desc query (
 )";
 
         var vm = CreateAndRunVirtualMachine(query, CreateSingleSource(new BasicEntity("Ada")));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         AssertDescriptionRows(
             table,
@@ -177,7 +177,7 @@ desc query (
             "adjust",
             10m
         );
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         AssertDescriptionRows(table, ("FinalLabel", typeof(string)), ("FinalAdjusted", typeof(decimal)));
     }
@@ -205,7 +205,7 @@ desc query (
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(0, schemaProvider.RowSourceCalls);
         AssertDescriptionRows(
@@ -236,7 +236,7 @@ desc query (
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(0, schemaProvider.RowSourceCalls);
         AssertDescriptionRows(table, ("MaybeOrdinal", typeof(int?)));
@@ -257,7 +257,7 @@ desc query (
 )";
 
         var vm = CreateAndRunVirtualMachine(query, CreateSingleSource(new BasicEntity("Ada")));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         AssertDescriptionRows(
             table,
@@ -280,7 +280,7 @@ desc query (
 )";
 
         var vm = CreateAndRunVirtualMachine(query, CreateSingleSource(new BasicEntity("Ada")));
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         AssertDescriptionRows(
             table,
@@ -315,7 +315,7 @@ desc query (
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(0, schemaProvider.RowSourceCalls);
         AssertDescriptionRows(table, ("Label", typeof(string)), ("NextScore", typeof(int)));

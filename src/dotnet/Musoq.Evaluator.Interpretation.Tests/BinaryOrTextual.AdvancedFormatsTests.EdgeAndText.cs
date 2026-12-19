@@ -46,7 +46,7 @@ public partial class BinaryOrTextualAdvancedFormatsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert
         TableMaterializationTestHelper.AssertColumns(table, ("Count", typeof(byte)), ("Data", typeof(byte[])));
@@ -101,7 +101,7 @@ public partial class BinaryOrTextualAdvancedFormatsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert
         TableMaterializationTestHelper.AssertColumns(
@@ -161,7 +161,7 @@ public partial class BinaryOrTextualAdvancedFormatsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert
         TableMaterializationTestHelper.AssertColumns(
@@ -215,7 +215,7 @@ public partial class BinaryOrTextualAdvancedFormatsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert
         TableMaterializationTestHelper.AssertColumns(table, ("Level", typeof(string)), ("Message", typeof(string)));
@@ -265,7 +265,7 @@ public partial class BinaryOrTextualAdvancedFormatsTests
             TestCompilationOptions
         );
 
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Assert - ordered by Name (Jane before John alphabetically)
         TableMaterializationTestHelper.AssertColumns(

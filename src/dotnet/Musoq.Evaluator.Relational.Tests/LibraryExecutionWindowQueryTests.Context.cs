@@ -18,7 +18,7 @@ public sealed partial class LibraryExecutionWindowQueryTests
             """;
         NumericRow<int>[] input = [new(1, 1), new(2, 2), new(3, -3), new(4, null)];
         using var compiled = CreateAndRunVirtualMachine<NumericRow<int>, FrameLibrary>(query, input);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(result, ("Position", typeof(int)), ("Average", typeof(decimal?)));

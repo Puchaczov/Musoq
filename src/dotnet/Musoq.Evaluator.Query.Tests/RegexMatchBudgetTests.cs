@@ -39,7 +39,6 @@ public sealed class RegexMatchBudgetTests
 
         var clone = options
             .WithInstrumentationMode(QueryInstrumentationMode.Full)
-            .WithTableResultMaterialization()
             .WithLoopInvariantCodeMotion(false)
             .WithStabilityAwareScalarReuse(false)
             .WithRecursiveCteLimits(new(2, 3));
@@ -56,7 +55,7 @@ public sealed class RegexMatchBudgetTests
         Assert.AreNotEqual(CompilationOptionsFingerprint.Compute(first), CompilationOptionsFingerprint.Compute(second));
         Assert.AreEqual(
             CompilationOptionsFingerprint.Compute(first),
-            CompilationOptionsFingerprint.Compute(first.WithTableResultMaterialization(false))
+            CompilationOptionsFingerprint.Compute(first.WithInstrumentationMode(QueryInstrumentationMode.Disabled))
         );
     }
 

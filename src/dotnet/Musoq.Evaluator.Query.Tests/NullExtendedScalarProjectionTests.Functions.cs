@@ -27,7 +27,7 @@ public sealed partial class NullExtendedScalarProjectionTests
                 + "from #schema.first() a left outer join #schema.first() b on 1="
                 + (matched ? "1" : "0");
             using var query = CompileCustom(sql);
-            using var table = query.Run();
+            using var table = query.RunTable();
             TableMaterializationTestHelper.AssertRowsInOrder(table, [expected]);
             CollectionAssert.AreEqual(new[] { "left", "right" }, trace);
         }
@@ -43,7 +43,7 @@ public sealed partial class NullExtendedScalarProjectionTests
         using var query = CompileCustom(
             "select Recover(b.Dummy, a.Dummy) as F from #schema.first() a left outer join #schema.first() b on 1=0"
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["recovered:x"]);
     }
 
@@ -57,7 +57,7 @@ public sealed partial class NullExtendedScalarProjectionTests
             using var query = CompileCustom(
                 "select b.ReadInjected() as F from #schema.first() a left outer join #schema.first() b on 1=0"
             );
-            using var table = query.Run();
+            using var table = query.RunTable();
             TableMaterializationTestHelper.AssertRowsInOrder(table, new object?[] { null });
             Assert.IsEmpty(trace);
         }

@@ -23,7 +23,7 @@ public partial class ParallelismOutputRowsTests
             sources,
             new CompilationOptions(mode)
         );
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["a"], ["b"], [null]);
@@ -50,7 +50,7 @@ public partial class ParallelismOutputRowsTests
         ];
         SecondEntity[] second = [new() { FirstItem = "a" }, new() { FirstItem = "b" }, new() { FirstItem = "a" }];
         using var compiled = CreateJoinVirtualMachine(sql, first, second, new CompilationOptions(mode));
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
         var expected = SmallJoinExpectedRows(leftJoin);
 
         TableMaterializationTestHelper.AssertColumns(
@@ -107,7 +107,7 @@ public partial class ParallelismOutputRowsTests
             sources,
             new CompilationOptions(mode)
         );
-        using var table = compiled.Run();
+        using var table = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Id", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["x500y", 9], ["500", 2], ["5000", 7]);
@@ -148,7 +148,7 @@ public partial class ParallelismOutputRowsTests
                 sources,
                 new CompilationOptions(ParallelizationMode.Full)
             );
-            using var table = compiled.Run();
+            using var table = compiled.RunTable();
             TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Id", typeof(int)));
             TableMaterializationTestHelper.AssertRowsUnordered(table, expected);
         }

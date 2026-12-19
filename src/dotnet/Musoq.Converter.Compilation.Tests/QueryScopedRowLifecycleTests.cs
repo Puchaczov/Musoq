@@ -138,7 +138,7 @@ public sealed class QueryScopedRowLifecycleTests
         );
 
         var profileResult = compiled.RunWithProfile();
-        using var result = profileResult.Result;
+        using var result = profileResult.Rows.ToTestTable();
         var source = profileResult.Profile.Sources.Single();
 
         Assert.AreEqual(3, source.RowsProduced);
@@ -317,7 +317,7 @@ public sealed class QueryScopedRowLifecycleTests
 
     private static object?[][] Execute(CompiledQuery compiled, CancellationToken token = default)
     {
-        using var table = compiled.Run(token);
+        using var table = compiled.RunTable(token);
         var rows = new object?[table.Count][];
         for (var rowIndex = 0; rowIndex < table.Count; rowIndex++)
         {

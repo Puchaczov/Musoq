@@ -66,7 +66,7 @@ public sealed partial class LibraryExecutionWindowQueryTests : GenericEntityTest
             """;
         NumericRow<T>[] input = [new(1, T.One), new(2, T.CreateChecked(2)), new(3, null)];
         using var compiled = CreateAndRunVirtualMachine(query, input);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
 
         TableMaterializationTestHelper.AssertColumns(

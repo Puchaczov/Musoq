@@ -15,7 +15,7 @@ public partial class CouplingSyntaxTests
         var entities = new[] { new BasicEntity { Id = 1 } };
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { ["test"] = entities, ["#test"] = entities };
         using var compiled = CreateAndRunVirtualMachine(query, sources);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         CollectionAssert.AreEqual(new[] { "Item" }, result.Columns.Select(column => column.ColumnName).ToArray());
         TableMaterializationTestHelper.AssertRowsUnordered(
             result,
@@ -34,7 +34,7 @@ public partial class CouplingSyntaxTests
     {
         var sources = new Dictionary<string, IEnumerable<BasicEntity>>();
         using var compiled = CreateAndRunVirtualMachine(query, sources);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(result, ("Item", typeof(int)), ("Item_", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { 7, 8 });
     }

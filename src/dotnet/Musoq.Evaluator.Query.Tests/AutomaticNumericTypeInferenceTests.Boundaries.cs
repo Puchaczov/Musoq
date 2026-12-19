@@ -25,7 +25,7 @@ public partial class AutomaticNumericTypeInferenceTests
         item2.Name = "Valid";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Valid", table[0].ReadValues()[0]);
@@ -51,7 +51,7 @@ public partial class AutomaticNumericTypeInferenceTests
         item2.Name = "Exact";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Exact", table[0].ReadValues()[0]);
@@ -77,7 +77,7 @@ public partial class AutomaticNumericTypeInferenceTests
         item2.Name = "Exact";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Exact", table[0].ReadValues()[0]);
@@ -99,7 +99,7 @@ public partial class AutomaticNumericTypeInferenceTests
         item1.Name = "MinInt32";
 
         var vm = CreateAndRunVirtualMachine(query, [item1]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("MinInt32", table[0].ReadValues()[0]);
@@ -121,7 +121,7 @@ public partial class AutomaticNumericTypeInferenceTests
         item1.Name = "MaxInt32";
 
         var vm = CreateAndRunVirtualMachine(query, [item1]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("MaxInt32", table[0].ReadValues()[0]);
@@ -147,7 +147,7 @@ public partial class AutomaticNumericTypeInferenceTests
         item2.Name = "NegativeZero";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -174,7 +174,7 @@ public partial class AutomaticNumericTypeInferenceTests
         item2.Name = "WithFraction";
 
         var vm = CreateAndRunVirtualMachine(query, [item1, item2]);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Exact", table[0].ReadValues()[0]);

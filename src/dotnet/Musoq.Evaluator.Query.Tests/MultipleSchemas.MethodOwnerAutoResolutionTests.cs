@@ -63,7 +63,7 @@ inner join #B.entities() b on a.City = b.City";
             schemaProvider: CreateTwoSchemaProvider<SharedOnlyLibraryA, SharedOnlyLibraryB>()
         );
 
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Warsaw", table[0].ReadValues()[0]);
@@ -83,7 +83,7 @@ inner join #B.entities() b on a.City = b.City";
             schemaProvider: CreateTwoSchemaProvider<UniqueMethodLibraryA, SharedOnlyLibraryB>()
         );
 
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Warsaw", table[0].ReadValues()[0]);
@@ -197,7 +197,7 @@ left outer join #B.entities() b on a.Id = b.Id";
             )
         );
 
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Poland", table[0].ReadValues()[0]);
@@ -217,7 +217,7 @@ inner join #B.entities() b on a.City = b.City";
             schemaProvider: CreateTwoSchemaProvider<AmbiguousMethodLibraryA, AmbiguousMethodLibraryB>()
         );
 
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Warsaw", table[0].ReadValues()[0]);
@@ -238,7 +238,7 @@ group by a.City";
             schemaProvider: CreateTwoSchemaProvider<SharedOnlyLibraryA, SharedOnlyLibraryA>()
         );
 
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Warsaw", table[0].ReadValues()[0]);
@@ -258,7 +258,7 @@ inner join #B.entities() b on a.City = b.City";
             schemaProvider: CreateTwoSchemaProvider<SharedOnlyLibraryA, SharedOnlyLibraryB>()
         );
 
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("Warsaw", table[0].ReadValues()[0]);

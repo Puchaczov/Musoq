@@ -46,7 +46,7 @@ public sealed class ComplexResultCompositionTests : BasicEntityTestBase
                     ],
                 }
             )
-            .Run();
+            .RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,

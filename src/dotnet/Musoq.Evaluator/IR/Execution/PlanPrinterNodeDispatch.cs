@@ -889,7 +889,7 @@ public static partial class ExecutionPlanPrinter
                         : $"{finalShapeContext.RowTypeName} <- {finalShapeContext.ShapeTypeName}";
                     builder.AppendLine(
                         CultureInfo.InvariantCulture,
-                        $"{prefix}ReturnDeferredTable [{finalShapeContext.FinalTableName}: {rows}]"
+                        $"{prefix}ReturnRows [{finalShapeContext.FinalTableName}: {rows}]"
                     );
                     break;
                 }

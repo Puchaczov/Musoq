@@ -17,7 +17,7 @@ public sealed partial class LibraryExecutionBoundaryQueryTests
     {
         var sql = RecordCte + $", q as (select {projection} from rec r) select q.P.X from q";
         using var compiled = CreateAndRunVirtualMachine<NativeRecordInput, LibraryBase>(sql, []);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [7], [7], [9]);
     }
@@ -29,7 +29,7 @@ public sealed partial class LibraryExecutionBoundaryQueryTests
     {
         var sql = RecordCte + $" select l.K,r.P.X from {sources} on l.K=r.K";
         using var compiled = CreateAndRunVirtualMachine<NativeRecordInput, LibraryBase>(sql, []);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1, 7], [1, 7]);
     }
@@ -44,7 +44,7 @@ public sealed partial class LibraryExecutionBoundaryQueryTests
             + "\nwith p as (select (Val:$xs) as P,v.I from values {(I:0),(I:1),(I:1),(I:2),(I:3)} v),"
             + "q as (select p.I,p.P.Val as Arr from p) select q.I,q.Arr[q.I] from q";
         using var compiled = CreateAndRunVirtualMachine<NativeRecordInput, LibraryBase>(query, []);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [0, 7], [1, null], [1, null], [2, 9], [3, null]);
     }
@@ -61,7 +61,7 @@ public sealed partial class LibraryExecutionBoundaryQueryTests
             + index
             + "] from q";
         using var compiled = CreateAndRunVirtualMachine<NativeRecordInput, LibraryBase>(query, []);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [0, expected], [1, expected], [1, expected]);
     }
@@ -89,7 +89,7 @@ public sealed partial class LibraryExecutionBoundaryQueryTests
             + receiver
             + "[q.I] from q";
         using var compiled = CreateAndRunVirtualMachine<NativeRecordInput, LibraryBase>(query, []);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [0, first], [1, second], [1, second], [2, third]);
     }
@@ -102,7 +102,7 @@ public sealed partial class LibraryExecutionBoundaryQueryTests
             + " select l.K,case when r is present then r.P.X else null end "
             + "from values {(K:1),(K:3)} l left join rec r on l.K=r.K";
         using var compiled = CreateAndRunVirtualMachine<NativeRecordInput, LibraryBase>(sql, []);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1, 7], [1, 7], [3, null]);
     }
@@ -114,7 +114,7 @@ public sealed partial class LibraryExecutionBoundaryQueryTests
             "with rec as (select (D:(X:t.V)) as P from values {(V:7),(V:7),(V:9)} t), "
             + "q as (select r.P.D as D from rec r) select q.D.X from q";
         using var compiled = CreateAndRunVirtualMachine<NativeRecordInput, LibraryBase>(sql, []);
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [7], [7], [9]);
     }

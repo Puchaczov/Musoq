@@ -27,7 +27,7 @@ public partial class JoinRowPresencePredicateTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = TableMaterializationTestHelper.Materialize(compiled.Run());
+        using var result = TableMaterializationTestHelper.Materialize(compiled.RunTable());
 
         TableMaterializationTestHelper.AssertColumns(result, ("LeftName", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { "left" });
@@ -55,7 +55,7 @@ public partial class JoinRowPresencePredicateTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         TableMaterializationTestHelper.AssertColumns(
             result,
             ("LeftName", typeof(System.String)),
@@ -91,7 +91,7 @@ public partial class JoinRowPresencePredicateTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = TableMaterializationTestHelper.Materialize(compiled.Run());
+        using var result = TableMaterializationTestHelper.Materialize(compiled.RunTable());
         TableMaterializationTestHelper.AssertColumns(result, ("State", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { expectedState });
     }

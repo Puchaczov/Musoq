@@ -29,7 +29,7 @@ public sealed partial class QueryResultOracleTests : BasicEntityTestBase
             .ToArray();
 
         using var query = CreateAndRunVirtualMachine(sql, Sources(input));
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Id", typeof(int)), ("Sign", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(result, expected);
@@ -61,7 +61,7 @@ public sealed partial class QueryResultOracleTests : BasicEntityTestBase
             "select e.City as City, Count(e.Id) as Total, Sum(e.Population) as Population from #A.Entities() e group by e.City",
             Sources(input)
         );
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             result,
@@ -96,7 +96,7 @@ public sealed partial class QueryResultOracleTests : BasicEntityTestBase
             "select a.Id as LeftId, b.Id as RightId from #A.Entities() a left join #B.Entities() b on a.City = b.City where a.City is not null order by a.Id, b.Id",
             Sources(left, right)
         );
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("LeftId", typeof(int)), ("RightId", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(result, expected.ToArray());
@@ -120,7 +120,7 @@ public sealed partial class QueryResultOracleTests : BasicEntityTestBase
         const string sql =
             "select a.City as City, a.Id as Id from #A.Entities() a where a.City is not null intersect (City) select b.City as City, b.Id as Id from #B.Entities() b";
         using var query = CreateAndRunVirtualMachine(sql, Sources(left, right));
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("City", typeof(string)), ("Id", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, expected);
@@ -158,7 +158,7 @@ public sealed partial class QueryResultOracleTests : BasicEntityTestBase
             "select e.City as City, e.Id as Id, RowNumber() over (partition by e.City order by e.Population, e.Id) as Rank from #A.Entities() e order by e.Id",
             Sources(input)
         );
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             result,
@@ -187,7 +187,7 @@ public sealed partial class QueryResultOracleTests : BasicEntityTestBase
             "select e.Id as Id, case when e.NullableValue is null then -99 else e.NullableValue end as Value from #A.Entities() e order by e.Id",
             Sources(input)
         );
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(result, ("Id", typeof(int)), ("Value", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(result, expected);
@@ -230,7 +230,7 @@ public sealed partial class QueryResultOracleTests : BasicEntityTestBase
     private Table Execute(string sql, BasicEntity[] input)
     {
         using var query = CreateAndRunVirtualMachine(sql, Sources(input));
-        return TableMaterializationTestHelper.Materialize(query.Run(TestContext.CancellationToken));
+        return TableMaterializationTestHelper.Materialize(query.RunTable(TestContext.CancellationToken));
     }
 
     [TestMethod]
@@ -240,7 +240,7 @@ public sealed partial class QueryResultOracleTests : BasicEntityTestBase
             "select Count(e.Id) as Total, Sum(e.Population) as Population from #A.Entities() e",
             Sources([])
         );
-        using var scalarResult = scalar.Run(TestContext.CancellationToken);
+        using var scalarResult = scalar.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             scalarResult,
             ("Total", typeof(long)),
@@ -252,7 +252,7 @@ public sealed partial class QueryResultOracleTests : BasicEntityTestBase
             "select e.City as City, Count(e.Id) as Total, Sum(e.Population) as Population from #A.Entities() e group by e.City",
             Sources([])
         );
-        using var groupedResult = grouped.Run(TestContext.CancellationToken);
+        using var groupedResult = grouped.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             groupedResult,
             ("City", typeof(string)),

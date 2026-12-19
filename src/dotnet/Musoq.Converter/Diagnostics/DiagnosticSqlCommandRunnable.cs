@@ -17,7 +17,7 @@ internal sealed class DiagnosticSqlCommandRunnable(
     DiagnosticSqlCommandKind kind,
     CompiledQuery innerQuery,
     ExecutionPlanOperatorCatalog? operatorCatalog = null
-) : ITableRunnable, IParameterizedRunnable, ITypedParameterizedRunnable
+) : IRowRunnable, IDisposable, IParameterizedRunnable, ITypedParameterizedRunnable
 {
     public ISchemaProvider Provider { get; set; } = null!;
 
@@ -60,24 +60,56 @@ internal sealed class DiagnosticSqlCommandRunnable(
         remove => innerQuery.DataSourceProgress -= value;
     }
 
-    public Table Run(CancellationToken token)
+    public ResultColumns ResultColumns { get; } =
+        new(new Column("LineNumber", typeof(int), 0), new Column("Text", typeof(string), 1));
+
+    public void Dispose() => innerQuery.Dispose();
+
+    public IEnumerable<IReadOnlyRow> Stream(QueryRunContext context) =>
+        ReadLines(
+            context.CancellationToken,
+            new TypedQueryRunOptions(
+                context.CancellationToken,
+                context.TypedParameters,
+                context.PhaseChanged,
+                context.DataSourceProgress,
+                context.QueryProgress,
+                context.QueryProgressOptions
+            )
+            {
+                DataSourceWarnings = context.DataSourceWarnings,
+            }
+        );
+
+    private IEnumerable<Row> ReadLines(CancellationToken token, TypedQueryRunOptions? options)
     {
         var text = kind switch
         {
-            DiagnosticSqlCommandKind.Profile => innerQuery.RunWithProfile(token).ProfileText,
-            DiagnosticSqlCommandKind.ExplainAnalyze => CreateExplainAnalyzeText(token),
+            DiagnosticSqlCommandKind.Profile => innerQuery
+                .RunWithProfile(token, true, options?.QueryProgressOptions, options: options)
+                .Drain()
+                .ProfileText,
+            DiagnosticSqlCommandKind.ExplainAnalyze => CreateExplainAnalyzeText(token, options),
             _ => throw new NotSupportedException($"Diagnostic command kind {kind} is not supported."),
         };
 
-        return CreateTextTable(text);
+        using var reader = new System.IO.StringReader(text.TrimEnd('\r', '\n'));
+        var lineNumber = 0;
+        while (reader.ReadLine() is { } line)
+        {
+            token.ThrowIfCancellationRequested();
+            yield return new DiagnosticTextRow(++lineNumber, line);
+        }
     }
 
-    private string CreateExplainAnalyzeText(CancellationToken token)
+    private string CreateExplainAnalyzeText(CancellationToken token, TypedQueryRunOptions? options)
     {
         if (operatorCatalog == null)
             throw new InvalidOperationException("EXPLAIN ANALYZE requires an execution plan.");
 
-        var profileResult = innerQuery.RunWithProfile(token, emitTelemetry: false);
+        var profileResult = innerQuery
+            .RunWithProfile(token, false, options?.QueryProgressOptions, options: options)
+            .Drain();
         var operators = ExecutionPlanOperatorIdAnnotator.CreateOperatorSnapshots(
             operatorCatalog,
             profileResult.Profile
@@ -86,25 +118,6 @@ internal sealed class DiagnosticSqlCommandRunnable(
         QueryProfileTelemetry.Emit(profile);
 
         return ExplainAnalyzeTextPrinter.Print(operatorCatalog.AnnotatedExecutionPlanText, profile);
-    }
-
-    private static Table CreateTextTable(string text)
-    {
-        var table = new Table(
-            "diagnostics",
-            [new Column("LineNumber", typeof(int), 0), new Column("Text", typeof(string), 1)]
-        );
-        var lines = SplitLines(text).ToArray();
-
-        for (var index = 0; index < lines.Length; index++)
-            table.AddDirect(new DiagnosticTextRow(index + 1, lines[index]));
-
-        return table;
-    }
-
-    private static IEnumerable<string> SplitLines(string text)
-    {
-        return text.Replace("\r\n", "\n", StringComparison.Ordinal).TrimEnd('\n').Split('\n');
     }
 
     private sealed class DiagnosticTextRow(int lineNumber, string text) : Row

@@ -100,7 +100,7 @@ ExecutionPlan [compiled]
     ChunkedForEach [r in rRows]
       Let [amount: decimal = r.Amount]
       AppendShape [result <- ResultRow0(Id: r.Id, C0: (amount + 0), C1: (amount + 1), C2: (amount + 2), C3: (amount + 3), C4: (amount + 4), C5: (amount + 5), C6: (amount + 6), C7: (amount + 7), C8: (amount + 8), C9: (amount + 9), C10: (amount + 10), C11: (amount + 11), C12: (amount + 12), C13: (amount + 13), C14: (amount + 14), C15: (amount + 15), C16: (amount + 16), C17: (amount + 17), C18: (amount + 18), C19: (amount + 19), C20: (amount + 20), C21: (amount + 21), C22: (amount + 22), C23: (amount + 23), C24: (amount + 24), C25: (amount + 25), C26: (amount + 26), C27: (amount + 27), C28: (amount + 28), C29: (amount + 29), C30: (amount + 30), C31: (amount + 31), C32: (amount + 32), C33: (amount + 33), C34: (amount + 34), C35: (amount + 35), C36: (amount + 36), C37: (amount + 37), C38: (amount + 38), C39: (amount + 39), C40: (amount + 40), C41: (amount + 41), C42: (amount + 42), C43: (amount + 43), C44: (amount + 44), C45: (amount + 45), C46: (amount + 46), C47: (amount + 47), C48: (amount + 48), C49: (amount + 49), C50: (amount + 50), C51: (amount + 51), C52: (amount + 52), C53: (amount + 53), C54: (amount + 54), C55: (amount + 55), C56: (amount + 56), C57: (amount + 57), C58: (amount + 58), C59: (amount + 59), C60: (amount + 60), C61: (amount + 61), C62: (amount + 62), C63: (amount + 63))]
-    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]
+    ReturnRows [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -121,7 +121,7 @@ namespace GeneratedSample_B01_Wide_Unordered_BenchmarkTable
     using Musoq.Schema.DataSources;
     using System.Linq;
 
-    public sealed class CompiledQuery : BaseOperations, ITableRunnable, IContextTableRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable
+    public sealed class CompiledQuery : BaseOperations, IRowRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable, IAsyncStreamRunnable<IReadOnlyRow>
     {
         private static readonly IReadOnlyCollection<ISchemaColumn> __schemaColumns_compiled_r_0 = Array.AsReadOnly(new ISchemaColumn[] { new Column("Id", typeof(int), 0), new Column("Amount", typeof(decimal), 1) });
         private static readonly Column[] __columns_compiled_result_1 = new Column[]
@@ -200,19 +200,63 @@ namespace GeneratedSample_B01_Wide_Unordered_BenchmarkTable
         public TypedParameterSnapshot TypedParameters { get; set; } = TypedParameterSnapshot.Empty;
         public IReadOnlyList<ScriptParameterDefinition> ParameterDefinitions { get; } = Array.Empty<ScriptParameterDefinition>();
         public IReadOnlyList<ScriptParameterContract> ParameterContracts { get; } = Array.Empty<ScriptParameterContract>();
+        public ResultColumns ResultColumns { get; } = new ResultColumns(__columns_compiled_result_1);
 
         public event QueryPhaseEventHandler PhaseChanged;
         public event DataSourceEventHandler DataSourceProgress;
         public event QueryProgressEventHandler QueryProgress;
-        public Table Run(CancellationToken token)
+        public async IAsyncEnumerable<IReadOnlyRow> StreamAsync(QueryRunContext queryContext)
         {
-            var queryContext = new QueryRunContext(token, TypedParameters, PhaseChanged, DataSourceProgress, this, queryId: "compiled", provider: Provider, sourceRuntimeSettingsBySourceContextId: SourceRuntimeSettingsBySourceContextId, sourceRuntimeSettingDescriptionsBySourceContextId: SourceRuntimeSettingDescriptionsBySourceContextId, sourceExecutionPlans: SourceExecutionPlans, logger: Logger, queryProgress: QueryProgress);
-            return QueryRows.DeferredTable<ResultRow0>("result", __columns_compiled_result_1, (queryToken) => ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext), queryContext.CancellationToken);
+            var provider = queryContext.Provider!;
+            var sourceRuntimeSettingsBySourceContextId = queryContext.SourceRuntimeSettingsBySourceContextId;
+            var sourceExecutionPlans = queryContext.SourceExecutionPlans;
+            var logger = queryContext.Logger!;
+            var token = queryContext.CancellationToken;
+            var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
+            Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
+            DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
+            QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
+            var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
+            ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
+            try
+            {
+                OnPhaseChanged("compiled", QueryPhase.Begin);
+                OnPhaseChanged("compiled", QueryPhase.From);
+                var __rSchema = provider.GetSchema("#bench");
+                var rRowsSource = SourceInvocation<Musoq.Benchmarks.Scenarios.FixtureRow>.Open(__rSchema, "rows", new SourceExecutionContext("r:1", sourceExecutionPlans["r:1"], token, __schemaColumns_compiled_r_0, sourceRuntimeSettingsBySourceContextId["r:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["r:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
+                var rRows = QueryProgressRuntime.ReadChunksAsync(rRowsSource, queryContext, "r:1");
+                OnPhaseChanged("compiled", QueryPhase.Select);
+                await foreach (var rChunk in rRows.ConfigureAwait(false))
+                {
+                    for (int rIndex = 0, rIndexCount = rChunk.Count; rIndex < rIndexCount; ++rIndex)
+                    {
+                        if ((rIndex & 1023) == 0)
+                        {
+                            token.ThrowIfCancellationRequested();
+                        }
+
+                        var r = rChunk[rIndex];
+                        decimal amount = r.Amount;
+                        yield return new ResultRow0(r.Id, (amount + 0m), (amount + 1m), (amount + 2m), (amount + 3m), (amount + 4m), (amount + 5m), (amount + 6m), (amount + 7m), (amount + 8m), (amount + 9m), (amount + 10m), (amount + 11m), (amount + 12m), (amount + 13m), (amount + 14m), (amount + 15m), (amount + 16m), (amount + 17m), (amount + 18m), (amount + 19m), (amount + 20m), (amount + 21m), (amount + 22m), (amount + 23m), (amount + 24m), (amount + 25m), (amount + 26m), (amount + 27m), (amount + 28m), (amount + 29m), (amount + 30m), (amount + 31m), (amount + 32m), (amount + 33m), (amount + 34m), (amount + 35m), (amount + 36m), (amount + 37m), (amount + 38m), (amount + 39m), (amount + 40m), (amount + 41m), (amount + 42m), (amount + 43m), (amount + 44m), (amount + 45m), (amount + 46m), (amount + 47m), (amount + 48m), (amount + 49m), (amount + 50m), (amount + 51m), (amount + 52m), (amount + 53m), (amount + 54m), (amount + 55m), (amount + 56m), (amount + 57m), (amount + 58m), (amount + 59m), (amount + 60m), (amount + 61m), (amount + 62m), (amount + 63m));
+                    }
+                }
+            }
+            finally
+            {
+                try
+                {
+                    __musoqProgressContext?.CompleteQueryProgress();
+                }
+                finally
+                {
+                    OnPhaseChanged("compiled", QueryPhase.End);
+                }
+            }
         }
 
-        public Table Run(QueryRunContext queryContext)
+        public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return QueryRows.DeferredTable<ResultRow0>("result", __columns_compiled_result_1, (queryToken) => ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext), queryContext.CancellationToken);
+            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
         }
 
         private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
@@ -231,7 +275,7 @@ namespace GeneratedSample_B01_Wide_Unordered_BenchmarkTable
             var rRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.FixtureRow>(rRowsSource.Chunks, __musoqProgressContext, "r:1") : rRowsSource.Chunks;
             var __musoqTableSourceRows = rRows;
             OnPhaseChanged("compiled", QueryPhase.Select);
-            return new QueryTableEnumerable<ResultRow0>((_) => TableProjectionRows.ProjectRowsSerial<Musoq.Benchmarks.Scenarios.FixtureRow, ResultRow0>(__musoqTableSourceRows, (r) =>
+            return new QueryEnumerable<ResultRow0>((_) => TableProjectionRows.ProjectRowsSerial<Musoq.Benchmarks.Scenarios.FixtureRow, ResultRow0>(__musoqTableSourceRows, (r) =>
             {
                 decimal amount = r.Amount;
                 return new ResultRow0(r.Id, (amount + 0m), (amount + 1m), (amount + 2m), (amount + 3m), (amount + 4m), (amount + 5m), (amount + 6m), (amount + 7m), (amount + 8m), (amount + 9m), (amount + 10m), (amount + 11m), (amount + 12m), (amount + 13m), (amount + 14m), (amount + 15m), (amount + 16m), (amount + 17m), (amount + 18m), (amount + 19m), (amount + 20m), (amount + 21m), (amount + 22m), (amount + 23m), (amount + 24m), (amount + 25m), (amount + 26m), (amount + 27m), (amount + 28m), (amount + 29m), (amount + 30m), (amount + 31m), (amount + 32m), (amount + 33m), (amount + 34m), (amount + 35m), (amount + 36m), (amount + 37m), (amount + 38m), (amount + 39m), (amount + 40m), (amount + 41m), (amount + 42m), (amount + 43m), (amount + 44m), (amount + 45m), (amount + 46m), (amount + 47m), (amount + 48m), (amount + 49m), (amount + 50m), (amount + 51m), (amount + 52m), (amount + 53m), (amount + 54m), (amount + 55m), (amount + 56m), (amount + 57m), (amount + 58m), (amount + 59m), (amount + 60m), (amount + 61m), (amount + 62m), (amount + 63m));

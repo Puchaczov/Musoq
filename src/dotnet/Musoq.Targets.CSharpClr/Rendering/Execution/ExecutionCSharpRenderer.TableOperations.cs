@@ -66,9 +66,7 @@ public sealed partial class ExecutionCSharpRenderer
             StatementEmitter.CreateForeach(
                 rowVariableName,
                 CreateTableRowsRead(project.Source.Name),
-                StatementEmitter.CreateBlock(
-                    CreateTableAddStatement(project.Target.Name, rowCreation, project.AppendMode)
-                )
+                StatementEmitter.CreateBlock(CreateRowBufferAddStatement(project.Target.Name, rowCreation))
             ),
         ];
     }

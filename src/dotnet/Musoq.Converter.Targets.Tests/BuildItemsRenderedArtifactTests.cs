@@ -40,7 +40,7 @@ public sealed class BuildItemsRenderedArtifactTests
         var compilation = CSharpCompilation.Create("StageSync");
         var artifact = new CSharpRenderedQueryArtifact(compilation, "StageSync.CompiledQuery");
         var metadata = new QueryMethodRenderMetadata(
-            FinalResultSinkKind.TableRowsMaterialized,
+            FinalResultSinkKind.RowEnumerable,
             QueryResultRowPathKind.MaterializedTableRows,
             RequiresComputeTableMethod: true
         );
@@ -91,7 +91,7 @@ public sealed class BuildItemsRenderedArtifactTests
             TestExecutionTargetIds.TestOnlyNonClr,
             sourceFiles: [new TargetExportSourceFile("query.js", "javascript", "export function run() {}")],
             binaryBlobs: [new TargetExportBinaryBlob("query.wasm", [0, 97, 115, 109], "application/wasm")],
-            entrypoints: [new TargetRuntimeEntrypoint("run", TargetRuntimeEntrypointKind.TableQuery, "run")],
+            entrypoints: [new TargetRuntimeEntrypoint("run", TargetRuntimeEntrypointKind.RowQuery, "run")],
             runtimeServices: TargetRuntimeServiceRequirements.Create(
                 TargetRuntimeServiceRequirementKind.SourceAccess,
                 TargetRuntimeServiceRequirementKind.Diagnostics

@@ -25,7 +25,7 @@ public sealed class PredicateTransferAtomTests : BasicEntityTestBase
             schemaProvider: provider
         );
         var actual = compiled
-            .Run()
+            .RunTable()
             .Select(row => $"{row.ReadValue(0) ?? "null"}:{row.ReadValue(1)}")
             .Order(StringComparer.Ordinal)
             .ToArray();
@@ -171,7 +171,7 @@ public sealed class PredicateTransferAtomTests : BasicEntityTestBase
                 $"select s.Id from #single.items() s where {predicate}",
                 schemaProvider: provider
             )
-            .Run()
+            .RunTable()
             .Select(row => (int)row.ReadValue(0)!)
             .Order()
             .ToArray();
@@ -303,7 +303,7 @@ public sealed class PredicateTransferAtomTests : BasicEntityTestBase
             new Dictionary<string, IReadOnlyList<SourcePlanningEntity>> { ["#single"] = Rows }
         );
         var actual = CreateAndRunVirtualMachine(query, schemaProvider: provider)
-            .Run()
+            .RunTable()
             .Select(row => (int)row.ReadValue(0)!)
             .Order()
             .ToArray();

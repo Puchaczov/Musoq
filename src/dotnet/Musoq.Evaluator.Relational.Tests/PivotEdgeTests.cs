@@ -19,7 +19,7 @@ public class PivotEdgeTests : BasicEntityTestBase
             + "order by City"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateNullKeySources()).Run();
+        var table = CreateAndRunVirtualMachine(query, CreateNullKeySources()).RunTable();
 
         Assert.AreEqual(1, table.Count);
         AssertColumn(table, 0, "City", typeof(string));
@@ -41,7 +41,7 @@ public class PivotEdgeTests : BasicEntityTestBase
             + "order by City"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateDistinctSources()).Run();
+        var table = CreateAndRunVirtualMachine(query, CreateDistinctSources()).RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("NY", table[0].ReadValue(0));
@@ -61,7 +61,7 @@ public class PivotEdgeTests : BasicEntityTestBase
             + "using Sum(Money) as Total"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateLiteralKindSources()).Run();
+        var table = CreateAndRunVirtualMachine(query, CreateLiteralKindSources()).RunTable();
 
         Assert.AreEqual(1, table.Count);
         AssertColumn(table, 0, "JanFirst", typeof(decimal?));
@@ -81,7 +81,7 @@ public class PivotEdgeTests : BasicEntityTestBase
             + "order by City"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateOrderingSources()).Run();
+        var table = CreateAndRunVirtualMachine(query, CreateOrderingSources()).RunTable();
 
         Assert.AreEqual(1, table.Count);
         AssertColumn(table, 0, "City", typeof(string));

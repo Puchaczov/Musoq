@@ -51,7 +51,7 @@ public class BugProbeTextOptionalFieldTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("host", table[0].ReadValue(0));
@@ -91,7 +91,7 @@ public class BugProbeTextOptionalFieldTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("value", table[0].ReadValue(0));

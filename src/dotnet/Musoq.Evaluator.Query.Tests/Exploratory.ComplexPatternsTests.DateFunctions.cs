@@ -25,7 +25,7 @@ public partial class ExploratoryComplexPatternsTests
         }.ToArray();
 
         using var vm = CreateAndRunVirtualMachine<Person, FixedDateLibrary>(query, source);
-        using var table = vm.Run(TestContext.CancellationToken);
+        using var table = vm.RunTable(TestContext.CancellationToken);
         var rows = table.Rows;
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("CurrentYear", typeof(int?)));

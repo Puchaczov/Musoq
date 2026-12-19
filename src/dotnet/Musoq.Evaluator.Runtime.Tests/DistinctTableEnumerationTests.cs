@@ -19,9 +19,9 @@ public sealed class DistinctTableEnumerationTests
         var second = new TestRow([1]);
         source.AddDirectDeferred(new[] { first, second, new TestRow([2]) }, 3);
 
-        using var distinct = useKey
-            ? EvaluationHelper.ToDistinctTable(source, static row => ((TestRow)row).ReadValue(0))
-            : EvaluationHelper.ToDistinctTable(source);
+        var distinct = useKey
+            ? EvaluationHelper.DistinctRows(source, static row => ((TestRow)row).ReadValue(0))
+            : EvaluationHelper.DistinctRows(source);
 
         Assert.AreEqual(2, distinct.Count);
         Assert.AreSame(first, distinct[0]);
@@ -34,7 +34,7 @@ public sealed class DistinctTableEnumerationTests
         using var source = new Table("entries", [new Column("Value", typeof(int), 0)]);
         source.AddDirect(new TestRow([1]));
         Assert.ThrowsExactly<InvalidOperationException>(() =>
-            EvaluationHelper.ToDistinctTable(
+            EvaluationHelper.DistinctRows(
                 source,
                 row =>
                 {

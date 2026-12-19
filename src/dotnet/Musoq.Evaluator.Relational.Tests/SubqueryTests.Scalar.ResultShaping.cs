@@ -20,7 +20,7 @@ public partial class SubqueryTests
             + "            FROM #A.entities() a"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("MatchCountry", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -47,7 +47,7 @@ public partial class SubqueryTests
         Assert.Contains("__CorrelatedScalarSubqueryValue", inspection.PhysicalPlanText, inspection.PhysicalPlanText);
 
         var exception = Assert.Throws<QueryExecutionException>(() =>
-            _ = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken).Count
+            _ = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken).Count
         );
 
         AssertRuntimeError(exception, DiagnosticCode.MQ7016_ScalarSubqueryCardinalityViolation);
@@ -67,7 +67,7 @@ public partial class SubqueryTests
             + "            FROM #A.entities() a"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -96,7 +96,7 @@ public partial class SubqueryTests
         );
 
         var exception = Assert.Throws<QueryExecutionException>(() =>
-            _ = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken).Count
+            _ = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken).Count
         );
 
         AssertRuntimeError(exception, DiagnosticCode.MQ7016_ScalarSubqueryCardinalityViolation);
@@ -115,7 +115,7 @@ public partial class SubqueryTests
             + "            FROM #A.entities() a"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("MatchCity", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -140,7 +140,7 @@ public partial class SubqueryTests
             + "            FROM #A.entities() a"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("MatchCity", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -165,7 +165,7 @@ public partial class SubqueryTests
             + "            FROM #A.entities() a"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateScalarSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("MatchCity", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -190,7 +190,7 @@ public partial class SubqueryTests
         );
 
         using var compiled = CreateAndRunVirtualMachine(query, CreateScalarSources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
             ["WARSAW", "POLAND"],

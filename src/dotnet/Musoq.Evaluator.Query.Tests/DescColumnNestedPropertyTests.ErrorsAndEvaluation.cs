@@ -27,7 +27,7 @@ public partial class DescColumnNestedPropertyTests
         var vm = CreateAndRunVirtualMachine(query, sources);
 
         var exception = Assert.Throws<UnknownColumnOrAliasException>(() =>
-            _ = vm.Run(TestContext.CancellationToken).Count
+            _ = vm.RunTable(TestContext.CancellationToken).Count
         );
         Assert.Contains("NonExistent", exception.Message, "Exception message should contain the column name");
     }
@@ -45,7 +45,7 @@ public partial class DescColumnNestedPropertyTests
         var vm = CreateAndRunVirtualMachine(query, sources);
 
         var exception = Assert.Throws<UnknownColumnOrAliasException>(() =>
-            _ = vm.Run(TestContext.CancellationToken).Count
+            _ = vm.RunTable(TestContext.CancellationToken).Count
         );
         Assert.Contains("NonExistentProperty", exception.Message, "Exception message should contain the property name");
     }
@@ -62,7 +62,7 @@ public partial class DescColumnNestedPropertyTests
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        Assert.Throws<UnknownColumnOrAliasException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        Assert.Throws<UnknownColumnOrAliasException>(() => _ = vm.RunTable(TestContext.CancellationToken).Count);
     }
 
     /// <summary>
@@ -78,7 +78,7 @@ public partial class DescColumnNestedPropertyTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("test")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.IsGreaterThan(0, table.Count, "Should describe the complex type");
 
@@ -113,7 +113,7 @@ public partial class DescColumnNestedPropertyTests
 
         var vm = CreateAndRunVirtualMachine(query, sources);
 
-        Assert.Throws<UnknownColumnOrAliasException>(() => _ = vm.Run(TestContext.CancellationToken).Count);
+        Assert.Throws<UnknownColumnOrAliasException>(() => _ = vm.RunTable(TestContext.CancellationToken).Count);
     }
 
     #endregion
@@ -128,7 +128,7 @@ public partial class DescColumnNestedPropertyTests
     {
         var table = new BasicEntityTable();
 
-        var result = EvaluationHelper.GetSpecificColumnDescription(table, "Self.Children");
+        var result = EvaluationHelper.GetSpecificColumnDescription(table, "Self.Children").ToTestTable();
 
         Assert.IsGreaterThan(0, result.Count, "Should return rows for nested property");
         Assert.AreEqual("Children", result[0].ReadValue(0), "First row should show the relative property name");
@@ -142,7 +142,7 @@ public partial class DescColumnNestedPropertyTests
     {
         var table = new BasicEntityTable();
 
-        var result = EvaluationHelper.GetSpecificColumnDescription(table, "Self.Other.Children");
+        var result = EvaluationHelper.GetSpecificColumnDescription(table, "Self.Other.Children").ToTestTable();
 
         Assert.IsGreaterThan(0, result.Count, "Should return rows for deeply nested property");
         Assert.AreEqual("Children", result[0].ReadValue(0), "First row should show the relative property name");

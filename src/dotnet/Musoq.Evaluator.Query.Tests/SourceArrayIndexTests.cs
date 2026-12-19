@@ -16,7 +16,7 @@ public sealed class SourceArrayIndexTests
     public void SourceArrayIndex_ShouldRetainNullableElementMetadataAndValues()
     {
         using var query = Compile("select r.OptionalItems[r.Position] as Value from #schema.first() r", new([], 1));
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, new object?[] { null });
     }
@@ -37,7 +37,7 @@ public sealed class SourceArrayIndexTests
     {
         var sql = $"select {expression} as Value from #schema.first() r";
         using var query = Compile(sql, new([10, 20, 30], index));
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [expected]);
     }
@@ -55,7 +55,7 @@ public sealed class SourceArrayIndexTests
             $"select MarkItems('{fixture.Key}', r.Items)[MarkIndex('{fixture.Key}', r.Position)] as Value from #schema.first() r",
             new(items, index)
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [expected]);
         CollectionAssert.AreEqual(new[] { "receiver", "index" }, fixture.Evaluations);
     }
@@ -68,7 +68,7 @@ public sealed class SourceArrayIndexTests
     public void SourceArrayIndex_ShouldRetainParametersAndCteReceivers(string sql)
     {
         using var query = Compile(sql, new([10, 20, 30], 1));
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [20]);
     }
 

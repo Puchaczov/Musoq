@@ -38,13 +38,13 @@ public partial class ParallelismOutputRowsTests
                 new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", entities.ToList() } },
                 new CompilationOptions(ParallelizationMode.Full, maxDegreeOfParallelismOverride: 2)
             )
-            .Run();
+            .RunTable();
         var serialTable = CreateVirtualMachineWithOptions(
                 query,
                 new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", entities.ToList() } },
                 new CompilationOptions(ParallelizationMode.None, maxDegreeOfParallelismOverride: 2)
             )
-            .Run();
+            .RunTable();
 
         AssertDistinctCounts(expected, parallelTable, nullKey);
         AssertDistinctCounts(expected, serialTable, nullKey);
@@ -52,7 +52,7 @@ public partial class ParallelismOutputRowsTests
 
     private static void AssertDistinctCounts(
         IReadOnlyDictionary<string, long> expected,
-        Musoq.Runtime.Tables.Table table,
+        Musoq.Testing.Results.Table table,
         string nullKey
     )
     {

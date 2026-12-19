@@ -46,7 +46,7 @@ public partial class StressTestsRound2InterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(0, table.Count);
     }
@@ -103,7 +103,7 @@ public partial class StressTestsRound2InterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Only items with Tag<>0 pass filter
         Assert.AreEqual(2, table.Count);
@@ -171,7 +171,7 @@ public partial class StressTestsRound2InterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Cat=1: 3 entries (10+15+25=50), Cat=2: 2 entries (20+30=50)
         Assert.AreEqual(2, table.Count);
@@ -225,7 +225,7 @@ public partial class StressTestsRound2InterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(4, table.Count);
         Assert.AreEqual((short)10, table[0].ReadValue(2));
@@ -281,7 +281,7 @@ public partial class StressTestsRound2InterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((short)150, table[0].ReadValue(0)); // 10+20+30+40+50
@@ -332,7 +332,7 @@ public partial class StressTestsRound2InterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual((short)10, table[0].ReadValue(0));

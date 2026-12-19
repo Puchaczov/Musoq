@@ -17,7 +17,7 @@ public partial class CteTests
             + "select Nation, Name from places";
 
         var vm = CreateAndRunVirtualMachine(query, CreateColumnListSources());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Nation", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["POLAND", "WARSAW"], ["GERMANY", "BERLIN"]);
@@ -36,7 +36,7 @@ public partial class CteTests
         sources["#B"] = [new BasicEntity("PRAGUE", "CZECHIA", 300)];
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Nation", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(
@@ -82,7 +82,7 @@ public partial class CteTests
             "with recursive as (select City from #A.entities()) select City from recursive order by City";
 
         var vm = CreateAndRunVirtualMachine(query, CreateColumnListSources());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["BERLIN"], ["WARSAW"]);

@@ -42,7 +42,7 @@ public sealed partial class PredicateAdvisoryTests
         Assert.IsTrue(build.Succeeded);
         Assert.AreEqual(1, build.Warnings.Count(warning => warning.CodeString == "MQ5010"));
         Assert.IsTrue(build.Warnings.Single(warning => warning.CodeString == "MQ5010").IsWarning);
-        using var result = compiled!.Run();
+        using var result = compiled!.RunTable();
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { 1 }, new object?[] { 2 });
     }
 

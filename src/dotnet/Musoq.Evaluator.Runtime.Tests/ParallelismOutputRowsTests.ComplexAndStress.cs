@@ -41,8 +41,8 @@ public partial class ParallelismOutputRowsTests
             new CompilationOptions(ParallelizationMode.None)
         );
 
-        var tableParallel = vmParallel.Run();
-        var tableNonParallel = vmNonParallel.Run();
+        var tableParallel = vmParallel.RunTable();
+        var tableNonParallel = vmNonParallel.RunTable();
 
         Assert.AreEqual(
             tableNonParallel.Count,
@@ -69,7 +69,7 @@ public partial class ParallelismOutputRowsTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", entities } };
 
         var vm = CreateVirtualMachineWithOptions(query, sources, new CompilationOptions(ParallelizationMode.Full));
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(rowCount, table.Count, $"Expected {rowCount} rows but got {table.Count}");
 
@@ -99,8 +99,8 @@ public partial class ParallelismOutputRowsTests
             new CompilationOptions(ParallelizationMode.None)
         );
 
-        var tableParallel = vmParallel.Run();
-        var tableNonParallel = vmNonParallel.Run();
+        var tableParallel = vmParallel.RunTable();
+        var tableNonParallel = vmNonParallel.RunTable();
 
         Assert.AreEqual(
             tableNonParallel.Count,
@@ -134,7 +134,7 @@ public partial class ParallelismOutputRowsTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", entities } };
 
         var vm = CreateVirtualMachineWithOptions(query, sources, new CompilationOptions(ParallelizationMode.Full));
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(distinctValues, table.Count, $"Expected {distinctValues} distinct rows but got {table.Count}");
     }
@@ -167,8 +167,8 @@ public partial class ParallelismOutputRowsTests
             new CompilationOptions(ParallelizationMode.None)
         );
 
-        var tableParallel = vmParallel.Run();
-        var tableNonParallel = vmNonParallel.Run();
+        var tableParallel = vmParallel.RunTable();
+        var tableNonParallel = vmNonParallel.RunTable();
 
         Assert.AreEqual(
             tableNonParallel.Count,

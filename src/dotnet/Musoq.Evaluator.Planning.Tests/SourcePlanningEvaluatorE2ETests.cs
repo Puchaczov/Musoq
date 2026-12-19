@@ -795,7 +795,7 @@ public sealed class SourcePlanningEvaluatorE2ETests : BasicEntityTestBase
     {
         provider = new SourcePlanningSchemaProvider(mode, rows);
         var compiled = CreateAndRunVirtualMachine(query, schemaProvider: provider);
-        return TableMaterializationTestHelper.Materialize(compiled.Run());
+        return TableMaterializationTestHelper.Materialize(compiled.RunTable());
     }
 
     private QueryInspectionResult Inspect(

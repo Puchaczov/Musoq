@@ -61,7 +61,7 @@ public sealed class RecursiveCteRecognitionTests : BasicEntityTestBase
             + "select Value from items";
 
         var vm = CreateAndRunVirtualMachine(query, CreateSingleSource());
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         Assert.AreEqual(7, table.Single().ReadValues()[0]);

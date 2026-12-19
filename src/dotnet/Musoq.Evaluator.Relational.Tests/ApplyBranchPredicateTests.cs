@@ -46,7 +46,7 @@ public sealed class ApplyBranchPredicateTests
             provider,
             new TestsLoggerResolver()
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         Assert.AreEqual(expected, string.Join(";", table.Select(row => row.GetValue<byte>(0)).Order()));
         Assert.IsFalse(
             GeneratedExecutionIlInspection
@@ -71,7 +71,7 @@ public sealed class ApplyBranchPredicateTests
             new TestSchemaProvider(),
             new TestsLoggerResolver()
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [(byte)1], [(byte)2]);
     }
 
@@ -88,7 +88,7 @@ public sealed class ApplyBranchPredicateTests
             + operation
             + " (X) select b.X as X from #counting.parents() a cross apply a.Children b where a.Name = 'keep'";
         using var query = CompileCounting(sql, fixture);
-        using var table = query.Run();
+        using var table = query.RunTable();
         Assert.AreEqual(
             operation == "except" ? 0
                 : operation == "union all" ? 4
@@ -121,7 +121,7 @@ public sealed class ApplyBranchPredicateTests
         Assert.Contains(reason, inspection.PlanningText);
         Assert.DoesNotContain("-> PreApplyRight (High)", inspection.PlanningText);
         using var query = CompileCounting(sql, fixture);
-        using var table = query.Run();
+        using var table = query.RunTable();
         Assert.AreEqual(expectedRows, table.Count);
         Assert.AreEqual(2, fixture.Rejected.Children.EnumerationCount);
         Assert.AreEqual(2, fixture.Kept.Children.EnumerationCount);

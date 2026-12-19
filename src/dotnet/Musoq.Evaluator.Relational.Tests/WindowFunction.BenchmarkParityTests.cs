@@ -255,7 +255,7 @@ public class WindowFunctionBenchmarkParityTests
         AssertExecutionIrWindowSupported(scenario, inspection.ExecutionPlanText);
 
         var compiled = measurement.MeasureCompilation(() => Compile(query, entities));
-        var table = measurement.MeasureExecution(compiled.Run);
+        var table = measurement.MeasureExecution(() => compiled.RunTable());
         table = measurement.MeasureMaterialization(() => TableMaterializationTestHelper.Materialize(table));
 
         Assert.AreEqual(expectedRows, table.Count, scenario);
@@ -310,7 +310,7 @@ public class WindowFunctionBenchmarkParityTests
 
     private static Table Run(string query)
     {
-        return Compile(query, CreateEntities()).Run();
+        return Compile(query, CreateEntities()).RunTable();
     }
 
     private static CompiledQuery Compile(string query, IReadOnlyList<WinEntity> entities)

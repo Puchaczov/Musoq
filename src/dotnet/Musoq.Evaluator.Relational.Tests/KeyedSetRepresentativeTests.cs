@@ -15,7 +15,7 @@ public sealed class KeyedSetRepresentativeTests : BasicEntityTestBase
             "select Name from values { (Name: 'keep'), (Name: 'keep'), (Name: 'remove') } l "
             + "except select Name from values { (Name: 'remove'), (Name: 'remove') } r";
         using var compiled = CreateAndRunVirtualMachine(query, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["keep"], ["keep"]);
     }
@@ -29,7 +29,7 @@ public sealed class KeyedSetRepresentativeTests : BasicEntityTestBase
             OrderedInputs
             + $", combined as (\n    select {key} as Key, Name as Label from leftRows\n    union (Key)\n    select {key} as Key, Name as Label from rightRows\n) select Label from combined";
         using var compiled = CreateAndRunVirtualMachine(query, CreateSources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
@@ -59,7 +59,7 @@ public sealed class KeyedSetRepresentativeTests : BasicEntityTestBase
             OrderedInputs
             + $", combined as (\n    select {key} as Key, Name as Label from leftRows\n    {operation} (Key)\n    select {key} as Key, Name as Label from rightRows\n) select Label from combined";
         using var compiled = CreateAndRunVirtualMachine(query, CreateSources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
@@ -76,7 +76,7 @@ public sealed class KeyedSetRepresentativeTests : BasicEntityTestBase
             OrderedInputs
             + $", combined as (\n    select {key} as Key, Name as Label from leftRows\n    union (Key) select {key} as Key, Name as Label from rightRows\n    except (Key) select {key} as Key, Name as Label from rightRows where NullableValue = 2\n    intersect (Key) select {key} as Key, Name as Label from rightRows\n) select Label from combined";
         using var compiled = CreateAndRunVirtualMachine(query, CreateSources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["left-first"], ["left-null"]);
     }

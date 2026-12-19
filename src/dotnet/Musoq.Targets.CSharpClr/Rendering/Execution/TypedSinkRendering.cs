@@ -26,7 +26,8 @@ public sealed partial class ExecutionCSharpRenderer
         ExecutionPlan plan,
         IEnumerable<ExecutionSourceScan> sourceScans,
         IEnumerable<ExecutionNode> setupNodes,
-        bool useQueryRunContext
+        bool useQueryRunContext,
+        bool asynchronous = false
     )
     {
         using var renderingScope = EnterTypedSinkRenderContext(plan, useQueryRunContext);
@@ -41,7 +42,7 @@ public sealed partial class ExecutionCSharpRenderer
             if (!selectedNodes.Contains(node))
                 continue;
             if (node is ExecutionSourceScan sourceScan)
-                statements.AddRange(RenderSourceScanForTypedSink(sourceScan, context));
+                statements.AddRange(RenderSourceScan(sourceScan, context, asynchronous));
             else
                 statements.AddRange(RenderSetupNodeForTypedSink(node, context));
         }

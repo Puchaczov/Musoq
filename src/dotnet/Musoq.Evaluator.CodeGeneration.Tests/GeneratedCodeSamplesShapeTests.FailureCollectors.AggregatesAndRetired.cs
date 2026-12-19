@@ -49,7 +49,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
                 StringComparison.Ordinal
             )
             || !content.Contains(
-                "__musoqFinalShapeRows.Add(new ResultRow0(finalGroup.__key0, finalGroup.__agg0.Count));",
+                "yield return new ResultRow0(finalGroup.__key0, finalGroup.__agg0.Count);",
                 StringComparison.Ordinal
             )
         )

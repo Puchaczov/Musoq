@@ -48,7 +48,7 @@ public partial class SubqueryTests
             + "            ORDER BY a.Name"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateSevenPartSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateSevenPartSources()).RunTable(TestContext.CancellationToken);
 
         AssertWideKeyRows(
             table,
@@ -117,13 +117,13 @@ public partial class SubqueryTests
             ["S8Null", "N", "Y", null],
         };
 
-        var defaultTable = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var defaultTable = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
         var fallbackTable = CreateAndRunVirtualMachine(
                 query,
                 sources,
                 new CompilationOptions(useHashJoin: false, useSortMergeJoin: false, usePrimitiveTypeValidation: false)
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         AssertWideKeyRows(defaultTable, expected);
         AssertWideKeyRows(fallbackTable, expected);

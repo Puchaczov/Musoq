@@ -17,12 +17,130 @@
 | API | Previous namespace | New namespace |
 | --- | --- | --- |
 | `CompiledQuery`, `CompiledTypedQuery<TOut>`, runnable contracts, progress and execution limits | `Musoq.Evaluator` | `Musoq.Runtime` |
-| `Table`, `Row`, `Column` | `Musoq.Evaluator.Tables` | `Musoq.Runtime.Tables` |
+| `Row`, `Column` | `Musoq.Evaluator.Tables` | `Musoq.Runtime.Tables` |
 | `QueryExecutionException`, `ScriptParameterBindingException` | `Musoq.Evaluator.Exceptions` | `Musoq.Runtime.Exceptions` |
 | Execution helpers such as `TableProjectionRows` | `Musoq.Evaluator.Helpers` | `Musoq.Runtime.Helpers` |
-| Query row streams such as `QueryTableEnumerable<T>` | `Musoq.Evaluator.Runtime` | `Musoq.Runtime` |
+| Row enumeration helpers such as `QueryEnumerable<T>` | `Musoq.Evaluator.Runtime` | `Musoq.Runtime` |
 | Execution profiling types such as `QueryProfileRecorder` | `Musoq.Evaluator.Diagnostics` | `Musoq.Runtime.Diagnostics` |
 | Roslyn reference services such as `MetadataReferenceCache` | `Musoq.Evaluator.Runtime` | `Musoq.Evaluator.CompilerServices` |
+
+## Replace table results
+
+Remove dependencies on `Table`, `Musoq.Schema.IReadOnlyTable`, `ForceTableResultMaterialization` and
+`WithTableResultMaterialization`. Keep `ISchemaTable` for datasource metadata.
+
+| Operation | New API |
+| --- | --- |
+| Read an ordinary query | `CompiledQuery.Run()` returns `IQueryResult<IReadOnlyRow>`. Read values with `GetValue<T>(ordinal)` or `VisitColumns`. |
+| Read a typed query | `CompiledTypedQuery<T>.Run()` and the typed builder return `IQueryResult<T>`. |
+| Inspect the schema before reading rows | Use `result.Columns`, including for an empty result. |
+| Count, index or replay rows | Use `Count()` for a single count or collect once with `ToArray()` for random access and replay. |
+| Read asynchronously | Use `await foreach` on `RunAsync(...)`, which returns `IAsyncQueryResult<T>`. |
+| Integrate generated code | Bind an ordinary runnable through `IRowRunnable`. Profiling receives a `QueryRunContext`. |
+
+### Read one execution
+
+A result implements `IEnumerable<T>` and the non-generic `IEnumerable` through
+`IQueryRows<T>`. Prefer the generic interface to keep value types unboxed.
+Keep the result interface when you need the column names, ordinals and types.
+Reading `Columns` also works for an empty result.
+
+For an existing `Musoq.Runtime.CompiledQuery` with an integer ID in column zero,
+read the header and the first ten rows in one pass.
+
+```csharp
+var result = query.Run();
+Console.WriteLine(result.Columns[0].ColumnName);
+foreach (var row in result.Take(10))
+    Console.WriteLine(row.GetValue<int>(0));
+```
+
+Use a fresh `Run()` for each execution. Calling `Any()`, `First()` or `Count()`
+consumes that result's one enumeration. For indexing or replay, call
+`var snapshot = query.Run().ToArray();` once. Rows remain readable after
+advancing the reader. A reference-valued cell still refers to its original object.
+
+Keep the compiled query alive until reading starts. Disposing a `CompiledQuery`
+prevents new readers and releases its resources once all active readers close.
+Use `foreach` or `await foreach` so a break or exception closes the reader.
+Wrap invocation and enumeration in your error handler. Parameter errors or
+cancellation can surface at invocation, and source or expression failures can
+follow successful rows. Collect before sending if your client needs atomic output.
+
+A scan can yield the first matching row while later chunks are still unread.
+A provider can prepare a whole chunk at once. Ordering, grouping and windowing
+may require a complete input or partition before a result is available.
+A join can build an index first, and a reused common table expression may
+need storage. Account for these operations when estimating memory and latency.
+
+### Use a typed projection
+
+In a .NET 10 console project with implicit usings and a Converter reference,
+map SQL aliases to public output members. This example prints `Name` and `Ada`.
+
+```csharp
+using MusoqApi = Musoq.Converter.Musoq;
+
+IReadOnlyList<Person>[] chunks = [[new Person("Ada", 38), new Person("Tom", 27)]];
+var names = MusoqApi.CompileAndRun<Person, NameRow>(
+    "select p.Name as Name from #A.entities() p where p.Age > 30",
+    chunks
+);
+Console.WriteLine(names.Columns[0].ColumnName);
+foreach (var person in names)
+    Console.WriteLine(person.Name);
+
+public sealed record Person(string Name, int Age);
+public readonly record struct NameRow(string Name);
+```
+
+For repeated runs, compile once with `MusoqApi.Compile<Person, NameRow>(sql)`
+and pass `MusoqApi.Source("#A", "entities", chunks)` after the cancellation
+token on each `Run` or `RunAsync` call.
+
+### Read asynchronously
+
+For the same integer projection, pass the caller's cancellation token to
+`RunAsync`. Start an asynchronous enumeration directly.
+
+```csharp
+await foreach (var row in query.RunAsync(cancellationToken))
+    Console.WriteLine(row.GetValue<int>(0));
+```
+
+Direct projections can await chunks from an asynchronous provider.
+Synchronous sources and other operators execute inline and may block
+`MoveNextAsync`. Cancellation from `RunAsync` or `WithCancellation` is
+cooperative. The same rules apply to typed results. The in-memory builder
+and shorthand also offer `CompileAndRunAsync`.
+
+### Choose rows with profiling or a completed report
+
+When compiling an ordinary query, set the `instrumentationMode` argument of
+`Musoq.Evaluator.CompilationOptions` to `QueryInstrumentationMode.Full` for
+operator statistics or `QueryInstrumentationMode.SourceBoundaries` for source
+statistics alone. Consume the profiled rows
+before reading the snapshot.
+
+```csharp
+var run = query.RunWithProfile();
+foreach (var row in run.Rows)
+    Console.WriteLine(row.GetValue<int>(0));
+Console.WriteLine(run.RowCount);
+Console.WriteLine(run.ProfileText);
+```
+
+`IsFinalized` signals that `Profile` and `ProfileText` are available.
+`IsComplete` requires successful exhaustion. After an early stop, cancellation
+or failure, the finalized snapshot is partial and `RowCount` counts only rows
+delivered to the reader. `Exception` records an execution failure.
+Typed profile queries follow the same lifetime through `RunWithProfile`.
+
+For a complete report without consuming rows yourself, use
+`InstanceCreator.ExplainAnalyze(...)` or `CompileForExplainAnalyze(...).Run()`.
+These execute to completion. The returned `ExplainAnalyzeResult` contains
+`RowCount`, `Profile`, `ExecutionPlanText` and `ExplainAnalyzeText`.
+Use `RunWithProfile` when you also need the data from that execution.
 
 ## Update datasource and diagnostic code
 
@@ -62,7 +180,7 @@ or Parser reference for this negotiation.
 ## Rebuild stored queries
 
 Keep the original SQL, schema inputs, options and typed output contracts. Invalidate
-old caches and regenerate table artifacts in format 7 and typed artifacts in version 5.
+old caches and regenerate ordinary artifacts in format 8 and typed artifacts in version 6.
 This includes queries built with earlier local 18.0.0-alpha.1 binaries.
 Use `InstanceCreator` in Converter for compilation and loading. A version mismatch
 requires recompilation. Changing an old artifact's version field leaves its old

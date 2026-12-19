@@ -52,13 +52,12 @@ internal static class Probe
 
         void Run()
         {
-            using var table = query.Run();
-            if (table.Count != RowCount)
-                throw new InvalidOperationException("Unexpected row count.");
             var expected = 0;
-            foreach (IReadOnlyRow row in table)
+            foreach (IReadOnlyRow row in query.Run())
                 if (row.GetValue<int>(0) != expected++)
                     throw new InvalidOperationException("Unexpected row order.");
+            if (expected != RowCount)
+                throw new InvalidOperationException("Unexpected row count.");
         }
     }
 }

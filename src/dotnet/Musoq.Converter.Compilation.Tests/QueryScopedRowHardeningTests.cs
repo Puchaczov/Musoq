@@ -95,7 +95,7 @@ public sealed class QueryScopedRowHardeningTests
             _loggerResolver
         );
         Assert.IsTrue(filtered.Succeeded, string.Join(Environment.NewLine, filtered.Diagnostics));
-        using (var filteredTable = filtered.CompiledQuery!.Run())
+        using (var filteredTable = filtered.CompiledQuery!.RunTable())
         {
             Assert.AreEqual(1, filteredTable.Count);
             Assert.AreEqual("right", filteredTable[0].ReadValue(0));
@@ -108,7 +108,7 @@ public sealed class QueryScopedRowHardeningTests
             _loggerResolver
         );
         Assert.IsTrue(joined.Succeeded, string.Join(Environment.NewLine, joined.Diagnostics));
-        using var joinedTable = joined.CompiledQuery!.Run();
+        using var joinedTable = joined.CompiledQuery!.RunTable();
         Assert.AreEqual(2, joinedTable.Count);
     }
 
@@ -123,7 +123,7 @@ public sealed class QueryScopedRowHardeningTests
             _loggerResolver
         );
         Assert.IsTrue(outer.Succeeded, string.Join(Environment.NewLine, outer.Diagnostics));
-        using (var outerTable = outer.CompiledQuery!.Run())
+        using (var outerTable = outer.CompiledQuery!.RunTable())
         {
             Assert.AreEqual(2, outerTable.Count);
             Assert.IsNull(outerTable[0].ReadValue(1));
@@ -136,7 +136,7 @@ public sealed class QueryScopedRowHardeningTests
             _loggerResolver
         );
         Assert.IsTrue(grouped.Succeeded, string.Join(Environment.NewLine, grouped.Diagnostics));
-        using (var groupedTable = grouped.CompiledQuery!.Run())
+        using (var groupedTable = grouped.CompiledQuery!.RunTable())
             Assert.AreEqual(2, groupedTable.Count);
 
         var set = InstanceCreator.CompileWithDiagnostics(
@@ -146,7 +146,7 @@ public sealed class QueryScopedRowHardeningTests
             _loggerResolver
         );
         Assert.IsTrue(set.Succeeded, string.Join(Environment.NewLine, set.Diagnostics));
-        using var setTable = set.CompiledQuery!.Run();
+        using var setTable = set.CompiledQuery!.RunTable();
         Assert.AreEqual(4, setTable.Count);
 
         var cte = InstanceCreator.CompileWithDiagnostics(
@@ -156,7 +156,7 @@ public sealed class QueryScopedRowHardeningTests
             _loggerResolver
         );
         Assert.IsTrue(cte.Succeeded, string.Join(Environment.NewLine, cte.Diagnostics));
-        using var cteTable = cte.CompiledQuery!.Run();
+        using var cteTable = cte.CompiledQuery!.RunTable();
         Assert.AreEqual(2, cteTable.Count);
     }
 
@@ -198,7 +198,7 @@ public sealed class QueryScopedRowHardeningTests
         );
 
         Assert.IsTrue(result.Succeeded, string.Join(Environment.NewLine, result.Diagnostics));
-        using var table = result.CompiledQuery!.Run();
+        using var table = result.CompiledQuery!.RunTable();
         Assert.AreEqual(2, table.Count);
         Assert.AreEqual(1L, table[0].ReadValue(1));
         Assert.AreEqual(2L, table[1].ReadValue(1));

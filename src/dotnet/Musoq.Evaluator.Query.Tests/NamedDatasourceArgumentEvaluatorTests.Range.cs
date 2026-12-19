@@ -30,7 +30,7 @@ public sealed partial class NamedDatasourceArgumentEvaluatorTests
     {
         const string query = "select r.Value as Value from #system.range(0, [end]: 1) r";
         using var compiled = CompileRangeArguments(query);
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(result, ("Value", typeof(int)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { 0 });

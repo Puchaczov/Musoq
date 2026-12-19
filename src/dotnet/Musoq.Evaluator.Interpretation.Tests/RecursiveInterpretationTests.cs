@@ -27,7 +27,7 @@ public sealed partial class RecursiveInterpretationTests
     {
         var sql = Query(earlierCte, argument);
         using var query = Compile(sql);
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [0, 0], [0, 6], [6, 6]);
         Assert.IsFalse(
             GeneratedExecutionIlInspection
@@ -45,7 +45,7 @@ public sealed partial class RecursiveInterpretationTests
     {
         var sql = ChainQuery(window);
         using var query = Compile(sql, "0400000004000000");
-        using var table = query.Run();
+        using var table = query.RunTable();
         TableMaterializationTestHelper.AssertRowsInOrder(table, [0, 0], [0, 4], [4, 4]);
         Assert.IsFalse(
             GeneratedExecutionIlInspection

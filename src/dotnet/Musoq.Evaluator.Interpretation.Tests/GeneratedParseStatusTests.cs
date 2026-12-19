@@ -34,7 +34,7 @@ public sealed class GeneratedParseStatusTests
                 .ToArray()
         );
         using var counter = new ThreadParseExceptionCounter();
-        using var result = query.Run();
+        using var result = query.RunTable();
         var row = result.Single();
         Assert.AreEqual(consumed, row.GetValue<int>(0));
         Assert.AreEqual(field, row.GetValue<string>(1));
@@ -52,7 +52,7 @@ public sealed class GeneratedParseStatusTests
             []
         );
         using var counter = new ThreadParseExceptionCounter();
-        using var result = query.Run();
+        using var result = query.RunTable();
         var row = result.Single();
         Assert.AreEqual("bad", row.GetValue<string>(0));
         Assert.IsNull(row.GetValue<string?>(1));
@@ -66,7 +66,7 @@ public sealed class GeneratedParseStatusTests
             "text Child { Value: chars[4] }; text Record { Tag: chars[1], Child: Child }; select p.BytesConsumed, p.ErrorField, p.ErrorMessage from #schema.first() f cross apply PartialParse<Record>(f.Name) p";
         using var query = Compile(sql, []);
         using var counter = new ThreadParseExceptionCounter();
-        using var result = query.Run();
+        using var result = query.RunTable();
         var row = result.Single();
         Assert.AreEqual(1, row.GetValue<int>(0));
         Assert.AreEqual("Child.Value", row.GetValue<string>(1));

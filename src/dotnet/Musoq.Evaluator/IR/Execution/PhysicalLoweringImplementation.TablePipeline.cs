@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Musoq.Evaluator.IR.Expressions;
 using Musoq.Evaluator.IR.Physical.Nodes;
 
 namespace Musoq.Evaluator.IR.Execution;
@@ -155,7 +156,16 @@ internal sealed partial class PhysicalLoweringImplementation
             CreateStreamingSliceCapacityCandidate(resultTable, streamingSlice)
         );
         nodes.AddRange(CreateStreamingSliceCounterDeclarations(streamingSlice));
-        nodes.Add(loopNode);
+        // A row-level break is too late for TAKE 0, especially when SKIP or a filter precedes it.
+        if (streamingSlice is { TakeRemaining: { } remaining, TakeCount.Constant: not > 0 })
+            nodes.Add(
+                new ExecutionIf(
+                    CreateCounterComparison(remaining, BinaryOpKind.GreaterThan, 0),
+                    new ExecutionBlock([loopNode])
+                )
+            );
+        else
+            nodes.Add(loopNode);
 
         return CompleteOutputTableBuild(
             scope,

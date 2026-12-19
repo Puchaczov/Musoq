@@ -53,7 +53,7 @@ public sealed class RegexBudgetExecutionTests : BasicEntityTestBase
             options
         );
 
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         Assert.AreEqual(true, table[0].ReadValue(0));
@@ -85,7 +85,7 @@ public sealed class RegexBudgetExecutionTests : BasicEntityTestBase
             options
         );
 
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(4096, table);
         Assert.IsTrue(table.All(static row => (string)row.ReadValue(0) == "value"));
@@ -121,7 +121,7 @@ public sealed class RegexBudgetExecutionTests : BasicEntityTestBase
             options
         );
 
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, result);
         Assert.AreEqual(1, Convert.ToInt32(result[0].ReadValue(0), CultureInfo.InvariantCulture));

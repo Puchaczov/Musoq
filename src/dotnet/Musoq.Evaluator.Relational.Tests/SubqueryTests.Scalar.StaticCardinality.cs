@@ -17,7 +17,7 @@ public partial class SubqueryTests
     {
         using var compiled = CompileStaticScalarCardinality();
         var failure = Assert.Throws<Musoq.Runtime.Exceptions.QueryExecutionException>(() =>
-            _ = compiled.Run(TestContext.CancellationToken).Count
+            _ = compiled.RunTable(TestContext.CancellationToken).Count
         );
         MusoqExceptionAssertions.AssertRuntimeError(failure, DiagnosticCode.MQ7016_ScalarSubqueryCardinalityViolation);
         Assert.IsNotNull(failure.Envelope);

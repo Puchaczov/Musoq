@@ -92,7 +92,7 @@ public class SemanticVisitorRefactorContractTests : BasicEntityTestBase
             new BasicEntity("Alice")
         );
 
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         AssertColumn(table, 0, "PersonName", typeof(string));

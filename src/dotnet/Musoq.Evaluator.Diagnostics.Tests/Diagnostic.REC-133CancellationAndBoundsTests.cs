@@ -159,7 +159,7 @@ public sealed class DiagnosticRec133CancellationAndBoundsTests : BinaryOrTextual
     {
         try
         {
-            using var result = compiled.Run(token);
+            using var result = compiled.RunTable(token);
             _ = result.Count;
             return null;
         }

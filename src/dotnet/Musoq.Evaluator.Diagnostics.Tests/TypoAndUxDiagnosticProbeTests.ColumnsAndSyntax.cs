@@ -88,7 +88,7 @@ public partial class TypoAndUxDiagnosticProbeTests
     {
         // Design choice: # is being phased out, so test.people() without # is valid
         var vm = CompileQuery("SELECT Name FROM test.people()");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         Assert.AreEqual(5, table.Count);
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
@@ -151,7 +151,7 @@ public partial class TypoAndUxDiagnosticProbeTests
     public void WhenUsingAsteriskWithOtherColumns_ShouldReturnBothProjections()
     {
         var vm = CompileQuery("SELECT *, Name FROM #test.people()");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         var columnNames = table.Columns.Select(static column => column.ColumnName).ToArray();
         Assert.HasCount(9, columnNames);
@@ -181,7 +181,7 @@ public partial class TypoAndUxDiagnosticProbeTests
         // Without parser-level AS tracking, we can't detect missing commas vs intentional aliases
         // without producing false positives on UNIONs, JOINs, and CTEs.
         var vm = CompileQuery("SELECT Name Age FROM #test.people()");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         // "Age" is treated as an alias for the "Name" column — one column, not two
         Assert.AreEqual(1, table.Columns.Count());
@@ -191,7 +191,7 @@ public partial class TypoAndUxDiagnosticProbeTests
     public void WhenUsingEqualsForEquality_ShouldReturnMatchingRow()
     {
         var vm = CompileQuery("SELECT Name FROM #test.people() WHERE Age = 25");
-        var table = vm.Run(TokenSource.Token);
+        var table = vm.RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Alice"]);

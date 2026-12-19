@@ -108,7 +108,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "SliceShapeRows [resultSorted -> resultSortedSliced, skip 1, take 1; capacity: Candidate(resultSortedSliced <- Min(Max(resultSorted.Count - 1, 0), 1))]",
             planText
         );
-        Assert.Contains("ReturnDeferredTable [resultSortedSliced: ResultRow0 <- ResultShape0]", planText);
+        Assert.Contains("ReturnRows [resultSortedSliced: ResultRow0 <- ResultShape0]", planText);
         Assert.IsFalse(planText.Contains("CreateTable [left:", StringComparison.Ordinal));
         Assert.IsFalse(planText.Contains("CreateTable [right:", StringComparison.Ordinal));
         Assert.IsFalse(planText.Contains("SetOperation [result = left UnionAll right]", StringComparison.Ordinal));

@@ -237,7 +237,7 @@ public sealed partial class ExecutionCSharpRendererTests
         var method = renderer.RenderMethod(CreateTableRowLoopPlan(), "ExecutePlan");
         var code = method.NormalizeWhitespace().ToFullString();
 
-        Assert.Contains("foreach (var t in source.Rows)", code);
+        Assert.Contains("foreach (var t in source)", code);
         Assert.Contains("result.Add(new ResultRow0(t.GetValue<string>(0)));", code);
         Assert.IsFalse(code.Contains("new ObjectsRow(new object[]", StringComparison.Ordinal));
         Assert.IsFalse(code.Contains("__tResolver.Contexts[0]", StringComparison.Ordinal));
@@ -284,8 +284,8 @@ public sealed partial class ExecutionCSharpRendererTests
         Assert.Contains("Parallel.Invoke(new ParallelOptions", code);
         Assert.Contains("CancellationToken = token", code);
         Assert.Contains("MaxDegreeOfParallelism = 2", code);
-        Assert.Contains("Table __parallelCteLevel0Task0Result = null;", code);
-        Assert.Contains("Table __parallelCteLevel0Task1Result = null;", code);
+        Assert.Contains("List<Musoq.Runtime.Tables.Row> __parallelCteLevel0Task0Result = null;", code);
+        Assert.Contains("List<Musoq.Runtime.Tables.Row> __parallelCteLevel0Task1Result = null;", code);
         Assert.Contains("var cteLevel0Runner = new CteLevel0Runner", code);
         Assert.Contains("cteLevel0Runner.RunCteLevel0Task0", code);
         Assert.Contains("cteLevel0Runner.RunCteLevel0Task1", code);
@@ -321,13 +321,13 @@ public sealed partial class ExecutionCSharpRendererTests
     }
 
     [TestMethod]
-    public void RenderMethod_WhenCreateTableHasCapacityHint_ShouldEmitEnsureCapacity()
+    public void RenderMethod_WhenCreateTableHasCapacityHint_ShouldAllocateRequestedCapacity()
     {
         var renderer = new ExecutionCSharpRenderer();
         var method = renderer.RenderMethod(CreateCapacityHintPlan(), "ExecutePlan");
         var code = method.NormalizeWhitespace().ToFullString();
 
-        Assert.Contains("result.EnsureCapacity(16);", code);
+        Assert.Contains("var result = new List<Row>(16);", code);
     }
 
     [TestMethod]
@@ -369,14 +369,14 @@ public sealed partial class ExecutionCSharpRendererTests
     }
 
     [TestMethod]
-    public void RenderMethod_WhenAppendRowUsesDirectMode_ShouldEmitAddDirect()
+    public void RenderMethod_WhenAppendRowUsesDirectMode_ShouldAppendDirectlyToBuffer()
     {
         var renderer = new ExecutionCSharpRenderer();
         var method = renderer.RenderMethod(CreateDirectAppendPlan(), "ExecutePlan");
         var code = method.NormalizeWhitespace().ToFullString();
 
-        Assert.Contains("result.AddDirect(new ResultRow0(\"Ada\"));", code);
-        Assert.IsFalse(code.Contains("result.Add(new ResultRow0", StringComparison.Ordinal));
+        Assert.Contains("result.Add(new ResultRow0(\"Ada\"));", code);
+        Assert.IsFalse(code.Contains("result.AddDirect(new ResultRow0", StringComparison.Ordinal));
     }
 
     [TestMethod]
@@ -386,7 +386,7 @@ public sealed partial class ExecutionCSharpRendererTests
         var method = renderer.RenderMethod(CreateContextLayoutAppendPlan(), "ExecutePlan");
         var code = method.NormalizeWhitespace().ToFullString();
 
-        Assert.Contains("result.AddDirect(new ResultRow0(p.Name, q.Name));", code);
+        Assert.Contains("result.Add(new ResultRow0(p.Name, q.Name));", code);
         Assert.IsFalse(code.Contains("(object)p", StringComparison.Ordinal));
         Assert.IsFalse(code.Contains("(object)q", StringComparison.Ordinal));
         Assert.IsFalse(code.Contains("new ObjectsRow(new object[]", StringComparison.Ordinal));

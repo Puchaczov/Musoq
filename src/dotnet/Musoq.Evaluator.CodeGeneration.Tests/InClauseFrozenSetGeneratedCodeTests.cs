@@ -23,7 +23,7 @@ public sealed class InClauseFrozenSetGeneratedCodeTests : BasicEntityTestBase
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = CreateAndRunVirtualMachine(query, sources).Run();
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable();
 
         Assert.Contains("using System.Collections.Frozen;", inspection.GeneratedCSharpCode);
         Assert.Contains("FrozenSet", inspection.GeneratedCSharpCode);

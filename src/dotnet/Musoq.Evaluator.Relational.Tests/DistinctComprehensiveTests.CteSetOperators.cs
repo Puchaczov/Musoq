@@ -38,7 +38,7 @@ public partial class DistinctComprehensiveTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("c", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Germany"], ["Poland"], ["Portugal"]);
@@ -71,7 +71,7 @@ public partial class DistinctComprehensiveTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("c", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Poland"]);
@@ -104,7 +104,7 @@ public partial class DistinctComprehensiveTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("c", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Germany"]);

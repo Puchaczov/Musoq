@@ -91,7 +91,7 @@ public class NumericLiteralValidationTests : GenericEntityTestBase
         var source = new[] { new SimpleEntity { Name = "a" } };
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(typeof(long), table.Columns.Single().ColumnType);
@@ -105,7 +105,7 @@ public class NumericLiteralValidationTests : GenericEntityTestBase
         var source = new[] { new SimpleEntity { Name = "a" } };
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(typeof(long), table.Columns.Single().ColumnType);
@@ -119,7 +119,7 @@ public class NumericLiteralValidationTests : GenericEntityTestBase
         var source = new[] { new SimpleEntity { Name = "a" } };
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(typeof(long), table.Columns.Single().ColumnType);
@@ -148,7 +148,7 @@ public class NumericLiteralValidationTests : GenericEntityTestBase
         var source = new[] { new SimpleEntity { Name = "a" } };
 
         var vm = CreateAndRunVirtualMachine(query, source);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         Assert.AreEqual(1, table.Count);
     }

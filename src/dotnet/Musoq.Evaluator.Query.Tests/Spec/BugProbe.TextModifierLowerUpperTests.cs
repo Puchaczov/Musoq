@@ -49,7 +49,7 @@ public class BugProbeTextModifierLowerUpperTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("host", table[0].ReadValue(0)); // Should be lowercased
@@ -86,7 +86,7 @@ public class BugProbeTextModifierLowerUpperTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("host", table[0].ReadValue(0));
@@ -122,7 +122,7 @@ public class BugProbeTextModifierLowerUpperTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("warning", table[0].ReadValue(0)); // Should be lowercased
@@ -157,7 +157,7 @@ public class BugProbeTextModifierLowerUpperTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("ABC", table[0].ReadValue(0)); // Should be uppercased

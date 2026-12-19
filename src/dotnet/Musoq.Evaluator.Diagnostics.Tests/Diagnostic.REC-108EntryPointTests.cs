@@ -35,7 +35,7 @@ public sealed class DiagnosticREC108EntryPointTests : Schema.NegativeTests.Negat
     public void SingleQueryCompilation_ShouldAllowOneExecutableStatementAfterDeclaration()
     {
         var compiled = CompileQuery("enum State : int { Ready = 1 }; select 1 from #test.single()");
-        var table = compiled.Run(TokenSource.Token);
+        var table = compiled.RunTable(TokenSource.Token);
 
         Assert.HasCount(1, table);
     }

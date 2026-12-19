@@ -41,7 +41,7 @@ ExecutionPlan [compiled]
     PhaseBoundary [Select]
     ChunkedForEach [ko3iko in ko3ikoRows]
       AppendShape [result <- ResultRow0(Enabled: ko3iko.Enabled, Before: (ko3iko.Before + $offset), After: ko3iko.After)]
-    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]
+    ReturnRows [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -65,7 +65,7 @@ namespace GeneratedSample_P25_TypedStructuredDefaults_Full
     using Musoq.Schema.DataSources;
     using System.Linq;
 
-    public sealed class CompiledQuery : BaseOperations, ITableRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable, IProfiledRunnable
+    public sealed class CompiledQuery : BaseOperations, IRowRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable, IProfiledRunnable
     {
         private static readonly Column[] __columns_compiled_result_1 = new Column[]
         {
@@ -96,7 +96,9 @@ namespace GeneratedSample_P25_TypedStructuredDefaults_Full
             new ScriptParameterDefinition(new ScriptParameterContract("offset", "int", "int", typeof(int), false, false, null, null, false, ScriptParameterDefaultKind.None, null)),
             new ScriptParameterDefinition(new ScriptParameterContract("options", "(Enabled: bool, Codes: int[], window: (Before: int, After: int = 3))", "(Enabled: bool, Codes: int[], window: (Before: int, After: int = 3))", typeof(Musoq.Schema.StructuralInputs.StructuralValue), false, false, null, null, true, ScriptParameterDefaultKind.Structured, StructuralValue.FromRecord(new KeyValuePair<string, StructuralValue>[] { new KeyValuePair<string, StructuralValue>("Enabled", StructuralValue.FromScalar(true)), new KeyValuePair<string, StructuralValue>("Codes", StructuralValue.FromCollection(new StructuralValue[] { StructuralValue.FromScalar(10) })), new KeyValuePair<string, StructuralValue>("window", StructuralValue.FromRecord(new KeyValuePair<string, StructuralValue>[] { new KeyValuePair<string, StructuralValue>("Before", StructuralValue.FromScalar(2)), new KeyValuePair<string, StructuralValue>("After", StructuralValue.FromScalar(3)) })) }), StructuralTypeDescriptor.Record(typeof(Musoq.Schema.StructuralInputs.StructuralValue), new StructuralFieldDescriptor[] { new StructuralFieldDescriptor("Enabled", StructuralTypeDescriptor.Scalar(typeof(bool), false), true, null), new StructuralFieldDescriptor("Codes", StructuralTypeDescriptor.Collection(typeof(int[]), StructuralTypeDescriptor.Scalar(typeof(int), false), false), true, null), new StructuralFieldDescriptor("window", StructuralTypeDescriptor.Record(typeof(Musoq.Schema.StructuralInputs.StructuralValue), new StructuralFieldDescriptor[] { new StructuralFieldDescriptor("Before", StructuralTypeDescriptor.Scalar(typeof(int), false), true, null), new StructuralFieldDescriptor("After", StructuralTypeDescriptor.Scalar(typeof(int), false), false, StructuralDefaultDescriptor.Create(3, "3")) }, false), true, null) }, false)))
         };
+        public ResultColumns ProfileColumns => ResultColumns;
         public ISchemaProvider Provider { get; set; }
+        public ResultColumns ResultColumns { get; } = new ResultColumns(__columns_compiled_result_1);
         public IReadOnlyDictionary<string, SourceExecutionPlan> SourceExecutionPlans { get; set; }
         public IReadOnlyDictionary<string, IReadOnlyList<SourceRuntimeSettingDescription>> SourceRuntimeSettingDescriptionsBySourceContextId { get; set; }
         public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> SourceRuntimeSettingsBySourceContextId { get; set; }
@@ -105,41 +107,43 @@ namespace GeneratedSample_P25_TypedStructuredDefaults_Full
         public event DataSourceEventHandler DataSourceProgress;
         public event QueryPhaseEventHandler PhaseChanged;
         public event QueryProgressEventHandler QueryProgress;
-        public Table Run(CancellationToken token)
-        {
-            return QueryRows.DeferredTable<ResultRow0>("result", __columns_compiled_result_1, (queryToken) => ComputeRows_compiled_0(Provider, SourceRuntimeSettingsBySourceContextId, SourceExecutionPlans, Logger, queryToken), token);
-        }
-
-        public Table RunWithProfile(CancellationToken token, QueryProfileRecorder profileRecorder)
+        public IEnumerable<Row> RunWithProfile(QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
             ArgumentNullException.ThrowIfNull(profileRecorder);
-            return QueryRows.DeferredTable<ResultRow0>("result", __columns_compiled_result_1, (queryToken) => ComputeRows_compiled_0_Profiled(Provider, SourceRuntimeSettingsBySourceContextId, SourceExecutionPlans, Logger, queryToken, profileRecorder), token);
+            return ComputeRows_compiled_0_Profiled(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext, profileRecorder);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, CancellationToken token)
+        public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token))
+            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
+        }
+
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
+        {
+            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
             {
                 yield return __musoqShapeRow;
             }
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0_Profiled(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, CancellationToken token, QueryProfileRecorder profileRecorder)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0_Profiled(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
-            foreach (var __musoqShapeRow in ProfiledOperatorEnumerable<ResultRow0>.Create(ComputeShapeRows_compiled_0_Profiled(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, profileRecorder), profileRecorder, profileRecorder?.GetCurrentOperatorScopeDepth() ?? 0))
+            foreach (var __musoqShapeRow in ProfiledOperatorEnumerable<ResultRow0>.Create(ComputeShapeRows_compiled_0_Profiled(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext, profileRecorder), profileRecorder, profileRecorder?.GetCurrentOperatorScopeDepth() ?? 0))
             {
                 yield return __musoqShapeRow;
             }
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, CancellationToken token)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
         {
-            QueryProgressEventHandler OnQueryProgress = QueryProgress;
-            var __musoqProgressContext = OnQueryProgress == null ? null : new QueryRunContext(token, queryProgress: OnQueryProgress, sender: this, queryId: "compiled");
-            Action<string, QueryPhase> OnPhaseChanged = this.OnPhaseChanged;
+            var token = queryContext.CancellationToken;
+            var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
+            Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
+            DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
+            QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(TypedParameters);
+                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
                 var __musoqTypedParameterCaptureState = new StructuralParameterCaptureState(token);
                 var paramOffset = ScriptParameterBinder.GetRequired<int>(__musoqExecutionState, "offset");
                 var paramOptions = __musoqBindTypedJson_1(__musoqExecutionState, "options", __musoqTypedParameterCaptureState);
@@ -237,14 +241,16 @@ namespace GeneratedSample_P25_TypedStructuredDefaults_Full
             }
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0_Profiled(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, CancellationToken token, QueryProfileRecorder profileRecorder)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0_Profiled(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext, QueryProfileRecorder profileRecorder)
         {
-            QueryProgressEventHandler OnQueryProgress = QueryProgress;
-            var __musoqProgressContext = OnQueryProgress == null ? null : new QueryRunContext(token, queryProgress: OnQueryProgress, sender: this, queryId: "compiled");
-            Action<string, QueryPhase> OnPhaseChanged = this.OnPhaseChanged;
+            var token = queryContext.CancellationToken;
+            var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
+            Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
+            DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
+            QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var __musoqExecutionState = ExecutionState.Capture(TypedParameters);
+                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
                 var __musoqTypedParameterCaptureState = new StructuralParameterCaptureState(token);
                 var paramOffset = ScriptParameterBinder.GetRequired<int>(__musoqExecutionState, "offset");
                 var paramOptions = __musoqBindTypedJson_1(__musoqExecutionState, "options", __musoqTypedParameterCaptureState);
@@ -256,118 +262,123 @@ namespace GeneratedSample_P25_TypedStructuredDefaults_Full
                 var __op18Handle = profileRecorder?.GetOperatorHandle("op18", "ChunkedForEach") ?? OperatorProfileHandle.None;
                 var __op19Handle = profileRecorder?.GetOperatorHandle("op19", "AppendShape") ?? OperatorProfileHandle.None;
                 long __op19OutputRows = 0L;
-                var __op12Scope = profileRecorder?.BeginOperatorValue(__op12Handle) ?? OperatorProfileValueScope.None;
-                OnPhaseChanged("compiled", QueryPhase.Begin);
-                __op12Scope.Dispose();
-                Musoq.Examples.DataSources.StructuredInputs.OptionsInput __musoqStructural_ko3iko_0 = __musoqStructuralAdapt_1_2323394117(paramOptions);
-                var __op14Scope = profileRecorder?.BeginOperatorValue(__op14Handle) ?? OperatorProfileValueScope.None;
-                OnPhaseChanged("compiled", QueryPhase.From);
-                __op14Scope.Dispose();
-                var __op15Scope = profileRecorder?.BeginOperatorValue(__op15Handle) ?? OperatorProfileValueScope.None;
-                var __ko3ikoSchema = provider.GetSchema("#inputs");
-                var ko3ikoRowsProfile = profileRecorder?.CreateSourceRecorder("ko3iko");
-                var ko3ikoRowsSourceContext = new SourceExecutionContext("ko3iko:1", sourceExecutionPlans["ko3iko:1"], token, __schemaColumns_compiled_ko3iko_0, sourceRuntimeSettingsBySourceContextId["ko3iko:1"], logger, OnDataSourceProgress, ko3ikoRowsProfile == null ? SourceDiagnostics.None : ko3ikoRowsProfile.CreateDiagnostics())
-                {
-                    WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["ko3iko:1"].Identity)
-                };
-                Musoq.Schema.DataSources.RowSource<Musoq.Examples.DataSources.StructuredInputs.ConfigureRow> ko3ikoRowsSource;
                 try
                 {
-                    Musoq.Examples.DataSources.StructuredInputs.ConfigureSource ko3ikoRowsSourceInstance = new Musoq.Examples.DataSources.StructuredInputs.ConfigureSource(__musoqCheckStructural_c104dc5577b3ebd0(__musoqStructural_ko3iko_0, token), ko3ikoRowsSourceContext);
-                    ko3ikoRowsSource = DataSourceLifecycle.OpenTypedRowSource<Musoq.Examples.DataSources.StructuredInputs.ConfigureSource, Musoq.Examples.DataSources.StructuredInputs.ConfigureRow>(__ko3ikoSchema, "configure", ko3ikoRowsSourceInstance, ko3ikoRowsSourceContext, "#inputs", "ko3iko", "ko3iko:1");
-                }
-                catch (OperationCanceledException)
-                {
-                    throw;
-                }
-                catch (global::Musoq.Schema.Exceptions.DataSourceLifecycleException)
-                {
-                    throw;
-                }
-                catch (Exception exception)
-                {
-                    throw global::Musoq.Schema.Exceptions.DataSourceLifecycleException.ForOpen("#inputs", "configure", "ko3iko", "ko3iko:1", exception);
-                }
-
-                var ko3ikoRows = ko3ikoRowsProfile == null ? __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Examples.DataSources.StructuredInputs.ConfigureRow>(ko3ikoRowsSource.Chunks, __musoqProgressContext, "ko3iko:1") : ko3ikoRowsSource.Chunks : ProfiledChunkedEnumerable<Musoq.Examples.DataSources.StructuredInputs.ConfigureRow>.Create(__musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Examples.DataSources.StructuredInputs.ConfigureRow>(ko3ikoRowsSource.Chunks, __musoqProgressContext, "ko3iko:1") : ko3ikoRowsSource.Chunks, ko3ikoRowsProfile);
-                __op15Scope.Dispose();
-                var __op17Scope = profileRecorder?.BeginOperatorValue(__op17Handle) ?? OperatorProfileValueScope.None;
-                OnPhaseChanged("compiled", QueryPhase.Select);
-                __op17Scope.Dispose();
-                long __op18InputRows = 0L;
-                long __op18OutputRows = 0L;
-                var __op18Scope = profileRecorder?.BeginOperatorValue(__op18Handle) ?? OperatorProfileValueScope.None;
-                try
-                {
-                    foreach (var ko3ikoChunk in ko3ikoRows)
+                    var __op12Scope = profileRecorder?.BeginOperatorValue(__op12Handle) ?? OperatorProfileValueScope.None;
+                    OnPhaseChanged("compiled", QueryPhase.Begin);
+                    __op12Scope.Dispose();
+                    Musoq.Examples.DataSources.StructuredInputs.OptionsInput __musoqStructural_ko3iko_0 = __musoqStructuralAdapt_1_2323394117(paramOptions);
+                    var __op14Scope = profileRecorder?.BeginOperatorValue(__op14Handle) ?? OperatorProfileValueScope.None;
+                    OnPhaseChanged("compiled", QueryPhase.From);
+                    __op14Scope.Dispose();
+                    var __op15Scope = profileRecorder?.BeginOperatorValue(__op15Handle) ?? OperatorProfileValueScope.None;
+                    var __ko3ikoSchema = provider.GetSchema("#inputs");
+                    var ko3ikoRowsProfile = profileRecorder?.CreateSourceRecorder("ko3iko");
+                    var ko3ikoRowsSourceContext = new SourceExecutionContext("ko3iko:1", sourceExecutionPlans["ko3iko:1"], token, __schemaColumns_compiled_ko3iko_0, sourceRuntimeSettingsBySourceContextId["ko3iko:1"], logger, OnDataSourceProgress, ko3ikoRowsProfile == null ? SourceDiagnostics.None : ko3ikoRowsProfile.CreateDiagnostics())
                     {
-                        if (ko3ikoChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Examples.DataSources.StructuredInputs.ConfigureRow> ko3ikoChunkView)
+                        WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["ko3iko:1"].Identity)
+                    };
+                    Musoq.Schema.DataSources.RowSource<Musoq.Examples.DataSources.StructuredInputs.ConfigureRow> ko3ikoRowsSource;
+                    try
+                    {
+                        Musoq.Examples.DataSources.StructuredInputs.ConfigureSource ko3ikoRowsSourceInstance = new Musoq.Examples.DataSources.StructuredInputs.ConfigureSource(__musoqCheckStructural_c104dc5577b3ebd0(__musoqStructural_ko3iko_0, token), ko3ikoRowsSourceContext);
+                        ko3ikoRowsSource = DataSourceLifecycle.OpenTypedRowSource<Musoq.Examples.DataSources.StructuredInputs.ConfigureSource, Musoq.Examples.DataSources.StructuredInputs.ConfigureRow>(__ko3ikoSchema, "configure", ko3ikoRowsSourceInstance, ko3ikoRowsSourceContext, "#inputs", "ko3iko", "ko3iko:1");
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        throw;
+                    }
+                    catch (global::Musoq.Schema.Exceptions.DataSourceLifecycleException)
+                    {
+                        throw;
+                    }
+                    catch (Exception exception)
+                    {
+                        throw global::Musoq.Schema.Exceptions.DataSourceLifecycleException.ForOpen("#inputs", "configure", "ko3iko", "ko3iko:1", exception);
+                    }
+
+                    var ko3ikoRows = ko3ikoRowsProfile == null ? __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Examples.DataSources.StructuredInputs.ConfigureRow>(ko3ikoRowsSource.Chunks, __musoqProgressContext, "ko3iko:1") : ko3ikoRowsSource.Chunks : ProfiledChunkedEnumerable<Musoq.Examples.DataSources.StructuredInputs.ConfigureRow>.Create(__musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Examples.DataSources.StructuredInputs.ConfigureRow>(ko3ikoRowsSource.Chunks, __musoqProgressContext, "ko3iko:1") : ko3ikoRowsSource.Chunks, ko3ikoRowsProfile);
+                    __op15Scope.Dispose();
+                    var __op17Scope = profileRecorder?.BeginOperatorValue(__op17Handle) ?? OperatorProfileValueScope.None;
+                    OnPhaseChanged("compiled", QueryPhase.Select);
+                    __op17Scope.Dispose();
+                    long __op18InputRows = 0L;
+                    long __op18OutputRows = 0L;
+                    var __op18Scope = profileRecorder?.BeginOperatorValue(__op18Handle) ?? OperatorProfileValueScope.None;
+                    try
+                    {
+                        foreach (var ko3ikoChunk in ko3ikoRows)
                         {
-                            if (ko3ikoChunkView.Source is Musoq.Examples.DataSources.StructuredInputs.ConfigureRow[] ko3ikoChunkViewArray)
+                            if (ko3ikoChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Examples.DataSources.StructuredInputs.ConfigureRow> ko3ikoChunkView)
                             {
-                                int ko3ikoChunkViewOffset = ko3ikoChunkView.Offset;
-                                for (int ko3ikoIndex = 0, ko3ikoIndexCount = ko3ikoChunkView.Count; ko3ikoIndex < ko3ikoIndexCount; ++ko3ikoIndex)
+                                if (ko3ikoChunkView.Source is Musoq.Examples.DataSources.StructuredInputs.ConfigureRow[] ko3ikoChunkViewArray)
                                 {
-                                    if ((ko3ikoIndex & 1023) == 0)
+                                    int ko3ikoChunkViewOffset = ko3ikoChunkView.Offset;
+                                    for (int ko3ikoIndex = 0, ko3ikoIndexCount = ko3ikoChunkView.Count; ko3ikoIndex < ko3ikoIndexCount; ++ko3ikoIndex)
                                     {
-                                        token.ThrowIfCancellationRequested();
+                                        if ((ko3ikoIndex & 1023) == 0)
+                                        {
+                                            token.ThrowIfCancellationRequested();
+                                        }
+
+                                        var ko3iko = ko3ikoChunkViewArray[ko3ikoChunkViewOffset + ko3ikoIndex];
+                                        __op18InputRows++;
+                                        __op18OutputRows++;
+                                        __op19OutputRows += 1;
+                                        yield return new ResultRow0(ko3iko.Enabled, (ko3iko.Before + paramOffset), ko3iko.After);
                                     }
 
-                                    var ko3iko = ko3ikoChunkViewArray[ko3ikoChunkViewOffset + ko3ikoIndex];
-                                    __op18InputRows++;
-                                    __op18OutputRows++;
-                                    yield return new ResultRow0(ko3iko.Enabled, (ko3iko.Before + paramOffset), ko3iko.After);
-                                    __op19OutputRows += 1;
+                                    continue;
                                 }
 
-                                continue;
-                            }
-
-                            if (ko3ikoChunkView.Source is List<Musoq.Examples.DataSources.StructuredInputs.ConfigureRow> ko3ikoChunkViewList)
-                            {
-                                int ko3ikoChunkViewOffset = ko3ikoChunkView.Offset;
-                                for (int ko3ikoIndex = 0, ko3ikoIndexCount = ko3ikoChunkView.Count; ko3ikoIndex < ko3ikoIndexCount; ++ko3ikoIndex)
+                                if (ko3ikoChunkView.Source is List<Musoq.Examples.DataSources.StructuredInputs.ConfigureRow> ko3ikoChunkViewList)
                                 {
-                                    if ((ko3ikoIndex & 1023) == 0)
+                                    int ko3ikoChunkViewOffset = ko3ikoChunkView.Offset;
+                                    for (int ko3ikoIndex = 0, ko3ikoIndexCount = ko3ikoChunkView.Count; ko3ikoIndex < ko3ikoIndexCount; ++ko3ikoIndex)
                                     {
-                                        token.ThrowIfCancellationRequested();
+                                        if ((ko3ikoIndex & 1023) == 0)
+                                        {
+                                            token.ThrowIfCancellationRequested();
+                                        }
+
+                                        var ko3iko = ko3ikoChunkViewList[ko3ikoChunkViewOffset + ko3ikoIndex];
+                                        __op18InputRows++;
+                                        __op18OutputRows++;
+                                        __op19OutputRows += 1;
+                                        yield return new ResultRow0(ko3iko.Enabled, (ko3iko.Before + paramOffset), ko3iko.After);
                                     }
 
-                                    var ko3iko = ko3ikoChunkViewList[ko3ikoChunkViewOffset + ko3ikoIndex];
-                                    __op18InputRows++;
-                                    __op18OutputRows++;
-                                    yield return new ResultRow0(ko3iko.Enabled, (ko3iko.Before + paramOffset), ko3iko.After);
-                                    __op19OutputRows += 1;
+                                    continue;
+                                }
+                            }
+
+                            for (int ko3ikoIndex = 0, ko3ikoIndexCount = ko3ikoChunk.Count; ko3ikoIndex < ko3ikoIndexCount; ++ko3ikoIndex)
+                            {
+                                if ((ko3ikoIndex & 1023) == 0)
+                                {
+                                    token.ThrowIfCancellationRequested();
                                 }
 
-                                continue;
+                                var ko3iko = ko3ikoChunk[ko3ikoIndex];
+                                __op18InputRows++;
+                                __op18OutputRows++;
+                                __op19OutputRows += 1;
+                                yield return new ResultRow0(ko3iko.Enabled, (ko3iko.Before + paramOffset), ko3iko.After);
                             }
                         }
-
-                        for (int ko3ikoIndex = 0, ko3ikoIndexCount = ko3ikoChunk.Count; ko3ikoIndex < ko3ikoIndexCount; ++ko3ikoIndex)
-                        {
-                            if ((ko3ikoIndex & 1023) == 0)
-                            {
-                                token.ThrowIfCancellationRequested();
-                            }
-
-                            var ko3iko = ko3ikoChunk[ko3ikoIndex];
-                            __op18InputRows++;
-                            __op18OutputRows++;
-                            yield return new ResultRow0(ko3iko.Enabled, (ko3iko.Before + paramOffset), ko3iko.After);
-                            __op19OutputRows += 1;
-                        }
+                    }
+                    finally
+                    {
+                        __op18Scope.AddInputRows(__op18InputRows);
+                        __op18Scope.AddOutputRows(__op18OutputRows);
+                        __op18Scope.Dispose();
                     }
                 }
                 finally
                 {
-                    __op18Scope.AddInputRows(__op18InputRows);
-                    __op18Scope.AddOutputRows(__op18OutputRows);
-                    __op18Scope.Dispose();
+                    if (__op19OutputRows > 0L)
+                        profileRecorder?.AddOperatorOutputRows(__op19Handle, __op19OutputRows);
                 }
-
-                if (__op19OutputRows > 0L)
-                    profileRecorder?.AddOperatorOutputRows(__op19Handle, __op19OutputRows);
             }
             finally
             {

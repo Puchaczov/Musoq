@@ -230,6 +230,6 @@ public sealed class TextSwitchGeneralResultsTests : BinaryOrTextualEvaluatorTest
             LoggerResolver,
             TestCompilationOptions
         );
-        return TableMaterializationTestHelper.Materialize(compiled.Run());
+        return TableMaterializationTestHelper.Materialize(compiled.RunTable());
     }
 }

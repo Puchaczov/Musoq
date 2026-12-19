@@ -33,7 +33,7 @@ public sealed class MirageInterpretationQueryTests
             new TestsLoggerResolver()
         );
 
-        using var result = query.Run();
+        using var result = query.RunTable();
 
         CollectionAssert.AreEqual(
             new byte?[] { (byte?)value, 42, (byte?)value },

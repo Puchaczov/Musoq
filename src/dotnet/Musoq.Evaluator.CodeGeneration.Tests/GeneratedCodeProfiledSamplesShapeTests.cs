@@ -231,11 +231,11 @@ public sealed partial class GeneratedCodeProfiledSamplesShapeTests
             AssertContainsAll(
                 generatedCode,
                 [
-                    "QueryRows.DeferredTable<ResultRow0>",
-                    "public Table RunWithProfile(CancellationToken token, QueryProfileRecorder profileRecorder)",
+                    "public ResultColumns ProfileColumns",
+                    "public IEnumerable<Row> RunWithProfile(QueryRunContext queryContext, QueryProfileRecorder profileRecorder)",
                     "private IEnumerable<ResultRow0> ComputeRows_compiled_0(",
                     "ComputeShapeRows_compiled_0(",
-                    "CancellationToken token, QueryProfileRecorder profileRecorder",
+                    "ILogger logger, QueryRunContext queryContext, QueryProfileRecorder profileRecorder",
                     "foreach (var __musoqShapeRow in",
                     "private sealed class ResultRow0",
                 ],
@@ -343,7 +343,10 @@ public sealed partial class GeneratedCodeProfiledSamplesShapeTests
         {
             AssertContainsAll(sample.Content, FullSourceBoundaryMarkers, sample.FileName);
             AssertContainsAll(sample.Content, FullOperatorMarkers, sample.FileName);
-            AssertContainsAll(sample.Content, ProfileExceptionBoundaryMarkers, sample.FileName);
+            if (sample.Content.Contains("return __musoqFinalShapeRows;", StringComparison.Ordinal))
+                AssertContainsAll(sample.Content, ProfileExceptionBoundaryMarkers, sample.FileName);
+            else
+                AssertContainsAll(sample.Content, ["yield return", "finally", "Scope.Dispose();"], sample.FileName);
             AssertDoesNotContainAny(sample.Content, PerOperatorExceptionMarkers, sample.FileName);
             Assert.IsTrue(
                 OperatorScopePattern.IsMatch(sample.Content),
@@ -370,8 +373,8 @@ public sealed partial class GeneratedCodeProfiledSamplesShapeTests
                 "HashProbe [bHash[a.Id] -> bHashMatches]",
                 "var bHash = new Dictionary<int, HashJoinBucket<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>>();",
                 "foreach (var b in bHashMatches)",
-                "__musoqFinalShapeRows.Add(new ResultRow0(a.Name, b.Country));",
-                "CancellationToken token",
+                "yield return new ResultRow0(a.Name, b.Country);",
+                "var token = queryContext.CancellationToken;",
                 "token.ThrowIfCancellationRequested();",
             ],
             InnerJoinFullFileName
@@ -487,7 +490,12 @@ public sealed partial class GeneratedCodeProfiledSamplesShapeTests
         AssertContainsBeginOperator(sample, OrderBySkipTakeFullFileName, boundedList);
         AssertContainsBeginOperator(sample, OrderBySkipTakeFullFileName, materialize);
         AssertContainsInputRows(sample, OrderBySkipTakeFullFileName, materialize, "resultOrderRecords.Count");
-        AssertContainsOutputRows(sample, OrderBySkipTakeFullFileName, materialize, "__musoqFinalShapeRows.Count");
+        AssertContainsOutputRows(
+            sample,
+            OrderBySkipTakeFullFileName,
+            materialize,
+            $"{CreateScopePrefix(materialize)}OutputRows"
+        );
     }
 
     [TestMethod]

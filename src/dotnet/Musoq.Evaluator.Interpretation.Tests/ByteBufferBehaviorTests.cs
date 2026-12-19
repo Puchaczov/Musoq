@@ -25,7 +25,7 @@ public sealed class ByteBufferBehaviorTests
             $"select EnumerableToArray(SkipAndTake(Produce(f.Content), {skip}, {take})) as Bytes from #schema.first() f",
             entity
         );
-        using var result = query.Run();
+        using var result = query.RunTable();
         var bytes = result.Single().GetValue<byte[]>(0);
         CollectionAssert.AreEqual(Convert.FromHexString(expected), bytes);
         Assert.AreEqual(1, entity.Calls);
@@ -42,7 +42,7 @@ public sealed class ByteBufferBehaviorTests
             "select ReadAfter(EnumerableToArray(Produce(f.Content)), Mutate(f.Content)) as Value from #schema.first() f",
             entity
         );
-        using var result = query.Run();
+        using var result = query.RunTable();
         Assert.AreEqual((byte)1, result.Single().GetValue<byte>(0));
         CollectionAssert.AreEqual(new[] { "produce", "mutate" }, entity.Events);
         Assert.AreEqual((byte)99, entity.Content[0]);
@@ -56,7 +56,7 @@ public sealed class ByteBufferBehaviorTests
             "select Length(EnumerableToArray(Skip(Sequence(f.Content), 2))) as Value from #schema.first() f",
             entity
         );
-        using var result = query.Run();
+        using var result = query.RunTable();
         Assert.AreEqual(4, result.Single().GetValue<int?>(0));
         Assert.AreEqual(6, entity.Enumerated);
     }
@@ -69,7 +69,7 @@ public sealed class ByteBufferBehaviorTests
             "select case when f.Calls = 0 then Length(EnumerableToArray(Take(Produce(f.Content), 2))) else Length(Fail(f.Content)) end as Value from #schema.first() f",
             entity
         );
-        using var result = query.Run();
+        using var result = query.RunTable();
         Assert.AreEqual(2, result.Single().GetValue<int?>(0));
         CollectionAssert.AreEqual(new[] { "produce" }, entity.Events);
     }
@@ -81,7 +81,7 @@ public sealed class ByteBufferBehaviorTests
     {
         var entity = new BufferFlowEntity { Content = null! };
         using var query = Compile($"select {expression} as Value from #schema.first() f", entity);
-        using var result = query.Run();
+        using var result = query.RunTable();
         Assert.IsNull(result.Single().GetValue<int?>(0));
     }
 
@@ -95,7 +95,7 @@ public sealed class ByteBufferBehaviorTests
             $"select FromBytesToInt32(EnumerableToArray(Take(f.Content, 2)), {padding.ToString().ToLowerInvariant()}) as Value from #schema.first() f",
             entity
         );
-        using var result = query.Run();
+        using var result = query.RunTable();
         Assert.AreEqual(expected, result.Single().GetValue<int?>(0));
     }
 
@@ -106,12 +106,12 @@ public sealed class ByteBufferBehaviorTests
         const string sql =
             "binary Pair { First: byte, Second: byte }; with bytes as (select EnumerableToArray(Skip(Produce(f.Content), 1)) as Content from #schema.first() f) select Length(b.Content) as Size, b.Content as Bytes, p.Second as Value from bytes b cross apply Interpret<Pair>(b.Content) p";
         using var query = Compile(sql, entity);
-        using var first = query.Run();
+        using var first = query.RunTable();
         var retained = first.Single().GetValue<byte[]>(1);
         Assert.AreEqual(5, first.Single().GetValue<int?>(0));
         Assert.AreEqual((byte)3, first.Single().GetValue<byte>(2));
         entity.Content[1] = 77;
-        using var second = query.Run();
+        using var second = query.RunTable();
         var refreshed = second.Single().GetValue<byte[]>(1);
         Assert.AreEqual(2, entity.Calls);
         CollectionAssert.AreEqual(new byte[] { 2, 3, 4, 5, 6 }, retained);

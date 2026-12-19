@@ -23,7 +23,7 @@ public partial class EndToEndQueryExecutionTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("Cnt", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["NYC", 2L]);
@@ -46,7 +46,7 @@ public partial class EndToEndQueryExecutionTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["A"], ["B"], ["C"], ["D"]);
@@ -87,7 +87,7 @@ public partial class EndToEndQueryExecutionTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Name", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["A", "B"]);
@@ -110,7 +110,7 @@ public partial class EndToEndQueryExecutionTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Population % 3", typeof(decimal)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [1m], [0m], [2m]);
@@ -126,7 +126,7 @@ public partial class EndToEndQueryExecutionTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name +  -  + City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Test - NYC"]);
@@ -139,7 +139,7 @@ public partial class EndToEndQueryExecutionTests
         var sources = new Dictionary<string, IEnumerable<BasicEntity>> { { "#A", [new BasicEntity("Testing")] } };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Substring(Name, 0, 2)", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Te"]);
@@ -155,7 +155,7 @@ public partial class EndToEndQueryExecutionTests
         };
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run();
+        var table = vm.RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("-1 * Population", typeof(decimal)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [-100m]);

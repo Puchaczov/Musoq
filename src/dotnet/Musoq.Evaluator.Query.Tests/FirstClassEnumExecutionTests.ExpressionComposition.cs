@@ -11,7 +11,7 @@ public sealed partial class FirstClassEnumExecutionTests
     {
         var sql = $"with q as (select {expression} as S from #schema.first() e) select EnumName(q.S) from q";
         using var compiled = CreateAndRunVirtualMachine(sql, EnumCompositionRows());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Running"], ["Queued"], ["Queued"], [null]);
     }
@@ -21,7 +21,7 @@ public sealed partial class FirstClassEnumExecutionTests
     {
         const string sql = "select EnumName(e.OptionalStatus ?? 'Active') from #schema.first() e";
         using var compiled = CreateAndRunVirtualMachine(sql, EnumCompositionRows());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Running"], ["Queued"], ["Queued"], ["Running"]);
     }
@@ -32,7 +32,7 @@ public sealed partial class FirstClassEnumExecutionTests
         const string sql =
             "select EnumName(e.Status),IsDefined(e.Status),Count(*) from #schema.first() e group by e.Status";
         using var compiled = CreateAndRunVirtualMachine(sql, EnumCompositionRows());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Running", true, 3L], [null, false, 1L]);
     }
@@ -42,7 +42,7 @@ public sealed partial class FirstClassEnumExecutionTests
     {
         const string sql = "select EnumName((select e.Status from values {(I:1)} v)) from #schema.first() e";
         using var compiled = CreateAndRunVirtualMachine(sql, EnumCompositionRows());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Running"], ["Running"], ["Running"], [null]);
     }
@@ -54,7 +54,7 @@ public sealed partial class FirstClassEnumExecutionTests
     {
         var sql = "select EnumValue((select e.Status from #schema.first() e " + filter + ")) from values {(I:1)} v";
         using var compiled = CreateAndRunVirtualMachine(sql, EnumCompositionRows());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [hasRow ? (short?)99 : null]);
     }
@@ -67,7 +67,7 @@ public sealed partial class FirstClassEnumExecutionTests
             + "HasAllFlags(e.Access,'Read') from values {(K:20),(K:30)} v left join #schema.first() e "
             + "on v.K=EnumValue(e.Status)";
         using var compiled = CreateAndRunVirtualMachine(sql, EnumCompositionRows());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
@@ -93,7 +93,7 @@ public sealed partial class FirstClassEnumExecutionTests
             new(4, NativeJobStatus.Finished),
         ];
         using var compiled = CreateAndRunVirtualMachine(sql, rows);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             result,

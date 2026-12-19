@@ -18,7 +18,7 @@ public sealed partial class Core022GroupByAggregationTests
             LoggerResolver,
             TestCompilationOptions
         );
-        using var result = TableMaterializationTestHelper.Materialize(compiled.Run());
+        using var result = TableMaterializationTestHelper.Materialize(compiled.RunTable());
 
         TableMaterializationTestHelper.AssertColumns(result, ("Average", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(result, new object?[] { 1.5m });

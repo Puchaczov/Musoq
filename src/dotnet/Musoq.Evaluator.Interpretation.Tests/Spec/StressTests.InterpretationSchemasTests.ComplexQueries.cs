@@ -57,7 +57,7 @@ public partial class StressTestsInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(0xBEEF, table[0].ReadValue(0));
@@ -115,7 +115,7 @@ public partial class StressTestsInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Only category 1 has count > 1 (3 entries)
         Assert.AreEqual(1, table.Count);
@@ -166,7 +166,7 @@ public partial class StressTestsInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual((byte)3, table[0].ReadValue(0));
@@ -225,7 +225,7 @@ public partial class StressTestsInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Tag=0 is filtered out; Tag=2 (Value=100) comes first, then Tag=1 (Value=300)
         Assert.AreEqual(2, table.Count);
@@ -273,7 +273,7 @@ public partial class StressTestsInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(3, table.Count);
         Assert.AreEqual("ERROR", table[0].ReadValue(0));
@@ -327,7 +327,7 @@ public partial class StressTestsInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(120, table[0].ReadValue(0)); // 10+50+20+40
@@ -379,7 +379,7 @@ public partial class StressTestsInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(2, table.Count); // 100 and 75
         TableMaterializationTestHelper.AssertColumns(table, ("Value", typeof(int)));
@@ -425,7 +425,7 @@ public partial class StressTestsInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(0x1234ABCD, table[0].ReadValue(0));
@@ -470,7 +470,7 @@ public partial class StressTestsInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(42, table[0].ReadValue(0));
@@ -520,7 +520,7 @@ public partial class StressTestsInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual((short)10, table[0].ReadValue(0));
@@ -577,7 +577,7 @@ public partial class StressTestsInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual(42, table[0].ReadValue(0));
@@ -661,7 +661,7 @@ public partial class StressTestsInterpretationSchemasTests
             LoggerResolver,
             TestCompilationOptions
         );
-        var table = vm.Run(CancellationToken.None);
+        var table = vm.RunTable(CancellationToken.None);
 
         // Scores >= 80: Alice(95), Charlie(88), Dana(91) - ordered desc: 95, 91, 88
         Assert.AreEqual(3, table.Count);

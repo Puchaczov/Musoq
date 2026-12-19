@@ -17,7 +17,7 @@ public sealed class AiProposalInputExamplesTests : BasicEntityTestBase
             + "Payments as (select Amount from values { (Amount: -120d), (Amount: -50d) } supplied) "
             + "select i.VendorName, i.Total, p.Amount from Invoices i "
             + "inner join Payments p on Abs(i.Total - Abs(p.Amount)) < 0.01";
-        var table = CreateAndRunVirtualMachine(query, EmptySources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, EmptySources()).RunTable(TestContext.CancellationToken);
         _ = table.Count;
 
         TableMaterializationTestHelper.AssertColumns(
@@ -38,7 +38,7 @@ public sealed class AiProposalInputExamplesTests : BasicEntityTestBase
             + "select log.Timestamp, log.Host, log.Process, log.Message "
             + "from values { (Line: '2024-01-02T03:04:05Z host app: request timeout') } line "
             + "cross apply Parse<SyslogLine>(line.Line) log";
-        var table = CreateAndRunVirtualMachine(query, EmptySources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, EmptySources()).RunTable(TestContext.CancellationToken);
         _ = table.Count;
 
         TableMaterializationTestHelper.AssertRowsInOrder(
@@ -54,7 +54,7 @@ public sealed class AiProposalInputExamplesTests : BasicEntityTestBase
             "select m.ClassName, m.Name, m.LinesOfCode, m.CyclomaticComplexity from "
             + "values { (ClassName: 'Repository', Name: 'Load', LinesOfCode: 1, CyclomaticComplexity: 1, "
             + "Body: 'string Load(string sql) { return Execute(sql); }') } m";
-        var table = CreateAndRunVirtualMachine(query, EmptySources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, EmptySources()).RunTable(TestContext.CancellationToken);
         _ = table.Count;
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Repository", "Load", 1, 1]);

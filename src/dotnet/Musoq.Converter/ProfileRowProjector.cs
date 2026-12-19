@@ -6,16 +6,16 @@ using Musoq.Runtime.Tables;
 
 namespace Musoq.Converter;
 
-internal sealed class TableTypedRowProjector<TOut>(System.Func<Row, TOut> project)
+internal sealed class ProfileRowProjector<TOut>(System.Func<Row, TOut> project)
 {
     private readonly System.Func<Row, TOut> _project = project;
 
-    public static TableTypedRowProjector<TOut> Create(IReadOnlyList<TypedOutputColumn> columns)
+    public static ProfileRowProjector<TOut> Create(IReadOnlyList<TypedOutputColumn> columns)
     {
         var binding = TypedOutputBinder.Create(typeof(TOut), columns);
         var row = Expression.Parameter(typeof(Row), "row");
         var output = CreateOutput(binding, row);
-        return new TableTypedRowProjector<TOut>(Expression.Lambda<System.Func<Row, TOut>>(output, row).Compile());
+        return new ProfileRowProjector<TOut>(Expression.Lambda<System.Func<Row, TOut>>(output, row).Compile());
     }
 
     public TOut Project(Row row)
@@ -42,6 +42,8 @@ internal sealed class TableTypedRowProjector<TOut>(System.Func<Row, TOut> projec
 
     private static Expression ReadColumn(ParameterExpression row, TypedOutputColumn column, System.Type targetType)
     {
+        // The SQL column type is available only after binding. Close GetValue<T> once per
+        // output binding so compiled projections preserve its exact type without boxing each row.
         var accessor = typeof(Row).GetMethod(nameof(Row.GetValue))!.MakeGenericMethod(column.Type);
         var read = Expression.Call(row, accessor, Expression.Constant(column.Index));
         return column.Type == targetType ? read : Expression.Convert(read, targetType);

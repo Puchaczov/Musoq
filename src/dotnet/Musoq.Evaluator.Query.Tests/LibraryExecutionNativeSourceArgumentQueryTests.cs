@@ -27,7 +27,7 @@ public sealed class LibraryExecutionNativeSourceArgumentQueryTests : MSTestConte
             new NativeProvider(schema),
             new TestsLoggerResolver()
         );
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             table,
             ("Id", typeof(int)),
@@ -59,7 +59,7 @@ public sealed class LibraryExecutionNativeSourceArgumentQueryTests : MSTestConte
             new NativeProvider(schema),
             new TestsLoggerResolver()
         );
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Amount", typeof(decimal?)), ("Label", typeof(string)));
         var rows = table.Select(row => (row.GetValue<decimal?>(0), row.GetValue<string>(1))).ToArray();
         Assert.HasCount(1, rows);

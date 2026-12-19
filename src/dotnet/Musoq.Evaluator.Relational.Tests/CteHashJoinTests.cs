@@ -23,7 +23,7 @@ public class CteHashJoinTests : BasicEntityTestBase
             {{join}} join rs r on l.K=r.K
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         if (join == "left")
             TableMaterializationTestHelper.AssertRowsUnordered(
@@ -54,7 +54,7 @@ public class CteHashJoinTests : BasicEntityTestBase
             new Dictionary<string, IEnumerable<BasicEntity>>(),
             new CompilationOptions(useCommonSubexpressionElimination: commonSubexpressions)
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1, true], [1, true], [2, false], [null, false]);
     }
 
@@ -70,7 +70,7 @@ public class CteHashJoinTests : BasicEntityTestBase
             from values {(K:1),(K:1),(K:2),(K:null)} o {{join}} join rb r on o.K=r.K
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         switch (join)
         {
             case "semi":
@@ -108,7 +108,7 @@ public class CteHashJoinTests : BasicEntityTestBase
             from values {(K:1),(K:1),(K:2),(K:null)} o semi join rb r on o.K=r.K
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1, expected], [1, expected]);
     }
 
@@ -128,7 +128,7 @@ public class CteHashJoinTests : BasicEntityTestBase
             select m.* from m
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1, expected], [1, expected]);
     }
 
@@ -141,7 +141,7 @@ public class CteHashJoinTests : BasicEntityTestBase
             from values {(K:1),(K:1),(K:2),(K:null)} o inner join rb r on o.K=r.K
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1, true], [1, true], [1, true], [1, true]);
     }
 
@@ -212,7 +212,7 @@ public class CteHashJoinTests : BasicEntityTestBase
             new CompilationOptions(useHashJoin: true, useSortMergeJoin: false)
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count, "Should have 1 matching row (Population = 100)");
         Assert.AreEqual("A1", table[0].ReadValue(0));
@@ -274,7 +274,7 @@ public class CteHashJoinTests : BasicEntityTestBase
             new CompilationOptions(useHashJoin: true, useSortMergeJoin: false)
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count, "Should have 2 rows (all from left side)");
         Assert.AreEqual("A1", table[0].ReadValue(0));
@@ -338,7 +338,7 @@ public class CteHashJoinTests : BasicEntityTestBase
             new CompilationOptions(useHashJoin: true, useSortMergeJoin: false)
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(2, table.Count, "Should have 2 rows (all from right side)");
         Assert.AreEqual("A1", table[0].ReadValue(0));
@@ -406,7 +406,7 @@ public class CteHashJoinTests : BasicEntityTestBase
             new CompilationOptions(useHashJoin: true, useSortMergeJoin: false)
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count, "Should have 1 matching row (Population = 100)");
         Assert.AreEqual("A1", table[0].ReadValue(0));
@@ -474,7 +474,7 @@ public class CteHashJoinTests : BasicEntityTestBase
             new CompilationOptions(useHashJoin: true, useSortMergeJoin: false)
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count, "Should have 1 matching row");
         Assert.AreEqual("A1", table[0].ReadValue(0));
@@ -542,7 +542,7 @@ public class CteHashJoinTests : BasicEntityTestBase
             new CompilationOptions(useHashJoin: false, useSortMergeJoin: true)
         );
 
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         Assert.AreEqual(1, table.Count, "Should have 1 matching row (Population = 100)");
         Assert.AreEqual("A1", table[0].ReadValue(0));

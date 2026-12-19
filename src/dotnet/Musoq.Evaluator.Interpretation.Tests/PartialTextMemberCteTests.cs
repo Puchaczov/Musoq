@@ -25,7 +25,7 @@ public sealed class PartialTextMemberCteTests : BasicEntityTestBase
             """;
 
         using var query = reload ? LoadStoredQuery(sql) : CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["a"]);
     }
 

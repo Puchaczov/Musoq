@@ -47,12 +47,12 @@ internal sealed class PublicCompiledTypedQuery<TOut> : ICompiledTypedQuery<TOut>
 
     public TypedQueryDiagnostics Diagnostics => _factory.Diagnostics;
 
-    public IEnumerable<TOut> Run(CancellationToken token, params MusoqSourceRows[] sources)
+    public IQueryResult<TOut> Run(CancellationToken token, params MusoqSourceRows[] sources)
     {
         return Run(_runState.CreateOptions(token), sources);
     }
 
-    public IEnumerable<TOut> Run(TypedQueryRunOptions options, params MusoqSourceRows[] sources)
+    public IQueryResult<TOut> Run(TypedQueryRunOptions options, params MusoqSourceRows[] sources)
     {
         ArgumentNullException.ThrowIfNull(sources);
         ArgumentNullException.ThrowIfNull(options);
@@ -61,5 +61,21 @@ internal sealed class PublicCompiledTypedQuery<TOut> : ICompiledTypedQuery<TOut>
         var query = _factory.Create(provider);
 
         return query.Run(options);
+    }
+
+    public IAsyncQueryResult<TOut> RunAsync(CancellationToken token, params MusoqSourceRows[] sources)
+    {
+        return RunAsync(_runState.CreateOptions(token), sources);
+    }
+
+    public IAsyncQueryResult<TOut> RunAsync(TypedQueryRunOptions options, params MusoqSourceRows[] sources)
+    {
+        ArgumentNullException.ThrowIfNull(sources);
+        ArgumentNullException.ThrowIfNull(options);
+
+        var provider = _sourceBinding.CreateRuntimeProvider(sources);
+        var query = _factory.Create(provider);
+
+        return query.RunAsync(options);
     }
 }

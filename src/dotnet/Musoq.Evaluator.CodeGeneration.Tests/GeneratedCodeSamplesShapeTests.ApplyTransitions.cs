@@ -20,7 +20,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [TestMethod]
     public void CrossApplySample_WhenCompiledForExecution_ShouldRunExecutableQuery()
     {
-        var table = CompileSampleForExecution(CrossApplySampleFileName).Run();
+        var table = CompileSampleForExecution(CrossApplySampleFileName).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("ChildName", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table);
@@ -29,7 +29,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [TestMethod]
     public void OuterApplySample_WhenCompiledForExecution_ShouldRunExecutableQuery()
     {
-        var table = CompileSampleForExecution(OuterApplySampleFileName).Run();
+        var table = CompileSampleForExecution(OuterApplySampleFileName).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("OtherName", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table);
@@ -102,7 +102,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [TestMethod]
     public void ChainedApplyWindowSample_WhenCompiledForExecution_ShouldRunExecutableQuery()
     {
-        var table = CompileSampleForExecution(ChainedApplyWindowSampleFileName).Run();
+        var table = CompileSampleForExecution(ChainedApplyWindowSampleFileName).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -155,7 +155,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [TestMethod]
     public void ChainedApplyMixedDistinctAggregateSortSample_WhenCompiledForExecution_ShouldRunExecutableQuery()
     {
-        var table = CompileSampleForExecution(ChainedApplyMixedDistinctAggregateSortSampleFileName).Run();
+        var table = CompileSampleForExecution(ChainedApplyMixedDistinctAggregateSortSampleFileName).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -202,7 +202,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [TestMethod]
     public void ChainedApplyMixedDistinctMinMaxAggregateSortSample_WhenCompiledForExecution_ShouldRunExecutableQuery()
     {
-        var table = CompileSampleForExecution(ChainedApplyMixedDistinctMinMaxAggregateSortSampleFileName).Run();
+        var table = CompileSampleForExecution(ChainedApplyMixedDistinctMinMaxAggregateSortSampleFileName).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -250,7 +250,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [TestMethod]
     public void ChainedApplyMixedDistinctAvgAggregateSortSample_WhenCompiledForExecution_ShouldRunExecutableQuery()
     {
-        var table = CompileSampleForExecution(ChainedApplyMixedDistinctAvgAggregateSortSampleFileName).Run();
+        var table = CompileSampleForExecution(ChainedApplyMixedDistinctAvgAggregateSortSampleFileName).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -291,7 +291,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [TestMethod]
     public void ChainedApplyMixedDistinctMinMaxAggregateWindowSample_WhenCompiledForExecution_ShouldRunExecutableQuery()
     {
-        var table = CompileSampleForExecution(ChainedApplyMixedDistinctMinMaxAggregateWindowSampleFileName).Run();
+        var table = CompileSampleForExecution(ChainedApplyMixedDistinctMinMaxAggregateWindowSampleFileName).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -333,7 +333,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     [TestMethod]
     public void ChainedApplyMixedDistinctAvgAggregateWindowSample_WhenCompiledForExecution_ShouldRunExecutableQuery()
     {
-        var table = CompileSampleForExecution(ChainedApplyMixedDistinctAvgAggregateWindowSampleFileName).Run();
+        var table = CompileSampleForExecution(ChainedApplyMixedDistinctAvgAggregateWindowSampleFileName).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,

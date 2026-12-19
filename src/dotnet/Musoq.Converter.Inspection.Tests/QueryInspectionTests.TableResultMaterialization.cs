@@ -19,7 +19,7 @@ public partial class QueryInspectionTests
     private const string MaterializationQuery = "select e.Id, e.Name from #counting.entities() e where e.Id > 1";
 
     [TestMethod]
-    public void Run_WhenTableResultMaterializationIsDefault_ShouldRemainLazy()
+    public void Run_ShouldRemainLazyUntilEnumerated()
     {
         var provider = MaterializationCountingSchemaProvider.CreateDefault();
         var compiled = CompileForExecution(MaterializationQuery, provider);
@@ -31,85 +31,51 @@ public partial class QueryInspectionTests
         Assert.AreEqual(0, provider.RowsRead);
         Assert.AreEqual(0, provider.ChunksRead);
 
-        Assert.AreEqual(2, table.Count);
+        Assert.AreEqual(2, table.Count());
         Assert.AreEqual(3, provider.RowsRead);
         Assert.AreEqual(1, provider.ChunksRead);
     }
 
     [TestMethod]
-    public void Run_WhenTableResultMaterializationIsForced_ShouldMaterializeBeforeReturning()
+    public void RunTable_ShouldCollectExactlyOnceAndAllowReplay()
     {
         var provider = MaterializationCountingSchemaProvider.CreateDefault();
-        var compiled = CompileForExecution(
-            MaterializationQuery,
-            provider,
-            new CompilationOptions().WithTableResultMaterialization()
-        );
-
-        var table = compiled.Run();
-
+        using var compiled = CompileForExecution(MaterializationQuery, provider);
+        using var table = compiled.RunTable();
         Assert.AreEqual(3, provider.RowsRead);
+        var expected = new[] { "2|two", "3|three" };
+        for (var i = 0; i < 2; i++)
+            CollectionAssert.AreEqual(
+                expected,
+                table.Select(row => string.Join("|", row.ReadValue(0), row.ReadValue(1))).ToArray()
+            );
         Assert.AreEqual(1, provider.ChunksRead);
-        Assert.AreEqual(2, table.Count);
     }
 
     [TestMethod]
-    public void Run_WhenTableResultMaterializationIsForced_ShouldProduceSameRowsAsDefault()
+    public void CompileForInspection_ShouldGenerateRowEntryPointWithoutTableBridge()
     {
-        var lazyProvider = MaterializationCountingSchemaProvider.CreateDefault();
-        var materializedProvider = MaterializationCountingSchemaProvider.CreateDefault();
-        var lazy = CompileForExecution(MaterializationQuery, lazyProvider);
-        var materialized = CompileForExecution(
+        var code = Inspect(
             MaterializationQuery,
-            materializedProvider,
-            new CompilationOptions().WithTableResultMaterialization()
-        );
-
-        var lazyRows = ReadRows(lazy.Run());
-        var materializedRows = ReadRows(materialized.Run());
-
-        CollectionAssert.AreEqual(lazyRows, materializedRows);
+            MaterializationCountingSchemaProvider.CreateDefault()
+        ).GeneratedCSharpCode;
+        Assert.Contains("Stream(QueryRunContext", code);
+        Assert.DoesNotContain("DeferredTable", code);
+        Assert.DoesNotContain("__musoqMaterializedTable", code);
     }
 
     [TestMethod]
-    public void CompileForInspection_WhenTableResultMaterializationIsForced_ShouldGenerateDifferentRunMethod()
+    public void CachedCompilation_ShouldKeepExecutionAndCollectionIndependent()
     {
         var provider = MaterializationCountingSchemaProvider.CreateDefault();
-        var lazy = Inspect(MaterializationQuery, provider);
-        var materialized = Inspect(
-            MaterializationQuery,
-            provider,
-            new CompilationOptions().WithTableResultMaterialization()
-        );
-
-        Assert.IsFalse(lazy.GeneratedCSharpCode.Contains("__musoqMaterializedTable", StringComparison.Ordinal));
-        Assert.Contains("__musoqMaterializedTable", materialized.GeneratedCSharpCode);
-        Assert.Contains("__musoqMaterializedTable.Count", materialized.GeneratedCSharpCode);
-    }
-
-    [TestMethod]
-    public void CompileForExecution_WhenDefaultQueryIsCached_ShouldNotReuseLazyRunnableForForcedMaterialization()
-    {
-        var provider = MaterializationCountingSchemaProvider.CreateDefault();
-
-        var lazy = CompileForExecution(MaterializationQuery, provider);
-        _ = lazy.Run();
+        using var lazy = CompileForExecution(MaterializationQuery, provider);
+        var pending = lazy.Run();
+        using var other = CompileForExecution(MaterializationQuery, provider);
         Assert.AreEqual(0, provider.RowsRead);
-
-        var materialized = CompileForExecution(
-            MaterializationQuery,
-            provider,
-            new CompilationOptions().WithTableResultMaterialization()
-        );
-
-        _ = materialized.Run();
-
+        Assert.AreEqual(2, other.RunTable().Count);
         Assert.AreEqual(3, provider.RowsRead);
-    }
-
-    private static string[] ReadRows(Table table)
-    {
-        return table.Select(row => string.Join("|", row.ReadValue(0), row.ReadValue(1))).ToArray();
+        Assert.AreEqual(2, pending.Count());
+        Assert.AreEqual(6, provider.RowsRead);
     }
 }
 

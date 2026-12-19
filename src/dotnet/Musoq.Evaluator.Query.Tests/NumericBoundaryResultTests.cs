@@ -16,7 +16,7 @@ public sealed class NumericBoundaryResultTests : BasicEntityTestBase
         const string sql =
             "select v << 32 as I32, v << 33 as I33, l << 64 as I64, l << 65 as I65 from values {(v: 1i, l: 1l)} s";
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             table,
             ("I32", typeof(int)),
@@ -33,7 +33,7 @@ public sealed class NumericBoundaryResultTests : BasicEntityTestBase
         const string sql =
             "select u >> 32 as U32, u >> 1 as U1, l >> 64 as U64, l >> 1 as Wide, n >> 1 as Negative from values {(u: 4294967295ui, l: 18446744073709551615ul, n: -8i)} s";
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             table,
             ("U32", typeof(uint)),
@@ -59,7 +59,7 @@ public sealed class NumericBoundaryResultTests : BasicEntityTestBase
             } s order by id
             """;
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(
             table,
             ("WideLeft", typeof(ulong?)),
@@ -79,7 +79,7 @@ public sealed class NumericBoundaryResultTests : BasicEntityTestBase
             } s order by n
             """;
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         const decimal twoUnits = 0.0000000000000000000000000002m;
         TableMaterializationTestHelper.AssertColumns(table, ("Rounded", typeof(decimal)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [-twoUnits], [0m], [0m], [twoUnits]);
@@ -92,7 +92,7 @@ public sealed class NumericBoundaryResultTests : BasicEntityTestBase
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
         var error = Assert.ThrowsExactly<QueryExecutionException>(() =>
         {
-            using var table = query.Run(TestContext.CancellationToken);
+            using var table = query.RunTable(TestContext.CancellationToken);
             _ = table.Count;
         });
         Assert.AreEqual(DiagnosticCode.MQ7018_NumericOverflow, error.Envelope!.Code);

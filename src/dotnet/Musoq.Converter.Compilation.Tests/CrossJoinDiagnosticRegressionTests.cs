@@ -36,7 +36,7 @@ public sealed class CrossJoinDiagnosticRegressionTests
             FormatDiagnostics(result)
         );
 
-        using var table = result.CompiledQuery!.Run();
+        using var table = result.CompiledQuery!.RunTable();
         Assert.HasCount(2, table);
         Assert.AreEqual(1, table[0].ReadValue(0));
         Assert.AreEqual("x", table[0].ReadValue(1));
@@ -84,7 +84,7 @@ public sealed class CrossJoinDiagnosticRegressionTests
             if (result.Warnings.Any(static warning => warning.Code == DiagnosticCode.MQ5010_TautologicalCondition))
                 offendingApplies.Add($"{apply}: {FormatDiagnostics(result)}");
 
-            using var table = result.CompiledQuery!.Run();
+            using var table = result.CompiledQuery!.RunTable();
             Assert.HasCount(1, table);
             Assert.AreEqual(1, table[0].ReadValue(0));
             Assert.AreEqual("x", table[0].ReadValue(1));

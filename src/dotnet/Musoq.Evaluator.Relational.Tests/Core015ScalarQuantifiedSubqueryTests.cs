@@ -27,7 +27,7 @@ public sealed class Core015ScalarQuantifiedSubqueryTests : BasicEntityTestBase
             + "order by a.City"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)), ("MatchCity", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(
@@ -51,7 +51,7 @@ public sealed class Core015ScalarQuantifiedSubqueryTests : BasicEntityTestBase
             + "from #A.Entities() a"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("TopValue", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -69,7 +69,7 @@ public sealed class Core015ScalarQuantifiedSubqueryTests : BasicEntityTestBase
             "select (select Value from values { ( Value: 1 ), ( Value: 2 ) } valuesSource) as Value from #A.Entities() a";
         using var compiled = CreateAndRunVirtualMachine(query, CreateSources());
         var exception = Assert.Throws<QueryExecutionException>(() =>
-            _ = compiled.Run(TestContext.CancellationToken).Count
+            _ = compiled.RunTable(TestContext.CancellationToken).Count
         );
         AssertRuntimeError(exception, DiagnosticCode.MQ7016_ScalarSubqueryCardinalityViolation);
         Assert.AreEqual(DiagnosticSourceKind.Runtime, exception.Envelope!.SourceKind);
@@ -86,7 +86,7 @@ public sealed class Core015ScalarQuantifiedSubqueryTests : BasicEntityTestBase
             "select (select b.City from #B.Entities() b where b.Country = 'POLAND') as City from #A.Entities() a";
         using var compiled = CreateAndRunVirtualMachine(query, CreateSources());
         var exception = Assert.Throws<QueryExecutionException>(() =>
-            _ = compiled.Run(TestContext.CancellationToken).Count
+            _ = compiled.RunTable(TestContext.CancellationToken).Count
         );
         AssertRuntimeError(exception, DiagnosticCode.MQ7016_ScalarSubqueryCardinalityViolation);
         Assert.AreEqual(DiagnosticSourceKind.Runtime, exception.Envelope!.SourceKind);
@@ -158,7 +158,7 @@ public sealed class Core015ScalarQuantifiedSubqueryTests : BasicEntityTestBase
         var query =
             $"select a.City from #A.Entities() a where a.City = {quantifier} (select b.City from #B.Entities() b where b.City = 'WARSAW' union (City) select c.City from #C.Entities() c where c.City = 'PARIS') order by a.City";
 
-        var table = CreateAndRunVirtualMachine(query, CreateSources()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateSources()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("City", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["PARIS"], ["WARSAW"]);
@@ -170,7 +170,7 @@ public sealed class Core015ScalarQuantifiedSubqueryTests : BasicEntityTestBase
         const string query =
             "select a.City from #A.Entities() a where a.Population > any (select b.Population from #B.Entities() b union (Population) select c.Population from #C.Entities() c) order by a.City";
         using var compiled = CreateAndRunVirtualMachine(query, CreateSources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["BERLIN"], ["PARIS"], ["WARSAW"]);
     }
 
@@ -181,7 +181,7 @@ public sealed class Core015ScalarQuantifiedSubqueryTests : BasicEntityTestBase
             "select a.City, (select b.City from #B.Entities() b where b.Country = a.Country union (City) select c.City from #C.Entities() c where c.City = a.City) as MatchCity from #A.Entities() a";
         using var compiled = CreateAndRunVirtualMachine(query, CreateSources());
         var exception = Assert.Throws<QueryExecutionException>(() =>
-            _ = compiled.Run(TestContext.CancellationToken).Count
+            _ = compiled.RunTable(TestContext.CancellationToken).Count
         );
         AssertRuntimeError(exception, DiagnosticCode.MQ7016_ScalarSubqueryCardinalityViolation);
     }
@@ -192,7 +192,7 @@ public sealed class Core015ScalarQuantifiedSubqueryTests : BasicEntityTestBase
         const string query =
             "select a.Id, a.Id > any (select b.Id from #B.Entities() b where b.Id = a.Id) as HasGreater from #A.Entities() a";
         using var compiled = CreateAndRunVirtualMachine(query, CreateSources());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertColumns(table, ("Id", typeof(int)), ("HasGreater", typeof(bool?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [0, false], [0, false], [0, false]);
     }

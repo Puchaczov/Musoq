@@ -16,7 +16,7 @@ public partial class QueryInspectionTests
     public void OutputLabels_ShouldRespectBoundNamesAndExplicitAliases(string query, string expectedLabel)
     {
         using var compiled = CompileForExecution(query);
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         Assert.AreEqual(expectedLabel, Inspect(query).LogicalPlan.OutputSchema.Columns.Single().Name);
         Assert.AreEqual(expectedLabel, result.Columns.Single().ColumnName);
@@ -32,7 +32,7 @@ public partial class QueryInspectionTests
     public void DuplicateOutputLabels_ShouldPreserveDifferentTypesAndPositions(string query)
     {
         using var compiled = CompileForExecution(query);
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
         var columns = result.Columns.ToArray();
 
         CollectionAssert.AreEqual(new[] { "Id", "Id" }, columns.Select(column => column.ColumnName).ToArray());
@@ -62,7 +62,7 @@ public partial class QueryInspectionTests
     public void DuplicateOutputLabels_OrderByRightSource_ShouldUseRightColumn(string query)
     {
         using var compiled = CompileForExecution(query);
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         Assert.AreEqual(7, result[0].ReadValue(0));
         Assert.AreEqual("a", result[0].ReadValue(1));
@@ -76,7 +76,7 @@ public partial class QueryInspectionTests
         const string query =
             "select l.Id from values { (Id: 2), (Id: 1) } l cross join values { (Id: 2), (Id: 1) } r order by r.Id, l.Id";
         using var compiled = CompileForExecution(query);
-        using var result = compiled.Run();
+        using var result = compiled.RunTable();
 
         CollectionAssert.AreEqual(new object[] { 1, 2, 1, 2 }, result.Rows.Select(row => row.ReadValue(0)).ToArray());
     }

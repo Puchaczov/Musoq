@@ -23,7 +23,7 @@ public sealed class ScalarCardinalityRuntimeDiagnosticTests : BasicEntityTestBas
     public void ScalarCardinality_ShouldCountRowsAfterResultShaping(string scalar, object? expected)
     {
         using var compiled = CompileScalar(scalar);
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         Assert.AreEqual(1, result.Count);
         Assert.AreEqual(expected, result[0].ReadValues()[0]);
     }
@@ -36,7 +36,7 @@ public sealed class ScalarCardinalityRuntimeDiagnosticTests : BasicEntityTestBas
     {
         using var compiled = CompileScalar(scalar);
         AssertCardinality(
-            Assert.Throws<QueryExecutionException>(() => _ = compiled.Run(TestContext.CancellationToken).Count)
+            Assert.Throws<QueryExecutionException>(() => _ = compiled.RunTable(TestContext.CancellationToken).Count)
         );
     }
 
@@ -59,7 +59,7 @@ public sealed class ScalarCardinalityRuntimeDiagnosticTests : BasicEntityTestBas
             }
         );
         AssertCardinality(
-            Assert.Throws<QueryExecutionException>(() => _ = compiled.Run(TestContext.CancellationToken).Count)
+            Assert.Throws<QueryExecutionException>(() => _ = compiled.RunTable(TestContext.CancellationToken).Count)
         );
     }
 
@@ -69,7 +69,7 @@ public sealed class ScalarCardinalityRuntimeDiagnosticTests : BasicEntityTestBas
         using var compiled = CompileScalar("select Value from values { (Value: 1), (Value: 1) } s");
         var failure = await Assert.ThrowsAsync<QueryExecutionException>(async () =>
         {
-            using var result = await compiled.RunAsync(TestContext.CancellationToken);
+            using var result = await compiled.RunAsync(TestContext.CancellationToken).ToTestTableAsync();
             _ = result.Count;
         });
         AssertCardinality(failure);

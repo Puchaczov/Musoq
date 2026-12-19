@@ -14,7 +14,7 @@ public partial class DistinctComprehensiveTests
     {
         var sql = $"select {modifier}Count(*) as N from values {{ (K:1) }} s{filter}";
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [expected]);
     }
 }

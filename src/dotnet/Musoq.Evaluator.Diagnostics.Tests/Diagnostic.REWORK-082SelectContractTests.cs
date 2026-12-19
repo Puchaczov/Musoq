@@ -20,7 +20,7 @@ public sealed class DiagnosticRework082SelectContractTests : BasicEntityTestBase
             + "from #A.Entities() a";
 
         var table = CreateAndRunVirtualMachine(query, CreateSingleSource(new BasicEntity("Ada") { Population = 9m }))
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -44,7 +44,7 @@ public sealed class DiagnosticRework082SelectContractTests : BasicEntityTestBase
                 query,
                 CreateSingleSource(new BasicEntity("Ada") { City = "Warsaw", Country = "PL" })
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         CollectionAssert.AreEqual(
             new[] { "ExplicitName", "ImplicitName", "Country Label", "1" },
@@ -67,7 +67,7 @@ public sealed class DiagnosticRework082SelectContractTests : BasicEntityTestBase
                     new BasicEntity("middle") { Population = 100m }
                 )
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertRowsInOrder(table, [101m, "middle"], [201m, "high"]);
     }
@@ -87,7 +87,7 @@ public sealed class DiagnosticRework082SelectContractTests : BasicEntityTestBase
                     new BasicEntity("three") { City = "Rome" }
                 )
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(table, ("GroupCity", typeof(string)), ("RowCount", typeof(long)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Oslo", 2L]);
@@ -106,7 +106,7 @@ public sealed class DiagnosticRework082SelectContractTests : BasicEntityTestBase
                     new BasicEntity("third") { City = "Warsaw", Country = "FR" }
                 )
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["PL", "Warsaw"], ["FR", "Warsaw"]);
     }
@@ -126,7 +126,7 @@ public sealed class DiagnosticRework082SelectContractTests : BasicEntityTestBase
                     new BasicEntity("two") { City = "Warsaw", Country = "PL" }
                 )
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(table, ("a.City", typeof(string)), ("Country", typeof(string)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Berlin", "DE"], ["Warsaw", "PL"]);
@@ -148,7 +148,7 @@ public sealed class DiagnosticRework082SelectContractTests : BasicEntityTestBase
                     }
                 )
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         CollectionAssert.AreEqual(
             new[] { "Name", "City", "Country", "Population", "Money", "Month", "Time", "Id", "NullableValue", "Name2" },
@@ -169,7 +169,7 @@ public sealed class DiagnosticRework082SelectContractTests : BasicEntityTestBase
             ["#B"] = [new BasicEntity("right") { Id = 7, City = "Warsaw" }],
         };
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TokenSource.Token);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TokenSource.Token);
         var primitiveColumns = new[]
         {
             "Name",
@@ -198,7 +198,7 @@ public sealed class DiagnosticRework082SelectContractTests : BasicEntityTestBase
                 query,
                 CreateSingleSource(new BasicEntity("Ada") { City = "Warsaw", Country = "PL" })
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         CollectionAssert.AreEqual(
             new[] { "Name", "City", "Country", "Population", "Money", "Month", "Time", "Id", "NullableValue" },
@@ -221,7 +221,7 @@ public sealed class DiagnosticRework082SelectContractTests : BasicEntityTestBase
                     new BasicEntity("four") { City = "Berlin", Country = "POLAND" }
                 )
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertRowsInOrder(
             table,
@@ -248,7 +248,7 @@ public sealed class DiagnosticRework082SelectContractTests : BasicEntityTestBase
                     new BasicEntity("filtered") { Country = "Austria", Population = 0m }
                 )
             )
-            .Run(TokenSource.Token);
+            .RunTable(TokenSource.Token);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Country", typeof(string)), ("Ordinal", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Norway", 2], ["Poland", 3]);

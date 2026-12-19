@@ -28,7 +28,7 @@ public sealed class InterpretationApplyCardinalityTests : BasicEntityTestBase
             _ => $"unpivot {source} on Label in (r.V) using Value keep s.K, b.K as M, r.Ordinal as O",
         };
         using var query = CreateAndRunVirtualMachine(schema + statement, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
@@ -60,7 +60,7 @@ public sealed class InterpretationApplyCardinalityTests : BasicEntityTestBase
                 on Label in (a.V) using Value keep s.K, r.Ordinal as R, a.Ordinal as A
                 """;
         using var query = CreateAndRunVirtualMachine(schema + statement, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
@@ -85,7 +85,7 @@ public sealed class InterpretationApplyCardinalityTests : BasicEntityTestBase
     public void UnpivotOverOuterApplyShouldKeepOrdinality(string statement)
     {
         using var query = CreateAndRunVirtualMachine("text Rec { V: chars[1] }; " + statement, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
@@ -107,7 +107,7 @@ public sealed class InterpretationApplyCardinalityTests : BasicEntityTestBase
     public void UnpivotOverTolerantOuterApplyShouldKeepDuplicateNullExtendedRows(string statement)
     {
         using var query = CreateAndRunVirtualMachine("text Rec { V: chars[1] }; " + statement, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1, "V", "x"], [2, "V", null], [2, "V", null]);
     }
@@ -144,7 +144,7 @@ public sealed class InterpretationApplyCardinalityTests : BasicEntityTestBase
             """;
 
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         object?[][] expected =
             apply == "outer"
                 ?

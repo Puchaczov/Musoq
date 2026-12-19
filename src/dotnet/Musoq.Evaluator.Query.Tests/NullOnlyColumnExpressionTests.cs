@@ -14,7 +14,7 @@ public sealed class NullOnlyColumnExpressionTests : BasicEntityTestBase
     {
         var sql = $$"""select {{expression}} as M from values {(K:1),(K:1),(K:2)} v""";
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [false], [false], [true]);
     }
 
@@ -30,7 +30,7 @@ public sealed class NullOnlyColumnExpressionTests : BasicEntityTestBase
             from values {(K:1,N:null),(K:1,N:null),(K:2,N:null)} v
             """;
         using var query = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = query.Run(TestContext.CancellationToken);
+        using var table = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
             new object?[] { null },
@@ -45,7 +45,7 @@ public sealed class NullOnlyColumnExpressionTests : BasicEntityTestBase
     public void StarProjection_ShouldKeepNullOnlyScalarColumns(string sql)
     {
         using var compiled = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [1, null], [1, null]);
     }
@@ -64,7 +64,7 @@ public sealed class NullOnlyColumnExpressionTests : BasicEntityTestBase
     {
         var sql = $$"""select {{expression}} as M from values { (N:null),(N:null) } v""";
         using var compiled = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [expected], [expected]);
     }
@@ -82,7 +82,7 @@ public sealed class NullOnlyColumnExpressionTests : BasicEntityTestBase
             select {{expression}} as M from q v
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(table, [expected], [expected]);
     }

@@ -16,7 +16,7 @@ public class AggregateIdentityTests : BasicEntityTestBase
     public void AggregateIdentityShouldDistinguishDictionaryKeyValues(string sql)
     {
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource(new BasicEntity("Ada")));
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(result, [0L, 1L]);
     }
 
@@ -26,7 +26,7 @@ public class AggregateIdentityTests : BasicEntityTestBase
     public void AggregateIdentityShouldDistinguishNumericIndexes(string sql)
     {
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource(new BasicEntity("Ada")));
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(result, [0, 2]);
     }
 
@@ -41,7 +41,7 @@ public class AggregateIdentityTests : BasicEntityTestBase
             from values {(K:1),(K:1),(K:null)} l cross join values {(K:1),(K:null)} r
             """;
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [leftCount, 3L]);
     }
 
@@ -63,7 +63,7 @@ public class AggregateIdentityTests : BasicEntityTestBase
             CreateSingleSource(),
             new CompilationOptions(useCommonSubexpressionElimination: reuse)
         );
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
         TableMaterializationTestHelper.AssertRowsUnordered(table, [2L, 3L]);
     }
 
@@ -74,7 +74,7 @@ public class AggregateIdentityTests : BasicEntityTestBase
             "select Count(*) filter (where s.K/2i=1) as L,Count(*) filter (where s.K/2d=1) as R"
             + " from values { (K:3) } s";
         using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = query.Run(TestContext.CancellationToken);
+        using var result = query.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [1L, 0L]);
     }
@@ -87,7 +87,7 @@ public class AggregateIdentityTests : BasicEntityTestBase
     public void AggregateFilters_PreserveTheCaseOfTextLiterals(string sql)
     {
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [1L, 0L]);
     }
@@ -97,7 +97,7 @@ public class AggregateIdentityTests : BasicEntityTestBase
     {
         const string sql = "select Max('a') as L,Max('A') as U from values { (C:'a') } s";
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, ["a", "A"]);
     }
@@ -112,7 +112,7 @@ public class AggregateIdentityTests : BasicEntityTestBase
             + "from #A.Entities()"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreatePopulationSources()).Run();
+        var table = CreateAndRunVirtualMachine(query, CreatePopulationSources()).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Over100", typeof(long)), ("Over200", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [2L, 1L]);
@@ -128,7 +128,7 @@ public class AggregateIdentityTests : BasicEntityTestBase
             + "from #A.Entities()"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateDottedLiteralSources()).Run();
+        var table = CreateAndRunVirtualMachine(query, CreateDottedLiteralSources()).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Dotted", typeof(long)), ("Plain", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [2L, 1L]);
@@ -145,7 +145,7 @@ public class AggregateIdentityTests : BasicEntityTestBase
             + "from #A.Entities()"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateDistinctSources()).Run();
+        var table = CreateAndRunVirtualMachine(query, CreateDistinctSources()).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -164,7 +164,7 @@ public class AggregateIdentityTests : BasicEntityTestBase
     {
         var sql = $"select {expression} as B from values {{ (K: 1) }} v group by K";
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(result, [expected]);
     }
@@ -176,7 +176,7 @@ public class AggregateIdentityTests : BasicEntityTestBase
     {
         var sql = $"select K from values {{ (K:1),(K:2),(K:2) }} v group by K order by {order} desc";
         using var compiled = CreateAndRunVirtualMachine(sql, CreateSingleSource());
-        using var table = compiled.Run(TestContext.CancellationToken);
+        using var table = compiled.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("K", typeof(int)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, [2], [1]);
@@ -192,7 +192,7 @@ public class AggregateIdentityTests : BasicEntityTestBase
             + "order by Sum(a.Population) desc"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateGroupedSources()).Run();
+        var table = CreateAndRunVirtualMachine(query, CreateGroupedSources()).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Country", typeof(string)), ("Total", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Germany", 400m], ["Poland", 300m]);
@@ -208,7 +208,7 @@ public class AggregateIdentityTests : BasicEntityTestBase
             + "order by Sum(Population) desc"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateGroupedSources()).Run();
+        var table = CreateAndRunVirtualMachine(query, CreateGroupedSources()).RunTable();
 
         TableMaterializationTestHelper.AssertColumns(table, ("Country", typeof(string)), ("Total", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsInOrder(table, ["Germany", 400m], ["Poland", 300m]);

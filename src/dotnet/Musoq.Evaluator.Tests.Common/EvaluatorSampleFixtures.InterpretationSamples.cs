@@ -270,9 +270,9 @@ internal static partial class EvaluatorSampleFixtures
     {
         return Interpretation(name, query, InterpretationSchemaProviderFactory.CreateBinary) with
         {
-            CompilationOptions = new CompilationOptions(usePrimitiveTypeValidation: false)
-                .WithTableResultMaterialization()
-                .WithStabilityAwareScalarReuse(),
+            CompilationOptions = new CompilationOptions(
+                usePrimitiveTypeValidation: false
+            ).WithStabilityAwareScalarReuse(),
         };
     }
 

@@ -32,8 +32,8 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             }
         )
         {
-            Assert.Contains("var __musoqMaterializedTable = QueryRows.DeferredTable", sample);
-            Assert.Contains("_ = __musoqMaterializedTable.Count;", sample);
+            Assert.Contains("IEnumerable<IReadOnlyRow> Stream(QueryRunContext", sample);
+            Assert.DoesNotContain("QueryRows.DeferredTable", sample);
         }
 
         Assert.Contains("SELECT Value * 2, Name", cseNoDuplicate);
@@ -85,8 +85,8 @@ public sealed partial class GeneratedCodeSamplesShapeTests
 
         foreach (var sample in BenchmarkInterpretationMaterializedSampleFileNames.Select(fileName => samples[fileName]))
         {
-            Assert.Contains("var __musoqMaterializedTable = QueryRows.DeferredTable", sample);
-            Assert.Contains("_ = __musoqMaterializedTable.Count;", sample);
+            Assert.Contains("IEnumerable<IReadOnlyRow> Stream(QueryRunContext", sample);
+            Assert.DoesNotContain("QueryRows.DeferredTable", sample);
             Assert.Contains("CreateShapeRows [result: ResultRow0 from ResultRow0]", sample);
             Assert.Contains("InterpretSource [", sample);
             Assert.Contains("ScalarForEach [", sample);
@@ -94,7 +94,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             Assert.IsFalse(
                 sample.Contains("EvaluationHelper.ConvertEnumerableOutputToChunks", StringComparison.Ordinal)
             );
-            Assert.Contains("ReturnDeferredTable [result: ResultRow0 <- ResultRow0]", sample);
+            Assert.Contains("ReturnRows [result: ResultRow0 <- ResultRow0]", sample);
         }
 
         Assert.Contains("binary SimpleHeader", multipleFiles);

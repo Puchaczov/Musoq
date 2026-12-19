@@ -46,7 +46,7 @@ public abstract class CsvExampleTestBase
         CancellationToken cancellationToken = default
     )
     {
-        return Compile(query, provider, options).Run(cancellationToken);
+        return Compile(query, provider, options).RunTable(cancellationToken);
     }
 
     protected static BuildResult CompileWithDiagnostics(

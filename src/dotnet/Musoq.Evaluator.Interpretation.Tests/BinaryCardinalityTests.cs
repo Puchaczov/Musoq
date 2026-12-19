@@ -31,7 +31,7 @@ public sealed class BinaryCardinalityTests
             new TestsLoggerResolver(),
             options
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         CollectionAssert.AreEquivalent(new byte[] { 1, 3, 3, 3 }, table.Select(row => row.GetValue<byte>(0)).ToArray());
         var inspection = InstanceCreator.CompileForInspection(
             sql,
@@ -60,7 +60,7 @@ public sealed class BinaryCardinalityTests
             new TestsLoggerResolver(),
             options
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         CollectionAssert.AreEqual(new byte[] { 7, 7 }, table.Select(row => row.GetValue<byte>(0)).ToArray());
         var inspection = InstanceCreator.CompileForInspection(
             sql,
@@ -86,7 +86,7 @@ public sealed class BinaryCardinalityTests
             new TestsLoggerResolver(),
             new CompilationOptions(usePrimitiveTypeValidation: false)
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         CollectionAssert.AreEquivalent(new byte[] { 9, 7, 9 }, table.Select(row => row.GetValue<byte>(0)).ToArray());
     }
 
@@ -104,7 +104,7 @@ public sealed class BinaryCardinalityTests
             new TestsLoggerResolver(),
             new CompilationOptions(usePrimitiveTypeValidation: false)
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         Assert.AreEqual(2, table.Count());
         foreach (var row in table)
             CollectionAssert.AreEqual(new byte[] { 9, 7 }, row.GetValue<byte[]>(0));
@@ -127,7 +127,7 @@ public sealed class BinaryCardinalityTests
             new TestsLoggerResolver(),
             new CompilationOptions(usePrimitiveTypeValidation: false)
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         Assert.AreEqual((byte)1, table.Single().GetValue<byte>(0));
     }
 
@@ -145,7 +145,7 @@ public sealed class BinaryCardinalityTests
             new TestsLoggerResolver(),
             new CompilationOptions(usePrimitiveTypeValidation: false)
         );
-        using var table = query.Run();
+        using var table = query.RunTable();
         Assert.AreEqual((byte)0, table.Single().GetValue<byte>(0));
     }
 }

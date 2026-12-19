@@ -49,7 +49,7 @@ public partial class CteTests
         );
         var sources = new Dictionary<string, IEnumerable<BasicEntity>>();
         using var compiled = CreateAndRunVirtualMachine(query, sources);
-        using var result = TableMaterializationTestHelper.Materialize(compiled.Run());
+        using var result = TableMaterializationTestHelper.Materialize(compiled.RunTable());
 
         TableMaterializationTestHelper.AssertColumns(
             result,

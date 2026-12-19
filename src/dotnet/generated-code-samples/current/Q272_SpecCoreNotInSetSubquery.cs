@@ -185,7 +185,7 @@ ExecutionPlan [compiled]
     PhaseBoundary [Select]
     ForEach [finalGroup in groupsToFinalize]
       AppendShape [result <- ResultRow0(NotMemberCount: a.Count(a.City))]
-    ReturnDeferredTable [result: ResultRow0 <- ResultRow0]
+    ReturnRows [result: ResultRow0 <- ResultRow0]
 */
 
 // === Generated C# ===
@@ -206,7 +206,7 @@ namespace GeneratedSample_Q272_SpecCoreNotInSetSubquery
     using Musoq.Schema.DataSources;
     using System.Linq;
 
-    public sealed class CompiledQuery : BaseOperations, ITableRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable
+    public sealed class CompiledQuery : BaseOperations, IRowRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable
     {
         private static readonly Column[] __columns_compiled_cte0_1 = new Column[]
         {
@@ -238,6 +238,7 @@ namespace GeneratedSample_Q272_SpecCoreNotInSetSubquery
         public IReadOnlyList<ScriptParameterContract> ParameterContracts { get; } = Array.Empty<ScriptParameterContract>();
         public IReadOnlyList<ScriptParameterDefinition> ParameterDefinitions { get; } = Array.Empty<ScriptParameterDefinition>();
         public ISchemaProvider Provider { get; set; }
+        public ResultColumns ResultColumns { get; } = new ResultColumns(__columns_compiled_result_6);
         public IReadOnlyDictionary<string, SourceExecutionPlan> SourceExecutionPlans { get; set; }
         public IReadOnlyDictionary<string, IReadOnlyList<SourceRuntimeSettingDescription>> SourceRuntimeSettingDescriptionsBySourceContextId { get; set; }
         public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> SourceRuntimeSettingsBySourceContextId { get; set; }
@@ -246,30 +247,31 @@ namespace GeneratedSample_Q272_SpecCoreNotInSetSubquery
         public event DataSourceEventHandler DataSourceProgress;
         public event QueryPhaseEventHandler PhaseChanged;
         public event QueryProgressEventHandler QueryProgress;
-        public Table Run(CancellationToken token)
+        public IEnumerable<IReadOnlyRow> Stream(QueryRunContext queryContext)
         {
-            return QueryRows.DeferredTable<ResultRow0>("result", __columns_compiled_result_6, (queryToken) => ComputeRows_compiled_0(Provider, SourceRuntimeSettingsBySourceContextId, SourceExecutionPlans, Logger, queryToken), token);
+            return ComputeRows_compiled_0(queryContext.Provider!, queryContext.SourceRuntimeSettingsBySourceContextId, queryContext.SourceExecutionPlans, queryContext.Logger!, queryContext);
         }
 
-        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, CancellationToken token)
+        private IEnumerable<ResultRow0> ComputeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
         {
-            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token))
+            foreach (var __musoqShapeRow in ComputeShapeRows_compiled_0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, queryContext))
             {
                 yield return __musoqShapeRow;
             }
         }
 
-        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, CancellationToken token)
+        private IEnumerable<ResultRow0> ComputeShapeRows_compiled_0(ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, ILogger logger, QueryRunContext queryContext)
         {
-            QueryProgressEventHandler OnQueryProgress = QueryProgress;
-            var __musoqProgressContext = OnQueryProgress == null ? null : new QueryRunContext(token, queryProgress: OnQueryProgress, sender: this, queryId: "compiled");
-            Action<string, QueryPhase> OnPhaseChanged = this.OnPhaseChanged;
+            var token = queryContext.CancellationToken;
+            var __musoqProgressContext = queryContext.QueryProgress == null ? null : queryContext;
+            Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
+            DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
+            QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
                 var _cteRowResults = new CteRowResults();
-                var __musoqExecutionState = ExecutionState.Capture(TypedParameters);
+                var __musoqExecutionState = ExecutionState.Capture(queryContext.TypedParameters);
                 ScriptParameterBinder.ValidateNoUnknownParameters(__musoqExecutionState, Array.Empty<string>());
-                var __musoqFinalShapeRows = new List<ResultRow0>();
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 _cteRowResults.Slot0 = BuildCte0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, _cteRowResults);
                 List<Cte1Row0> __parallelCteLevel1Task0Result = null;
@@ -285,25 +287,23 @@ namespace GeneratedSample_Q272_SpecCoreNotInSetSubquery
                 var __join_0_a__sq_1Table_aSchema = provider.GetSchema("#A");
                 var join_0_a__sq_1Table_aRowsSource = SourceInvocation<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>.Open(__join_0_a__sq_1Table_aSchema, "entities", new SourceExecutionContext("a:1", sourceExecutionPlans["a:1"], token, __schemaColumns_compiled_b_0, sourceRuntimeSettingsBySourceContextId["a:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["a:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
                 var join_0_a__sq_1Table_aRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>(join_0_a__sq_1Table_aRowsSource.Chunks, __musoqProgressContext, "a:1") : join_0_a__sq_1Table_aRowsSource.Chunks;
-                var join_0_a__sq_1Table = new Table("join_0_a__sq_1Table", __columns_compiled_join_0_a__sq_1Table_4);
+                var join_0_a__sq_1Table = new List<Row>();
                 var join_0_a__sq_1Table_sq_1Keys = new HashSet<string>(_cteRowResults.Slot0.Count);
                 OnPhaseChanged("compiled", QueryPhase.Where);
                 BuildJoin0ASq1TableSq1Keys(_cteRowResults.Slot0, join_0_a__sq_1Table_sq_1Keys, token);
                 AppendLeftJoinRows(join_0_a__sq_1Table_aRows, join_0_a__sq_1Table_sq_1Keys, join_0_a__sq_1Table, token);
-                var join_0_a__sq_1__sq_2Table = new Table("join_0_a__sq_1__sq_2Table", __columns_compiled_join_0_a__sq_1Table_4);
-                join_0_a__sq_1__sq_2Table.EnsureCapacity(join_0_a__sq_1Table.Count);
+                var join_0_a__sq_1__sq_2Table = new List<Row>(join_0_a__sq_1Table.Count);
                 var join_0_a__sq_1__sq_2Table_sq_2Keys = new HashSet<int>(_cteRowResults.Slot1.Count);
                 BuildJoin0ASq1Sq2TableSq2Keys(_cteRowResults.Slot1, join_0_a__sq_1__sq_2Table_sq_2Keys, token);
-                AppendLeftJoinRows1(join_0_a__sq_1Table.Rows, join_0_a__sq_1__sq_2Table_sq_2Keys, join_0_a__sq_1__sq_2Table, token);
-                var join_0_a__sq_1__sq_2__sq_3Table = new Table("join_0_a__sq_1__sq_2__sq_3Table", __columns_compiled_join_0_a__sq_1__sq_2__sq_3Table_5);
-                join_0_a__sq_1__sq_2__sq_3Table.EnsureCapacity(join_0_a__sq_1__sq_2Table.Count);
+                AppendLeftJoinRows1(join_0_a__sq_1Table, join_0_a__sq_1__sq_2Table_sq_2Keys, join_0_a__sq_1__sq_2Table, token);
+                var join_0_a__sq_1__sq_2__sq_3Table = new List<Row>(join_0_a__sq_1__sq_2Table.Count);
                 var join_0_a__sq_1__sq_2__sq_3Table_sq_3Keys = new HashSet<int?>(_cteRowResults.Slot2.Count);
                 BuildJoin0ASq1Sq2Sq3TableSq3Keys(_cteRowResults.Slot2, join_0_a__sq_1__sq_2__sq_3Table_sq_3Keys, token);
-                AppendLeftJoinRows2(join_0_a__sq_1__sq_2Table.Rows, join_0_a__sq_1__sq_2__sq_3Table_sq_3Keys, join_0_a__sq_1__sq_2__sq_3Table, token);
+                AppendLeftJoinRows2(join_0_a__sq_1__sq_2Table, join_0_a__sq_1__sq_2__sq_3Table_sq_3Keys, join_0_a__sq_1__sq_2__sq_3Table, token);
                 var groupsToFinalize = new List<ResultAggregateGroup>();
                 ResultAggregateGroup group = new ResultAggregateGroup();
                 groupsToFinalize.Add(group);
-                foreach (join_0_a__sq_1__sq_2__sq_3Row0 join_0_a__sq_1__sq_2__sq_3 in join_0_a__sq_1__sq_2__sq_3Table.Rows)
+                foreach (join_0_a__sq_1__sq_2__sq_3Row0 join_0_a__sq_1__sq_2__sq_3 in join_0_a__sq_1__sq_2__sq_3Table)
                 {
                     token.ThrowIfCancellationRequested();
                     string a_City = join_0_a__sq_1__sq_2__sq_3.a_City;
@@ -322,15 +322,12 @@ namespace GeneratedSample_Q272_SpecCoreNotInSetSubquery
                     }
                 }
 
-                __musoqFinalShapeRows.EnsureCapacity(groupsToFinalize.Count);
                 OnPhaseChanged("compiled", QueryPhase.Select);
                 foreach (var finalGroup in groupsToFinalize)
                 {
                     token.ThrowIfCancellationRequested();
-                    __musoqFinalShapeRows.Add(new ResultRow0(finalGroup.__agg0.Count));
+                    yield return new ResultRow0(finalGroup.__agg0.Count);
                 }
-
-                return __musoqFinalShapeRows;
             }
             finally
             {
@@ -358,7 +355,7 @@ namespace GeneratedSample_Q272_SpecCoreNotInSetSubquery
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private static void AppendLeftJoinRows(IEnumerable<IReadOnlyList<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>> rows, HashSet<string> join_0_a__sq_1Table_sq_1Keys, Musoq.Runtime.Tables.Table join_0_a__sq_1Table, CancellationToken token)
+        private static void AppendLeftJoinRows(IEnumerable<IReadOnlyList<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>> rows, HashSet<string> join_0_a__sq_1Table_sq_1Keys, List<Musoq.Runtime.Tables.Row> join_0_a__sq_1Table, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
             foreach (var aChunk in rows)
@@ -385,7 +382,7 @@ namespace GeneratedSample_Q272_SpecCoreNotInSetSubquery
 
                             if (!join_0_a__sq_1Table_sq_1KeysHasMatch)
                             {
-                                join_0_a__sq_1Table.AddDirect(new join_0_a__sq_1Row0(a.City));
+                                join_0_a__sq_1Table.Add(new join_0_a__sq_1Row0(a.City));
                             }
                         }
 
@@ -412,7 +409,7 @@ namespace GeneratedSample_Q272_SpecCoreNotInSetSubquery
 
                             if (!join_0_a__sq_1Table_sq_1KeysHasMatch)
                             {
-                                join_0_a__sq_1Table.AddDirect(new join_0_a__sq_1Row0(a.City));
+                                join_0_a__sq_1Table.Add(new join_0_a__sq_1Row0(a.City));
                             }
                         }
 
@@ -437,14 +434,14 @@ namespace GeneratedSample_Q272_SpecCoreNotInSetSubquery
 
                     if (!join_0_a__sq_1Table_sq_1KeysHasMatch)
                     {
-                        join_0_a__sq_1Table.AddDirect(new join_0_a__sq_1Row0(a.City));
+                        join_0_a__sq_1Table.Add(new join_0_a__sq_1Row0(a.City));
                     }
                 }
             }
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private static void AppendLeftJoinRows1(IEnumerable<Musoq.Runtime.Tables.Row> rows, HashSet<int> join_0_a__sq_1__sq_2Table_sq_2Keys, Musoq.Runtime.Tables.Table join_0_a__sq_1__sq_2Table, CancellationToken token)
+        private static void AppendLeftJoinRows1(IEnumerable<Musoq.Runtime.Tables.Row> rows, HashSet<int> join_0_a__sq_1__sq_2Table_sq_2Keys, List<Musoq.Runtime.Tables.Row> join_0_a__sq_1__sq_2Table, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
             foreach (join_0_a__sq_1Row0 join_0_a__sq_1 in rows)
@@ -459,13 +456,13 @@ namespace GeneratedSample_Q272_SpecCoreNotInSetSubquery
 
                 if (!join_0_a__sq_1__sq_2Table_sq_2KeysHasMatch)
                 {
-                    join_0_a__sq_1__sq_2Table.AddDirect(new join_0_a__sq_1__sq_2Row0(join_0_a__sq_1.a_City));
+                    join_0_a__sq_1__sq_2Table.Add(new join_0_a__sq_1__sq_2Row0(join_0_a__sq_1.a_City));
                 }
             }
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private static void AppendLeftJoinRows2(IEnumerable<Musoq.Runtime.Tables.Row> rows, HashSet<int?> join_0_a__sq_1__sq_2__sq_3Table_sq_3Keys, Musoq.Runtime.Tables.Table join_0_a__sq_1__sq_2__sq_3Table, CancellationToken token)
+        private static void AppendLeftJoinRows2(IEnumerable<Musoq.Runtime.Tables.Row> rows, HashSet<int?> join_0_a__sq_1__sq_2__sq_3Table_sq_3Keys, List<Musoq.Runtime.Tables.Row> join_0_a__sq_1__sq_2__sq_3Table, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
             foreach (join_0_a__sq_1__sq_2Row0 join_0_a__sq_1__sq_2 in rows)
@@ -474,11 +471,11 @@ namespace GeneratedSample_Q272_SpecCoreNotInSetSubquery
                 int? key = 1;
                 if (key != null && join_0_a__sq_1__sq_2__sq_3Table_sq_3Keys.Contains(key))
                 {
-                    join_0_a__sq_1__sq_2__sq_3Table.AddDirect(new join_0_a__sq_1__sq_2__sq_3Row0(join_0_a__sq_1__sq_2.a_City, 1));
+                    join_0_a__sq_1__sq_2__sq_3Table.Add(new join_0_a__sq_1__sq_2__sq_3Row0(join_0_a__sq_1__sq_2.a_City, 1));
                 }
                 else
                 {
-                    join_0_a__sq_1__sq_2__sq_3Table.AddDirect(new join_0_a__sq_1__sq_2__sq_3Row0(join_0_a__sq_1__sq_2.a_City, null));
+                    join_0_a__sq_1__sq_2__sq_3Table.Add(new join_0_a__sq_1__sq_2__sq_3Row0(join_0_a__sq_1__sq_2.a_City, null));
                 }
             }
         }

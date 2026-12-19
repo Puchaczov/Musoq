@@ -14,7 +14,7 @@ public sealed class GeneratedCodeSamplesLoopInvariantExecutionTests
     public void StableApplyProjection_ShouldReturnAllRowsWithStableValues()
     {
         using var query = Compile("Q248_LoopInvariantStableApplyProjection.cs");
-        using var table = query.Run();
+        using var table = query.RunTable();
 
         Assert.AreEqual(24, table.Count);
         Assert.AreEqual(10, table[0].ReadValue(0));
@@ -26,7 +26,7 @@ public sealed class GeneratedCodeSamplesLoopInvariantExecutionTests
     public void VolatileApplyProjection_ShouldPreserveResultParity()
     {
         using var query = Compile("Q249_LoopInvariantVolatileApplyProjection.cs");
-        using var table = query.Run();
+        using var table = query.RunTable();
 
         Assert.AreEqual(24, table.Count);
         Assert.IsTrue(table.Rows.All(row => row.ReadValue(0) is int));
@@ -37,7 +37,7 @@ public sealed class GeneratedCodeSamplesLoopInvariantExecutionTests
     public void StableAndVolatileFunctions_ShouldProduceExpectedValues()
     {
         using var query = Compile("Q250_LoopInvariantStableAndVolatileFunctions.cs");
-        using var table = query.Run();
+        using var table = query.RunTable();
 
         Assert.AreEqual(6, table.Count);
         Assert.AreEqual(11, table[0].ReadValue(0));
@@ -49,7 +49,7 @@ public sealed class GeneratedCodeSamplesLoopInvariantExecutionTests
     public void EmptyApply_ShouldReturnNoRowsWithoutChangingTheSchema()
     {
         using var query = Compile("Q251_LoopInvariantEmptyApply.cs");
-        using var table = query.Run();
+        using var table = query.RunTable();
 
         Assert.AreEqual(0, table.Count);
         Assert.AreEqual(2, table.Columns.Count());

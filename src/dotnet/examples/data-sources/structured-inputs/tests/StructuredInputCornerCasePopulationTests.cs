@@ -81,7 +81,7 @@ public sealed class StructuredInputCornerCasePopulationTests
                         );
                     StructuredInputSourceCounters.Reset();
 
-                    using var table = compiled.Run();
+                    using var table = compiled.RunTable();
                     var actual = table.Rows.Select(static row => $"{row.ReadValue(0)}:{row.ReadValue(1)}").ToArray();
 
                     CollectionAssert.AreEqual(
@@ -139,18 +139,18 @@ public sealed class StructuredInputCornerCasePopulationTests
         using var reversed = Compile(reversedArrayQuery, "structured-input-metamorphic-reversed");
 
         StructuredInputSourceCounters.Reset();
-        using var firstTable = first.Run();
+        using var firstTable = first.RunTable();
         var firstRows = firstTable.Rows.Select(static row => $"{row.ReadValue(0)}:{row.ReadValue(1)}").ToArray();
 
         StructuredInputSourceCounters.Reset();
-        using var reorderedTable = reordered.Run();
+        using var reorderedTable = reordered.RunTable();
         var reorderedRows = reorderedTable
             .Rows.Select(static row => $"{row.ReadValue(0)}:{row.ReadValue(1)}")
             .ToArray();
         CollectionAssert.AreEqual(firstRows, reorderedRows, "Field order and casing should preserve binding.");
 
         StructuredInputSourceCounters.Reset();
-        using var reversedTable = reversed.Run();
+        using var reversedTable = reversed.RunTable();
         var reversedRows = reversedTable.Rows.Select(static row => $"{row.ReadValue(0)}:{row.ReadValue(1)}").ToArray();
         CollectionAssert.AreNotEqual(
             firstRows,
@@ -200,7 +200,7 @@ public sealed class StructuredInputCornerCasePopulationTests
                 host
             );
             StructuredInputSourceCounters.Reset();
-            using var table = compiled.Run();
+            using var table = compiled.RunTable();
             var actual = table.Rows.Select(static row => $"{row.ReadValue(0)}:{row.ReadValue(1)}").ToArray();
             expected ??= actual;
             CollectionAssert.AreEqual(

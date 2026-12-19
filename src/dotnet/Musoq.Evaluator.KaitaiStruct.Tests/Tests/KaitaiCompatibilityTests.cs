@@ -37,7 +37,7 @@ public sealed class KaitaiCompatibilityTests
             AssertParsingFailure(query, failure, id);
             return;
         }
-        using var result = query.Run();
+        using var result = query.RunTable();
         Assert.AreEqual(1, result.Count, id);
         var assertions = CaseCatalog.Assertions(test, specification);
         Assert.AreEqual(AssertionValues.ColumnCount(assertions), result.Columns.Count(), id);
@@ -54,7 +54,7 @@ public sealed class KaitaiCompatibilityTests
         ParsingFailureAssertion.Compare(
             () =>
             {
-                using var table = query.Run();
+                using var table = query.RunTable();
                 _ = table.Count;
             },
             failure,

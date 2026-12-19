@@ -16,7 +16,7 @@ public class WindowFunctionEdgeCaseTests : BasicEntityTestBase
         var sources = CreateSingleSource();
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("RowNum", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table);
@@ -36,7 +36,7 @@ public class WindowFunctionEdgeCaseTests : BasicEntityTestBase
         var sources = CreateSingleSource(new BasicEntity("Alice") { Population = 100 });
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -63,7 +63,7 @@ public class WindowFunctionEdgeCaseTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -87,7 +87,7 @@ public class WindowFunctionEdgeCaseTests : BasicEntityTestBase
         var sources = CreateSingleSource(new BasicEntity("Charlie"), new BasicEntity("Alice"), new BasicEntity("Bob"));
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("PrevName", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -106,7 +106,7 @@ public class WindowFunctionEdgeCaseTests : BasicEntityTestBase
         var sources = CreateSingleSource(new BasicEntity("Charlie"), new BasicEntity("Alice"), new BasicEntity("Bob"));
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("NextName", typeof(string)));
         TableMaterializationTestHelper.AssertRowsUnordered(
@@ -133,7 +133,7 @@ public class WindowFunctionEdgeCaseTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -167,7 +167,7 @@ public class WindowFunctionEdgeCaseTests : BasicEntityTestBase
         var sources = CreateSingleSource(entities);
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -193,7 +193,7 @@ public class WindowFunctionEdgeCaseTests : BasicEntityTestBase
         var sources = CreateSingleSource(new BasicEntity("Alice"), new BasicEntity("Bob"));
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("RowNum", typeof(long)));
         TableMaterializationTestHelper.AssertRowsUnordered(table);
@@ -214,7 +214,7 @@ public class WindowFunctionEdgeCaseTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("RunSum", typeof(decimal?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Charlie", 300m], ["Bob", 500m], ["Alice", 600m]);
@@ -235,7 +235,7 @@ public class WindowFunctionEdgeCaseTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(table, ("Name", typeof(string)), ("Product", typeof(decimal)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, ["Alice", 2m], ["Bob", 6m], ["Charlie", 24m]);
@@ -258,7 +258,7 @@ public class WindowFunctionEdgeCaseTests : BasicEntityTestBase
             new BasicEntity("Charlie") { NullableValue = 2, Population = 4 }
         );
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
@@ -284,7 +284,7 @@ public class WindowFunctionEdgeCaseTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -318,7 +318,7 @@ public class WindowFunctionEdgeCaseTests : BasicEntityTestBase
         );
 
         var vm = CreateAndRunVirtualMachine(query, sources);
-        var table = vm.Run(TestContext.CancellationToken);
+        var table = vm.RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -344,7 +344,7 @@ public class WindowFunctionEdgeCaseTests : BasicEntityTestBase
         var failure = Assert.Throws<Musoq.Converter.Exceptions.MusoqQueryException>(() =>
         {
             var vm = CreateAndRunVirtualMachine(query, sources);
-            vm.Run(TestContext.CancellationToken);
+            vm.RunTable(TestContext.CancellationToken);
         });
         Assert.AreEqual(
             Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3101_WindowFunctionInFilter,
@@ -365,7 +365,7 @@ public class WindowFunctionEdgeCaseTests : BasicEntityTestBase
         var failure = Assert.Throws<Musoq.Converter.Exceptions.MusoqQueryException>(() =>
         {
             var vm = CreateAndRunVirtualMachine(query, sources);
-            vm.Run(TestContext.CancellationToken);
+            vm.RunTable(TestContext.CancellationToken);
         });
         Assert.AreEqual(
             Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3100_NestedWindowFunction,
@@ -383,7 +383,7 @@ public class WindowFunctionEdgeCaseTests : BasicEntityTestBase
         var failure = Assert.Throws<Musoq.Converter.Exceptions.MusoqQueryException>(() =>
         {
             var vm = CreateAndRunVirtualMachine(query, sources);
-            vm.Run(TestContext.CancellationToken);
+            vm.RunTable(TestContext.CancellationToken);
         });
         Assert.AreEqual(
             Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3088_NoMatchingCallableOverload,

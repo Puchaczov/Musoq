@@ -10,7 +10,8 @@ internal static partial class FinalOutputPlanner
         if (!plan.Body.Nodes.OfType<ExecutionCreateTable>().Any(create => create.Table.Name == resultInfo.TableName))
             return false;
 
-        var sourceLoops = plan.Body.Nodes.OfType<ExecutionSourceLoop>().ToArray();
+        // Parameterized TAKE can guard the whole loop before the first source read.
+        var sourceLoops = plan.Body.Nodes.Select(UnwrapGuardedLoop).OfType<ExecutionSourceLoop>().ToArray();
         if (sourceLoops.Length != 1)
             return false;
 
@@ -46,6 +47,9 @@ internal static partial class FinalOutputPlanner
         return appendRows.Length == 1 && appendRows[0].Values.Count == resultInfo.Columns.Count;
     }
 
+    private static ExecutionNode UnwrapGuardedLoop(ExecutionNode node) =>
+        node is ExecutionIf { Body.Nodes: [ExecutionSourceLoop loop] } ? loop : node;
+
     private static bool IsAllowedSerialShapeStreamNode(
         ExecutionNode node,
         string finalTableName,
@@ -64,7 +68,7 @@ internal static partial class FinalOutputPlanner
             ExecutionEnsureTableCapacity ensureCapacity => ensureCapacity.Table.Name == finalTableName,
             ExecutionReturnTable returnTable => returnTable.Table.Name == finalTableName,
             ExecutionLet => true,
-            _ when ReferenceEquals(node, loop) => true,
+            _ when ReferenceEquals(UnwrapGuardedLoop(node), loop) => true,
             _ => false,
         };
     }

@@ -52,7 +52,7 @@ public sealed class WindowFunctionDistributionRankingTests : BasicEntityTestBase
             }
         );
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,
@@ -99,7 +99,7 @@ public sealed class WindowFunctionDistributionRankingTests : BasicEntityTestBase
             new BasicEntity("Charlie") { Population = 200 }
         );
 
-        var table = CreateAndRunVirtualMachine(query, sources).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, sources).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertRowsUnordered(
             table,
@@ -118,7 +118,7 @@ public sealed class WindowFunctionDistributionRankingTests : BasicEntityTestBase
             + "from #A.Entities()"
         );
 
-        var table = CreateAndRunVirtualMachine(query, CreateSingleSource()).Run(TestContext.CancellationToken);
+        var table = CreateAndRunVirtualMachine(query, CreateSingleSource()).RunTable(TestContext.CancellationToken);
 
         TableMaterializationTestHelper.AssertColumns(
             table,

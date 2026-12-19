@@ -38,7 +38,7 @@ public sealed partial class FirstClassEnumExecutionTests : GenericEntityTestBase
                     new EnumExecutionEntity((NativeJobStatus)99, (NativeFileAccess)8, null, null),
                 ]
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(2, table);
         CollectionAssert.AreEqual(
@@ -81,7 +81,7 @@ public sealed partial class FirstClassEnumExecutionTests : GenericEntityTestBase
                     new EnumExecutionEntity(NativeJobStatus.Finished, NativeFileAccess.Write, null, null),
                 ]
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(2, table);
         CollectionAssert.AreEqual(new object?[] { (short)10 }, table[0].ReadValues());
@@ -107,19 +107,19 @@ public sealed partial class FirstClassEnumExecutionTests : GenericEntityTestBase
                     + "select Status from states where Status = 'Running'",
                 rows
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
         var grouped = CreateAndRunVirtualMachine(
                 "select e.Status, Count(e.Status) as Total from #schema.first() e group by e.Status",
                 rows
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
         var distinct = CreateAndRunVirtualMachine("select distinct e.Status from #schema.first() e", rows)
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
         var set = CreateAndRunVirtualMachine(
                 "select e.Status from #schema.first() e union select e.Status from #schema.first() e",
                 rows
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(2, cte);
         Assert.IsTrue(cte.All(static row => row.ReadValues()[0] is short value && value == 20));
@@ -150,7 +150,7 @@ public sealed partial class FirstClassEnumExecutionTests : GenericEntityTestBase
                     new EnumExecutionEntity(NativeJobStatus.Finished, NativeFileAccess.None, null, null),
                 ]
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(1, table);
         Assert.AreEqual((short)20, table[0].ReadValues()[0]);
@@ -168,7 +168,7 @@ public sealed partial class FirstClassEnumExecutionTests : GenericEntityTestBase
                     new EnumExecutionEntity(NativeJobStatus.Finished, NativeFileAccess.Write, null, null),
                 ]
             )
-            .Run(TestContext.CancellationToken);
+            .RunTable(TestContext.CancellationToken);
 
         Assert.HasCount(2, table);
         CollectionAssert.AreEqual(

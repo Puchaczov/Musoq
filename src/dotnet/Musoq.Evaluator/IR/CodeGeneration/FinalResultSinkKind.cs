@@ -2,8 +2,8 @@ namespace Musoq.Evaluator.IR.CodeGeneration;
 
 public enum FinalResultSinkKind
 {
-    TableDirect,
-    TableRowsMaterialized,
+    Metadata,
+    RowEnumerable,
     TypedSerialEnumerable,
     TypedParallelShards,
     GeneratedRowParallelShards,

@@ -38,7 +38,7 @@ public sealed partial class LibraryExecutionConcurrencyQueryTests
         );
         Assert.IsTrue(matching.Succeeded, string.Join(Environment.NewLine, matching.Diagnostics));
         using (var compiled = matching.CompiledQuery)
-        using (var result = compiled.Run(TestContext.CancellationToken))
+        using (var result = compiled.RunTable(TestContext.CancellationToken))
         {
             var rows = result.ToArray();
             TableMaterializationTestHelper.AssertColumns(result, ("Value", typeof(int)));
@@ -84,7 +84,7 @@ public sealed partial class LibraryExecutionConcurrencyQueryTests
             _logger,
             ParallelOptions
         );
-        using var result = compiled.Run(TestContext.CancellationToken);
+        using var result = compiled.RunTable(TestContext.CancellationToken);
         var rows = result.ToArray();
         TableMaterializationTestHelper.AssertColumns(result, ("Value", typeof(string)), ("Total", typeof(long)));
         Assert.HasCount(1, rows);

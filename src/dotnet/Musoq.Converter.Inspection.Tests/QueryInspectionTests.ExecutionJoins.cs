@@ -20,7 +20,7 @@ public partial class QueryInspectionTests
         Assert.Contains("new Dictionary<string, HashJoinBucket<", result.GeneratedCSharpCode);
         AssertGeneratedCSharpContains("eHash.TryGetValue", result.GeneratedCSharpCode);
         Assert.Contains("private sealed class ResultRow0", result.GeneratedCSharpCode);
-        Assert.Contains("__musoqFinalShapeRows.Add(new ResultRow0(d.Dummy, e.Dummy", result.GeneratedCSharpCode);
+        Assert.Contains("yield return new ResultRow0(d.Dummy, e.Dummy", result.GeneratedCSharpCode);
         Assert.Contains("JoinStrategy [JoinStrategySelection] Inner -> HashJoin", result.PlanningText);
         Assert.Contains("Hash join selected because at least one equi key pair was found.", result.PlanningText);
         Assert.IsFalse(result.Warnings.Any(static item => item.Code == DiagnosticCode.MQ5013_SourceContractWarning));
@@ -145,7 +145,7 @@ public partial class QueryInspectionTests
     {
         var compiled = CompileForExecution(query);
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("single", table[0].ReadValue(0));
@@ -159,7 +159,7 @@ public partial class QueryInspectionTests
             "select d.Dummy, e.Dummy from #system.dual() d left outer join #system.dual() e on d.Dummy = e.Dummy and e.Dummy = 'missing'"
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("single", table[0].ReadValue(0));
@@ -173,7 +173,7 @@ public partial class QueryInspectionTests
             "select d.Dummy, e.Dummy from #system.dual() d left outer join #system.dual() e on d.Dummy = e.Dummy and e.Dummy = 'single' where e.Dummy is null"
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(0, table.Count);
     }
@@ -208,7 +208,7 @@ public partial class QueryInspectionTests
     {
         var compiled = CompileForExecution(CreateCteBackedInnerHashJoinQuery());
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("single", table[0].ReadValue(0));
@@ -250,7 +250,7 @@ public partial class QueryInspectionTests
     {
         var compiled = CompileForExecution(CreateCteBackedResidualOuterHashJoinQuery());
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("single", table[0].ReadValue(0));
@@ -284,7 +284,7 @@ public partial class QueryInspectionTests
     {
         var compiled = CompileForExecution(CreateResidualOuterHashJoinFeedingHashJoinQuery());
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("single", table[0].ReadValue(0));
@@ -318,7 +318,7 @@ public partial class QueryInspectionTests
     {
         var compiled = CompileForExecution(CreateCteBackedInnerNestedLoopJoinQuery());
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("single!", table[0].ReadValue(0));
@@ -341,7 +341,7 @@ public partial class QueryInspectionTests
     {
         var compiled = CompileForExecution("desc #system.dual()");
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(3, table.Columns.Count());
         Assert.AreEqual(1, table.Count);
@@ -414,7 +414,7 @@ public partial class QueryInspectionTests
             "select d.Dummy, e.Dummy from #system.dual() d inner join #system.dual() e on d.Dummy != e.Dummy"
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(0, table.Count);
     }
@@ -427,7 +427,7 @@ public partial class QueryInspectionTests
             new CompilationOptions()
         );
 
-        var table = compiled.Run();
+        var table = compiled.RunTable();
 
         Assert.AreEqual(1, table.Count);
         Assert.AreEqual("single", table[0].ReadValue(0));
