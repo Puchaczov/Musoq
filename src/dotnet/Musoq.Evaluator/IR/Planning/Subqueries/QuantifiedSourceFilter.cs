@@ -46,9 +46,7 @@ internal static class QuantifiedSourceFilter
             return new BinaryOp(BinaryOpKind.IsDistinctFrom, comparison, new Literal(true, typeof(bool)), typeof(bool));
 
         // Expose an indexable comparison only for exact types with a total order. NaN preserves NOT(comparison).
-        if (
-            Type.GetTypeCode(comparison.Left.ReturnType) is >= TypeCode.SByte and <= TypeCode.UInt64 or TypeCode.Decimal
-        )
+        if (ReusableSubquerySource.IsExactNumber(comparison.Left.ReturnType))
             return comparison with
             {
                 Kind = comparison.Kind switch

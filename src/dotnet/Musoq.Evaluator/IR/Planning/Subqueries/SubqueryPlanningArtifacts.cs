@@ -8,5 +8,7 @@ internal sealed record SubqueryPlanningArtifacts(
     CompilationOptions Options,
     SchemaRegistry? Schemas,
     CteExecutionPlan? Ctes,
-    bool StreamsScalar
+    bool StreamsScalar,
+    QuantifiedSummaryPlan? Summary,
+    OrderedLookupPlan? Lookup
 );

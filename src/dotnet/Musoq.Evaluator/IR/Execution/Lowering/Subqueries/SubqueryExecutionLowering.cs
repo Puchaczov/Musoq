@@ -47,9 +47,13 @@ internal static class SubqueryExecutionLowering
             planning.Options,
             planning.Ctes
         );
-        var result = builder.Build(planning.Result.PhysicalArtifacts.OptimizedPhysicalPlan, expression.Identifier);
+        var result = builder.Build(
+            planning.Lookup?.Candidates ?? planning.Result.PhysicalArtifacts.OptimizedPhysicalPlan,
+            expression.Identifier
+        );
         var plan = result.ExecutionPlan ?? throw new NotSupportedException(result.UnsupportedReason);
         plan = new ExecutionIrOptimizer().Optimize(plan, planning.Options).OptimizedPlan;
+        var streamsScalar = planning.StreamsScalar && SupportsScalarStream(plan);
         return new ExecutionSubquery(
             expression.Identifier,
             expression.Kind,
@@ -63,7 +67,28 @@ internal static class SubqueryExecutionLowering
             ComparisonBody = operand is null
                 ? null
                 : CreateComparison(expression, operand.ReturnType, plan.FinalResult!.Shape.Fields[0].Type),
-            StreamsScalar = planning.StreamsScalar && SupportsScalarStream(plan),
+            StreamsScalar = streamsScalar,
+            Lookup = planning.Lookup is { } lookup
+                ? new ExecutionOrderedLookup(
+                    lookup.Comparison,
+                    lookup.RangeBinding,
+                    lookup.PartitionBinding,
+                    lookup.PartitionType == null ? null : ExecutionClrBindingFactory.FromClr(lookup.PartitionType),
+                    lookup.NullablePartition,
+                    lookup.TieDescending,
+                    lookup.TieNulls
+                )
+                : null,
+            Summary =
+                streamsScalar && planning.Summary is { } summary
+                    ? new ExecutionQuantifiedSummary(
+                        summary.Identifier,
+                        ExecutionClrBindingFactory.FromClr(summary.ValueType),
+                        summary.Comparison,
+                        summary.All,
+                        summary.Membership
+                    )
+                    : null,
             CteBindings = ExecutionIrCollections.Freeze(shapes.Subqueries.Get(expression.Identifier)),
             CapturedCteValues = ExecutionIrCollections.Freeze(
                 shapes.Subqueries.Get(expression.Identifier).Select(static binding => binding.Capture).ToArray()

@@ -14,6 +14,7 @@ internal sealed class SubqueryFallbackPlanner(PlanningContext context) : IrExpre
     internal List<PlanningDecision> Decisions { get; } = [];
 
     private List<SourcePlanningFacts>? _nestedSources;
+    private readonly QuantifiedSummaryPlanner _summaries = new();
 
     // Keep optimization and diagnostics local to each query. Activation needs every source
     // because fallback expressions execute against the containing query's runtime context.
@@ -105,14 +106,34 @@ internal sealed class SubqueryFallbackPlanner(PlanningContext context) : IrExpre
         var result = new QueryPlanner().Plan(nestedContext);
         if (result.Facts.SourcePlanning.SourcePlanResultsBySourceId.Count > 0)
             (_nestedSources ??= []).Add(result.Facts.SourcePlanning);
+        var summary = _summaries.TryPlan(node, result);
+        var lookup = OrderedLookupPlanner.TryPlan(node, result);
+        var (rule, strategy, reason) = (summary, lookup) switch
+        {
+            (_, not null) => (
+                "OrderedScalarLookup",
+                "AsOfIndex",
+                "Build an ordered index on first demand and probe the nearest qualifying scalar row."
+            ),
+            (not null, _) => (
+                "QuantifiedSummary",
+                summary.Membership ? "Membership" : "Extrema",
+                "Summarize a stable, explicitly reusable independent numeric stream once on first demand."
+            ),
+            _ => (
+                "CorrelatedSubqueryFallback",
+                "Apply",
+                "The typed inner plan executes for the current outer binding only when its expression is demanded."
+            ),
+        };
         Decisions.Add(
             new PlanningDecision(
                 PlanningDecisionCategory.SubqueryStrategy,
-                "CorrelatedSubqueryFallback",
+                rule,
                 node.Identifier,
-                "Apply",
+                strategy,
                 PlanningConfidence.High,
-                "The typed inner plan executes for the current outer binding only when its expression is demanded."
+                reason
             )
         );
         Decisions.AddRange(result.Decisions);
@@ -125,7 +146,9 @@ internal sealed class SubqueryFallbackPlanner(PlanningContext context) : IrExpre
                 context.CompilationOptions,
                 context.SchemaRegistry,
                 context.CteExecutionPlan,
-                CanStreamScalar(node.Kind, result.PhysicalArtifacts.OptimizedPhysicalPlan)
+                CanStreamScalar(node.Kind, result.PhysicalArtifacts.OptimizedPhysicalPlan),
+                summary,
+                lookup
             ),
         };
     }

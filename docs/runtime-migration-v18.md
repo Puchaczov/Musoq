@@ -212,12 +212,29 @@ may change order between runs. Keep reporting accepted and residual
 `ORDER BY`, `SKIP` and `TAKE` operations separately. Recompile stored queries
 when changing a provider's guarantees.
 
+### Permit reuse of an independent source
+
+Leave `SourcePlanResult.EnumerationReuseKey` unset for live, volatile or
+side-effecting sources. Replayability alone still allows Core to open the
+source on each invocation.
+
+For an immutable snapshot, set the same `Replayability` on the planning
+result and its execution plan to `Replayable` or `Materialized`. Supply a
+nonempty reuse key only when reading every row at first demand and skipping
+later calls preserves observable behavior, including warnings and failures.
+Use the same key across aliases of a schema method only when they identify
+equivalent data regardless of runtime settings. Core may then summarize
+independent numeric comparisons or index a correlated nearest-row lookup
+with a matching range predicate, ordering and `TAKE 1`. A new execution
+opens the source again on demand.
+
 ## Rebuild stored queries
 
 Keep the original SQL, schema inputs, options and typed output contracts. Invalidate
-old caches and regenerate ordinary artifacts in format 9 and typed artifacts in version 7.
+old caches and regenerate ordinary artifacts in format 10 and typed artifacts in version 8.
 This includes queries built with earlier local 18.0.0-alpha.1 binaries.
-A host holding format 8 or typed version 6 artifacts must rebuild both sets.
+Rebuild both sets if you have format 9 or typed version 7 or earlier.
+Generated comparisons can call numeric summary helpers that older runtimes lack.
 Replace generated assemblies and the execution-only host together. Test one
 ordinary query and one typed query with the deployed runtime before switching
 the active cache.

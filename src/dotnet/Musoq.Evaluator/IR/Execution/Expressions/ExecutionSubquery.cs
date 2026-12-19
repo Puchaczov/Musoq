@@ -46,6 +46,26 @@ public sealed record ExecutionSubquery : ExecutionExpression
         get => _capturedCteValues;
         init => _capturedCteValues = ExecutionIrCollections.Freeze(value);
     }
+    internal ExecutionOrderedLookup? Lookup { get; init; }
+    internal ExecutionQuantifiedSummary? Summary { get; init; }
     internal bool StreamsScalar { get; init; }
     internal IReadOnlyList<SubqueryCteBinding> CteBindings { get; init; } = [];
 }
+
+internal sealed record ExecutionQuantifiedSummary(
+    string Identifier,
+    ExecutionTypeRef ValueType,
+    Musoq.Runtime.QuantifiedComparison Comparison,
+    bool All,
+    bool Membership
+);
+
+internal sealed record ExecutionOrderedLookup(
+    BinaryOpKind Comparison,
+    int RangeBinding,
+    int? PartitionBinding,
+    ExecutionTypeRef? PartitionType,
+    bool NullablePartition,
+    bool? TieDescending,
+    Musoq.Runtime.Ordering.NullOrdering TieNulls
+);

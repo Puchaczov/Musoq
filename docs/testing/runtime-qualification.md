@@ -20,8 +20,8 @@ version. Identify the candidate by its Git commit and archive SHA-256 values.
   deployment files and loaded names. The isolated host uses Abstractions,
   Plugins, Schema, Runtime and the scenario provider. Exclude Parser, Formatter,
   Evaluator, Converter, target assemblies and Roslyn.
-- Check artifact rejection through table format 6 and typed version 4. Generate
-  fresh artifacts with table format 7 and typed version 5.
+- Check artifact rejection through ordinary format 9 and typed version 7. Generate
+  fresh artifacts with ordinary format 10 and typed version 8.
 - Compare public APIs against 17.0.25, 17.1.0 and the pre-split alpha.
   Run the [provider checks](../../scripts/compatibility/Test-IntervalProvider.ps1)
   with the five fixture DLLs described in the API review. Verify their hashes.

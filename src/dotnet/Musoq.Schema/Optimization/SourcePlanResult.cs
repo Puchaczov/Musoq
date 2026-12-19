@@ -34,6 +34,15 @@ public sealed record SourcePlanResult
 
     public RowStreamReplayability Replayability { get; init; } = RowStreamReplayability.Unknown;
 
+    /// <summary>
+    /// Optional provider permission to replace repeated source calls by one complete enumeration
+    /// on first demand within an execution. Requires replayable or materialized rows. Equal nonempty
+    /// keys on the same schema and method must identify equivalent rows across aliases and settings.
+    /// Opening, reading additional rows and omitting subsequent calls must have no observable effects,
+    /// including warnings, failures or volatile values. Leave unset unless all these conditions hold.
+    /// </summary>
+    public string? EnumerationReuseKey { get; init; }
+
     public SourcePredicateExpression? AcceptedPredicate { get; init; }
 
     public SourcePredicateExpression? ResidualPredicate { get; init; }

@@ -15,6 +15,8 @@ public sealed partial class ExecutionCSharpRenderer
         ExecutionRenderContext context
     )
     {
+        foreach (var state in CreateSubqueryState(plan, context))
+            yield return state;
         if (context.Session.IncludeTableResults)
             yield return CreateTableResultsLocalDeclaration(CountExecutionTableSlots(plan.Body));
 

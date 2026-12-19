@@ -279,6 +279,10 @@ public static partial class ExecutionPlanPrinter
                 or Musoq.Evaluator.IR.Expressions.SubqueryResultKind.All
             ? $"<{query.Comparison}>({FormatExpression(query.Operand!)})"
             : string.Empty;
+        if (query.Lookup is { } lookup)
+            return $"LazyAsOfScalar[{query.Identifier}, {lookup.Comparison}, range {lookup.RangeBinding}, partition {lookup.PartitionBinding?.ToString() ?? "none"}, tie {lookup.TieDescending?.ToString() ?? "none"}]";
+        if (query.Summary is { } summary)
+            return $"Lazy{(summary.Membership ? "Membership" : "Extrema")}{query.Kind}{comparison}[{query.Identifier} via {summary.Identifier}]";
         return $"Apply{query.Kind}{comparison}[{query.Identifier}]({string.Join(", ", query.Bindings.Select(FormatExpression))})";
     }
 }
