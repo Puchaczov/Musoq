@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-Musoq is a .NET SQL query engine. The solution is `src/dotnet/Musoq.sln`; production and test projects are siblings under `src/dotnet/`. Core boundaries include `Musoq.Parser` (SQL syntax), `Musoq.Schema` (data-source contracts), `Musoq.Evaluator` (planning and compiler services), `Musoq.Runtime` (compiled query execution), `Musoq.Converter` (compilation), `Musoq.Plugins` (built-in functions), and `Musoq.Targets.*` (execution targets and renderers). Shared test helpers are in `Musoq.Tests.Common`; benchmarks are in `Musoq.Benchmarks`. Documentation, specifications, scripts, release notes, and image assets are in `docs/`, `specs/`, `scripts/`, `release-notes/`, and `images/`.
+Musoq is a .NET SQL query engine. The solution is `src/dotnet/Musoq.sln`; production and test projects are siblings under `src/dotnet/`. Core boundaries include `Musoq.Abstractions` (shared diagnostics, source locations and type identities), `Musoq.Parser` (SQL syntax), `Musoq.Schema` (data-source contracts), `Musoq.Evaluator` (planning and compiler services), `Musoq.Runtime` (compiled query execution), `Musoq.Converter` (compilation), `Musoq.Plugins` (built-in functions), and `Musoq.Targets.*` (execution targets and renderers). Shared test helpers are in `Musoq.Tests.Common`; benchmarks are in `Musoq.Benchmarks`. Documentation, specifications, scripts, release notes, and image assets are in `docs/`, `specs/`, `scripts/`, `release-notes/`, and `images/`.
 
 The query pipeline is SQL text -> typed AST -> logical plan -> planner decisions -> physical plan -> Execution IR -> generated C# -> compiled .NET assembly -> execution. `Musoq.Evaluator.Tests.Common`, `Musoq.Converter.Tests.Common`, and `Musoq.Plugins.Tests.Common` supply module-specific fixtures without test discovery; `Musoq.Tests.Common` supplies lightweight shared helpers. Converter tests are divided into Compilation, Inspection, and Targets projects; Plugins tests are divided into Conversions and Functions projects. See the [solution](src/dotnet/Musoq.sln) for project membership and the [validation policy](.claude/rules/validation.md) for test selection.
 
@@ -22,6 +22,7 @@ Before editing a covered module or its tests, read its `AGENTS.md` and the `DEVE
 
 | Module | Guide |
 |--------|-------|
+| Abstractions | [Abstractions guide](src/dotnet/Musoq.Abstractions/AGENTS.md) |
 | Parser | [Parser guide](src/dotnet/Musoq.Parser/AGENTS.md) |
 | Evaluator | [Evaluator guide](src/dotnet/Musoq.Evaluator/AGENTS.md) |
 | Runtime | [Runtime guide](src/dotnet/Musoq.Runtime/AGENTS.md) |

@@ -8,6 +8,8 @@ typed values. Avoid introducing allocations or indirection on row paths.
 The Evaluator package supplies the runtime assembly. Keep it independently buildable and non-packable.
 Use the evaluator runtime and code generation test projects for execution and generated-code coverage.
 
+Keep Parser out of execution dependencies. Share diagnostics and type identities through Musoq.Abstractions. Check both file and load inventories in the isolated host.
+
 ## Metadata boundaries
 
 Execution receives typed rows, parameter slots and preselected operations. The compiler owns

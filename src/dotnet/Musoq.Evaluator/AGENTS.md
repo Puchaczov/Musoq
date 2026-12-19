@@ -2,6 +2,7 @@
 
 Read the [repository instructions](../../../AGENTS.md) and the complete [module development guide](DEVELOPMENT.md) before editing this module or its tests. These links are required reading; do not assume the tool automatically loads them.
 
+- Preload Musoq.Abstractions for generated queries. Keep references to syntax and planning types on the compilation side.
 - Own semantic analysis, AST normalization, Expression IR, logical planning, QueryPlanner, physical planning, Execution IR lowering and runtime execution. Read the [architecture rules](../../../.claude/rules/architecture.md) before changing these boundaries.
 - Choose query-level strategies in QueryPlanner or planner-owned helpers and carry them explicitly through physical plans and Execution IR. C# rendering belongs to Musoq.Targets.CSharpClr and must faithfully emit those choices.
 - Use shared stability, scalar-region, cost and replayability facts before moving or reusing evaluation. Do not cache source or plugin calls without an explicit capability contract.

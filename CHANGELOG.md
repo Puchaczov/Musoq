@@ -6,7 +6,7 @@ All notable Musoq package releases are documented here. Release entries are grou
 
 ## 18.0.0-alpha.1
 
-See the [release notes](release-notes/v18.0.0-alpha.1.md) and [migration guide](docs/runtime-migration-v18.md) for standalone execution and breaking host API changes.
+See the [release notes](release-notes/v18.0.0-alpha.1.md) and [migration guide](docs/runtime-migration-v18.md) for Parser-free execution, the new `Musoq.Abstractions` package and breaking host and provider API changes.
 
 ## 17.1.0
 

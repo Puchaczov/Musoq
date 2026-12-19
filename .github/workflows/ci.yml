@@ -70,6 +70,9 @@ jobs:
         if: matrix.warning_ratchet == true
         shell: bash
         run: |
+          dotnet build src/dotnet/Musoq.Abstractions/Musoq.Abstractions.csproj --configuration Release --no-restore --no-dependencies -warnaserror
+          dotnet build src/dotnet/Musoq.Abstractions.Tests/Musoq.Abstractions.Tests.csproj --configuration Release --no-restore --no-dependencies -warnaserror
+          dotnet build src/dotnet/Musoq.Runtime/Musoq.Runtime.csproj --configuration Release --no-restore --no-dependencies -warnaserror
           dotnet build src/dotnet/Musoq.Parser/Musoq.Parser.csproj --configuration Release --no-restore --no-dependencies -warnaserror
           dotnet build src/dotnet/Musoq.Parser.Tests/Musoq.Parser.Tests.csproj --configuration Release --no-restore --no-dependencies -warnaserror
           dotnet build src/dotnet/Musoq.Formatter/Musoq.Formatter.csproj --configuration Release --no-restore --no-dependencies -warnaserror

@@ -6,6 +6,19 @@ param(
 
 . (Join-Path $PSScriptRoot 'Release.Common.ps1')
 
+function Assert-ReleasePayload([IO.Compression.ZipArchive] $Archive, [string] $Assembly, [string] $Extension) {
+    $file = "$Assembly.$Extension"
+    $entry = $Archive.GetEntry("lib/net10.0/$file")
+    if (!$entry) { throw "Missing $file in the package." }
+    $stream = $entry.Open()
+    try { $actual = (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash }
+    finally { $stream.Dispose() }
+    $build = Join-Path (Get-RepositoryRoot) "src/dotnet/$Assembly/bin/Release/net10.0/$file"
+    if ($actual -ne (Get-FileHash -LiteralPath $build -Algorithm SHA256).Hash) {
+        throw "$file differs from the Release build."
+    }
+}
+
 $head = git -C (Get-RepositoryRoot) rev-parse HEAD
 if ($LASTEXITCODE) { throw 'Cannot identify the candidate commit.' }
 $packages = @(Get-ReleasePackages)
@@ -35,11 +48,13 @@ foreach ($archive in $archives) {
         $symbol = $archive.Extension -eq '.snupkg'
         $extension = if ($symbol) { 'pdb' } else { 'dll' }
         if ($names -notcontains "$prefix/$id.$extension") { throw "Missing primary payload in $archive" }
+        if ($id -eq 'Musoq.Abstractions') {
+            Assert-ReleasePayload $zip $id $extension
+            if (!$symbol) { Assert-ReleasePayload $zip $id 'xml' }
+        }
         if ($id -eq 'Musoq.Evaluator') {
-            if ($names -notcontains "$prefix/Musoq.Runtime.$extension" -or
-                (!$symbol -and $names -notcontains "$prefix/Musoq.Runtime.xml")) {
-                throw "Missing bundled Runtime payload in $archive"
-            }
+            Assert-ReleasePayload $zip 'Musoq.Runtime' $extension
+            if (!$symbol) { Assert-ReleasePayload $zip 'Musoq.Runtime' 'xml' }
         }
         elseif ($names -match '/Musoq\.Runtime\.') { throw "Unexpected bundled Runtime in $archive" }
         if ($id -ne 'Musoq.Abstractions' -and $names -match '/Musoq\.Abstractions\.') {

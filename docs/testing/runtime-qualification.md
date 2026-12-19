@@ -1,11 +1,10 @@
 # Local 18.0.0-alpha.1 qualification
 
-Use this record with the [migration guide](../runtime-migration-v18.md) and
-[performance review](runtime-performance.md). The reference source is
-`20cd2d395e91de5545949882221a20def153cf45` (17.1.0).
-The release metadata and product code are at `43e830dc1`. The final local
-candidate adds this record. Use the repository commit inside each package
-and the SHA-256 manifest to identify the exact build.
+Use the [migration guide](../runtime-migration-v18.md) for deployment. Compare the
+[provider API review](abstractions-compatibility.md) and [limited measurements](abstractions-performance.md)
+with the [earlier Runtime performance review](runtime-performance.md). The reference
+for the Abstractions split is `36f1296dd`. The two splits share the same prerelease
+version. Identify the candidate by its Git commit and archive SHA-256 values.
 
 ## Acceptance checks
 
@@ -14,32 +13,35 @@ and the SHA-256 manifest to identify the exact build.
   guards. Four opt-in sample refresh utilities are skipped during normal testing.
 - Run the [isolated host](../../scripts/compatibility/Standalone/Test-StandaloneRuntime.ps1).
   It compiles fixtures in one process and executes them with direct constructor
-  calls in another. Check all 22 results, forbidden dependencies and the
-  missing-Runtime control. The fixture binder is specific to these providers.
-- Inspect the assembly references of Runtime, Plugins, Schema and Parser.
-  None may reference Evaluator, Converter, target assemblies or Roslyn.
-- Compare public APIs against 17.0.25 and 17.1.0. Changes in Converter and
-  Evaluator require host migration. Schema and Plugins must pass independently
-  even when the alpha packer skips its automatic ABI baseline check.
-- Run the [provider checks](../../scripts/compatibility/Test-IntervalProvider.ps1)
-  with the original 17.0.25 package binary, the frozen 17.1.0 build and a rebuilt
-  fixture. Verify each file hash before and after the nine interval checks.
-  This covers Core fixtures. Third-party providers can have additional dependencies.
+  calls in another. Check all 38 results, including both DESC paths, recursive
+  limits, nullable outputs, profiling and typed execution. Check the missing
+  Runtime and missing Abstractions controls separately.
+- Inspect [assembly references](../../scripts/compatibility/Get-ExecutionReferences.ps1),
+  deployment files and loaded names. The isolated host uses Abstractions,
+  Plugins, Schema, Runtime and the scenario provider. Exclude Parser, Formatter,
+  Evaluator, Converter, target assemblies and Roslyn.
+- Check artifact rejection through table format 6 and typed version 4. Generate
+  fresh artifacts with table format 7 and typed version 5.
+- Compare public APIs against 17.0.25, 17.1.0 and the pre-split alpha.
+  Run the [provider checks](../../scripts/compatibility/Test-IntervalProvider.ps1)
+  with the five fixture DLLs described in the API review. Verify their hashes.
 - Test release scripts and validate the full-train input `v18.0.0-alpha.1`.
-  Pack offline from the Release build. Verify the seven package pairs and
-  their source commit against the manifest. Only the Evaluator pair should
-  contain the Runtime DLL, XML documentation and PDB. Compare those payloads
-  byte for byte with the build. Reject a Runtime package dependency.
+  Pack offline from the Release build. Verify all eight package pairs with
+  [Test-ExecutionPackages.ps1](../../scripts/release/Test-ExecutionPackages.ps1).
+  Check source revisions, dependency versions, the manifest and the Release
+  payload hashes for Abstractions and the Runtime bundled in Evaluator.
+- Restore fresh Schema-only and all-package applications, verify the restored
+  archives against the local feed and run both. Exclude Parser from the
+  Schema-only output.
 
 ## Local evidence
 
-The local evidence root is `.artifacts/runtime-extraction/wave14`.
-The release definition, archive checksums and manifest are `validate.json`,
-`hashes.csv` and `packages/release-package-files.txt`. The test, packaging,
-provider and isolation logs sit beside them. The isolation log identifies
-the separate fixture directory with file and load inventories. The baseline
-and earlier wave directories preserve the frozen inputs and measurement evidence.
+The candidate evidence root is `.artifacts/abstractions-extraction/w15`.
+Use `head.txt`, `validate.json`, `hashes.csv`, `packages/release-package-files.txt`
+and the archive metadata to match a build. The Release, provider and isolation
+logs sit beside them. The isolation log identifies the separate fixture directory
+with the generated assemblies and file and load inventories.
 
 This scope excludes hosted CI, tagging, publication and downstream repository
-changes. Recheck the two workload sensitivities in the performance review before
+changes. Recheck cold compilation and the earlier workload sensitivities before
 promoting beyond this experimental line.

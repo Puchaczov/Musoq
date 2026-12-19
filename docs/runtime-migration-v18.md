@@ -24,10 +24,46 @@
 | Execution profiling types such as `QueryProfileRecorder` | `Musoq.Evaluator.Diagnostics` | `Musoq.Runtime.Diagnostics` |
 | Roslyn reference services such as `MetadataReferenceCache` | `Musoq.Evaluator.Runtime` | `Musoq.Evaluator.CompilerServices` |
 
+## Update datasource and diagnostic code
+
+Use the public `Musoq.Abstractions` package at `18.0.0-alpha.1` for shared
+types. Schema brings it in transitively. Add a direct package reference if
+your project exposes those types or previously referenced Parser just to use
+them. Retain Parser when you parse SQL or work with syntax nodes.
+
+| Previous API | Replacement |
+| --- | --- |
+| `Musoq.Parser.TextSpan` | `Musoq.Abstractions.TextSpan` |
+| `Musoq.Parser.Diagnostics` types such as `Diagnostic`, `DiagnosticCode`, `SourceText`, `SourceLocation`, `DiagnosticInputLocation`, `IDiagnosticException` and `RuntimeInputFailureReason` | Same type names in `Musoq.Abstractions.Diagnostics` |
+| `MusoqErrorEnvelope`, `MusoqErrorEnvelopeFormatter`, `ErrorMetadataCatalog` and exception conversions | `Musoq.Abstractions.Diagnostics` |
+| `Musoq.Parser.ScriptParameterTypeCatalog` and `ScriptParameterTypeDescriptor` | `Musoq.Abstractions.Types` |
+| `Musoq.Parser.Nodes.NullNode.NullType` | `Musoq.Abstractions.Types.SqlNullType` |
+
+Use `SqlNullType.Instance` for an untyped SQL NULL and `SqlNullType.IsNull`
+to recognize either the marker or its CLR type token. Use `ExecutionDiagnosticCatalog`
+for shared execution messages. Parser retains `ErrorCatalog`, `DiagnosticBag`,
+syntax formatting and the `AddError` extension for bags. Keep both namespace
+imports when a compiler tool needs those services alongside shared diagnostics.
+
+Rebuild providers and hosts against the same package set. The new assembly and
+namespace identities break binary compatibility even when source still builds.
+For example, an old call to `DataSourceException.Code` can throw
+`MissingMethodException` because the getter now returns the shared diagnostic
+code. Rebuild the caller and replace any cached copies of its dependencies.
+Exercise schema discovery, parameter binding, provider failures and warnings
+before deployment.
+
+Predicate pushdown still uses `Musoq.Schema.Optimization`. Inspect
+`SourcePlanRequest.Predicate` as a `SourcePredicateExpression` and report
+`AcceptedPredicate` and `ResidualPredicate` on `SourcePlanResult`. Leave
+unsupported conditions for Core to evaluate. Providers need no syntax tree
+or Parser reference for this negotiation.
+
 ## Rebuild stored queries
 
 Keep the original SQL, schema inputs, options and typed output contracts. Invalidate
-old caches and regenerate table artifacts in format 6 and typed artifacts in version 4.
+old caches and regenerate table artifacts in format 7 and typed artifacts in version 5.
+This includes queries built with earlier local 18.0.0-alpha.1 binaries.
 Use `InstanceCreator` in Converter for compilation and loading. A version mismatch
 requires recompilation. Changing an old artifact's version field leaves its old
 assembly references intact.
@@ -39,20 +75,14 @@ SQL or load artifacts through the public loading APIs. An ordinary application
 using these APIs can keep deploying its complete build output.
 
 For a separate host that already has a newly generated runnable, deploy the query
-assembly, Runtime, Schema, Plugins, Parser and the required provider, user libraries
+assembly, Runtime, Abstractions, Schema, Plugins and the required provider, user libraries
 and their dependencies. Bind the provider, source execution plans, runtime settings
 and logger before executing. Preserve the compilation's source identities, parameter
-contract and typed result shape. The generated code can execute without Evaluator,
-Converter, the target assemblies or Roslyn. A provider or host that references any
+contract and typed result shape. The generated code can execute without Parser,
+Evaluator, Converter, the target assemblies or Roslyn. A provider or host that references any
 of these directly will still require them.
 
-## Check datasource compatibility
+## Roll back
 
-Providers using only the Schema and Plugins contracts need no source migration for
-this split. Test existing binaries with the upgraded host, including dependency
-resolution and any package version constraints. Rebuild providers that directly
-use moved Evaluator types using the mappings above. Keep the host, provider and
-compiled query on the same Runtime assembly identity.
-
-For rollback, restore the previous host and its matching packages and query
+Restore the previous host and its matching packages and query
 artifacts together. Keep the previous cache separate until the upgrade is complete.

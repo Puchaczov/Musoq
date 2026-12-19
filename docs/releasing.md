@@ -104,6 +104,15 @@ The package manifest lists filenames relative to the package directory, so the
 package artifacts can move between build and publish jobs without retaining
 build-machine paths.
 
+## Execution package qualification
+
+For a full 18.0.0-alpha.1 build, check all eight archive pairs against the
+registry and the current commit with [Test-ExecutionPackages.ps1](../scripts/release/Test-ExecutionPackages.ps1).
+Supply the package directory as `-Directory` and the version without the leading
+`v` as `-Version`. Keep Abstractions as a public package in the datasource ABI
+group. Evaluator carries the Runtime binaries and symbols. Schema consumers
+should restore Abstractions and Plugins without pulling in Parser.
+
 ## Formatter package qualification
 
 The engine package list in `packages.json` composes the separate
