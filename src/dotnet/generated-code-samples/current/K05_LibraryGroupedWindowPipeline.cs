@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 with totals as (
     select Partition, Sum(Amount) as Total from #schema.first() group by Partition
@@ -89,7 +89,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEachIndexed [windowIndex, totals in resultWindowRows]
       AppendShape [result <- ResultShape0(Partition: totals.Partition, Total: totals.Total, RunningTotal: resultSums[windowIndex])]
-    SortOwnedBuffer [result by Partition ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Partition ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -218,7 +218,7 @@ namespace GeneratedSample_K05_LibraryGroupedWindowPipeline
                     result.Add(new ResultShape0(totals.Partition, totals.Total, (decimal?)resultSums[windowIndex]) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = StringComparer.Ordinal.Compare(left.Partition, right.Partition);
                     if (comparison != 0)

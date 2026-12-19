@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 binary SampleWindow { Bytes: byte[4] } binary SampleAdvance { Used: int le } with recursive offs (Bytes, Off, Used) as (select f.Content, 0, 0 from #test.files() f union all select o.Bytes, o.Off + o.Used, p.Used from offs o cross apply InterpretAt<SampleWindow>(o.Bytes, o.Off + o.Used) h cross apply Interpret<SampleAdvance>(h.Bytes) p where o.Off + o.Used < Length(o.Bytes)) select o.Off, o.Used from offs o
 */

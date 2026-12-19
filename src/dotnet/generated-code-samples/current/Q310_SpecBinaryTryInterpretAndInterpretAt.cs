@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 binary Header { Magic: int le, Offset: int le };
                     binary Payload { Value: short le };

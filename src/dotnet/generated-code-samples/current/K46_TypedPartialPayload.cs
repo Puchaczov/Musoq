@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 binary Packet { Amount: int le, Currency: byte }; select s.Position as Position, p.ParsedFields as ParsedFields, p.ErrorField as ErrorField, p.BytesConsumed as BytesConsumed from #schema.first() s cross apply PartialInterpret<Packet>(s.Data) p order by s.Position
 */
@@ -73,7 +73,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEach [sp in _cteRowResults.Slot0]
       AppendShape [result <- ResultShape0(Position: sp.s.Position, ParsedFields: sp.p.ParsedFields, ErrorField: sp.p.ErrorField, BytesConsumed: sp.p.BytesConsumed)]
-    SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -168,7 +168,7 @@ namespace GeneratedSample_K46_TypedPartialPayload
                     result.Add(new ResultShape0(sp.s_Position, sp.p_ParsedFields, sp.p_ErrorField, sp.p_BytesConsumed) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Position.CompareTo(right.Position);
                     if (comparison != 0)

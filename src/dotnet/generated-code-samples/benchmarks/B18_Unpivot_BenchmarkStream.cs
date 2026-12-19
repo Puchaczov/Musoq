@@ -51,7 +51,7 @@ ExecutionPlan [compiled]
       ScopedBlock
         CreateGeneratedRow [__unpivot <- __unpivotUnpivotCF7986C5Row0(Id: r.Id, Label: 'Grouped', Value: r.Key)]
         AppendShape [result <- ResultShape0(Id: __unpivot.Id, Label: __unpivot.Label, Value: __unpivot.Value)]
-    SortOwnedBuffer [result by Id ASC, Label ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Id ASC, Label ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -199,7 +199,7 @@ namespace GeneratedSample_B18_Unpivot_BenchmarkStream
                     }
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Id.CompareTo(right.Id);
                     if (comparison != 0)

@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Id, Name from #A.entities() where Name rlike r'\A[A-Z][a-z]+\z' order by Id
 */

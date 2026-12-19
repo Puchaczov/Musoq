@@ -53,7 +53,7 @@ ExecutionPlan [compiled]
       HashProbe [dHash[r.Id] -> dHashMatches]
         ForEach [d in dHashMatches]
           AppendShape [result <- ResultShape0(Id: r.Id, Match: d.Id)]
-    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -285,7 +285,7 @@ namespace GeneratedSample_B07_EqualityJoin_Shuffled_BenchmarkStream
                     }
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Id.CompareTo(right.Id);
                     if (comparison != 0)

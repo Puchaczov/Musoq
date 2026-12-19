@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 with recursive numbers (Id) as (select Id from values {( Id: 1 ), ( Id: 1 )} seed union select n.Id + 1 from numbers n where n.Id < 2) select Id from numbers order by Id
 */
@@ -82,7 +82,7 @@ ExecutionPlan [compiled]
     ForEach [numbers in _cteRowResults.Slot0]
       AppendShape [result <- ResultShape0(Id: numbers.Id)]
     PhaseBoundary [Select]
-    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -253,7 +253,7 @@ namespace GeneratedSample_Q196_RecursiveAnchorDuplicates
                 }
 
                 OnPhaseChanged("compiled", QueryPhase.Select);
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Id.CompareTo(right.Id);
                     if (comparison != 0)

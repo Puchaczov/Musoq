@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 binary LoginPayload { UserId: int le };
                     binary DataPayload { Size: short le };

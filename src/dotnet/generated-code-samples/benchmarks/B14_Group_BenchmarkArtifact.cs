@@ -63,7 +63,7 @@ ExecutionPlan [compiled]
     ForEach [finalGroup in groupsToFinalize]
       If [(r.Sum(r.Amount) > 0)]
         AppendShape [result <- ResultShape0(Id: finalGroup.r.Key, Total: r.Sum(r.Amount), Present: r.Count(distinct r.Optional) filter (where r.Id % 2 = 0))]
-    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -271,7 +271,7 @@ namespace GeneratedSample_B14_Group_BenchmarkArtifact
                     }
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Id.CompareTo(right.Id);
                     if (comparison != 0)

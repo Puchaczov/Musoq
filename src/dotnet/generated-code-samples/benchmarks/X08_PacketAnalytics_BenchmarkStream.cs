@@ -174,7 +174,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEach [rpbtdScore in _cteRowResults.Slot2]
       AppendShape [result <- ResultShape0(Level: rpbtdScore.t.Level, Total: rpbtdScore.r.Sum(p.Body.Value::Int64), Count: rpbtdScore.r.Count(*))]
-    SortOwnedBuffer [result by Level ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Level ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -271,7 +271,7 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkStream
                     result.Add(new ResultShape0(rpbtdScore.t_Level, rpbtdScore.r_Sum_p_Body_Value__Int64_, rpbtdScore.r_Count___) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = StringComparer.Ordinal.Compare(left.Level, right.Level);
                     if (comparison != 0)

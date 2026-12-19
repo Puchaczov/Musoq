@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 with recursive edges (SourceId, TargetId) as (select SourceId, TargetId from #graph.edges()), reachable (Id, Depth) as (select RootId, 0 from #graph.roots() union (Id) select e.TargetId, r.Depth + 1 from reachable r inner join edges e on e.SourceId = r.Id) select Id, Depth from reachable order by Id
 */
@@ -130,7 +130,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEach [reachable in _cteRowResults.Slot1]
       AppendShape [result <- ResultShape0(Id: reachable.Id, Depth: reachable.Depth)]
-    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -415,7 +415,7 @@ namespace GeneratedSample_Q221_RecursiveSidecarDisabled
                     result.Add(new ResultShape0(reachable.Id, reachable.Depth) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Id.CompareTo(right.Id);
                     if (comparison != 0)

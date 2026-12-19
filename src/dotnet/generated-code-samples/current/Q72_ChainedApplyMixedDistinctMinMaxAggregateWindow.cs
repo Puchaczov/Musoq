@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select i.Name as Name, Min(n.Value) as RepeatedMin, Min(distinct n.Value) as DistinctMin, Max(n.Value) as RepeatedMax, Max(distinct n.Value) as DistinctMax, RowNumber() over (order by Max(distinct n.Value) desc, Max(n.Value) desc, Min(distinct n.Value), Min(n.Value), i.Name) as MixedMinMaxRowNo from #apply.items() i cross apply i.Numbers n cross apply i.Numbers m group by i.Name order by MixedMinMaxRowNo
 */
@@ -91,7 +91,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEachIndexed [windowIndex, windowSource in resultWindowRows]
       AppendShape [result <- ResultShape0(Name: windowSource.i.Name, RepeatedMin: windowSource.RepeatedMin, DistinctMin: windowSource.DistinctMin, RepeatedMax: windowSource.RepeatedMax, DistinctMax: windowSource.DistinctMax, MixedMinMaxRowNo: resultRowNumbers[windowIndex])]
-    SortOwnedBuffer [result by MixedMinMaxRowNo ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by MixedMinMaxRowNo ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -271,7 +271,7 @@ namespace GeneratedSample_Q72_ChainedApplyMixedDistinctMinMaxAggregateWindow
                     result.Add(new ResultShape0(windowSource.i_Name, windowSource.RepeatedMin, windowSource.DistinctMin, windowSource.RepeatedMax, windowSource.DistinctMax, (long)resultRowNumbers[windowIndex]) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.MixedMinMaxRowNo.CompareTo(right.MixedMinMaxRowNo);
                     if (comparison != 0)

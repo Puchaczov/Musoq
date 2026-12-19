@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 with recursive totals (Total, Depth) as (select 0::Decimal, 0 from values {( Seed: 1 )} seed union all select (t.Total + 1)::Decimal, t.Depth + 1 from totals t where t.Depth < 2) select Total, Depth from totals order by Depth
 */
@@ -86,7 +86,7 @@ ExecutionPlan [compiled]
     ForEach [totals in _cteRowResults.Slot0]
       AppendShape [result <- ResultShape0(Total: totals.Total, Depth: totals.Depth)]
     PhaseBoundary [Select]
-    SortOwnedBuffer [result by Depth ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Depth ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -248,7 +248,7 @@ namespace GeneratedSample_Q216_RecursiveExplicitDecimalCast
                 }
 
                 OnPhaseChanged("compiled", QueryPhase.Select);
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Depth.CompareTo(right.Depth);
                     if (comparison != 0)

@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select a.Id, Sum(a.Amount) over (order by a.Id) as Total, RowNumber() over (order by a.Id) as Number from #typedrows.rows() a inner join #typedrows.rows() b on a.Id = b.Id order by a.Id
 */
@@ -71,7 +71,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEachIndexed [windowIndex, ab in resultWindowRows]
       AppendShape [result <- ResultShape0(Id: ab.a.Id, Total: resultSums0[windowIndex], Number: resultRowNumbers1[windowIndex])]
-    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -232,7 +232,7 @@ namespace GeneratedSample_P51_TypedProviderJoinedWindow_Full
                     result.Add(new ResultShape0(ab.a_Id, (decimal?)resultSums0[windowIndex], (long)resultRowNumbers1[windowIndex]) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Id.CompareTo(right.Id);
                     if (comparison != 0)
@@ -387,7 +387,7 @@ namespace GeneratedSample_P51_TypedProviderJoinedWindow_Full
 
                         var __op39Scope = profileRecorder?.BeginOperatorValue(__op39Handle) ?? OperatorProfileValueScope.None;
                         __op39Scope.AddInputRows(result.Count);
-                        result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                        EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                         {
                             var comparison = left.Id.CompareTo(right.Id);
                             if (comparison != 0)

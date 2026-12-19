@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 binary Base { Id: byte };
                     binary Child extends Base { Version: byte };

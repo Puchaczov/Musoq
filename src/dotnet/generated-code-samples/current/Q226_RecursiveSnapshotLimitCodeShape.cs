@@ -117,7 +117,7 @@ ExecutionPlan [compiled]
     ForEach [reachable in _cteRowResults.Slot0]
       AppendShape [result <- ResultShape0(Id: reachable.Id, Depth: reachable.Depth)]
     PhaseBoundary [Select]
-    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -487,7 +487,7 @@ namespace GeneratedSample_Q226_RecursiveSnapshotLimitCodeShape
                 }
 
                 OnPhaseChanged("compiled", QueryPhase.Select);
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Id.CompareTo(right.Id);
                     if (comparison != 0)

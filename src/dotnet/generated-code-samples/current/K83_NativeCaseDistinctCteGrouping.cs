@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 with data as (select Position, Name, name from #schema.first()) select Name, name, Count(Position) as Present from data group by Name, name order by name
 */
@@ -82,7 +82,7 @@ ExecutionPlan [compiled]
     EnsureShapeCapacity [result <- groupsToFinalize.Count]
     ForEach [finalGroup in groupsToFinalize]
       AppendShape [result <- ResultShape0(Name: finalGroup.Name, name: finalGroup.name, Present: data.Count(data.Position))]
-    SortOwnedBuffer [result by name ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by name ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -198,7 +198,7 @@ namespace GeneratedSample_K83_NativeCaseDistinctCteGrouping
                     result.Add(new ResultShape0(finalGroup.__key0, finalGroup.__key1, finalGroup.__agg0.Count) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = Nullable.Compare(left.name, right.name);
                     if (comparison != 0)

@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 SELECT (Quantity + 1)::Int64 as QuantityNext,
                          Population::Int32::String as PopulationText,

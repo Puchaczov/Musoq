@@ -199,6 +199,19 @@ Predicate pushdown still uses `Musoq.Schema.Optimization`. Inspect
 unsupported conditions for Core to evaluate. Providers need no syntax tree
 or Parser reference for this negotiation.
 
+### Declare a guaranteed stream order
+
+Set `SourcePlanResult.GuaranteedOrder` only when every execution of the plan
+returns those keys in order across all chunks. The comparison must agree with
+Core, including string comparisons and nulls first for ascending keys or last
+for descending keys. Equal keys retain their encounter order. Core can stop
+reading as soon as the requested rows arrive.
+
+Leave the list empty for per-chunk sorting, unstable keys or sources that
+may change order between runs. Keep reporting accepted and residual
+`ORDER BY`, `SKIP` and `TAKE` operations separately. Recompile stored queries
+when changing a provider's guarantees.
+
 ## Rebuild stored queries
 
 Keep the original SQL, schema inputs, options and typed output contracts. Invalidate

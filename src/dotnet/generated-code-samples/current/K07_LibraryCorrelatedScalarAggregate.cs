@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select a.Position,
        (select Sum(b.Amount) from #schema.first() b
@@ -113,7 +113,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEach [a_sq_1 in _cteRowResults.Slot1]
       AppendShape [result <- ResultShape0(Position: a_sq_1.a.Position, Total: a_sq_1._sq_1._sq_1_value)]
-    SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -210,7 +210,7 @@ namespace GeneratedSample_K07_LibraryCorrelatedScalarAggregate
                     result.Add(new ResultShape0(a_sq_1.a_Position, a_sq_1._sq_1__sq_1_value) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Position.CompareTo(right.Position);
                     if (comparison != 0)

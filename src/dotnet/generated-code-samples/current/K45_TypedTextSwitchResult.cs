@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 text Arm { Payload: rest }; text Packet { Variant: switch { _ => Arm } }; select p.Variant as Variant from #schema.first() s cross apply Parse<Packet>(s.Line) p
 */

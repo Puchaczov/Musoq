@@ -46,7 +46,7 @@ ExecutionPlan [compiled]
       Let [optional: int? = r.Optional]
       If [Add(optional)]
         AppendShape [result <- ResultShape0(Value: optional)]
-    SortOwnedBuffer [result by Value ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Value ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -179,7 +179,7 @@ namespace GeneratedSample_B06_Distinct_BenchmarkStream
                     }
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = Nullable.Compare(left.Value, right.Value);
                     if (comparison != 0)

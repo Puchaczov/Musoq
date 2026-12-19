@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Partition, Position, FirstLabel(Value) over (partition by Partition order by Position, Label rows between unbounded preceding and current row) as Label from #schema.first() order by Partition, Position, Label
 */
@@ -45,7 +45,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEachIndexed [windowIndex, ko3iko in resultWindowRows]
       AppendShape [result <- ResultShape0(Partition: ko3iko.Partition, Position: ko3iko.Position, Label: resultFirstLabels[windowIndex])]
-    SortOwnedBuffer [result by Partition ASC, Position ASC, Label ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Partition ASC, Position ASC, Label ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
     PhaseBoundary [Select]
 */
@@ -179,7 +179,7 @@ namespace GeneratedSample_P53_TypedCompositeOrderKeyContext_Full
                     result.Add(new ResultShape0(ko3iko.Partition, ko3iko.Position, (string)resultFirstLabels[windowIndex]) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Partition.CompareTo(right.Partition);
                     if (comparison != 0)
@@ -320,7 +320,7 @@ namespace GeneratedSample_P53_TypedCompositeOrderKeyContext_Full
 
                         var __op21Scope = profileRecorder?.BeginOperatorValue(__op21Handle) ?? OperatorProfileValueScope.None;
                         __op21Scope.AddInputRows(result.Count);
-                        result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                        EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                         {
                             var comparison = left.Partition.CompareTo(right.Partition);
                             if (comparison != 0)

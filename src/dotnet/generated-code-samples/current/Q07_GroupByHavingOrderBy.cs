@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select City, Country, Sum(Population) from #A.entities() group by City, Country having Count(City) > 0 order by Sum(Population) desc
 */
@@ -59,7 +59,7 @@ ExecutionPlan [compiled]
     ForEach [finalGroup in groupsToFinalize]
       If [(ko3iko.Count(ko3iko.City) > 0)]
         AppendShape [result <- ResultShape0(City: finalGroup.City, Country: finalGroup.Country, Sum(Population): ko3iko.Sum(ko3iko.Population))]
-    SortOwnedBuffer [result by Sum(Population) DESC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Sum(Population) DESC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -273,7 +273,7 @@ namespace GeneratedSample_Q07_GroupByHavingOrderBy
                     }
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = Nullable.Compare(left.Sum_Population_, right.Sum_Population_);
                     comparison = -comparison;

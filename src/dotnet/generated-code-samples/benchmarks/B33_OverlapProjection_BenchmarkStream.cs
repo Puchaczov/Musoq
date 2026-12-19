@@ -68,7 +68,7 @@ ExecutionPlan [compiled]
           Let [resultIntervalStart: int? = MatchedStart(startTime, startTime1)]
           Let [resultIntervalEnd: int? = MatchedEnd(endTime, endTime1)]
           AppendShape [result <- ResultShape0(QueryId: q.Id, PauseId: g.Id, SharedStart: resultIntervalStart, SharedEnd: resultIntervalEnd, SharedDuration: MatchedDuration(resultIntervalStart, resultIntervalEnd))]
-    SortOwnedBuffer [result by QueryId ASC, PauseId ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by QueryId ASC, PauseId ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -231,7 +231,7 @@ namespace GeneratedSample_B33_OverlapProjection_BenchmarkStream
                     }
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.QueryId.CompareTo(right.QueryId);
                     if (comparison != 0)

@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Position, Value from #schema.first() where Value * 2 > 100 or Value % 3 = 1 order by Position
 */

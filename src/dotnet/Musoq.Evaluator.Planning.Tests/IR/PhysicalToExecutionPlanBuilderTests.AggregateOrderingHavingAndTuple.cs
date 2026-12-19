@@ -94,7 +94,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "    EnsureShapeCapacity [result <- Candidate(result <- groupsToFinalize.Count)]",
             "    ForEach [finalGroup in groupsToFinalize]",
             "      AppendShape [result <- ResultShape0(Name: finalGroup.p.Name, Count: Count('p.Count'))]",
-            "    SortOwnedBuffer [result by Count DESC, stable sequence __musoqSequence]",
+            "    SortOwnedBuffer [result by Count DESC, stable sequence __musoqSequence] (adaptive)",
             "    CompleteResult [resultSorted: ResultShape0 from owned buffer result]"
         );
 

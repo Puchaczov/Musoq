@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select a.Id as Id from #schema.first() a left join #schema.first() b on b.Id = a.Id + 1 where b.Label contains ('match', null) order by a.Id
 */
@@ -70,7 +70,7 @@ ExecutionPlan [compiled]
     ForEach [ab in _cteRowResults.Slot0]
       If [ab.b.Label IN ('match', NULL)]
         AppendShape [result <- ResultShape0(Id: ab.a.Id)]
-    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -169,7 +169,7 @@ namespace GeneratedSample_K84_NativeOuterJoinConstantMembership
                     }
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Id.CompareTo(right.Id);
                     if (comparison != 0)

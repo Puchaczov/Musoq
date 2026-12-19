@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 binary Inner { X: byte, Y: byte } binary Outer { Inner: Inner } with c (Renamed) as (select s.Inner as Inner from #test.files() f cross apply Interpret<Outer>(f.Content) s) select c.Renamed.X as X, c.Renamed.Y as Y from c c
 */

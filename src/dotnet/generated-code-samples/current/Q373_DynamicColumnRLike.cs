@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Id, Name from #A.entities() where Name rlike City order by Id
 */

@@ -113,7 +113,7 @@ ExecutionPlan [compiled]
     EnsureShapeCapacity [result <- groupsToFinalize.Count]
     ForEach [finalGroup in groupsToFinalize]
       AppendShape [result <- ResultShape0(State: finalGroup.State, Fallback: finalGroup.Fallback, Count: classified.Count(*))]
-    SortOwnedBuffer [result by State ASC, Fallback ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by State ASC, Fallback ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -220,7 +220,7 @@ namespace GeneratedSample_X03_Reconciliation_BenchmarkStream
                     result.Add(new ResultShape0(finalGroup.__key0, finalGroup.__key1, finalGroup.__agg0.Count) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = StringComparer.Ordinal.Compare(left.State, right.State);
                     if (comparison != 0)

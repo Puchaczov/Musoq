@@ -56,7 +56,7 @@ ExecutionPlan [compiled]
       RangeProbe [g <- resultRangeIndex where (q.StartTime, q.EndTime)]
         If [TRUE]
           AppendShape [result <- ResultShape0(QueryId: q.Id, PauseId: g.Id)]
-    SortOwnedBuffer [result by QueryId ASC, PauseId ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by QueryId ASC, PauseId ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -198,7 +198,7 @@ namespace GeneratedSample_B33_IntervalContainment_BenchmarkStream
                     }
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.QueryId.CompareTo(right.QueryId);
                     if (comparison != 0)

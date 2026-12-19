@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Position, Children[-1].Value as Last, Children[8].Value as Missing, ChildrenByName['present'].Value as Present, ChildrenByName['missing'].Value as MissingKey from #schema.first() order by Position
 */

@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Position, NativeTotal(Value, 1, 2, 3, 4, 5) as Total, Concat(Position, Position, Position, Position, Position, Position) as Repeated from #schema.first() order by Position
 */

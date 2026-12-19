@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select a.Id, b.GetCountry() as RightCountry from #A.entities() a left outer join #B.entities() b on a.Id = b.Id order by a.Id
 */
@@ -66,7 +66,7 @@ ExecutionPlan [compiled]
     ForEach [ab in _cteRowResults.Slot0]
       Let [b1: BasicEntity = ab.b]
       AppendShape [result <- ResultShape0(Id: ab.a.Id, RightCountry: CASE WHEN b1 IS NULL THEN NULL ELSE GetCountry() END)]
-    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -157,7 +157,7 @@ namespace GeneratedSample_Q235_NullableProviderMethodLeftJoin
                     result.Add(new ResultShape0(ab.a_Id, (b1 == null) ? (string)null : (string)(string)__resultLibrary0.GetCountry((Musoq.Evaluator.Tests.Schema.Basic.BasicEntity)b1)) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Id.CompareTo(right.Id);
                     if (comparison != 0)

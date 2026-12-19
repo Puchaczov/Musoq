@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 with recursive paths (Id, Depth, Path) as (select Id, 0, '1' from values {( Id: 1 )} seed union (Id) select (case when p.Id = 1 then 2 else 1 end), p.Depth + 1, p.Path + '->' + (case when p.Id = 1 then '2' else '1' end) from paths p) select Id, Depth, Path from paths order by Id
 */
@@ -87,7 +87,7 @@ ExecutionPlan [compiled]
     ForEach [paths in _cteRowResults.Slot0]
       AppendShape [result <- ResultShape0(Id: paths.Id, Depth: paths.Depth, Path: paths.Path)]
     PhaseBoundary [Select]
-    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -260,7 +260,7 @@ namespace GeneratedSample_Q195_RecursiveKeyedNonKeyPayload
                 }
 
                 OnPhaseChanged("compiled", QueryPhase.Select);
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Id.CompareTo(right.Id);
                     if (comparison != 0)

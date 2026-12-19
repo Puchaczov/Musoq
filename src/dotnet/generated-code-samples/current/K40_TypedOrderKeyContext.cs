@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Position, KeyWeighted(Value) over (order by Position rows between 1 preceding and current row) as Total from #schema.first() order by Position
 */
@@ -42,7 +42,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEachIndexed [windowIndex, ko3iko in resultWindowRows]
       AppendShape [result <- ResultShape0(Position: ko3iko.Position, Total: resultKeyWeighteds[windowIndex])]
-    SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
     PhaseBoundary [Select]
 */
@@ -159,7 +159,7 @@ namespace GeneratedSample_K40_TypedOrderKeyContext
                     result.Add(new ResultShape0(ko3iko.Position, (decimal?)resultKeyWeighteds[windowIndex]) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Position.CompareTo(right.Position);
                     if (comparison != 0)

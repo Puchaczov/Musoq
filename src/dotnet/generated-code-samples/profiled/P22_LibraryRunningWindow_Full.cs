@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Position, Sum(Amount) over (
     partition by Partition order by Position
@@ -49,7 +49,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEachIndexed [windowIndex, ko3iko in resultWindowRows]
       AppendShape [result <- ResultShape0(Position: ko3iko.Position, Total: resultSums0[windowIndex], Number: resultRowNumbers1[windowIndex])]
-    SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
     PhaseBoundary [Select]
 */
@@ -193,7 +193,7 @@ namespace GeneratedSample_P22_LibraryRunningWindow_Full
                     result.Add(new ResultShape0(ko3iko.Position, (decimal?)resultSums0[windowIndex], (long)resultRowNumbers1[windowIndex]) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Position.CompareTo(right.Position);
                     if (comparison != 0)
@@ -341,7 +341,7 @@ namespace GeneratedSample_P22_LibraryRunningWindow_Full
 
                         var __op21Scope = profileRecorder?.BeginOperatorValue(__op21Handle) ?? OperatorProfileValueScope.None;
                         __op21Scope.AddInputRows(result.Count);
-                        result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                        EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                         {
                             var comparison = left.Position.CompareTo(right.Position);
                             if (comparison != 0)

@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Position, SumDistinct(Integral) over (order by Position rows between 2 preceding and current row) as Total,
     AvgDistinct(Integral) over (order by Position rows between 2 preceding and current row) as Average,
@@ -49,7 +49,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEachIndexed [windowIndex, ko3iko in resultWindowRows]
       AppendShape [result <- ResultShape0(Position: ko3iko.Position, Total: resultSumDistincts0[windowIndex], Average: resultAvgDistincts1[windowIndex], Values: resultCountDistincts2[windowIndex])]
-    SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
     PhaseBoundary [Select]
 */
@@ -273,7 +273,7 @@ namespace GeneratedSample_K26_TypedDistinctWindowFrames
                     result.Add(new ResultShape0(ko3iko.Position, (int?)resultSumDistincts0[windowIndex], (decimal?)resultAvgDistincts1[windowIndex], (long)resultCountDistincts2[windowIndex]) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Position.CompareTo(right.Position);
                     if (comparison != 0)

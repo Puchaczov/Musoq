@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 with joined as (
     select a.Position as Position, a.Partition as Partition,
@@ -119,7 +119,7 @@ ExecutionPlan [compiled]
     ForEachIndexed [windowIndex, joined in resultWindowRows]
       If [((resultRowNumbers0[windowIndex] > 0) AND (resultRowNumbers0[windowIndex] <= 5))]
         AppendShape [result <- ResultShape0(Position: joined.Position, Partition: joined.Partition, Total: resultSums1[windowIndex], Average: resultAvgs2[windowIndex], Present: resultCounts3[windowIndex], Previous: resultLags4[windowIndex], Number: resultRowNumbers0[windowIndex])]
-    SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -345,7 +345,7 @@ namespace GeneratedSample_K76_NativeJoinedFramesQualify
                     }
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Position.CompareTo(right.Position);
                     if (comparison != 0)

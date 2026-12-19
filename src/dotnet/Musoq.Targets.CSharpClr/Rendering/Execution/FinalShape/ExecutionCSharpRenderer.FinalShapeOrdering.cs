@@ -128,17 +128,19 @@ public sealed partial class ExecutionCSharpRenderer
         {
             statements =
             [
-                SyntaxFactory.ExpressionStatement(
-                    SyntaxFactory
-                        .InvocationExpression(
-                            SyntaxFactory.MemberAccessExpression(
-                                SyntaxKind.SimpleMemberAccessExpression,
-                                SyntaxFactory.IdentifierName(owned.SourceName),
-                                SyntaxFactory.IdentifierName("Sort")
+                sort.UsesAdaptiveOwnedSort
+                    ? RenderAdaptiveSort(owned.SourceName, ownedComparer)
+                    : SyntaxFactory.ExpressionStatement(
+                        SyntaxFactory
+                            .InvocationExpression(
+                                SyntaxFactory.MemberAccessExpression(
+                                    SyntaxKind.SimpleMemberAccessExpression,
+                                    SyntaxFactory.IdentifierName(owned.SourceName),
+                                    SyntaxFactory.IdentifierName("Sort")
+                                )
                             )
-                        )
-                        .WithArgumentList(CreateArgumentList(ownedComparer))
-                ),
+                            .WithArgumentList(CreateArgumentList(ownedComparer))
+                    ),
             ];
             return true;
         }

@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select a.Position, b.ValueSourcePosition() as OtherPosition
 from #schema.first() a left outer join #schema.first() b
@@ -69,7 +69,7 @@ ExecutionPlan [compiled]
     ForEach [ab in _cteRowResults.Slot0]
       Let [b1: LibraryExecutionValueEntity? = ab.b]
       AppendShape [result <- ResultShape0(Position: ab.a.Position, OtherPosition: CASE WHEN b1 IS NULL THEN NULL ELSE ValueSourcePosition() END)]
-    SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -160,7 +160,7 @@ namespace GeneratedSample_K14_TypedValueSourceContexts
                     result.Add(new ResultShape0(ab.a_Position, (b1 == null) ? (int?)null : (int?)(int)__resultLibraryExecutionLibrary0.ValueSourcePosition((Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionValueEntity)b1)) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Position.CompareTo(right.Position);
                     if (comparison != 0)

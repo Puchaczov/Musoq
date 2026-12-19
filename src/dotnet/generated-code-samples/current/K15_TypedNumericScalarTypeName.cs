@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Position, GetTypeName(Position) as PositionType, GetTypeName(Integral ?? 0) as IntegralType
 from #schema.first() order by Position

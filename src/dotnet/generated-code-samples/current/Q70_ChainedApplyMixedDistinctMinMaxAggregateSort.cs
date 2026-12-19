@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select i.Name as Name, Min(n.Value) as RepeatedMin, Min(distinct n.Value) as DistinctMin, Max(n.Value) as RepeatedMax, Max(distinct n.Value) as DistinctMax from #apply.items() i cross apply i.Numbers n cross apply i.Numbers m group by i.Name order by Max(distinct n.Value) desc, Max(n.Value) desc, Min(distinct n.Value), Min(n.Value), i.Name
 */
@@ -70,7 +70,7 @@ ExecutionPlan [compiled]
     EnsureShapeCapacity [result <- groupsToFinalize.Count]
     ForEach [finalGroup in groupsToFinalize]
       AppendShape [result <- ResultShape0(Name: finalGroup.i.Name, RepeatedMin: inm.Min(n.Value), DistinctMin: inm.Min(distinct n.Value), RepeatedMax: inm.Max(n.Value), DistinctMax: inm.Max(distinct n.Value))]
-    SortOwnedBuffer [result by DistinctMax DESC, RepeatedMax DESC, DistinctMin ASC, RepeatedMin ASC, Name ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by DistinctMax DESC, RepeatedMax DESC, DistinctMin ASC, RepeatedMin ASC, Name ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -209,7 +209,7 @@ namespace GeneratedSample_Q70_ChainedApplyMixedDistinctMinMaxAggregateSort
                     result.Add(new ResultShape0(finalGroup.__key0, finalGroup.__agg0.HasValue ? (int?)finalGroup.__agg0.Value : null, Musoq.Plugins.MinDistinctAggregateKernel<int>.Get(in finalGroup.__agg1), finalGroup.__agg2.HasValue ? (int?)finalGroup.__agg2.Value : null, Musoq.Plugins.MaxDistinctAggregateKernel<int>.Get(in finalGroup.__agg3)) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = Nullable.Compare(left.DistinctMax, right.DistinctMax);
                     comparison = -comparison;

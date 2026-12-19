@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Position, RowNumber() over (partition by Partition order by Integral) as PositionRank,
     Rank() over (partition by Partition order by Integral) as Rank,
@@ -57,7 +57,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEachIndexed [windowIndex, ko3iko in resultWindowRows]
       AppendShape [result <- ResultShape0(Position: ko3iko.Position, PositionRank: resultRowNumbers0[windowIndex], Rank: resultRanks1[windowIndex], Dense: resultDenseRanks2[windowIndex], Percent: resultPercentRanks3[windowIndex], Distribution: resultCumeDists4[windowIndex])]
-    SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
     PhaseBoundary [Select]
 */
@@ -209,7 +209,7 @@ namespace GeneratedSample_P41_TypedWindowRankingContext_Full
                     result.Add(new ResultShape0(ko3iko.Position, (long)resultRowNumbers0[windowIndex], (long)resultRanks1[windowIndex], (long)resultDenseRanks2[windowIndex], (double)resultPercentRanks3[windowIndex], (double)resultCumeDists4[windowIndex]) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Position.CompareTo(right.Position);
                     if (comparison != 0)
@@ -359,7 +359,7 @@ namespace GeneratedSample_P41_TypedWindowRankingContext_Full
 
                         var __op28Scope = profileRecorder?.BeginOperatorValue(__op28Handle) ?? OperatorProfileValueScope.None;
                         __op28Scope.AddInputRows(result.Count);
-                        result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                        EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                         {
                             var comparison = left.Position.CompareTo(right.Position);
                             if (comparison != 0)

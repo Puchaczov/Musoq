@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 pivot #A.entities()
                   on Month in ('Jan' as Jan, 'Feb' as Feb)
@@ -65,7 +65,7 @@ ExecutionPlan [compiled]
     EnsureShapeCapacity [result <- groupsToFinalize.Count]
     ForEach [finalGroup in groupsToFinalize]
       AppendShape [result <- ResultShape0(City: finalGroup.City, Jan_Sales: ko3iko.Sum(ko3iko.Money) filter (where ko3iko.Month = 'Jan'), Jan_Orders: ko3iko.Count(*) filter (where ko3iko.Month = 'Jan'), Feb_Sales: ko3iko.Sum(ko3iko.Money) filter (where ko3iko.Month = 'Feb'), Feb_Orders: ko3iko.Count(*) filter (where ko3iko.Month = 'Feb'))]
-    SortOwnedBuffer [result by City ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by City ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -218,7 +218,7 @@ namespace GeneratedSample_P18_PivotPredicateDispatch_Full
                     result.Add(new ResultShape0(finalGroup.__key0, finalGroup.__agg3.HasValue ? (decimal?)finalGroup.__agg3.Value : null, finalGroup.__agg2.Count, finalGroup.__agg1.HasValue ? (decimal?)finalGroup.__agg1.Value : null, finalGroup.__agg0.Count) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = StringComparer.Ordinal.Compare(left.City, right.City);
                     if (comparison != 0)
@@ -400,7 +400,7 @@ namespace GeneratedSample_P18_PivotPredicateDispatch_Full
 
                         var __op34Scope = profileRecorder?.BeginOperatorValue(__op34Handle) ?? OperatorProfileValueScope.None;
                         __op34Scope.AddInputRows(result.Count);
-                        result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                        EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                         {
                             var comparison = StringComparer.Ordinal.Compare(left.City, right.City);
                             if (comparison != 0)

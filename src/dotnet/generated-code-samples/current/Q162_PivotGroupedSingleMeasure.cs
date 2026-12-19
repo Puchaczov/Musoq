@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 pivot #A.entities()
                   on Month in ('Jan' as Jan, 'Feb' as Feb)
@@ -59,7 +59,7 @@ ExecutionPlan [compiled]
     EnsureShapeCapacity [result <- groupsToFinalize.Count]
     ForEach [finalGroup in groupsToFinalize]
       AppendShape [result <- ResultShape0(City: finalGroup.City, Jan: ko3iko.Sum(ko3iko.Money) filter (where ko3iko.Month = 'Jan'), Feb: ko3iko.Sum(ko3iko.Money) filter (where ko3iko.Month = 'Feb'))]
-    SortOwnedBuffer [result by City ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by City ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -196,7 +196,7 @@ namespace GeneratedSample_Q162_PivotGroupedSingleMeasure
                     result.Add(new ResultShape0(finalGroup.__key0, finalGroup.__agg1.HasValue ? (decimal?)finalGroup.__agg1.Value : null, finalGroup.__agg0.HasValue ? (decimal?)finalGroup.__agg0.Value : null) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = StringComparer.Ordinal.Compare(left.City, right.City);
                     if (comparison != 0)

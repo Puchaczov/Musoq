@@ -70,7 +70,7 @@ ExecutionPlan [compiled]
     ChunkedForEach [r in rRows]
       KeySetProbe [_sq_1Keys[(1, r.Key)]]
         AppendShape [result <- ResultShape0(Id: r.Id)]
-    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -269,7 +269,7 @@ namespace GeneratedSample_B10_Exists_BenchmarkStream
                     }
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Id.CompareTo(right.Id);
                     if (comparison != 0)

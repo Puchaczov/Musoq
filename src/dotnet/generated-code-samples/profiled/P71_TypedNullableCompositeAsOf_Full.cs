@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select a.Position as LeftPosition, b.Position as RightPosition from #schema.first() a asof left join #schema.first() b on a.Partition = b.Partition and a.Label = b.Label and a.Key >= b.Key tie break by b.Position desc order by LeftPosition
 */
@@ -68,7 +68,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEach [ab in _cteRowResults.Slot0]
       AppendShape [result <- ResultShape0(LeftPosition: ab.a.Position, RightPosition: ab.b.Position)]
-    SortOwnedBuffer [result by LeftPosition ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by LeftPosition ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -172,7 +172,7 @@ namespace GeneratedSample_P71_TypedNullableCompositeAsOf_Full
                     result.Add(new ResultShape0(ab.a_Position, ab.b_Position) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.LeftPosition.CompareTo(right.LeftPosition);
                     if (comparison != 0)
@@ -264,7 +264,7 @@ namespace GeneratedSample_P71_TypedNullableCompositeAsOf_Full
 
                         var __op39Scope = profileRecorder?.BeginOperatorValue(__op39Handle) ?? OperatorProfileValueScope.None;
                         __op39Scope.AddInputRows(result.Count);
-                        result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                        EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                         {
                             var comparison = left.LeftPosition.CompareTo(right.LeftPosition);
                             if (comparison != 0)

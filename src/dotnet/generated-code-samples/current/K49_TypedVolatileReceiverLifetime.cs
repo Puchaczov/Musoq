@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Position, NextSerialValue() as Tick from #schema.first() order by Position
 */

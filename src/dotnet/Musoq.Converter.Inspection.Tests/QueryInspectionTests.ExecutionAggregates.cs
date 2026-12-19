@@ -572,10 +572,13 @@ public partial class QueryInspectionTests
 
         AssertExecutionPlanDoesNotContain("ExecutionPlanUnsupported", result.ExecutionPlanText);
         Assert.Contains(
-            "SortOwnedBuffer [result by Count DESC, stable sequence __musoqSequence]",
+            "SortOwnedBuffer [result by Count DESC, stable sequence __musoqSequence] (adaptive)",
             result.ExecutionPlanText
         );
-        Assert.Contains("result.Sort(Comparer<ResultShape0>.Create", result.GeneratedCSharpCode);
+        Assert.Contains(
+            "EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create",
+            result.GeneratedCSharpCode
+        );
         Assert.IsFalse(
             result.GeneratedCSharpCode.Contains(
                 "private sealed class ResultRow0OrderBy_1DComparer : IComparer<ResultRow0>",

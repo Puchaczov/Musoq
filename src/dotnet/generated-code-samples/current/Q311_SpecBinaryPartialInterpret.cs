@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 binary DebugPacket { Magic: int le, Version: byte };
                     select p.ErrorField, p.ErrorMessage, p.BytesConsumed

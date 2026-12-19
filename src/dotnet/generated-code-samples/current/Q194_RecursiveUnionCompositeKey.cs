@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 with recursive states (Id, Branch, Depth) as (select Id, Branch, 0 from values {( Id: 1, Branch: 'A' )} seed union (Id, Branch) select (case when s.Id = 1 then 2 else 1 end), s.Branch, s.Depth + 1 from states s) select Id, Branch, Depth from states order by Id
 */
@@ -87,7 +87,7 @@ ExecutionPlan [compiled]
     ForEach [states in _cteRowResults.Slot0]
       AppendShape [result <- ResultShape0(Id: states.Id, Branch: states.Branch, Depth: states.Depth)]
     PhaseBoundary [Select]
-    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -259,7 +259,7 @@ namespace GeneratedSample_Q194_RecursiveUnionCompositeKey
                 }
 
                 OnPhaseChanged("compiled", QueryPhase.Select);
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Id.CompareTo(right.Id);
                     if (comparison != 0)

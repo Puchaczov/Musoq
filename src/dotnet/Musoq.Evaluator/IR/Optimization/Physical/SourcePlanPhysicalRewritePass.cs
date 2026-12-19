@@ -20,14 +20,17 @@ internal sealed class SourcePlanPhysicalRewritePass : IPhysicalOptimizationPass
             SourceRewrite = state.Facts.SourceRewrite.WithSourcePlanResults(rewriteResult.SourcePlanResultsBySourceId),
         };
 
-        return ReferenceEquals(plan, rewriteResult.PhysicalPlan)
+        var ordering = new RedundantSortElimination(rewriteResult.SourcePlanResultsBySourceId);
+        var rewritten = ordering.Rewrite(rewriteResult.PhysicalPlan);
+        return ReferenceEquals(plan, rewritten)
             ? OptimizationResult<PhysicalNode>.NoChange(
-                rewriteResult.PhysicalPlan,
-                "No source-local order or slice operations were removed from the physical plan."
+                rewritten,
+                ordering.Reason ?? "No source-local order or slice operations were removed from the physical plan."
             )
             : OptimizationResult<PhysicalNode>.Changed(
-                rewriteResult.PhysicalPlan,
-                "Removed source-local order or slice operations accepted by source planning."
+                rewritten,
+                (ReferenceEquals(rewritten, rewriteResult.PhysicalPlan) ? null : ordering.Reason)
+                    ?? "Removed source-local order or slice operations accepted by source planning."
             );
     }
 }

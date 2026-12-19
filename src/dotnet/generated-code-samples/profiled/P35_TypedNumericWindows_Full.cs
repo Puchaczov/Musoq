@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Position, Sum(Integral) over (order by Position) as Integers,
     Avg(Integral) over (order by Position) as Average,
@@ -55,7 +55,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEachIndexed [windowIndex, ko3iko in resultWindowRows]
       AppendShape [result <- ResultShape0(Position: ko3iko.Position, Integers: resultSums0[windowIndex], Average: resultAvgs1[windowIndex], Doubles: resultSums2[windowIndex], Values: resultCounts3[windowIndex])]
-    SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
     PhaseBoundary [Select]
 */
@@ -286,7 +286,7 @@ namespace GeneratedSample_P35_TypedNumericWindows_Full
                     result.Add(new ResultShape0(ko3iko.Position, (int?)resultSums0[windowIndex], (decimal?)resultAvgs1[windowIndex], (double?)resultSums2[windowIndex], (long)resultCounts3[windowIndex]) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Position.CompareTo(right.Position);
                     if (comparison != 0)
@@ -525,7 +525,7 @@ namespace GeneratedSample_P35_TypedNumericWindows_Full
 
                         var __op27Scope = profileRecorder?.BeginOperatorValue(__op27Handle) ?? OperatorProfileValueScope.None;
                         __op27Scope.AddInputRows(result.Count);
-                        result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                        EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                         {
                             var comparison = left.Position.CompareTo(right.Position);
                             if (comparison != 0)

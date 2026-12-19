@@ -173,7 +173,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             "result.Add(new ResultShape0(finalGroup.__key0, finalGroup.__key1, finalGroup.__agg1.Count",
             combined
         );
-        Assert.Contains("result.Sort(Comparer<ResultShape0>.Create", combined);
+        Assert.Contains("EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create", combined);
         Assert.Contains("return result;", combined);
     }
 

@@ -38,6 +38,24 @@ public sealed record SourcePlanResult
 
     public SourcePredicateExpression? ResidualPredicate { get; init; }
 
+    /// <summary>
+    /// A stable, global ordering of all returned chunks. This promise applies to every execution
+    /// of this plan, independently of pushdown. Use Core comparison semantics, including nulls
+    /// first for ascending keys and last for descending keys. Equal keys retain encounter order.
+    /// Leave empty when the provider cannot guarantee the order across the entire stream.
+    /// </summary>
+    public IReadOnlyList<OrderByExpression> GuaranteedOrder
+    {
+        get => _guaranteedOrder;
+        init
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            _guaranteedOrder = value.Count == 0 ? [] : Array.AsReadOnly(value.ToArray());
+        }
+    }
+
+    private readonly IReadOnlyList<OrderByExpression> _guaranteedOrder = [];
+
     public IReadOnlyList<OrderByExpression> AcceptedOrderBy { get; init; } = [];
 
     public IReadOnlyList<OrderByExpression> ResidualOrderBy { get; init; } = [];

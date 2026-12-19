@@ -50,7 +50,7 @@ ExecutionPlan [compiled]
         Assign [dKeysHasMatch = TRUE]
       KeySetProbeNoMatch
         AppendShape [result <- ResultShape0(Id: r.Id)]
-    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -258,7 +258,7 @@ namespace GeneratedSample_B08_AntiJoin_BenchmarkStream
                     }
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Id.CompareTo(right.Id);
                     if (comparison != 0)

@@ -216,7 +216,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             sample.Contains("var resultSorted = new Table(\"resultSorted\", __columns_", StringComparison.Ordinal)
         );
         Assert.Contains("var result = new List<ResultShape0>", sample);
-        Assert.Contains("result.Sort(Comparer<ResultShape0>.Create", sample);
+        Assert.Contains("EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create", sample);
         Assert.Contains("return left.__musoqSequence.CompareTo(right.__musoqSequence);", sample);
         Assert.Contains("return result;", sample);
         Assert.DoesNotContain("__musoqFinalShapeRows", sample);
@@ -328,8 +328,11 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         Assert.IsFalse(complex.Contains("void PopulateResultGroups()", StringComparison.Ordinal));
         Assert.IsFalse(complex.Contains("void FinalizeResultGroups()", StringComparison.Ordinal));
         Assert.Contains("public Musoq.Plugins.CountReferenceAggregateKernel<string>.State __agg0", complex);
-        Assert.Contains("SortOwnedBuffer [result by Population DESC, stable sequence __musoqSequence]", complex);
-        Assert.Contains("result.Sort(Comparer<ResultShape0>.Create", complex);
+        Assert.Contains(
+            "SortOwnedBuffer [result by Population DESC, stable sequence __musoqSequence] (adaptive)",
+            complex
+        );
+        Assert.Contains("EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create", complex);
         Assert.IsFalse(
             complex.Contains(
                 "private sealed class ResultRow0OrderBy_2DComparer : IComparer<ResultRow0>",

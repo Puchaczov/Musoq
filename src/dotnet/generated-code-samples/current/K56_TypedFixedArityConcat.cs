@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Position, Concat(Label, Value) as Pair, Concat(Label, ':', Value) as Triple, Concat(Label, ':', Value, '!') as Four from #schema.first() order by Position
 */

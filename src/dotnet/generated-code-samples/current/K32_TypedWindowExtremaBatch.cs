@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Position, Min(Amount) over (partition by Partition order by Position
     rows between 2 preceding and current row) as Minimum,
@@ -55,7 +55,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEachIndexed [windowIndex, ko3iko in resultWindowRows]
       AppendShape [result <- ResultShape0(Position: ko3iko.Position, Minimum: resultMins0[windowIndex], Maximum: resultMaxs1[windowIndex], PeerMinimum: resultMins2[windowIndex])]
-    SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
     PhaseBoundary [Select]
 */
@@ -285,7 +285,7 @@ namespace GeneratedSample_K32_TypedWindowExtremaBatch
                     result.Add(new ResultShape0(ko3iko.Position, (decimal?)resultMins0[windowIndex], (double?)resultMaxs1[windowIndex], (int?)resultMins2[windowIndex]) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Position.CompareTo(right.Position);
                     if (comparison != 0)

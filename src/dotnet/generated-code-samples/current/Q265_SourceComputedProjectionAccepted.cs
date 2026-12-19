@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select r.Id::long * 2 as Value from #computedtest.rows() r
 */

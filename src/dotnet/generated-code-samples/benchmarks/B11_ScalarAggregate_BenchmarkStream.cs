@@ -114,7 +114,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEach [r_sq_1 in _cteRowResults.Slot1]
       AppendShape [result <- ResultShape0(Id: r_sq_1.r.Id, Total: r_sq_1._sq_1._sq_1_value)]
-    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -206,7 +206,7 @@ namespace GeneratedSample_B11_ScalarAggregate_BenchmarkStream
                     result.Add(new ResultShape0(r_sq_1.r_Id, r_sq_1._sq_1__sq_1_value) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Id.CompareTo(right.Id);
                     if (comparison != 0)

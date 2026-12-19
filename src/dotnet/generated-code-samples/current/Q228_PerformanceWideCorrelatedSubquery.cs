@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 SELECT a.Name,
        CASE WHEN EXISTS (
@@ -209,7 +209,7 @@ ExecutionPlan [compiled]
       Let [a_Id: int = a_sq_1.a.Id]
       Let [a_NullableValue: int? = a_sq_1.a.NullableValue]
       AppendShape [result <- ResultShape0(Name: a_Name, ExistsResult: CASE WHEN ApplyExists[Subquery0](a_sq_1.a.Name, a_sq_1.a.City, a_sq_1.a.Country, a_sq_1.a.Population, a_sq_1.a.Month, a_sq_1.a.Money, a_sq_1.a.Id, a_sq_1.a.NullableValue) THEN 'Y' ELSE 'N' END, NotExistsResult: CASE WHEN NOT ApplyExists[Subquery1](a_sq_1.a.Name, a_sq_1.a.City, a_sq_1.a.Country, a_sq_1.a.Population, a_sq_1.a.Month, a_sq_1.a.Money, a_sq_1.a.Id, a_sq_1.a.NullableValue) THEN 'Y' ELSE 'N' END, Lookup: __CorrelatedScalarSubqueryResult(a_sq_1._sq_1._sq_1_value))]
-    SortOwnedBuffer [result by Name ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Name ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 
   Subquery
@@ -393,7 +393,7 @@ namespace GeneratedSample_Q228_PerformanceWideCorrelatedSubquery
                     result.Add(new ResultShape0(a_Name, global::Musoq.Runtime.SubqueryExecution.Exists<Subquery0ResultRow0>(__ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, a_sq_1.a_Name, a_sq_1.a_City, a_sq_1.a_Country, a_sq_1.a_Population, a_sq_1.a_Month, a_sq_1.a_Money, a_sq_1.a_Id, a_sq_1.a_NullableValue), token) ? (string)"Y" : (string)"N", (!global::Musoq.Runtime.SubqueryExecution.Exists<Subquery1ResultRow0>(__ExecuteSubquery1(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, a_sq_1.a_Name, a_sq_1.a_City, a_sq_1.a_Country, a_sq_1.a_Population, a_sq_1.a_Month, a_sq_1.a_Money, a_sq_1.a_Id, a_sq_1.a_NullableValue), token)) ? (string)"Y" : (string)"N", (string)Musoq.Plugins.CorrelatedScalarSubqueryResultExtractor.GetValue(a_sq_1._sq_1__sq_1_value)) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = StringComparer.Ordinal.Compare(left.Name, right.Name);
                     if (comparison != 0)

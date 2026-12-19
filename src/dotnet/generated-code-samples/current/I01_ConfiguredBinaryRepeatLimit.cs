@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 binary Item { X: byte } binary Packet { Records: Item repeat until eof } select Count(r.X) as N from #test.files() f cross apply Interpret<Packet>(f.Content) p cross apply p.Records r
 */

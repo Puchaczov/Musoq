@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select i.Name as Name, Avg(n.Value) as RepeatedAvg, Avg(distinct n.Value) as DistinctAvg, RowNumber() over (order by Avg(distinct n.Value) desc, Avg(n.Value) desc, i.Name) as MixedAvgRowNo from #apply.items() i cross apply i.Numbers n cross apply i.Numbers m group by i.Name order by MixedAvgRowNo
 */
@@ -83,7 +83,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEachIndexed [windowIndex, windowSource in resultWindowRows]
       AppendShape [result <- ResultShape0(Name: windowSource.i.Name, RepeatedAvg: windowSource.RepeatedAvg, DistinctAvg: windowSource.DistinctAvg, MixedAvgRowNo: resultRowNumbers[windowIndex])]
-    SortOwnedBuffer [result by MixedAvgRowNo ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by MixedAvgRowNo ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -259,7 +259,7 @@ namespace GeneratedSample_Q73_ChainedApplyMixedDistinctAvgAggregateWindow
                     result.Add(new ResultShape0(windowSource.i_Name, windowSource.RepeatedAvg, windowSource.DistinctAvg, (long)resultRowNumbers[windowIndex]) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.MixedAvgRowNo.CompareTo(right.MixedAvgRowNo);
                     if (comparison != 0)

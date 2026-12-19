@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Partition, Integral, Sum(Amount) as Total, Count(*) as Rows
 from #schema.first() group by Partition, Integral order by Partition, Integral
@@ -57,7 +57,7 @@ ExecutionPlan [compiled]
     EnsureShapeCapacity [result <- groupsToFinalize.Count]
     ForEach [finalGroup in groupsToFinalize]
       AppendShape [result <- ResultShape0(Partition: finalGroup.Partition, Integral: finalGroup.Integral, Total: ko3iko.Sum(ko3iko.Amount), Rows: ko3iko.Count(*))]
-    SortOwnedBuffer [result by Partition ASC, Integral ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Partition ASC, Integral ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -254,7 +254,7 @@ namespace GeneratedSample_K04_LibraryCompositeNullableGroups
                     result.Add(new ResultShape0(finalGroup.__key0, finalGroup.__key1, finalGroup.__agg1.HasValue ? (decimal?)finalGroup.__agg1.Value : null, finalGroup.__agg0.Count) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = StringComparer.Ordinal.Compare(left.Partition, right.Partition);
                     if (comparison != 0)

@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Position as [case], Amount as [decimal], Position as T,
        Amount as GetValue, Partition as VisitColumns from #schema.first() order by Position

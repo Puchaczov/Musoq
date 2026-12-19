@@ -23,6 +23,8 @@ public sealed record ExecutionSortTable : ExecutionNode
         ColumnMetadata = columnMetadata;
     }
 
+    internal bool UsesAdaptiveOwnedSort => ExecutionOrderField.AreBuiltIn(Keys);
+
     public ExecutionVariable Source { get; init; }
     public ExecutionVariable Target { get; init; }
     public IReadOnlyList<ExecutionOrderField> Keys { get; init; }

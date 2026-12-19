@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 text Patterned {
                         Ip: pattern '\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}',

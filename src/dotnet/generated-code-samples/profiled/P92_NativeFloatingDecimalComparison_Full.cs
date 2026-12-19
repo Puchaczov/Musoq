@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Position, Floating from #schema.first() where Floating > Amount order by Position
 */

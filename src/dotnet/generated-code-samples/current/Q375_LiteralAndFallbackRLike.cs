@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Name, Name rlike r'\AAlex\z' as IsExact, Name rlike r'^[A-Z]' as UsesRegex from #A.entities() order by Name
 */

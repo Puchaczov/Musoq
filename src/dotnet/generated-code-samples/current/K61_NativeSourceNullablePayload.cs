@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select p.Position as Position, p.Payload.Value as Value from #positional.all() p order by Position
 */
@@ -38,7 +38,7 @@ ExecutionPlan [compiled]
     PhaseBoundary [Select]
     ChunkedForEach [p in pRows]
       AppendShape [result <- ResultShape0(Position: p.Position, Value: p.Payload?.Value)]
-    SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -165,7 +165,7 @@ namespace GeneratedSample_K61_NativeSourceNullablePayload
                     }
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Position.CompareTo(right.Position);
                     if (comparison != 0)

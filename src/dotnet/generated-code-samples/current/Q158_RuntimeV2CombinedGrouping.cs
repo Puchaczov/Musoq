@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 SELECT City as c,
                          Population::Int32 as pop,
@@ -74,7 +74,7 @@ ExecutionPlan [compiled]
     ForEach [finalGroup in groupsToFinalize]
       If [((ko3iko.Count(*) > 1) AND (ko3iko.Sum(ko3iko.Amount::Decimal) > '10.00'::Decimal))]
         AppendShape [result <- ResultShape0(c: finalGroup.ko3iko.City, pop: finalGroup.ko3iko.Population::Int32, cnt: ko3iko.Count(*), total: ko3iko.Sum(ko3iko.Amount::Decimal))]
-    SortOwnedBuffer [result by c ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by c ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -302,7 +302,7 @@ namespace GeneratedSample_Q158_RuntimeV2CombinedGrouping
                     }
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = StringComparer.Ordinal.Compare(left.c, right.c);
                     if (comparison != 0)

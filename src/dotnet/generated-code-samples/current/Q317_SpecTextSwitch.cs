@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 text Comment { _: literal '#', Text: rest };
                     text KeyValue { Key: until '=', Value: rest };

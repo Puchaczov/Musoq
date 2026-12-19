@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 text LogLine {
                 Timestamp: until ' ',

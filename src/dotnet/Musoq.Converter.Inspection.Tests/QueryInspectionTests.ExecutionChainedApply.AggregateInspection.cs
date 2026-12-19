@@ -236,7 +236,7 @@ public partial class QueryInspectionTests
         AssertUsesExecutionBackend(result);
         AssertTypedSingleKeyAggregateContext(result.ExecutionPlanText);
         Assert.Contains(
-            "SortOwnedBuffer [result by ByteTotal DESC, NumberTotal DESC, stable sequence __musoqSequence]",
+            "SortOwnedBuffer [result by ByteTotal DESC, NumberTotal DESC, stable sequence __musoqSequence] (adaptive)",
             result.ExecutionPlanText
         );
         AssertGeneratedCSharpDoesNotContain("EvaluationHelper.SmartForEach", result.GeneratedCSharpCode);

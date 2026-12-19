@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select a.Position as FirstPosition, b.Position as SecondPosition
 from #schema.first() a inner join #schema.first() b
@@ -87,7 +87,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEach [ab in _cteRowResults.Slot0]
       AppendShape [result <- ResultShape0(FirstPosition: ab.a.Position, SecondPosition: ab.b.Position)]
-    SortOwnedBuffer [result by FirstPosition ASC, SecondPosition ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by FirstPosition ASC, SecondPosition ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -177,7 +177,7 @@ namespace GeneratedSample_K52_TypedWideRangeJoinPartition
                     result.Add(new ResultShape0(ab.a_Position, ab.b_Position) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.FirstPosition.CompareTo(right.FirstPosition);
                     if (comparison != 0)

@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Position, Integral contains (Position, Position + 1) as Matched from #schema.first() order by Position
 */

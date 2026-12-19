@@ -113,7 +113,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEach [ab in _cteRowResults.Slot1]
       AppendShape [result <- ResultShape0(Id: ab.a.Id, Total: (ab.a.Total + ab.b.Total))]
-    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -200,7 +200,7 @@ namespace GeneratedSample_B21_CteReuse_BenchmarkStream
                     result.Add(new ResultShape0(ab.a_Id, (decimal?)(ab.a_Total + ab.b_Total)) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Id.CompareTo(right.Id);
                     if (comparison != 0)

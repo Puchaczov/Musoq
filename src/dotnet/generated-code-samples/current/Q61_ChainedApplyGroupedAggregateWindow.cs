@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select i.Name as Name, Sum(n.Value) as ValueSum, RowNumber() over (order by Sum(n.Value) desc, i.Name) as GroupRowNo from #apply.items() i cross apply i.Numbers n cross apply i.Numbers m group by i.Name order by GroupRowNo
 */
@@ -79,7 +79,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEachIndexed [windowIndex, windowSource in resultWindowRows]
       AppendShape [result <- ResultShape0(Name: windowSource.i.Name, ValueSum: windowSource.ValueSum, GroupRowNo: resultRowNumbers[windowIndex])]
-    SortOwnedBuffer [result by GroupRowNo ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by GroupRowNo ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -253,7 +253,7 @@ namespace GeneratedSample_Q61_ChainedApplyGroupedAggregateWindow
                     result.Add(new ResultShape0(windowSource.i_Name, windowSource.ValueSum, (long)resultRowNumbers[windowIndex]) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.GroupRowNo.CompareTo(right.GroupRowNo);
                     if (comparison != 0)

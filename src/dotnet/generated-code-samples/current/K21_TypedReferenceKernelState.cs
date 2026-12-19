@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Partition, ReferencePositiveCount(Amount) as Positive
 from #schema.first() group by Partition order by Partition
@@ -53,7 +53,7 @@ ExecutionPlan [compiled]
     EnsureShapeCapacity [result <- groupsToFinalize.Count]
     ForEach [finalGroup in groupsToFinalize]
       AppendShape [result <- ResultShape0(Partition: finalGroup.Partition, Positive: ko3iko.ReferencePositiveCount(ko3iko.Amount))]
-    SortOwnedBuffer [result by Partition ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Partition ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -264,7 +264,7 @@ namespace GeneratedSample_K21_TypedReferenceKernelState
                     result.Add(new ResultShape0(finalGroup.__key0, Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionLibrary.ReferencePositiveCountKernel.Get(in finalGroup.__agg0)) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = StringComparer.Ordinal.Compare(left.Partition, right.Partition);
                     if (comparison != 0)

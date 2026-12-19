@@ -116,6 +116,15 @@ public sealed partial class ExecutionCSharpRenderer
         return SyntaxFactory.ExpressionStatement(invocation);
     }
 
+    private static ExpressionStatementSyntax RenderAdaptiveSort(string source, ExpressionSyntax comparer) =>
+        SyntaxFactory.ExpressionStatement(
+            CreateEvaluationHelperInvocation(
+                nameof(EvaluationHelper.SortRecordsIfUnordered),
+                SyntaxFactory.IdentifierName(source),
+                comparer
+            )
+        );
+
     private static ExpressionStatementSyntax RenderOrderRecordList(ExecutionOrderRecordList orderRecords)
     {
         var comparer = SyntaxFactory.MemberAccessExpression(
@@ -126,13 +135,7 @@ public sealed partial class ExecutionCSharpRenderer
 
         return orderRecords.Selection switch
         {
-            ExecutionFullOrderRecordSelection => SyntaxFactory.ExpressionStatement(
-                CreateEvaluationHelperInvocation(
-                    nameof(EvaluationHelper.SortRecordsIfUnordered),
-                    SyntaxFactory.IdentifierName(orderRecords.Source.Name),
-                    comparer
-                )
-            ),
+            ExecutionFullOrderRecordSelection => RenderAdaptiveSort(orderRecords.Source.Name, comparer),
             ExecutionTakeOrderRecordSelection take => SyntaxFactory.ExpressionStatement(
                 SyntaxFactory.AssignmentExpression(
                     SyntaxKind.SimpleAssignmentExpression,

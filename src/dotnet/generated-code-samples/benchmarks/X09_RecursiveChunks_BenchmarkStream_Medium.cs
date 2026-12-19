@@ -126,7 +126,7 @@ ExecutionPlan [compiled]
     ForEach [walk in _cteRowResults.Slot0]
       AppendShape [result <- ResultShape0(Id: walk.Off, Consumed: walk.Used, Error: walk.Error)]
     PhaseBoundary [Select]
-    SortOwnedBuffer [result by Id ASC, Consumed ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Id ASC, Consumed ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -354,7 +354,7 @@ namespace GeneratedSample_X09_RecursiveChunks_BenchmarkStream
                 }
 
                 OnPhaseChanged("compiled", QueryPhase.Select);
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Id.CompareTo(right.Id);
                     if (comparison != 0)

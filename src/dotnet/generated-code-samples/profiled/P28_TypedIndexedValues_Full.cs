@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Position, Numbers[-1] as Last, Numbers[8] as Missing,
     Amounts[1] as NullableAmount, Costs['present'] as Cost, Costs['missing'] as MissingCost

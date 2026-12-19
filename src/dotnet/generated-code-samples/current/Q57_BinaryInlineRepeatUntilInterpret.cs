@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 binary InlineRepeatPacket {
                 Items: { Tag: byte, Value: short le } repeat until Items.Tag = 0

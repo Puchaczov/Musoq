@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Name, Population * 2 as WeightedPopulation from #A.entities() order by WeightedPopulation desc, Name
 */

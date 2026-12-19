@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Position, Amount::int as Rounded, Amount::double as Floating, Amount::string as Text from #schema.first() order by Position
 */

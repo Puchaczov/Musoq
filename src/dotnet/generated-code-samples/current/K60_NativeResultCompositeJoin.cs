@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select a.Position as LeftPosition, b.Position as RightPosition from #schema.first() a inner join #schema.first() b on a.Number = b.Number and a.Text = b.Text order by LeftPosition, RightPosition
 */
@@ -54,7 +54,7 @@ ExecutionPlan [compiled]
       HashProbe [bHash[(a.Number, a.Text)] -> bHashMatches]
         ForEach [b in bHashMatches]
           AppendShape [result <- ResultShape0(LeftPosition: a.Position, RightPosition: b.Position)]
-    SortOwnedBuffer [result by LeftPosition ASC, RightPosition ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by LeftPosition ASC, RightPosition ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -309,7 +309,7 @@ namespace GeneratedSample_K60_NativeResultCompositeJoin
                     }
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.LeftPosition.CompareTo(right.LeftPosition);
                     if (comparison != 0)

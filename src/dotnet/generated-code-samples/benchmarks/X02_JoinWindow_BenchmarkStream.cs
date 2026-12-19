@@ -77,7 +77,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEachIndexed [windowIndex, rd in resultWindowRows]
       AppendShape [result <- ResultShape0(Id: rd.r.Id, Total: resultSums0[windowIndex], Sliding: resultSums1[windowIndex])]
-    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -250,7 +250,7 @@ namespace GeneratedSample_X02_JoinWindow_BenchmarkStream
                     result.Add(new ResultShape0(rd.r_Id, (decimal?)resultSums0[windowIndex], (decimal?)resultSums1[windowIndex]) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Id.CompareTo(right.Id);
                     if (comparison != 0)

@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Partition, PositiveTotal(Amount) as Positive,
        ScaledTotal(Amount, 2) as Scaled, Sum(Amount) as Total
@@ -60,7 +60,7 @@ ExecutionPlan [compiled]
     EnsureShapeCapacity [result <- groupsToFinalize.Count]
     ForEach [finalGroup in groupsToFinalize]
       AppendShape [result <- ResultShape0(Partition: finalGroup.Partition, Positive: ko3iko.PositiveTotal(ko3iko.Amount), Scaled: ko3iko.ScaledTotal(ko3iko.Amount, 2), Total: ko3iko.Sum(ko3iko.Amount))]
-    SortOwnedBuffer [result by Partition ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Partition ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -312,7 +312,7 @@ namespace GeneratedSample_K02_LibraryCustomMultiArgumentGroups
                     result.Add(new ResultShape0(finalGroup.__key0, Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionLibrary.PositiveTotalKernel.Get(in finalGroup.__agg2), Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionLibrary.ScaledTotalKernel.Get(in finalGroup.__agg1), finalGroup.__agg0.HasValue ? (decimal?)finalGroup.__agg0.Value : null) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = StringComparer.Ordinal.Compare(left.Partition, right.Partition);
                     if (comparison != 0)

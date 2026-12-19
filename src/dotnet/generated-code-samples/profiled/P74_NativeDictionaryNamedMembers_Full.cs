@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select p.Position as Position, p.Signals.Temperature as Temperature from #schema.first() p order by Position
 */

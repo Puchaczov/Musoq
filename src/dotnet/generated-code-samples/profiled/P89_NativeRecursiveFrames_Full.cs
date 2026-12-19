@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 with recursive counter (Value) as (
     select 0 from values {(Seed: 1)} seed union all
@@ -97,7 +97,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEachIndexed [windowIndex, counter in resultWindowRows]
       AppendShape [result <- ResultShape0(Value: counter.Value, Total: resultSums0[windowIndex], Average: resultAvgs1[windowIndex], Present: resultCounts2[windowIndex])]
-    SortOwnedBuffer [result by Value ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Value ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
     PhaseBoundary [Select]
 */
@@ -370,7 +370,7 @@ namespace GeneratedSample_P89_NativeRecursiveFrames_Full
                     result.Add(new ResultShape0(counter.Value, (int?)resultSums0[windowIndex], (decimal?)resultAvgs1[windowIndex], (long)resultCounts2[windowIndex]) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Value.CompareTo(right.Value);
                     if (comparison != 0)
@@ -731,7 +731,7 @@ namespace GeneratedSample_P89_NativeRecursiveFrames_Full
 
                         var __op41Scope = profileRecorder?.BeginOperatorValue(__op41Handle) ?? OperatorProfileValueScope.None;
                         __op41Scope.AddInputRows(result.Count);
-                        result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                        EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                         {
                             var comparison = left.Value.CompareTo(right.Value);
                             if (comparison != 0)

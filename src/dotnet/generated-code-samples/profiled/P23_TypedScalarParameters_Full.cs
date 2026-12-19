@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 param(factor: int, bonus: decimal?);
 select Position + $factor as Position, Amount + $bonus as Amount

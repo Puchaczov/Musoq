@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select (Position: Position, Detail: (Value: Value), Items: array { Position, Position + 1 }) as Payload from #schema.first() order by Position
 */

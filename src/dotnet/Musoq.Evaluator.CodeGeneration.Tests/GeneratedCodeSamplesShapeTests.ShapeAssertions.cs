@@ -99,7 +99,11 @@ public sealed partial class GeneratedCodeSamplesShapeTests
             computeMethod,
             sample.FileName
         );
-        Assert.Contains("result.Sort(Comparer<ResultShape0>.Create", computeMethod, sample.FileName);
+        Assert.Contains(
+            "EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create",
+            computeMethod,
+            sample.FileName
+        );
         Assert.Contains(
             "return left.__musoqSequence.CompareTo(right.__musoqSequence);",
             computeMethod,

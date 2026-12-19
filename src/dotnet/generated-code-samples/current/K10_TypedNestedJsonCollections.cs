@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 param(values: int[][]);
 select Value, Row, Column from #inputs.matrix(values: $values) order by Row, Column

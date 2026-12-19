@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select i.Name as Name, Sum(n.Value) as RepeatedSum, Sum(distinct n.Value) as DistinctSum from #apply.items() i cross apply i.Numbers n cross apply i.Numbers m group by i.Name order by Sum(distinct n.Value) desc, Sum(n.Value) desc, i.Name
 */
@@ -66,7 +66,7 @@ ExecutionPlan [compiled]
     EnsureShapeCapacity [result <- groupsToFinalize.Count]
     ForEach [finalGroup in groupsToFinalize]
       AppendShape [result <- ResultShape0(Name: finalGroup.i.Name, RepeatedSum: inm.Sum(n.Value), DistinctSum: inm.Sum(distinct n.Value))]
-    SortOwnedBuffer [result by DistinctSum DESC, RepeatedSum DESC, Name ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by DistinctSum DESC, RepeatedSum DESC, Name ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -203,7 +203,7 @@ namespace GeneratedSample_Q69_ChainedApplyMixedDistinctAggregateSort
                     result.Add(new ResultShape0(finalGroup.__key0, finalGroup.__agg0.HasValue ? (int?)finalGroup.__agg0.Value : null, Musoq.Plugins.SumDistinctAggregateKernel<int>.Get(in finalGroup.__agg1)) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = Nullable.Compare(left.DistinctSum, right.DistinctSum);
                     comparison = -comparison;

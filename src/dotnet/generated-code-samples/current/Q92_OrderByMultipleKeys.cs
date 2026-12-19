@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select City, Country, Name, Population from #A.entities() order by Country, City desc, Population desc, Name
 */

@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 text Item { X: chars[1] } text Packet { Records: repeat Item until end } select Count(r.X) as N from #test.lines() f cross apply Parse<Packet>(f.Line) p cross apply p.Records r
 */

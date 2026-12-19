@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Partition, Sum(Integral) as Total, Avg(Integral) as Average,
     Avg(distinct Integral) as UniqueAverage from #schema.first()
@@ -60,7 +60,7 @@ ExecutionPlan [compiled]
     EnsureShapeCapacity [result <- groupsToFinalize.Count]
     ForEach [finalGroup in groupsToFinalize]
       AppendShape [result <- ResultShape0(Partition: finalGroup.Partition, Total: ko3iko.Sum(ko3iko.Integral), Average: ko3iko.Avg(ko3iko.Integral), UniqueAverage: ko3iko.Avg(distinct ko3iko.Integral))]
-    SortOwnedBuffer [result by Partition ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Partition ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -309,7 +309,7 @@ namespace GeneratedSample_K17_IntegralDecimalAverage
                     result.Add(new ResultShape0(finalGroup.__key0, finalGroup.__agg2.HasValue ? (int?)finalGroup.__agg2.Value : null, Musoq.Plugins.AverageKernel<int, decimal>.Get(in finalGroup.__agg1), Musoq.Plugins.AverageDistinctKernel<int, decimal>.Get(in finalGroup.__agg0)) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = StringComparer.Ordinal.Compare(left.Partition, right.Partition);
                     if (comparison != 0)

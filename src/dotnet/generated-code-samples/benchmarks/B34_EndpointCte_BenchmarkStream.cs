@@ -76,7 +76,7 @@ ExecutionPlan [compiled]
     ForEach [e in _cteRowResults.Slot0]
       If [(Overlaps(e.Lo, e.Hi, 5, 10, 657129996315) = TRUE)]
         AppendShape [result <- ResultShape0(QueryId: e.Id)]
-    SortOwnedBuffer [result by QueryId ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by QueryId ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -165,7 +165,7 @@ namespace GeneratedSample_B34_EndpointCte_BenchmarkStream
                     }
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.QueryId.CompareTo(right.QueryId);
                     if (comparison != 0)

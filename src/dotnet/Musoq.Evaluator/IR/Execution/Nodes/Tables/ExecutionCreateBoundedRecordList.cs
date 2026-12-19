@@ -1,6 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
-using Musoq.Targets.Abstractions;
 
 namespace Musoq.Evaluator.IR.Execution;
 
@@ -25,7 +23,7 @@ public sealed record ExecutionCreateBoundedRecordList : ExecutionNode
     public ExecutionOrderRecordSelection Selection { get; init; }
 
     internal bool UsesSmallOrderedBuffer =>
-        HasOnlyBuiltInOrderKeys
+        ExecutionOrderField.AreBuiltIn(Keys)
         && Selection switch
         {
             ExecutionTakeOrderRecordSelection { Count.Constant: >= 2 and <= 32 } => true,
@@ -35,17 +33,6 @@ public sealed record ExecutionCreateBoundedRecordList : ExecutionNode
                 && (long)skip + take is >= 2 and <= 32,
             _ => false,
         };
-
-    private bool HasOnlyBuiltInOrderKeys =>
-        Keys.Count != 0
-        && Keys.All(static key =>
-            key.Type.Descriptor
-                is { Kind: ExecutionPortableTypeKind.Primitive, StableName: not "primitive:void" }
-                    or {
-                        Kind: ExecutionPortableTypeKind.Nullable,
-                        Arguments: [{ Kind: ExecutionPortableTypeKind.Primitive }]
-                    }
-        );
 
     internal bool UsesSingleRecordBuffer => Selection is ExecutionTakeOrderRecordSelection { Count.Constant: 1 };
 }

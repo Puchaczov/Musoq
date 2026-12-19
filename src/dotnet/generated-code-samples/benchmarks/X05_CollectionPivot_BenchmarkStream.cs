@@ -144,7 +144,7 @@ ExecutionPlan [compiled]
     EnsureShapeCapacity [result <- groupsToFinalize.Count]
     ForEach [finalGroup in groupsToFinalize]
       AppendShape [result <- ResultShape0(Id: finalGroup.e.Id, Even: e.Sum(e.Amount) filter (where e.Bucket = 0), Odd: e.Sum(e.Amount) filter (where e.Bucket = 1))]
-    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -250,7 +250,7 @@ namespace GeneratedSample_X05_CollectionPivot_BenchmarkStream
                     result.Add(new ResultShape0(finalGroup.__key0, (finalGroup.__agg1.HasValue ? (decimal?)finalGroup.__agg1.Value : null), (finalGroup.__agg0.HasValue ? (decimal?)finalGroup.__agg0.Value : null)) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Id.CompareTo(right.Id);
                     if (comparison != 0)

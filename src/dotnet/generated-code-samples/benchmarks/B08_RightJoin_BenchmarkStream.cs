@@ -70,7 +70,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEach [rd in _cteRowResults.Slot0]
       AppendShape [result <- ResultShape0(Id: rd.r.Id, Match: rd.d.Id)]
-    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -155,7 +155,7 @@ namespace GeneratedSample_B08_RightJoin_BenchmarkStream
                     result.Add(new ResultShape0(rd.r_Id, rd.d_Id) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = Nullable.Compare(left.Id, right.Id);
                     if (comparison != 0)

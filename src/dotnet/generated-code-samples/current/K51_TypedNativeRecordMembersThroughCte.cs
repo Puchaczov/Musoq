@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 with Records as (select (Position: Position, Detail: (Value: Value)) as Payload from #schema.first()) select Payload.Position as Position, Payload.Detail.Value as Value from Records order by Position
 */
@@ -62,7 +62,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEach [Records in _cteRowResults.Slot0]
       AppendShape [result <- ResultShape0(Position: Records.Payload.F0, Value: Records.Payload.F1.F0)]
-    SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -151,7 +151,7 @@ namespace GeneratedSample_K51_TypedNativeRecordMembersThroughCte
                     result.Add(new ResultShape0(Records.Payload.F0, Records.Payload.F1.F0) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Position.CompareTo(right.Position);
                     if (comparison != 0)

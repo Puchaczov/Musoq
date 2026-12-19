@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 with recursive wide (Id, Depth, A, B, C, D, E, F, Name, Flag, Amount, Code) as (select 1, 0, 10, 20, 30, 40, 50, 60, 'row', true, 1::Decimal, 'x' from values {( Seed: 1 )} seed union (Id) select w.Id + 1, w.Depth + 1, w.A, w.B, w.C, w.D, w.E, w.F, w.Name + 'x', w.Flag, (w.Amount + 1)::Decimal, w.Code from wide w where w.Depth < 2) select Id, Depth, A, B, C, D, E, F, Name, Flag, Amount, Code from wide order by Id
 */
@@ -126,7 +126,7 @@ ExecutionPlan [compiled]
     ForEach [wide in _cteRowResults.Slot0]
       AppendShape [result <- ResultShape0(Id: wide.Id, Depth: wide.Depth, A: wide.A, B: wide.B, C: wide.C, D: wide.D, E: wide.E, F: wide.F, Name: wide.Name, Flag: wide.Flag, Amount: wide.Amount, Code: wide.Code)]
     PhaseBoundary [Select]
-    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -329,7 +329,7 @@ namespace GeneratedSample_Q218_RecursiveWidePayload
                 }
 
                 OnPhaseChanged("compiled", QueryPhase.Select);
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Id.CompareTo(right.Id);
                     if (comparison != 0)

@@ -363,7 +363,7 @@ public partial class QueryInspectionTests
         Assert.Contains("AppendShape [result <- ResultShape0(Dummy: 'b')]", result.ExecutionPlanText);
         Assert.Contains("AppendShape [result <- ResultShape0(Dummy: 'a')]", result.ExecutionPlanText);
         Assert.Contains(
-            "SortOwnedBuffer [result by Dummy ASC, stable sequence __musoqSequence]",
+            "SortOwnedBuffer [result by Dummy ASC, stable sequence __musoqSequence] (adaptive)",
             result.ExecutionPlanText
         );
     }

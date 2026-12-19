@@ -651,7 +651,7 @@ public static partial class ExecutionPlanPrinter
                 {
                     builder.AppendLine(
                         CultureInfo.InvariantCulture,
-                        $"{prefix}SortOwnedBuffer [{sort.Source.Name} by {FormatOrderFields(sort.Keys)}, stable sequence {owned.SequenceField}]"
+                        $"{prefix}SortOwnedBuffer [{sort.Source.Name} by {FormatOrderFields(sort.Keys)}, stable sequence {owned.SequenceField}] ({(sort.UsesAdaptiveOwnedSort ? "adaptive" : "full")})"
                     );
                     break;
                 }

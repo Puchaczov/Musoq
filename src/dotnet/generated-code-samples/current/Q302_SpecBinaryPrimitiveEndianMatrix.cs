@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 binary PrimitiveMatrix {
                         LittleInt: int le,

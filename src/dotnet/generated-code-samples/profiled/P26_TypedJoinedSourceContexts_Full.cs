@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select a.Position, b.SourcePosition() as OtherPosition, b.Amount
 from #schema.first() a left outer join #schema.first() b
@@ -73,7 +73,7 @@ ExecutionPlan [compiled]
     ForEach [ab in _cteRowResults.Slot0]
       Let [b1: LibraryExecutionEntity = ab.b]
       AppendShape [result <- ResultShape0(Position: ab.a.Position, OtherPosition: CASE WHEN b1 IS NULL THEN NULL ELSE SourcePosition() END, Amount: ab.b.Amount)]
-    SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -181,7 +181,7 @@ namespace GeneratedSample_P26_TypedJoinedSourceContexts_Full
                     result.Add(new ResultShape0(ab.a_Position, (b1 == null) ? (int?)null : (int?)(int)__resultLibraryExecutionLibrary0.SourcePosition((Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity)b1), ab.b_Amount) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Position.CompareTo(right.Position);
                     if (comparison != 0)
@@ -278,7 +278,7 @@ namespace GeneratedSample_P26_TypedJoinedSourceContexts_Full
 
                         var __op42Scope = profileRecorder?.BeginOperatorValue(__op42Handle) ?? OperatorProfileValueScope.None;
                         __op42Scope.AddInputRows(result.Count);
-                        result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                        EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                         {
                             var comparison = left.Position.CompareTo(right.Position);
                             if (comparison != 0)

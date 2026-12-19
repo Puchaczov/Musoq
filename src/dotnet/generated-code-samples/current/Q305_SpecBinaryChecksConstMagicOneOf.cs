@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 binary ValidatedRecord {
                         Version: byte const 1,

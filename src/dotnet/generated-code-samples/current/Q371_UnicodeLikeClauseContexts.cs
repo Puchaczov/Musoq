@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select City, City like 'Ł%' as IsPolish, Count(Name) filter (where Name like 'Ż%') as MatchingNames from #A.entities() where Name like '%ó%' or City like 'Ł%' group by City having City like 'Ł%' order by City
 */
@@ -64,7 +64,7 @@ ExecutionPlan [compiled]
     ForEach [finalGroup in groupsToFinalize]
       If [PREPARED_LIKE(finalGroup.City, __likeMatcher1)]
         AppendShape [result <- ResultShape0(City: finalGroup.City, IsPolish: PREPARED_LIKE(finalGroup.City, __likeMatcher1), MatchingNames: ko3iko.Count(ko3iko.Name) filter (where ko3iko.Name like 'Ż%'))]
-    SortOwnedBuffer [result by City ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by City ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -313,7 +313,7 @@ namespace GeneratedSample_Q371_UnicodeLikeClauseContexts
                     }
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = StringComparer.Ordinal.Compare(left.City, right.City);
                     if (comparison != 0)

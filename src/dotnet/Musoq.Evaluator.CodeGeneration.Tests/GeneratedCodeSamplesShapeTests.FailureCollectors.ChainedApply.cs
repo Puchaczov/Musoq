@@ -163,7 +163,12 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         if (content.Contains("AggregateGroup : Group", StringComparison.Ordinal))
             failures.Add($"{fileName}: distinct aggregate group still inherits legacy Group");
 
-        if (!content.Contains("result.Sort(Comparer<ResultShape0>.Create", StringComparison.Ordinal))
+        if (
+            !content.Contains(
+                "EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create",
+                StringComparison.Ordinal
+            )
+        )
             failures.Add($"{fileName}: missing post-aggregate sort");
 
         if (content.Contains("_tableResults[0] = statement0", StringComparison.Ordinal))

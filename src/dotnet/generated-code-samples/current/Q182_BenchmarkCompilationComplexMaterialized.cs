@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 SELECT City, Country, Population, City + ' (' + Country + ')' as CityCountry
               FROM #test.entities()
@@ -68,7 +68,7 @@ ExecutionPlan [compiled]
     ForEach [finalGroup in groupsToFinalize]
       If [(ko3iko.Count(ko3iko.City) > 0)]
         AppendShape [result <- ResultShape0(City: finalGroup.City, Country: finalGroup.Country, Population: finalGroup.Population, CityCountry: (((finalGroup.City || ' (') || finalGroup.Country) || ')'))]
-    SortOwnedBuffer [result by Population DESC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Population DESC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -266,7 +266,7 @@ namespace GeneratedSample_Q182_BenchmarkCompilationComplexMaterialized
                     }
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Population.CompareTo(right.Population);
                     comparison = -comparison;

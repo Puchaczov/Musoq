@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 with sliced as (select Name from #A.entities() order by Name take 1) select sliced.Name as Label from sliced union all select Name from #B.entities() order by Label desc
 */
@@ -85,7 +85,7 @@ ExecutionPlan [compiled]
     ChunkedForEach [gougbq in right_gougbqRows]
       AppendShape [result <- ResultShape0(Name: gougbq.Name)]
     PhaseBoundary [End:right]
-    SortOwnedBuffer [result by Label DESC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Label DESC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -303,7 +303,7 @@ namespace GeneratedSample_Q292_SpecCoreSetBranchLocalSlice
                 }
 
                 OnPhaseChanged("compiled:right", QueryPhase.End);
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = StringComparer.Ordinal.Compare(left.Label, right.Label);
                     comparison = -comparison;

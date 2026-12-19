@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Customer, Sum(Amount) as Total, PositiveCount(Amount) as Positive, Avg(Quantity) as AverageQuantity from #schema.first() group by Customer order by Customer
 */
@@ -59,7 +59,7 @@ ExecutionPlan [compiled]
     EnsureShapeCapacity [result <- groupsToFinalize.Count]
     ForEach [finalGroup in groupsToFinalize]
       AppendShape [result <- ResultShape0(Customer: finalGroup.Customer, Total: ko3iko.Sum(ko3iko.Amount), Positive: ko3iko.PositiveCount(ko3iko.Amount), AverageQuantity: ko3iko.Avg(ko3iko.Quantity))]
-    SortOwnedBuffer [result by Customer ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Customer ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -284,7 +284,7 @@ namespace GeneratedSample_K42_InvoiceLibraryGrouped
                     result.Add(new ResultShape0(finalGroup.__key0, Musoq.TypedLibraryExamples.SumKernel<decimal>.Get(in finalGroup.__agg2), Musoq.TypedLibraryExamples.InvoiceLibrary.PositiveCountKernel.Get(in finalGroup.__agg1), Musoq.Plugins.AverageKernel<int, decimal>.Get(in finalGroup.__agg0)) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = StringComparer.Ordinal.Compare(left.Customer, right.Customer);
                     if (comparison != 0)

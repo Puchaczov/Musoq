@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select Name, City, NullableValue from #A.entities() order by NullableValue nulls last, City desc nulls first
 */

@@ -79,8 +79,9 @@ public sealed partial class GeneratedCodeSamplesShapeTests
     public void WindowBenchmarkSamples_SortAndReturnOwnedBufferWithStableTies(string file)
     {
         var code = ReadBenchmarkSample(file).Content;
-        Assert.Contains("SortOwnedBuffer [result by", code);
-        Assert.Contains("result.Sort(Comparer<ResultShape0>.Create", code);
+        Assert.Contains("SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence] (adaptive)", code);
+        Assert.DoesNotContain("result.Sort(", code);
+        Assert.Contains("EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create", code);
         Assert.Contains("return left.__musoqSequence.CompareTo(right.__musoqSequence);", code);
         Assert.Contains("return result;", code);
         Assert.DoesNotContain("result.OrderBy", code);

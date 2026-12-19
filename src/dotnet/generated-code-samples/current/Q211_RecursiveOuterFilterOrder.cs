@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 with recursive walk (Id, Depth) as (select Id, 0 from values {( Id: 1 )} seed union all select w.Id + 1, w.Depth + 1 from walk w where w.Depth < 3) select Id, Depth from walk where Depth > 0 order by Depth desc
 */
@@ -91,7 +91,7 @@ ExecutionPlan [compiled]
         AppendShape [result <- ResultShape0(Id: walk.Id, Depth: depth)]
     PhaseBoundary [Where]
     PhaseBoundary [Select]
-    SortOwnedBuffer [result by Depth DESC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Depth DESC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -258,7 +258,7 @@ namespace GeneratedSample_Q211_RecursiveOuterFilterOrder
 
                 OnPhaseChanged("compiled", QueryPhase.Where);
                 OnPhaseChanged("compiled", QueryPhase.Select);
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Depth.CompareTo(right.Depth);
                     comparison = -comparison;

@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 with recursive counter (Value) as (select Value from values {( Value: 1 )} seed union all select c.Value + 1 from counter c where c.Value < 4) select Value from counter order by Value
 */
@@ -82,7 +82,7 @@ ExecutionPlan [compiled]
     ForEach [counter in _cteRowResults.Slot0]
       AppendShape [result <- ResultShape0(Value: counter.Value)]
     PhaseBoundary [Select]
-    SortOwnedBuffer [result by Value ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Value ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -257,7 +257,7 @@ namespace GeneratedSample_P10_RecursiveUnionAll_Full
                 }
 
                 OnPhaseChanged("compiled", QueryPhase.Select);
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Value.CompareTo(right.Value);
                     if (comparison != 0)
@@ -512,7 +512,7 @@ namespace GeneratedSample_P10_RecursiveUnionAll_Full
                         __op34Scope.Dispose();
                         var __op35Scope = profileRecorder?.BeginOperatorValue(__op35Handle) ?? OperatorProfileValueScope.None;
                         __op35Scope.AddInputRows(result.Count);
-                        result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                        EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                         {
                             var comparison = left.Value.CompareTo(right.Value);
                             if (comparison != 0)

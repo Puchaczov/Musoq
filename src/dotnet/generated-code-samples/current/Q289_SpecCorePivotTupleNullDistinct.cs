@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 pivot #A.Entities() on Id, Country in ((2000, 'NL') as y2000_nl, (0, null) as Missing) using Count(distinct Name) as Customers group by City order by City
 */
@@ -57,7 +57,7 @@ ExecutionPlan [compiled]
     PhaseBoundary [Select]
     ForEach [finalGroup in groupsToFinalize]
       AppendShape [result <- ResultShape0(City: finalGroup.City, y2000_nl: ko3iko.Count(distinct ko3iko.Name) filter (where ko3iko.Id = 2000 and ko3iko.Country = 'NL'), Missing: ko3iko.Count(distinct ko3iko.Name) filter (where ko3iko.Id = 0 and ko3iko.Country is null))]
-    SortOwnedBuffer [result by City ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by City ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -143,7 +143,7 @@ namespace GeneratedSample_Q289_SpecCorePivotTupleNullDistinct
                     result.Add(new ResultShape0(finalGroup.__key0, Musoq.Plugins.CountDistinctReferenceAggregateKernel<string>.Get(in finalGroup.__agg1), Musoq.Plugins.CountDistinctReferenceAggregateKernel<string>.Get(in finalGroup.__agg0)) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = StringComparer.Ordinal.Compare(left.City, right.City);
                     if (comparison != 0)

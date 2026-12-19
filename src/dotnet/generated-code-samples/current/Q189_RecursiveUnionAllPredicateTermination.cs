@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 with recursive powers (Value, Depth) as (select Value, 0 from values {( Value: 2 )} seed union all select p.Value * 2, p.Depth + 1 from powers p where p.Depth < 3) select Value, Depth from powers order by Depth
 */
@@ -86,7 +86,7 @@ ExecutionPlan [compiled]
     ForEach [powers in _cteRowResults.Slot0]
       AppendShape [result <- ResultShape0(Value: powers.Value, Depth: powers.Depth)]
     PhaseBoundary [Select]
-    SortOwnedBuffer [result by Depth ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Depth ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -248,7 +248,7 @@ namespace GeneratedSample_Q189_RecursiveUnionAllPredicateTermination
                 }
 
                 OnPhaseChanged("compiled", QueryPhase.Select);
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Depth.CompareTo(right.Depth);
                     if (comparison != 0)

@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select i.Name, s.Value from #apply.items() i cross apply i.JustReturnArrayOfString() s where i.Name like s.Value order by i.Name, s.Value
 */
@@ -68,7 +68,7 @@ ExecutionPlan [compiled]
       Let [s_Value: string = is.s.Value]
       If [DYNAMIC_LIKE(i_Name, s_Value, cache=__likeCache0, comparison=LikeIgnoreCase)]
         AppendShape [result <- ResultShape0(Name: i_Name, Value: s_Value)]
-    SortOwnedBuffer [result by Name ASC, Value ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Name ASC, Value ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -165,7 +165,7 @@ namespace GeneratedSample_Q370_CorrelatedApplyDynamicLike
                     }
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = StringComparer.Ordinal.Compare(left.Name, right.Name);
                     if (comparison != 0)

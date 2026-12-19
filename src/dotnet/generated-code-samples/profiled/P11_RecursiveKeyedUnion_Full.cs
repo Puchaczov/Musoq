@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 with recursive cycle (Id) as (select Id from values {( Id: 1 )} seed union (Id) select (case when c.Id = 1 then 2 else 1 end) from cycle c) select Id from cycle order by Id
 */
@@ -78,7 +78,7 @@ ExecutionPlan [compiled]
     ForEach [cycle in _cteRowResults.Slot0]
       AppendShape [result <- ResultShape0(Id: cycle.Id)]
     PhaseBoundary [Select]
-    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -258,7 +258,7 @@ namespace GeneratedSample_P11_RecursiveKeyedUnion_Full
                 }
 
                 OnPhaseChanged("compiled", QueryPhase.Select);
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = left.Id.CompareTo(right.Id);
                     if (comparison != 0)
@@ -515,7 +515,7 @@ namespace GeneratedSample_P11_RecursiveKeyedUnion_Full
                         __op32Scope.Dispose();
                         var __op33Scope = profileRecorder?.BeginOperatorValue(__op33Handle) ?? OperatorProfileValueScope.None;
                         __op33Scope.AddInputRows(result.Count);
-                        result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                        EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                         {
                             var comparison = left.Id.CompareTo(right.Id);
                             if (comparison != 0)

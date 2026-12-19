@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 select i.Name, n.Value as Number, n.Ordinal as NumberOrdinal from #apply.items() i cross apply i.Numbers n with ordinality order by i.Name, n.Ordinal
 */
@@ -65,7 +65,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEach [in in _cteRowResults.Slot0]
       AppendShape [result <- ResultShape0(Name: in.i.Name, Number: in.n.Value, NumberOrdinal: in.n.Ordinal)]
-    SortOwnedBuffer [result by Name ASC, NumberOrdinal ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Name ASC, NumberOrdinal ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -157,7 +157,7 @@ namespace GeneratedSample_Q173_ApplyWithOrdinality
                     result.Add(new ResultShape0(@in.i_Name, @in.n_Value, @in.n_Ordinal) { __musoqSequence = result.Count });
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = StringComparer.Ordinal.Compare(left.Name, right.Name);
                     if (comparison != 0)

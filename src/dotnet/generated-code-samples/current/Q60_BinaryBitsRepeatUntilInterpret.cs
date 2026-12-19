@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 binary BitsRepeatPacket {
                 Flags: bits[1] repeat until Flags = 0

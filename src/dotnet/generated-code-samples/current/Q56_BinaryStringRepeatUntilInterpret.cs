@@ -1,4 +1,4 @@
-// === Parsed Query ===
+﻿// === Parsed Query ===
 /*
 binary StringRepeatPacket {
                 Names: string[3] ascii repeat until Names = 'END'

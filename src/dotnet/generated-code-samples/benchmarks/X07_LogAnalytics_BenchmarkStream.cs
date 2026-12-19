@@ -131,7 +131,7 @@ ExecutionPlan [compiled]
     ForEachIndexed [windowIndex, logsScore in resultWindowRows]
       If [(resultRowNumbers[windowIndex] = 1)]
         AppendShape [result <- ResultShape0(Level: logsScore.logs.Level, Total: logsScore.logs.Sum(logs.Amount), Position: resultRowNumbers[windowIndex])]
-    SortOwnedBuffer [result by Level ASC, stable sequence __musoqSequence]
+    SortOwnedBuffer [result by Level ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
 
@@ -246,7 +246,7 @@ namespace GeneratedSample_X07_LogAnalytics_BenchmarkStream
                     }
                 }
 
-                result.Sort(Comparer<ResultShape0>.Create((left, right) =>
+                EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
                 {
                     var comparison = StringComparer.Ordinal.Compare(left.Level, right.Level);
                     if (comparison != 0)
