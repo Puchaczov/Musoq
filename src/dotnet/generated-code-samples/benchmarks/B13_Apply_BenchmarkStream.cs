@@ -20,14 +20,11 @@ MultiStatement
 
 // === Physical Plan ===
 /*
-PhysicalMultiStatement
-  PhysicalProject [r.Id as r.Id, i.Value as i.Value, i.Ordinal as i.Ordinal]
+PhysicalSort [r.Id, i.Ordinal]
+  PhysicalProject [r.Id as Id, i.Value as Value, i.Ordinal as Position]
     PhysicalNestedLoopApply [Cross, with ordinality]
       PhysicalSchemaScan [#bench.rows() as r]
       PhysicalPropertySource [r.Items as i] [apply: Cross] [type: Int32[]]
-  PhysicalSort [r.Id, i.Ordinal]
-    PhysicalProject [r.Id as Id, i.Value as Value, i.Ordinal as Position]
-      PhysicalCteRef [ri as ri]
 */
 
 // === Execution Plan ===
@@ -40,14 +37,6 @@ ExecutionPlan [compiled]
     SourceEntity [i: int]
       Value: int <- direct scalar value
       Ordinal: int <- apply ordinality iOrdinal
-    Generated [Statement0Row0]
-      r.Id: int <- field r_Id
-      i.Value: int <- field i_Value
-      i.Ordinal: int <- field i_Ordinal
-    TableRow [ri]
-      r.Id: int <- field r_Id
-      i.Value: int <- field i_Value
-      i.Ordinal: int <- field i_Ordinal
     Generated [ResultRow0]
       Id: int <- field Id
       Value: int <- field Value
@@ -56,18 +45,14 @@ ExecutionPlan [compiled]
   Body
     PhaseBoundary [Begin]
     PhaseBoundary [From]
-    SourceScan [r: FixtureRow] -> statement0_rRows
-    CreateTable [statement0: Statement0Row0]
-    PhaseBoundary [Select]
-    ChunkedForEach [r in statement0_rRows]
-      Let [rId: int = r.Id]
-      EnumerableSource [r.Items -> statement0_iRows]
-      ForEachWithOrdinality [iOrdinal, i in statement0_iRows]
-        AppendRow [statement0 <- Statement0Row0(r.Id: rId, i.Value: i.Value, i.Ordinal: i.Ordinal)]
-    StoreTable [statement0 -> _cteRowResults.Slot0: List<Statement0Row0>]
+    SourceScan [r: FixtureRow] -> rRows
     CreateShapeRows [result: ResultShape0 from ResultRow0]
-    ForEach [ri in _cteRowResults.Slot0]
-      AppendShape [result <- ResultShape0(Id: ri.r.Id, Value: ri.i.Value, Position: ri.i.Ordinal)]
+    PhaseBoundary [Select]
+    ChunkedForEach [r in rRows]
+      Let [rId: int = r.Id]
+      EnumerableSource [r.Items -> iRows]
+      ForEachWithOrdinality [iOrdinal, i in iRows]
+        AppendShape [result <- ResultShape0(Id: rId, Value: i.Value, Position: i.Ordinal)]
     SortOwnedBuffer [result by Id ASC, Position ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
@@ -93,13 +78,7 @@ namespace GeneratedSample_B13_Apply_BenchmarkStream
     public sealed class CompiledQuery : BaseOperations, IRowRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable
     {
         private static readonly IReadOnlyCollection<ISchemaColumn> __schemaColumns_compiled_r_0 = Array.AsReadOnly(new ISchemaColumn[] { new Column("Id", typeof(int), 0), new Column("Items", typeof(int[]), 1) });
-        private static readonly Column[] __columns_compiled_statement0_1 = new Column[]
-        {
-            new Column("r.Id", typeof(int), 0),
-            new Column("i.Value", typeof(int), 1),
-            new Column("i.Ordinal", typeof(int), 2)
-        };
-        private static readonly Column[] __columns_compiled_result_2 = new Column[]
+        private static readonly Column[] __columns_compiled_result_1 = new Column[]
         {
             new Column("Id", typeof(int), 0),
             new Column("Value", typeof(int), 1),
@@ -113,7 +92,7 @@ namespace GeneratedSample_B13_Apply_BenchmarkStream
         public TypedParameterSnapshot TypedParameters { get; set; } = TypedParameterSnapshot.Empty;
         public IReadOnlyList<ScriptParameterDefinition> ParameterDefinitions { get; } = Array.Empty<ScriptParameterDefinition>();
         public IReadOnlyList<ScriptParameterContract> ParameterContracts { get; } = Array.Empty<ScriptParameterContract>();
-        public ResultColumns ResultColumns { get; } = new ResultColumns(__columns_compiled_result_2);
+        public ResultColumns ResultColumns { get; } = new ResultColumns(__columns_compiled_result_1);
 
         public event QueryPhaseEventHandler PhaseChanged;
         public event DataSourceEventHandler DataSourceProgress;
@@ -136,23 +115,165 @@ namespace GeneratedSample_B13_Apply_BenchmarkStream
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var _cteRowResults = new CteRowResults();
                 ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
-                OnPhaseChanged("compiled", QueryPhase.Select);
-                _cteRowResults.Slot0 = BuildCte0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, _cteRowResults);
+                var __rSchema = provider.GetSchema("#bench");
+                var rRowsSource = SourceInvocation<Musoq.Benchmarks.Scenarios.FixtureRow>.Open(__rSchema, "rows", new SourceExecutionContext("r:1", sourceExecutionPlans["r:1"], token, __schemaColumns_compiled_r_0, sourceRuntimeSettingsBySourceContextId["r:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["r:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
+                var rRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.FixtureRow>(rRowsSource.Chunks, __musoqProgressContext, "r:1") : rRowsSource.Chunks;
                 var result = new List<ResultShape0>();
-                var __storedTable0Rows = _cteRowResults.Slot0;
-                for (int __storedTable0Index = 0; __storedTable0Index < __storedTable0Rows.Count; ++__storedTable0Index)
+                OnPhaseChanged("compiled", QueryPhase.Select);
+                foreach (var rChunk in rRows)
                 {
-                    if ((__storedTable0Index & 1023) == 0)
+                    if (rChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Benchmarks.Scenarios.FixtureRow> rChunkView)
                     {
-                        token.ThrowIfCancellationRequested();
+                        if (rChunkView.Source is Musoq.Benchmarks.Scenarios.FixtureRow[] rChunkViewArray)
+                        {
+                            int rChunkViewOffset = rChunkView.Offset;
+                            for (int rIndex = 0, rIndexCount = rChunkView.Count; rIndex < rIndexCount; ++rIndex)
+                            {
+                                if ((rIndex & 1023) == 0)
+                                {
+                                    token.ThrowIfCancellationRequested();
+                                }
+
+                                var r = rChunkViewArray[rChunkViewOffset + rIndex];
+                                int rId = r.Id;
+                                var iRows = (IEnumerable<int>)(r.Items) ?? Array.Empty<int>();
+                                var iOrdinalRows = iRows;
+                                if (iOrdinalRows is int[] iOrdinalArray)
+                                    for (int iOrdinal = 0, iOrdinalCount = iOrdinalArray.Length; iOrdinal < iOrdinalCount; ++iOrdinal)
+                                    {
+                                        if ((iOrdinal & 1023) == 0)
+                                        {
+                                            token.ThrowIfCancellationRequested();
+                                        }
+
+                                        int i = iOrdinalArray[iOrdinal];
+                                        result.Add(new ResultShape0(rId, i, iOrdinal) { __musoqSequence = result.Count });
+                                    }
+                                else if (iOrdinalRows is List<int> iOrdinalConcreteList)
+                                    for (int iOrdinal = 0, iOrdinalCount = iOrdinalConcreteList.Count; iOrdinal < iOrdinalCount; ++iOrdinal)
+                                    {
+                                        if ((iOrdinal & 1023) == 0)
+                                        {
+                                            token.ThrowIfCancellationRequested();
+                                        }
+
+                                        int i = iOrdinalConcreteList[iOrdinal];
+                                        result.Add(new ResultShape0(rId, i, iOrdinal) { __musoqSequence = result.Count });
+                                    }
+                                else
+                                {
+                                    int iOrdinal = 0;
+                                    foreach (var i in iOrdinalRows)
+                                    {
+                                        token.ThrowIfCancellationRequested();
+                                        result.Add(new ResultShape0(rId, i, iOrdinal) { __musoqSequence = result.Count });
+                                        ++iOrdinal;
+                                    }
+                                }
+                            }
+
+                            continue;
+                        }
+
+                        if (rChunkView.Source is List<Musoq.Benchmarks.Scenarios.FixtureRow> rChunkViewList)
+                        {
+                            int rChunkViewOffset = rChunkView.Offset;
+                            for (int rIndex = 0, rIndexCount = rChunkView.Count; rIndex < rIndexCount; ++rIndex)
+                            {
+                                if ((rIndex & 1023) == 0)
+                                {
+                                    token.ThrowIfCancellationRequested();
+                                }
+
+                                var r = rChunkViewList[rChunkViewOffset + rIndex];
+                                int rId = r.Id;
+                                var iRows = (IEnumerable<int>)(r.Items) ?? Array.Empty<int>();
+                                var iOrdinalRows = iRows;
+                                if (iOrdinalRows is int[] iOrdinalArray)
+                                    for (int iOrdinal = 0, iOrdinalCount = iOrdinalArray.Length; iOrdinal < iOrdinalCount; ++iOrdinal)
+                                    {
+                                        if ((iOrdinal & 1023) == 0)
+                                        {
+                                            token.ThrowIfCancellationRequested();
+                                        }
+
+                                        int i = iOrdinalArray[iOrdinal];
+                                        result.Add(new ResultShape0(rId, i, iOrdinal) { __musoqSequence = result.Count });
+                                    }
+                                else if (iOrdinalRows is List<int> iOrdinalConcreteList)
+                                    for (int iOrdinal = 0, iOrdinalCount = iOrdinalConcreteList.Count; iOrdinal < iOrdinalCount; ++iOrdinal)
+                                    {
+                                        if ((iOrdinal & 1023) == 0)
+                                        {
+                                            token.ThrowIfCancellationRequested();
+                                        }
+
+                                        int i = iOrdinalConcreteList[iOrdinal];
+                                        result.Add(new ResultShape0(rId, i, iOrdinal) { __musoqSequence = result.Count });
+                                    }
+                                else
+                                {
+                                    int iOrdinal = 0;
+                                    foreach (var i in iOrdinalRows)
+                                    {
+                                        token.ThrowIfCancellationRequested();
+                                        result.Add(new ResultShape0(rId, i, iOrdinal) { __musoqSequence = result.Count });
+                                        ++iOrdinal;
+                                    }
+                                }
+                            }
+
+                            continue;
+                        }
                     }
 
-                    Statement0Row0 ri = __storedTable0Rows[__storedTable0Index];
-                    result.Add(new ResultShape0(ri.r_Id, ri.i_Value, ri.i_Ordinal) { __musoqSequence = result.Count });
+                    for (int rIndex = 0, rIndexCount = rChunk.Count; rIndex < rIndexCount; ++rIndex)
+                    {
+                        if ((rIndex & 1023) == 0)
+                        {
+                            token.ThrowIfCancellationRequested();
+                        }
+
+                        var r = rChunk[rIndex];
+                        int rId = r.Id;
+                        var iRows = (IEnumerable<int>)(r.Items) ?? Array.Empty<int>();
+                        var iOrdinalRows = iRows;
+                        if (iOrdinalRows is int[] iOrdinalArray)
+                            for (int iOrdinal = 0, iOrdinalCount = iOrdinalArray.Length; iOrdinal < iOrdinalCount; ++iOrdinal)
+                            {
+                                if ((iOrdinal & 1023) == 0)
+                                {
+                                    token.ThrowIfCancellationRequested();
+                                }
+
+                                int i = iOrdinalArray[iOrdinal];
+                                result.Add(new ResultShape0(rId, i, iOrdinal) { __musoqSequence = result.Count });
+                            }
+                        else if (iOrdinalRows is List<int> iOrdinalConcreteList)
+                            for (int iOrdinal = 0, iOrdinalCount = iOrdinalConcreteList.Count; iOrdinal < iOrdinalCount; ++iOrdinal)
+                            {
+                                if ((iOrdinal & 1023) == 0)
+                                {
+                                    token.ThrowIfCancellationRequested();
+                                }
+
+                                int i = iOrdinalConcreteList[iOrdinal];
+                                result.Add(new ResultShape0(rId, i, iOrdinal) { __musoqSequence = result.Count });
+                            }
+                        else
+                        {
+                            int iOrdinal = 0;
+                            foreach (var i in iOrdinalRows)
+                            {
+                                token.ThrowIfCancellationRequested();
+                                result.Add(new ResultShape0(rId, i, iOrdinal) { __musoqSequence = result.Count });
+                                ++iOrdinal;
+                            }
+                        }
+                    }
                 }
 
                 EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
@@ -185,183 +306,6 @@ namespace GeneratedSample_B13_Apply_BenchmarkStream
             return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private static List<Statement0Row0> BuildCte0(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Runtime.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged, CteRowResults _cteRowResults)
-        {
-            var __statement0_rSchema = provider.GetSchema("#bench");
-            var statement0_rRowsSource = SourceInvocation<Musoq.Benchmarks.Scenarios.FixtureRow>.Open(__statement0_rSchema, "rows", new SourceExecutionContext("r:1", sourceExecutionPlans["r:1"], token, __schemaColumns_compiled_r_0, sourceRuntimeSettingsBySourceContextId["r:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["r:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
-            var statement0_rRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.FixtureRow>(statement0_rRowsSource.Chunks, __musoqProgressContext, "r:1") : statement0_rRowsSource.Chunks;
-            var statement0 = new List<Statement0Row0>();
-            foreach (var rChunk in statement0_rRows)
-            {
-                if (rChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Benchmarks.Scenarios.FixtureRow> rChunkView)
-                {
-                    if (rChunkView.Source is Musoq.Benchmarks.Scenarios.FixtureRow[] rChunkViewArray)
-                    {
-                        int rChunkViewOffset = rChunkView.Offset;
-                        for (int rIndex = 0, rIndexCount = rChunkView.Count; rIndex < rIndexCount; ++rIndex)
-                        {
-                            if ((rIndex & 1023) == 0)
-                            {
-                                token.ThrowIfCancellationRequested();
-                            }
-
-                            var r = rChunkViewArray[rChunkViewOffset + rIndex];
-                            int rId = r.Id;
-                            var statement0_iRows = (IEnumerable<int>)(r.Items) ?? Array.Empty<int>();
-                            var iOrdinalRows = statement0_iRows;
-                            if (iOrdinalRows is int[] iOrdinalArray)
-                                for (int iOrdinal = 0, iOrdinalCount = iOrdinalArray.Length; iOrdinal < iOrdinalCount; ++iOrdinal)
-                                {
-                                    if ((iOrdinal & 1023) == 0)
-                                    {
-                                        token.ThrowIfCancellationRequested();
-                                    }
-
-                                    int i = iOrdinalArray[iOrdinal];
-                                    statement0.Add(new Statement0Row0(rId, i, iOrdinal));
-                                }
-                            else if (iOrdinalRows is List<int> iOrdinalConcreteList)
-                                for (int iOrdinal = 0, iOrdinalCount = iOrdinalConcreteList.Count; iOrdinal < iOrdinalCount; ++iOrdinal)
-                                {
-                                    if ((iOrdinal & 1023) == 0)
-                                    {
-                                        token.ThrowIfCancellationRequested();
-                                    }
-
-                                    int i = iOrdinalConcreteList[iOrdinal];
-                                    statement0.Add(new Statement0Row0(rId, i, iOrdinal));
-                                }
-                            else
-                            {
-                                int iOrdinal = 0;
-                                foreach (var i in iOrdinalRows)
-                                {
-                                    token.ThrowIfCancellationRequested();
-                                    statement0.Add(new Statement0Row0(rId, i, iOrdinal));
-                                    ++iOrdinal;
-                                }
-                            }
-                        }
-
-                        continue;
-                    }
-
-                    if (rChunkView.Source is List<Musoq.Benchmarks.Scenarios.FixtureRow> rChunkViewList)
-                    {
-                        int rChunkViewOffset = rChunkView.Offset;
-                        for (int rIndex = 0, rIndexCount = rChunkView.Count; rIndex < rIndexCount; ++rIndex)
-                        {
-                            if ((rIndex & 1023) == 0)
-                            {
-                                token.ThrowIfCancellationRequested();
-                            }
-
-                            var r = rChunkViewList[rChunkViewOffset + rIndex];
-                            int rId = r.Id;
-                            var statement0_iRows = (IEnumerable<int>)(r.Items) ?? Array.Empty<int>();
-                            var iOrdinalRows = statement0_iRows;
-                            if (iOrdinalRows is int[] iOrdinalArray)
-                                for (int iOrdinal = 0, iOrdinalCount = iOrdinalArray.Length; iOrdinal < iOrdinalCount; ++iOrdinal)
-                                {
-                                    if ((iOrdinal & 1023) == 0)
-                                    {
-                                        token.ThrowIfCancellationRequested();
-                                    }
-
-                                    int i = iOrdinalArray[iOrdinal];
-                                    statement0.Add(new Statement0Row0(rId, i, iOrdinal));
-                                }
-                            else if (iOrdinalRows is List<int> iOrdinalConcreteList)
-                                for (int iOrdinal = 0, iOrdinalCount = iOrdinalConcreteList.Count; iOrdinal < iOrdinalCount; ++iOrdinal)
-                                {
-                                    if ((iOrdinal & 1023) == 0)
-                                    {
-                                        token.ThrowIfCancellationRequested();
-                                    }
-
-                                    int i = iOrdinalConcreteList[iOrdinal];
-                                    statement0.Add(new Statement0Row0(rId, i, iOrdinal));
-                                }
-                            else
-                            {
-                                int iOrdinal = 0;
-                                foreach (var i in iOrdinalRows)
-                                {
-                                    token.ThrowIfCancellationRequested();
-                                    statement0.Add(new Statement0Row0(rId, i, iOrdinal));
-                                    ++iOrdinal;
-                                }
-                            }
-                        }
-
-                        continue;
-                    }
-                }
-
-                for (int rIndex = 0, rIndexCount = rChunk.Count; rIndex < rIndexCount; ++rIndex)
-                {
-                    if ((rIndex & 1023) == 0)
-                    {
-                        token.ThrowIfCancellationRequested();
-                    }
-
-                    var r = rChunk[rIndex];
-                    int rId = r.Id;
-                    var statement0_iRows = (IEnumerable<int>)(r.Items) ?? Array.Empty<int>();
-                    var iOrdinalRows = statement0_iRows;
-                    if (iOrdinalRows is int[] iOrdinalArray)
-                        for (int iOrdinal = 0, iOrdinalCount = iOrdinalArray.Length; iOrdinal < iOrdinalCount; ++iOrdinal)
-                        {
-                            if ((iOrdinal & 1023) == 0)
-                            {
-                                token.ThrowIfCancellationRequested();
-                            }
-
-                            int i = iOrdinalArray[iOrdinal];
-                            statement0.Add(new Statement0Row0(rId, i, iOrdinal));
-                        }
-                    else if (iOrdinalRows is List<int> iOrdinalConcreteList)
-                        for (int iOrdinal = 0, iOrdinalCount = iOrdinalConcreteList.Count; iOrdinal < iOrdinalCount; ++iOrdinal)
-                        {
-                            if ((iOrdinal & 1023) == 0)
-                            {
-                                token.ThrowIfCancellationRequested();
-                            }
-
-                            int i = iOrdinalConcreteList[iOrdinal];
-                            statement0.Add(new Statement0Row0(rId, i, iOrdinal));
-                        }
-                    else
-                    {
-                        int iOrdinal = 0;
-                        foreach (var i in iOrdinalRows)
-                        {
-                            token.ThrowIfCancellationRequested();
-                            statement0.Add(new Statement0Row0(rId, i, iOrdinal));
-                            ++iOrdinal;
-                        }
-                    }
-                }
-            }
-
-            return statement0;
-        }
-
-        private sealed class Statement0Row0
-        {
-            public int r_Id { get; }
-            public int i_Value { get; }
-            public int i_Ordinal { get; }
-
-            public Statement0Row0(int __value0, int __value1, int __value2)
-            {
-                r_Id = __value0;
-                i_Value = __value1;
-                i_Ordinal = __value2;
-            }
-        }
-
         private sealed class ResultShape0 : Row
         {
             public ResultShape0(int Id, int Value, int Position)
@@ -390,11 +334,6 @@ namespace GeneratedSample_B13_Apply_BenchmarkStream
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Position),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
             public int __musoqSequence { get; init; }
-        }
-
-        private sealed class CteRowResults
-        {
-            public List<Statement0Row0> Slot0;
         }
     }
 }

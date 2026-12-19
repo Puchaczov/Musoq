@@ -29,12 +29,10 @@ PhysicalCte
   Definition [cte]
     PhysicalMultiStatement
       PhysicalProject [a.Country as a.Country]
-        PhysicalHashJoin [Inner] [build: b.Country] [probe: a.Country]
-          PhysicalSchemaScan [#A.Entities() as a]
-          PhysicalSchemaScan [#B.Entities() as b]
-      PhysicalProject [a.Country as a.Country]
         PhysicalSingleKeyAggregate [key: a.Country (String)] [aggs: ]
-          PhysicalCteRef [ab as ab]
+          PhysicalHashJoin [Inner] [build: b.Country] [probe: a.Country]
+            PhysicalSchemaScan [#A.Entities() as a]
+            PhysicalSchemaScan [#B.Entities() as b]
       PhysicalProject [a.Country as Country]
         PhysicalCteRef [abScore as abScore]
   Query

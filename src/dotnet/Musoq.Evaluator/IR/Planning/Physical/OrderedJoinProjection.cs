@@ -9,9 +9,8 @@ using Musoq.Schema;
 
 namespace Musoq.Evaluator.IR.Planning;
 
-// Let the final stable sort consume matched scalar values directly. A projection
-// with hidden sort keys still needs its boundary. Only inline interval
-// operations over stable scalar columns of validated inner matches.
+// An ordered consumer already owns the barrier between input and output. Feed stable
+// scalar values to that buffer directly without retaining a second list of joined rows.
 internal static class OrderedJoinProjection
 {
     internal static PhysicalNode Plan(PhysicalNode root)
@@ -22,43 +21,21 @@ internal static class OrderedJoinProjection
                 {
                     Statements: [
                         PhysicalProjectNode { IsDistinct: false, Input: { } join } producer,
-                        PhysicalSortNode
-                        {
-                            Input: PhysicalProjectNode
-                            {
-                                IsDistinct: false,
-                                Input: PhysicalCteRefNode { IntermediateProducerId: { } id } reference
-                            } final
-                        } sort,
+                        PhysicalSortNode { Input: PhysicalProjectNode { IsDistinct: false } final } sort,
                     ],
-                    IntermediateProducers: [{ StatementIndex: 0 } binding]
-                }
-            || join
-                is not (
-                    PhysicalHashJoinNode
-                    {
-                        Kind: JoinKind.Inner,
-                        Left: PhysicalSchemaScanNode,
-                        Right: PhysicalSchemaScanNode,
-                        GroupMaximum: null
-                    }
-                    or PhysicalSortMergeJoinNode
-                    {
-                        Kind: JoinKind.Inner,
-                        Left: PhysicalSchemaScanNode,
-                        Right: PhysicalSchemaScanNode,
-                        SecondaryRange: not null
-                    }
-                )
-            || id != binding.Source.ProducerId
+                    IntermediateProducers.Length: 1
+                } statements
+            || !CanForward(join)
+            || (final.Input is PhysicalFilterNode filter ? filter.Input : final.Input)
+                is not PhysicalCteRefNode reference
+            || !SingleConsumer.IsOnlyConsumer(statements, 0, reference)
             || producer.Fields.Any(field => field.Expression is not ColumnRef { Stability: ColumnStability.Stable })
         )
             return root;
 
         var fields = new ProjectedField[final.Fields.Length];
         var intervals = join is PhysicalSortMergeJoinNode { ValidateIntervals: true };
-        if (!intervals && producer.Fields.Length != fields.Length)
-            return root;
+        var interpretation = (join as PhysicalNestedLoopApplyNode)?.Right as PhysicalInterpretSourceNode;
         var used = new bool[producer.Fields.Length];
         for (var index = 0; index < fields.Length; index++)
         {
@@ -79,10 +56,32 @@ internal static class OrderedJoinProjection
                 fields[index] = field with { Expression = call with { Arguments = args } };
                 continue;
             }
-            if (field.Expression is not ColumnRef target || Resolve(target) is not { } source || used[source])
-                return root;
-            used[source] = true;
-            fields[index] = field with { Expression = producer.Fields[source].Expression };
+            if (field.Expression is ColumnRef target && Resolve(target) is { } source)
+            {
+                if (used[source])
+                    return root;
+                used[source] = true;
+                fields[index] = field with { Expression = producer.Fields[source].Expression };
+                continue;
+            }
+
+            // The interpreter owns the nested capture or partial-result type. Preserve
+            // its bound path rather than reading a member from an arbitrary provider object.
+            if (
+                interpretation != null
+                && field.Expression is ColumnRef { Stability: ColumnStability.Stable } nested
+                && nested.Alias == interpretation.Alias
+                && producer.Fields.Any(candidate =>
+                    candidate.Expression is ColumnRef { GeneratedTypeName: not null } parent
+                    && parent.Alias == nested.Alias
+                    && nested.ColumnName.StartsWith(parent.ColumnName + ".", StringComparison.Ordinal)
+                )
+            )
+            {
+                fields[index] = field;
+                continue;
+            }
+            return root;
         }
 
         var keys = new OrderField[sort.Keys.Length];
@@ -93,7 +92,35 @@ internal static class OrderedJoinProjection
                 return root;
             keys[index] = key with { Expression = producer.Fields[source].Expression };
         }
-        return new PhysicalSortNode(keys, new PhysicalProjectNode(fields, join));
+        PhysicalNode consumerInput = join;
+        if (final.Input is PhysicalFilterNode selection)
+        {
+            // Moving a fallible expression can reorder conversion or parsing failures.
+            // Only admit a direct comparison whose operands are total and stable.
+            if (
+                join is not PhysicalNestedLoopApplyNode { Kind: ApplyKind.Cross }
+                || selection.Predicate
+                    is not BinaryOp
+                    {
+                        Kind: BinaryOpKind.Equal or BinaryOpKind.NotEqual,
+                        Left: ColumnRef column,
+                        Right: Literal literal
+                    } predicate
+                || column.Stability != ColumnStability.Stable
+                || column.ReturnType != literal.ReturnType
+                || !(column.ReturnType == typeof(string) || column.ReturnType.IsPrimitive)
+                || Resolve(column) is not { } position
+            )
+                return root;
+            consumerInput = new PhysicalFilterNode(
+                predicate with
+                {
+                    Left = producer.Fields[position].Expression,
+                },
+                join
+            );
+        }
+        return new PhysicalSortNode(keys, new PhysicalProjectNode(fields, consumerInput));
 
         int? Resolve(ColumnRef column)
         {
@@ -107,11 +134,52 @@ internal static class OrderedJoinProjection
                 var field = producer.Fields[i];
                 if (field.OutputName != name)
                     continue;
-                if (found.HasValue || field.Expression.ReturnType != column.ReturnType)
+                if (
+                    found.HasValue
+                    || (
+                        field.Expression.ReturnType != column.ReturnType
+                        && !(
+                            AllowsNullExtension(join)
+                            && Nullable.GetUnderlyingType(column.ReturnType) == field.Expression.ReturnType
+                        )
+                    )
+                )
                     return null;
                 found = i;
             }
             return found;
         }
     }
+
+    private static bool AllowsNullExtension(PhysicalNode input) =>
+        input
+            is PhysicalHashJoinNode { Kind: JoinKind.LeftOuter or JoinKind.RightOuter or JoinKind.FullOuter }
+                or PhysicalNestedLoopApplyNode { Kind: ApplyKind.Outer };
+
+    private static bool CanForward(PhysicalNode input) =>
+        input
+            is PhysicalHashJoinNode
+                {
+                    Kind: JoinKind.Inner
+                        or JoinKind.LeftOuter
+                        or JoinKind.RightOuter
+                        or JoinKind.FullOuter
+                        or JoinKind.LeftSemi
+                        or JoinKind.LeftAntiSemi,
+                    Left: PhysicalSchemaScanNode,
+                    Right: PhysicalSchemaScanNode or PhysicalCteRefNode,
+                    GroupMaximum: null
+                }
+                or PhysicalSortMergeJoinNode
+                {
+                    Kind: JoinKind.Inner,
+                    Left: PhysicalSchemaScanNode,
+                    Right: PhysicalSchemaScanNode,
+                    SecondaryRange: not null
+                }
+                or PhysicalNestedLoopApplyNode
+                {
+                    Left: PhysicalSchemaScanNode,
+                    Right: PhysicalPropertySourceNode { UsesCardinality: false } or PhysicalInterpretSourceNode
+                };
 }

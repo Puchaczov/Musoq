@@ -17,14 +17,11 @@ MultiStatement
 
 // === Physical Plan ===
 /*
-PhysicalMultiStatement
-  PhysicalProject [s.Position as s.Position, p.ParsedFields as p.ParsedFields, p.ErrorField as p.ErrorField, p.BytesConsumed as p.BytesConsumed]
+PhysicalSort [s.Position]
+  PhysicalProject [s.Position as Position, p.ParsedFields as ParsedFields, p.ErrorField as ErrorField, p.BytesConsumed as BytesConsumed]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#schema.first() as s]
       PhysicalInterpretSource [#Packet(s.Data) as p]
-  PhysicalSort [s.Position]
-    PhysicalProject [s.Position as Position, p.ParsedFields as ParsedFields, p.ErrorField as ErrorField, p.BytesConsumed as BytesConsumed]
-      PhysicalCteRef [sp as sp]
 */
 
 // === Execution Plan ===
@@ -42,16 +39,6 @@ ExecutionPlan [compiled]
       CompletedFields: IReadOnlySet<string> <- property CompletedFields
       IsSuccess: bool <- property IsSuccess
       BitOffset: int <- property BitOffset
-    Generated [Statement0Row0]
-      s.Position: int <- field s_Position
-      p.ParsedFields: object <- field p_ParsedFields
-      p.ErrorField: string <- field p_ErrorField
-      p.BytesConsumed: int <- field p_BytesConsumed
-    TableRow [sp]
-      s.Position: int <- field s_Position
-      p.ParsedFields: object <- field p_ParsedFields
-      p.ErrorField: string <- field p_ErrorField
-      p.BytesConsumed: int <- field p_BytesConsumed
     Generated [ResultRow0]
       Position: int <- field Position
       ParsedFields: object <- field ParsedFields
@@ -61,18 +48,14 @@ ExecutionPlan [compiled]
   Body
     PhaseBoundary [Begin]
     PhaseBoundary [From]
-    SourceScan [s: PartialBytes] -> statement0_sRows
-    CreateTable [statement0: Statement0Row0]
-    PhaseBoundary [Select]
-    ChunkedForEach [s in statement0_sRows]
-      Let [sPosition: int = s.Position]
-      InterpretSource [Packet.PartialInterpret(s.Data) -> statement0_pRows]
-      ScalarForEach [p in statement0_pRows]
-        AppendRow [statement0 <- Statement0Row0(s.Position: sPosition, p.ParsedFields: p.ParsedFields, p.ErrorField: p.ErrorField, p.BytesConsumed: p.BytesConsumed)]
-    StoreTable [statement0 -> _cteRowResults.Slot0: List<Statement0Row0>]
+    SourceScan [s: PartialBytes] -> sRows
     CreateShapeRows [result: ResultShape0 from ResultRow0]
-    ForEach [sp in _cteRowResults.Slot0]
-      AppendShape [result <- ResultShape0(Position: sp.s.Position, ParsedFields: sp.p.ParsedFields, ErrorField: sp.p.ErrorField, BytesConsumed: sp.p.BytesConsumed)]
+    PhaseBoundary [Select]
+    ChunkedForEach [s in sRows]
+      Let [sPosition: int = s.Position]
+      InterpretSource [Packet.PartialInterpret(s.Data) -> pRows]
+      ScalarForEach [p in pRows]
+        AppendShape [result <- ResultShape0(Position: sPosition, ParsedFields: p.ParsedFields, ErrorField: p.ErrorField, BytesConsumed: p.BytesConsumed)]
     SortOwnedBuffer [result by Position ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
 */
@@ -98,26 +81,19 @@ namespace GeneratedSample_K46_TypedPartialPayload
 
     public sealed class CompiledQuery : BaseOperations, IRowRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable
     {
-        private static readonly Column[] __columns_compiled_result_2 = new Column[]
+        private static readonly Column[] __columns_compiled_result_1 = new Column[]
         {
             new Column("Position", typeof(int), 0),
             new Column("ParsedFields", typeof(Musoq.Generated.Interpreters.Packet), 1),
             new Column("ErrorField", typeof(string), 2),
             new Column("BytesConsumed", typeof(int), 3)
         };
-        private static readonly Column[] __columns_compiled_statement0_1 = new Column[]
-        {
-            new Column("s.Position", typeof(int), 0),
-            new Column("p.ParsedFields", typeof(Musoq.Generated.Interpreters.Packet), 1),
-            new Column("p.ErrorField", typeof(string), 2),
-            new Column("p.BytesConsumed", typeof(int), 3)
-        };
         private static readonly IReadOnlyCollection<ISchemaColumn> __schemaColumns_compiled_s_0 = Array.AsReadOnly(new ISchemaColumn[] { new Column("Position", typeof(int), 0), new Column("Data", typeof(byte[]), 1) });
         public ILogger Logger { get; set; }
         public IReadOnlyList<ScriptParameterContract> ParameterContracts { get; } = Array.Empty<ScriptParameterContract>();
         public IReadOnlyList<ScriptParameterDefinition> ParameterDefinitions { get; } = Array.Empty<ScriptParameterDefinition>();
         public ISchemaProvider Provider { get; set; }
-        public ResultColumns ResultColumns { get; } = new ResultColumns(__columns_compiled_result_2);
+        public ResultColumns ResultColumns { get; } = new ResultColumns(__columns_compiled_result_1);
         public IReadOnlyDictionary<string, SourceExecutionPlan> SourceExecutionPlans { get; set; }
         public IReadOnlyDictionary<string, IReadOnlyList<SourceRuntimeSettingDescription>> SourceRuntimeSettingDescriptionsBySourceContextId { get; set; }
         public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> SourceRuntimeSettingsBySourceContextId { get; set; }
@@ -149,23 +125,87 @@ namespace GeneratedSample_K46_TypedPartialPayload
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var _cteRowResults = new CteRowResults();
                 ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
-                OnPhaseChanged("compiled", QueryPhase.Select);
-                _cteRowResults.Slot0 = BuildCte0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, _cteRowResults);
+                var __sSchema = provider.GetSchema("#schema");
+                var sRowsSource = SourceInvocation<Musoq.Evaluator.Tests.LibraryExecutionProviderQueryTestsFixtures.PartialBytes>.Open(__sSchema, "first", new SourceExecutionContext("s:1", sourceExecutionPlans["s:1"], token, __schemaColumns_compiled_s_0, sourceRuntimeSettingsBySourceContextId["s:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["s:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
+                var sRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.LibraryExecutionProviderQueryTestsFixtures.PartialBytes>(sRowsSource.Chunks, __musoqProgressContext, "s:1") : sRowsSource.Chunks;
                 var result = new List<ResultShape0>();
-                var __storedTable0Rows = _cteRowResults.Slot0;
-                for (int __storedTable0Index = 0; __storedTable0Index < __storedTable0Rows.Count; ++__storedTable0Index)
+                OnPhaseChanged("compiled", QueryPhase.Select);
+                foreach (var sChunk in sRows)
                 {
-                    if ((__storedTable0Index & 1023) == 0)
+                    if (sChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.LibraryExecutionProviderQueryTestsFixtures.PartialBytes> sChunkView)
                     {
-                        token.ThrowIfCancellationRequested();
+                        if (sChunkView.Source is Musoq.Evaluator.Tests.LibraryExecutionProviderQueryTestsFixtures.PartialBytes[] sChunkViewArray)
+                        {
+                            int sChunkViewOffset = sChunkView.Offset;
+                            for (int sIndex = 0, sIndexCount = sChunkView.Count; sIndex < sIndexCount; ++sIndex)
+                            {
+                                if ((sIndex & 1023) == 0)
+                                {
+                                    token.ThrowIfCancellationRequested();
+                                }
+
+                                var s = sChunkViewArray[sChunkViewOffset + sIndex];
+                                int sPosition = s.Position;
+                                var _interpreter_Packet = new Musoq.Generated.Interpreters.Packet();
+                                var pRows = _interpreter_Packet.PartialInterpret(s.Data);
+                                if (pRows != null)
+                                {
+                                    token.ThrowIfCancellationRequested();
+                                    var p = pRows;
+                                    result.Add(new ResultShape0(sPosition, p.ParsedFields, p.ErrorField, p.BytesConsumed) { __musoqSequence = result.Count });
+                                }
+                            }
+
+                            continue;
+                        }
+
+                        if (sChunkView.Source is List<Musoq.Evaluator.Tests.LibraryExecutionProviderQueryTestsFixtures.PartialBytes> sChunkViewList)
+                        {
+                            int sChunkViewOffset = sChunkView.Offset;
+                            for (int sIndex = 0, sIndexCount = sChunkView.Count; sIndex < sIndexCount; ++sIndex)
+                            {
+                                if ((sIndex & 1023) == 0)
+                                {
+                                    token.ThrowIfCancellationRequested();
+                                }
+
+                                var s = sChunkViewList[sChunkViewOffset + sIndex];
+                                int sPosition = s.Position;
+                                var _interpreter_Packet = new Musoq.Generated.Interpreters.Packet();
+                                var pRows = _interpreter_Packet.PartialInterpret(s.Data);
+                                if (pRows != null)
+                                {
+                                    token.ThrowIfCancellationRequested();
+                                    var p = pRows;
+                                    result.Add(new ResultShape0(sPosition, p.ParsedFields, p.ErrorField, p.BytesConsumed) { __musoqSequence = result.Count });
+                                }
+                            }
+
+                            continue;
+                        }
                     }
 
-                    Statement0Row0 sp = __storedTable0Rows[__storedTable0Index];
-                    result.Add(new ResultShape0(sp.s_Position, sp.p_ParsedFields, sp.p_ErrorField, sp.p_BytesConsumed) { __musoqSequence = result.Count });
+                    for (int sIndex = 0, sIndexCount = sChunk.Count; sIndex < sIndexCount; ++sIndex)
+                    {
+                        if ((sIndex & 1023) == 0)
+                        {
+                            token.ThrowIfCancellationRequested();
+                        }
+
+                        var s = sChunk[sIndex];
+                        int sPosition = s.Position;
+                        var _interpreter_Packet = new Musoq.Generated.Interpreters.Packet();
+                        var pRows = _interpreter_Packet.PartialInterpret(s.Data);
+                        if (pRows != null)
+                        {
+                            token.ThrowIfCancellationRequested();
+                            var p = pRows;
+                            result.Add(new ResultShape0(sPosition, p.ParsedFields, p.ErrorField, p.BytesConsumed) { __musoqSequence = result.Count });
+                        }
+                    }
                 }
 
                 EvaluationHelper.SortRecordsIfUnordered(result, Comparer<ResultShape0>.Create((left, right) =>
@@ -188,96 +228,6 @@ namespace GeneratedSample_K46_TypedPartialPayload
                     OnPhaseChanged("compiled", QueryPhase.End);
                 }
             }
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private static List<Statement0Row0> BuildCte0(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Runtime.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged, CteRowResults _cteRowResults)
-        {
-            var __statement0_sSchema = provider.GetSchema("#schema");
-            var statement0_sRowsSource = SourceInvocation<Musoq.Evaluator.Tests.LibraryExecutionProviderQueryTestsFixtures.PartialBytes>.Open(__statement0_sSchema, "first", new SourceExecutionContext("s:1", sourceExecutionPlans["s:1"], token, __schemaColumns_compiled_s_0, sourceRuntimeSettingsBySourceContextId["s:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["s:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
-            var statement0_sRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.LibraryExecutionProviderQueryTestsFixtures.PartialBytes>(statement0_sRowsSource.Chunks, __musoqProgressContext, "s:1") : statement0_sRowsSource.Chunks;
-            var statement0 = new List<Statement0Row0>();
-            foreach (var sChunk in statement0_sRows)
-            {
-                if (sChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.LibraryExecutionProviderQueryTestsFixtures.PartialBytes> sChunkView)
-                {
-                    if (sChunkView.Source is Musoq.Evaluator.Tests.LibraryExecutionProviderQueryTestsFixtures.PartialBytes[] sChunkViewArray)
-                    {
-                        int sChunkViewOffset = sChunkView.Offset;
-                        for (int sIndex = 0, sIndexCount = sChunkView.Count; sIndex < sIndexCount; ++sIndex)
-                        {
-                            if ((sIndex & 1023) == 0)
-                            {
-                                token.ThrowIfCancellationRequested();
-                            }
-
-                            var s = sChunkViewArray[sChunkViewOffset + sIndex];
-                            int sPosition = s.Position;
-                            var _interpreter_Packet = new Musoq.Generated.Interpreters.Packet();
-                            var statement0_pRows = _interpreter_Packet.PartialInterpret(s.Data);
-                            if (statement0_pRows != null)
-                            {
-                                token.ThrowIfCancellationRequested();
-                                var p = statement0_pRows;
-                                statement0.Add(new Statement0Row0(sPosition, p.ParsedFields, p.ErrorField, p.BytesConsumed));
-                            }
-                        }
-
-                        continue;
-                    }
-
-                    if (sChunkView.Source is List<Musoq.Evaluator.Tests.LibraryExecutionProviderQueryTestsFixtures.PartialBytes> sChunkViewList)
-                    {
-                        int sChunkViewOffset = sChunkView.Offset;
-                        for (int sIndex = 0, sIndexCount = sChunkView.Count; sIndex < sIndexCount; ++sIndex)
-                        {
-                            if ((sIndex & 1023) == 0)
-                            {
-                                token.ThrowIfCancellationRequested();
-                            }
-
-                            var s = sChunkViewList[sChunkViewOffset + sIndex];
-                            int sPosition = s.Position;
-                            var _interpreter_Packet = new Musoq.Generated.Interpreters.Packet();
-                            var statement0_pRows = _interpreter_Packet.PartialInterpret(s.Data);
-                            if (statement0_pRows != null)
-                            {
-                                token.ThrowIfCancellationRequested();
-                                var p = statement0_pRows;
-                                statement0.Add(new Statement0Row0(sPosition, p.ParsedFields, p.ErrorField, p.BytesConsumed));
-                            }
-                        }
-
-                        continue;
-                    }
-                }
-
-                for (int sIndex = 0, sIndexCount = sChunk.Count; sIndex < sIndexCount; ++sIndex)
-                {
-                    if ((sIndex & 1023) == 0)
-                    {
-                        token.ThrowIfCancellationRequested();
-                    }
-
-                    var s = sChunk[sIndex];
-                    int sPosition = s.Position;
-                    var _interpreter_Packet = new Musoq.Generated.Interpreters.Packet();
-                    var statement0_pRows = _interpreter_Packet.PartialInterpret(s.Data);
-                    if (statement0_pRows != null)
-                    {
-                        token.ThrowIfCancellationRequested();
-                        var p = statement0_pRows;
-                        statement0.Add(new Statement0Row0(sPosition, p.ParsedFields, p.ErrorField, p.BytesConsumed));
-                    }
-                }
-            }
-
-            return statement0;
-        }
-
-        private sealed class CteRowResults
-        {
-            public List<Statement0Row0> Slot0;
         }
 
         private sealed class ResultShape0 : Row
@@ -312,22 +262,6 @@ namespace GeneratedSample_K46_TypedPartialPayload
                 global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.ErrorField, ref visitor);
                 global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(3, this.BytesConsumed, ref visitor);
             }
-        }
-
-        private sealed class Statement0Row0
-        {
-            public Statement0Row0(int __value0, Musoq.Generated.Interpreters.Packet __value1, string __value2, int __value3)
-            {
-                s_Position = __value0;
-                p_ParsedFields = __value1;
-                p_ErrorField = __value2;
-                p_BytesConsumed = __value3;
-            }
-
-            public int p_BytesConsumed { get; }
-            public string p_ErrorField { get; }
-            public Musoq.Generated.Interpreters.Packet p_ParsedFields { get; }
-            public int s_Position { get; }
         }
     }
 } // === SYNTAX TREE 1 ===

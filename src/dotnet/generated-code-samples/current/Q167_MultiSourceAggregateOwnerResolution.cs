@@ -20,13 +20,11 @@ MultiStatement
 // === Physical Plan ===
 /*
 PhysicalMultiStatement
-  PhysicalProject [a.Name as a.Name, a.Country as a.Country]
-    PhysicalHashJoin [Inner] [build: b.Id] [probe: a.Id]
-      PhysicalSchemaScan [#A.entities() as a]
-      PhysicalSchemaScan [#B.entities() as b]
   PhysicalProject [a.Country as a.Country, AggRef(a.Count(a.Name)) as a.Count(a.Name)]
     PhysicalSingleKeyAggregate [key: a.Country (String)] [aggs: Count(Name)]
-      PhysicalCteRef [ab as ab]
+      PhysicalHashJoin [Inner] [build: b.Id] [probe: a.Id]
+        PhysicalSchemaScan [#A.entities() as a]
+        PhysicalSchemaScan [#B.entities() as b]
   PhysicalProject [a.Country as Country, a.Count(a.Name) as NameCount]
     PhysicalCteRef [abScore as abScore]
 */

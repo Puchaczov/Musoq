@@ -15,6 +15,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         "B01_Scan_BenchmarkStream.cs",
         "B01_Scan_BenchmarkTyped.cs",
         "B01_Wide_BenchmarkStream.cs",
+        "B08_LeftJoin_BenchmarkStream.cs",
         "B13_Apply_BenchmarkStream.cs",
         "B16_RowsFrame_BenchmarkStream.cs",
         "B16_RowsFrame_BenchmarkTyped.cs",
@@ -50,6 +51,20 @@ public sealed partial class GeneratedCodeSamplesShapeTests
 
     private static GeneratedCodeSampleFile ReadBenchmarkSample(string file) =>
         BenchmarkShapeSamples.Value.Single(sample => sample.FileName == file);
+
+    [TestMethod]
+    [DataRow("B08_LeftJoin_BenchmarkStream.cs")]
+    [DataRow("B13_Apply_BenchmarkStream.cs")]
+    [DataRow("B31_TextCaptures_BenchmarkStream.cs")]
+    [DataRow("B32_Partial_BenchmarkStream.cs")]
+    public void OrderedSingleConsumer_ForwardsValuesWithoutIntermediateRows(string file)
+    {
+        var code = ReadBenchmarkSample(file).Content;
+        Assert.DoesNotContain("StoreTable [statement0", code);
+        Assert.DoesNotContain("new Statement0Row0(", code);
+        Assert.DoesNotContain("List<Statement0Row0>", code);
+        Assert.Contains("SortRecordsIfUnordered", code);
+    }
 
     [TestMethod]
     public void OrderedPage_CreatesOnlyTheVisibleResultRow()
@@ -112,7 +127,8 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         var code = ReadBenchmarkSample("B32_TryParse_BenchmarkStream.cs").Content;
         Assert.Contains("catch (global::Musoq.Schema.Interpreters.ParseException)", code);
         Assert.DoesNotContain("new Func<", code);
-        Assert.Contains("Valid? statement0_pRows = null;", code);
+        Assert.Contains("Valid? pRows = null;", code);
+        Assert.DoesNotContain("new Statement0Row0(", code);
     }
 
     [TestMethod]

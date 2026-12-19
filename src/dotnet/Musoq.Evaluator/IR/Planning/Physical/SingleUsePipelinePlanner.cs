@@ -5,12 +5,13 @@ using Musoq.Evaluator.IR.Expressions;
 using Musoq.Evaluator.IR.Logical.Nodes;
 using Musoq.Evaluator.IR.Physical;
 using Musoq.Evaluator.IR.Physical.Nodes;
+using Musoq.Schema;
 
 namespace Musoq.Evaluator.IR.Planning;
 
-// Only called after context-free cardinality analysis. Preserve the binary read
-// and hash build barriers. Forward values directly across single-use boundaries.
-internal static class InterpretationPipelineFusion
+// Forward stable inputs to compatible operators. Preserve the binary read and
+// hash build barriers and retain the original identifiers of surviving producers.
+internal static class SingleUsePipelinePlanner
 {
     internal static PhysicalMultiStatementNode Plan(PhysicalMultiStatementNode plan)
     {
@@ -59,7 +60,7 @@ internal static class InterpretationPipelineFusion
                     Left: PhysicalCteRefNode input,
                     Right: PhysicalInterpretSourceNode { ReuseRepeatedText: true } reader
                 } apply
-            && IsOnlyConsumer(plan, index, input)
+            && SingleConsumer.IsOnlyConsumer(plan, index, input)
         )
         {
             var rewrite = new ForwardedColumns(producer.Fields, input.Alias, reader.Alias);
@@ -71,6 +72,83 @@ internal static class InterpretationPipelineFusion
                     IsDistinct = consumer.IsDistinct,
                 };
         }
+        if (
+            consumer.Input is PhysicalSingleKeyAggregateNode { Input: PhysicalCteRefNode rows } aggregate
+            && TryAggregateInput(plan, index, producer, out var aggregateInput)
+            && (
+                aggregateInput is PhysicalHashJoinNode { Left: PhysicalCteRefNode }
+                || (
+                    aggregate.GroupKey is ColumnRef { Stability: ColumnStability.Stable }
+                    && aggregate.Bindings.All(static binding =>
+                        binding.SetArguments.All(static argument =>
+                            argument is ColumnRef { Stability: ColumnStability.Stable } or Literal or WildcardLiteral
+                        )
+                    )
+                )
+            )
+            && aggregate.Bindings.All(binding =>
+                binding.Kernel is { Inline: true } kernel
+                && kernel.DeclarationMethod.DeclaringType == typeof(Musoq.Plugins.LibraryBase)
+                && binding.ParentDepth == 0
+                && binding.FilterPredicate is null
+            )
+            && SingleConsumer.IsOnlyConsumer(plan, index, rows)
+        )
+        {
+            var rewrite = new ForwardedColumns(producer.Fields, rows.Alias, null);
+            var grouped = new PhysicalSingleKeyAggregateNode(
+                rewrite.Visit(aggregate.GroupKey),
+                aggregate.GroupKeyName,
+                aggregate.GroupKeyType,
+                aggregate
+                    .Bindings.Select(binding =>
+                        binding with
+                        {
+                            SetArguments = binding.SetArguments.Select(rewrite.Visit).ToArray(),
+                            GetArguments = binding.GetArguments.Select(rewrite.Visit).ToArray(),
+                        }
+                    )
+                    .ToArray(),
+                aggregateInput
+            )
+            {
+                InitializeConstantGroup = aggregate.InitializeConstantGroup,
+            };
+            var fields = rewrite.Fields(consumer);
+            if (rewrite.Valid)
+                return new PhysicalProjectNode(fields, grouped) { IsDistinct = consumer.IsDistinct };
+        }
+        return null;
+    }
+
+    private static bool TryAggregateInput(
+        PhysicalMultiStatementNode plan,
+        int index,
+        PhysicalProjectNode producer,
+        out PhysicalNode source
+    )
+    {
+        source = producer.Input;
+        if (
+            source
+            is PhysicalNestedLoopApplyNode
+                {
+                    Kind: ApplyKind.Cross,
+                    WithOrdinality: false,
+                    Left: PhysicalSchemaScanNode,
+                    Right: PhysicalPropertySourceNode or PhysicalInterpretSourceNode
+                }
+                or PhysicalHashJoinNode
+                {
+                    Kind: JoinKind.Inner,
+                    Left: PhysicalSchemaScanNode,
+                    Right: PhysicalSchemaScanNode,
+                    GroupMaximum: null
+                }
+        )
+            return producer.Fields.All(static field =>
+                field.Expression is ColumnRef { Stability: ColumnStability.Stable }
+            );
         if (
             producer.Input
                 is PhysicalHashJoinNode
@@ -90,66 +168,25 @@ internal static class InterpretationPipelineFusion
                         Right: PhysicalInterpretSourceNode { ReuseRepeatedText: true }
                     }
                 }
-            && IsOnlyConsumer(plan, index - 1, left)
+            && SingleConsumer.IsOnlyConsumer(plan, index - 1, left)
             && producer.Fields.All(field => field.Expression is ColumnRef column && column.Alias == left.Alias)
-            && consumer.Input is PhysicalSingleKeyAggregateNode { Input: PhysicalCteRefNode rows } aggregate
-            && aggregate.Bindings.All(binding =>
-                binding.Kernel is { Inline: true } kernel
-                && kernel.DeclarationMethod.DeclaringType == typeof(Musoq.Plugins.LibraryBase)
-                && binding.ParentDepth == 0
-                && binding.FilterPredicate is null
-            )
-            && IsOnlyConsumer(plan, index, rows)
         )
         {
-            var rewrite = new ForwardedColumns(producer.Fields, rows.Alias, null);
-            var grouped = new PhysicalSingleKeyAggregateNode(
-                rewrite.Visit(aggregate.GroupKey),
-                aggregate.GroupKeyName,
-                aggregate.GroupKeyType,
-                aggregate
-                    .Bindings.Select(binding =>
-                        binding with
-                        {
-                            SetArguments = binding.SetArguments.Select(rewrite.Visit).ToArray(),
-                            GetArguments = binding.GetArguments.Select(rewrite.Visit).ToArray(),
-                        }
-                    )
-                    .ToArray(),
-                join with
-                {
-                    // The single consumer can index projected rows during expansion. Only built-in
-                    // keys may be hashed before the probe provider is opened.
-                    BuildFromProducer =
-                        join.BuildKeys is [ColumnRef key]
-                        && key.Alias == left.Alias
-                        && (key.ReturnType == typeof(string) || key.ReturnType.IsPrimitive)
-                        && join.ProbeKeys is [ColumnRef probe]
-                        && probe.ReturnType == key.ReturnType,
-                }
-            )
+            source = join with
             {
-                InitializeConstantGroup = aggregate.InitializeConstantGroup,
+                // The single consumer can index projected rows during expansion. Only built-in
+                // keys may be hashed before the probe provider is opened.
+                BuildFromProducer =
+                    join.BuildKeys is [ColumnRef key]
+                    && key.Alias == left.Alias
+                    && (key.ReturnType == typeof(string) || key.ReturnType.IsPrimitive)
+                    && join.ProbeKeys is [ColumnRef probe]
+                    && probe.ReturnType == key.ReturnType,
             };
-            var fields = rewrite.Fields(consumer);
-            if (rewrite.Valid)
-                return new PhysicalProjectNode(fields, grouped) { IsDistinct = consumer.IsDistinct };
+            return true;
         }
-        return null;
+        return false;
     }
-
-    private static bool IsOnlyConsumer(PhysicalMultiStatementNode plan, int index, PhysicalCteRefNode input) =>
-        input.IntermediateProducerId is { } id
-        && plan.IntermediateProducers.Where(p => p.StatementIndex == index).ToArray() is [var producer]
-        && producer.Source.ProducerId == id
-        && Count(plan, id) == 1;
-
-    private static int Count(PhysicalNode node, IntermediateProducerId id) =>
-        node is PhysicalCteRefNode reference
-            ? reference.IntermediateProducerId == id
-                ? 1
-                : 0
-            : node.Children.Sum(child => Count(child, id));
 
     private sealed class ForwardedColumns(ProjectedField[] fields, string alias, string? retainedAlias)
         : IrExpressionRewriter
