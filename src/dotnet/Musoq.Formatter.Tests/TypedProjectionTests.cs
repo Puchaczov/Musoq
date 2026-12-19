@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Musoq.Abstractions;
 using Musoq.Formatter.Tests.Verification;
 using Musoq.Parser;
 using Musoq.Parser.Nodes;

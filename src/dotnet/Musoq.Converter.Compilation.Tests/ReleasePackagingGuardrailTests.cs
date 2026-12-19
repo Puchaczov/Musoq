@@ -91,7 +91,15 @@ public sealed class ReleasePackagingGuardrailTests
             .ToArray();
 
         CollectionAssert.AreEqual(
-            new[] { "Musoq.Converter", "Musoq.Evaluator", "Musoq.Parser", "Musoq.Plugins", "Musoq.Schema" },
+            new[]
+            {
+                "Musoq.Abstractions",
+                "Musoq.Converter",
+                "Musoq.Evaluator",
+                "Musoq.Parser",
+                "Musoq.Plugins",
+                "Musoq.Schema",
+            },
             packageIds
         );
     }

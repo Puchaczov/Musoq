@@ -33,7 +33,10 @@ public sealed class LibraryExecutionNativeVariadicQueryTests : GenericEntityTest
         var error = Assert.Throws<Musoq.Converter.Exceptions.MusoqQueryException>(() =>
             CreateAndRunVirtualMachine<Input, SpanLibrary>(sql, [new(1, 10)])
         );
-        Assert.AreEqual(Musoq.Parser.Diagnostics.DiagnosticCode.MQ3071_SourceContractError, error.PrimaryEnvelope.Code);
+        Assert.AreEqual(
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3071_SourceContractError,
+            error.PrimaryEnvelope.Code
+        );
         Assert.Contains("params ReadOnlySpan<T>", error.Message);
     }
 
@@ -45,7 +48,7 @@ public sealed class LibraryExecutionNativeVariadicQueryTests : GenericEntityTest
             CreateAndRunVirtualMachine<Input, SpanLibrary>(sql, [new(1, 10)])
         );
         Assert.AreEqual(
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ3088_NoMatchingCallableOverload,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3088_NoMatchingCallableOverload,
             error.PrimaryEnvelope.Code
         );
     }

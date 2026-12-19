@@ -129,7 +129,7 @@ internal static partial class CteSidecarIndexPlanner
 
     private static bool CanUseTypedValueTupleHashJoinKeyPart(Type type)
     {
-        return type != typeof(object) && type is not NullNode.NullType;
+        return type != typeof(object) && type is not SqlNullType;
     }
 
     private static Type ResolveCommonKeyType(Type buildType, Type probeType)

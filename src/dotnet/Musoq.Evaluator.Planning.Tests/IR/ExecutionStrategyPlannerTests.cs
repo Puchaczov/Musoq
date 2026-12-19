@@ -47,7 +47,7 @@ public sealed class ExecutionStrategyPlannerTests
         var error = Assert.Throws<Musoq.Evaluator.Exceptions.SourcePlanContractException>(() =>
             Plan(project, CreateShapeResolver(typeof(IReadOnlyDictionary<string, object>)))
         );
-        Assert.AreEqual(Musoq.Parser.Diagnostics.DiagnosticCode.MQ3071_SourceContractError, error.Code);
+        Assert.AreEqual(Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3071_SourceContractError, error.Code);
         Assert.Contains("native query-scoped rows", error.Message);
     }
 

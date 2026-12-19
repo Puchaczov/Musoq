@@ -19,7 +19,7 @@ public sealed partial class ExecutionShapeResolver
         if (DynamicEntityBoundary.IsNameIndexedSource(entityType))
             throw new Musoq.Evaluator.Exceptions.SourcePlanContractException(
                 $"Source '{alias}' requires native query-scoped rows; erased dictionary transfer is unsupported.",
-                Musoq.Parser.TextSpan.Empty
+                Musoq.Abstractions.TextSpan.Empty
             );
 
         if (!CanUseSourceEntityShape(entityType))

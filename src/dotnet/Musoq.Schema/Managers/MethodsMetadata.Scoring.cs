@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Musoq.Abstractions.Types;
 using Musoq.Plugins.Attributes;
 using Musoq.Schema.Helpers;
 
@@ -28,7 +29,7 @@ public partial class MethodsMetadata
             var rawParam = parameters[i + parametersToInject].ParameterType;
             var rawArg = methodArgs[i];
 
-            if (IsNullType(rawArg))
+            if (SqlNullType.IsNull(rawArg))
             {
                 if (!CanSafelyPassNull(rawParam, rawArg))
                     return int.MaxValue;
@@ -105,7 +106,7 @@ public partial class MethodsMetadata
     {
         if (param.IsGenericParameter)
         {
-            if (IsNullType(arg))
+            if (SqlNullType.IsNull(arg))
                 return true;
 
             var inferredType = rawParam == param ? arg : arg.GetUnderlyingNullable();

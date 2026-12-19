@@ -51,7 +51,7 @@ internal static partial class SchemaSourceArgumentBinder
     private static Type[] GetArgumentTypes(ArgsListNode arguments) =>
         arguments
             .Args.Select(static argument =>
-                argument is NullNode ? NullNode.NullType.Instance : argument.ReturnType ?? typeof(object)
+                argument is NullNode ? SqlNullType.Instance : argument.ReturnType ?? typeof(object)
             )
             .ToArray();
 

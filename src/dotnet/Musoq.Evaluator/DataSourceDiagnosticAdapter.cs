@@ -18,7 +18,7 @@ internal static class DataSourceDiagnosticAdapter
             if (
                 current is Musoq.Schema.Exceptions.DataSourceLifecycleException
                 {
-                    Code: Musoq.Parser.Diagnostics.DiagnosticCode.MQ7020_ReportedDataSourceFailure
+                    Code: Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ7020_ReportedDataSourceFailure
                 } lifecycle
             )
             {

@@ -21,7 +21,7 @@ public partial class BuildMetadataAndInferTypesVisitor
             return AggregateDeclarationSpecialization.Bind(
                 method,
                 args.Args.Select(argument =>
-                        argument.ReturnType is NullNode.NullType && IsScalarCardinalityAggregate(method.Name)
+                        argument.ReturnType is SqlNullType && IsScalarCardinalityAggregate(method.Name)
                             ? typeof(DBNull)
                             : argument.ReturnType
                     )
@@ -68,7 +68,7 @@ public partial class BuildMetadataAndInferTypesVisitor
                     _ =>
                         $"Aggregate method {node.Name} cannot be used in TIE BREAK BY. Compute it in the right-side source before joining.",
                 },
-                Musoq.Parser.Diagnostics.DiagnosticCode.MQ3011_AggregateNotAllowed,
+                Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3011_AggregateNotAllowed,
                 node.SpanOrEmpty()
             );
 
@@ -95,7 +95,7 @@ public partial class BuildMetadataAndInferTypesVisitor
         [NotNullWhen(true)] out MethodInfo? method
     )
     {
-        if (argTypes is [NullNode.NullType] && IsScalarCardinalityAggregate(methodName))
+        if (argTypes is [SqlNullType] && IsScalarCardinalityAggregate(methodName))
             argTypes = [typeof(DBNull)];
 
         if (TryResolveWildcardAggregateAsArgumentless(methodName, args, context, out method))

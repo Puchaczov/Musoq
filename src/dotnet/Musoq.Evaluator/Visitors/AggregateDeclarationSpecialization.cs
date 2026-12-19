@@ -16,7 +16,7 @@ internal static class AggregateDeclarationSpecialization
         for (var index = 0; index < argumentTypes.Count; index++)
         {
             var argument = argumentTypes[index];
-            if (argument is not null && argument != typeof(NullNode.NullType))
+            if (argument is not null && argument != typeof(SqlNullType))
                 BindParameter(parameters[index].ParameterType, argument, bindings);
         }
 

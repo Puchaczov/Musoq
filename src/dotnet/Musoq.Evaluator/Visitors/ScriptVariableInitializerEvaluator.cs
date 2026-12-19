@@ -41,7 +41,7 @@ internal static partial class ScriptVariableInitializerEvaluator
                 constant.ObjValue,
                 constant.ReturnType ?? constant.ObjValue.GetType()
             ),
-            NullNode => ScriptConstantEvaluationResult.Evaluated(null, typeof(NullNode.NullType)),
+            NullNode => ScriptConstantEvaluationResult.Evaluated(null, typeof(SqlNullType)),
             ParameterReferenceNode parameter => EvaluateParameterReference(parameter, variables, parameters, ownerName),
             ScriptVariableReferenceNode variable => EvaluateVariableReference(variable, variables, ownerName),
             RecordLiteralNode record => EvaluateRecord(record, variables, parameters, ownerName),

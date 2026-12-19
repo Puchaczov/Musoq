@@ -4,6 +4,7 @@
         <Version>$(MusoqEvaluatorVersion)</Version>
     </PropertyGroup>
     <ItemGroup>
+        <ProjectReference Include="..\Musoq.Abstractions\Musoq.Abstractions.csproj" />
         <PackageReference Include="Microsoft.CodeAnalysis" />
         <PackageReference Include="Microsoft.CodeAnalysis.Common" />
         <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />

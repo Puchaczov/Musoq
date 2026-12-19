@@ -4,6 +4,7 @@
         <Version>$(MusoqSchemaVersion)</Version>
     </PropertyGroup>
     <ItemGroup>
+        <ProjectReference Include="..\Musoq.Abstractions\Musoq.Abstractions.csproj" />
         <InternalsVisibleTo Include="Musoq.Runtime" />
         <InternalsVisibleTo Include="Musoq.Schema.Tests" />
         <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />

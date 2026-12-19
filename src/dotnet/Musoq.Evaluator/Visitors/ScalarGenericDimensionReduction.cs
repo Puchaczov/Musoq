@@ -25,7 +25,7 @@ internal static class ScalarGenericDimensionReduction
         var paramsParameterIndex = paramsParameter.Position;
         var typesToReduce = args.Args.Skip(paramsParameterIndex).Select(f => f.ReturnType).ToArray();
 
-        var nonNullTypes = typesToReduce.OfType<Type>().Where(t => t is not NullNode.NullType).ToArray();
+        var nonNullTypes = typesToReduce.OfType<Type>().Where(t => t is not SqlNullType).ToArray();
 
         Type? typeToReduce;
         if (nonNullTypes.Length > 1)

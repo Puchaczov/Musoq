@@ -1,4 +1,5 @@
 using System.Linq;
+using Musoq.Abstractions.Diagnostics;
 using Musoq.Formatter.Layout;
 using Musoq.Formatter.Syntax;
 using Musoq.Parser.Diagnostics;

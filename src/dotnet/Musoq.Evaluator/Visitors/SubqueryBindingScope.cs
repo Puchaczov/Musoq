@@ -175,7 +175,7 @@ internal sealed class SubqueryBindingScope(SemanticAnalysisState state)
                 VisitorName,
                 "IN subquery validation",
                 "Subquery used with IN must return exactly one column.",
-                Musoq.Parser.Diagnostics.DiagnosticCode.MQ3049_InSubqueryMultipleColumns,
+                Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3049_InSubqueryMultipleColumns,
                 node.Span
             );
         if (apply.Kind is not (SubqueryApplyKind.Exists or SubqueryApplyKind.Rows) && fields.Length != 1)

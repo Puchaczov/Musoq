@@ -203,7 +203,7 @@ namespace GeneratedSample_I07_RecursiveInterpretationChain
                                     var f = fChunkViewArray[fChunkViewOffset + fIndex];
                                     if (cte0.Count + cte0CurrentFrontier.Count >= 10000000)
                                     {
-                                        throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("offs", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
+                                        throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("offs", global::Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
                                     }
 
                                     cte0CurrentFrontier.Add(new Cte0Row0(f.Content, 0, 0));
@@ -225,7 +225,7 @@ namespace GeneratedSample_I07_RecursiveInterpretationChain
                                     var f = fChunkViewList[fChunkViewOffset + fIndex];
                                     if (cte0.Count + cte0CurrentFrontier.Count >= 10000000)
                                     {
-                                        throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("offs", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
+                                        throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("offs", global::Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
                                     }
 
                                     cte0CurrentFrontier.Add(new Cte0Row0(f.Content, 0, 0));
@@ -245,7 +245,7 @@ namespace GeneratedSample_I07_RecursiveInterpretationChain
                             var f = fChunk[fIndex];
                             if (cte0.Count + cte0CurrentFrontier.Count >= 10000000)
                             {
-                                throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("offs", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
+                                throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("offs", global::Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
                             }
 
                             cte0CurrentFrontier.Add(new Cte0Row0(f.Content, 0, 0));
@@ -262,7 +262,7 @@ namespace GeneratedSample_I07_RecursiveInterpretationChain
 
                         if (__cte0Iteration >= 1000)
                         {
-                            throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("offs", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7007_RecursiveCteIterationLimitExceeded, 1000);
+                            throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("offs", global::Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ7007_RecursiveCteIterationLimitExceeded, 1000);
                         }
 
                         __cte0Iteration++;
@@ -301,7 +301,7 @@ namespace GeneratedSample_I07_RecursiveInterpretationChain
 
                                     if (cte0.Count + cte0NextFrontier.Count >= 10000000)
                                     {
-                                        throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("offs", global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
+                                        throw new global::Musoq.Runtime.Exceptions.RecursiveCteLimitExceededException("offs", global::Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ7008_RecursiveCteRowLimitExceeded, 10000000);
                                     }
 
                                     cte0NextFrontier.Add(new Cte0Row0(o.Bytes, (o.Off + o.Used), p.Used));

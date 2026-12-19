@@ -125,7 +125,7 @@ internal sealed partial class PhysicalLoweringImplementation
 
     private static bool CanUseTypedValueTupleHashJoinKeyPart(Type type)
     {
-        return type != typeof(object) && type is not NullNode.NullType;
+        return type != typeof(object) && type is not SqlNullType;
     }
 
     private static bool IsValueTupleHashJoinKeyType(Type keyType)

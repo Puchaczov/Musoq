@@ -52,7 +52,7 @@ internal sealed partial class PhysicalLoweringImplementation
                 if (generated is null && GeneratedScalarGenericBinding.RequiresGeneratedSpecialization(column.Type))
                     throw new Musoq.Evaluator.Exceptions.SourcePlanContractException(
                         $"DESC QUERY column '{column.Name}' has no authoritative native result description.",
-                        Musoq.Parser.TextSpan.Empty
+                        Musoq.Abstractions.TextSpan.Empty
                     );
                 var label = generated is null
                     ? column.Type.FullName ?? column.Type.Name

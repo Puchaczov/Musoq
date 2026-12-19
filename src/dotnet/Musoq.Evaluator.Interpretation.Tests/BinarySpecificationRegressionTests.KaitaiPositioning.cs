@@ -53,7 +53,10 @@ public partial class BinarySpecificationRegressionTests
                 [10, 20]
             )
         );
-        Assert.AreEqual(Musoq.Parser.Diagnostics.DiagnosticCode.MQ3005_TypeMismatch, exception.PrimaryEnvelope.Code);
+        Assert.AreEqual(
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3005_TypeMismatch,
+            exception.PrimaryEnvelope.Code
+        );
     }
 
     [TestMethod]

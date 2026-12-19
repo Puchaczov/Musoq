@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Musoq.Abstractions.Types;
 using Musoq.Parser.Nodes;
 
 namespace Musoq.Schema.Managers;
@@ -64,7 +65,7 @@ internal static class CallableOverloadPreference
         if (left == right)
             return OverloadPreference.Equivalent;
 
-        if (!IsNullType(argument))
+        if (!SqlNullType.IsNull(argument))
         {
             var leftRank = GetConversionRank(argument, left);
             var rightRank = GetConversionRank(argument, right);
@@ -140,7 +141,7 @@ internal static class CallableOverloadPreference
         if (!template.ContainsGenericParameters)
             return template;
         if (template.IsGenericParameter)
-            return IsNullType(argument) ? typeof(object) : argument;
+            return SqlNullType.IsNull(argument) ? typeof(object) : argument;
         if (template.IsArray && argument.IsArray)
             return CloseTemplate(template.GetElementType()!, argument.GetElementType()!).MakeArrayType();
         if (!template.IsGenericType)
@@ -163,6 +164,4 @@ internal static class CallableOverloadPreference
             templateArguments.Select((type, index) => CloseTemplate(type, actualArguments[index])).ToArray()
         );
     }
-
-    private static bool IsNullType(Type type) => type is NullNode.NullType || type == typeof(NullNode.NullType);
 }

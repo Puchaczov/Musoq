@@ -5,13 +5,13 @@ namespace Musoq.Targets.CSharpClr;
 
 internal static class DescColumnSpanSyntax
 {
-    public static ExpressionSyntax Create(Musoq.Parser.TextSpan? columnSpan)
+    public static ExpressionSyntax Create(Musoq.Abstractions.TextSpan? columnSpan)
     {
         if (columnSpan is not { } span)
             return SyntaxFactory.LiteralExpression(SyntaxKind.NullLiteralExpression);
 
         return SyntaxFactory
-            .ObjectCreationExpression(SyntaxFactory.ParseTypeName("Musoq.Parser.TextSpan"))
+            .ObjectCreationExpression(SyntaxFactory.ParseTypeName("Musoq.Abstractions.TextSpan"))
             .WithArgumentList(
                 SyntaxFactory.ArgumentList(
                     SyntaxFactory.SeparatedList([

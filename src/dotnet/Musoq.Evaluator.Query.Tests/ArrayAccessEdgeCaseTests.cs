@@ -79,8 +79,8 @@ public class ArrayAccessEdgeCaseTests : BasicEntityTestBase
             CreateAndRunVirtualMachine(query, sources)
         );
 
-        Assert.AreEqual(Musoq.Parser.Diagnostics.DiagnosticCode.MQ3018_NoIndexer, failure.PrimaryEnvelope.Code);
-        Assert.AreEqual(Musoq.Parser.Diagnostics.DiagnosticPhase.Bind, failure.PrimaryEnvelope.Phase);
+        Assert.AreEqual(Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3018_NoIndexer, failure.PrimaryEnvelope.Code);
+        Assert.AreEqual(Musoq.Abstractions.Diagnostics.DiagnosticPhase.Bind, failure.PrimaryEnvelope.Phase);
     }
 
     [TestMethod]

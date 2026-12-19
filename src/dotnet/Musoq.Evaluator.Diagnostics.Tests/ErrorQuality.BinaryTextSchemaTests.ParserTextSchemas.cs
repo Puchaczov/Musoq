@@ -99,7 +99,7 @@ public partial class ErrorQualityBinaryTextSchemaTests
             "duplicate text field name"
         );
         Assert.AreEqual(
-            new Musoq.Parser.TextSpan(query.LastIndexOf("Data", StringComparison.Ordinal), 4),
+            new Musoq.Abstractions.TextSpan(query.LastIndexOf("Data", StringComparison.Ordinal), 4),
             diagnostic.Span
         );
     }
@@ -161,7 +161,10 @@ public partial class ErrorQualityBinaryTextSchemaTests
         );
         const string patternLiteral = "'[unclosed'";
         Assert.AreEqual(
-            new Musoq.Parser.TextSpan(query.IndexOf(patternLiteral, StringComparison.Ordinal), patternLiteral.Length),
+            new Musoq.Abstractions.TextSpan(
+                query.IndexOf(patternLiteral, StringComparison.Ordinal),
+                patternLiteral.Length
+            ),
             diagnostic.Span
         );
     }

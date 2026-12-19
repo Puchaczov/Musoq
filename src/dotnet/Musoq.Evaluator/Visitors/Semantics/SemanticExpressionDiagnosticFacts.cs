@@ -34,7 +34,7 @@ internal static class SemanticExpressionDiagnosticFacts
         if (type == null)
             return "unknown";
 
-        if (type is NullNode.NullType)
+        if (type is SqlNullType)
             return "null";
 
         var nullableType = Nullable.GetUnderlyingType(type);

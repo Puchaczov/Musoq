@@ -196,7 +196,10 @@ public sealed partial class LibraryExecutionNativeRowQueryTests : GenericEntityT
         var error = Assert.Throws<Musoq.Converter.Exceptions.MusoqQueryException>(() =>
             CreateAndRunVirtualMachine<OpaqueInput>(query, [new(new OpaquePayload("typed", 42))])
         );
-        Assert.AreEqual(Musoq.Parser.Diagnostics.DiagnosticCode.MQ3071_SourceContractError, error.PrimaryEnvelope.Code);
+        Assert.AreEqual(
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3071_SourceContractError,
+            error.PrimaryEnvelope.Code
+        );
         Assert.Contains("Unresolved", error.Message);
     }
 
@@ -276,7 +279,7 @@ public sealed partial class LibraryExecutionNativeRowQueryTests : GenericEntityT
             )
         );
         Assert.AreEqual(
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ3071_SourceContractError,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3071_SourceContractError,
             exception.PrimaryEnvelope.Code
         );
         Assert.Contains("Unresolved", exception.Message);

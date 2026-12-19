@@ -401,7 +401,7 @@ SELECT Name FROM #B.Entities()";
 
         _ = DiagnosticContractTestAssertions.AssertSingleError(
             result,
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ1001_UnknownToken,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ1001_UnknownToken,
             nameof(P_MISC_13_DoubleQuotedIdentifiers)
         );
     }
@@ -416,7 +416,7 @@ SELECT Name FROM #B.Entities()";
 
         _ = DiagnosticContractTestAssertions.AssertSingleError(
             result,
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ1001_UnknownToken,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ1001_UnknownToken,
             nameof(P_MISC_14_BacktickIdentifiers_MySqlStyle)
         );
     }

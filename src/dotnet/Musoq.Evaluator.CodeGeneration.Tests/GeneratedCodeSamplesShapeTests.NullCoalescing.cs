@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Musoq.Abstractions.Diagnostics;
 using Musoq.Converter.Exceptions;
 using Musoq.Evaluator.Tests.Components;
 using Musoq.Parser.Diagnostics;

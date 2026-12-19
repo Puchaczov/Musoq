@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using Musoq.Abstractions.Types;
 using Musoq.Parser.Nodes;
 
 namespace Musoq.Runtime;
@@ -13,7 +14,7 @@ public static class RuntimeTypeNames
 
     public static string GetCastableType(Type type)
     {
-        if (type is NullNode.NullType)
+        if (type is SqlNullType)
             return "object";
 
         if (type == typeof(string))

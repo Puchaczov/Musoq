@@ -97,7 +97,7 @@ public partial class CompilationPipelineErrorTests
             nameof(Stage3a_InvalidSchemaName_EmptyAfterHash)
         );
         Assert.AreEqual(
-            new Musoq.Parser.TextSpan(query.IndexOf("#", System.StringComparison.Ordinal), 1),
+            new Musoq.Abstractions.TextSpan(query.IndexOf("#", System.StringComparison.Ordinal), 1),
             diagnostic.Span
         );
     }

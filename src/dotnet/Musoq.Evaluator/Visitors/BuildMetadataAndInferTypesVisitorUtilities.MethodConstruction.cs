@@ -121,10 +121,10 @@ public static partial class BuildMetadataAndInferTypesVisitorUtilities
             }
         }
 
-        var hasNullType = genericArgumentsDistinct.Any(t => t is NullNode.NullType);
+        var hasNullType = genericArgumentsDistinct.Any(t => t is SqlNullType);
 
         var genericArgumentsConcreteTypes = genericArgumentsDistinct
-            .Where(t => t is not NullNode.NullType)
+            .Where(t => t is not SqlNullType)
             .Distinct()
             .ToArray();
 

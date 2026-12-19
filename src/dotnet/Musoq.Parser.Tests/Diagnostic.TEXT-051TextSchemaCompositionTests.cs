@@ -49,14 +49,14 @@ public sealed class DiagnosticText051TextSchemaCompositionTests : SchemaParserTe
         Assert.AreEqual("/* inline block */", schema.Comments[1].Text);
         Assert.AreEqual("-- trailing field comment", schema.Comments[2].Text);
         Assert.AreEqual(
-            new Musoq.Parser.TextSpan(
+            new Musoq.Abstractions.TextSpan(
                 schemaText.IndexOf("-- field comment", System.StringComparison.Ordinal),
                 "-- field comment".Length
             ),
             schema.Comments[0].Span
         );
         Assert.AreEqual(
-            new Musoq.Parser.TextSpan(
+            new Musoq.Abstractions.TextSpan(
                 schemaText.IndexOf("/* inline block */", System.StringComparison.Ordinal),
                 "/* inline block */".Length
             ),

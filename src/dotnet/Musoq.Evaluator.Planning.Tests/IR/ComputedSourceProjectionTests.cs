@@ -201,7 +201,10 @@ public sealed class ComputedSourceProjectionTests
     {
         var provider = new ComputedSourceProvider(behavior);
         var error = Assert.Throws<MusoqQueryException>(() => Compile(Query, provider));
-        Assert.AreEqual(Musoq.Parser.Diagnostics.DiagnosticCode.MQ3071_SourceContractError, error.PrimaryEnvelope.Code);
+        Assert.AreEqual(
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3071_SourceContractError,
+            error.PrimaryEnvelope.Code
+        );
         StringAssert.Contains(error.Message, "computed projection", StringComparison.OrdinalIgnoreCase);
         Assert.AreEqual(0, provider.Source.ComputedReads);
     }

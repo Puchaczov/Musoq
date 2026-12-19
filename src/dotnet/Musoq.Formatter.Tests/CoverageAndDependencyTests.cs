@@ -37,19 +37,19 @@ public sealed class CoverageAndDependencyTests
             );
 
     [TestMethod]
-    public void LibraryDependencies_ShouldContainOnlyTheParserAmongMusoqAssemblies()
+    public void LibraryDependencies_ShouldContainOnlyAbstractionsAndParserAmongMusoqAssemblies()
     {
         var references = VerificationCompiler.Current.References("Formatter");
 
-        CollectionAssert.AreEquivalent(new[] { "Musoq.Parser" }, references);
+        CollectionAssert.AreEquivalent(new[] { "Musoq.Abstractions", "Musoq.Parser" }, references);
     }
 
     [TestMethod]
-    public void TestDependencies_ShouldContainOnlyTheFormatterAndParserAmongMusoqAssemblies()
+    public void TestDependencies_ShouldContainOnlyAbstractionsFormatterAndParserAmongMusoqAssemblies()
     {
         var references = VerificationCompiler.Current.References("Tests");
 
-        CollectionAssert.AreEquivalent(new[] { "Musoq.Formatter", "Musoq.Parser" }, references);
+        CollectionAssert.AreEquivalent(new[] { "Musoq.Abstractions", "Musoq.Formatter", "Musoq.Parser" }, references);
     }
 
     [TestMethod]

@@ -67,7 +67,7 @@ public sealed class StructuredInputOwnershipTests
         StructuredInputSourceCounters.Reset();
         var exception = Assert.ThrowsExactly<QueryExecutionException>(() => RunAndMaterialize(compiled));
         Assert.AreEqual(
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ7006_UnknownScriptParameter,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ7006_UnknownScriptParameter,
             exception.Envelope!.Code
         );
         StringAssert.Contains(exception.Message, "$patterns[0].Unknown");

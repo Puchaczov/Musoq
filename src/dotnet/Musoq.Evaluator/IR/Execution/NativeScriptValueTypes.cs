@@ -63,7 +63,7 @@ internal sealed class NativeScriptValueTypes
             return DescribeGeneratedTypeName(name[listPrefix.Length..^1]) + "[]";
         throw new Musoq.Evaluator.Exceptions.SourcePlanContractException(
             "The described generated result has no authoritative structural type label.",
-            Musoq.Parser.TextSpan.Empty
+            Musoq.Abstractions.TextSpan.Empty
         );
     }
 

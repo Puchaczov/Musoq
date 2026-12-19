@@ -177,7 +177,7 @@ public sealed class LibraryExecutionRelationalQueryTests : GenericEntityTestBase
         );
 
         Assert.AreEqual(
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ3089_AmbiguousCallableOverload,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3089_AmbiguousCallableOverload,
             error.PrimaryEnvelope.Code
         );
     }

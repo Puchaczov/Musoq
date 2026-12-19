@@ -1,3 +1,4 @@
+global using Musoq.Abstractions.Diagnostics;
 global using Musoq.Evaluator.IR.Execution.Lowering;
 global using Musoq.Evaluator.IR.Execution.Lowering.Aggregates;
 global using Musoq.Evaluator.IR.Execution.Lowering.Ctes;

@@ -66,7 +66,7 @@ internal sealed class TypedContextTransportLowering : ExecutionIrRewriter
             if (!Append(segment, segments, fields))
                 throw new Musoq.Evaluator.Exceptions.SourcePlanContractException(
                     "Execution source contexts require concrete carrier types and presence information.",
-                    Musoq.Parser.TextSpan.Empty
+                    Musoq.Abstractions.TextSpan.Empty
                 );
         }
 

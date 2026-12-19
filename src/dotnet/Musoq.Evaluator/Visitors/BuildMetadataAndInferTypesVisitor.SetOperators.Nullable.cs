@@ -8,8 +8,8 @@ public partial class BuildMetadataAndInferTypesVisitor
     {
         var leftType = left.Expression.ReturnType;
         var rightType = right.Expression.ReturnType;
-        var leftIsNull = leftType is NullNode.NullType;
-        var rightIsNull = rightType is NullNode.NullType;
+        var leftIsNull = leftType is SqlNullType;
+        var rightIsNull = rightType is SqlNullType;
         if (!leftIsNull && !rightIsNull)
             return false;
         if (leftIsNull && rightIsNull)
@@ -50,7 +50,7 @@ public partial class BuildMetadataAndInferTypesVisitor
             return field;
 
         // A projected null-only column has the same contextual value as the literal.
-        if (field.Expression is NullNode || field.Expression.ReturnType is NullNode.NullType)
+        if (field.Expression is NullNode || field.Expression.ReturnType is SqlNullType)
             return new FieldNode(
                 new NullNode(nullableType, field.Expression.Span) { IntendedTypeName = intendedType },
                 field.FieldOrder,

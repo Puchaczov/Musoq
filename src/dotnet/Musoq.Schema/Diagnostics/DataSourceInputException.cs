@@ -46,7 +46,7 @@ public sealed class DataSourceInputException : IOException
     {
         return reason switch
         {
-            DataSourceInputFailureReason.MalformedInput => ErrorCatalog.GetMessage(
+            DataSourceInputFailureReason.MalformedInput => ExecutionDiagnosticCatalog.GetMessage(
                 DiagnosticCode.MQ7014_MalformedRuntimeInput
             ),
             DataSourceInputFailureReason.UnterminatedQuotedField => "The final quoted field is not terminated.",

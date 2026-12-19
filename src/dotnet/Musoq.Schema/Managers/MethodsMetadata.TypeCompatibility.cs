@@ -2,6 +2,7 @@ using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Musoq.Abstractions.Types;
 using Musoq.Parser.Nodes;
 
 namespace Musoq.Schema.Managers;
@@ -115,16 +116,11 @@ public partial class MethodsMetadata
 
     private static bool CanSafelyPassNull(Type to, Type from)
     {
-        if (!IsNullType(from))
+        if (!SqlNullType.IsNull(from))
             return false;
         return (to.IsGenericType && to.GetGenericTypeDefinition() == typeof(Nullable<>))
             || to.IsGenericParameter
             || !to.IsValueType;
-    }
-
-    private static bool IsNullType(Type type)
-    {
-        return type.FullName == typeof(NullNode.NullType).FullName;
     }
 
     private static bool TypeConformsToConstraints(Type genericType, Type type)

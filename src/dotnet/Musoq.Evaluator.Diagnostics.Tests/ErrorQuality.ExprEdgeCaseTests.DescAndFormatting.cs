@@ -92,7 +92,7 @@ public partial class ErrorQualityExprEdgeCaseTests
 
         _ = DiagnosticContractTestAssertions.AssertSingleError(
             result,
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ2016_IncompleteStatement,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ2016_IncompleteStatement,
             nameof(E_FMT_05_EmptyQuery)
         );
     }
@@ -107,7 +107,7 @@ public partial class ErrorQualityExprEdgeCaseTests
 
         _ = DiagnosticContractTestAssertions.AssertSingleError(
             result,
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ2016_IncompleteStatement,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ2016_IncompleteStatement,
             nameof(E_FMT_06_WhitespaceOnlyQuery)
         );
     }

@@ -1,5 +1,6 @@
 using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Musoq.Abstractions.Types;
 using Musoq.Parser.Diagnostics;
 using Musoq.Parser.Exceptions;
 using Musoq.Parser.Lexing;
@@ -23,7 +24,7 @@ public sealed class ImplicitElseParserTests : SchemaParserTestsBase
 
         Assert.AreEqual(expected, missing.Span);
         Assert.AreEqual(expected, otherwise.Span);
-        Assert.IsInstanceOfType<NullNode.NullType>(missing.ReturnType);
+        Assert.IsInstanceOfType<SqlNullType>(missing.ReturnType);
         Assert.HasCount(1, expression.WhenThenPairs);
     }
 

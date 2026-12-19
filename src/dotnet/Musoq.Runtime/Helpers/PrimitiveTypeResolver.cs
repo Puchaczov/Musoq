@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using Musoq.Abstractions.Types;
 using Musoq.Parser;
 using Musoq.Parser.Nodes;
 
@@ -92,7 +93,7 @@ internal static class PrimitiveTypeResolver
         if (type == null)
             return false;
 
-        if (type.FullName == typeof(NullNode.NullType).FullName)
+        if (type.FullName == typeof(SqlNullType).FullName)
             return true;
 
         if (type.IsArray)

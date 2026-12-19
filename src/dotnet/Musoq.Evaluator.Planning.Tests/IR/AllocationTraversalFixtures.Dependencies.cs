@@ -666,7 +666,10 @@ internal sealed partial class AllocationTraversalFixtures
             typeof(global::Musoq.Evaluator.IR.Logical.Nodes.DescType),
             static fixture => default(global::Musoq.Evaluator.IR.Logical.Nodes.DescType)
         );
-        factories.Add(typeof(global::Musoq.Parser.TextSpan), static fixture => default(global::Musoq.Parser.TextSpan));
+        factories.Add(
+            typeof(global::Musoq.Abstractions.TextSpan),
+            static fixture => default(global::Musoq.Abstractions.TextSpan)
+        );
         factories.Add(
             typeof(IReadOnlyList<global::Musoq.Runtime.Helpers.StructuralArgumentDescription>),
             static fixture =>

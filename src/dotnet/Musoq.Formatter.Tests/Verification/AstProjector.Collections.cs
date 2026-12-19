@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Musoq.Abstractions;
 using Musoq.Parser;
 
 namespace Musoq.Formatter.Tests.Verification;

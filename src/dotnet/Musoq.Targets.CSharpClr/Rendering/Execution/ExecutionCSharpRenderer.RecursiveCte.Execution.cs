@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Musoq.Abstractions.Diagnostics;
 using Musoq.Parser.Diagnostics;
 
 namespace Musoq.Targets.CSharpClr;
@@ -254,7 +255,7 @@ public sealed partial class ExecutionCSharpRenderer
         );
         var diagnosticCode = SyntaxFactory.MemberAccessExpression(
             SyntaxKind.SimpleMemberAccessExpression,
-            SyntaxFactory.ParseName("global::Musoq.Parser.Diagnostics.DiagnosticCode"),
+            SyntaxFactory.ParseName("global::Musoq.Abstractions.Diagnostics.DiagnosticCode"),
             SyntaxFactory.IdentifierName(code.ToString())
         );
         var exception = SyntaxFactory

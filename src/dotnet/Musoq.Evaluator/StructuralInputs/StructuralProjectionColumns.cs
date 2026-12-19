@@ -80,7 +80,7 @@ internal static class StructuralProjectionColumns
             return StructuralTypeDescriptor.Collection(expression.ReturnType, element);
         }
         var type =
-            node.ReturnType is NullNode.NullType
+            node.ReturnType is SqlNullType
                 ? typeof(DBNull)
                 : node.ReturnType
                     ?? throw new InvalidOperationException("A structural field requires an inferred type.");

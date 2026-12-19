@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Text.Json;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Musoq.Abstractions.Diagnostics;
 using Musoq.Parser.Diagnostics;
 using Musoq.Schema.Diagnostics;
 using Musoq.Schema.Exceptions;

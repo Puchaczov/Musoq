@@ -120,7 +120,7 @@ public partial class CompilationPipelineErrorTests
             DiagnosticCode.MQ2018_MissingOperator,
             nameof(Stage2_InvalidExpression_ConsecutiveLiterals)
         );
-        Assert.AreEqual(new Musoq.Parser.TextSpan(9, 0), diagnostic.Span);
+        Assert.AreEqual(new Musoq.Abstractions.TextSpan(9, 0), diagnostic.Span);
     }
 
     [TestMethod]

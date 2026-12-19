@@ -5,24 +5,13 @@
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     </PropertyGroup>
     <ItemGroup>
+        <ProjectReference Include="..\Musoq.Abstractions\Musoq.Abstractions.csproj" />
         <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="All" />
     </ItemGroup>
     <ItemGroup>
         <InternalsVisibleTo Include="Musoq.Parser.Tests" />
     </ItemGroup>
     <ItemGroup>
-        <Compile Update="Diagnostics\ErrorMetadataCatalog.Semantic.AsOfJoin.cs">
-            <DependentUpon>ErrorMetadataCatalog.Semantic.cs</DependentUpon>
-        </Compile>
-        <Compile Update="Diagnostics\ErrorMetadataCatalog.Semantic.Core.cs">
-            <DependentUpon>ErrorMetadataCatalog.Semantic.cs</DependentUpon>
-        </Compile>
-        <Compile Update="Diagnostics\ErrorMetadataCatalog.Semantic.QueryFeatures.cs">
-            <DependentUpon>ErrorMetadataCatalog.Semantic.cs</DependentUpon>
-        </Compile>
-        <Compile Update="Diagnostics\ErrorMetadataCatalog.Semantic.StarModifiers.cs">
-            <DependentUpon>ErrorMetadataCatalog.Semantic.cs</DependentUpon>
-        </Compile>
         <Compile Update="Diagnostics\SyntaxDiagnosticEnhancer.KeywordSuggestions.cs">
             <DependentUpon>SyntaxDiagnosticEnhancer.cs</DependentUpon>
         </Compile>

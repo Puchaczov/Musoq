@@ -511,7 +511,10 @@ public sealed class StructuredInputFoundationTests
             using var result = compiled.Run();
             _ = result.Count;
         });
-        Assert.AreEqual(Musoq.Parser.Diagnostics.DiagnosticCode.MQ7006_UnknownScriptParameter, error.Envelope!.Code);
+        Assert.AreEqual(
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ7006_UnknownScriptParameter,
+            error.Envelope!.Code
+        );
         StringAssert.Contains(error.Message, "$patterns[0].1");
         Assert.AreEqual(0, StructuredInputSourceCounters.MatchConstructed);
     }

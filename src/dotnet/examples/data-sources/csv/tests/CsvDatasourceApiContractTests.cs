@@ -1,3 +1,5 @@
+using Musoq.Abstractions;
+using Musoq.Abstractions.Diagnostics;
 using Musoq.Evaluator;
 using Musoq.Parser;
 using Musoq.Parser.Diagnostics;

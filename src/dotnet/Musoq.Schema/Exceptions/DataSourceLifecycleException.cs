@@ -340,26 +340,14 @@ public sealed class DataSourceLifecycleException : Exception, IDiagnosticExcepti
                 inputReason ?? RuntimeInputFailureReason.MalformedInput
             ),
             DiagnosticCode.MQ7010_DataSourceOpenFailed
-                when string.Equals(context.Operation, "open", StringComparison.Ordinal) => ErrorCatalog.GetMessage(
-                code,
-                context.SchemaName,
-                context.SourceName,
-                context.Alias
-            ),
+                when string.Equals(context.Operation, "open", StringComparison.Ordinal) =>
+                ExecutionDiagnosticCatalog.GetMessage(code, context.SchemaName, context.SourceName, context.Alias),
             DiagnosticCode.MQ7011_DataSourceReadFailed
-                when string.Equals(context.Operation, "read", StringComparison.Ordinal) => ErrorCatalog.GetMessage(
-                code,
-                context.SchemaName,
-                context.SourceName,
-                context.Alias
-            ),
+                when string.Equals(context.Operation, "read", StringComparison.Ordinal) =>
+                ExecutionDiagnosticCatalog.GetMessage(code, context.SchemaName, context.SourceName, context.Alias),
             DiagnosticCode.MQ7012_DataSourceCleanupFailed
-                when string.Equals(context.Operation, "cleanup", StringComparison.Ordinal) => ErrorCatalog.GetMessage(
-                code,
-                context.SchemaName,
-                context.SourceName,
-                context.Alias
-            ),
+                when string.Equals(context.Operation, "cleanup", StringComparison.Ordinal) =>
+                ExecutionDiagnosticCatalog.GetMessage(code, context.SchemaName, context.SourceName, context.Alias),
             DiagnosticCode.MQ7010_DataSourceOpenFailed =>
                 $"The data source provider failed during '{context.Operation}' for schema '{context.SchemaName}', source '{context.SourceName}', alias '{context.Alias}'.",
             _ => "The data source failed during query execution.",

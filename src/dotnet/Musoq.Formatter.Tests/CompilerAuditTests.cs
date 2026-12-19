@@ -30,9 +30,9 @@ public sealed class CompilerAuditTests
     [TestMethod]
     [DataRow("Formatter")]
     [DataRow("Tests")]
-    public void EvaluatedProjectsAndAssets_ShouldRespectTheParserOnlyBoundary(string project)
+    public void EvaluatedProjectsAndAssets_ShouldRespectTheSyntaxDependencyBoundary(string project)
     {
-        var permitted = new[] { "Musoq.Parser" }.ToHashSet(StringComparer.Ordinal);
+        var permitted = new[] { "Musoq.Abstractions", "Musoq.Parser" }.ToHashSet(StringComparer.Ordinal);
         if (project == "Tests")
             permitted.Add("Musoq.Formatter");
 
@@ -80,7 +80,7 @@ public sealed class CompilerAuditTests
 
     [TestMethod]
     [DataRow("")]
-    [DataRow("public Musoq.Parser.TextSpan Span { get; }")]
+    [DataRow("public Musoq.Abstractions.TextSpan Span { get; }")]
     public void ReviewedProjectionAndSourceRanges_ShouldPassTheAudit(string declaration)
     {
         var compilation = CompilerMutation.Fixture(ProjectionFixture.Create(declaration));

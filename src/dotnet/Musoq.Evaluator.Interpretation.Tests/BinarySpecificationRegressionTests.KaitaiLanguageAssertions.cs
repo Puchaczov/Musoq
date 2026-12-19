@@ -26,7 +26,7 @@ public partial class BinarySpecificationRegressionTests
             )
         );
         Assert.AreEqual(
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ4006_InvalidFieldConstraint,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ4006_InvalidFieldConstraint,
             exception.PrimaryEnvelope.Code
         );
     }

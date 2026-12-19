@@ -756,7 +756,7 @@ internal sealed partial class AllocationTraversalFixtures
                     ? (ExecutionColumnMetadata)fixture.Create(typeof(ExecutionColumnMetadata))
                     : null,
                 fixture._includeOptional
-                    ? (global::Musoq.Parser.TextSpan)fixture.Create(typeof(global::Musoq.Parser.TextSpan))
+                    ? (global::Musoq.Abstractions.TextSpan)fixture.Create(typeof(global::Musoq.Abstractions.TextSpan))
                     : null,
                 fixture._includeOptional
                     ? (IReadOnlyList<global::Musoq.Runtime.Helpers.StructuralArgumentDescription>)

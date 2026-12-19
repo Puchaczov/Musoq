@@ -145,7 +145,7 @@ internal sealed partial class PhysicalLoweringImplementation
             if ((declaration.Modes & required) == 0)
                 throw new Musoq.Evaluator.Exceptions.SourcePlanContractException(
                     $"Window '{functionName}' does not support evaluation mode {required}.",
-                    Musoq.Parser.TextSpan.Empty
+                    Musoq.Abstractions.TextSpan.Empty
                 );
             var kernel = CreateValidatedWindowKernel(factoryMethod);
             return (
@@ -165,7 +165,7 @@ internal sealed partial class PhysicalLoweringImplementation
         }
         throw new Musoq.Evaluator.Exceptions.SourcePlanContractException(
             $"Window '{functionName}' must register a concrete typed library kernel; legacy capability providers are unsupported.",
-            Musoq.Parser.TextSpan.Empty
+            Musoq.Abstractions.TextSpan.Empty
         );
     }
 
@@ -179,7 +179,7 @@ internal sealed partial class PhysicalLoweringImplementation
         {
             throw new Musoq.Evaluator.Exceptions.SourcePlanContractException(
                 exception.Message,
-                Musoq.Parser.TextSpan.Empty
+                Musoq.Abstractions.TextSpan.Empty
             );
         }
     }

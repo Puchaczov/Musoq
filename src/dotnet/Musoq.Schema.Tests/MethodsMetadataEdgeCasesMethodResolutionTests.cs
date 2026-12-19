@@ -4,6 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Dynamic;
 using System.Reflection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Musoq.Abstractions.Types;
 using Musoq.Parser.Nodes;
 using Musoq.Plugins.Attributes;
 using Musoq.Schema.Managers;
@@ -63,7 +64,7 @@ public class MethodsMetadataEdgeCasesMethodResolutionTests : MethodsMetadataTest
         );
 
         Assert.IsTrue(
-            _methodsMetadata.TryGetMethod("NullableStructGeneric", [typeof(NullNode.NullType)], null, out _),
+            _methodsMetadata.TryGetMethod("NullableStructGeneric", [typeof(SqlNullType)], null, out _),
             "Should resolve for null value"
         );
     }
@@ -88,7 +89,7 @@ public class MethodsMetadataEdgeCasesMethodResolutionTests : MethodsMetadataTest
     public void TryGetMethod_NullValue_Resolution()
     {
         var exception = Assert.Throws<Musoq.Schema.Exceptions.MethodResolutionException>(() =>
-            _methodsMetadata.TryGetMethod("NullableMethod", [typeof(NullNode.NullType)], null, out _)
+            _methodsMetadata.TryGetMethod("NullableMethod", [typeof(SqlNullType)], null, out _)
         );
 
         Assert.AreEqual("ambiguous-overload", exception.ResolutionReason);

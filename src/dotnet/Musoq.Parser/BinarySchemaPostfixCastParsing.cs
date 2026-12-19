@@ -14,7 +14,7 @@ public partial class SchemaParser
             throw new SyntaxException(
                 "Expected cast target type name after '::'.",
                 _lexer.AlreadyResolvedQueryPart,
-                Diagnostics.DiagnosticCode.MQ2001_UnexpectedToken,
+                DiagnosticCode.MQ2001_UnexpectedToken,
                 target.Span
             );
         Consume(target.TokenType);

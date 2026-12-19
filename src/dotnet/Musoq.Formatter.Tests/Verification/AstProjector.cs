@@ -3,6 +3,7 @@ using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Text;
+using Musoq.Abstractions.Types;
 using Musoq.Parser.Nodes;
 
 namespace Musoq.Formatter.Tests.Verification;
@@ -85,7 +86,7 @@ internal sealed partial class AstProjector
             Null();
             return;
         }
-        if (value is NullNode.NullType)
+        if (value is SqlNullType)
         {
             structure?.Append("parser-null-type;");
             return;

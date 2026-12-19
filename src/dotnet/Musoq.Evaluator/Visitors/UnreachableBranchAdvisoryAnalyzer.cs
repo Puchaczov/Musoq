@@ -183,7 +183,7 @@ internal static class UnreachableBranchAdvisoryAnalyzer
         if (TryEvaluate(expression, variables, out var value))
             return value != null;
 
-        if (expression is NullNode || expression.ReturnType is NullNode.NullType)
+        if (expression is NullNode || expression.ReturnType is SqlNullType)
             return false;
 
         var type = expression.ReturnType;

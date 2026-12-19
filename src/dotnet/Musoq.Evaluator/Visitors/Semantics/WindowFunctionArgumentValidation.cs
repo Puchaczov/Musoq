@@ -122,7 +122,7 @@ internal static class WindowFunctionArgumentValidation
         if (type == null || type == typeof(void))
             return "unknown";
 
-        if (type == typeof(NullNode.NullType))
+        if (type == typeof(SqlNullType))
             return "null";
 
         var underlying = Nullable.GetUnderlyingType(type);

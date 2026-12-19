@@ -1,6 +1,13 @@
 {
   "packages": [
     {
+      "slug": "abstractions",
+      "packageId": "Musoq.Abstractions",
+      "projectPath": "src/dotnet/Musoq.Abstractions/Musoq.Abstractions.csproj",
+      "versionProperty": "MusoqAbstractionsVersion",
+      "datasourceAbi": true
+    },
+    {
       "slug": "parser",
       "packageId": "Musoq.Parser",
       "projectPath": "src/dotnet/Musoq.Parser/Musoq.Parser.csproj",

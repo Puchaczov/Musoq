@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Musoq.Abstractions.Diagnostics;
 using Musoq.Converter.Build;
 using Musoq.Evaluator.Tests.Components;
 using Musoq.Evaluator.Tests.Schema.Basic;

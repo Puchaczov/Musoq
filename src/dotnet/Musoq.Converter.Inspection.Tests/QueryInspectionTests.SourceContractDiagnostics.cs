@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Musoq.Abstractions;
 using Musoq.Parser;
 using Musoq.Parser.Diagnostics;
 using Musoq.Schema;

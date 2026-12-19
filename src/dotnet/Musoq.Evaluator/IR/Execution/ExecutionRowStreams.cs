@@ -92,7 +92,7 @@ internal static class ExecutionRowStreams
         )
             throw new Musoq.Evaluator.Exceptions.SourcePlanContractException(
                 "Erased dictionary iteration is unsupported; use native query-scoped rows.",
-                Musoq.Parser.TextSpan.Empty
+                Musoq.Abstractions.TextSpan.Empty
             );
     }
 }

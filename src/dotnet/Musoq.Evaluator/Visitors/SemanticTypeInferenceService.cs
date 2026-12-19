@@ -9,7 +9,7 @@ internal static class SemanticTypeInferenceService
     public static Type FindGreatestCommonSubtype(IEnumerable<Type> candidateTypes)
     {
         var types = candidateTypes
-            .Where(type => type != NullNode.NullType.Instance)
+            .Where(type => type != SqlNullType.Instance)
             .Select(BuildMetadataAndInferTypesVisitorUtilities.StripNullable)
             .Distinct()
             .ToArray();

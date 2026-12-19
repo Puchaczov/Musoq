@@ -90,7 +90,7 @@ internal sealed partial class PhysicalLoweringImplementation
         var keyType = Nullable.GetUnderlyingType(type) ?? type;
 
         return PrimitiveTypeResolver.IsValidQueryExpressionType(keyType)
-            || keyType is Musoq.Parser.Nodes.NullNode.NullType
+            || keyType is SqlNullType
             || keyType == typeof(DBNull)
             || keyType.IsEnum;
     }

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Musoq.Abstractions;
 using Musoq.Parser;
 using Musoq.Parser.Syntax;
 

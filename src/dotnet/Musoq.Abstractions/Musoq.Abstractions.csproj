@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Version>$(MusoqAbstractionsVersion)</Version>
+        <Description>Shared Musoq source locations, diagnostics and SQL type contracts.</Description>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <NoWarn>$(NoWarn);1591</NoWarn>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="All" />
+        <InternalsVisibleTo Include="Musoq.Parser" />
+        <InternalsVisibleTo Include="Musoq.Parser.Tests" />
+        <Compile Update="Diagnostics\ErrorMetadataCatalog.Semantic.AsOfJoin.cs">
+            <DependentUpon>ErrorMetadataCatalog.Semantic.cs</DependentUpon>
+        </Compile>
+        <Compile Update="Diagnostics\ErrorMetadataCatalog.Semantic.Core.cs">
+            <DependentUpon>ErrorMetadataCatalog.Semantic.cs</DependentUpon>
+        </Compile>
+        <Compile Update="Diagnostics\ErrorMetadataCatalog.Semantic.QueryFeatures.cs">
+            <DependentUpon>ErrorMetadataCatalog.Semantic.cs</DependentUpon>
+        </Compile>
+        <Compile Update="Diagnostics\ErrorMetadataCatalog.Semantic.StarModifiers.cs">
+            <DependentUpon>ErrorMetadataCatalog.Semantic.cs</DependentUpon>
+        </Compile>
+    </ItemGroup>
+    <Target Name="CheckAbstractionsDependencies" AfterTargets="ResolveReferences">
+        <Error Condition="'@(ProjectReference)' != ''" Text="Musoq.Abstractions cannot depend on other projects." />
+        <Error
+            Condition="'@(ReferenceCopyLocalPaths)' != ''"
+            Text="Musoq.Abstractions accepts only framework runtime references: @(ReferenceCopyLocalPaths)"
+        />
+    </Target>
+</Project>

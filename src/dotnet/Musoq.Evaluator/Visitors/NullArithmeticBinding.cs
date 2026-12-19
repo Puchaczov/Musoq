@@ -25,8 +25,8 @@ internal static class NullArithmeticBinding
     internal static Node? Bind<T>(Node left, Node right, Func<Node, Node, T> create, Node source)
         where T : Node
     {
-        var leftIsNull = left.ReturnType is NullNode.NullType;
-        var rightIsNull = right.ReturnType is NullNode.NullType;
+        var leftIsNull = left.ReturnType is SqlNullType;
+        var rightIsNull = right.ReturnType is SqlNullType;
         if (!leftIsNull && !rightIsNull)
             return null;
         if (leftIsNull && rightIsNull)

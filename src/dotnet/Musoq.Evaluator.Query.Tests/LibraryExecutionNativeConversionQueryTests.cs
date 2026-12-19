@@ -48,7 +48,7 @@ public sealed class LibraryExecutionNativeConversionQueryTests : GenericEntityTe
             CreateAndRunVirtualMachine(sql, new[] { new UnsupportedInput(new Payload(1)) })
         );
         Assert.AreEqual(
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ3027_InvalidExpressionType,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3027_InvalidExpressionType,
             error.PrimaryEnvelope.Code
         );
         Assert.Contains("no concrete conversion operation", error.Message);

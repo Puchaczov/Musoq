@@ -37,7 +37,7 @@ public partial class BuildMetadataAndInferTypesVisitor
             if (args.HasNamedArguments)
                 throw new CannotResolveMethodException(
                     "Named arguments are not supported for Interpret or Parse sources.",
-                    Musoq.Parser.Diagnostics.DiagnosticCode.MQ2034_InvalidNamedSourceArgument,
+                    Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ2034_InvalidNamedSourceArgument,
                     args.Span
                 );
 
@@ -90,7 +90,7 @@ public partial class BuildMetadataAndInferTypesVisitor
             if (dataType != null && dataType != typeof(object) && dataType != requiredType)
             {
                 var actualType =
-                    dataType is NullNode.NullType ? "null" : Musoq.Runtime.RuntimeTypeNames.GetCastableType(dataType);
+                    dataType is SqlNullType ? "null" : Musoq.Runtime.RuntimeTypeNames.GetCastableType(dataType);
                 throw new QuerySyntaxException(
                     $"{node.Identifier}<{schemaName}> requires {Musoq.Runtime.RuntimeTypeNames.GetCastableType(requiredType)} input, but received {actualType}.",
                     args.Args[0].SpanOrEmpty(),
@@ -164,7 +164,7 @@ public partial class BuildMetadataAndInferTypesVisitor
         {
             throw new CannotResolveMethodException(
                 "Named arguments are supported only for datasource source calls and explicitly coupled sources.",
-                Musoq.Parser.Diagnostics.DiagnosticCode.MQ2034_InvalidNamedSourceArgument,
+                Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ2034_InvalidNamedSourceArgument,
                 node.Args.Span
             );
         }

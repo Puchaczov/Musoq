@@ -65,10 +65,10 @@ public sealed class DiagnosticExceptionTaxonomyTests : Schema.Generic.GenericEnt
     [TestMethod]
     public void SemanticAnalysisException_ShouldExposeItsPrimaryDiagnostic()
     {
-        var expected = Musoq.Parser.Diagnostics.Diagnostic.Error(
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ3001_UnknownColumn,
+        var expected = Musoq.Abstractions.Diagnostics.Diagnostic.Error(
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3001_UnknownColumn,
             "missing",
-            Musoq.Parser.TextSpan.Empty
+            Musoq.Abstractions.TextSpan.Empty
         );
         var exception = new SemanticAnalysisException("semantic failed", expected);
 

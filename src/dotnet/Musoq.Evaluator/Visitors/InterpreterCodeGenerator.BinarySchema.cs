@@ -142,7 +142,7 @@ public partial class InterpreterCodeGenerator
                 throw new Musoq.Evaluator.Exceptions.QuerySyntaxException(
                     $"Binary schema field '{field.Name}' when expression must evaluate to boolean.",
                     field.WhenCondition.SpanOrEmpty(),
-                    Musoq.Parser.Diagnostics.DiagnosticCode.MQ4006_InvalidFieldConstraint
+                    Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ4006_InvalidFieldConstraint
                 );
             var condition = GenerateConditionExpression(field.WhenCondition);
             var isTypeParam = IsTypeParameter(clrTypeName);

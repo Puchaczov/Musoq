@@ -77,7 +77,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
         );
         MusoqExceptionAssertions.AssertRuntimeError(
             failure,
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ7016_ScalarSubqueryCardinalityViolation
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ7016_ScalarSubqueryCardinalityViolation
         );
     }
 
@@ -211,7 +211,7 @@ public sealed class ScalarSubqueryProjectionTests : BasicEntityTestBase
         );
         MusoqExceptionAssertions.AssertRuntimeError(
             failure,
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ7016_ScalarSubqueryCardinalityViolation
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ7016_ScalarSubqueryCardinalityViolation
         );
     }
 

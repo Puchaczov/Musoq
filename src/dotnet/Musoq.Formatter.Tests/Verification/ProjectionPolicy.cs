@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.CodeAnalysis;
+using Musoq.Abstractions.Diagnostics;
 
 namespace Musoq.Formatter.Tests.Verification;
 
@@ -26,7 +27,7 @@ internal static class ProjectionPolicy
     internal static string? Exclusion(ISymbol member)
     {
         var type = ValueType(member);
-        if (type.ToDisplayString() is "Musoq.Parser.TextSpan" or "Musoq.Parser.TextSpan?")
+        if (type.ToDisplayString() is "Musoq.Abstractions.TextSpan" or "Musoq.Abstractions.TextSpan?")
             return "Source range; independently checked by the source oracle.";
         if (member is not IPropertySymbol property)
             return null;

@@ -218,7 +218,10 @@ public partial class AutomaticNumericTypeInferencePathValueTests
         };
 
         var error = Assert.Throws<Musoq.Converter.Exceptions.MusoqQueryException>(() => RunQuery(query, entities));
-        Assert.AreEqual(Musoq.Parser.Diagnostics.DiagnosticCode.MQ3071_SourceContractError, error.PrimaryEnvelope.Code);
+        Assert.AreEqual(
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3071_SourceContractError,
+            error.PrimaryEnvelope.Code
+        );
         Assert.Contains("object-valued", error.Message);
     }
 }

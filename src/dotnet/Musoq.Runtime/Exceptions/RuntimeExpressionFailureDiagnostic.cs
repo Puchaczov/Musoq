@@ -46,7 +46,7 @@ internal static class RuntimeExpressionFailureDiagnostic
         return new Diagnostic(
             code.Value,
             DiagnosticSeverity.Error,
-            ErrorCatalog.GetMessage(code.Value),
+            ExecutionDiagnosticCatalog.GetMessage(code.Value),
             SourceLocation.None,
             SourceLocation.None
         );
@@ -56,7 +56,7 @@ internal static class RuntimeExpressionFailureDiagnostic
         new(
             DiagnosticCode.MQ7017_RegexMatchTimeout,
             DiagnosticSeverity.Error,
-            ErrorCatalog.GetMessage(DiagnosticCode.MQ7017_RegexMatchTimeout),
+            ExecutionDiagnosticCatalog.GetMessage(DiagnosticCode.MQ7017_RegexMatchTimeout),
             SourceLocation.None,
             arguments: new Dictionary<string, string>
             {

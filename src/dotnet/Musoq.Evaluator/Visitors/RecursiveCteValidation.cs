@@ -56,13 +56,13 @@ public partial class BuildMetadataAndInferTypesVisitor
             if (anchorType == memberType)
                 continue;
 
-            if (anchorType is NullNode.NullType)
+            if (anchorType is SqlNullType)
             {
                 anchorFields[index] = ContextualizeNull(anchorFields[index], MakeNullableWhenRequired(memberType));
                 continue;
             }
 
-            if (memberType is NullNode.NullType)
+            if (memberType is SqlNullType)
             {
                 memberFields[index] = ContextualizeNull(memberFields[index], anchorType);
                 continue;

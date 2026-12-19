@@ -13,7 +13,7 @@ internal static class SemanticPropertyParentType
                 "while resolving property access",
                 property.SpanOrEmpty()
             );
-        if (parent.ReturnType is NullNode.NullType)
+        if (parent.ReturnType is SqlNullType)
             throw new UnknownPropertyException(property.Name, "Null", property.SpanOrEmpty());
         return parent.ReturnType;
     }

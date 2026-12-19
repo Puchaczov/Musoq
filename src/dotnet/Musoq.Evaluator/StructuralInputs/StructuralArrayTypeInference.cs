@@ -14,7 +14,7 @@ internal static class StructuralArrayTypeInference
         {
             if (element.ReturnType is not { } type)
                 continue;
-            if (type is NullNode.NullType || type == typeof(DBNull))
+            if (type is SqlNullType || type == typeof(DBNull))
             {
                 nullable = true;
                 continue;

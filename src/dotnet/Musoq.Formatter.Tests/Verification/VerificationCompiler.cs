@@ -15,7 +15,7 @@ internal sealed class VerificationCompiler
     {
         Tests = CompilerInputs.Read("Tests").Compile("FormatterVerificationTests");
         Formatter = CompilerInputs.Read("Formatter").Compile("FormatterVerificationLibrary");
-        Parser = CompilerInputs.Read("Parser").Compile("FormatterVerificationParser");
+        Parser = CompilerInputs.Read("Parser").Compile("Musoq.Parser");
         RequireValid(Tests);
         RequireValid(Formatter);
         RequireValid(Parser);

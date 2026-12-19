@@ -25,7 +25,7 @@ public abstract class Node
 
     private protected static Type MakeNullable(Type? type)
     {
-        if (type == null || type == typeof(void) || type is NullNode.NullType)
+        if (type == null || type == typeof(void) || type is SqlNullType)
             return typeof(object);
         return type.IsValueType && Nullable.GetUnderlyingType(type) is null
             ? typeof(Nullable<>).MakeGenericType(type)

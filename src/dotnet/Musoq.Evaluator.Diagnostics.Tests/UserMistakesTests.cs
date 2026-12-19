@@ -142,7 +142,7 @@ public partial class UserMistakesTests : BasicEntityTestBase
 
         _ = DiagnosticContractTestAssertions.AssertSingleError(
             result,
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ2005_InvalidSelectList,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ2005_InvalidSelectList,
             nameof(Missing_ColumnInSelect)
         );
     }

@@ -85,8 +85,11 @@ public sealed partial class ScriptParameterTypeCompatibilityTests
             );
         });
 
-        Assert.AreEqual(Musoq.Parser.Diagnostics.DiagnosticCode.MQ3005_TypeMismatch, exception.PrimaryEnvelope.Code);
-        Assert.AreEqual(Musoq.Parser.Diagnostics.DiagnosticPhase.Bind, exception.PrimaryEnvelope.Phase);
+        Assert.AreEqual(
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3005_TypeMismatch,
+            exception.PrimaryEnvelope.Code
+        );
+        Assert.AreEqual(Musoq.Abstractions.Diagnostics.DiagnosticPhase.Bind, exception.PrimaryEnvelope.Phase);
     }
 
     [TestMethod]
@@ -107,8 +110,11 @@ public sealed partial class ScriptParameterTypeCompatibilityTests
             );
         });
 
-        Assert.AreEqual(Musoq.Parser.Diagnostics.DiagnosticCode.MQ3005_TypeMismatch, exception.PrimaryEnvelope.Code);
-        Assert.AreEqual(Musoq.Parser.Diagnostics.DiagnosticPhase.Bind, exception.PrimaryEnvelope.Phase);
+        Assert.AreEqual(
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3005_TypeMismatch,
+            exception.PrimaryEnvelope.Code
+        );
+        Assert.AreEqual(Musoq.Abstractions.Diagnostics.DiagnosticPhase.Bind, exception.PrimaryEnvelope.Phase);
     }
 
     private void AssertNumericStatusParameterMismatch(string query)

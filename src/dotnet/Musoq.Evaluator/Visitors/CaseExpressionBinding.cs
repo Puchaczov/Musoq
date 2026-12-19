@@ -31,7 +31,7 @@ internal static class CaseExpressionBinding
             && branches.All(static branch => branch.Then is ThenNode result && IsByteArrayResult(result.Expression))
         )
             common = typeof(byte[]);
-        var hasLiteralNull = resultTypes.Any(static type => type == NullNode.NullType.Instance);
+        var hasLiteralNull = resultTypes.Any(static type => type == SqlNullType.Instance);
         var hasNullableSubquery =
             branches.Any(static pair => SubqueryBindingScope.ContainsNullableSubquery(pair.Then))
             || SubqueryBindingScope.ContainsNullableSubquery(otherwise);

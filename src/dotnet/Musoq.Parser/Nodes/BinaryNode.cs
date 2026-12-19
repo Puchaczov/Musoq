@@ -56,7 +56,7 @@ public abstract class BinaryNode : Node
 
         if (leftIsNullOrVoid && rightIsNullOrVoid)
         {
-            if (leftType is NullNode.NullType && rightType is NullNode.NullType)
+            if (leftType is SqlNullType && rightType is SqlNullType)
                 return typeof(object);
 
             return typeof(void);
@@ -64,7 +64,7 @@ public abstract class BinaryNode : Node
 
         if (leftIsNullOrVoid)
         {
-            if (leftType is NullNode.NullType)
+            if (leftType is SqlNullType)
                 return MakeNullable(rightType);
 
             return typeof(void);
@@ -72,7 +72,7 @@ public abstract class BinaryNode : Node
 
         if (rightIsNullOrVoid)
         {
-            if (rightType is NullNode.NullType)
+            if (rightType is SqlNullType)
                 return MakeNullable(leftType);
 
             return typeof(void);
@@ -95,7 +95,7 @@ public abstract class BinaryNode : Node
 
     private static bool IsNullOrVoid(Type? type)
     {
-        return type == null || type == typeof(void) || type is NullNode.NullType;
+        return type == null || type == typeof(void) || type is SqlNullType;
     }
 
     private bool ShouldLiftNullableArithmetic(Type? leftType, Type? rightType, Type? returnType)

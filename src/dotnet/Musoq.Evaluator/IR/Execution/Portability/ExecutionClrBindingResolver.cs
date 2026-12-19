@@ -397,7 +397,7 @@ internal static class ExecutionClrBindingResolver
         var separator = identity.LastIndexOf('@');
         var typeName = separator < 0 ? identity : identity[..separator];
         var assemblyName = separator < 0 ? null : identity[(separator + 1)..];
-        if (typeName == "Musoq.Parser.Nodes.NullNode+NullType")
+        if (typeName == typeof(SqlNullType).FullName)
             return typeof(object);
 
         Type? type = null;

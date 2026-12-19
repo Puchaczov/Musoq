@@ -58,10 +58,10 @@ public sealed class ScalarOperatorRowTests : BasicEntityTestBase
             CreateAndRunVirtualMachine(sql, new Dictionary<string, IEnumerable<BasicEntity>>())
         );
         Assert.AreEqual(
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ3065_InvalidScriptVariableInitializer,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3065_InvalidScriptVariableInitializer,
             failure.PrimaryEnvelope.Code
         );
-        Assert.AreEqual(Musoq.Parser.Diagnostics.DiagnosticPhase.Bind, failure.PrimaryEnvelope.Phase);
+        Assert.AreEqual(Musoq.Abstractions.Diagnostics.DiagnosticPhase.Bind, failure.PrimaryEnvelope.Phase);
     }
 
     [TestMethod]

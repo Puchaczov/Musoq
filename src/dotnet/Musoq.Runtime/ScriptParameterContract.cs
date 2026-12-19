@@ -1,3 +1,4 @@
+using Musoq.Abstractions.Types;
 using Musoq.Parser;
 using Musoq.Schema.StructuralInputs;
 

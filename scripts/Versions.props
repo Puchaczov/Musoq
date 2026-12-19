@@ -1,5 +1,6 @@
 <Project>
     <PropertyGroup>
+        <MusoqAbstractionsVersion>18.0.0-alpha.1</MusoqAbstractionsVersion>
         <MusoqParserVersion>18.0.0-alpha.1</MusoqParserVersion>
         <MusoqFormatterVersion>18.0.0-alpha.1</MusoqFormatterVersion>
         <MusoqPluginsVersion>18.0.0-alpha.1</MusoqPluginsVersion>

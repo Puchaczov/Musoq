@@ -233,7 +233,7 @@ internal static class CallableResolutionDiagnostics
 
     private static string FormatType(Type type)
     {
-        if (type == typeof(NullNode.NullType))
+        if (type == typeof(SqlNullType))
             return "null";
 
         return type.Name.Replace("[]", "[]", StringComparison.Ordinal);
@@ -361,7 +361,7 @@ internal static class CallableResolutionDiagnostics
 
     private static int GetConversionScore(Type argumentType, Type parameterType)
     {
-        if (argumentType == typeof(NullNode.NullType))
+        if (argumentType == typeof(SqlNullType))
             return !parameterType.IsValueType || Nullable.GetUnderlyingType(parameterType) != null ? 200 : int.MaxValue;
 
         var argument = Nullable.GetUnderlyingType(argumentType) ?? argumentType;

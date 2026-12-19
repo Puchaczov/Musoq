@@ -140,7 +140,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
         var error = Assert.Throws<Musoq.Evaluator.Exceptions.SourcePlanContractException>(() =>
             builder.Build(setOperation, "Q_DynamicSetOperation")
         );
-        Assert.AreEqual(Musoq.Parser.Diagnostics.DiagnosticCode.MQ3071_SourceContractError, error.Code);
+        Assert.AreEqual(Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3071_SourceContractError, error.Code);
         Assert.Contains("native query-scoped rows", error.Message);
     }
 

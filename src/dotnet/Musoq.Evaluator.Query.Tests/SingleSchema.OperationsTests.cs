@@ -26,8 +26,8 @@ public class SingleSchemaOperationsTests : BasicEntityTestBase
         );
         MusoqExceptionAssertions.AssertSingleError(
             failure,
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ3117_UnsupportedColumnInstanceMethod,
-            Musoq.Parser.Diagnostics.DiagnosticPhase.Bind,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3117_UnsupportedColumnInstanceMethod,
+            Musoq.Abstractions.Diagnostics.DiagnosticPhase.Bind,
             "Column 'Self'"
         );
         MusoqExceptionAssertions.AssertHasGuidance(failure);

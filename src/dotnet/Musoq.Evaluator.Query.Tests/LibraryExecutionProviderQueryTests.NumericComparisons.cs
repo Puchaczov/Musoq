@@ -81,7 +81,7 @@ public sealed partial class LibraryExecutionProviderQueryTests
             )
         );
         Assert.AreEqual(
-            global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ3071_SourceContractError,
+            global::Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3071_SourceContractError,
             error.PrimaryEnvelope.Code
         );
         Assert.Contains("Value", error.Message);

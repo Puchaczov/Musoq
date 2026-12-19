@@ -1,3 +1,4 @@
+using Musoq.Abstractions.Diagnostics;
 using Musoq.Parser.Diagnostics;
 
 namespace Musoq.Examples.DataSources.Git.Tests;

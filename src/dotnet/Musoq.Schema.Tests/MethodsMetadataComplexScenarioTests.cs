@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Musoq.Abstractions.Types;
 using Musoq.Parser.Nodes;
 using Musoq.Plugins.Attributes;
 using Musoq.Schema.Managers;
@@ -56,7 +57,7 @@ public class MethodsMetadataComplexScenarioTests : MethodsMetadataTestBase
         Assert.IsTrue(
             _methodsMetadata.TryGetMethod(
                 "ComplexAggregation",
-                [typeof(string), typeof(decimal), typeof(NullNode.NullType)],
+                [typeof(string), typeof(decimal), typeof(SqlNullType)],
                 typeof(Entity),
                 out _
             ),
@@ -100,12 +101,7 @@ public class MethodsMetadataComplexScenarioTests : MethodsMetadataTestBase
     public void TryGetMethod_HandleNullableData_ComplexResolution()
     {
         var exception = Assert.Throws<Musoq.Schema.Exceptions.MethodResolutionException>(() =>
-            _methodsMetadata.TryGetMethod(
-                "HandleNullableData",
-                [typeof(NullNode.NullType), typeof(NullNode.NullType)],
-                null,
-                out _
-            )
+            _methodsMetadata.TryGetMethod("HandleNullableData", [typeof(SqlNullType), typeof(SqlNullType)], null, out _)
         );
         Assert.AreEqual("ambiguous-overload", exception.ResolutionReason);
 

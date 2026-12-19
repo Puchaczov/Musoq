@@ -82,7 +82,7 @@ namespace GeneratedSample_Q296_SpecCoreDescColumn
                 OnPhaseChanged("compiled", QueryPhase.End);
             }
 
-            return EvaluationHelper.GetSpecificColumnDescription(schemaTable, "Children", new Musoq.Parser.TextSpan(26, 8));
+            return EvaluationHelper.GetSpecificColumnDescription(schemaTable, "Children", new Musoq.Abstractions.TextSpan(26, 8));
             OnPhaseChanged("compiled", QueryPhase.Select);
         }
 

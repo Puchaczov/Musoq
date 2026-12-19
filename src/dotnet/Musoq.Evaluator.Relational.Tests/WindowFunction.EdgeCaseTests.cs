@@ -347,7 +347,7 @@ public class WindowFunctionEdgeCaseTests : BasicEntityTestBase
             vm.Run(TestContext.CancellationToken);
         });
         Assert.AreEqual(
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ3101_WindowFunctionInFilter,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3101_WindowFunctionInFilter,
             failure.PrimaryEnvelope.Code
         );
     }
@@ -368,7 +368,7 @@ public class WindowFunctionEdgeCaseTests : BasicEntityTestBase
             vm.Run(TestContext.CancellationToken);
         });
         Assert.AreEqual(
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ3100_NestedWindowFunction,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3100_NestedWindowFunction,
             failure.PrimaryEnvelope.Code
         );
     }
@@ -386,7 +386,7 @@ public class WindowFunctionEdgeCaseTests : BasicEntityTestBase
             vm.Run(TestContext.CancellationToken);
         });
         Assert.AreEqual(
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ3088_NoMatchingCallableOverload,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3088_NoMatchingCallableOverload,
             failure.PrimaryEnvelope.Code
         );
     }

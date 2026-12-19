@@ -1,5 +1,6 @@
 using System;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Musoq.Abstractions.Diagnostics;
 using Musoq.Parser.Diagnostics;
 using Musoq.Schema.Exceptions;
 using Musoq.Schema.Interpreters;

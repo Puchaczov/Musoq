@@ -135,7 +135,7 @@ public partial class BuildMetadataAndInferTypesVisitor
         if (args.HasNamedArguments)
             throw new CannotResolveMethodException(
                 "Named arguments are supported only for explicitly coupled datasource calls.",
-                Musoq.Parser.Diagnostics.DiagnosticCode.MQ2034_InvalidNamedSourceArgument,
+                Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ2034_InvalidNamedSourceArgument,
                 args.Span
             );
 

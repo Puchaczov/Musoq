@@ -36,7 +36,7 @@ internal static class ExecutionMembershipBindingResolver
     }
 
     private static bool IsNullType(Type type) =>
-        type is NullNode.NullType || type == typeof(NullNode.NullType) || type == typeof(DBNull);
+        type is SqlNullType || type == typeof(SqlNullType) || type == typeof(DBNull);
 
     private static Type NullableCarrier(Type type)
     {

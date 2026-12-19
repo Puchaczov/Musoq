@@ -52,7 +52,7 @@ public class UnknownColumnOrAliasException : Exception, IDiagnosticException
     {
         ArgumentNullException.ThrowIfNull(candidates);
         AvailableColumns = NormalizeCandidates(candidates);
-        var closeCandidates = ErrorCatalog.GetDidYouMeanCandidates(columnName, AvailableColumns);
+        var closeCandidates = ExecutionDiagnosticCatalog.GetDidYouMeanCandidates(columnName, AvailableColumns);
         Suggestion = closeCandidates.Count == 1 ? closeCandidates[0] : null;
     }
 

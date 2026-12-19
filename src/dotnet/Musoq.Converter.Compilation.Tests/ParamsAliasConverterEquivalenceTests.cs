@@ -535,8 +535,8 @@ select d.Dummy as Name from #system.dual() d where d.Dummy = $expected";
     }
 
     private static void AssertDiagnosticKindsEquivalent(
-        IReadOnlyList<global::Musoq.Parser.Diagnostics.Diagnostic> expected,
-        IReadOnlyList<global::Musoq.Parser.Diagnostics.Diagnostic> actual
+        IReadOnlyList<global::Musoq.Abstractions.Diagnostics.Diagnostic> expected,
+        IReadOnlyList<global::Musoq.Abstractions.Diagnostics.Diagnostic> actual
     )
     {
         Assert.HasCount(expected.Count, actual);
@@ -568,7 +568,9 @@ select d.Dummy as Name from #system.dual() d where d.Dummy = $expected";
         );
     }
 
-    private static string FormatDiagnostics(IReadOnlyList<global::Musoq.Parser.Diagnostics.Diagnostic> diagnostics)
+    private static string FormatDiagnostics(
+        IReadOnlyList<global::Musoq.Abstractions.Diagnostics.Diagnostic> diagnostics
+    )
     {
         return string.Join(Environment.NewLine, diagnostics.Select(static diagnostic => diagnostic.ToDetailedString()));
     }

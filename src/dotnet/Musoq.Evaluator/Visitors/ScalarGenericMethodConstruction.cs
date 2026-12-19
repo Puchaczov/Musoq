@@ -36,7 +36,7 @@ internal static class ScalarGenericMethodConstruction
                 while (argumentIndex < arguments.Args.Length)
                 {
                     var valueType = ScalarArgumentTypeMetadata.Resolve(arguments.Args[argumentIndex++]);
-                    if (valueType is NullNode.NullType)
+                    if (valueType is SqlNullType)
                         continue;
                     if (valueType == null || !Bind(element, valueType, inferred, allowNullableLift: true))
                     {
@@ -47,9 +47,9 @@ internal static class ScalarGenericMethodConstruction
                 continue;
             }
             var actual = ScalarArgumentTypeMetadata.Resolve(arguments.Args[argumentIndex++]);
-            if (actual is NullNode.NullType && Nullable.GetUnderlyingType(parameter.ParameterType) != null)
+            if (actual is SqlNullType && Nullable.GetUnderlyingType(parameter.ParameterType) != null)
                 continue;
-            if (actual is NullNode.NullType)
+            if (actual is SqlNullType)
                 actual = typeof(DBNull);
             if (actual == null || !Bind(parameter.ParameterType, actual, inferred, allowNullableLift: true))
             {

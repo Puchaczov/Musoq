@@ -10,7 +10,7 @@ internal static class AsOfKeyTypes
     public static Type ComparisonType(Type left, Type right)
     {
         var common = ValueType(left, right);
-        if (common == typeof(object) || common is NullNode.NullType)
+        if (common == typeof(object) || common is SqlNullType)
             throw new NotSupportedException("ASOF comparison keys require a concrete ordered type.");
         return Nullable.GetUnderlyingType(left) != null || Nullable.GetUnderlyingType(right) != null
             ? PrimitiveTypeResolver.MakeNullable(common)

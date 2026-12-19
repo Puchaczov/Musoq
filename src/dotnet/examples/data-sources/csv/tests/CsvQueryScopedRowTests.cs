@@ -75,7 +75,7 @@ public sealed class CsvQueryScopedRowTests : CsvExampleTestBase
             + $"select Name, Amount from Rows({SqlString(path)}, true) where Amount > 5 order by Name";
         var exception = Assert.Throws<Musoq.Converter.Exceptions.MusoqQueryException>(() => Run(query, provider));
         Assert.AreEqual(
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ3071_SourceContractError,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3071_SourceContractError,
             exception.PrimaryEnvelope.Code
         );
         Assert.Contains("native typed positional accessor", exception.Message);

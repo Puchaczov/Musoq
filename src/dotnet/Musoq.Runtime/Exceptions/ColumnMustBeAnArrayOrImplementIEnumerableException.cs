@@ -64,7 +64,7 @@ public class ColumnMustBeAnArrayOrImplementIEnumerableException : Exception, IDi
             : sourceText.GetLocations(span);
         var diagnostic = new Diagnostic(
             Code,
-            ErrorCatalog.GetDefaultSeverity(Code),
+            ExecutionDiagnosticCatalog.GetDefaultSeverity(Code),
             Message,
             location,
             endLocation,

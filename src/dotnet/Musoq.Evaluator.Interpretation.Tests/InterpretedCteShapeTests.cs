@@ -55,7 +55,7 @@ public sealed class InterpretedCteShapeTests
             Compile(Schemas + "with c as (select s.Inner as Inner " + Source + ") select c.Inner.X from c c", true)
         );
         Assert.AreEqual(
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ3027_InvalidExpressionType,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3027_InvalidExpressionType,
             exception.PrimaryEnvelope!.Code
         );
     }

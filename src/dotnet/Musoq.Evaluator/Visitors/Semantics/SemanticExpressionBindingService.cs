@@ -160,6 +160,6 @@ internal sealed class SemanticExpressionBindingService(SemanticDiagnosticReporte
 
     private static bool IsNullNodeType(Type? type)
     {
-        return type is NullNode.NullType;
+        return type is SqlNullType;
     }
 }

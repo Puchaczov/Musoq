@@ -128,7 +128,7 @@ public sealed class PhysicalOptimizerTests
                 shapeResolver: new ExecutionPlanningShapeResolverAdapter(shapeResolver)
             )
         );
-        Assert.AreEqual(Musoq.Parser.Diagnostics.DiagnosticCode.MQ3071_SourceContractError, error.Code);
+        Assert.AreEqual(Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3071_SourceContractError, error.Code);
         Assert.Contains("native query-scoped rows", error.Message);
     }
 
@@ -159,7 +159,7 @@ public sealed class PhysicalOptimizerTests
                 shapeResolver: new ExecutionPlanningShapeResolverAdapter(shapeResolver)
             )
         );
-        Assert.AreEqual(Musoq.Parser.Diagnostics.DiagnosticCode.MQ3071_SourceContractError, error.Code);
+        Assert.AreEqual(Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3071_SourceContractError, error.Code);
         Assert.Contains("native query-scoped rows", error.Message);
     }
 

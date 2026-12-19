@@ -781,7 +781,7 @@ public sealed class NonClrTargetPipelinePressureTests
         );
     }
 
-    private static string FormatDiagnostics(IEnumerable<global::Musoq.Parser.Diagnostics.Diagnostic> diagnostics)
+    private static string FormatDiagnostics(IEnumerable<global::Musoq.Abstractions.Diagnostics.Diagnostic> diagnostics)
     {
         return string.Join(Environment.NewLine, diagnostics.Select(static diagnostic => diagnostic.ToDetailedString()));
     }

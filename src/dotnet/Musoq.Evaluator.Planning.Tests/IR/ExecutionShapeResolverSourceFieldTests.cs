@@ -27,7 +27,7 @@ public sealed class ExecutionShapeResolverSourceFieldTests
         var error = Assert.Throws<Musoq.Evaluator.Exceptions.SourcePlanContractException>(() =>
             resolver.ResolveSourceShape(CreateScan(alias))
         );
-        Assert.AreEqual(Musoq.Parser.Diagnostics.DiagnosticCode.MQ3071_SourceContractError, error.Code);
+        Assert.AreEqual(Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3071_SourceContractError, error.Code);
         Assert.Contains("native query-scoped rows", error.Message);
     }
 
@@ -68,7 +68,7 @@ public sealed class ExecutionShapeResolverSourceFieldTests
         var error = Assert.Throws<Musoq.Evaluator.Exceptions.SourcePlanContractException>(() =>
             resolver.ResolveSourceShape(CreateScan(alias, ["Age", "Who"]))
         );
-        Assert.AreEqual(Musoq.Parser.Diagnostics.DiagnosticCode.MQ3071_SourceContractError, error.Code);
+        Assert.AreEqual(Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3071_SourceContractError, error.Code);
         Assert.Contains("native query-scoped rows", error.Message);
     }
 

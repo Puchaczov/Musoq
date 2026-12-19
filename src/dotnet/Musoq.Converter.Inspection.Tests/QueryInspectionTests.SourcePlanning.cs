@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Musoq.Abstractions;
 using Musoq.Converter.Tests.Schema;
 using Musoq.Evaluator;
 using Musoq.Parser;

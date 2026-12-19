@@ -66,7 +66,7 @@ internal sealed partial class PhysicalLoweringImplementation
                 if (!parameters[index].HasDefaultValue)
                     throw new Musoq.Evaluator.Exceptions.SourcePlanContractException(
                         $"Window '{registration.FunctionName}' is missing required argument '{parameters[index].Name}'.",
-                        Musoq.Parser.TextSpan.Empty
+                        Musoq.Abstractions.TextSpan.Empty
                     );
                 arguments.Add(new ExecutionLiteral(parameters[index].DefaultValue, parameters[index].ParameterType));
                 rowScopedArguments.Add(false);

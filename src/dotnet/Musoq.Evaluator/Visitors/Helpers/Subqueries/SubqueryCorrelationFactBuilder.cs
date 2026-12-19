@@ -200,7 +200,7 @@ internal static partial class SubqueryCorrelationFactBuilder
         string Alias,
         string ColumnName,
         Type ReturnType,
-        Musoq.Parser.TextSpan Span,
+        Musoq.Abstractions.TextSpan Span,
         string? IntendedTypeName
     );
 

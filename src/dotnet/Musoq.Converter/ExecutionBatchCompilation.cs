@@ -10,7 +10,7 @@ using Musoq.Parser.Diagnostics;
 using Musoq.Runtime;
 using Musoq.Schema;
 using EvaluatorCompilationOptions = Musoq.Evaluator.CompilationOptions;
-using ParserDiagnostic = Musoq.Parser.Diagnostics.Diagnostic;
+using ParserDiagnostic = Musoq.Abstractions.Diagnostics.Diagnostic;
 
 namespace Musoq.Converter;
 

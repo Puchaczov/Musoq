@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Musoq.Abstractions.Types;
 using Musoq.Parser.Nodes;
 using Musoq.Schema.Managers;
 
@@ -25,15 +26,15 @@ public class MethodsMetadataParameterHandlingTests : MethodsMetadataTestBase
     public void TryGetMethod_NullableValueTypes_WithNullType()
     {
         Assert.IsTrue(
-            _nullable.TryGetMethod("NullableInt", [typeof(NullNode.NullType)], null, out _),
+            _nullable.TryGetMethod("NullableInt", [typeof(SqlNullType)], null, out _),
             "Should accept null for nullable int"
         );
         Assert.IsTrue(
-            _nullable.TryGetMethod("NullableDateTime", [typeof(NullNode.NullType)], null, out _),
+            _nullable.TryGetMethod("NullableDateTime", [typeof(SqlNullType)], null, out _),
             "Should accept null for nullable DateTime"
         );
         Assert.IsTrue(
-            _nullable.TryGetMethod("NullableDecimal", [typeof(NullNode.NullType)], null, out _),
+            _nullable.TryGetMethod("NullableDecimal", [typeof(SqlNullType)], null, out _),
             "Should accept null for nullable decimal"
         );
     }
@@ -64,7 +65,7 @@ public class MethodsMetadataParameterHandlingTests : MethodsMetadataTestBase
         );
 
         Assert.IsTrue(
-            _nullable.TryGetMethod("OverloadedInt", [typeof(NullNode.NullType)], null, out var nullable),
+            _nullable.TryGetMethod("OverloadedInt", [typeof(SqlNullType)], null, out var nullable),
             "Should resolve nullable overload for null"
         );
 
@@ -75,12 +76,12 @@ public class MethodsMetadataParameterHandlingTests : MethodsMetadataTestBase
     public void TryGetMethod_ReferenceTypes_WithNull()
     {
         Assert.IsTrue(
-            _nullable.TryGetMethod("StringMethod", [typeof(NullNode.NullType)], null, out _),
+            _nullable.TryGetMethod("StringMethod", [typeof(SqlNullType)], null, out _),
             "String should accept null"
         );
 
         Assert.IsTrue(
-            _nullable.TryGetMethod("ObjectMethod", [typeof(NullNode.NullType)], null, out _),
+            _nullable.TryGetMethod("ObjectMethod", [typeof(SqlNullType)], null, out _),
             "Object should accept null"
         );
     }
@@ -91,7 +92,7 @@ public class MethodsMetadataParameterHandlingTests : MethodsMetadataTestBase
         Assert.IsTrue(
             _nullable.TryGetMethod(
                 "MixedNullables",
-                [typeof(NullNode.NullType), typeof(string), typeof(DateTime)],
+                [typeof(SqlNullType), typeof(string), typeof(DateTime)],
                 null,
                 out _
             ),
@@ -99,22 +100,12 @@ public class MethodsMetadataParameterHandlingTests : MethodsMetadataTestBase
         );
 
         Assert.IsTrue(
-            _nullable.TryGetMethod(
-                "MixedNullables",
-                [typeof(int), typeof(string), typeof(NullNode.NullType)],
-                null,
-                out _
-            ),
+            _nullable.TryGetMethod("MixedNullables", [typeof(int), typeof(string), typeof(SqlNullType)], null, out _),
             "Should accept null for nullable DateTime"
         );
 
         Assert.IsTrue(
-            _nullable.TryGetMethod(
-                "MixedNullables",
-                [typeof(int), typeof(NullNode.NullType), typeof(DateTime)],
-                null,
-                out _
-            ),
+            _nullable.TryGetMethod("MixedNullables", [typeof(int), typeof(SqlNullType), typeof(DateTime)], null, out _),
             "Should accept null for string"
         );
     }
@@ -128,7 +119,7 @@ public class MethodsMetadataParameterHandlingTests : MethodsMetadataTestBase
         );
 
         Assert.IsTrue(
-            _nullable.TryGetMethod("OptionalNullable", [typeof(NullNode.NullType)], null, out _),
+            _nullable.TryGetMethod("OptionalNullable", [typeof(SqlNullType)], null, out _),
             "Should accept explicit null"
         );
 
@@ -147,7 +138,7 @@ public class MethodsMetadataParameterHandlingTests : MethodsMetadataTestBase
         );
 
         Assert.IsTrue(
-            _nullable.TryGetMethod("OptionalNullableWithDefault", [typeof(NullNode.NullType)], null, out _),
+            _nullable.TryGetMethod("OptionalNullableWithDefault", [typeof(SqlNullType)], null, out _),
             "Should accept explicit null"
         );
 
@@ -171,7 +162,7 @@ public class MethodsMetadataParameterHandlingTests : MethodsMetadataTestBase
         );
 
         Assert.IsTrue(
-            _nullable.TryGetMethod("GenericNullable", [typeof(NullNode.NullType)], null, out _),
+            _nullable.TryGetMethod("GenericNullable", [typeof(SqlNullType)], null, out _),
             "Should accept null"
         );
     }

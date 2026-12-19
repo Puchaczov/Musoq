@@ -37,7 +37,7 @@ public partial class InterpreterCodeGenerator
             throw new Musoq.Evaluator.Exceptions.QuerySyntaxException(
                 "Size and position expressions must be numeric.",
                 sizeExpression.SpanOrEmpty(),
-                Musoq.Parser.Diagnostics.DiagnosticCode.MQ4006_InvalidFieldConstraint
+                Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ4006_InvalidFieldConstraint
             );
         var typeName = MapClrTypeName(type);
         return (typeName, GenerateConditionExpression(sizeExpression));

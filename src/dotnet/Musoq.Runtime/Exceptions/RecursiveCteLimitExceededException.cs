@@ -7,7 +7,7 @@ namespace Musoq.Runtime.Exceptions;
 public sealed class RecursiveCteLimitExceededException : InvalidOperationException, IDiagnosticException
 {
     public RecursiveCteLimitExceededException(string cteName, DiagnosticCode code, int configuredLimit)
-        : base($"{ErrorCatalog.GetMessage(code, configuredLimit)} CTE: '{cteName}'.")
+        : base($"{ExecutionDiagnosticCatalog.GetMessage(code, configuredLimit)} CTE: '{cteName}'.")
     {
         if (
             code

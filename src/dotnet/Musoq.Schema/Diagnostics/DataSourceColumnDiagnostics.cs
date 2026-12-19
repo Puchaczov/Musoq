@@ -12,7 +12,7 @@ public static class DataSourceColumnDiagnostics
     /// </summary>
     public static string? GetSpellingHint(string unknownColumn, IEnumerable<string> knownColumns)
     {
-        var candidates = ErrorCatalog.GetDidYouMeanCandidates(unknownColumn, knownColumns);
+        var candidates = ExecutionDiagnosticCatalog.GetDidYouMeanCandidates(unknownColumn, knownColumns);
         if (
             candidates is not [var candidate]
             || string.Equals(unknownColumn, candidate, StringComparison.Ordinal)

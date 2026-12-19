@@ -45,14 +45,14 @@ internal static class BinarySchemaExpressionTypes
             throw new Exceptions.QuerySyntaxException(
                 $"Switch selector '{choice.Selector}' does not identify a declared field.",
                 choice.SelectorSpan,
-                Musoq.Parser.Diagnostics.DiagnosticCode.MQ4011_SwitchSelectorNotPreviousField
+                Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ4011_SwitchSelectorNotPreviousField
             );
         foreach (var arm in choice.Cases)
             if (arm.CaseValue is { } label && !BinarySchemaScalarLiteral.IsCompatibleSwitchLabel(type, label))
                 throw new Exceptions.QuerySyntaxException(
                     $"Switch case label '{label}' is not compatible with selector '{choice.Selector}'.",
                     arm.CaseLabelSpan.IsEmpty ? label.Span : arm.CaseLabelSpan,
-                    Musoq.Parser.Diagnostics.DiagnosticCode.MQ4013_InvalidSwitchCaseLabel
+                    Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ4013_InvalidSwitchCaseLabel
                 );
         return type;
     }
@@ -191,7 +191,7 @@ internal static class BinarySchemaExpressionTypes
                 throw new Exceptions.QuerySyntaxException(
                     $"The temporal operator cannot be applied to '{leftType.Name}' and '{rightType.Name}'.",
                     binary.SpanOrEmpty(),
-                    Musoq.Parser.Diagnostics.DiagnosticCode.MQ3007_InvalidOperandTypes
+                    Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3007_InvalidOperandTypes
                 );
             return Lift(NodeHelpers.GetReturnTypeMap(leftType, rightType), nullable);
         }
@@ -391,7 +391,7 @@ internal static class BinarySchemaExpressionTypes
             throw new Musoq.Evaluator.Exceptions.QuerySyntaxException(
                 "The || operator accepts strings or contextual NULL only.",
                 operand.SpanOrEmpty(),
-                Musoq.Parser.Diagnostics.DiagnosticCode.MQ3007_InvalidOperandTypes
+                Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3007_InvalidOperandTypes
             );
     }
 
@@ -406,7 +406,7 @@ internal static class BinarySchemaExpressionTypes
             throw new Musoq.Evaluator.Exceptions.QuerySyntaxException(
                 "Decimal and floating point operands require an explicit conversion.",
                 expression.SpanOrEmpty(),
-                Musoq.Parser.Diagnostics.DiagnosticCode.MQ3007_InvalidOperandTypes
+                Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3007_InvalidOperandTypes
             );
     }
 
@@ -660,8 +660,8 @@ internal static class BinarySchemaExpressionTypes
             return BinaryOperatorTypeRules.GetWiderNumericType(left, right);
         throw new Musoq.Evaluator.Exceptions.QuerySyntaxException(
             "CASE branches must have compatible types.",
-            Musoq.Parser.TextSpan.Empty,
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ4006_InvalidFieldConstraint
+            Musoq.Abstractions.TextSpan.Empty,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ4006_InvalidFieldConstraint
         );
     }
 
@@ -672,7 +672,7 @@ internal static class BinarySchemaExpressionTypes
         throw new Musoq.Evaluator.Exceptions.QuerySyntaxException(
             "Logical operands and CASE conditions must be boolean.",
             expression.SpanOrEmpty(),
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ4006_InvalidFieldConstraint
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ4006_InvalidFieldConstraint
         );
     }
 

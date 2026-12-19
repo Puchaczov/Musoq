@@ -9,7 +9,7 @@ internal static class BinaryOperatorTypeRules
         if (type == null)
             return typeof(object);
 
-        if (type is NullNode.NullType)
+        if (type is SqlNullType)
             return type;
 
         return BuildMetadataAndInferTypesVisitorUtilities.StripNullable(type);
@@ -18,7 +18,7 @@ internal static class BinaryOperatorTypeRules
     internal static bool CanSkipStaticTypeValidation(Type type)
     {
         return type == typeof(object)
-            || type is NullNode.NullType
+            || type is SqlNullType
             || !BuildMetadataAndInferTypesVisitorUtilities.IsValidQueryExpressionType(type);
     }
 

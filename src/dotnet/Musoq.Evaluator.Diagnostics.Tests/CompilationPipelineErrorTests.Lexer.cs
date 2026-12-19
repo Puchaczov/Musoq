@@ -51,7 +51,7 @@ public partial class CompilationPipelineErrorTests
             nameof(Stage1_UnterminatedString_DoubleQuote)
         );
         Assert.AreEqual(
-            new Musoq.Parser.TextSpan(query.IndexOf("\"", System.StringComparison.Ordinal), 1),
+            new Musoq.Abstractions.TextSpan(query.IndexOf("\"", System.StringComparison.Ordinal), 1),
             diagnostic.Span
         );
     }
@@ -82,7 +82,7 @@ public partial class CompilationPipelineErrorTests
             nameof(Stage1_InvalidHexNumber_InvalidDigits)
         );
         Assert.AreEqual(
-            new Musoq.Parser.TextSpan(query.IndexOf("0xZZZ", System.StringComparison.Ordinal), 5),
+            new Musoq.Abstractions.TextSpan(query.IndexOf("0xZZZ", System.StringComparison.Ordinal), 5),
             diagnostic.Span
         );
     }
@@ -101,7 +101,7 @@ public partial class CompilationPipelineErrorTests
             nameof(Stage1_InvalidBinaryNumber_InvalidDigits)
         );
         Assert.AreEqual(
-            new Musoq.Parser.TextSpan(query.IndexOf("0b123", System.StringComparison.Ordinal), 5),
+            new Musoq.Abstractions.TextSpan(query.IndexOf("0b123", System.StringComparison.Ordinal), 5),
             diagnostic.Span
         );
     }
@@ -120,7 +120,7 @@ public partial class CompilationPipelineErrorTests
             nameof(Stage1_InvalidOctalNumber_InvalidDigits)
         );
         Assert.AreEqual(
-            new Musoq.Parser.TextSpan(query.IndexOf("0o89", System.StringComparison.Ordinal), 4),
+            new Musoq.Abstractions.TextSpan(query.IndexOf("0o89", System.StringComparison.Ordinal), 4),
             diagnostic.Span
         );
     }
@@ -139,7 +139,7 @@ public partial class CompilationPipelineErrorTests
             nameof(Stage1_TrueInvalidHexNumber_NoDigits)
         );
         Assert.AreEqual(
-            new Musoq.Parser.TextSpan(query.IndexOf("0x", System.StringComparison.Ordinal), 2),
+            new Musoq.Abstractions.TextSpan(query.IndexOf("0x", System.StringComparison.Ordinal), 2),
             diagnostic.Span
         );
     }
@@ -158,7 +158,7 @@ public partial class CompilationPipelineErrorTests
             nameof(Stage1_TrueInvalidBinaryNumber_NoDigits)
         );
         Assert.AreEqual(
-            new Musoq.Parser.TextSpan(query.IndexOf("0b", System.StringComparison.Ordinal), 2),
+            new Musoq.Abstractions.TextSpan(query.IndexOf("0b", System.StringComparison.Ordinal), 2),
             diagnostic.Span
         );
     }
@@ -196,7 +196,7 @@ public partial class CompilationPipelineErrorTests
             nameof(Stage1_UnrecognizedCharacter_At)
         );
         Assert.AreEqual(
-            new Musoq.Parser.TextSpan(query.IndexOf("@", System.StringComparison.Ordinal), 1),
+            new Musoq.Abstractions.TextSpan(query.IndexOf("@", System.StringComparison.Ordinal), 1),
             diagnostic.Span
         );
     }
@@ -215,7 +215,7 @@ public partial class CompilationPipelineErrorTests
             nameof(Stage1_UnrecognizedCharacter_Backtick)
         );
         Assert.AreEqual(
-            new Musoq.Parser.TextSpan(query.IndexOf("`", System.StringComparison.Ordinal), 1),
+            new Musoq.Abstractions.TextSpan(query.IndexOf("`", System.StringComparison.Ordinal), 1),
             diagnostic.Span
         );
     }
@@ -234,7 +234,7 @@ public partial class CompilationPipelineErrorTests
             nameof(Stage1_TrueUnrecognizedCharacter_Caret)
         );
         Assert.AreEqual(
-            new Musoq.Parser.TextSpan(query.IndexOf("^", System.StringComparison.Ordinal), 1),
+            new Musoq.Abstractions.TextSpan(query.IndexOf("^", System.StringComparison.Ordinal), 1),
             diagnostic.Span
         );
     }

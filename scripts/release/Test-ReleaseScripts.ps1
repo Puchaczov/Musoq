@@ -47,8 +47,8 @@ function New-TestWorkflowRun {
 }
 
 $packages = @(Get-ReleasePackages)
-Assert-Equal -Expected 7 -Actual $packages.Count -Message 'The composed release catalog must contain all seven public packages.'
-Assert-EqualPackageEntries -Expected @('Musoq.Parser', 'Musoq.Formatter', 'Musoq.Plugins', 'Musoq.Schema', 'Musoq.Evaluator', 'Musoq.Converter', 'Musoq.Benchmarks.Scenarios') `
+Assert-Equal -Expected 8 -Actual $packages.Count -Message 'The composed release catalog must contain all eight public packages.'
+Assert-EqualPackageEntries -Expected @('Musoq.Abstractions', 'Musoq.Parser', 'Musoq.Formatter', 'Musoq.Plugins', 'Musoq.Schema', 'Musoq.Evaluator', 'Musoq.Converter', 'Musoq.Benchmarks.Scenarios') `
     -Actual @($packages | ForEach-Object PackageId) -Description 'Composed public release catalog'
 $formatterRelease = Resolve-ReleaseTag -Tag 'formatter/v17.0.14-alpha.2'
 Assert-Equal -Expected 'Musoq.Formatter' -Actual $formatterRelease.Packages[0].PackageId -Message 'Formatter tags must resolve independently.'
@@ -213,9 +213,9 @@ $failedDecision = Get-CiQualificationDecision `
 Assert-Equal -Expected 'Failure' -Actual $failedDecision.Status -Message 'Failed or canceled CI must block publication.'
 
 $abiPackages = @($packages | Where-Object IsDatasourceAbi | Select-Object -ExpandProperty PackageId | Sort-Object)
-Assert-Equal -Expected 2 -Actual $abiPackages.Count -Message 'Unexpected datasource ABI package count.'
-Assert-Equal -Expected 'Musoq.Plugins' -Actual $abiPackages[0] -Message 'Musoq.Plugins must be a datasource ABI package.'
-Assert-Equal -Expected 'Musoq.Schema' -Actual $abiPackages[1] -Message 'Musoq.Schema must be a datasource ABI package.'
+Assert-EqualPackageEntries -Expected @('Musoq.Abstractions', 'Musoq.Plugins', 'Musoq.Schema') `
+    -Actual $abiPackages -Description 'Datasource ABI packages'
+
 
 $baseline = Get-DatasourceAbiBaselineVersion `
     -PackageId 'Musoq.Schema' `

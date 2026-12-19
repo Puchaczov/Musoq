@@ -29,7 +29,7 @@ internal static class CommonColumnTypeResolver
             .ToArray();
 
         if (nonNullTypes.Length == 0)
-            return NullNode.NullType.Instance;
+            return SqlNullType.Instance;
 
         Type columnType;
         if (nonNullTypes.Length == 1)
@@ -57,8 +57,8 @@ internal static class CommonColumnTypeResolver
 
     public static bool IsExplicitNullType(Type? type)
     {
-        return type is NullNode.NullType
-            || string.Equals(type?.FullName, typeof(NullNode.NullType).FullName, StringComparison.Ordinal);
+        return type is SqlNullType
+            || string.Equals(type?.FullName, typeof(SqlNullType).FullName, StringComparison.Ordinal);
     }
 
     private static Type ResolveNumericColumnType(

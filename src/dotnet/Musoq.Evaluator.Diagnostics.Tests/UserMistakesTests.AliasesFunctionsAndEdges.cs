@@ -19,7 +19,7 @@ public partial class UserMistakesTests
 
         _ = DiagnosticContractTestAssertions.AssertSingleError(
             result,
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ3021_DuplicateAlias,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3021_DuplicateAlias,
             nameof(CTE_DuplicateName)
         );
     }
@@ -48,7 +48,7 @@ public partial class UserMistakesTests
 
         _ = DiagnosticContractTestAssertions.AssertSingleError(
             result,
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ3001_UnknownColumn,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3001_UnknownColumn,
             nameof(OrderBy_InvalidColumnReference)
         );
     }
@@ -81,7 +81,7 @@ public partial class UserMistakesTests
 
         _ = DiagnosticContractTestAssertions.AssertSingleError(
             result,
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ2038_InvalidSliceCount,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ2038_InvalidSliceCount,
             nameof(Skip_NegativeValue)
         );
     }
@@ -138,7 +138,7 @@ public partial class UserMistakesTests
 
         _ = DiagnosticContractTestAssertions.AssertSingleError(
             result,
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ3002_AmbiguousColumn,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3002_AmbiguousColumn,
             nameof(Alias_AmbiguousColumnWithoutQualifier)
         );
     }
@@ -181,7 +181,7 @@ public partial class UserMistakesTests
 
         _ = DiagnosticContractTestAssertions.AssertSingleError(
             result,
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ3087_InvalidCallableArity,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3087_InvalidCallableArity,
             nameof(Function_TooManyArguments)
         );
     }
@@ -210,7 +210,7 @@ public partial class UserMistakesTests
 
         _ = DiagnosticContractTestAssertions.AssertSingleError(
             result,
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ2001_UnexpectedToken,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ2001_UnexpectedToken,
             nameof(SpecialChars_InColumnName)
         );
     }
@@ -295,7 +295,7 @@ public partial class UserMistakesTests
 
         _ = DiagnosticContractTestAssertions.AssertSingleError(
             result,
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ1005_UnterminatedBlockComment,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ1005_UnterminatedBlockComment,
             nameof(MultiLineComment_Unclosed)
         );
     }

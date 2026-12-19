@@ -2,17 +2,18 @@ using System;
 using System.Globalization;
 using System.Reflection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Musoq.Abstractions.Types;
 using Musoq.Parser.Nodes;
 
 namespace Musoq.Parser.Tests;
 
 /// <summary>
-///     Tests for NullNode.NullType reflection methods to improve branch coverage.
+///     Tests for SqlNullType reflection methods to improve branch coverage.
 /// </summary>
 [TestClass]
 public class NullTypeTests
 {
-    private static Type NullTypeInstance => NullNode.NullType.Instance;
+    private static Type NullTypeInstance => SqlNullType.Instance;
 
     #region Basic Properties Tests
 
@@ -31,19 +32,19 @@ public class NullTypeTests
     [TestMethod]
     public void NullType_FullName_ReturnsExpected()
     {
-        Assert.AreEqual(typeof(NullNode.NullType).FullName, NullTypeInstance.FullName);
+        Assert.AreEqual(typeof(SqlNullType).FullName, NullTypeInstance.FullName);
     }
 
     [TestMethod]
     public void NullType_Namespace_ReturnsExpected()
     {
-        Assert.AreEqual("Musoq.Parser.Nodes", NullTypeInstance.Namespace);
+        Assert.AreEqual("Musoq.Abstractions.Types", NullTypeInstance.Namespace);
     }
 
     [TestMethod]
     public void NullType_Assembly_ReturnsExpected()
     {
-        Assert.AreEqual(typeof(NullNode).Assembly, NullTypeInstance.Assembly);
+        Assert.AreEqual(typeof(SqlNullType).Assembly, NullTypeInstance.Assembly);
     }
 
     [TestMethod]
@@ -67,7 +68,7 @@ public class NullTypeTests
     [TestMethod]
     public void NullType_Module_ReturnsExpected()
     {
-        Assert.AreEqual(typeof(NullNode.NullType).Module, NullTypeInstance.Module);
+        Assert.AreEqual(typeof(SqlNullType).Module, NullTypeInstance.Module);
     }
 
     [TestMethod]
@@ -514,7 +515,7 @@ public class NullTypeTests
     public void NullNode_DefaultConstructor_SetsNullType()
     {
         var node = new NullNode();
-        Assert.IsInstanceOfType<NullNode.NullType>(node.ReturnType);
+        Assert.AreSame(SqlNullType.Instance, node.ReturnType);
     }
 
     [TestMethod]

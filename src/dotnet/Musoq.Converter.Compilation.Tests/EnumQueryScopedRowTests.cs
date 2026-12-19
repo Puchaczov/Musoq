@@ -260,7 +260,7 @@ public sealed class EnumQueryScopedRowTests
         using var table = build.CompiledQuery!.Run();
         var exception = Assert.Throws<global::Musoq.Runtime.Exceptions.QueryExecutionException>(() => _ = table[0]);
         Assert.AreEqual(
-            global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ7010_DataSourceOpenFailed,
+            global::Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ7010_DataSourceOpenFailed,
             exception.Envelope!.Code
         );
         Assert.IsInstanceOfType<InvalidOperationException>(exception.GetBaseException());

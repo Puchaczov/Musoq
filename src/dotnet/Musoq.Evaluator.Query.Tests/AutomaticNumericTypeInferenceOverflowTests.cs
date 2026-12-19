@@ -210,7 +210,7 @@ public class AutomaticNumericTypeInferenceOverflowTests : UnknownQueryTestsBase
             CreateAndRunVirtualMachine(query, [item1, item2, item3])
         );
         Assert.AreEqual(
-            global::Musoq.Parser.Diagnostics.DiagnosticCode.MQ3071_SourceContractError,
+            global::Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3071_SourceContractError,
             error.PrimaryEnvelope.Code
         );
         Assert.Contains("Value", error.Message);

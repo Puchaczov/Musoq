@@ -145,7 +145,7 @@ public class ParseException : Exception, IDiagnosticException, IVerboseDiagnosti
         return new Diagnostic(
             Code,
             DiagnosticSeverity.Error,
-            ErrorCatalog.GetMessage(Code),
+            ExecutionDiagnosticCatalog.GetMessage(Code),
             SourceLocation.None,
             SourceLocation.None,
             phase: DiagnosticPhase.Runtime,
@@ -207,7 +207,7 @@ public class ParseException : Exception, IDiagnosticException, IVerboseDiagnosti
     private static string GetSafeMessage(ParseErrorCode errorCode)
     {
         var safeErrorCode = Enum.IsDefined(errorCode) ? errorCode : ParseErrorCode.GeneralError;
-        return ErrorCatalog.GetMessage(InterpretationDiagnosticCodes.FromCode((int)safeErrorCode));
+        return ExecutionDiagnosticCatalog.GetMessage(InterpretationDiagnosticCodes.FromCode((int)safeErrorCode));
     }
 
     private static string GetSafeExceptionMessage(

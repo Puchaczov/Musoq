@@ -1530,15 +1530,6 @@
       "category": "node"
     },
     {
-      "type": "NullType",
-      "source": "src/dotnet/Musoq.Parser/Nodes/NullNode.cs",
-      "disposition": "normalized-ast-only",
-      "rule": "No independent source layout; preserve its ordinary parsed source representation.",
-      "fullName": "Musoq.Parser.Nodes.NullNode+NullType",
-      "category": "syntax-helper",
-      "reason": "CLR type marker for NULL, not a syntax node or a source type declaration."
-    },
-    {
       "type": "OctalIntegerNode",
       "source": "src/dotnet/Musoq.Parser/Nodes/OctalIntegerNode.cs",
       "disposition": "source-syntax",

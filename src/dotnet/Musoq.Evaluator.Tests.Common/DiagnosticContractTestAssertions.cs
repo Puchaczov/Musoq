@@ -1,5 +1,6 @@
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Musoq.Abstractions.Diagnostics;
 using Musoq.Parser.Diagnostics;
 
 namespace Musoq.Evaluator.Tests;

@@ -15,7 +15,7 @@ public partial class UserMistakesTests
 
         _ = DiagnosticContractTestAssertions.AssertSingleError(
             result,
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ2019_InvalidOperator,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ2019_InvalidOperator,
             nameof(Invalid_ComparisonOperator)
         );
     }
@@ -76,7 +76,7 @@ public partial class UserMistakesTests
 
         _ = DiagnosticContractTestAssertions.AssertSingleError(
             result,
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ2037_EmptyPredicateListNotAllowed,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ2037_EmptyPredicateListNotAllowed,
             nameof(Invalid_InExpression_EmptyList)
         );
     }
@@ -117,7 +117,7 @@ public partial class UserMistakesTests
 
         _ = DiagnosticContractTestAssertions.AssertSingleError(
             result,
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ3088_NoMatchingCallableOverload,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3088_NoMatchingCallableOverload,
             nameof(TypeMismatch_NumberInStringFunction)
         );
     }
@@ -160,7 +160,7 @@ public partial class UserMistakesTests
 
         _ = DiagnosticContractTestAssertions.AssertSingleError(
             result,
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ3001_UnknownColumn,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3001_UnknownColumn,
             nameof(CaseSensitivity_ColumnNameWrongCase)
         );
     }
@@ -249,7 +249,7 @@ public partial class UserMistakesTests
 
         _ = DiagnosticContractTestAssertions.AssertSingleError(
             result,
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ3012_NonAggregateInSelect,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3012_NonAggregateInSelect,
             nameof(Aggregate_WithoutGroupBy)
         );
     }
@@ -278,7 +278,7 @@ public partial class UserMistakesTests
 
         _ = DiagnosticContractTestAssertions.AssertSingleError(
             result,
-            Musoq.Parser.Diagnostics.DiagnosticCode.MQ3087_InvalidCallableArity,
+            Musoq.Abstractions.Diagnostics.DiagnosticCode.MQ3087_InvalidCallableArity,
             nameof(Aggregate_WrongArgumentCount)
         );
     }
