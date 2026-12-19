@@ -7,6 +7,76 @@ namespace Musoq.Evaluator.Tests;
 public sealed class InterpretationApplyCardinalityTests : BasicEntityTestBase
 {
     [TestMethod]
+    [DataRow("c", "CROSS APPLY Parse")]
+    [DataRow("c", "OUTER APPLY TryParse")]
+    [DataRow("x", "OUTER APPLY TryParse")]
+    public void DifferentTextSchemasShouldResolveAliasesWithinEachQuery(string innerAlias, string apply)
+    {
+        var sql = $$"""
+            text Payload { Body: rest };
+            text Word { TokenText: rest }
+            WITH Words AS (
+                SELECT {{innerAlias}}.Body AS WordText
+                FROM values { (RawText: 'alpha'), (RawText: 'beta') } t
+                CROSS APPLY Parse<Payload>(t.RawText) {{innerAlias}}
+            )
+            SELECT c.TokenText AS ParsedWord
+            FROM Words w
+            {{apply}}<Word>(w.WordText) c
+            """;
+
+        using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
+        using var table = query.RunTable(TestContext.CancellationToken);
+
+        TableMaterializationTestHelper.AssertRowsUnordered(table, ["alpha"], ["beta"]);
+    }
+
+    [TestMethod]
+    public void ParseInsideCteShouldKeepItsFieldsWhenSplitReusesTheAlias()
+    {
+        const string sql = """
+            text Word { TokenText: rest }
+            WITH Words AS (
+                SELECT c.TokenText AS WordText
+                FROM values { (WordsCsv: 'alpha,beta') } t
+                CROSS APPLY Parse<Word>(t.WordsCsv) c
+            )
+            SELECT c.Value AS ParsedWord
+            FROM Words w
+            CROSS APPLY w.Split(w.WordText, ',') c
+            """;
+
+        using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
+        using var table = query.RunTable(TestContext.CancellationToken);
+
+        TableMaterializationTestHelper.AssertRowsUnordered(table, ["alpha"], ["beta"]);
+    }
+
+    [TestMethod]
+    [DataRow("c", "OUTER APPLY TryParse")]
+    [DataRow("c", "CROSS APPLY Parse")]
+    [DataRow("x", "OUTER APPLY TryParse")]
+    public void ApplyAliasAcrossCteShouldBindEachSourceIndependently(string innerAlias, string apply)
+    {
+        var sql = $$"""
+            text Word { TokenText: rest }
+            WITH Words AS (
+                SELECT {{innerAlias}}.Value AS WordText
+                FROM values { (WordsCsv: 'alpha,beta') } t
+                CROSS APPLY t.Split(t.WordsCsv, ',') {{innerAlias}}
+            )
+            SELECT c.TokenText AS ParsedWord
+            FROM Words w
+            {{apply}}<Word>(w.WordText) c
+            """;
+
+        using var query = CreateAndRunVirtualMachine(sql, CreateSingleSource());
+        using var table = query.RunTable(TestContext.CancellationToken);
+
+        TableMaterializationTestHelper.AssertRowsUnordered(table, ["alpha"], ["beta"]);
+    }
+
+    [TestMethod]
     [DataRow("unpivot")]
     [DataRow("cte")]
     [DataRow("select")]

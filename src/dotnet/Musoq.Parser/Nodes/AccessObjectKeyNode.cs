@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using Musoq.Parser.Tokens;
 
@@ -6,22 +6,29 @@ namespace Musoq.Parser.Nodes;
 
 public class AccessObjectKeyNode(KeyAccessToken token) : IdentifierNode(token.Name, null, token.Span)
 {
+    // Only the managed binding constructors install a resolver. Syntax nodes need no indexer metadata.
+    private readonly Func<Type, Type?>? _resolveIndexer;
+
     public enum Destination
     {
         Constant,
         Variable,
     }
 
+    [RequiresUnreferencedCode(BoundIndexer.Requirement)]
     public AccessObjectKeyNode(KeyAccessToken token, PropertyInfo? propertyInfo)
         : this(token)
     {
         PropertyInfo = propertyInfo;
+        _resolveIndexer = BoundIndexer.Key;
     }
 
+    [RequiresUnreferencedCode(BoundIndexer.Requirement)]
     public AccessObjectKeyNode(KeyAccessToken token, Type columnType, string? tableAlias)
         : this(token)
     {
         ColumnType = columnType;
+        _resolveIndexer = BoundIndexer.Key;
         TableAlias = tableAlias;
     }
 
@@ -29,6 +36,7 @@ public class AccessObjectKeyNode(KeyAccessToken token) : IdentifierNode(token.Na
         : this(source.Token)
     {
         PropertyInfo = source.PropertyInfo;
+        _resolveIndexer = source._resolveIndexer;
         ColumnType = source.ColumnType;
         TableAlias = source.TableAlias;
         DestinationKind = source.DestinationKind;
@@ -50,18 +58,9 @@ public class AccessObjectKeyNode(KeyAccessToken token) : IdentifierNode(token.Na
     {
         get
         {
-            var indexableType = ColumnType ?? PropertyInfo?.PropertyType;
-            if (indexableType == null)
-                return null;
-
-            var valueType = (
-                from propertyInfo in indexableType.GetProperties()
-                where
-                    propertyInfo.GetIndexParameters() is [{ ParameterType: var parameterType }]
-                    && parameterType == typeof(string)
-                select propertyInfo.PropertyType
-            ).FirstOrDefault();
-            return valueType is null ? null : MakeNullable(valueType);
+            var owner = ColumnType ?? PropertyInfo?.PropertyType;
+            var value = owner is null ? null : _resolveIndexer?.Invoke(owner);
+            return value is null ? null : MakeNullable(value);
         }
     }
 

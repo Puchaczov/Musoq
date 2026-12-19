@@ -205,6 +205,9 @@ public partial class BuildMetadataAndInferTypesVisitor
 
         PushSemanticNode(
             new Parser.AccessMethodFromNode(node.Alias, node.SourceAlias, accessMethodNode, accessMethodNode.ReturnType)
+            {
+                DeclarationScope = _sourceBinding.CurrentScope,
+            }
         );
     }
 }

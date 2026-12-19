@@ -1,140 +1,73 @@
-using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
+using System.Runtime.CompilerServices;
+using Musoq.Parser.Compatibility;
 using Musoq.Parser.Nodes;
+using Musoq.Parser.Nodes.Structure;
 
 namespace Musoq.Parser.Traversal;
 
 internal static class AstChildren
 {
-    private static readonly string[] ExcludedNodeProperties =
-    [
-        nameof(Node.ReturnType),
-        nameof(Node.Id),
-        nameof(Node.Span),
-        nameof(Node.FullSpan),
-        nameof(Node.HasSpan),
-    ];
-
-    public static IReadOnlyList<AstChild> Of(Node node)
+    internal static IReadOnlyList<AstChild> Of(Node node)
     {
         ArgumentNullException.ThrowIfNull(node);
-
         var children = new List<AstChild>();
-        var visited = new HashSet<object>(ReferenceEqualityComparer.Instance);
-        AddObjectChildren(children, string.Empty, node, visited, inspectNodeProperties: true);
+        Describe(node, new PathCollector(children));
         return children;
     }
 
-    public static IReadOnlyList<string> GetTraversalMemberNames(Type nodeType)
+    internal static void Walk(Node node, AstWalker walker) => Describe(node, new WalkerSink(walker));
+
+    private static void Describe<TSink>(Node node, TSink sink)
+        where TSink : struct, IChildSink<TSink>
     {
-        ArgumentNullException.ThrowIfNull(nodeType);
-
-        if (!typeof(Node).IsAssignableFrom(nodeType))
-            throw new ArgumentException(
-                "Traversal metadata can only be requested for parser node types.",
-                nameof(nodeType)
-            );
-
-        return GetProperties(nodeType)
-            .Where(property => CanContainNode(property.PropertyType))
-            .Select(static property => property.Name)
-            .ToArray();
+        if (
+            RuntimeFeature.IsDynamicCodeSupported
+            && SupportsExternalMembers
+            && node.GetType().Assembly != typeof(Node).Assembly
+        )
+        {
+#pragma warning disable IL2026 // Roslyn cannot see the embedded linker substitution. ILLink still verifies reachability.
+            new ExternalNodeMembers<TSink>(sink).Describe(node);
+#pragma warning restore IL2026
+        }
+        new NodeStructure<TSink>(sink).Describe(node);
     }
 
-    private static void AddObjectChildren(
-        List<AstChild> children,
-        string path,
-        object? value,
-        HashSet<object> visited,
-        bool inspectNodeProperties
-    )
-    {
-        if (value == null)
-            return;
+    // ILLink.Substitutions.xml disables discovery for trimmed consumers, including managed ones.
+    private static bool SupportsExternalMembers => true;
 
-        if (value is Node node && !inspectNodeProperties)
+    private readonly struct WalkerSink(AstWalker walker) : IChildSink<WalkerSink>
+    {
+        public void Add(Node? child, string member) => walker.Walk(child);
+
+        public void AddRange(IReadOnlyList<Node?>? children, string member)
         {
-            children.Add(new AstChild(path, node));
-            return;
+            if (children is null)
+                return;
+            for (var index = 0; index < children.Count; index++)
+                walker.Walk(children[index]);
         }
 
-        if (value is string or Type)
-            return;
+        public WalkerSink At(string member, int index) => this;
+    }
 
-        if (value is IEnumerable enumerable)
+    private readonly struct PathCollector(List<AstChild> children, string? prefix = null) : IChildSink<PathCollector>
+    {
+        public void Add(Node? child, string member)
         {
-            var index = 0;
-            foreach (var item in enumerable)
-            {
-                AddObjectChildren(children, $"{path}[{index}]", item, visited, inspectNodeProperties: false);
-                index++;
-            }
-
-            return;
+            if (child is not null)
+                children.Add(new AstChild(prefix is null ? member : prefix + member, child));
         }
 
-        var type = value.GetType();
-        var shouldInspect = value is Node && inspectNodeProperties || ShouldInspectContainer(type);
-        if (!shouldInspect || !visited.Add(value))
-            return;
-
-        foreach (var property in GetProperties(type))
+        public void AddRange(IReadOnlyList<Node?>? items, string member)
         {
-            var childPath = string.IsNullOrEmpty(path) ? property.Name : $"{path}.{property.Name}";
-            AddObjectChildren(children, childPath, property.GetValue(value), visited, inspectNodeProperties: false);
+            if (items is null)
+                return;
+            for (var index = 0; index < items.Count; index++)
+                Add(items[index], $"{member}[{index}]");
         }
 
-        foreach (var field in GetFields(type))
-        {
-            var childPath = string.IsNullOrEmpty(path) ? field.Name : $"{path}.{field.Name}";
-            AddObjectChildren(children, childPath, field.GetValue(value), visited, inspectNodeProperties: false);
-        }
-    }
-
-    private static PropertyInfo[] GetProperties(Type type)
-    {
-        return type.GetProperties(BindingFlags.Instance | BindingFlags.Public)
-            .Where(static property => property.GetIndexParameters().Length == 0)
-            .Where(static property => !ExcludedNodeProperties.Contains(property.Name, StringComparer.Ordinal))
-            .OrderBy(static property => property.DeclaringType == typeof(Node) ? 0 : 1)
-            .ThenBy(static property => property.MetadataToken)
-            .ToArray();
-    }
-
-    private static FieldInfo[] GetFields(Type type)
-    {
-        return type.GetFields(BindingFlags.Instance | BindingFlags.Public)
-            .OrderBy(static field => field.MetadataToken)
-            .ToArray();
-    }
-
-    private static bool CanContainNode(Type type)
-    {
-        if (typeof(Node).IsAssignableFrom(type))
-            return true;
-
-        if (type == typeof(string) || type == typeof(Type))
-            return false;
-
-        if (type != typeof(string) && typeof(IEnumerable).IsAssignableFrom(type))
-            return true;
-
-        return ShouldInspectContainer(type);
-    }
-
-    private static bool ShouldInspectContainer(Type type)
-    {
-        return IsValueTuple(type)
-            || (
-                type.Namespace?.StartsWith("Musoq.Parser.Nodes", StringComparison.Ordinal) == true
-                && !typeof(Node).IsAssignableFrom(type)
-            );
-    }
-
-    private static bool IsValueTuple(Type type)
-    {
-        return type.FullName?.StartsWith("System.ValueTuple", StringComparison.Ordinal) == true;
+        public PathCollector At(string member, int index) => new(children, $"{prefix}{member}[{index}].");
     }
 }

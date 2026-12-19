@@ -19,8 +19,7 @@ public abstract class AstWalker
         if (!Enter(node))
             return;
 
-        foreach (var child in AstChildren.Of(node))
-            Walk(child.Node);
+        AstChildren.Walk(node, this);
 
         Leave(node);
     }

@@ -179,28 +179,14 @@ public partial class CloneQueryVisitor
     {
         ArgumentNullException.ThrowIfNull(node);
         var interpretCall = Nodes.Pop();
-        Nodes.Push(
-            new Parser.InterpretFromNode(
-                node.Alias,
-                interpretCall,
-                node.ApplyType,
-                node.ReturnType ?? typeof(object)
-            ).CopySpansFrom(node)
-        );
+        Nodes.Push(Parser.InterpretFromNode.Copy(node, interpretCall));
     }
 
     public override void Visit(AccessMethodFromNode node)
     {
         ArgumentNullException.ThrowIfNull(node);
         var accessMethod = (AccessMethodNode)Nodes.Pop();
-        Nodes.Push(
-            new Parser.AccessMethodFromNode(
-                node.Alias,
-                node.SourceAlias,
-                accessMethod,
-                node.ReturnType ?? typeof(object)
-            )
-        );
+        Nodes.Push(Parser.AccessMethodFromNode.Copy(node, accessMethod));
     }
 
     public override void Visit(PropertyFromNode node)

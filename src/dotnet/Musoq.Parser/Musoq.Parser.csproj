@@ -9,6 +9,7 @@
         <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="All" />
     </ItemGroup>
     <ItemGroup>
+        <EmbeddedResource Include="ILLink.Substitutions.xml" LogicalName="ILLink.Substitutions.xml" />
         <InternalsVisibleTo Include="Musoq.Parser.Tests" />
     </ItemGroup>
     <ItemGroup>

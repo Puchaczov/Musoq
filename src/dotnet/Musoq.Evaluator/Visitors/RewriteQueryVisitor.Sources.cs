@@ -136,23 +136,14 @@ public sealed partial class RewriteQueryVisitor
     public void Visit(AccessMethodFromNode node)
     {
         ArgumentNullException.ThrowIfNull(node);
-        Nodes.Push(
-            new AccessMethodFromNode(node.Alias, node.SourceAlias, node.AccessMethod, node.ReturnType ?? typeof(object))
-        );
+        Nodes.Push(Parser.AccessMethodFromNode.Copy(node, node.AccessMethod));
     }
 
     public void Visit(InterpretFromNode node)
     {
         ArgumentNullException.ThrowIfNull(node);
         var interpretCall = Nodes.Pop();
-        Nodes.Push(
-            new InterpretFromNode(
-                node.Alias,
-                interpretCall,
-                node.ApplyType,
-                node.ReturnType ?? typeof(object)
-            ).CopySpansFrom(node)
-        );
+        Nodes.Push(Parser.InterpretFromNode.Copy(node, interpretCall));
     }
 
     public void Visit(SchemaMethodFromNode node) { }

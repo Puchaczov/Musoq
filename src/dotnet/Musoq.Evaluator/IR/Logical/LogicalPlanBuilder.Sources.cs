@@ -160,7 +160,7 @@ public sealed partial class LogicalPlanBuilder
     public void Visit(InterpretFromNode node)
     {
         ArgumentNullException.ThrowIfNull(node);
-        var schema = BuildOutputSchema(node.Alias);
+        var schema = BuildApplyOutputSchema(node);
         _nodeStack.Push(CreateInterpretSource(node, schema));
     }
 
@@ -169,7 +169,7 @@ public sealed partial class LogicalPlanBuilder
     public void Visit(AccessMethodFromNode node)
     {
         ArgumentNullException.ThrowIfNull(node);
-        var schema = BuildOutputSchema(node.Alias);
+        var schema = BuildApplyOutputSchema(node);
         var resultType = node.ReturnType ?? typeof(object);
         var methodCallExpression = _converter.Convert(node.AccessMethod);
         _nodeStack.Push(
@@ -187,7 +187,7 @@ public sealed partial class LogicalPlanBuilder
     public void Visit(PropertyFromNode node)
     {
         ArgumentNullException.ThrowIfNull(node);
-        var schema = BuildPropertyOutputSchema(node);
+        var schema = BuildApplyOutputSchema(node);
         var columnIndex = ResolvePropertyColumnIndex(node);
         var resultType = node.ReturnType ?? typeof(object);
         _nodeStack.Push(

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Musoq.Evaluator.IR.Bindings;
+using Musoq.Parser.Nodes;
 using Musoq.Parser.Nodes.From;
 using Musoq.Schema;
 
@@ -9,7 +10,7 @@ public sealed partial class LogicalPlanBuilder
 {
     private int ResolvePropertyColumnIndex(PropertyFromNode node)
     {
-        var sourceColumns = ResolvePropertyColumns(node, node.SourceAlias);
+        var sourceColumns = ResolveSourceColumns(node, node.SourceAlias);
         if (sourceColumns == null)
             return -1;
 
@@ -40,16 +41,16 @@ public sealed partial class LogicalPlanBuilder
         return OutputSchema.Empty;
     }
 
-    private OutputSchema BuildPropertyOutputSchema(PropertyFromNode node)
+    private OutputSchema BuildApplyOutputSchema(FromNode node)
     {
-        var columns = ResolvePropertyColumns(node, node.Alias);
+        var columns = ResolveSourceColumns(node, node.Alias);
         return columns == null ? OutputSchema.Empty : CreateOutputSchema(columns);
     }
 
-    private IReadOnlyList<ISchemaColumn>? ResolvePropertyColumns(PropertyFromNode node, string alias)
+    private IReadOnlyList<ISchemaColumn>? ResolveSourceColumns(FromNode node, string alias)
     {
         if (
-            node is Parser.PropertyFromNode { DeclarationScope: { } scope }
+            node is Parser.IScopedSource { DeclarationScope: { } scope }
             && scope.ScopeSymbolTable.TryGetSymbol(alias, out Musoq.Evaluator.Utils.Symbols.TableSymbol? symbol)
             && symbol != null
             && symbol.ContainsAlias(alias)

@@ -49,14 +49,14 @@ public partial class SchemaParser
 
     private void ValidateBinarySwitchSelectors(IReadOnlyList<SchemaFieldNode> fields, bool hasExtends)
     {
-        var precedingTypes = new Dictionary<string, Type?>(StringComparer.Ordinal);
+        var precedingFields = new Dictionary<string, SchemaFieldNode>(StringComparer.Ordinal);
 
         foreach (var field in fields)
         {
             if (
                 field is FieldDefinitionNode { TypeAnnotation: BinarySwitchTypeNode switchType }
                 && !hasExtends
-                && !precedingTypes.ContainsKey(switchType.SelectorRoot)
+                && !precedingFields.ContainsKey(switchType.SelectorRoot)
                 && !(
                     switchType.SelectorExpression is not IdentifierNode
                     && switchType.SelectorRoot.Equals("parent", StringComparison.OrdinalIgnoreCase)
@@ -72,19 +72,24 @@ public partial class SchemaParser
             if (
                 field is FieldDefinitionNode { TypeAnnotation: BinarySwitchTypeNode localSwitch }
                 && localSwitch.SelectorExpression is IdentifierNode
-                && precedingTypes.TryGetValue(localSwitch.Selector, out var selectorType)
-                && selectorType is not null
+                && precedingFields.TryGetValue(localSwitch.Selector, out var selector)
             )
-                ValidateSwitchCaseLabels(localSwitch, selectorType);
+                ValidateSwitchCaseLabels(localSwitch, selector);
 
-            // A computed reference receives its type during schema binding.
-            precedingTypes[field.Name] =
-                field is ComputedFieldNode && field.ReturnType == typeof(object) ? null : field.ReturnType;
+            precedingFields[field.Name] = field;
         }
     }
 
-    private void ValidateSwitchCaseLabels(BinarySwitchTypeNode switchType, Type? selectorType)
+    private void ValidateSwitchCaseLabels(BinarySwitchTypeNode switchType, SchemaFieldNode selector)
     {
+        // Arrays and repetitions cannot match scalar labels. No CLR array needs to be constructed.
+        var selectorType = selector is FieldDefinitionNode { TypeAnnotation: ArrayTypeNode or RepeatUntilTypeNode }
+            ? typeof(Array)
+            : selector.ReturnType;
+        // A computed reference receives its type during schema binding.
+        if (selectorType is null || selector is ComputedFieldNode && selectorType == typeof(object))
+            return;
+
         foreach (var switchCase in switchType.Cases)
             if (
                 !switchCase.IsDefault
