@@ -17,9 +17,9 @@ internal interface IFixtureProjection<TResult>
         where TVisitor : IColumnValueVisitor;
 }
 
-internal readonly struct IdAndName(bool sparse) : IFixtureProjection<ProjectionOutput>
+internal readonly struct IdAndName(int selectivity) : IFixtureProjection<ProjectionOutput>
 {
-    public bool Includes(FixtureRow row) => !sparse || row.Id % 100 < 1;
+    public bool Includes(FixtureRow row) => selectivity == 100 || row.Id % 100 < selectivity;
 
     public ProjectionOutput Project(FixtureRow row) => new(row.Id, row.Name);
 

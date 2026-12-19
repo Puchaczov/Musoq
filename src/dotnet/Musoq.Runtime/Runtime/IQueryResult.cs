@@ -26,6 +26,10 @@ public interface IRowRunnable : IQueryRunnable
 
     IEnumerable<IReadOnlyRow> Stream(QueryRunContext context);
 
+    /// <summary>Returns false without reading when the plan has no direct value entry point.</summary>
+    bool TryConsume<TConsumer>(QueryRunContext context, ref TConsumer consumer)
+        where TConsumer : struct, IQueryValueConsumer => false;
+
     IQueryResult<Tables.Row>? Describe(QueryRunContext context) => null;
 }
 

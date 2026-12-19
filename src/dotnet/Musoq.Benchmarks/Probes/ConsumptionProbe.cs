@@ -6,14 +6,10 @@ using Musoq.Schema;
 
 namespace Musoq.Benchmarks;
 
-internal interface IRowConsumer : IColumnValueVisitor
-{
-    bool EndRow();
-}
-
 internal enum ConsumptionPath
 {
     Dynamic,
+    Generated,
     Forwarded,
     Allocated,
     Fused,
@@ -28,11 +24,22 @@ internal abstract class ConsumptionProbe : IDisposable
         var scenario = ScenarioCatalog.Get(id is "Q01" or "Wide" ? "BQ_Project" : id);
         return id switch
         {
-            "BQ_Project" or "BQ_Filter1" => new ConsumptionProbe<IdAndName, ProjectionOutput>(
+            "BQ_Project" or "BQ_Filter0" or "BQ_Filter1" or "BQ_Filter50" or "BQ_Filter100" => new ConsumptionProbe<
+                IdAndName,
+                ProjectionOutput
+            >(
                 scenario,
                 scenario.Sql,
                 size,
-                new IdAndName(id == "BQ_Filter1")
+                new IdAndName(
+                    id switch
+                    {
+                        "BQ_Filter0" => 0,
+                        "BQ_Filter1" => 1,
+                        "BQ_Filter50" => 50,
+                        _ => 100,
+                    }
+                )
             ),
             "Q01" => new ConsumptionProbe<PopulationProjection, PopulationOutput>(
                 scenario,
@@ -46,7 +53,7 @@ internal abstract class ConsumptionProbe : IDisposable
     }
 
     internal abstract void Consume<TConsumer>(ConsumptionPath path, ref TConsumer consumer, CancellationToken token)
-        where TConsumer : struct, IRowConsumer;
+        where TConsumer : struct, IQueryValueConsumer;
 
     internal abstract (int Rows, long Hash) ReadTyped(int limit);
 
@@ -70,7 +77,7 @@ internal sealed class ConsumptionProbe<TProjection, TResult> : ConsumptionProbe
         var settings = ExecutionSettings.Create(scenario, size);
         var log = BenchmarkLogger.Instance;
         _typed = InstanceCreator.CompileForTypedExecution<TResult>(sql, "typed", provider, log, settings);
-        _dynamic = InstanceCreator.CompileForExecution(sql, "dynamic", provider, log, settings);
+        _dynamic = InstanceCreator.CompileForExecution(sql, "dynamic", provider, log, settings.WithDirectConsumption());
     }
 
     internal override (int Rows, long Hash) ReadTyped(int limit)
@@ -91,6 +98,9 @@ internal sealed class ConsumptionProbe<TProjection, TResult> : ConsumptionProbe
         token.ThrowIfCancellationRequested();
         switch (path)
         {
+            case ConsumptionPath.Generated:
+                _dynamic.Consume(ref consumer, token);
+                return;
             case ConsumptionPath.Dynamic:
                 foreach (var row in _dynamic.Run(token))
                 {
@@ -120,7 +130,7 @@ internal sealed class ConsumptionProbe<TProjection, TResult> : ConsumptionProbe
 
     // Matched hand-written loops isolate row allocation. They bypass SQL execution.
     private void ReadFixture<TConsumer>(ConsumptionPath path, ref TConsumer consumer, CancellationToken token)
-        where TConsumer : struct, IRowConsumer
+        where TConsumer : struct, IQueryValueConsumer
     {
         foreach (var input in _input)
         {

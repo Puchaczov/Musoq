@@ -251,19 +251,21 @@ difference to the reader.
 
 ### Measure direct value consumption
 
-Use `--case BQ_Project`, `Q01`, `BQ_Filter1` or `Wide` with these additional
+Use `--case BQ_Project`, `Q01`, `BQ_Filter0`, `BQ_Filter1`, `BQ_Filter50`,
+`BQ_Filter100` or `Wide` with these additional
 modes. Keep the case, size, limit and consumer fixed when comparing paths.
 
 | Mode | Work measured |
 | --- | --- |
 | `dynamic` | Compiled dynamic query and column visits on each retainable result row |
 | `direct` | Compiled typed query and a hash of the typed fields |
+| `generated` | Compiled query visiting projected values directly through `IQueryValueConsumer` |
 | `forwarded` | Compiled typed query passing fields to a struct consumer with an end-of-row callback |
 | `allocated` | Hand-written fixture loop with an object allocated per match through a non-inlined call |
 | `fused` | Same fixture loop passing fields directly to the consumer |
 
 The last two paths bypass query execution. Their difference estimates the cost
-of the object and allocation call in the fixture loop. Use the first three to
+of the object and allocation call in the fixture loop. Use the first four to
 assess what the existing query APIs deliver. All paths support the ordered
 `hash` consumer. All except `direct` also accept `--consumer json`. This writes
 an array of arrays with a new UTF-8 writer into a reusable buffer per sample.

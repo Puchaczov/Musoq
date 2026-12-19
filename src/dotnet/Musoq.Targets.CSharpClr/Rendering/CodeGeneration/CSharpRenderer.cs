@@ -108,13 +108,12 @@ public sealed partial class CSharpRenderer
             && hasStreamRenderPlan
             && _context.InstrumentationMode == QueryInstrumentationMode.Disabled
         )
-            AddAsyncProjection(
-                plan,
-                executionRenderer,
-                queryIdentifier,
-                precomputedRenderPlan.FinalSinkPlans.DynamicDirectProjection,
-                null
-            );
+        {
+            var sink = precomputedRenderPlan.FinalSinkPlans.DynamicDirectProjection;
+            AddAsyncProjection(plan, executionRenderer, queryIdentifier, sink, null);
+            if (_context.EmitValueConsumer && sink.CanConsumeValues)
+                AddValueProjection(plan, executionRenderer, queryIdentifier, sink);
+        }
         if (_context.ResultMode == QueryResultMode.Rows && !_context.IsDescription)
             return RenderStreamExecutionQueryMethod(
                 plan,

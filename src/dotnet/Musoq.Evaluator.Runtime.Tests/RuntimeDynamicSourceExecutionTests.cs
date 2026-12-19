@@ -71,6 +71,36 @@ namespace Musoq.Evaluator.Tests
         }
 
         [TestMethod]
+        public void ValueConsumerReadsDynamicMembersOnce()
+        {
+            var row = CreateRow("observed", 2, true, 8.5, "payload", branch: null);
+            using var query = InstanceCreator.CompileForExecution(
+                "select label, metric from #runtime.events() where 2 = runtimekey",
+                Guid.NewGuid().ToString(),
+                new RuntimeDynamicSchemaProvider([row]),
+                _loggerResolver,
+                new CompilationOptions(
+                    ParallelizationMode.None,
+                    usePrimitiveTypeValidation: false
+                ).WithDirectConsumption()
+            );
+            var sink = new DynamicValues();
+            query.Consume(ref sink);
+            CollectionAssert.AreEqual(new object[] { "observed", 8.5 }, sink.Values);
+            Assert.AreEqual(1, row.GetAccessCount("RuntimeKey"));
+            Assert.AreEqual(1, row.GetAccessCount("Metric"));
+        }
+
+        private struct DynamicValues() : global::Musoq.Runtime.IQueryValueConsumer
+        {
+            internal List<object?> Values { get; } = [];
+
+            public void Visit<T>(int columnIndex, in T value) => Values.Add(value);
+
+            public bool EndRow() => true;
+        }
+
+        [TestMethod]
         public void RuntimeMembers_FilterAndProject_WithCanonicalNameAndSingleReads()
         {
             var accepted = CreateRow("accepted", 2, true, 8.5, "unused", CreateBranch(3.5, 9));

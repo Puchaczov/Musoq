@@ -11,7 +11,7 @@ internal sealed record ProbeOptions(
     int Workers
 )
 {
-    internal bool IsValueProbe => Mode is "dynamic" or "direct" or "forwarded" or "allocated" or "fused";
+    internal bool IsValueProbe => Mode is "dynamic" or "generated" or "direct" or "forwarded" or "allocated" or "fused";
 
     internal static ProbeOptions Parse(string[] args)
     {

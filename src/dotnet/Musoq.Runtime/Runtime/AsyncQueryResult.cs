@@ -50,44 +50,80 @@ internal sealed class AsyncQueryResult<T>(
     {
         private CancellationTokenSource? _cancellation;
         private IAsyncEnumerator<T>? _inner;
+
+        // Without caller tokens, only teardown can cancel the private source.
+        private readonly bool _canCancelRead = invocation.CanBeCanceled || enumeration.CanBeCanceled;
         private bool _acquired;
         private bool _finished;
         public T Current { get; private set; } = default!;
 
-        public async ValueTask<bool> MoveNextAsync()
+        public ValueTask<bool> MoveNextAsync()
         {
             if (_finished)
-                return false;
+                return ValueTask.FromResult(false);
             try
             {
-                if (_inner == null)
+                var reader = _inner ?? Open();
+                if (_canCancelRead)
+                    _cancellation!.Token.ThrowIfCancellationRequested();
+
+                // A chunk can supply many rows without another asynchronous read.
+                // Consume each ValueTask once, including source-backed completions.
+                var next = reader.MoveNextAsync();
+                if (!next.IsCompletedSuccessfully)
+                    return AwaitMoveAsync(next);
+                if (next.Result)
                 {
-                    invocation.ThrowIfCancellationRequested();
-                    enumeration.ThrowIfCancellationRequested();
-                    acquire?.Invoke();
-                    _acquired = true;
-                    _cancellation = CancellationTokenSource.CreateLinkedTokenSource(invocation, enumeration);
-                    _inner = factory(_cancellation.Token);
+                    if (_canCancelRead)
+                        _cancellation!.Token.ThrowIfCancellationRequested();
+                    Current = reader.Current;
+                    return ValueTask.FromResult(true);
                 }
-                _cancellation!.Token.ThrowIfCancellationRequested();
-                if (await _inner.MoveNextAsync().ConfigureAwait(false))
+            }
+            catch (Exception error)
+            {
+                return FinishReadAsync(error);
+            }
+            return FinishReadAsync(null);
+        }
+
+        private IAsyncEnumerator<T> Open()
+        {
+            invocation.ThrowIfCancellationRequested();
+            enumeration.ThrowIfCancellationRequested();
+            acquire?.Invoke();
+            _acquired = true;
+            _cancellation = CancellationTokenSource.CreateLinkedTokenSource(invocation, enumeration);
+            return _inner = factory(_cancellation.Token);
+        }
+
+        private async ValueTask<bool> AwaitMoveAsync(ValueTask<bool> next)
+        {
+            try
+            {
+                if (await next.ConfigureAwait(false))
                 {
-                    _cancellation.Token.ThrowIfCancellationRequested();
-                    Current = _inner.Current;
+                    _cancellation!.Token.ThrowIfCancellationRequested();
+                    Current = _inner!.Current;
                     return true;
                 }
             }
             catch (Exception error)
             {
-                await FinishAsync(true, error).ConfigureAwait(false);
-                if (!_acquired && error is ObjectDisposedException)
-                    throw;
-                var converted = ExecutionFailureConverter.Convert("AsyncRowEnumeration", error);
-                if (ReferenceEquals(converted, error))
-                    throw;
-                throw converted;
+                return await FinishReadAsync(error).ConfigureAwait(false);
             }
-            await FinishAsync(false, null).ConfigureAwait(false);
+            return await FinishReadAsync(null).ConfigureAwait(false);
+        }
+
+        private async ValueTask<bool> FinishReadAsync(Exception? error)
+        {
+            await FinishAsync(error is not null, error).ConfigureAwait(false);
+            if (error is not null)
+                ExceptionDispatchInfo.Throw(
+                    !_acquired && error is ObjectDisposedException
+                        ? error
+                        : ExecutionFailureConverter.Convert("AsyncRowEnumeration", error)
+                );
             return false;
         }
 

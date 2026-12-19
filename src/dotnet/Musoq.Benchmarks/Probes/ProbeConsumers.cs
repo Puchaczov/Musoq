@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Musoq.Runtime;
 using Musoq.Runtime.Tables;
 using Musoq.Schema;
 
@@ -33,7 +34,7 @@ internal struct ProbeHash : IColumnValueVisitor
     }
 }
 
-internal struct HashConsumer(int limit) : IRowConsumer
+internal struct HashConsumer(int limit) : IQueryValueConsumer
 {
     private ProbeHash _hash;
     internal int Count { get; private set; }
@@ -44,7 +45,7 @@ internal struct HashConsumer(int limit) : IRowConsumer
     public bool EndRow() => ++Count < limit;
 }
 
-internal struct JsonConsumer(Utf8JsonWriter writer, int limit) : IRowConsumer
+internal struct JsonConsumer(Utf8JsonWriter writer, int limit) : IQueryValueConsumer
 {
     internal int Count { get; private set; }
 

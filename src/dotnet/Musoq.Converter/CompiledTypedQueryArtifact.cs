@@ -10,7 +10,7 @@ namespace Musoq.Converter;
 
 public sealed class CompiledTypedQueryArtifact : ICompiledTypedQueryArtifact
 {
-    public const int CurrentArtifactVersion = 9;
+    public const int CurrentArtifactVersion = 10;
 
     private static readonly string CurrentEngineVersion = GetAssemblyVersion(typeof(InstanceCreator));
     private static readonly string CurrentRuntimeVersion = GetAssemblyVersion(typeof(CompiledTypedQuery<>));

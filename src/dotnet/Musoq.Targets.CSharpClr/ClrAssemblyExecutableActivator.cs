@@ -548,6 +548,9 @@ internal sealed class ClrAssemblyExecutableActivator : IClrExecutableQueryActiva
 
         public IEnumerable<IReadOnlyRow> Stream(QueryRunContext context) => Inner.Stream(context);
 
+        public bool TryConsume<TConsumer>(QueryRunContext context, ref TConsumer consumer)
+            where TConsumer : struct, IQueryValueConsumer => Inner.TryConsume(context, ref consumer);
+
         public IAsyncEnumerable<IReadOnlyRow>? StreamAsync(QueryRunContext context) =>
             (Inner as IAsyncStreamRunnable<IReadOnlyRow>)?.StreamAsync(context);
 

@@ -12,14 +12,24 @@ public sealed partial class ExecutionCSharpRenderer
         Func<ExecutionAppendRow, ExpressionSyntax> createOutput,
         ExecutionRenderContext context,
         bool asynchronous = false
+    ) =>
+        RenderSerialProjectionStatements(
+            loop,
+            sourceRows,
+            row => SyntaxFactory.YieldStatement(SyntaxKind.YieldReturnStatement, createOutput(row)),
+            context,
+            asynchronous
+        );
+
+    internal StatementSyntax RenderSerialProjectionStatements(
+        TypedProjectionLoop loop,
+        ExpressionSyntax sourceRows,
+        Func<ExecutionAppendRow, StatementSyntax> append,
+        ExecutionRenderContext context,
+        bool asynchronous = false
     )
     {
-        var statements = RenderProjectionBody(
-                loop.Body,
-                row => SyntaxFactory.YieldStatement(SyntaxKind.YieldReturnStatement, createOutput(row)),
-                context
-            )
-            .ToList();
+        var statements = RenderProjectionBody(loop.Body, append, context).ToList();
         if (loop.Windows is { } windows)
             statements.InsertRange(0, AdvanceWindowState(windows, context));
         if (!ExecutionRowStreams.IsChunked(loop.SourceRows))

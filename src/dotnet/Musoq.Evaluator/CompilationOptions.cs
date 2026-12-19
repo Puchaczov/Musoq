@@ -174,6 +174,12 @@ public partial class CompilationOptions(
         return Clone(recursiveCteLimits: limits);
     }
 
+    /// <summary>Emit an additional value consumer entry point for eligible serial projections.</summary>
+    public bool EnableDirectConsumption { get; private init; }
+
+    /// <summary>Request generated value callbacks for synchronous result consumption.</summary>
+    public CompilationOptions WithDirectConsumption(bool enabled = true) => Clone(directConsumption: enabled);
+
     private CompilationOptions Clone(
         QueryInstrumentationMode? instrumentationMode = null,
         bool? loopInvariantCodeMotion = null,
@@ -181,7 +187,8 @@ public partial class CompilationOptions(
         RecursiveCteExecutionLimits? recursiveCteLimits = null,
         TimeSpan? regexMatchTimeout = null,
         InterpretationExecutionLimits? interpretationLimits = null,
-        bool? queryIntentHints = null
+        bool? queryIntentHints = null,
+        bool? directConsumption = null
     )
     {
         return new CompilationOptions(
@@ -204,6 +211,7 @@ public partial class CompilationOptions(
             RegexMatchTimeout = regexMatchTimeout ?? RegexMatchTimeout,
             InterpretationLimits = interpretationLimits ?? InterpretationLimits,
             EnableQueryIntentHints = queryIntentHints ?? EnableQueryIntentHints,
+            EnableDirectConsumption = directConsumption ?? EnableDirectConsumption,
         };
     }
 }

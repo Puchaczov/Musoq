@@ -24,6 +24,23 @@
 | Execution profiling types such as `QueryProfileRecorder` | `Musoq.Evaluator.Diagnostics` | `Musoq.Runtime.Diagnostics` |
 | Roslyn reference services such as `MetadataReferenceCache` | `Musoq.Evaluator.Runtime` | `Musoq.Evaluator.CompilerServices` |
 
+## Consume values synchronously
+
+For callers that can process a result one row at a time, implement
+`Musoq.Runtime.IQueryValueConsumer` on a struct and pass it by reference to
+`CompiledQuery.Consume`. The optional `Begin` callback receives columns once,
+including for an empty result. `Visit<T>` receives each value in column order
+with its projected type, including nullable values. Copy anything you need
+after the callback. Return `false` from `EndRow` to stop reading. Consumer
+exceptions propagate to the caller. Supply a cancellation token to interrupt
+an active read.
+
+Use `CompilationOptions.WithDirectConsumption()` to generate an additional
+entry point for eligible single-source serial projections. This increases
+generated code size. Other plans and queries compiled without the option
+deliver callbacks through the row stream. Continue using `Run` to retain
+individual rows or `RunAsync` for asynchronous providers.
+
 ## Replace table results
 
 Remove dependencies on `Table`, `Musoq.Schema.IReadOnlyTable`, `ForceTableResultMaterialization` and
@@ -270,9 +287,9 @@ access. An end before the start still represents an empty frame.
 ## Rebuild stored queries
 
 Keep the original SQL, schema inputs, options and typed output contracts. Invalidate
-old caches and regenerate ordinary artifacts in format 11 and typed artifacts in version 9.
+old caches and regenerate ordinary artifacts in format 12 and typed artifacts in version 10.
 This includes queries built with earlier local 18.0.0-alpha.1 binaries.
-Rebuild both sets if you have format 10 or typed version 8 or earlier.
+Rebuild both sets if you have format 11 or typed version 9 or earlier.
 Generated code can call numeric summary helpers and positional window batch factories that older runtimes lack.
 Replace generated assemblies and the execution-only host together. Test one
 ordinary query and one typed query with the deployed runtime before switching

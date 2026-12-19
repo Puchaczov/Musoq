@@ -32,6 +32,8 @@ public sealed class RenderContext
 
     public FinalResultSinkKind FinalResultSinkKind { get; }
 
+    internal bool EmitValueConsumer { get; init; }
+
     internal string? AsyncOutputType { get; set; }
 
     internal bool IsDescription { get; set; }

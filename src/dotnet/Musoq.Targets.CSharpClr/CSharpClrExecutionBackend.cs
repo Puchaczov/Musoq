@@ -45,7 +45,10 @@ internal sealed class CSharpClrExecutionBackend : IQueryExecutionBackend
                 OutputType: inputs.OutputType,
                 IsMetadataOnly: IsMetadataOnlyDescription(request.ExecutionPlan)
             )
-        );
+        )
+        {
+            EmitValueConsumer = inputs.CompilationOptions.EnableDirectConsumption,
+        };
 
         var renderer = new CSharpRenderer(renderContext, inputs.ExecutionBindings);
         const string queryIdentifier = "compiled";

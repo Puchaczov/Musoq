@@ -2,6 +2,7 @@ using System.Buffers;
 using System.Text;
 using System.Text.Json;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Musoq.Runtime;
 
 namespace Musoq.Benchmarks.Tests;
 
@@ -11,6 +12,7 @@ public sealed class ConsumptionProbeTests
     private static readonly ConsumptionPath[] Paths =
     [
         ConsumptionPath.Dynamic,
+        ConsumptionPath.Generated,
         ConsumptionPath.Forwarded,
         ConsumptionPath.Allocated,
         ConsumptionPath.Fused,
@@ -18,6 +20,9 @@ public sealed class ConsumptionProbeTests
 
     [TestMethod]
     [DataRow("BQ_Project", 4, """[[0,"item-0"],[1,"item-1"],[2,"item-2"],[3,"item-3"]]""")]
+    [DataRow("BQ_Filter0", 10, "[]")]
+    [DataRow("BQ_Filter50", 2, """[[0,"item-0"],[1,"item-1"]]""")]
+    [DataRow("BQ_Filter100", 2, """[[0,"item-0"],[1,"item-1"]]""")]
     [DataRow("BQ_Filter1", 101, """[[0,"item-0"],[100,"item-0"]]""")]
     [DataRow("Q01", 4, """[["item-0",1],["item-1",2],["item-2",3],["item-3",4]]""")]
     [DataRow(
@@ -30,7 +35,7 @@ public sealed class ConsumptionProbeTests
         using var probe = ConsumptionProbe.Create(id, size);
         var full = probe.ReadTyped(int.MaxValue);
         var first = probe.ReadTyped(1);
-        Assert.AreEqual(1, first.Rows);
+        Assert.AreEqual(Math.Min(1, full.Rows), first.Rows);
         foreach (var path in Paths)
         {
             var partial = new HashConsumer(1);
@@ -73,7 +78,7 @@ public sealed class ConsumptionProbeTests
         }
     }
 
-    private struct InterruptingConsumer(CancellationTokenSource? source) : IRowConsumer
+    private struct InterruptingConsumer(CancellationTokenSource? source) : IQueryValueConsumer
     {
         internal int Count { get; private set; }
 

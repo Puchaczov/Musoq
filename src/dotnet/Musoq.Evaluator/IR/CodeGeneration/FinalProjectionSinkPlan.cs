@@ -39,7 +39,7 @@ internal sealed record FinalProjectionSinkPlan
 
     // Only the direct, single-source projection can suspend between chunks without
     // changing the ordering or state requirements of another operator.
-    public ExecutionBlock? AsyncProjectionBody =>
+    private ExecutionBlock? DirectProjectionBody =>
         IsAccepted
         && SourceScans.Count == 1
         && PostOperations.Count == 0
@@ -48,6 +48,11 @@ internal sealed record FinalProjectionSinkPlan
         && ExecutionRowStreams.IsChunked(loop.SourceRows)
             ? loop.Body
             : null;
+
+    public ExecutionBlock? AsyncProjectionBody => DirectProjectionBody;
+
+    public bool CanConsumeValues =>
+        DirectProjectionBody is not null && ProjectionLoop is { CanUseParallel: false, Windows: null };
 
     public ExecutionVariable? AppendTarget { get; }
 

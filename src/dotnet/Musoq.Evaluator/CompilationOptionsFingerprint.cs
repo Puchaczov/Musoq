@@ -39,6 +39,8 @@ public static class CompilationOptionsFingerprint
             options.InterpretationLimits.MaxRepeatIterations
         );
 
+        if (options.EnableDirectConsumption)
+            Append(builder, nameof(options.EnableDirectConsumption), true);
         var bytes = Encoding.UTF8.GetBytes(builder.ToString());
         return $"{FormatVersion}:{Convert.ToHexString(SHA256.HashData(bytes))}";
     }
