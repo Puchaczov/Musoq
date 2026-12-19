@@ -9,6 +9,7 @@
     <ItemGroup>
         <PackageReference Include="BenchmarkDotNet" />
         <InternalsVisibleTo Include="Musoq.Benchmarks.Tests" />
+        <InternalsVisibleTo Include="StreamingProbe" />
     </ItemGroup>
 
     <ItemGroup>

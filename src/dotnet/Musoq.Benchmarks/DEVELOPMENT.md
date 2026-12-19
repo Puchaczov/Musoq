@@ -182,3 +182,56 @@ and checks row count. The samples can miss transient peaks and include unrelated
 managed activity. Repeat noisy results with matched warmups. Use the benchmark
 runner for comparable full-consumption controls and keep probe results outside
 the benchmark history.
+
+### Isolate a streaming consumer
+
+Run the probe once per consumer in its own Release process. The focused mode checks
+the row count and checksum across all samples. It reports elapsed nanoseconds for
+opening, reading and disposing together, along with allocation and GC counts.
+Compilation and input generation happen before timing.
+
+```powershell
+dotnet build scripts/benchmarks/StreamingProbe -c Release --nologo -v q
+$probe = 'scripts/benchmarks/StreamingProbe/bin/Release/net10.0/StreamingProbe.dll'
+dotnet $probe --case BQ_Project --mode typed --consumer sum --limits all
+dotnet $probe --case Q01 --mode collected --consumer hash --sizes 4095,4096,4097,65536,65537,100000 --limits all
+dotnet $probe --case Parallel --workers 2 --limits 1,10,100,128,129,all
+```
+
+Choose a basic two-column projection, `BQ_ProjectSmallChunks`, `Q01` or `Parallel`.
+Query modes are `stream` (default), `typed` and `collected`. The latter builds the whole
+snapshot before the requested read. Use `--consumer hash` (default) to visit all
+columns in order, `sum` to add IDs or `count` to observe each row. Q01 has no ID
+and supports stream or collected with hash or count. The default size is 100,000
+and the default limits are shown in the parallel example. Set `--warmup-ms`
+(default 1500) and `--samples` (default 55) identically on both revisions.
+
+Use `--case BQ_Project` with `--mode raw` and `--mode reader` in separate
+processes to measure the same iterator over precomputed value-type rows.
+The reader mode wraps that iterator in a compiled typed query to include
+lifecycle and dispatch costs. Neither mode performs SQL projection during
+timing. Compare both against `--mode typed` for the actual compiled query.
+Use the same consumer, limits and warmup in all three runs. An ID sum is a
+lighter consumer than the cell hash. Report both before attributing a
+difference to the reader.
+
+### Measure direct value consumption
+
+Use `--case BQ_Project`, `Q01`, `BQ_Filter1` or `Wide` with these additional
+modes. Keep the case, size, limit and consumer fixed when comparing paths.
+
+| Mode | Work measured |
+| --- | --- |
+| `dynamic` | Compiled dynamic query and column visits on each retainable result row |
+| `direct` | Compiled typed query and a hash of the typed fields |
+| `forwarded` | Compiled typed query passing fields to a struct consumer with an end-of-row callback |
+| `allocated` | Hand-written fixture loop with an object allocated per match through a non-inlined call |
+| `fused` | Same fixture loop passing fields directly to the consumer |
+
+The last two paths bypass query execution. Their difference estimates the cost
+of the object and allocation call in the fixture loop. Use the first three to
+assess what the existing query APIs deliver. All paths support the ordered
+`hash` consumer. All except `direct` also accept `--consumer json`. This writes
+an array of arrays with a new UTF-8 writer into a reusable buffer per sample.
+For JSON the checksum field contains the encoded byte length. Check actual
+bytes with `ConsumptionProbeTests` before using timings. No I/O is included.

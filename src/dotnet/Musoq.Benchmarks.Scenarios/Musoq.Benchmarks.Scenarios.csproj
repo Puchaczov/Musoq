@@ -7,6 +7,7 @@
         <Description>Reusable deterministic SQL workloads and typed benchmark fixtures for Musoq hosts.</Description>
     </PropertyGroup>
     <ItemGroup>
+        <InternalsVisibleTo Include="Musoq.Benchmarks" />
         <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="All" />
     </ItemGroup>
     <ItemGroup>

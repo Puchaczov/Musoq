@@ -10,6 +10,42 @@ namespace Musoq.Evaluator.Tests.Runtime;
 public sealed partial class QueryResultDemandTests
 {
     [TestMethod]
+    public void LoadedParallelQueriesReadOnlyTheRequestedPrefix()
+    {
+        const string sql = "select ToUpper(Label) as Label from #schema.rows()";
+        var source = new StoredSource();
+        var provider = Provider(source, SourceExecutionPermissions.ConcurrentRowProcessing);
+        var log = new TestsLoggerResolver();
+        var options = new CompilationOptions(
+            ParallelizationMode.Full,
+            usePrimitiveTypeValidation: false,
+            maxDegreeOfParallelismOverride: 2
+        );
+        var ordinaryArtifact = InstanceCreator
+            .CompileArtifactWithDiagnostics(sql, Guid.NewGuid().ToString(), provider, log, options)
+            .Artifact;
+        Assert.IsNotNull(ordinaryArtifact);
+        var typedArtifact = InstanceCreator.CompileForTypedArtifact<ProjectedLabel>(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            log,
+            options
+        );
+        using var ordinary = InstanceCreator
+            .CreateExecutableFromArtifactWithDiagnostics(sql, ordinaryArtifact, provider, log, options)
+            .CompiledQuery;
+        Assert.IsNotNull(ordinary);
+        var typed = InstanceCreator.LoadTypedArtifact<ProjectedLabel>(typedArtifact, provider, log);
+
+        var labels = ordinary.Run().Take(128).Select(row => row.GetValue<string>(0)).ToArray();
+        Assert.AreEqual(128, source.Reads);
+        var typedLabels = typed.Run().Take(128).Select(row => row.Label).ToArray();
+        Assert.AreEqual(256, source.Reads);
+        CollectionAssert.AreEqual(labels, typedLabels);
+    }
+
+    [TestMethod]
     public async Task LoadedArtifacts_StopAfterFirstMatchAndCanRunAgain()
     {
         var source = new ObservedSource(failAfterFirstChunk: true);

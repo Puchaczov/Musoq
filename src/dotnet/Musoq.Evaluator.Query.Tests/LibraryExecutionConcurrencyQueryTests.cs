@@ -30,7 +30,7 @@ public sealed partial class LibraryExecutionConcurrencyQueryTests : MSTestContex
     )
     {
         var concurrent = sourceAllowed && functionAllowed;
-        using var probe = new ConcurrencyProbe(concurrent, serialPrefix: 1);
+        using var probe = new ConcurrencyProbe(concurrent, serialPrefix: 128);
         var provider = CreateProvider(probe, sourceAllowed);
         var function = functionAllowed ? "PermittedWork" : "SerialWork";
         var query = $"select Position, {function}(Probe, Position) as Value from #schema.first()";

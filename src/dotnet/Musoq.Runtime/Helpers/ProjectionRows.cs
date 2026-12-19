@@ -9,6 +9,7 @@ namespace Musoq.Runtime.Helpers;
 internal static class ProjectionRows
 {
     private const int CancellationCheckMask = 1023;
+    private const int InlineSourceRows = 128;
     private const int TargetRowsPerWorker = 512;
     private const int ChunkParallelMinimumSourceRows = 4_096;
     private const int LargeChunkRows = ChunkParallelMinimumSourceRows / 2;
@@ -143,8 +144,8 @@ internal static class ProjectionRows
         var offset = 0;
         var prefixRows = 0;
         var delivered = false;
-        // Never start workers or advance past the first match until the consumer
-        // resumes. Small chunks stay serial until the source justifies scheduling.
+        // A short read needs no workers. Count inspected inputs, including rejected
+        // ones, but always deliver the first match before any speculative work.
         while (!delivered || prefixRows < ChunkParallelMinimumSourceRows)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -154,6 +155,13 @@ internal static class ProjectionRows
             var chunk = chunkEnumerator.Current ?? Array.Empty<TSource>();
             for (var index = 0; index < chunk.Count; index++)
             {
+                if (delivered && index >= InlineSourceRows - prefixRows && chunk.Count >= LargeChunkRows)
+                {
+                    remainder = chunk;
+                    offset = index;
+                    break;
+                }
+
                 cancellationToken.ThrowIfCancellationRequested();
                 var row = chunk[index];
                 if (!predicate(row))
@@ -164,15 +172,6 @@ internal static class ProjectionRows
                     continue;
                 delivered = true;
                 yield return value;
-                if (chunk.Count >= LargeChunkRows)
-                {
-                    if (index + 1 < chunk.Count)
-                    {
-                        remainder = chunk;
-                        offset = index + 1;
-                    }
-                    break;
-                }
             }
 
             if (delivered && chunk.Count >= LargeChunkRows)

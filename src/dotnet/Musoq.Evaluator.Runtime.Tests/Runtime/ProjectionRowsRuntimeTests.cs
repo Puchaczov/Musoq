@@ -71,7 +71,7 @@ public sealed class ProjectionRowsRuntimeTests : MSTestContextTestBase
                 static _ => true,
                 value =>
                 {
-                    if (value == 1)
+                    if (value == 128)
                     {
                         started.TrySetResult();
                         try
@@ -89,7 +89,11 @@ public sealed class ProjectionRowsRuntimeTests : MSTestContextTestBase
             )
             .GetEnumerator();
 
-        Assert.IsTrue(rows.MoveNext());
+        for (var index = 0; index < 128; index++)
+        {
+            Assert.IsTrue(rows.MoveNext());
+            Assert.AreEqual(index, rows.Current);
+        }
         var next = TestWatchdog.StartWorker(() => Assert.Throws<OperationCanceledException>(() => rows.MoveNext()));
         try
         {
@@ -151,11 +155,11 @@ public sealed class ProjectionRowsRuntimeTests : MSTestContextTestBase
                 chunks,
                 2,
                 static value => value >= 5,
-                value => value == 530 ? throw error : value,
+                value => value == 650 ? throw error : value,
                 TestContext.CancellationToken
             )
             .GetEnumerator();
-        for (var expected = 5; expected < 530; expected++)
+        for (var expected = 5; expected < 650; expected++)
         {
             Assert.IsTrue(rows.MoveNext());
             Assert.AreEqual(expected, rows.Current);
@@ -203,9 +207,11 @@ public sealed class ProjectionRowsRuntimeTests : MSTestContextTestBase
                 cancellation.Token
             )
             .GetEnumerator();
-        Assert.IsTrue(rows.MoveNext());
-        Assert.IsTrue(rows.MoveNext());
-        Assert.AreEqual(1, rows.Current);
+        for (var index = 0; index <= 128; index++)
+        {
+            Assert.IsTrue(rows.MoveNext());
+            Assert.AreEqual(index, rows.Current);
+        }
         Assert.IsTrue(chunks[0].Accessed);
         Assert.IsFalse(chunks.Skip(1).Any(chunk => chunk.Accessed));
         cancellation.Cancel();
@@ -411,7 +417,9 @@ public sealed class ProjectionRowsRuntimeTests : MSTestContextTestBase
 
     [TestMethod]
     [DoNotParallelize]
-    public void ProjectChunkedValuesParallel_ShouldProcessChunksConcurrently()
+    [DataRow(1)]
+    [DataRow(128)]
+    public void ProjectChunkedValuesParallel_ShouldProcessChunksConcurrentlyAfterExamining128Inputs(int stride)
     {
         using var watchdog = new TestWatchdog(TestContext.CancellationToken);
         using var bothWorkersStarted = new CountdownEvent(2);
@@ -421,10 +429,10 @@ public sealed class ProjectionRowsRuntimeTests : MSTestContextTestBase
             .ProjectChunkedValuesParallel(
                 CreateRangeChunks(2_048, 0, 2_048).ToArray(),
                 maxDegreeOfParallelism: 2,
-                static _ => true,
+                value => value % stride == 0,
                 value =>
                 {
-                    if (value is 1 or 513)
+                    if (value is 128 or 640)
                     {
                         Interlocked.Increment(ref startedWorkers);
                         bothWorkersStarted.Signal();
@@ -435,10 +443,10 @@ public sealed class ProjectionRowsRuntimeTests : MSTestContextTestBase
                 },
                 watchdog.Token
             )
-            .Take(2)
+            .Take(128 / stride + 1)
             .ToArray();
 
-        CollectionAssert.AreEqual(new[] { 0, 1 }, projected);
+        CollectionAssert.AreEqual(Enumerable.Range(0, 129).Where(value => value % stride == 0).ToArray(), projected);
         Assert.AreEqual(2, startedWorkers);
     }
 

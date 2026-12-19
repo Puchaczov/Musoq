@@ -8,6 +8,12 @@ using Musoq.Testing;
 
 // Exploratory prefix reads are deliberately separate from full-consumption campaign measurements.
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+if (args.Length != 0 && args[0].StartsWith("--", StringComparison.Ordinal))
+{
+    FocusedProbe.Run(ProbeOptions.Parse(args));
+    return;
+}
+
 var size = args.Length == 0 ? 100_000 : int.Parse(args[0], CultureInfo.InvariantCulture);
 ArgumentOutOfRangeException.ThrowIfNegativeOrZero(size);
 var log = BenchmarkLogger.Instance;
@@ -33,16 +39,7 @@ foreach (
 )
 {
     var scenario = ScenarioCatalog.Get(id is "Q01" or "Parallel" or "OrderedCte" or "PagedCte" ? "BQ_Project" : id);
-    var sql = id switch
-    {
-        "Q01" => "select r.Name, r.Amount as Population from bench.rows() r where r.Amount > 0",
-        "Parallel" => "select r.Id as Id, ToUpper(r.Name) as Name from bench.rows() r",
-        "OrderedCte" =>
-            "with sorted as (select r.Id as Id from bench.rows() r order by r.Id desc) select sorted.Id from sorted",
-        "PagedCte" =>
-            "with page as (select r.Id as Id from bench.rows() r order by r.Id desc take 10) select page.Id from page",
-        _ => scenario.Sql,
-    };
+    var sql = ProbeQuery.Sql(id, scenario);
     var provider = FixtureCatalog.Prepare(scenario, size).CreateSchemaProvider();
     var options = ExecutionSettings.Create(scenario, size);
     var start = Stopwatch.GetTimestamp();
@@ -60,10 +57,6 @@ foreach (
         var typed = InstanceCreator.CompileForTypedExecution<ProjectionOutput>(sql, "typed", provider, log, options);
         var data = FixtureData.Rows(size);
         Measure<ProjectionOutput>(id, "typed", () => typed.Run());
-        if (id is "OrderedCte" or "PagedCte")
-            Console.Error.WriteLine(
-                $"{id} cast={source.Contains("CastGeneratedRows", StringComparison.Ordinal)} copied={source.Contains("copiedRow", StringComparison.Ordinal)}"
-            );
         Measure<IReadOnlyRow>(id, "collected", () => query.RunTable());
         Measure<ProjectionOutput>(id, "reference", () => Project(data));
     }

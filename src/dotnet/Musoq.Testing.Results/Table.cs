@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using Musoq.Runtime.Tables;
 using Musoq.Schema;
 
@@ -8,7 +9,7 @@ namespace Musoq.Testing.Results;
 /// <summary>Repeatable, indexable snapshot for tests and explicitly collected benchmarks.</summary>
 public sealed partial class Table : IReadOnlyList<Row>, IDisposable
 {
-    private readonly List<Row> _rows = [];
+    private readonly PagedRowCollection _rows = new();
     private readonly Dictionary<int, Column> _columnsByIndex;
 
     public Table(string name, Column[] columns)
@@ -64,6 +65,7 @@ public sealed partial class Table : IReadOnlyList<Row>, IDisposable
 
     public Row this[int index]
     {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get
         {
             FlushPendingRows();
@@ -80,9 +82,7 @@ public sealed partial class Table : IReadOnlyList<Row>, IDisposable
         }
     }
 
-    public IEnumerator<Row> GetEnumerator() => GetRowEnumerator();
-
-    internal List<Row>.Enumerator GetRowEnumerator()
+    public IEnumerator<Row> GetEnumerator()
     {
         FlushPendingRows();
         return _rows.GetEnumerator();

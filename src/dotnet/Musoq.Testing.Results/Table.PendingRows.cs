@@ -47,18 +47,22 @@ public partial class Table
     }
 
     /// <summary>
-    ///     Pre-allocates the internal list capacity to avoid repeated resizing
+    ///     Reserves space in the row pages
     ///     when the number of rows to add is known ahead of time.
     /// </summary>
     public void EnsureCapacity(int capacity)
     {
-        _rows.Capacity = Math.Max(_rows.Capacity, capacity);
+        _rows.EnsureCapacity(capacity);
     }
 
     private void FlushPendingRows()
     {
-        if (!_hasPendingRows)
-            return;
+        if (_hasPendingRows)
+            DrainPendingRows();
+    }
+
+    private void DrainPendingRows()
+    {
         lock (_guard)
         {
             if (!_hasPendingRows)
@@ -94,7 +98,7 @@ public partial class Table
             foreach (var shard in shards)
             {
                 if (shard.Count > 0)
-                    _pendingDirectRowShards.Add(DirectRowShard.FromRows(shard.Rows, shard.Count));
+                    _pendingDirectRowShards.Add(new DirectRowShard(shard.Rows, shard.Count));
             }
 
             _pendingDirectRowCount += totalCount;
@@ -115,7 +119,7 @@ public partial class Table
         lock (_guard)
         {
             _pendingDirectRowShards ??= new List<DirectRowShard>(1);
-            _pendingDirectRowShards.Add(DirectRowShard.FromRows(rows, count));
+            _pendingDirectRowShards.Add(new DirectRowShard(rows, count));
             _pendingDirectRowCount += count;
             _hasPendingRows = true;
         }
@@ -138,7 +142,7 @@ public partial class Table
             foreach (var shard in shards)
             {
                 if (shard.Count > 0)
-                    _pendingDirectRowShards.Add(DirectRowShard.FromList(shard));
+                    _pendingDirectRowShards.Add(new DirectRowShard(shard, shard.Count));
             }
 
             _pendingDirectRowCount += totalCount;
@@ -151,59 +155,16 @@ public partial class Table
         if (_pendingDirectRowCount == 0)
             return;
 
-        _rows.Capacity = Math.Max(_rows.Capacity, _rows.Count + _pendingDirectRowCount);
+        _rows.EnsureCapacity(checked(_rows.Count + _pendingDirectRowCount));
         var pendingDirectRowShards =
             _pendingDirectRowShards
             ?? throw new InvalidOperationException("Pending direct row count was set without row shards.");
         foreach (var shard in pendingDirectRowShards)
-            shard.AppendTo(_rows);
+            _rows.Append(shard.Rows, shard.Count);
 
         pendingDirectRowShards.Clear();
         _pendingDirectRowCount = 0;
     }
 
-    private readonly struct DirectRowShard
-    {
-        private readonly Row[]? _rows;
-        private readonly IReadOnlyList<Row>? _list;
-
-        private DirectRowShard(Row[]? rows, IReadOnlyList<Row>? list, int count)
-        {
-            _rows = rows;
-            _list = list;
-            Count = count;
-        }
-
-        public int Count { get; }
-
-        public static DirectRowShard FromRows(Row[] rows, int count) => new(rows, null, count);
-
-        public static DirectRowShard FromRows<TRow>(TRow[] rows, int count)
-            where TRow : Row => new(null, rows, count);
-
-        public static DirectRowShard FromList<TRow>(IReadOnlyList<TRow> rows)
-            where TRow : Row => new(null, rows, rows.Count);
-
-        public void AppendTo(List<Row> target)
-        {
-            if (_rows != null)
-            {
-                if (Count == _rows.Length)
-                {
-                    target.AddRange(_rows);
-                    return;
-                }
-
-                for (var index = 0; index < Count; index++)
-                    target.Add(_rows[index]);
-
-                return;
-            }
-
-            var list =
-                _list ?? throw new InvalidOperationException("Direct row shard contains neither array nor list rows.");
-            for (var index = 0; index < Count; index++)
-                target.Add(list[index]);
-        }
-    }
+    private readonly record struct DirectRowShard(IReadOnlyList<Row> Rows, int Count);
 }

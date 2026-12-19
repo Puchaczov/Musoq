@@ -38,8 +38,12 @@ public sealed partial class QueryResultDemandTests
         Assert.AreEqual(1, source.Reads);
         Assert.IsTrue(reader.MoveNext());
         Assert.AreEqual("OTHER", reader.Current.GetValue<string>(0));
-        Assert.IsGreaterThanOrEqualTo(2, source.Reads);
-        Assert.IsLessThanOrEqualTo(parallel ? 1 + 2 * 512 : 2, source.Reads);
+        Assert.AreEqual(2, source.Reads);
+        for (var count = 3; count <= 128; count++)
+        {
+            Assert.IsTrue(reader.MoveNext());
+            Assert.AreEqual(count, source.Reads);
+        }
     }
 
     [TestMethod]
@@ -61,8 +65,10 @@ public sealed partial class QueryResultDemandTests
         {
             Assert.IsTrue(rows.MoveNext());
             Assert.AreEqual(index, rows.Current);
-            if (index == 1)
-                Assert.IsLessThanOrEqualTo(1 + Math.Min(8, workers) * 512, source.Reads);
+            if (index < 128)
+                Assert.AreEqual(index + 1, source.Reads);
+            if (index == 128)
+                Assert.IsLessThanOrEqualTo(128 + Math.Min(8, workers) * 512, source.Reads);
             if (index is 4097 or 8193)
                 Assert.IsLessThanOrEqualTo(index + workers * 2048, source.Reads);
         }
@@ -92,7 +98,12 @@ public sealed partial class QueryResultDemandTests
         Assert.AreEqual(1, source.Reads);
         Assert.IsTrue(rows.MoveNext());
         Assert.AreEqual("OTHER", rows.Current.Label);
-        Assert.IsLessThanOrEqualTo(1 + 2 * 512, source.Reads);
+        Assert.AreEqual(2, source.Reads);
+        for (var count = 3; count <= 128; count++)
+        {
+            Assert.IsTrue(rows.MoveNext());
+            Assert.AreEqual(count, source.Reads);
+        }
     }
 
     [TestMethod]
@@ -107,14 +118,40 @@ public sealed partial class QueryResultDemandTests
         Assert.AreEqual(4, source.Reads);
     }
 
-    private sealed class StoredSource : RowSource<Input>
+    [TestMethod]
+    [DataRow(1)]
+    [DataRow(10)]
+    [DataRow(100)]
+    [DataRow(128)]
+    public void CancellingAnInlinePrefixStopsBeforeTheNextInput(int length)
     {
-        private readonly StoredChunk _chunk = new();
+        using var cancellation = new CancellationTokenSource();
+        var source = new StoredSource();
+        using var rows = Musoq
+            .Runtime.Helpers.TypedProjectionRows.ProjectChunkedValuesParallel(
+                source.Chunks,
+                8,
+                static _ => true,
+                static row => row.Id,
+                cancellation.Token
+            )
+            .GetEnumerator();
+        for (var i = 0; i < length; i++)
+            Assert.IsTrue(rows.MoveNext());
+
+        cancellation.Cancel();
+        Assert.Throws<OperationCanceledException>(() => rows.MoveNext());
+        Assert.AreEqual(length, source.Reads);
+    }
+
+    private sealed class StoredSource(CancellationTokenSource? cancelOnFirstRead = null) : RowSource<Input>
+    {
+        private readonly StoredChunk _chunk = new(cancelOnFirstRead);
         public int Reads => _chunk.Reads;
         public override IEnumerable<IReadOnlyList<Input>> Chunks => new IReadOnlyList<Input>[] { _chunk };
     }
 
-    private sealed class StoredChunk : IReadOnlyList<Input>
+    private sealed class StoredChunk(CancellationTokenSource? cancelOnFirstRead) : IReadOnlyList<Input>
     {
         public const int Size = 32_768;
         private int _reads;
@@ -126,7 +163,8 @@ public sealed partial class QueryResultDemandTests
             get
             {
                 ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)index, (uint)Count);
-                Interlocked.Increment(ref _reads);
+                if (Interlocked.Increment(ref _reads) == 1)
+                    cancelOnFirstRead?.Cancel();
                 return new Input(index);
             }
         }
