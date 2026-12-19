@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading;
@@ -25,18 +26,34 @@ public static partial class InstanceCreator
     {
         cancellationToken.ThrowIfCancellationRequested();
         var lookupStarted = Stopwatch.GetTimestamp();
-        using var cacheReader = TryAcquireExecutionCompilationReader(cacheKey, out var cachedCompilation);
-        if (cacheReader is null || cachedCompilation is null)
+        using var cacheReader = TryAcquireExecutionCompilationReader(cacheKey, out var entry);
+        if (cacheReader is null || entry is null)
         {
             telemetry.AddPhase("cache-lookup", lookupStarted);
             return null;
         }
 
-        cachedCompilation.Touch();
+        var cachedCompilation = entry.Compilation;
         telemetry.AddPhase("cache-lookup", lookupStarted);
-
         var diagnosticContext = new DiagnosticContext(new SourceText(script));
         var items = CreateBuildItems(script, assemblyName, schemaProvider, diagnosticContext, cancellationToken);
+        if (entry.Preparation is { } prepared)
+        {
+            var started = Stopwatch.GetTimestamp();
+            if (cacheKey.Identity != ReadCompilationIdentity(schemaProvider))
+                return null;
+            items.SchemaProvider = new global::Musoq.Evaluator.TemporarySchemas.TransitionSchemaProvider(
+                schemaProvider
+            );
+            items.CompilationOptions = compilationOptions;
+            items.ScriptParameterDefinitions = prepared.Parameters;
+            items.SourceRuntimeSettingsBySourceContextId = prepared.Settings;
+            items.SourceRuntimeSettingDescriptionsBySourceContextId = prepared.Descriptions;
+            telemetry.SetSemanticContractFingerprint(cachedCompilation.SemanticContractFingerprint);
+            telemetry.AddPhase("cache-hit-prepared", started);
+            return ActivateCachedExecution(entry, items, script, loggerResolver, [], telemetry, cancellationToken);
+        }
+
         using var semanticCacheScope = new SemanticCacheScope(items);
         items.EmitPdb = Debugger.IsAttached;
         items.CompilationOptions = compilationOptions;
@@ -116,8 +133,20 @@ public static partial class InstanceCreator
             return null;
         }
 
-        cachedCompilation.Touch();
+        return ActivateCachedExecution(entry, items, script, loggerResolver, diagnostics, telemetry, cancellationToken);
+    }
 
+    private static BuildResult ActivateCachedExecution(
+        ExactExecutionCompilation entry,
+        BuildItems items,
+        string script,
+        ILoggerResolver loggerResolver,
+        List<Diagnostic> diagnostics,
+        EvaluatorPerformanceTelemetry.CompilationScope telemetry,
+        CancellationToken cancellationToken
+    )
+    {
+        var cachedCompilation = entry.Compilation;
         items.ExecutableArtifact = cachedCompilation.Template.ExecutableArtifact;
         IRowRunnable? runnable = null;
         CompiledQuery? compiledQuery = null;
@@ -125,30 +154,27 @@ public static partial class InstanceCreator
         {
             var runnableStarted = Stopwatch.GetTimestamp();
             cancellationToken.ThrowIfCancellationRequested();
-            runnable = CreateRunnable(cachedCompilation, items);
+            runnable = CreateRunnable(cachedCompilation, items, entry.Preparation?.Plans);
             runnable.Logger = loggerResolver.ResolveLogger();
             cancellationToken.ThrowIfCancellationRequested();
             telemetry.AddPhase("cache-hit-runnable", runnableStarted);
             telemetry.SetArtifactIdentity(
                 cachedCompilation.Template.RunnableTypeName,
                 emitted: false,
-                loaded: ContainsQueryScopedRowTransfer(items)
+                loaded: entry.Preparation?.QueryScopedRows ?? ContainsQueryScopedRowTransfer(items)
             );
-            telemetry.SetBindingIdentity($"{schemaProvider.GetType().AssemblyQualifiedName}|{items.QueryResultMode}");
+            telemetry.SetBindingIdentity(
+                $"{items.SchemaProvider.GetType().AssemblyQualifiedName}|{items.QueryResultMode}"
+            );
             compiledQuery = new CompiledQuery(runnable);
             runnable = null;
             cancellationToken.ThrowIfCancellationRequested();
-            CompleteSemanticCache(items, commit: true, cancellationToken: CancellationToken.None);
+            if (entry.Preparation is null)
+                CompleteSemanticCache(items, commit: true, cancellationToken: CancellationToken.None);
             diagnostics.AddRange(
                 cachedCompilation.Template.FinalizationWarnings.Select(TargetDiagnosticReporter.Convert)
             );
             return BuildResult.Success(compiledQuery, diagnostics, script, items);
-        }
-        catch (OperationCanceledException)
-        {
-            compiledQuery?.Dispose();
-            (runnable as IDisposable)?.Dispose();
-            throw;
         }
         catch
         {

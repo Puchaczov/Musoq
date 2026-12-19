@@ -74,6 +74,14 @@ public static partial class InstanceCreator
     private static string CreateProviderContractSignature(
         ISchemaProvider schemaProvider,
         CancellationToken cancellationToken
+    ) =>
+        ReadCompilationIdentity(schemaProvider) is { } identity
+            ? IdentityBucket(identity)
+            : CreateUnversionedProviderSignature(schemaProvider, cancellationToken);
+
+    private static string CreateUnversionedProviderSignature(
+        ISchemaProvider schemaProvider,
+        CancellationToken cancellationToken
     )
     {
         cancellationToken.ThrowIfCancellationRequested();

@@ -26,7 +26,7 @@ public static partial class InstanceCreator
 
     private static readonly ConcurrentDictionary<
         ExecutionCompilationCacheKey,
-        CachedExecutionCompilation
+        ExactExecutionCompilation
     > ExecutionCompilationCache = new();
     private static readonly ConcurrentDictionary<
         CanonicalExecutionArtifactContract,
@@ -163,25 +163,25 @@ public static partial class InstanceCreator
                 {
                     if (
                         string.Equals(
-                            existing.SemanticContractFingerprint,
+                            existing.Compilation.SemanticContractFingerprint,
                             publication.Template!.SemanticContractFingerprint,
                             StringComparison.Ordinal
                         )
                     )
                     {
-                        AddCanonicalExecutionAliasLocked(existing, publication.CanonicalContract);
+                        AddCanonicalExecutionAliasLocked(existing.Compilation, publication.CanonicalContract);
                         publication.MarkCommitted(ownsArtifact: false);
                         return;
                     }
 
-                    RemoveExecutionCompilationEntryLocked(existing);
+                    RemoveExecutionCompilationEntryLocked(existing.Compilation);
                 }
 
                 EnsureExecutionCompilationCapacityLocked();
                 var addedEntry = new CachedExecutionCompilation(publication.Template!);
                 ExecutionCompilationEntries.Add(addedEntry);
                 if (publication.CacheKey is { } addedKey)
-                    ExecutionCompilationCache[addedKey] = addedEntry;
+                    StoreExactEntryLocked(addedKey, addedEntry, publication.Preparation);
                 AddCanonicalExecutionAliasLocked(addedEntry, publication.CanonicalContract);
                 publication.MarkCommitted(ownsArtifact: true);
             }
@@ -226,12 +226,11 @@ public static partial class InstanceCreator
 
                 if (
                     ExecutionCompilationCache.TryGetValue(exactKey, out var existing)
-                    && !ReferenceEquals(existing, publication.CachedCompilation)
+                    && !ReferenceEquals(existing.Compilation, publication.CachedCompilation)
                 )
-                    RemoveExecutionCompilationEntryLocked(existing);
+                    RemoveExecutionCompilationEntryLocked(existing.Compilation);
 
-                EnsureExecutionCompilationCapacityLocked();
-                ExecutionCompilationCache[exactKey] = publication.CachedCompilation!;
+                StoreExactEntryLocked(exactKey, publication.CachedCompilation!, publication.Preparation);
                 AddCanonicalExecutionAliasLocked(publication.CachedCompilation!, publication.CanonicalContract);
                 publication.MarkCommitted(ownsArtifact: false);
             }
@@ -245,20 +244,23 @@ public static partial class InstanceCreator
 
     private static IDisposable? TryAcquireExecutionCompilationReader(
         ExecutionCompilationCacheKey cacheKey,
-        out CachedExecutionCompilation? cachedCompilation
+        out ExactExecutionCompilation? cachedCompilation
     )
     {
         lock (ExecutionCompilationCacheMutationSync)
         {
-            if (!ExecutionCompilationCache.TryGetValue(cacheKey, out var entry) || !entry.TryAcquireReaderLocked())
+            if (
+                !ExecutionCompilationCache.TryGetValue(cacheKey, out var entry)
+                || !entry.Compilation.TryAcquireReaderLocked()
+            )
             {
                 cachedCompilation = null;
                 return null;
             }
 
-            entry.Touch();
+            entry.Compilation.Touch();
             cachedCompilation = entry;
-            return new CachedExecutionCompilationReaderLease(entry);
+            return new CachedExecutionCompilationReaderLease(entry.Compilation);
         }
     }
 
@@ -352,7 +354,7 @@ public static partial class InstanceCreator
     {
         foreach (
             var exact in ExecutionCompilationCache
-                .Where(pair => ReferenceEquals(pair.Value, entry))
+                .Where(pair => ReferenceEquals(pair.Value.Compilation, entry))
                 .Select(static pair => pair.Key)
                 .ToArray()
         )
@@ -502,16 +504,22 @@ public static partial class InstanceCreator
         cancellationToken.ThrowIfCancellationRequested();
         var providerType = schemaProvider.GetType();
 
+        var identity = ReadCompilationIdentity(schemaProvider);
         return new ExecutionCompilationCacheKey(
             script,
             RuntimeV2Contract.ContractSignature + "|" + ByteBufferCallableSemantics.Contract,
             ExecutionSemanticsContract.Current.Fingerprint,
             executionTarget,
             providerType.AssemblyQualifiedName ?? providerType.FullName ?? providerType.Name,
-            CreateProviderContractSignature(schemaProvider, cancellationToken),
+            identity is { } known
+                ? IdentityBucket(known)
+                : CreateUnversionedProviderSignature(schemaProvider, cancellationToken),
             CompilationOptionsFingerprint.Compute(options),
             renderProfile,
-            TargetRenderProfileContract.Version
+            TargetRenderProfileContract.Version,
+            identity,
+            options.EnableQueryIntentHints,
+            identity.HasValue ? ProviderTypes.GetValue(providerType, static _ => new object()) : null
         );
     }
 
@@ -745,6 +753,8 @@ public static partial class InstanceCreator
     {
         cancellationToken.ThrowIfCancellationRequested();
         var builder = new StringBuilder();
+        if (ReadCompilationIdentity(schemaProvider) is { } identity)
+            return IdentityBucket(identity);
         var fields = GetOrderedInstanceFields(schemaProvider.GetType(), cancellationToken);
 
         foreach (var field in fields)
@@ -919,7 +929,10 @@ public static partial class InstanceCreator
         string ProviderContractBucket,
         string CompilationOptionsFingerprint,
         TargetRenderProfile RenderProfile,
-        int RenderProfileVersion
+        int RenderProfileVersion,
+        CompilationDependencyIdentity? Identity,
+        bool EnableQueryIntentHints,
+        object? ProviderTypeIdentity
     );
 
     private sealed class ExecutionCompilationFlight
@@ -1076,6 +1089,8 @@ public static partial class InstanceCreator
             CachedCompilation = cachedCompilation ?? throw new ArgumentNullException(nameof(cachedCompilation));
             CanonicalContract = canonicalContract;
         }
+
+        public PreparedExecution? Preparation { get; set; }
 
         public ExecutionCompilationCacheKey? CacheKey { get; }
 

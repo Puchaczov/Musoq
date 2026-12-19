@@ -38,11 +38,15 @@ public static partial class InstanceCreator
         return clrActivator.ActivateRows(executable, CreateRuntimeBinding(items), createAssembly);
     }
 
-    private static IRowRunnable CreateRunnable(CachedExecutionCompilation cachedCompilation, BuildItems items)
+    private static IRowRunnable CreateRunnable(
+        CachedExecutionCompilation cachedCompilation,
+        BuildItems items,
+        IReadOnlyDictionary<string, SourceExecutionPlan>? preparedPlans = null
+    )
     {
         var executable = cachedCompilation.Template.ExecutableArtifact;
         var activator = ExecutionTargetCatalog.ResolveActivator(executable.TargetId);
-        return activator.ActivateRows(executable, CreateRuntimeBinding(items));
+        return activator.ActivateRows(executable, CreateRuntimeBinding(items, preparedPlans));
     }
 
     private static Type LoadRunnableType(BuildItems items)
@@ -91,13 +95,16 @@ public static partial class InstanceCreator
         return RequireClrActivator(ExecutionTargetIds.CSharpClr).ActivateRows(runnableType, binding);
     }
 
-    private static QueryRuntimeBinding CreateRuntimeBinding(BuildItems items)
+    private static QueryRuntimeBinding CreateRuntimeBinding(
+        BuildItems items,
+        IReadOnlyDictionary<string, SourceExecutionPlan>? preparedPlans = null
+    )
     {
         return new QueryRuntimeBinding(
             items.SchemaProvider,
             items.SourceRuntimeSettingsBySourceContextId,
             items.SourceRuntimeSettingDescriptionsBySourceContextId,
-            CreateSourceExecutionPlans(items)
+            preparedPlans ?? CreateSourceExecutionPlans(items)
         );
     }
 

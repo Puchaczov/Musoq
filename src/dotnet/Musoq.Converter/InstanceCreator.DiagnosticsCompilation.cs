@@ -231,6 +231,7 @@ public static partial class InstanceCreator
                         canonicalContract!,
                         cancellationToken
                     );
+                    canonicalAliasPublication.Preparation = CapturePreparation(cacheKey.Value, items, schemaProvider);
                 }
 
                 IRowRunnable? canonicalRunnable = null;
@@ -370,6 +371,8 @@ public static partial class InstanceCreator
                             finalizationWarnings
                         );
                         cacheArtifact = null!;
+                        if (cachePublication.CacheKey is { } key)
+                            cachePublication.Preparation = CapturePreparation(key, items, schemaProvider);
                     }
                     finally
                     {

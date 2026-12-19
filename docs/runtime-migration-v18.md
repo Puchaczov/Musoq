@@ -240,6 +240,24 @@ For eligible windows Core can now return the first result before the next
 chunk is read. Dispose resources even when enumeration stops early. Running
 totals and histories start over for each execution and partition.
 
+### Reuse validated execution plans
+
+Providers can implement `ICompilationDependencyProvider` to skip planning on
+repeated execution compilations. Return a `CompilationDependencyIdentity`
+with a nonempty scope and a nonnegative revision. Instances with the same
+provider type, scope and revision must agree on every schema, column, source
+signature, callable binding, capability, order, replay guarantee, pushdown
+decision and compilation setting. Keep the identity stable during compilation.
+Advance it before changing a dependency. Never assign an old identity to a
+different contract. Row data can change between calls.
+
+Share only immutable source plans that remain valid for every instance with
+that identity. Return null if a dependency cannot be versioned. Core then
+validates each submission. Inspection, instrumentation, interpretation, and
+sources with runtime settings still require the regular compilation path.
+Each activation binds the current provider and logger and starts with its
+own parameters, warning collector and reader state.
+
 ### Update window batch kernels
 
 Rebuild plugins that implement window batches. The `FrameStarts` and
