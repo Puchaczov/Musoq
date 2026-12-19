@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Musoq.Targets.CSharpClr;
@@ -14,9 +15,21 @@ public sealed partial class ExecutionCSharpRenderer
             hashAdd.KeyVariableName ?? "key",
             hashAdd.NullHandling,
             keyName =>
-                hashAdd.TracksMaximum
-                    ? CreateMaximumUpdateStatement(hashAdd, keyName)
-                    : CreateHashBucketAddOrCreateStatement(hashAdd, keyName, HashBuildBucketNaming.Resolve(hashAdd))
+                hashAdd.Storage switch
+                {
+                    ExecutionHashStorage.MatchCount => CreateMatchCountUpdate(hashAdd, keyName),
+                    ExecutionHashStorage.GroupMaximum => CreateMaximumUpdateStatement(hashAdd, keyName),
+                    _ => CreateHashBucketAddOrCreateStatement(hashAdd, keyName, HashBuildBucketNaming.Resolve(hashAdd)),
+                }
+        );
+    }
+
+    private static BlockSyntax CreateMatchCountUpdate(ExecutionHashAdd add, string key)
+    {
+        var name = HashBuildBucketNaming.Resolve(add);
+        return SyntaxFactory.Block(
+            CreateHashBucketRefDeclaration(add.Hash.Name, key, name, name + "Exists"),
+            SyntaxFactory.ParseStatement($"{name}=checked({name}+1);")
         );
     }
 

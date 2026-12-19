@@ -60,7 +60,7 @@ public sealed partial class ExecutionCSharpRenderer
         if (
             node is ExecutionSourceLoop sourceLoop
             && TryGetHashBuildLoopAdd(sourceLoop, out var add)
-            && !add.TracksMaximum
+            && add.Storage == ExecutionHashStorage.Rows
             && CanExtractHashBuildLoop(sourceLoop)
             && !ContainsStoredTableRows(add.Key)
         )

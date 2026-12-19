@@ -21,8 +21,33 @@ internal static class FinalProjectionSinkPlanner
             directTyped,
             AnalyzePostOperations(plan, resultInfo, FinalProjectionSinkTarget.TypedRows),
             BindStream(plan, dynamicOutput, directRows),
-            BindStream(plan, typedOutput, directTyped)
+            BindTypedStream(plan, typedOutput, directTyped)
         );
+    }
+
+    private static FinalOutputPlan BindTypedStream(
+        ExecutionPlan plan,
+        FinalOutputPlan output,
+        FinalProjectionSinkPlan direct
+    )
+    {
+        var bound = BindStream(plan, output, direct);
+        if (
+            bound.Stream is not { RequiresBuffer: false } stream
+            || bound.ReuseStoredRows
+            || bound.OwnedBuffer != null
+            || bound.SourceBuffers.Count != 0
+            || SerialHashJoinProjection.Match(stream.Body) is not { Append: var append }
+        )
+            return bound;
+
+        // Only a single serial writer can bypass the intermediate shape and adapter.
+        return stream.EmitRow.Accepts(append.Table.Name) && append.Values.Count == bound.Result.ShapeFields.Count
+            ? bound with
+            {
+                EmitsTypedRowsDirectly = true,
+            }
+            : bound;
     }
 
     private static FinalOutputPlan BindStream(

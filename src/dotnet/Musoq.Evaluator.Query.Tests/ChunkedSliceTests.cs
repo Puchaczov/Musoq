@@ -101,7 +101,10 @@ public sealed class ChunkedSliceTests
     }
 
     [TestMethod]
-    public void CountAll_MixedChunksCountsSlicesAndVisitsEveryCustomRow()
+    [DataRow("*")]
+    [DataRow("1")]
+    [DataRow("'abc'")]
+    public void CountAll_MixedChunksCountsSlicesAndVisitsEveryCustomRow(string argument)
     {
         var custom = new ReadingChunk(4, 5);
         IReadOnlyList<Input>[] chunks =
@@ -111,11 +114,61 @@ public sealed class ChunkedSliceTests
             new RowChunk<Input>(new Input[] { new(-1), new(2), new(3), new(-1) }, 1, 2),
             custom,
         ];
-        const string sql = "select Count(*) as Total from #A.entities()";
+        var sql = $"select Count({argument}) as Total from #A.entities()";
         Assert.AreEqual(5L, MusoqApi.CompileAndRun<Input, CountOutput>(sql, chunks).Single().Total);
         CollectionAssert.AreEqual(new[] { 0, 1 }, custom.Reads);
         Assert.AreEqual(0L, MusoqApi.CompileAndRun<Input, CountOutput>(sql, [Array.Empty<Input>()]).Single().Total);
         Assert.AreEqual(2L, MusoqApi.CompileAndRun<Input, CountOutput>(sql + " where Id >= 4", chunks).Single().Total);
+    }
+
+    [TestMethod]
+    [DataRow("")]
+    [DataRow(" where Id > 0")]
+    public void ConstantCount_ObservesCancellationBeforeReadingAnotherChunk(string filter)
+    {
+        using var cancellation = new System.Threading.CancellationTokenSource();
+        Assert.Throws<OperationCanceledException>(() =>
+            MusoqApi
+                .CompileAndRun<Input, CountOutput>(
+                    "select Count(1) as Total from #A.entities()" + filter,
+                    Chunks(),
+                    cancellation.Token
+                )
+                .ToArray()
+        );
+
+        IEnumerable<IReadOnlyList<Input>> Chunks()
+        {
+            yield return new Input[] { new(1) };
+            cancellation.Cancel();
+            yield return new Input[] { new(2) };
+            throw new InvalidOperationException("Read past cancellation.");
+        }
+    }
+
+    [TestMethod]
+    [DataRow(0)]
+    [DataRow(1023)]
+    [DataRow(1024)]
+    [DataRow(1025)]
+    [DataRow(4097)]
+    public void FilteredCountCombinesArraysSlicesAndObservedLists(int size)
+    {
+        var rows = Enumerable.Range(0, size).Select(i => new Input(i)).ToArray();
+        var custom = new ReadingChunk(-1, 0, 3);
+        IReadOnlyList<Input>[] chunks =
+        [
+            rows,
+            new RowChunk<Input>(new Input[] { new(4), new(-2), new(2), new(4) }, 1, 2),
+            Array.Empty<Input>(),
+            custom,
+            rows,
+        ];
+        var result = MusoqApi
+            .CompileAndRun<Input, CountOutput>("select Count(1) as Total from #A.entities() where Id > 0", chunks)
+            .Single();
+        Assert.AreEqual(2L * Math.Max(0, size - 1) + 2, result.Total);
+        CollectionAssert.AreEqual(new[] { 0, 1, 2 }, custom.Reads);
     }
 
     private sealed class ReadingChunk(params int[] ids) : IReadOnlyList<Input>

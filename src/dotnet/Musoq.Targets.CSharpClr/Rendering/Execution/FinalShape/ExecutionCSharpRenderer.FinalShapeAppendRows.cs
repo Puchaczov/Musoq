@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -6,6 +7,27 @@ namespace Musoq.Targets.CSharpClr;
 
 public sealed partial class ExecutionCSharpRenderer
 {
+    private BlockSyntax RenderTypedAppend(
+        ExecutionAppendRow append,
+        TypedOutputBinding binding,
+        ExecutionRenderContext context
+    )
+    {
+        // Evaluate once in SELECT order before the binder reorders constructor arguments or members.
+        var statements = new List<StatementSyntax>();
+        var values = new ExpressionSyntax[append.Values.Count];
+        for (var i = 0; i < values.Length; i++)
+        {
+            var name = GeneratedRowNamingPolicy.CreateRendererIdentifierCandidate("__musoqOutputValue", i);
+            var type = append.RowShape.Fields[i].Type.RequireClrType();
+            var value = RenderRowConstructorValue(append.Values[i].Value, type, context);
+            statements.Add(CreateLocalDeclaration(CreateTypeSyntax(type), name, value));
+            values[i] = SyntaxFactory.IdentifierName(name);
+        }
+        statements.Add(CreateFinalShapeOutputStatement(binding.CreateOutputExpression(values), context));
+        return SyntaxFactory.Block(statements);
+    }
+
     private ObjectCreationExpressionSyntax CreateFinalShapeCreation(
         string shapeTypeName,
         ExecutionAppendRow appendRow,

@@ -391,28 +391,11 @@ public sealed partial class CSharpRenderer
             );
         }
 
-        if (
-            TryCreateTypedShapeStreamingMethod(
-                plan,
-                executionRenderer,
-                queryIdentifier,
-                shapeRowsMethodName,
-                rowsMethodName,
-                binding,
-                resultInfo,
-                out var typedShapeStreamingRowsMethod,
-                out var typedShapeStreamingAdapterMethod,
-                out var typedShapeStreamingMetadata
-            )
-        )
+        if (renderPlan.FinalSinkPlans.TypedOutput.IsSupported)
         {
-            _context.AddClassMember(typedShapeStreamingRowsMethod);
+            var methods = new TypedStreamMethods(rowsMethodName, shapeRowsMethodName, queryIdentifier, binding);
             return ExecutionQueryRenderOutcome.Rendered(
-                new QueryMethodRenderResult(
-                    rowsMethodName,
-                    typedShapeStreamingAdapterMethod,
-                    typedShapeStreamingMetadata
-                )
+                CreateTypedStream(plan, executionRenderer, renderPlan, methods)
             );
         }
 

@@ -1,5 +1,12 @@
 namespace Musoq.Evaluator.IR.Execution;
 
+internal enum ExecutionHashStorage
+{
+    Rows,
+    GroupMaximum,
+    MatchCount,
+}
+
 public sealed record ExecutionCreateHash(
     ExecutionVariable Hash,
     ExecutionTypeRef KeyType,
@@ -8,7 +15,7 @@ public sealed record ExecutionCreateHash(
     string? GeneratedRowTypeName = null
 ) : ExecutionNode
 {
-    internal bool TracksMaximum { get; init; }
+    internal ExecutionHashStorage Storage { get; init; }
 
     internal ExecutionCreateHash(
         ExecutionVariable hash,

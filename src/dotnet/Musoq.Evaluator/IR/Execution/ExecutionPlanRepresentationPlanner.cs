@@ -73,7 +73,7 @@ internal static class ExecutionPlanRepresentationPlanner
             StoredTableRepresentations = representations,
             NonNullMembershipParameters = ExecutionIrCollections.Freeze(membershipParameters),
         };
-        return StoredTableRepresentationAnnotator.Apply(planned, representations);
+        return SerialHashJoinProjection.PlanStorage(StoredTableRepresentationAnnotator.Apply(planned, representations));
     }
 
     private static ExecutionStructuralOwnershipMode SelectOwnership(

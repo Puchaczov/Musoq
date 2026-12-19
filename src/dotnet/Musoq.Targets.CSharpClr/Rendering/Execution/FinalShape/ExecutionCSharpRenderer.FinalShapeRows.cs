@@ -19,7 +19,8 @@ public sealed partial class ExecutionCSharpRenderer
         bool includeProfileRecorderParameter = false,
         FinalOutputPlan? outputPlan = null,
         bool isSubqueryHelper = false,
-        FieldBinding? scalarField = null
+        FieldBinding? scalarField = null,
+        TypedOutputBinding? typedOutput = null
     )
     {
         ArgumentNullException.ThrowIfNull(plan);
@@ -62,9 +63,13 @@ public sealed partial class ExecutionCSharpRenderer
                 plan.Body,
                 session.TypedStoredTableResults
             );
-            var sinkTypeName = scalarField is null
-                ? outputPlan.RowTypeName
-                : CreateTypeSyntax(scalarField.Type).ToString();
+            session.FinalTypedOutput = typedOutput;
+            var sinkTypeName = (typedOutput, scalarField) switch
+            {
+                ({ } binding, _) => CreateTypeSyntax(binding.OutputType).ToString(),
+                (_, { } scalar) => CreateTypeSyntax(scalar.Type).ToString(),
+                _ => outputPlan.RowTypeName,
+            };
             session.DirectSortedRowBufferSources = outputPlan.SortedRowBufferSources;
             var finalShapeBufferName =
                 session.ResultStream.CompleteResult.OwnedBuffer

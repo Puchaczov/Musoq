@@ -198,8 +198,17 @@ public sealed partial class ExecutionCSharpRenderer
                     body
                 );
         }
-        if (loop.GlobalCountAll is { } count)
-            return (input, chunk, body) => RenderCountChunk(count.Group, count.Set, input, chunk, body, context);
+        if (loop.GlobalCount is { } count)
+        {
+            if (count.Predicate is null)
+                return (input, chunk, body) => RenderCountChunk(count, new(input, chunk, body), context);
+            if (
+                loop.Source is not ExecutionRowStream { HasRecordBatches: true }
+                && ChunkedLoopSyntaxFactory.GetFastPathItemType(loop.Item) is { } itemType
+            )
+                return (input, chunk, body) =>
+                    RenderFilteredCountChunk((loop.Item, itemType), count, new(input, chunk, body), context);
+        }
         return null;
     }
 

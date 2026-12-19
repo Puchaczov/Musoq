@@ -23,6 +23,7 @@ internal sealed record FinalOutputPlan(
 {
     public bool UsesResultBuffer => BufferFinalRows && OwnedBuffer == null;
     public bool EmitsNoRows { get; init; }
+    internal bool EmitsTypedRowsDirectly { get; init; }
     public Execution.ExecutionResultStream? Stream { get; init; }
 
     public OwnedTerminalBuffer? OwnedBuffer { get; init; }

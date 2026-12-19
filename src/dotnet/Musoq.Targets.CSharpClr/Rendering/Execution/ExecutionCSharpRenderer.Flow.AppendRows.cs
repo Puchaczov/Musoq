@@ -16,6 +16,8 @@ public sealed partial class ExecutionCSharpRenderer
             && context.Session.ResultStream?.EmitRow.Accepts(appendRow.Table.Name) == true
         )
         {
+            if (context.Session.FinalTypedOutput is { } typedOutput)
+                return RenderTypedAppend(appendRow, typedOutput, context);
             var value = finalShapeYieldSink.ScalarField is { } field
                 ? RenderRowConstructorValue(appendRow.Values[0].Value, field.Type.RequireClrType(), context)
                 : CreateFinalShapeCreation(finalShapeYieldSink.ShapeTypeName, appendRow, context);

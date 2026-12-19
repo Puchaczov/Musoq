@@ -82,4 +82,5 @@ internal sealed class ExecutionRenderSession
     internal IReadOnlyDictionary<string, string> DirectSortedRowBufferSources { get; set; } =
         new Dictionary<string, string>(StringComparer.Ordinal);
     internal FinalShapeYieldSink? FinalShapeYieldSink { get; set; }
+    internal TypedOutputBinding? FinalTypedOutput { get; set; }
 }

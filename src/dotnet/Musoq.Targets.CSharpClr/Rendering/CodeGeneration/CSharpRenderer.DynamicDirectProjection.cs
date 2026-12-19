@@ -191,50 +191,45 @@ public sealed partial class CSharpRenderer
         return true;
     }
 
-    private static bool TryCreateTypedShapeStreamingMethod(
+    private sealed record TypedStreamMethods(
+        string Rows,
+        string ShapeRows,
+        string QueryIdentifier,
+        TypedOutputBinding Binding
+    );
+
+    private QueryMethodRenderResult CreateTypedStream(
         ExecutionPlan plan,
         ExecutionCSharpRenderer executionRenderer,
-        string queryIdentifier,
-        string shapeRowsMethodName,
-        string rowsMethodName,
-        TypedOutputBinding binding,
-        StreamResultInfo resultInfo,
-        out MethodDeclarationSyntax shapeRowsMethod,
-        out MethodDeclarationSyntax typedRowsMethod,
-        out QueryMethodRenderMetadata metadata
+        StreamRenderPlan renderPlan,
+        TypedStreamMethods methods
     )
     {
-        StreamResultInfoResolver.TryResolveRenderPlan(plan, out var renderPlan);
+        var result = renderPlan.ResultInfo;
         var output = renderPlan.FinalSinkPlans.TypedOutput;
-        metadata = new QueryMethodRenderMetadata(
-            FinalResultSinkKind.RowEnumerable,
-            output.UsesResultBuffer ? QueryResultRowPathKind.BufferedRows : QueryResultRowPathKind.DirectRows,
-            output.UsesResultBuffer
-        );
-        if (!output.IsSupported)
-        {
-            shapeRowsMethod = null!;
-            typedRowsMethod = null!;
-            return false;
-        }
-
-        shapeRowsMethod = executionRenderer.RenderFinalShapeRowsMethod(
+        var direct = output.EmitsTypedRowsDirectly;
+        var rows = executionRenderer.RenderFinalShapeRowsMethod(
             plan,
-            shapeRowsMethodName,
-            queryIdentifier,
-            resultInfo.TableName,
-            resultInfo.ShapeTypeName,
-            resultInfo.ShapeFields,
+            direct ? methods.Rows : methods.ShapeRows,
+            methods.QueryIdentifier,
+            result.TableName,
+            result.ShapeTypeName,
+            result.ShapeFields,
             useQueryRunContext: true,
-            outputPlan: output
+            outputPlan: output,
+            typedOutput: direct ? methods.Binding : null
         );
-        typedRowsMethod = CreateTypedRowsAdapterMethod(rowsMethodName, shapeRowsMethodName, binding, resultInfo);
-        metadata = new QueryMethodRenderMetadata(
+        if (!direct)
+        {
+            _context.AddClassMember(rows);
+            rows = CreateTypedRowsAdapterMethod(methods.Rows, methods.ShapeRows, methods.Binding, result);
+        }
+        var metadata = new QueryMethodRenderMetadata(
             FinalResultSinkKind.TypedSerialEnumerable,
             output.UsesResultBuffer ? QueryResultRowPathKind.BufferedRows : QueryResultRowPathKind.DirectRows,
             output.UsesResultBuffer
         );
-        return true;
+        return new QueryMethodRenderResult(methods.Rows, rows, metadata);
     }
 
     private static ExpressionSyntax CreateTableRowsChunkedParallelExpression(

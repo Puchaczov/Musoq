@@ -55,10 +55,15 @@ internal sealed partial class PhysicalLoweringImplementation
         );
         var valueType = summary.Build.ReturnType;
         var candidate = new ExecutionVariable(context.Hash.Name + "Value", valueType);
-        nodes.Add(new ExecutionCreateHash(context.Hash, context.KeyType, valueType) { TracksMaximum = true });
+        nodes.Add(
+            new ExecutionCreateHash(context.Hash, context.KeyType, valueType)
+            {
+                Storage = ExecutionHashStorage.GroupMaximum,
+            }
+        );
         var update = new ExecutionHashAdd(context.Hash, key, candidate, context.KeyType, valueType)
         {
-            TracksMaximum = true,
+            Storage = ExecutionHashStorage.GroupMaximum,
         };
         var buildBody = new List<ExecutionNode>();
         // A rejected correlation key must not evaluate the projected value.

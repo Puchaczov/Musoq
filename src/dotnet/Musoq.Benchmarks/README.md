@@ -58,7 +58,8 @@ For optimizer work, use the [benchmark verification workflow](DEVELOPMENT.md#ver
 
 ## Local basic query workloads
 
-The Local filter `BQ_*` measures basic projection, filter selectivity, bounded ordering, paging and counting.
+The Local filter `BQ_*` measures projection, filter selectivity, bounded ordering, paging, counting and joins.
+Use `BQ_Loop*` to compare constant and filtered counts, unique-key joins and duplicate-key joins.
 Projection cases have matching stream and typed outputs. Use `BQ_*-execution-Stream-*` for full dynamic reads.
 Use `*-first-row-Stream-*` and `*-first-100-Stream-*` for previews on `BQ_Project`, `BQ_Filter1` and
 `B01_Scan`. Each includes opening the reader, visiting the returned columns and disposing the reader.

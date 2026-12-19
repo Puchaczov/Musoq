@@ -62,7 +62,7 @@ public sealed partial class ExecutionCSharpRenderer
         );
         bodyStatements.AddRange(RenderScopedBlock(forEach.Body, context).Statements);
 
-        if (forEach.UsesCardinality)
+        if (forEach.IsCountedLoop)
         {
             var index = CreateIdentifierCandidate($"{forEach.Item.Name}Index", 0);
             var counter = SyntaxFactory.IdentifierName(index);

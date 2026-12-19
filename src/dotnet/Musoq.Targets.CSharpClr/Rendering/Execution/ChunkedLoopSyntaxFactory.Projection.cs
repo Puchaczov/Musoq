@@ -6,16 +6,11 @@ namespace Musoq.Targets.CSharpClr;
 
 internal static partial class ChunkedLoopSyntaxFactory
 {
-    private static bool TryCreateFastPathItemType(ExecutionVariable item, out TypeSyntax itemType)
+    internal static TypeSyntax? GetFastPathItemType(ExecutionVariable item)
     {
         if (item.Type.RequireClrType() != typeof(object) || !string.IsNullOrWhiteSpace(item.GeneratedRowTypeName))
-        {
-            itemType = CreateVariableTypeSyntax(item);
-            return true;
-        }
-
-        itemType = SyntaxFactory.IdentifierName("object");
-        return false;
+            return CreateVariableTypeSyntax(item);
+        return null;
     }
 
     // Keep each SQL call site unique in the iterator. Duplicating the body for storage

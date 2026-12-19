@@ -24,13 +24,13 @@ public sealed class BasicQueryWorkloadTests
             BenchmarkLogger.Instance,
             options
         );
-        if (id is "BQ_Count" or "BQ_CountSmallChunks")
+        if (id is "BQ_Count" or "BQ_CountSmallChunks" or "BQ_LoopCount" or "BQ_LoopFiltered")
         {
             ResultAssertions.Execution(
                 new(
                     [("Total", typeof(long))],
                     [
-                        [(long)Count],
+                        [id == "BQ_LoopFiltered" ? 26L : (long)Count],
                     ]
                 ),
                 query,
@@ -45,6 +45,11 @@ public sealed class BasicQueryWorkloadTests
             "BQ_Filter0" or "BQ_SkipDeep" => [],
             "BQ_Filter1" => [0, 100],
             "BQ_Filter50" => Enumerable.Range(0, 50).Concat([100, 101, 102, 103]),
+            "BQ_LoopJoinUnique" => Enumerable.Range(0, Count).Where(index => index % 4 != 3),
+            "BQ_LoopJoinPairs" => Enumerable
+                .Range(0, Count)
+                .Where(index => index % 4 != 3)
+                .SelectMany(index => new[] { index, index }),
             "BQ_Top1" => [103],
             "BQ_Top10Ascending" or "BQ_Take10" => Enumerable.Range(0, 10),
             "BQ_Top10Descending" or "BQ_Top10Shuffled" => Enumerable.Range(94, 10).Reverse(),

@@ -14,6 +14,16 @@ public static class BasicQueryScenarios
                 Case("Filter1", Select + " where r.Id % 100 < 1", "Project one percent of the rows."),
                 Case("Filter50", Select + " where r.Id % 100 < 50", "Project half the rows."),
                 Case("Filter100", Select + " where r.Id % 100 < 100", "Project every row after filtering."),
+                Case(
+                    "LoopJoinUnique",
+                    Select + " inner join bench.lookup() d on r.Key = d.Key",
+                    "Read matching observations against a unique dimension."
+                ),
+                Case(
+                    "LoopJoinPairs",
+                    Select + " inner join bench.twice() d on r.Key = d.Key",
+                    "Read each matching observation twice for duplicate dimension keys."
+                ),
             }
         );
 
@@ -50,6 +60,12 @@ public static class BasicQueryScenarios
             Case("Take10", Select + " take 10", "Read the first ten observations."),
             Case("SkipDeep", Select + " skip 90000 take 10", "Read a deep page or exhaust a shorter source."),
             Case("Count", "select Count(*) as Total from bench.rows() r", "Count all observations."),
+            Case("LoopCount", "select Count(1) as Total from bench.rows() r", "Count a non-null constant."),
+            Case(
+                "LoopFiltered",
+                "select Count(1) as Total from bench.rows() r where r.Key = 0",
+                "Count observations belonging to one category."
+            ),
             Case(
                 "CountSmallChunks",
                 "select Count(*) as Total from bench.rows() r",

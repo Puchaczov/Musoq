@@ -19,13 +19,22 @@ public sealed partial class ExecutionCSharpRenderer
     {
         return GeneratedIndexSyntaxFactory.CreateIndexDeclaration(
             createHash.Hash.Name,
-            createHash.TracksMaximum
-                ? CreateGroupDictionaryTypeSyntax(createHash.KeyType, CreateTypeSyntax(createHash.RowType))
-                : CreateHashTypeSyntax(
+            createHash.Storage switch
+            {
+                ExecutionHashStorage.MatchCount => CreateGroupDictionaryTypeSyntax(
+                    createHash.KeyType,
+                    CreateTypeSyntax(typeof(int))
+                ),
+                ExecutionHashStorage.GroupMaximum => CreateGroupDictionaryTypeSyntax(
+                    createHash.KeyType,
+                    CreateTypeSyntax(createHash.RowType)
+                ),
+                _ => CreateHashTypeSyntax(
                     createHash.KeyType.RequireClrType(),
                     createHash.RowType.RequireClrType(),
                     createHash.GeneratedRowTypeName
                 ),
+            },
             createHash.CapacityHint == null ? null : RenderCapacityHint(createHash.CapacityHint, context)
         );
     }

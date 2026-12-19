@@ -22,7 +22,7 @@ internal static partial class ChunkedLoopSyntaxFactory
         var indexVariableName = CreateIdentifierCandidate($"{item.Name}Index", 0);
 
         StatementSyntax body =
-            specializeChunkViews && TryCreateFastPathItemType(item, out var itemType)
+            specializeChunkViews && GetFastPathItemType(item) is { } itemType
                 ? singleProjectionBody
                     ? CreateProjectionChunkLoop(itemType, chunkVariableName, indexVariableName, createBodyStatements)
                     : CreateChunkFastPathStatement(itemType, chunkVariableName, indexVariableName, createBodyStatements)
@@ -208,7 +208,7 @@ internal static partial class ChunkedLoopSyntaxFactory
         );
     }
 
-    private static ForStatementSyntax CreateChunkIndexLoop(
+    internal static ForStatementSyntax CreateChunkIndexLoop(
         string indexVariableName,
         ExpressionSyntax countExpression,
         StatementSyntax body

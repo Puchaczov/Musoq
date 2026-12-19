@@ -154,7 +154,7 @@ public static partial class ExecutionPlanPrinter
             case ExecutionForEach forEach:
                 builder.AppendLine(
                     CultureInfo.InvariantCulture,
-                    $"{prefix}{(forEach.UsesCardinality ? "Repeat" : FormatForEachName(forEach.Source))} [{forEach.Item.Name} in {FormatExpression(forEach.Source)}]"
+                    $"{prefix}{(forEach.IsCountedLoop ? "Repeat" : FormatForEachName(forEach.Source))} [{forEach.Item.Name} in {FormatExpression(forEach.Source)}]"
                 );
                 if (forEach.Windows is { } windows)
                     foreach (var step in windows.Steps)
@@ -405,15 +405,31 @@ public static partial class ExecutionPlanPrinter
                 );
                 break;
             case ExecutionCreateHash createHash:
+                if (createHash.Storage == ExecutionHashStorage.MatchCount)
+                {
+                    builder.AppendLine(
+                        CultureInfo.InvariantCulture,
+                        $"{prefix}CreateMatchCounts [{createHash.Hash.Name}: {FormatType(createHash.KeyType)} -> int{FormatOptionalCapacity(createHash.CapacityHint)}]"
+                    );
+                    break;
+                }
                 builder.AppendLine(
                     CultureInfo.InvariantCulture,
-                    $"{prefix}{(createHash.TracksMaximum ? "CreateGroupMaximum" : "CreateHash")} [{createHash.Hash.Name}: {FormatType(createHash.KeyType)} -> {FormatType(createHash.RowType)}{FormatOptionalCapacity(createHash.CapacityHint)}]"
+                    $"{prefix}{(createHash.Storage == ExecutionHashStorage.GroupMaximum ? "CreateGroupMaximum" : "CreateHash")} [{createHash.Hash.Name}: {FormatType(createHash.KeyType)} -> {FormatType(createHash.RowType)}{FormatOptionalCapacity(createHash.CapacityHint)}]"
                 );
                 break;
             case ExecutionHashAdd hashAdd:
+                if (hashAdd.Storage == ExecutionHashStorage.MatchCount)
+                {
+                    builder.AppendLine(
+                        CultureInfo.InvariantCulture,
+                        $"{prefix}IncrementMatchCount [{hashAdd.Hash.Name}[{FormatExpression(hashAdd.Key)}]]"
+                    );
+                    break;
+                }
                 builder.AppendLine(
                     CultureInfo.InvariantCulture,
-                    $"{prefix}{(hashAdd.TracksMaximum ? "UpdateGroupMaximum" : "HashAdd")} [{hashAdd.Hash.Name}[{FormatExpression(hashAdd.Key)}] += {hashAdd.Row.Name}]"
+                    $"{prefix}{(hashAdd.Storage == ExecutionHashStorage.GroupMaximum ? "UpdateGroupMaximum" : "HashAdd")} [{hashAdd.Hash.Name}[{FormatExpression(hashAdd.Key)}] += {hashAdd.Row.Name}]"
                 );
                 break;
             case ExecutionHashProbe hashProbe:

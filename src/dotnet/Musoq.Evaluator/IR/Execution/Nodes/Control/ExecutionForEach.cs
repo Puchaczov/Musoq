@@ -9,27 +9,11 @@ public sealed record ExecutionForEach(ExecutionVariable Item, ExecutionExpressio
 
     internal bool UsesCardinality { get; init; }
 
-    internal (ExecutionEnsureAggregateGroup Group, ExecutionAggregateSet Set)? GlobalCountAll =>
-        Body.Nodes
-            is [
-                ExecutionEnsureAggregateGroup
-                {
-                    GroupShape:
-                    { Keys.Count: 0, CapturedFields.Count: 0, OwnerFields.Count: 0, Accumulators: [var accumulator] }
-                } ensure,
-                ExecutionAggregateSet
-                {
-                    FilterPredicate: null,
-                    AccumulatorInput: null,
-                    Accumulator: { ParentDepth: 0, OwnerFieldName: null }
-                } set,
-            ]
-        && ensure.CurrentGroup == set.Group
-        && accumulator == set.Accumulator
-        && AggregateInlinePolicy.Resolve(accumulator.Kernel) == AggregateInlineKind.CountAll
-        && AggregateKernelArgumentSelector.SelectValueArgumentsAfterGroup(set.Arguments).Length == 0
-            ? (ensure, set)
-            : null;
+    internal bool RepeatsHashMatches { get; init; }
+
+    internal bool IsCountedLoop => UsesCardinality || RepeatsHashMatches;
+
+    internal GlobalCountReduction? GlobalCount => Windows is null ? GlobalCountReduction.Match(Body) : null;
 
     // Only a leading unconditional SKIP can consume input without evaluating the row.
     internal ExecutionVariable? LeadingSkipCounter
