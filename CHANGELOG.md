@@ -4,6 +4,15 @@ All notable Musoq package releases are documented here. Release entries are grou
 
 ## Unreleased
 
+## 17.2.0
+
+See the [Musoq Core Engine 17.2.0 release notes](release-notes/v17.2.0.md).
+
+- Combine intervals into sets, measure covered duration and peak concurrency, and use interval values across joins, groups and windows.
+- Parse SQL, inspect syntax trees and report diagnostics in trimmed and Native AOT applications on Windows x64.
+- Fix APPLY alias resolution, fallback subqueries, aggregate joins and hidden sort inputs in DISTINCT queries.
+- Normalize source paths in Release builds and check packages and symbols for local build paths.
+
 ## 17.1.0
 
 See the curated release notes for [Musoq Core Engine 17.1.0](release-notes/v17.1.0.md).
