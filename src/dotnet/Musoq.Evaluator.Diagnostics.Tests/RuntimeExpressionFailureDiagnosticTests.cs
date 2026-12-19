@@ -15,6 +15,13 @@ namespace Musoq.Evaluator.Tests;
 public sealed class RuntimeExpressionFailureDiagnosticTests
 {
     [TestMethod]
+    public void ParseFailureCrossingExecutionBoundaryKeepsOriginalDiagnostics()
+    {
+        var failure = new Musoq.Parser.ParseException("invalid syntax");
+        Assert.AreSame(failure, ExecutionFailureConverter.Convert("Execution", failure));
+    }
+
+    [TestMethod]
     public void ScalarFailureInsideInvocationAndAggregate_ShouldRetainSpecificCode()
     {
         var cause = Assert.Throws<InvalidOperationException>(() =>

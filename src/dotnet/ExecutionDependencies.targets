@@ -1,0 +1,11 @@
+<Project>
+    <Target Name="CheckExecutionDependencies" AfterTargets="ResolveReferences">
+        <ItemGroup>
+            <ExecutionDependency Include="@(ProjectReference);@(ReferencePath);@(ReferenceCopyLocalPaths)" />
+        </ItemGroup>
+        <Error
+            Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(ExecutionDependency.Filename)', '(?i)^(Musoq\.(Parser|Evaluator|Converter|Targets|Formatter)|Microsoft\.CodeAnalysis)(\.|$)'))"
+            Text="Execution must be independent of compiler assembly %(ExecutionDependency.Filename)."
+        />
+    </Target>
+</Project>

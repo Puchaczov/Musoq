@@ -67,6 +67,13 @@ cases.Add(
     "param(items: (Id: int, Amount: decimal)[]) select s.Id as Id from bench.structured(items: $items) s"
 );
 cases.Add("Description", "desc bench.rows()");
+cases.Add("ColumnDescription", "desc bench.rows() column Items");
+cases.Add("ScalarDescriptionFailure", "desc bench.rows() column Name");
+cases.Add("RecursiveLimit", cases["B22_Recursive"]);
+cases.Add(
+    "NullableResult",
+    "select case when r.Id = 0 then null else r.Id end as Value from bench.rows() r order by r.Id"
+);
 foreach (var (id, sql) in cases)
 {
     Console.WriteLine(id);
@@ -75,6 +82,8 @@ foreach (var (id, sql) in cases)
     var options = new CompilationOptions(
         instrumentationMode: id == "Profile" ? QueryInstrumentationMode.Full : QueryInstrumentationMode.Disabled
     );
+    if (id == "RecursiveLimit")
+        options = options.WithRecursiveCteLimits(new(2, 100));
     var built = InstanceCreator.CompileArtifactWithDiagnostics(sql, name, provider, logger, options);
     var artifact = built.Artifact ?? throw new InvalidOperationException(string.Join("\n", built.Diagnostics));
     var analysis = InstanceCreator.CreateForAnalyze(sql, name, provider, logger, options);
@@ -112,7 +121,7 @@ void Save(string id, byte[] image, IEnumerable<SourceIdentity> identities)
 }
 
 static bool Forbidden(string name) =>
-    name is "Musoq.Evaluator" or "Musoq.Converter"
+    name is "Musoq.Evaluator" or "Musoq.Converter" or "Musoq.Parser" or "Musoq.Formatter"
     || name.StartsWith("Musoq.Targets.", StringComparison.Ordinal)
     || name.StartsWith("Microsoft.CodeAnalysis", StringComparison.Ordinal);
 

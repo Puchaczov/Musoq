@@ -1,6 +1,4 @@
 using System.Collections.Generic;
-using Musoq.Parser;
-using Musoq.Parser.Diagnostics;
 using Musoq.Runtime.Exceptions;
 using Musoq.Schema.Exceptions;
 
@@ -22,7 +20,7 @@ internal static class EvaluatorExceptionTaxonomy
             return false;
 
         return exception is IDiagnosticException
-            || exception is ParseException
+            || exception is IDiagnosticCollectionException
             || exception is Schema.Interpreters.ParseException
             || exception is SchemaArgumentException
             || exception is TableNotFoundException

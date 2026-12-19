@@ -9,6 +9,7 @@
     <ItemGroup>
         <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="All" />
         <InternalsVisibleTo Include="Musoq.Parser" />
+        <InternalsVisibleTo Include="Musoq.Runtime" />
         <InternalsVisibleTo Include="Musoq.Parser.Tests" />
         <Compile Update="Diagnostics\ErrorMetadataCatalog.Semantic.AsOfJoin.cs">
             <DependentUpon>ErrorMetadataCatalog.Semantic.cs</DependentUpon>

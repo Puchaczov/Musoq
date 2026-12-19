@@ -1,8 +1,10 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using Musoq.Abstractions.Diagnostics;
 using Musoq.Benchmarks.Scenarios;
 using Musoq.Runtime;
+using Musoq.Runtime.Exceptions;
 using Musoq.Runtime.Tables;
 using Musoq.Schema;
 
@@ -19,6 +21,28 @@ internal static class Results
             query.TypedParameters.Set("minimum", 7);
         if (id == "Structural")
             query.TypedParameters.SetJson("items", JsonElement.Parse("""[{"Id":7,"Amount":2}]"""));
+
+        if (id is "RecursiveLimit" or "ScalarDescriptionFailure")
+        {
+            try
+            {
+                using var unexpected = query.Run();
+                _ = Describe(unexpected);
+                throw new InvalidOperationException($"Expected a diagnostic for {id}.");
+            }
+            catch (ColumnMustBeAnArrayOrImplementIEnumerableException failure) when (id == "ScalarDescriptionFailure")
+            {
+                return MusoqErrorEnvelopeFormatter.FormatJson(MusoqErrorEnvelope.FromException(failure));
+            }
+            catch (RecursiveCteLimitExceededException failure)
+                when (id == "RecursiveLimit"
+                    && failure.Code == DiagnosticCode.MQ7007_RecursiveCteIterationLimitExceeded
+                    && failure.ConfiguredLimit == 2
+                )
+            {
+                return MusoqErrorEnvelopeFormatter.FormatJson(MusoqErrorEnvelope.FromException(failure));
+            }
+        }
 
         if (id == "MissingParameter")
         {

@@ -6,14 +6,15 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
 $work = Join-Path $root ('.artifacts/runtime-extraction/standalone/' + [guid]::NewGuid().ToString('N'))
 $fixtures = Join-Path $work 'fixtures'
 $isolated = Join-Path $work 'isolated'
-$negative = Join-Path $work 'missing-runtime'
-New-Item -ItemType Directory -Path $fixtures, $negative | Out-Null
+New-Item -ItemType Directory -Path $fixtures | Out-Null
 Write-Output "Evidence $work"
 
 function Assert-StandaloneAssemblies([string[]] $Names) {
-    $forbidden = $Names -match '^(Musoq\.(Evaluator|Converter|Targets)|Microsoft\.CodeAnalysis)(\.|$)'
+    $forbidden = $Names -match '^(Musoq\.(Parser|Formatter|Evaluator|Converter|Targets)|Microsoft\.CodeAnalysis)(\.|$)'
     if ($forbidden) { throw "Compiler dependency detected in isolated execution. $forbidden" }
-    if ($Names -notcontains 'Musoq.Runtime') { throw 'Missing runtime assembly' }
+    foreach ($required in 'Musoq.Runtime', 'Musoq.Abstractions', 'Musoq.Schema', 'Musoq.Plugins') {
+        if ($Names -notcontains $required) { throw "Missing $required assembly" }
+    }
 }
 
 dotnet run --project (Join-Path $PSScriptRoot 'Compiler') -c Release --verbosity quiet -- $fixtures
@@ -24,7 +25,7 @@ if ($LASTEXITCODE) { throw 'Isolated host build failed.' }
 $files = Get-ChildItem -LiteralPath $isolated -File
 $assemblies = ($files | Where-Object Extension -eq '.dll').BaseName
 Assert-StandaloneAssemblies $assemblies
-foreach ($forbidden in 'Musoq.Evaluator', 'Musoq.Targets.CSharpClr', 'Musoq.Converter', 'Microsoft.CodeAnalysis.CSharp') {
+foreach ($forbidden in 'Musoq.Parser', 'Musoq.Formatter', 'Musoq.Evaluator', 'Musoq.Targets.CSharpClr', 'Musoq.Converter', 'Microsoft.CodeAnalysis.CSharp') {
     try {
         Assert-StandaloneAssemblies ($assemblies + $forbidden)
         throw "Accepted forbidden reference $forbidden"
@@ -44,11 +45,14 @@ try {
 }
 finally { Pop-Location }
 
-$files | Where-Object Name -ne 'Musoq.Runtime.dll' | Copy-Item -Destination $negative
-$missingLog = Join-Path $work 'missing-runtime.log'
-dotnet (Join-Path $negative 'Host.dll') $fixtures *> $missingLog
-if ($LASTEXITCODE -eq 0 -or !(Select-String 'Musoq\.Runtime,' $missingLog)) {
-    throw 'The negative control did not identify missing Musoq.Runtime.'
+foreach ($missing in 'Musoq.Runtime', 'Musoq.Abstractions') {
+    $negative = New-Item -ItemType Directory -Path (Join-Path $work "missing-$missing")
+    $files | Where-Object Name -ne "$missing.dll" | Copy-Item -Destination $negative.FullName
+    $missingLog = Join-Path $work "missing-$missing.log"
+    dotnet (Join-Path $negative.FullName 'Host.dll') $fixtures *> $missingLog
+    if ($LASTEXITCODE -eq 0 -or !(Select-String -SimpleMatch "$missing," $missingLog)) {
+        throw "The negative control did not identify missing $missing."
+    }
 }
 Write-Output 'Verified generated references, isolated files, loaded assemblies and negative controls.'
 exit 0

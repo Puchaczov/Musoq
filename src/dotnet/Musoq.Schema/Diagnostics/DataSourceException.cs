@@ -1,6 +1,3 @@
-using Musoq.Parser;
-using Musoq.Parser.Diagnostics;
-
 namespace Musoq.Schema.Diagnostics;
 
 /// <summary>A provider-authored public error with private debugging details retained separately.</summary>

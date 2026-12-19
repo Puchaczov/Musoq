@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using Musoq.Abstractions.Types;
-using Musoq.Parser;
-using Musoq.Parser.Nodes;
 
 namespace Musoq.Runtime;
 

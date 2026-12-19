@@ -11,7 +11,6 @@
         <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="All" />
     </ItemGroup>
     <ItemGroup>
-        <ProjectReference Include="..\Musoq.Parser\Musoq.Parser.csproj" />
         <ProjectReference Include="..\Musoq.Plugins\Musoq.Plugins.csproj">
             <ExcludeAssets>runtime</ExcludeAssets>
             <Private>false</Private>
@@ -55,4 +54,5 @@
             <DependentUpon>TextInterpreterBase.cs</DependentUpon>
         </Compile>
     </ItemGroup>
+    <Import Project="..\ExecutionDependencies.targets" />
 </Project>

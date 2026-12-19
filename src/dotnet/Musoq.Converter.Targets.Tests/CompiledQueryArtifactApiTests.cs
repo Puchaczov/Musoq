@@ -38,7 +38,7 @@ public class CompiledQueryArtifactApiTests
         Assert.IsTrue(result.Artifact.AssemblyBytes.Length > 0);
         Assert.AreEqual("ArtifactBasic.CompiledQuery", result.Artifact.RunnableTypeName);
         Assert.AreEqual(CompiledQueryArtifact.CurrentArtifactFormatVersion, result.Artifact.ArtifactFormatVersion);
-        Assert.AreEqual("6", result.Artifact.ArtifactFormatVersion);
+        Assert.AreEqual("7", result.Artifact.ArtifactFormatVersion);
         GeneratedQueryReferences.AssertStandalone(result.Artifact.AssemblyBytes);
         Assert.IsTrue(result.Artifact.Metadata.ContainsKey("AssemblyName"));
         Assert.IsTrue(result.Artifact.Metadata.ContainsKey("ScriptSha256"));
@@ -742,6 +742,7 @@ public class CompiledQueryArtifactApiTests
     [DataRow("3")]
     [DataRow("4")]
     [DataRow("5")]
+    [DataRow("6")]
     public void CreateExecutableFromArtifactWithDiagnostics_WhenArtifactFormatIsOld_ReturnsArtifactDiagnostic(
         string version
     )

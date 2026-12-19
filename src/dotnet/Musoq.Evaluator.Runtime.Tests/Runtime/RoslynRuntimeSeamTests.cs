@@ -168,7 +168,9 @@ public sealed class RoslynRuntimeSeamTests
         Assert.AreEqual("second", second.AssemblyName);
         Assert.AreNotSame(first, second);
         Assert.AreEqual(1, runtimeProvider.ReferencesAccessCount);
-        Assert.IsTrue(preloadedPaths.Count > 0);
+        var assemblyNames = preloadedPaths.Select(Path.GetFileName).ToArray();
+        Assert.Contains("Musoq.Abstractions.dll", assemblyNames);
+        Assert.DoesNotContain("Musoq.Parser.dll", assemblyNames);
     }
 
     [TestMethod]

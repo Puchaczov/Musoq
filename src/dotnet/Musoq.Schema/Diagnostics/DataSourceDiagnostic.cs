@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
-using Musoq.Parser.Diagnostics;
 
 namespace Musoq.Schema.Diagnostics;
 

@@ -9,7 +9,7 @@ namespace Musoq.Converter;
 /// </summary>
 public sealed class CompiledQueryArtifact : ICompiledQueryArtifact
 {
-    public const string CurrentArtifactFormatVersion = "6";
+    public const string CurrentArtifactFormatVersion = "7";
 
     private readonly byte[] _assemblyBytes;
     private readonly byte[]? _symbolsBytes;

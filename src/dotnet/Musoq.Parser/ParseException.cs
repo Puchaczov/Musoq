@@ -7,7 +7,7 @@ namespace Musoq.Parser;
 /// <summary>
 ///     Exception thrown when parsing fails and ThrowIfErrors is called.
 /// </summary>
-public sealed class ParseException : Exception
+public sealed class ParseException : Exception, IDiagnosticCollectionException
 {
     public ParseException(string message, Exception innerException)
         : base(message, innerException)

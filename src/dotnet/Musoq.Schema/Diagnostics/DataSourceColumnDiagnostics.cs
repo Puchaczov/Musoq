@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Musoq.Parser.Diagnostics;
 
 namespace Musoq.Schema.Diagnostics;
 

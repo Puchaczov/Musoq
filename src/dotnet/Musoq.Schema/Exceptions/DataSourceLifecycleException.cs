@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using Musoq.Parser;
-using Musoq.Parser.Diagnostics;
 using Musoq.Schema.Diagnostics;
 
 namespace Musoq.Schema.Exceptions;
@@ -186,7 +184,7 @@ public sealed class DataSourceLifecycleException : Exception, IDiagnosticExcepti
             return CreateMalformedInputFailure(
                 new DataSourceLifecycleContext(schemaName, sourceName, alias, sourceContextId, operation),
                 innerException,
-                inputFailure.ToParserDiagnosticException()
+                inputFailure.ToRuntimeDiagnosticException()
             );
         }
 
@@ -225,7 +223,7 @@ public sealed class DataSourceLifecycleException : Exception, IDiagnosticExcepti
             return CreateMalformedInputFailure(
                 new DataSourceLifecycleContext(schemaName, sourceName, alias, sourceContextId, "open"),
                 innerException,
-                inputFailure.ToParserDiagnosticException()
+                inputFailure.ToRuntimeDiagnosticException()
             );
         }
 
@@ -264,7 +262,7 @@ public sealed class DataSourceLifecycleException : Exception, IDiagnosticExcepti
             return CreateMalformedInputFailure(
                 new DataSourceLifecycleContext(schemaName, sourceName, alias, sourceContextId, "read"),
                 innerException,
-                dataSourceInputFailure.ToParserDiagnosticException()
+                dataSourceInputFailure.ToRuntimeDiagnosticException()
             );
         }
 

@@ -21,7 +21,7 @@ public static class GeneratedQueryReferences
         foreach (var name in references)
         {
             Assert.IsFalse(
-                name is "Musoq.Evaluator" or "Musoq.Converter"
+                name is "Musoq.Evaluator" or "Musoq.Converter" or "Musoq.Parser" or "Musoq.Formatter"
                     || name.StartsWith("Musoq.Targets.", StringComparison.Ordinal)
                     || name.StartsWith("Microsoft.CodeAnalysis", StringComparison.Ordinal),
                 $"Generated assembly depends on compiler component {name}."

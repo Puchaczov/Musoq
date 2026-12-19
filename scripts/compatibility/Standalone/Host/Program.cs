@@ -26,7 +26,7 @@ var assemblies = AssemblyLoadContext
 File.WriteAllLines(Path.Combine(Check.DirectoryPath, "loaded.txt"), assemblies);
 if (args is [_, "--probe"] && Check.Measured)
     return 0;
-if (Check.Count != 34)
+if (Check.Count != 38)
     throw new InvalidOperationException($"Incomplete fixture inventory: {Check.Count}");
 Console.WriteLine($"Passed {Check.Count} compiler-free query checks.");
 

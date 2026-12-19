@@ -1,6 +1,3 @@
-using Musoq.Parser;
-using Musoq.Parser.Diagnostics;
-
 namespace Musoq.Schema.Exceptions;
 
 /// <summary>

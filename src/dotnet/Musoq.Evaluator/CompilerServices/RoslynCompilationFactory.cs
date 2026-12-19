@@ -7,7 +7,6 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Editing;
 using Microsoft.Extensions.Logging;
-using Musoq.Parser.Nodes.From;
 using Musoq.Plugins;
 using Musoq.Runtime.Tables;
 using Musoq.Schema;
@@ -129,7 +128,6 @@ internal sealed class RoslynCompilationFactory : ICSharpCompilationFactory, IDis
             typeof(SyntaxFactory),
             typeof(ExpandoObject),
             typeof(Musoq.Abstractions.TextSpan),
-            typeof(SchemaFromNode),
             typeof(ILogger),
         };
 

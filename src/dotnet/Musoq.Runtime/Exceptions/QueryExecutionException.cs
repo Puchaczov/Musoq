@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Musoq.Parser.Diagnostics;
 using Musoq.Schema.Exceptions;
 
 namespace Musoq.Runtime.Exceptions;

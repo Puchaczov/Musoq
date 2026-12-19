@@ -18,7 +18,7 @@ if ($LASTEXITCODE) { throw 'Isolated build failed.' }
 dotnet build $PSScriptRoot -c Release --nologo --verbosity quiet -o $normal
 if ($LASTEXITCODE) { throw 'Normal build failed.' }
 
-$forbidden = '^(Musoq\.(Evaluator|Converter|Targets)|Microsoft\.CodeAnalysis)(\.|$)'
+$forbidden = '^(Musoq\.(Parser|Formatter|Evaluator|Converter|Targets)|Microsoft\.CodeAnalysis)(\.|$)'
 if ((Get-ChildItem $isolated -File).BaseName -match $forbidden) { throw 'Unexpected compiler file.' }
 Copy-Item (Join-Path $fixtures 'Probe.json') $isolated
 for ($i = 0; $i -lt $Iterations; $i++) {

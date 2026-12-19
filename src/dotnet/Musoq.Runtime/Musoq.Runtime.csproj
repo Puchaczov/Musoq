@@ -10,7 +10,6 @@
         <ProjectReference Include="..\Musoq.Abstractions\Musoq.Abstractions.csproj" />
         <ProjectReference Include="..\Musoq.Schema\Musoq.Schema.csproj" />
         <ProjectReference Include="..\Musoq.Plugins\Musoq.Plugins.csproj" />
-        <ProjectReference Include="..\Musoq.Parser\Musoq.Parser.csproj" />
         <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
         <Compile Update="Helpers\EvaluationHelper.Descriptions.Constructors.cs">
             <DependentUpon>EvaluationHelper.Descriptions.cs</DependentUpon>
@@ -58,13 +57,5 @@
         <InternalsVisibleTo Include="Musoq.Evaluator.Query.Tests" />
         <InternalsVisibleTo Include="Musoq.Converter" />
     </ItemGroup>
-    <Target Name="CheckRuntimeDependencies" AfterTargets="ResolveReferences">
-        <ItemGroup>
-            <RuntimeDependency Include="@(ProjectReference);@(ReferencePath);@(ReferenceCopyLocalPaths)" />
-        </ItemGroup>
-        <Error
-            Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(RuntimeDependency.Filename)', '(?i)^(Musoq\.(Evaluator|Converter|Targets)|Microsoft\.CodeAnalysis)(\.|$)'))"
-            Text="Execution must be independent of compiler assembly %(RuntimeDependency.Filename)."
-        />
-    </Target>
+    <Import Project="..\ExecutionDependencies.targets" />
 </Project>

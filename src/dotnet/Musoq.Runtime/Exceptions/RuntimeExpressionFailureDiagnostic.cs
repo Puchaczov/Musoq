@@ -3,7 +3,6 @@ using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
-using Musoq.Parser.Diagnostics;
 
 namespace Musoq.Runtime.Exceptions;
 

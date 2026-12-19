@@ -1,5 +1,4 @@
 using System.IO;
-using Musoq.Parser.Diagnostics;
 
 namespace Musoq.Schema.Diagnostics;
 
@@ -15,7 +14,7 @@ public sealed class DataSourceInputException : IOException
     )
         : base(GetSafeMessage(reason), innerException)
     {
-        _ = GetParserReason(reason);
+        _ = GetRuntimeReason(reason);
         Reason = reason;
         Location = location;
     }
@@ -24,10 +23,10 @@ public sealed class DataSourceInputException : IOException
 
     public DataSourceInputLocation? Location { get; }
 
-    internal RuntimeInputDiagnosticException ToParserDiagnosticException()
+    internal RuntimeInputDiagnosticException ToRuntimeDiagnosticException()
     {
         return new RuntimeInputDiagnosticException(
-            GetParserReason(Reason),
+            GetRuntimeReason(Reason),
             DiagnosticSourceKind.DataSource,
             Location is null
                 ? null
@@ -59,7 +58,7 @@ public sealed class DataSourceInputException : IOException
         };
     }
 
-    private static RuntimeInputFailureReason GetParserReason(DataSourceInputFailureReason reason)
+    private static RuntimeInputFailureReason GetRuntimeReason(DataSourceInputFailureReason reason)
     {
         return reason switch
         {

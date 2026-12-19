@@ -1,6 +1,4 @@
 using System.Linq;
-using Musoq.Parser;
-using Musoq.Parser.Diagnostics;
 
 namespace Musoq.Runtime.Exceptions;
 
