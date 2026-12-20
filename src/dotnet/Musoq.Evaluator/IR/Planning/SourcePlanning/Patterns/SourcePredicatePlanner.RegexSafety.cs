@@ -13,12 +13,14 @@ internal static partial class SourcePredicatePlanner
     private sealed record SourcePredicateTransferContext(
         string Alias,
         IReadOnlyDictionary<string, ISchemaColumn[]> Columns,
-        bool HasDirectScanFilter
+        SourceFilter Filter
     );
 
-    private static HashSet<string> FindDirectFilterSources(LogicalNode? node)
+    private readonly record struct SourceFilter(bool Direct, IrExpression? KeyGuard);
+
+    private static Dictionary<string, SourceFilter> FindSourceFilters(LogicalNode? node)
     {
-        var sources = new HashSet<string>(StringComparer.Ordinal);
+        var sources = new Dictionary<string, SourceFilter>(StringComparer.Ordinal);
         if (node != null)
             Visit(node);
         return sources;
@@ -26,7 +28,11 @@ internal static partial class SourcePredicatePlanner
         void Visit(LogicalNode current)
         {
             if (current is FilterNode { Input: SchemaScanNode { SourceContextId: { } id } })
-                sources.Add(id);
+                sources[id] = new SourceFilter(true, null);
+            else if (current is FilterNode { Input: JoinNode join } filter)
+                AddJoinGuard(join, filter.Predicate, sources);
+            else if (current is MultiStatementNode statements)
+                AddIntermediateGuard(statements, sources);
             foreach (var child in current.Children)
                 Visit(child);
         }
@@ -37,7 +43,7 @@ internal static partial class SourcePredicatePlanner
     // opt-in provider. The ordinary movement planner retains its totality requirement.
     private static bool IsSourceTransferSafe(IrExpression predicate, SourcePredicateTransferContext context)
     {
-        if (!context.HasDirectScanFilter)
+        if (!context.Filter.Direct)
             return PredicateMovementPlanner.IsTransferSafe(predicate);
         if (
             !SourcePredicateGraphValidator.IsWithinBudget(predicate, System.Threading.CancellationToken.None)

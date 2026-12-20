@@ -31,7 +31,7 @@ internal static partial class SourcePredicatePlanner
         }
 
         var boundaries = SourcePredicateTransferBoundaryPlanner.Plan(logicalPlan);
-        var regexSources = FindDirectFilterSources(logicalPlan);
+        var filters = FindSourceFilters(logicalPlan);
         var plans = new Dictionary<string, SourcePredicatePlan>(StringComparer.Ordinal);
         var pushedPredicates = new Dictionary<string, IrExpression[]>(StringComparer.Ordinal);
         var decisions = new List<PlanningDecision>();
@@ -58,7 +58,7 @@ internal static partial class SourcePredicatePlanner
                     new SourcePredicateTransferContext(
                         sourceNode.Alias,
                         scopedColumns,
-                        regexSources.Contains(sourceNode.Id)
+                        filters.GetValueOrDefault(sourceNode.Id)
                     )
                 );
             var reason = CreatePredicateReason(
@@ -114,10 +114,15 @@ internal static partial class SourcePredicatePlanner
         try
         {
             if (!IsSourceTransferSafe(converter.Convert(originalExpression), context))
+            {
+                if (context.Filter.KeyGuard is { } guard)
+                    return new PredicateConversionResult([guard], null);
+
                 return new PredicateConversionResult(
                     [],
                     "The complete WHERE predicate is unstable or potentially throwing; its evaluation boundary is retained."
                 );
+            }
             var predicate = converter.Convert(expression);
             return new PredicateConversionResult(
                 ExtractNonNeutralPredicates(predicate)
