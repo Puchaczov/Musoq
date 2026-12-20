@@ -74,6 +74,7 @@ public sealed record ExecutionWindowAggregateKernel : ExecutionNode
         };
 
     internal bool ReuseBoundedPeers { get; init; }
+    internal int? PeerBatchThreshold { get; init; }
     internal ExecutionVariable? BoundariesOwner { get; init; }
 
     internal ExecutionVariable? SharedValues { get; init; }

@@ -7,6 +7,46 @@ namespace Musoq.Converter.Tests;
 public partial class QueryInspectionTests
 {
     [TestMethod]
+    [DataRow("RowNumber", 1, true)]
+    [DataRow("Rank", 2, false)]
+    [DataRow("DenseRank", 2, false)]
+    public void QualifyPreservesTiesAndSharesRunningPeerEnds(string ranking, int winnersInSecondCity, bool unique)
+    {
+        var sql = $"""
+            with c as (
+                select 'a' as City, 1 as Score from #system.dual()
+                union all (City, Score) select 'a' as City, 2 as Score from #system.dual()
+                union all (City, Score) select 'b' as City, 3 as Score from #system.dual()
+                union all (City, Score) select 'b' as City, 3 as Score from #system.dual()
+            )
+            select c.City, Sum(c.Score) over (order by c.Score) as Running,
+                   Count(c.Score) over (order by c.Score) as Seen
+            from c
+            qualify 1 = {ranking}() over (partition by c.City order by c.Score)
+            order by c.City
+            """;
+        var plan = Inspect(sql, new CompilationOptions());
+        var code = plan.GeneratedCSharpCode;
+        Assert.AreEqual(unique, code.Contains(".PartitionCount);", StringComparison.Ordinal));
+        Assert.Contains("PeerEnds[", code);
+        Assert.AreEqual(
+            1,
+            code.Split("WindowFunctionHelpers.ResolveRangePeerFrameEnd(", StringSplitOptions.None).Length - 1
+        );
+        using var compiled = CompileForExecution(sql, new CompilationOptions());
+        var table = compiled.RunTable();
+        Assert.AreEqual(winnersInSecondCity + 1, table.Count);
+        Assert.AreEqual(1, table[0].ReadValue(1));
+        Assert.AreEqual(1L, table[0].ReadValue(2));
+        for (var i = 1; i < table.Count; i++)
+        {
+            Assert.AreEqual("b", table[i].ReadValue(0));
+            Assert.AreEqual(9, table[i].ReadValue(1));
+            Assert.AreEqual(4L, table[i].ReadValue(2));
+        }
+    }
+
+    [TestMethod]
     public void CompileForInspection_WhenExecutionIrRendererIsEnabledForRowNumberQualify_ShouldEmitExecutionIrWindowPlan()
     {
         var result = Inspect(

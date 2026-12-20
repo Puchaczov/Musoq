@@ -127,7 +127,15 @@ public static partial class WindowFunctionHelpers
     {
         var current = orderKeys[partitionIndices[partitionStart + currentPartitionIndex]];
         var low = 0;
-        var high = partitionCount;
+        var high = currentPartitionIndex;
+        if (
+            high == 0
+            || System.Collections.Generic.Comparer<TOrder>.Default.Compare(
+                orderKeys[partitionIndices[partitionStart + high - 1]],
+                current
+            ) != 0
+        )
+            return high;
 
         while (low < high)
         {
@@ -151,14 +159,30 @@ public static partial class WindowFunctionHelpers
     )
     {
         var current = orderKeys[partitionIndices[partitionStart + currentPartitionIndex]];
-        var low = 0;
+        // Sequential callers jump to the next group. Check the neighbor first,
+        // then bracket longer runs so random lookups still take logarithmic time.
+        var comparer = System.Collections.Generic.Comparer<TOrder>.Default;
+        var low = currentPartitionIndex + 1;
+        if (low == partitionCount || comparer.Compare(orderKeys[partitionIndices[partitionStart + low]], current) != 0)
+            return currentPartitionIndex;
+        low++;
         var high = partitionCount;
+        for (long step = 2; step < partitionCount - currentPartitionIndex; step *= 2)
+        {
+            var next = currentPartitionIndex + (int)step;
+            if (comparer.Compare(orderKeys[partitionIndices[partitionStart + next]], current) != 0)
+            {
+                high = next;
+                break;
+            }
+            low = next + 1;
+        }
 
         while (low < high)
         {
             var middle = low + ((high - low) / 2);
             var candidate = orderKeys[partitionIndices[partitionStart + middle]];
-            if (System.Collections.Generic.Comparer<TOrder>.Default.Compare(candidate, current) <= 0)
+            if (comparer.Compare(candidate, current) <= 0)
                 low = middle + 1;
             else
                 high = middle;

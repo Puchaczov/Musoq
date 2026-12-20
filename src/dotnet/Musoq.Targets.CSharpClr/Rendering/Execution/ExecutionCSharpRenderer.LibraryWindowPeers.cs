@@ -29,7 +29,7 @@ public sealed partial class ExecutionCSharpRenderer
             ResolveAggregateOrderKeyArray(kernel)
             ?? throw new InvalidOperationException("Running peer evaluation requires concrete ordering keys.");
         return WindowRangeFrameSyntax.CreateStreamingPeerRowsLoop(
-            kernel.Results.Name,
+            kernel,
             CreateWindowAggregateValueExpression(kernel).NormalizeWhitespace().ToFullString(),
             keys.Variable.Name,
             indices,

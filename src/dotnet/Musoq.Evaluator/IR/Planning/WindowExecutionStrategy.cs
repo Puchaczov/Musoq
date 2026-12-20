@@ -31,14 +31,23 @@ internal static class WindowExecutionStrategy
                         is WindowRankingKind.RowNumber
                             or WindowRankingKind.Rank
                             or WindowRankingKind.DenseRank;
+                var uniqueOrdinals =
+                    ordinalBounds
+                    && declaration?.RankingKind == WindowRankingKind.RowNumber
+                    && registration.Function?.DeclaringType == typeof(LibraryBase);
                 var peers = WindowKernelEvaluationStrategy.UseRunningPeers(registration, declaration);
                 var capture = !peers && WindowKernelEvaluationStrategy.CaptureInputs(registration, declaration);
                 var boundedPeers = BoundedWindowSelection.CanReusePeers(registration);
+                var peerBatch =
+                    boundedPeers && capture
+                        ? BoundedWindowSelection.PeerBatchThreshold(registration.Frame, declaration?.BatchKernelType)
+                        : null;
                 var batch =
-                    !boundedPeers
-                    && capture
-                    && registration.FilterPredicate is null
-                    && BoundedWindowSelection.CanUseBatch(registration.Frame, declaration?.BatchKernelType);
+                    peerBatch.HasValue
+                    || !boundedPeers
+                        && capture
+                        && registration.FilterPredicate is null
+                        && BoundedWindowSelection.CanUseBatch(registration.Frame, declaration?.BatchKernelType);
                 int? captureGroup = null;
                 if (
                     registrations.Length > 1
@@ -60,7 +69,9 @@ internal static class WindowExecutionStrategy
                     && capture == registration.CaptureArguments
                     && captureGroup == registration.ValueCaptureGroup
                     && batch == registration.UseBatchEvaluation
+                    && peerBatch == registration.PeerBatchThreshold
                     && winners == registration.SelectBoundedWinners
+                    && uniqueOrdinals == registration.HasUniqueOrdinals
                     && boundedPeers == registration.ReuseBoundedPeers
                     && peers == registration.UseRunningPeers
                     ? registration
@@ -71,9 +82,11 @@ internal static class WindowExecutionStrategy
                         CaptureArguments = capture,
                         ValueCaptureGroup = captureGroup,
                         UseBatchEvaluation = batch,
+                        PeerBatchThreshold = peerBatch,
                         UseRunningPeers = peers,
                         ReuseBoundedPeers = boundedPeers,
                         SelectBoundedWinners = winners,
+                        HasUniqueOrdinals = uniqueOrdinals,
                     };
             })
             .ToArray();

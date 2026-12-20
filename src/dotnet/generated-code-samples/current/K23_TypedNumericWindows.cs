@@ -48,9 +48,9 @@ ExecutionPlan [compiled]
     PhaseBoundary [From]
     SourceScan [ko3iko: LibraryExecutionEntity] -> ko3ikoRows
     MaterializeChunked [ko3ikoRows -> resultWindowRows]
-    ComputeSumWindowKernel[BoundedRows] [resultSums0 <- resultWindowRows value ko3iko.Integral order by ko3iko.Position ASC frame range between unbounded preceding and current row]
-    ComputeAvgWindowKernel[BoundedRows] [resultAvgs1 <- resultWindowRows value ko3iko.Integral order by ko3iko.Position ASC frame range between unbounded preceding and current row]
-    ComputeSumWindowKernel[BoundedRows] [resultSums2 <- resultWindowRows value ko3iko.Floating order by ko3iko.Position ASC frame range between unbounded preceding and current row]
+    ComputeSumWindowKernel[BoundedRows] [resultSums0 <- resultWindowRows value ko3iko.Integral order by ko3iko.Position ASC frame range between unbounded preceding and current row] [bounds: resultSums0]
+    ComputeAvgWindowKernel[BoundedRows] [resultAvgs1 <- resultWindowRows value ko3iko.Integral order by ko3iko.Position ASC frame range between unbounded preceding and current row] [bounds: resultSums0]
+    ComputeSumWindowKernel[BoundedRows] [resultSums2 <- resultWindowRows value ko3iko.Floating order by ko3iko.Position ASC frame range between unbounded preceding and current row] [bounds: resultSums0]
     ComputeCountWindowKernel[WholePartition] [resultCounts3 <- resultWindowRows value ko3iko.Amount partition by ko3iko.Partition]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEachIndexed [windowIndex, ko3iko in resultWindowRows]
@@ -132,6 +132,8 @@ namespace GeneratedSample_K23_TypedNumericWindows
                 var ko3ikoRowsSource = SourceInvocation<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity>.Open(__ko3ikoSchema, "first", new SourceExecutionContext("ko3iko:1", sourceExecutionPlans["ko3iko:1"], token, __schemaColumns_compiled_ko3iko_0, sourceRuntimeSettingsBySourceContextId["ko3iko:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["ko3iko:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
                 var ko3ikoRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity>(ko3ikoRowsSource.Chunks, __musoqProgressContext, "ko3iko:1") : ko3ikoRowsSource.Chunks;
                 var resultWindowRows = EvaluationHelper.MaterializeChunkedRowsList(ko3ikoRows);
+                using var resultSums0PeerStorage = System.Buffers.MemoryPool<int>.Shared.Rent(resultWindowRows.Count);
+                var resultSums0PeerEnds = resultSums0PeerStorage.Memory.Span;
                 var resultSums0OrderKeys = new WindowResultSums0OrderKeysKey[resultWindowRows.Count];
                 for (int windowIndex = 0; windowIndex < resultWindowRows.Count; ++windowIndex)
                 {
@@ -151,7 +153,7 @@ namespace GeneratedSample_K23_TypedNumericWindows
                     Musoq.Plugins.SumAggregateKernel<int>.Reset(ref resultSums0State);
                     for (int resultSums0PartitionIndex = 0; resultSums0PartitionIndex < resultSums0PartitionCount;)
                     {
-                        var resultSums0PeerEnd = WindowFunctionHelpers.ResolveRangePeerFrameEnd(resultSums0OrderKeys, resultSums0PartitionIndices, resultSums0PartitionStart, resultSums0PartitionCount, resultSums0PartitionIndex);
+                        var resultSums0PeerEnd = resultSums0PeerEnds[resultSums0PartitionStart + resultSums0PartitionIndex] = WindowFunctionHelpers.ResolveRangePeerFrameEnd(resultSums0OrderKeys, resultSums0PartitionIndices, resultSums0PartitionStart, resultSums0PartitionCount, resultSums0PartitionIndex);
                         for (int resultSums0PeerIndex = resultSums0PartitionIndex; resultSums0PeerIndex <= resultSums0PeerEnd; ++resultSums0PeerIndex)
                         {
                             var resultSums0CurrentIndex = resultSums0PartitionIndices[resultSums0PartitionStart + resultSums0PeerIndex];
@@ -180,7 +182,7 @@ namespace GeneratedSample_K23_TypedNumericWindows
                     Musoq.Plugins.AverageKernel<int, decimal>.Reset(ref resultAvgs1State);
                     for (int resultAvgs1PartitionIndex = 0; resultAvgs1PartitionIndex < resultAvgs1PartitionCount;)
                     {
-                        var resultAvgs1PeerEnd = WindowFunctionHelpers.ResolveRangePeerFrameEnd(resultSums0OrderKeys, resultAvgs1PartitionIndices, resultAvgs1PartitionStart, resultAvgs1PartitionCount, resultAvgs1PartitionIndex);
+                        var resultAvgs1PeerEnd = resultSums0PeerEnds[resultAvgs1PartitionStart + resultAvgs1PartitionIndex];
                         for (int resultAvgs1PeerIndex = resultAvgs1PartitionIndex; resultAvgs1PeerIndex <= resultAvgs1PeerEnd; ++resultAvgs1PeerIndex)
                         {
                             var resultAvgs1CurrentIndex = resultAvgs1PartitionIndices[resultAvgs1PartitionStart + resultAvgs1PeerIndex];
@@ -209,7 +211,7 @@ namespace GeneratedSample_K23_TypedNumericWindows
                     Musoq.Plugins.SumAggregateKernel<double>.Reset(ref resultSums2State);
                     for (int resultSums2PartitionIndex = 0; resultSums2PartitionIndex < resultSums2PartitionCount;)
                     {
-                        var resultSums2PeerEnd = WindowFunctionHelpers.ResolveRangePeerFrameEnd(resultSums0OrderKeys, resultSums2PartitionIndices, resultSums2PartitionStart, resultSums2PartitionCount, resultSums2PartitionIndex);
+                        var resultSums2PeerEnd = resultSums0PeerEnds[resultSums2PartitionStart + resultSums2PartitionIndex];
                         for (int resultSums2PeerIndex = resultSums2PartitionIndex; resultSums2PeerIndex <= resultSums2PeerEnd; ++resultSums2PeerIndex)
                         {
                             var resultSums2CurrentIndex = resultSums2PartitionIndices[resultSums2PartitionStart + resultSums2PeerIndex];

@@ -121,6 +121,7 @@ internal static class WindowQualifyBounds
         upperBound = kind switch
         {
             BinaryOpKind.LessOrEqual => literal,
+            BinaryOpKind.Equal when literal > 0 => literal,
             BinaryOpKind.LessThan => literal - 1,
             _ => long.MinValue,
         };
@@ -140,6 +141,7 @@ internal static class WindowQualifyBounds
         upperBound = kind switch
         {
             BinaryOpKind.GreaterOrEqual => literal,
+            BinaryOpKind.Equal when literal > 0 => literal,
             BinaryOpKind.GreaterThan => literal - 1,
             _ => long.MinValue,
         };

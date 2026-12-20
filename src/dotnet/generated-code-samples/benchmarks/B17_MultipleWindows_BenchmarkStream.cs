@@ -46,11 +46,11 @@ ExecutionPlan [compiled]
     PhaseBoundary [From]
     SourceScan [r: FixtureRow] -> rRows
     MaterializeChunked [rRows -> resultWindowRows]
-    ComputeRowNumberWindow [resultRowNumbers0 <- resultWindowRows partition by r.Key order by r.Id ASC]
+    ComputeRowNumberWindow [resultRowNumbers0 <- resultWindowRows partition by r.Key order by r.Id ASC qualify <= 1]
     ComputeSumWindowKernel[BoundedRows] [resultSums1 <- resultWindowRows value r.Amount order by r.Id ASC frame range between unbounded preceding and current row]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEachIndexed [windowIndex, r in resultWindowRows]
-      If [(resultRowNumbers0[windowIndex] = 1)]
+      If [((resultRowNumbers0[windowIndex] > 0) AND (resultRowNumbers0[windowIndex] = 1))]
         AppendShape [result <- ResultShape0(Id: r.Id, Position: resultRowNumbers0[windowIndex], Total: resultSums1[windowIndex])]
     SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
@@ -133,7 +133,7 @@ namespace GeneratedSample_B17_MultipleWindows_BenchmarkStream
                     var resultRowNumbers0PartitionStart = resultRowNumbers0Partitions.GetStart(resultRowNumbers0PartitionSetIndex);
                     var resultRowNumbers0PartitionCount = resultRowNumbers0Partitions.GetLength(resultRowNumbers0PartitionSetIndex);
                     var resultRowNumbers0PartitionIndices = resultRowNumbers0Partitions.Indices;
-                    var resultRowNumbers0PartitionLimit = resultRowNumbers0PartitionCount;
+                    var resultRowNumbers0PartitionLimit = (int)System.Math.Min((long)resultRowNumbers0PartitionCount, 1L);
                     for (int resultRowNumbers0PartitionIndex = 0; resultRowNumbers0PartitionIndex < resultRowNumbers0PartitionLimit; ++resultRowNumbers0PartitionIndex)
                     {
                         var resultRowNumbers0CurrentIndex = resultRowNumbers0PartitionIndices[resultRowNumbers0PartitionStart + resultRowNumbers0PartitionIndex];
@@ -173,7 +173,7 @@ namespace GeneratedSample_B17_MultipleWindows_BenchmarkStream
                     }
                 }
 
-                var result = new List<ResultShape0>(resultWindowRows.Count);
+                var result = new List<ResultShape0>(resultRowNumbers0Partitions.PartitionCount);
                 for (int windowIndex = 0; windowIndex < resultWindowRows.Count; ++windowIndex)
                 {
                     if ((windowIndex & 1023) == 0)
@@ -182,7 +182,7 @@ namespace GeneratedSample_B17_MultipleWindows_BenchmarkStream
                     }
 
                     Musoq.Benchmarks.Scenarios.FixtureRow r = resultWindowRows[windowIndex];
-                    if (((long)resultRowNumbers0[windowIndex] == 1))
+                    if ((((long)resultRowNumbers0[windowIndex] > 0L) && ((long)resultRowNumbers0[windowIndex] == 1)))
                     {
                         result.Add(new ResultShape0(r.Id, (long)resultRowNumbers0[windowIndex], (decimal?)resultSums1[windowIndex]) { __musoqSequence = result.Count });
                     }

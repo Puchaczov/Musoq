@@ -69,6 +69,7 @@ internal sealed partial class PhysicalLoweringImplementation
         )
         {
             ReuseBoundedPeers = registration.ReuseBoundedPeers,
+            PeerBatchThreshold = registration.PeerBatchThreshold,
             LibraryArguments = arguments.Arguments,
             UseIntegerOrderIndex = registration.UseIntegerOrderIndex,
         };

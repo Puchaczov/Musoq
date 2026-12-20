@@ -80,6 +80,22 @@ internal static class BoundedWindowSelection
         return declaration?.ContextType is null && registration.Frame?.FrameType == WindowFrameType.Rows;
     }
 
+    // RANGE offsets describe key distance, not row count. Skip setup for narrow frames
+    // and guard the partition size separately when its cardinality becomes known.
+    internal static int? PeerBatchThreshold(WindowFrameNode? frame, Type? batchKernelType)
+    {
+        const int minimum = 32;
+        if (batchKernelType != typeof(DecimalSumWindowBatch) || frame is null)
+            return null;
+
+        return
+            IsUnbounded(frame.Start)
+            || IsUnbounded(frame.End)
+            || GetOffset(frame.End) - GetOffset(frame.Start) + 1 >= minimum
+            ? minimum
+            : null;
+    }
+
     internal static bool CanUseBatch(WindowFrameNode? frame, Type? batchKernelType)
     {
         if (batchKernelType != typeof(Int32DistinctWindowBatch))

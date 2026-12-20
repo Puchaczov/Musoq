@@ -207,10 +207,7 @@ internal sealed partial class PhysicalLoweringImplementation
             CreateTable(
                 resultTable,
                 resultShape,
-                ExecutionCapacityHintCandidates.CreateCollectionCountCandidate(
-                    resultTable,
-                    boundedRanking?.Results ?? buffer
-                )
+                WindowOutputCapacity(resultTable, buffer, boundedRanking, computations.Value)
             )
         );
         nodes.Add(
@@ -230,6 +227,36 @@ internal sealed partial class PhysicalLoweringImplementation
             pipeline.Project.IsDistinct,
             postOperationProjection.FinalProjection
         );
+    }
+
+    private static ExecutionCapacityHint WindowOutputCapacity(
+        ExecutionVariable result,
+        ExecutionVariable buffer,
+        ExecutionComputeRankingWindow? winners,
+        IReadOnlyList<WindowComputationBuildResult> computations
+    )
+    {
+        if (winners is not null)
+            return ExecutionCapacityHintCandidates.CreateCollectionCountCandidate(result, winners.Results);
+        foreach (var computation in computations)
+        {
+            if (
+                computation.Node
+                    is ExecutionComputeRankingWindow
+                    {
+                        Function: ExecutionRankingWindowFunction.RowNumber,
+                        QualifyUpperBound: 1
+                    } ranking
+                && computation.Registration!.HasUniqueOrdinals
+                && (ranking.SortedPartitions ?? ranking.Partitions) is { } partitions
+            )
+                return new ExecutionCollectionCountCapacityHintCandidate(
+                    result,
+                    partitions.Variable,
+                    UsePartitionCount: true
+                );
+        }
+        return ExecutionCapacityHintCandidates.CreateCollectionCountCandidate(result, buffer);
     }
 
     private static ExecutionVariable CreateWindowRowsBufferVariable(

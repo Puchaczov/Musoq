@@ -110,7 +110,10 @@ internal static class ExecutionCapacityHintCandidates
                 out capacityHint
             ),
             ExecutionCollectionCountCapacityHintCandidate collection => Lower(
-                new ExecutionCollectionCountCapacityHint(collection.Collection),
+                new ExecutionCollectionCountCapacityHint(collection.Collection)
+                {
+                    UsePartitionCount = collection.UsePartitionCount,
+                },
                 out capacityHint
             ),
             ExecutionTakeCapacityHintCandidate take => Lower(

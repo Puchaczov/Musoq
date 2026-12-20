@@ -36,7 +36,7 @@ ExecutionPlan [compiled]
     PhaseBoundary [From]
     SourceScan [ko3iko: BasicEntity] -> ko3ikoRows
     MaterializeChunked [ko3ikoRows -> resultWindowRows]
-    ComputeSumWindowKernel[BoundedRows] [resultSums <- resultWindowRows value ko3iko.Population order by ko3iko.Population ASC frame range between 100 preceding and current row] [reuse peer frame]
+    ComputeSumWindowKernel[BoundedRows] [resultSums <- resultWindowRows value ko3iko.Population order by ko3iko.Population ASC frame range between 100 preceding and current row] [reuse peer frame] [adaptive peer batch]
     BeginResult [result: ResultRow0 from ResultRow0]
     PhaseBoundary [Select]
     ForEachIndexed [windowIndex, ko3iko in resultWindowRows]
@@ -139,29 +139,69 @@ namespace GeneratedSample_Q166_WindowRangeFrame
                     var resultSumsPartitionIndices = resultSumsPartitions.Indices;
                     Musoq.Plugins.SumAggregateKernel<decimal>.State resultSumsState = default(Musoq.Plugins.SumAggregateKernel<decimal>.State)!;
                     Musoq.Plugins.SumAggregateKernel<decimal>.Reset(ref resultSumsState);
-                    for (int resultSumsPartitionIndex = 0; resultSumsPartitionIndex < resultSumsPartitionCount; ++resultSumsPartitionIndex)
                     {
-                        var resultSumsOutputIndex = resultSumsPartitionIndices[resultSumsPartitionStart + resultSumsPartitionIndex];
-                        if (resultSumsPartitionIndex > 0)
+                        int[] resultSumsBounds = null;
+                        bool resultSumsEvaluated = false;
+                        try
                         {
-                            var resultSumsPreviousPeer = resultSumsPartitionIndices[resultSumsPartitionStart + resultSumsPartitionIndex - 1];
-                            if (resultSumsRangeKeys[resultSumsPreviousPeer] == resultSumsRangeKeys[resultSumsOutputIndex])
+                            if (resultSumsPartitionCount >= 32 && resultSumsPartitionCount <= System.Array.MaxLength / 2 && resultSumsRangeKeys[resultSumsPartitionIndices[resultSumsPartitionStart]] != resultSumsRangeKeys[resultSumsPartitionIndices[resultSumsPartitionStart + resultSumsPartitionCount - 1]])
                             {
-                                resultSums[resultSumsOutputIndex] = resultSums[resultSumsPreviousPeer];
-                                continue;
+                                resultSumsBounds = System.Buffers.ArrayPool<int>.Shared.Rent(resultSumsPartitionCount * 2);
+                                var resultSumsBatchStarts = new System.Span<int>(resultSumsBounds, 0, resultSumsPartitionCount);
+                                var resultSumsBatchEnds = new System.Span<int>(resultSumsBounds, resultSumsPartitionCount, resultSumsPartitionCount);
+                                for (int resultSumsBatchPosition = 0; resultSumsBatchPosition < resultSumsPartitionCount; ++resultSumsBatchPosition)
+                                {
+                                    if ((resultSumsBatchPosition & 1023) == 0)
+                                        token.ThrowIfCancellationRequested();
+                                    var resultSumsBatchRow = resultSumsPartitionIndices[resultSumsPartitionStart + resultSumsBatchPosition];
+                                    if (resultSumsBatchPosition > 0 && resultSumsRangeKeys[resultSumsBatchRow] == resultSumsRangeKeys[resultSumsPartitionIndices[resultSumsPartitionStart + resultSumsBatchPosition - 1]])
+                                    {
+                                        resultSumsBatchStarts[resultSumsBatchPosition] = resultSumsBatchStarts[resultSumsBatchPosition - 1];
+                                        resultSumsBatchEnds[resultSumsBatchPosition] = resultSumsBatchEnds[resultSumsBatchPosition - 1];
+                                        continue;
+                                    }
+
+                                    resultSumsBatchStarts[resultSumsBatchPosition] = WindowFunctionHelpers.ResolveRangeFrameStart(resultSumsRangeKeys, resultSumsOrderKeys, resultSumsPartitionIndices, resultSumsPartitionStart, resultSumsPartitionCount, resultSumsBatchPosition, -100, false, true);
+                                    resultSumsBatchEnds[resultSumsBatchPosition] = WindowFunctionHelpers.ResolveRangePeerFrameEnd(resultSumsOrderKeys, resultSumsPartitionIndices, resultSumsPartitionStart, resultSumsPartitionCount, resultSumsBatchPosition);
+                                }
+
+                                var resultSumsBatchContext = new Musoq.Plugins.WindowBatchContext<decimal?, decimal?>(resultSumsBatchValues, new System.ReadOnlySpan<int>(resultSumsPartitionIndices, resultSumsPartitionStart, resultSumsPartitionCount), resultSumsBatchStarts, resultSumsBatchEnds, resultSums, token);
+                                resultSumsEvaluated = Musoq.Plugins.DecimalSumWindowBatch.TryEvaluate(in resultSumsBatchContext);
+                            }
+
+                            if (!resultSumsEvaluated)
+                            {
+                                for (int resultSumsPartitionIndex = 0; resultSumsPartitionIndex < resultSumsPartitionCount; ++resultSumsPartitionIndex)
+                                {
+                                    var resultSumsOutputIndex = resultSumsPartitionIndices[resultSumsPartitionStart + resultSumsPartitionIndex];
+                                    if (resultSumsPartitionIndex > 0)
+                                    {
+                                        var resultSumsPreviousPeer = resultSumsPartitionIndices[resultSumsPartitionStart + resultSumsPartitionIndex - 1];
+                                        if (resultSumsRangeKeys[resultSumsPreviousPeer] == resultSumsRangeKeys[resultSumsOutputIndex])
+                                        {
+                                            resultSums[resultSumsOutputIndex] = resultSums[resultSumsPreviousPeer];
+                                            continue;
+                                        }
+                                    }
+
+                                    var resultSumsFrameStart = resultSumsBounds != null ? resultSumsBounds[resultSumsPartitionIndex] : WindowFunctionHelpers.ResolveRangeFrameStart(resultSumsRangeKeys, resultSumsOrderKeys, resultSumsPartitionIndices, resultSumsPartitionStart, resultSumsPartitionCount, resultSumsPartitionIndex, -100, false, true);
+                                    var resultSumsFrameEnd = resultSumsBounds != null ? resultSumsBounds[resultSumsPartitionCount + resultSumsPartitionIndex] : WindowFunctionHelpers.ResolveRangePeerFrameEnd(resultSumsOrderKeys, resultSumsPartitionIndices, resultSumsPartitionStart, resultSumsPartitionCount, resultSumsPartitionIndex);
+                                    Musoq.Plugins.SumAggregateKernel<decimal>.Reset(ref resultSumsState);
+                                    for (var resultSumsFrameIndex = Math.Max(0, resultSumsFrameStart); resultSumsFrameIndex <= resultSumsFrameEnd && resultSumsFrameIndex < resultSumsPartitionCount; resultSumsFrameIndex++)
+                                    {
+                                        var resultSumsCurrentIndex = resultSumsPartitionIndices[resultSumsPartitionStart + resultSumsFrameIndex];
+                                        Musoq.Plugins.SumAggregateKernel<decimal>.Set(ref resultSumsState, (decimal?)resultSumsBatchValues[resultSumsCurrentIndex]);
+                                    }
+
+                                    resultSums[resultSumsOutputIndex] = Musoq.Plugins.SumAggregateKernel<decimal>.Get(in resultSumsState);
+                                }
                             }
                         }
-
-                        var resultSumsFrameStart = WindowFunctionHelpers.ResolveRangeFrameStart(resultSumsRangeKeys, resultSumsOrderKeys, resultSumsPartitionIndices, resultSumsPartitionStart, resultSumsPartitionCount, resultSumsPartitionIndex, -100, false, true);
-                        var resultSumsFrameEnd = WindowFunctionHelpers.ResolveRangePeerFrameEnd(resultSumsOrderKeys, resultSumsPartitionIndices, resultSumsPartitionStart, resultSumsPartitionCount, resultSumsPartitionIndex);
-                        Musoq.Plugins.SumAggregateKernel<decimal>.Reset(ref resultSumsState);
-                        for (var resultSumsFrameIndex = Math.Max(0, resultSumsFrameStart); resultSumsFrameIndex <= resultSumsFrameEnd && resultSumsFrameIndex < resultSumsPartitionCount; resultSumsFrameIndex++)
+                        finally
                         {
-                            var resultSumsCurrentIndex = resultSumsPartitionIndices[resultSumsPartitionStart + resultSumsFrameIndex];
-                            Musoq.Plugins.SumAggregateKernel<decimal>.Set(ref resultSumsState, (decimal?)resultSumsBatchValues[resultSumsCurrentIndex]);
+                            if (resultSumsBounds != null)
+                                System.Buffers.ArrayPool<int>.Shared.Return(resultSumsBounds);
                         }
-
-                        resultSums[resultSumsOutputIndex] = Musoq.Plugins.SumAggregateKernel<decimal>.Get(in resultSumsState);
                     }
                 }
 

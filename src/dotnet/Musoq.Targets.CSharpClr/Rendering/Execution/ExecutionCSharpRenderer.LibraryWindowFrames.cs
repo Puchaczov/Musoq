@@ -26,24 +26,8 @@ public sealed partial class ExecutionCSharpRenderer
         };
         if (kernel.ReuseBoundedPeers)
             body.Add(CreateCopyPreviousPeerResult(kernel, indices, start, position, outputIndex));
-        body.Add(
-            CreateFrameBoundDeclaration(
-                kernel,
-                frameStart,
-                "FrameStarts",
-                outputIndex,
-                WindowRangeFrameSyntax.CreateAggregateFrameExpression(kernel, true, partition, position)
-            )
-        );
-        body.Add(
-            CreateFrameBoundDeclaration(
-                kernel,
-                frameEnd,
-                "FrameEnds",
-                outputIndex,
-                WindowRangeFrameSyntax.CreateAggregateFrameExpression(kernel, false, partition, position)
-            )
-        );
+        body.Add(CreateFrameBoundDeclaration(kernel, frameStart, true, outputIndex, partition, position));
+        body.Add(CreateFrameBoundDeclaration(kernel, frameEnd, false, outputIndex, partition, position));
         body.Add(
             SyntaxFactory.ExpressionStatement(
                 CreateKernelStateResetInvocation(kernel.Descriptor.LibraryKernel!.ResetMethod.RequireClrMethod(), state)

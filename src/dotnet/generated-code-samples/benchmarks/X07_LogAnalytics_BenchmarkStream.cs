@@ -126,10 +126,10 @@ ExecutionPlan [compiled]
     StoreTable [statement0 -> _cteRowResults.Slot1: List<Statement0Row0>]
     PhaseBoundary [End:cte1]
     Materialize [_cteRowResults.Slot1 -> resultWindowRows]
-    ComputeRowNumberWindow [resultRowNumbers <- resultWindowRows order by logsScore.logs.Level ASC]
+    ComputeRowNumberWindow [resultRowNumbers <- resultWindowRows order by logsScore.logs.Level ASC qualify <= 1]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     ForEachIndexed [windowIndex, logsScore in resultWindowRows]
-      If [(resultRowNumbers[windowIndex] = 1)]
+      If [((resultRowNumbers[windowIndex] > 0) AND (resultRowNumbers[windowIndex] = 1))]
         AppendShape [result <- ResultShape0(Level: logsScore.logs.Level, Total: logsScore.logs.Sum(logs.Amount), Position: resultRowNumbers[windowIndex])]
     SortOwnedBuffer [result by Level ASC, stable sequence __musoqSequence] (adaptive)
     CompleteResult [resultSorted: ResultShape0 from owned buffer result]
@@ -222,7 +222,7 @@ namespace GeneratedSample_X07_LogAnalytics_BenchmarkStream
                     var resultRowNumbersPartitionStart = resultRowNumbersPartitions.GetStart(resultRowNumbersPartitionSetIndex);
                     var resultRowNumbersPartitionCount = resultRowNumbersPartitions.GetLength(resultRowNumbersPartitionSetIndex);
                     var resultRowNumbersPartitionIndices = resultRowNumbersPartitions.Indices;
-                    var resultRowNumbersPartitionLimit = resultRowNumbersPartitionCount;
+                    var resultRowNumbersPartitionLimit = (int)System.Math.Min((long)resultRowNumbersPartitionCount, 1L);
                     for (int resultRowNumbersPartitionIndex = 0; resultRowNumbersPartitionIndex < resultRowNumbersPartitionLimit; ++resultRowNumbersPartitionIndex)
                     {
                         var resultRowNumbersCurrentIndex = resultRowNumbersPartitionIndices[resultRowNumbersPartitionStart + resultRowNumbersPartitionIndex];
@@ -231,7 +231,7 @@ namespace GeneratedSample_X07_LogAnalytics_BenchmarkStream
                     }
                 }
 
-                var result = new List<ResultShape0>(resultWindowRows.Count);
+                var result = new List<ResultShape0>(resultRowNumbersPartitions.PartitionCount);
                 for (int windowIndex = 0; windowIndex < resultWindowRows.Count; ++windowIndex)
                 {
                     if ((windowIndex & 1023) == 0)
@@ -240,7 +240,7 @@ namespace GeneratedSample_X07_LogAnalytics_BenchmarkStream
                     }
 
                     Statement0Row0 logsScore = resultWindowRows[windowIndex];
-                    if (((long)resultRowNumbers[windowIndex] == 1))
+                    if ((((long)resultRowNumbers[windowIndex] > 0L) && ((long)resultRowNumbers[windowIndex] == 1)))
                     {
                         result.Add(new ResultShape0(logsScore.logs_Level, logsScore.logs_Sum_logs_Amount_, (long)resultRowNumbers[windowIndex]) { __musoqSequence = result.Count });
                     }

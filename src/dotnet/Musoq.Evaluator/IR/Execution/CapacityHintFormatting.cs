@@ -10,7 +10,8 @@ public static partial class ExecutionPlanPrinter
         {
             ExecutionConstantCapacityHint constant => constant.Capacity.ToString(CultureInfo.InvariantCulture),
             ExecutionVariableCapacityHint variable => variable.Capacity.Name,
-            ExecutionCollectionCountCapacityHint collection => $"{collection.Collection.Name}.Count",
+            ExecutionCollectionCountCapacityHint collection =>
+                $"{collection.Collection.Name}.{(collection.UsePartitionCount ? "PartitionCount" : "Count")}",
             ExecutionTryGetNonEnumeratedCountCapacityHint enumerable => $"TryCount({enumerable.Collection.Name})",
             ExecutionStoredTableCountCapacityHint storedTable => FormatStoredTableCountCapacityHint(
                 storedTable.TableIndex
@@ -20,7 +21,7 @@ public static partial class ExecutionPlanPrinter
             ExecutionConstantCapacityHintCandidate candidate =>
                 $"Candidate({candidate.Target.Name} <- {candidate.Capacity.ToString(CultureInfo.InvariantCulture)})",
             ExecutionCollectionCountCapacityHintCandidate candidate =>
-                $"Candidate({candidate.Target.Name} <- {candidate.Collection.Name}.Count)",
+                $"Candidate({candidate.Target.Name} <- {candidate.Collection.Name}.{(candidate.UsePartitionCount ? "PartitionCount" : "Count")})",
             ExecutionTakeCapacityHintCandidate candidate =>
                 $"Candidate({candidate.Target.Name} <- Min({candidate.Collection.Name}.Count, {candidate.Count.ToString(CultureInfo.InvariantCulture)}))",
             ExecutionSkipCapacityHintCandidate candidate =>

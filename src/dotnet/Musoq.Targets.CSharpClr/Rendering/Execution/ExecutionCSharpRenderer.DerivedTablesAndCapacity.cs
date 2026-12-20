@@ -87,6 +87,12 @@ public sealed partial class ExecutionCSharpRenderer
                 SyntaxFactory.Literal(constant.Capacity)
             ),
             ExecutionVariableCapacityHint variable => SyntaxFactory.IdentifierName(variable.Capacity.Name),
+            ExecutionCollectionCountCapacityHint { UsePartitionCount: true } partitions =>
+                SyntaxFactory.MemberAccessExpression(
+                    SyntaxKind.SimpleMemberAccessExpression,
+                    SyntaxFactory.IdentifierName(partitions.Collection.Name),
+                    SyntaxFactory.IdentifierName("PartitionCount")
+                ),
             ExecutionCollectionCountCapacityHint collection => CreateBufferCountExpression(collection.Collection),
             ExecutionTryGetNonEnumeratedCountCapacityHint enumerable => CreateTryGetNonEnumeratedCountCapacityRead(
                 enumerable.Collection.Name,

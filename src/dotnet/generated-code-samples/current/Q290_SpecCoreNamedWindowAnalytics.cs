@@ -45,8 +45,8 @@ ExecutionPlan [compiled]
     ComputeFirstValueWindow [resultFirstValues1 <- resultWindowRows value ko3iko.Name order by ko3iko.Name ASC frame range between unbounded preceding and current row]
     ComputeLastValueWindow [resultLastValues2 <- resultWindowRows value ko3iko.Name order by ko3iko.Name ASC frame range between unbounded preceding and current row] shared values resultFirstValues1Values
     ComputeNthValueWindow [resultNthValues3 <- resultWindowRows value ko3iko.Name order by ko3iko.Name ASC frame range between unbounded preceding and current row args 1] shared values resultFirstValues1Values
-    ComputeMinWindowKernel[BoundedRows] [resultMins4 <- resultWindowRows value ko3iko.Population order by ko3iko.Name ASC frame range between unbounded preceding and current row]
-    ComputeMaxWindowKernel[BoundedRows] [resultMaxs5 <- resultWindowRows value ko3iko.Population order by ko3iko.Name ASC frame range between unbounded preceding and current row]
+    ComputeMinWindowKernel[BoundedRows] [resultMins4 <- resultWindowRows value ko3iko.Population order by ko3iko.Name ASC frame range between unbounded preceding and current row] [bounds: resultMins4]
+    ComputeMaxWindowKernel[BoundedRows] [resultMaxs5 <- resultWindowRows value ko3iko.Population order by ko3iko.Name ASC frame range between unbounded preceding and current row] [bounds: resultMins4]
     BeginResult [result: ResultRow0 from ResultRow0]
     PhaseBoundary [Select]
     ForEachIndexed [windowIndex, ko3iko in resultWindowRows]
@@ -225,6 +225,8 @@ namespace GeneratedSample_Q290_SpecCoreNamedWindowAnalytics
                     }
                 }
 
+                using var resultMins4PeerStorage = System.Buffers.MemoryPool<int>.Shared.Rent(resultWindowRows.Count);
+                var resultMins4PeerEnds = resultMins4PeerStorage.Memory.Span;
                 var resultMins4 = new decimal? [resultWindowRows.Count];
                 for (int resultMins4PartitionSetIndex = 0; resultMins4PartitionSetIndex < resultNtiles0Partitions.PartitionCount; ++resultMins4PartitionSetIndex)
                 {
@@ -235,7 +237,7 @@ namespace GeneratedSample_Q290_SpecCoreNamedWindowAnalytics
                     Musoq.Plugins.MinAggregateKernel<decimal>.Reset(ref resultMins4State);
                     for (int resultMins4PartitionIndex = 0; resultMins4PartitionIndex < resultMins4PartitionCount;)
                     {
-                        var resultMins4PeerEnd = WindowFunctionHelpers.ResolveRangePeerFrameEnd(resultNtiles0OrderKeys, resultMins4PartitionIndices, resultMins4PartitionStart, resultMins4PartitionCount, resultMins4PartitionIndex);
+                        var resultMins4PeerEnd = resultMins4PeerEnds[resultMins4PartitionStart + resultMins4PartitionIndex] = WindowFunctionHelpers.ResolveRangePeerFrameEnd(resultNtiles0OrderKeys, resultMins4PartitionIndices, resultMins4PartitionStart, resultMins4PartitionCount, resultMins4PartitionIndex);
                         for (int resultMins4PeerIndex = resultMins4PartitionIndex; resultMins4PeerIndex <= resultMins4PeerEnd; ++resultMins4PeerIndex)
                         {
                             var resultMins4CurrentIndex = resultMins4PartitionIndices[resultMins4PartitionStart + resultMins4PeerIndex];
@@ -264,7 +266,7 @@ namespace GeneratedSample_Q290_SpecCoreNamedWindowAnalytics
                     Musoq.Plugins.MaxAggregateKernel<decimal>.Reset(ref resultMaxs5State);
                     for (int resultMaxs5PartitionIndex = 0; resultMaxs5PartitionIndex < resultMaxs5PartitionCount;)
                     {
-                        var resultMaxs5PeerEnd = WindowFunctionHelpers.ResolveRangePeerFrameEnd(resultNtiles0OrderKeys, resultMaxs5PartitionIndices, resultMaxs5PartitionStart, resultMaxs5PartitionCount, resultMaxs5PartitionIndex);
+                        var resultMaxs5PeerEnd = resultMins4PeerEnds[resultMaxs5PartitionStart + resultMaxs5PartitionIndex];
                         for (int resultMaxs5PeerIndex = resultMaxs5PartitionIndex; resultMaxs5PeerIndex <= resultMaxs5PeerEnd; ++resultMaxs5PeerIndex)
                         {
                             var resultMaxs5CurrentIndex = resultMaxs5PartitionIndices[resultMaxs5PartitionStart + resultMaxs5PeerIndex];

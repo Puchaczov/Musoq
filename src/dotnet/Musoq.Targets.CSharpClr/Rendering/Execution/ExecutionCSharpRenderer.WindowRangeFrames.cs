@@ -122,7 +122,7 @@ internal static class WindowRangeFrameSyntax
         $"{(kernel.BoundariesOwner ?? kernel.Results).Name}RangeKeys";
 
     internal static StatementSyntax CreateStreamingPeerRowsLoop(
-        string resultName,
+        ExecutionWindowAggregateKernel kernel,
         string resultExpression,
         string orderKeysName,
         string partitionIndicesName,
@@ -133,16 +133,24 @@ internal static class WindowRangeFrameSyntax
         string accumulate
     )
     {
+        var resultName = kernel.Results.Name;
         var partitionIndexName = $"{resultName}PartitionIndex";
         var peerEndName = $"{resultName}PeerEnd";
         var peerIndexName = $"{resultName}PeerIndex";
         var peerValueName = $"{resultName}PeerValue";
+        var end =
+            $"WindowFunctionHelpers.ResolveRangePeerFrameEnd({orderKeysName}, {partitionIndicesName}, {partitionStartName}, {partitionCountName}, {partitionIndexName})";
+        if (kernel.BoundariesOwner is { } owner)
+        {
+            var slot = $"{owner.Name}PeerEnds[{partitionStartName} + {partitionIndexName}]";
+            end = owner == kernel.Results ? $"{slot} = {end}" : slot;
+        }
         var source =
             $"for (int {partitionIndexName} = 0; {partitionIndexName} < {partitionCountName};)"
             + Environment.NewLine
             + "{"
             + Environment.NewLine
-            + $"    var {peerEndName} = WindowFunctionHelpers.ResolveRangePeerFrameEnd({orderKeysName}, {partitionIndicesName}, {partitionStartName}, {partitionCountName}, {partitionIndexName});"
+            + $"    var {peerEndName} = {end};"
             + Environment.NewLine
             + $"    for (int {peerIndexName} = {partitionIndexName}; {peerIndexName} <= {peerEndName}; ++{peerIndexName})"
             + Environment.NewLine

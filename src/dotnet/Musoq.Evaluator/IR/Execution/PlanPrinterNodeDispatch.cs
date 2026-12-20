@@ -401,7 +401,7 @@ public static partial class ExecutionPlanPrinter
             case ExecutionWindowAggregateKernel kernel:
                 builder.AppendLine(
                     CultureInfo.InvariantCulture,
-                    $"{prefix}{FormatWindowAggregateKernelNodeName(kernel.Descriptor)} [{FormatWindowComputationTarget(kernel)} value {FormatExpression(kernel.Value)}{FormatPartition(kernel.PartitionKey)}{FormatOptionalWindowOrderKeys(kernel.OrderKeys)}{FormatWindowFrame(kernel.Frame)}]{FormatSharedWindowValues(kernel.SharedValues)}{(kernel.BatchRowOffsets is not null ? " [computed row bounds]" : string.Empty)}{(kernel.ReuseBoundedPeers ? " [reuse peer frame]" : string.Empty)}{(kernel.BoundariesOwner is { } owner ? $" [bounds: {owner.Name}]" : string.Empty)}"
+                    $"{prefix}{FormatWindowAggregateKernelNodeName(kernel.Descriptor)} [{FormatWindowComputationTarget(kernel)} value {FormatExpression(kernel.Value)}{FormatPartition(kernel.PartitionKey)}{FormatOptionalWindowOrderKeys(kernel.OrderKeys)}{FormatWindowFrame(kernel.Frame)}]{FormatSharedWindowValues(kernel.SharedValues)}{(kernel.BatchRowOffsets is not null ? " [computed row bounds]" : string.Empty)}{(kernel.ReuseBoundedPeers ? " [reuse peer frame]" : string.Empty)}{(kernel.PeerBatchThreshold.HasValue ? " [adaptive peer batch]" : string.Empty)}{(kernel.BoundariesOwner is { } owner ? $" [bounds: {owner.Name}]" : string.Empty)}"
                 );
                 break;
             case ExecutionCreateHash createHash:

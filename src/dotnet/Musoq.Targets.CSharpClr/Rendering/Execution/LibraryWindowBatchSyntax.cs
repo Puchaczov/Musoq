@@ -35,10 +35,21 @@ internal static class LibraryWindowBatchSyntax
         }
         else
         {
-            setup = ResolveBoundaries(kernel, partition);
+            if (!kernel.PeerBatchThreshold.HasValue)
+                setup = ResolveBoundaries(kernel, partition);
             initializer =
                 $"new {contextType}({kernel.CapturedValuesName}, {indices}, {kernel.Results.Name}BatchStarts, {kernel.Results.Name}BatchEnds, {kernel.Results.Name}, token)";
         }
+
+        if (kernel.PeerBatchThreshold is { } threshold)
+            return PeerWindowBatchSyntax.Create(
+                kernel,
+                partition,
+                threshold,
+                $"var {context} = {initializer};",
+                $"{batchType}.{operation.Name}(in {context})",
+                serialFallback
+            );
 
         return SyntaxFactory.ParseStatement(
             $$"""

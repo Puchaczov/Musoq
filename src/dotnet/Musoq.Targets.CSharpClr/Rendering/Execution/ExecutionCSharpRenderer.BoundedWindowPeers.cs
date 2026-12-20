@@ -13,6 +13,18 @@ public sealed partial class ExecutionCSharpRenderer
     {
         if (kernel.BoundariesOwner != kernel.Results)
             return;
+        if (kernel.Descriptor.UseRunningPeers)
+        {
+            var owner = kernel.Results.Name;
+            var count = CreateBufferCountExpression(kernel.Buffer).ToString();
+            statements.Add(
+                SyntaxFactory.ParseStatement(
+                    $"using var {owner}PeerStorage = System.Buffers.MemoryPool<int>.Shared.Rent({count});"
+                )
+            );
+            statements.Add(SyntaxFactory.ParseStatement($"var {owner}PeerEnds = {owner}PeerStorage.Memory.Span;"));
+            return;
+        }
         foreach (var suffix in new[] { "FrameStarts", "FrameEnds" })
             statements.Add(
                 CreateLocalDeclaration(
@@ -26,11 +38,37 @@ public sealed partial class ExecutionCSharpRenderer
     private static LocalDeclarationStatementSyntax CreateFrameBoundDeclaration(
         ExecutionWindowAggregateKernel kernel,
         string local,
-        string suffix,
+        bool first,
         string index,
-        ExpressionSyntax resolve
+        WindowPartitionPositionSyntax partition,
+        string position
     )
     {
+        var bound = FrameBound(kernel, first, index, partition, position);
+        if (kernel.PeerBatchThreshold.HasValue)
+        {
+            // Reuse the resolved partition if the typed batch declined its inputs.
+            var buffer = kernel.Results.Name + "Bounds";
+            var offset = first ? position : $"{partition.Count} + {position}";
+            bound = SyntaxFactory.ConditionalExpression(
+                SyntaxFactory.ParseExpression($"{buffer} != null"),
+                SyntaxFactory.ParseExpression($"{buffer}[{offset}]"),
+                SyntaxFactory.ParenthesizedExpression(bound)
+            );
+        }
+        return CreateLocalDeclaration(SyntaxFactory.IdentifierName("var"), local, bound);
+    }
+
+    internal static ExpressionSyntax FrameBound(
+        ExecutionWindowAggregateKernel kernel,
+        bool first,
+        string index,
+        WindowPartitionPositionSyntax partition,
+        string position
+    )
+    {
+        var resolve = WindowRangeFrameSyntax.CreateAggregateFrameExpression(kernel, first, partition, position);
+        var suffix = first ? "FrameStarts" : "FrameEnds";
         if (kernel.BoundariesOwner is { } owner)
         {
             var slot = CreateElementAccess(
@@ -42,7 +80,7 @@ public sealed partial class ExecutionCSharpRenderer
                     ? SyntaxFactory.AssignmentExpression(SyntaxKind.SimpleAssignmentExpression, slot, resolve)
                     : slot;
         }
-        return CreateLocalDeclaration(SyntaxFactory.IdentifierName("var"), local, resolve);
+        return resolve;
     }
 
     private static StatementSyntax CreateCopyPreviousPeerResult(

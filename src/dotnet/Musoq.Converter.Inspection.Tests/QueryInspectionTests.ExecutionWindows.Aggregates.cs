@@ -7,6 +7,25 @@ namespace Musoq.Converter.Tests;
 public partial class QueryInspectionTests
 {
     [TestMethod]
+    [DataRow(1, false)]
+    [DataRow(511, true)]
+    public void DecimalRangeSumSelectsBatchOnlyForWidePeerFrames(int offset, bool batch)
+    {
+        var result = Inspect(
+            "with c as (select 1 as Score, 1.0 as Amount from #system.dual()) "
+                + $"select Sum(c.Amount) over (order by c.Score range between {offset} preceding and current row) as Total from c",
+            new CompilationOptions()
+        );
+        Assert.Contains("[reuse peer frame]", result.ExecutionPlanText);
+        Assert.AreEqual(batch, result.ExecutionPlanText.Contains("[adaptive peer batch]", StringComparison.Ordinal));
+        Assert.AreEqual(
+            batch,
+            result.GeneratedCSharpCode.Contains("DecimalSumWindowBatch.TryEvaluate", StringComparison.Ordinal)
+        );
+        Assert.Contains("SumAggregateKernel<decimal>.Set", result.GeneratedCSharpCode);
+    }
+
+    [TestMethod]
     public void CompileForInspection_WhenExecutionIrRendererIsEnabledForWindowedAggregates_ShouldEmitExecutionIrWindowPlan()
     {
         var result = Inspect(

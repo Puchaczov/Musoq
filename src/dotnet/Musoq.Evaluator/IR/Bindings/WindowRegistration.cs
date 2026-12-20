@@ -28,10 +28,12 @@ public sealed record WindowRegistration(
     internal StreamingWindow? Streaming { get; init; }
 
     internal bool SelectBoundedWinners { get; init; }
+    internal bool HasUniqueOrdinals { get; init; }
 
     internal bool NumbersQualifiedRows { get; init; }
 
     internal bool ReuseBoundedPeers { get; init; }
+    internal int? PeerBatchThreshold { get; init; }
 
     internal int? ValueCaptureGroup { get; init; }
 

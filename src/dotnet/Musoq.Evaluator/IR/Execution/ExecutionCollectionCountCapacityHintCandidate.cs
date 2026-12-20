@@ -2,5 +2,6 @@ namespace Musoq.Evaluator.IR.Execution;
 
 internal sealed record ExecutionCollectionCountCapacityHintCandidate(
     ExecutionVariable Target,
-    ExecutionVariable Collection
+    ExecutionVariable Collection,
+    bool UsePartitionCount = false
 ) : ExecutionCapacityHint;
