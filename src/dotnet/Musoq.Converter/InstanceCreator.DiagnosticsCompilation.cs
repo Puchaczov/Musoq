@@ -25,6 +25,38 @@ public static partial class InstanceCreator
         CancellationToken cancellationToken
     )
     {
+        using var trace = CompilationTrace.Begin("query");
+        try
+        {
+            var result = BuildExecutionQuery(
+                script,
+                assemblyName,
+                schemaProvider,
+                loggerResolver,
+                compilationOptions,
+                requireExecutionPlan,
+                cancellationToken
+            );
+            trace?.Complete(result.Succeeded ? result.CompiledQuery : null);
+            return result;
+        }
+        catch (OperationCanceledException)
+        {
+            trace?.Cancel();
+            throw;
+        }
+    }
+
+    private static BuildResult BuildExecutionQuery(
+        string script,
+        string assemblyName,
+        ISchemaProvider schemaProvider,
+        ILoggerResolver loggerResolver,
+        CompilationOptions? compilationOptions,
+        bool requireExecutionPlan,
+        CancellationToken cancellationToken
+    )
+    {
         ArgumentNullException.ThrowIfNull(schemaProvider);
         ArgumentNullException.ThrowIfNull(loggerResolver);
         cancellationToken.ThrowIfCancellationRequested();
@@ -93,27 +125,30 @@ public static partial class InstanceCreator
             ? AcquireExecutionCompilationFlight(cacheKey.Value, cancellationToken)
             : null;
 
-        if (
-            cacheKey.HasValue
-            && TryCreateCachedExecutionBuildResult(
-                script,
-                assemblyName,
-                schemaProvider,
-                loggerResolver,
-                effectiveCompilationOptions,
-                cacheKey.Value,
-                telemetry,
-                cancellationToken
-            )
-                is { } cachedResult
-        )
+        using (CompilationTrace.BeginPhase("lookup"))
         {
-            telemetry.SetCacheOutcome("hit");
-            return cachedResult;
-        }
+            if (
+                cacheKey.HasValue
+                && TryCreateCachedExecutionBuildResult(
+                    script,
+                    assemblyName,
+                    schemaProvider,
+                    loggerResolver,
+                    effectiveCompilationOptions,
+                    cacheKey.Value,
+                    telemetry,
+                    cancellationToken
+                )
+                    is { } cachedResult
+            )
+            {
+                telemetry.SetCacheOutcome("hit");
+                return cachedResult;
+            }
 
-        if (cacheKey.HasValue)
-            telemetry.SetCacheOutcome("miss");
+            if (cacheKey.HasValue)
+                telemetry.SetCacheOutcome("miss");
+        }
 
         var diagnosticContext = new DiagnosticContext(new SourceText(script));
 

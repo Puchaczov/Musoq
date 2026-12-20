@@ -11,7 +11,8 @@ internal sealed class AsyncQueryResult<T>(
     CancellationToken invocationToken,
     Func<CancellationToken, IAsyncEnumerator<T>> open,
     Action? acquire = null,
-    Action? release = null
+    Action? release = null,
+    object? query = null
 ) : IAsyncQueryResult<T>
 {
     private Func<CancellationToken, IAsyncEnumerator<T>>? _open = open;
@@ -22,7 +23,8 @@ internal sealed class AsyncQueryResult<T>(
         var factory =
             Interlocked.Exchange(ref _open, null)
             ?? throw new InvalidOperationException("Query results can be enumerated only once.");
-        return new Reader(factory, invocationToken, cancellationToken, acquire, release);
+        var reader = new Reader(factory, invocationToken, cancellationToken, acquire, release);
+        return query == null ? reader : Diagnostics.ExecutionTrace.Observe(reader, query);
     }
 
     internal static IAsyncEnumerator<T> Inline(IEnumerable<T> rows) => new InlineReader(rows.GetEnumerator());

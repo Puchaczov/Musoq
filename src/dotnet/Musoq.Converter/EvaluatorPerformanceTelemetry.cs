@@ -54,10 +54,11 @@ internal static class EvaluatorPerformanceTelemetry
 
     internal static PhaseScope BeginPhase(string name)
     {
+        var phase = CompilationTrace.BeginPhase(name);
         if (!IsEnabled || CurrentScope.Value is not { } scope)
-            return default;
+            return phase == null ? default : new PhaseScope(phase);
 
-        return new PhaseScope(scope, name, Stopwatch.GetTimestamp());
+        return new PhaseScope(scope, name, Stopwatch.GetTimestamp(), phase);
     }
 
     public static void WriteTestCase(TestCaseEvent testCase)
@@ -219,6 +220,7 @@ internal static class EvaluatorPerformanceTelemetry
 
         public void SetCacheOutcome(string outcome)
         {
+            CompilationTrace.RecordCache(outcome);
             if (IsEnabled)
                 CacheOutcome = outcome;
         }
@@ -427,8 +429,13 @@ internal static class EvaluatorPerformanceTelemetry
         private readonly PhaseFrame? _parent;
         private bool _disposed;
 
-        internal PhaseScope(CompilationScope scope, string name, long startedTimestamp)
+        private readonly CompilationTrace.Phase? _trace;
+
+        internal PhaseScope(CompilationTrace.Phase trace) => _trace = trace;
+
+        internal PhaseScope(CompilationScope scope, string name, long startedTimestamp, CompilationTrace.Phase? trace)
         {
+            _trace = trace;
             _scope = scope;
             _name = name;
             _startedTimestamp = startedTimestamp;
@@ -443,6 +450,9 @@ internal static class EvaluatorPerformanceTelemetry
                 return;
 
             _disposed = true;
+            _trace?.Dispose();
+            if (_scope == null)
+                return;
             var elapsedTicks = Stopwatch.GetTimestamp() - _startedTimestamp;
             var elapsedMilliseconds = elapsedTicks * 1000.0 / Stopwatch.Frequency;
             var childMilliseconds = (_frame?.ChildElapsedTicks ?? 0) * 1000.0 / Stopwatch.Frequency;

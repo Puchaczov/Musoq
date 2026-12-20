@@ -199,6 +199,36 @@ public static partial class InstanceCreator
         CancellationToken cancellationToken
     )
     {
+        using var trace = CompilationTrace.Begin("typed");
+        try
+        {
+            var result = CompileTypedCore<TOut>(
+                script,
+                assemblyName,
+                schemaProvider,
+                loggerResolver,
+                compilationOptions,
+                cancellationToken
+            );
+            trace?.Complete(result);
+            return result;
+        }
+        catch (OperationCanceledException)
+        {
+            trace?.Cancel();
+            throw;
+        }
+    }
+
+    private static CompiledTypedQuery<TOut> CompileTypedCore<TOut>(
+        string script,
+        string assemblyName,
+        ISchemaProvider schemaProvider,
+        ILoggerResolver loggerResolver,
+        CompilationOptions compilationOptions,
+        CancellationToken cancellationToken
+    )
+    {
         var items = BuildTypedItems<TOut>(
             script,
             assemblyName,
@@ -238,6 +268,38 @@ public static partial class InstanceCreator
     }
 
     public static CompiledQuery CompileForExecution(
+        string script,
+        string assemblyName,
+        ISchemaProvider schemaProvider,
+        ILoggerResolver loggerResolver,
+        Func<BuildChain> createChain,
+        Action<BuildItems> modifyBuildItems,
+        CancellationToken cancellationToken
+    )
+    {
+        using var trace = CompilationTrace.Begin("custom");
+        try
+        {
+            var result = CompileWithCustomChain(
+                script,
+                assemblyName,
+                schemaProvider,
+                loggerResolver,
+                createChain,
+                modifyBuildItems,
+                cancellationToken
+            );
+            trace?.Complete(result);
+            return result;
+        }
+        catch (OperationCanceledException)
+        {
+            trace?.Cancel();
+            throw;
+        }
+    }
+
+    private static CompiledQuery CompileWithCustomChain(
         string script,
         string assemblyName,
         ISchemaProvider schemaProvider,

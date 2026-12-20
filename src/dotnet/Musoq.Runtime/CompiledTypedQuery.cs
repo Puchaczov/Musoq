@@ -79,7 +79,8 @@ public class CompiledTypedQuery<TOut> : IQueryProgressSource
                 },
                 token,
                 release: context.QueryProgress == null ? null : () => run?.CompleteQueryProgress()
-            )
+            ),
+            this
         );
     }
 
@@ -96,7 +97,8 @@ public class CompiledTypedQuery<TOut> : IQueryProgressSource
             _runnable.ResultColumns,
             context.CancellationToken,
             Open,
-            release: context.QueryProgress == null ? null : () => run?.CompleteQueryProgress()
+            release: context.QueryProgress == null ? null : () => run?.CompleteQueryProgress(),
+            query: Diagnostics.QueryEvents.Log.IsEnabled() ? this : null
         );
 
         IAsyncEnumerator<TOut> Open(CancellationToken linked)

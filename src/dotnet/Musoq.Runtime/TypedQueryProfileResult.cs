@@ -20,10 +20,12 @@ public class TypedQueryProfileResult<TOut>
         Func<QueryProfileRecorder, IEnumerator<Row>> open,
         Func<Row, TOut> project,
         bool emitTelemetry,
-        IDisposable? owned
+        IDisposable? owned,
+        object query
     )
     {
-        Rows = new ProfileRows(columns, new Reader(this, queryId, open, project, emitTelemetry, owned));
+        var reader = new Reader(this, queryId, open, project, emitTelemetry, owned);
+        Rows = new ProfileRows(columns, ExecutionTrace.Observe(reader, query, this));
     }
 
     public IQueryResult<TOut> Rows { get; }
@@ -39,9 +41,10 @@ public class TypedQueryProfileResult<TOut>
         );
     public string ProfileText => _profileText ??= QueryProfileTextPrinter.Print(Profile);
 
-    private sealed class ProfileRows(IReadOnlyList<ISchemaColumn> columns, Reader reader) : IQueryResult<TOut>
+    private sealed class ProfileRows(IReadOnlyList<ISchemaColumn> columns, IEnumerator<TOut> reader)
+        : IQueryResult<TOut>
     {
-        private Reader? _reader = reader;
+        private IEnumerator<TOut>? _reader = reader;
         public IReadOnlyList<ISchemaColumn> Columns => columns;
 
         public IEnumerator<TOut> GetEnumerator() =>

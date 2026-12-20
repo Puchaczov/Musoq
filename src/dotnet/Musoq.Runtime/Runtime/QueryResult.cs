@@ -10,6 +10,9 @@ internal sealed class QueryResult<T>(IReadOnlyList<ISchemaColumn> columns, IEnum
     private IEnumerator<T>? _reader = reader;
     public IReadOnlyList<ISchemaColumn> Columns => columns;
 
+    internal QueryResult(IReadOnlyList<ISchemaColumn> columns, IEnumerator<T> reader, object query)
+        : this(columns, Diagnostics.ExecutionTrace.Observe(reader, query)) { }
+
     public QueryResult(IReadOnlyList<ISchemaColumn> columns, Func<IEnumerator<T>> open)
         : this(columns, new QueryRowsEnumerator<T>(_ => open(), default)) { }
 

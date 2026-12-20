@@ -171,7 +171,8 @@ public partial class CompiledQuery : IDisposable, IQueryProgressSource
             progressOptions,
             ownsQuery,
             options,
-            static (columns, id, open, telemetry, owned) => new QueryProfileResult(columns, id, open, telemetry, owned)
+            static (columns, id, open, telemetry, owned, query) =>
+                new QueryProfileResult(columns, id, open, telemetry, owned, query)
         );
 
     internal TypedQueryProfileResult<T> RunTypedProfile<T>(TypedQueryRunOptions options, Func<Row, T> project) =>
@@ -181,8 +182,8 @@ public partial class CompiledQuery : IDisposable, IQueryProgressSource
             options.QueryProgressOptions,
             true,
             options,
-            (columns, id, open, telemetry, owned) =>
-                new TypedQueryProfileResult<T>(columns, id, open, project, telemetry, owned)
+            (columns, id, open, telemetry, owned, query) =>
+                new TypedQueryProfileResult<T>(columns, id, open, project, telemetry, owned, query)
         );
 
     private TResult CreateProfileResult<TResult>(
@@ -197,6 +198,7 @@ public partial class CompiledQuery : IDisposable, IQueryProgressSource
             Func<QueryProfileRecorder, IEnumerator<Row>>,
             bool,
             IDisposable?,
+            object,
             TResult
         > create
     )
@@ -220,7 +222,8 @@ public partial class CompiledQuery : IDisposable, IQueryProgressSource
                         runnable.GetType().FullName,
                         _ => OpenReader(description, static (rows, _) => rows, context),
                         emitTelemetry,
-                        ownsQuery ? this : null
+                        ownsQuery ? this : null,
+                        this
                     );
                 return create(
                     profiled.ProfileColumns,
@@ -232,7 +235,8 @@ public partial class CompiledQuery : IDisposable, IQueryProgressSource
                             context
                         ),
                     emitTelemetry,
-                    ownsQuery ? this : null
+                    ownsQuery ? this : null,
+                    this
                 );
             }
         }

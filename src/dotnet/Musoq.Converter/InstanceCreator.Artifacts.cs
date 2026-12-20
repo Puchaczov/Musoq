@@ -583,6 +583,41 @@ public static partial class InstanceCreator
         CancellationToken cancellationToken
     )
     {
+        using var trace = CompilationTrace.Begin("artifact");
+        try
+        {
+            using var load = CompilationTrace.BeginPhase("artifact-load");
+            var result = ValidateAndLoadArtifact(
+                script,
+                artifact,
+                schemaProvider,
+                loggerResolver,
+                compilationOptions,
+                loadOptions,
+                loader,
+                cancellationToken
+            );
+            trace?.Complete(result.Succeeded ? result.CompiledQuery : null, artifact: true);
+            return result;
+        }
+        catch (OperationCanceledException)
+        {
+            trace?.Cancel();
+            throw;
+        }
+    }
+
+    private static BuildResult ValidateAndLoadArtifact(
+        string script,
+        ICompiledQueryArtifact artifact,
+        ISchemaProvider schemaProvider,
+        ILoggerResolver loggerResolver,
+        CompilationOptions? compilationOptions,
+        CompiledQueryArtifactLoadOptions? loadOptions,
+        Func<ICompiledQueryArtifact, CompiledQueryArtifactLoadResult>? loader,
+        CancellationToken cancellationToken
+    )
+    {
         ArgumentNullException.ThrowIfNull(artifact);
         ArgumentNullException.ThrowIfNull(schemaProvider);
         ArgumentNullException.ThrowIfNull(loggerResolver);

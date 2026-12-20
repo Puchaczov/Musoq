@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Threading;
+using Musoq.Runtime.Diagnostics;
 using Musoq.Schema;
 
 namespace Musoq.Runtime;
@@ -12,6 +13,52 @@ public partial class CompiledQuery
     /// Other plans deliver the same callbacks through their row stream.
     /// </summary>
     public void Consume<TConsumer>(ref TConsumer consumer, CancellationToken token = default)
+        where TConsumer : struct, IQueryValueConsumer
+    {
+        if (!QueryEvents.Log.IsEnabled())
+        {
+            ConsumeCore(ref consumer, token);
+            return;
+        }
+
+        var trace = new ExecutionTrace(this, "consume");
+        var observed = new ObservedConsumer<TConsumer>(consumer, trace);
+        trace.Start();
+        try
+        {
+            ConsumeCore(ref observed, token);
+            trace.Finish(!observed.Stopped);
+        }
+        catch (Exception ex)
+        {
+            trace.Finish(false, ex);
+            throw;
+        }
+        finally
+        {
+            consumer = observed.Consumer;
+        }
+    }
+
+    private struct ObservedConsumer<TConsumer>(TConsumer consumer, ExecutionTrace trace) : IQueryValueConsumer
+        where TConsumer : struct, IQueryValueConsumer
+    {
+        internal TConsumer Consumer = consumer;
+        internal bool Stopped;
+
+        public void Begin(IReadOnlyList<ISchemaColumn> columns) => Consumer.Begin(columns);
+
+        public void Visit<T>(int columnIndex, in T value) => Consumer.Visit(columnIndex, in value);
+
+        public bool EndRow()
+        {
+            trace.Row();
+            Stopped = !Consumer.EndRow();
+            return !Stopped;
+        }
+    }
+
+    private void ConsumeCore<TConsumer>(ref TConsumer consumer, CancellationToken token)
         where TConsumer : struct, IQueryValueConsumer
     {
         var (stream, context, description) = CaptureStream(token, null, null);

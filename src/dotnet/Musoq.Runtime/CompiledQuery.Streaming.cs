@@ -35,11 +35,13 @@ public partial class CompiledQuery
         if (description != null)
             return new QueryResult<IReadOnlyRow>(
                 description.Columns,
-                OpenReader(description, static (rows, _) => rows, context)
+                OpenReader(description, static (rows, _) => rows, context),
+                this
             );
         return new QueryResult<IReadOnlyRow>(
             stream.ResultColumns,
-            OpenReader(stream, static (entry, run) => entry.Stream(run), context)
+            OpenReader(stream, static (entry, run) => entry.Stream(run), context),
+            this
         );
     }
 
@@ -74,7 +76,8 @@ public partial class CompiledQuery
             context.CancellationToken,
             Open,
             AcquireReader,
-            ReleaseReader
+            ReleaseReader,
+            Diagnostics.QueryEvents.Log.IsEnabled() ? this : null
         );
 
         IAsyncEnumerator<IReadOnlyRow> Open(CancellationToken linked)

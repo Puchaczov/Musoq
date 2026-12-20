@@ -11,9 +11,10 @@ public sealed class QueryProfileResult : TypedQueryProfileResult<IReadOnlyRow>
         string? queryId,
         Func<QueryProfileRecorder, IEnumerator<Row>> open,
         bool emitTelemetry,
-        IDisposable? owned
+        IDisposable? owned,
+        object query
     )
-        : base(columns, queryId, open, static row => row, emitTelemetry, owned) { }
+        : base(columns, queryId, open, static row => row, emitTelemetry, owned, query) { }
 
     internal QueryProfileResult Drain()
     {
