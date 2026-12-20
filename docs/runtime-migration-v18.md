@@ -216,6 +216,15 @@ Predicate pushdown still uses `Musoq.Schema.Optimization`. Inspect
 unsupported conditions for Core to evaluate. Providers need no syntax tree
 or Parser reference for this negotiation.
 
+Check each inclusive bound of a `BETWEEN` predicate independently. If your
+source enforces only one bound, leave the other for Core. A right-side
+source in a `LEFT JOIN` can also receive conditions from `ON`. Core retains
+the join guard and evaluates post-join filters separately. Test unmatched
+left rows and null keys when enabling these optimizations.
+
+To diagnose repeated planning or incomplete reads, [trace compilation and
+execution](execution-events.md) and correlate events by activity ID.
+
 ### Declare a guaranteed stream order
 
 Set `SourcePlanResult.GuaranteedOrder` only when every execution of the plan

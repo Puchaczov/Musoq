@@ -6,7 +6,12 @@ All notable Musoq package releases are documented here. Release entries are grou
 
 ## 18.0.0-alpha.1
 
-See the [release notes](release-notes/v18.0.0-alpha.1.md) and [migration guide](docs/runtime-migration-v18.md) for Parser-free execution, the new `Musoq.Abstractions` package and breaking host and provider API changes.
+See the [release notes](release-notes/v18.0.0-alpha.1.md) and [migration guide](docs/runtime-migration-v18.md) before upgrading to this experimental .NET 10 prerelease.
+
+- **Breaking changes** — Rebuild hosts and providers against the new `Musoq.Runtime` and `Musoq.Abstractions` contracts. Replace table-based result consumption with single-use synchronous or asynchronous streams. Regenerate stored queries.
+- **Execution** — Deploy compiled queries independently of Parser and Evaluator. Use provider ordering and reuse guarantees to reduce repeated work in streaming pipelines, windows and subqueries.
+- **Source planning** — Inspect accepted and residual filters, including eligible `BETWEEN` bounds and right-side `LEFT JOIN` conditions.
+- **Diagnostics** — [Trace compilation and reader activity](docs/execution-events.md) through EventPipe.
 
 ## 17.1.0
 
