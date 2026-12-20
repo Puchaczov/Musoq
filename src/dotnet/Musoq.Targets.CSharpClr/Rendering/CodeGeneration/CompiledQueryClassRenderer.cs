@@ -38,7 +38,7 @@ public sealed partial class CompiledQueryClassRenderer(RenderContext context)
     {
         var runMethodName = ResolveRunMethodName(queryIdentifier, runMethodNameOverride);
         var members = CreateClassMembers(runMethodName);
-        var classDeclaration = (ClassDeclarationSyntax)CreateClassDeclaration(members);
+        var classDeclaration = CreateClassDeclaration(members);
         var namespaceDeclaration = ClassEmitter.CreateNamespaceDeclaration(
             ResolveNamespaceName(),
             ResolveNamespaces(members),
@@ -50,34 +50,21 @@ public sealed partial class CompiledQueryClassRenderer(RenderContext context)
 
     private bool IsInstrumentationEnabled => _context.InstrumentationMode != QueryInstrumentationMode.Disabled;
 
-    private SyntaxNode CreateClassDeclaration(IList<SyntaxNode> members)
-    {
-        if (_context.ResultMode == QueryResultMode.TypedEnumerable)
-        {
-            var outputType =
-                _context.OutputType
-                ?? throw new InvalidOperationException("Typed enumerable result mode requires an output type.");
-            return AddAsyncContract(
-                (ClassDeclarationSyntax)
-                    ClassEmitter.CreateTypedClassDeclaration(
-                        _context.Generator,
-                        DefaultClassName,
-                        outputType,
-                        members,
-                        _context.IsMetadataOnly
-                    )
-            );
-        }
+    private Type? TypedOutputType =>
+        _context.ResultMode == QueryResultMode.TypedEnumerable
+            ? _context.OutputType
+                ?? throw new InvalidOperationException("Typed enumerable result mode requires an output type.")
+            : null;
 
-        var declaration = (ClassDeclarationSyntax)
-            ClassEmitter.CreateClassDeclaration(
-                _context.Generator,
-                DefaultClassName,
-                members,
-                IsInstrumentationEnabled,
-                _context.IsMetadataOnly
-            );
-        return AddAsyncContract(declaration);
+    private ClassDeclarationSyntax CreateClassDeclaration(IList<SyntaxNode> members)
+    {
+        var baseTypes = ClassEmitter.CreateBaseTypes(
+            TypedOutputType,
+            IsInstrumentationEnabled,
+            _context.IsMetadataOnly
+        );
+        var declaration = ClassEmitter.DeclareClass(_context.SuppliedGenerator, DefaultClassName, members, baseTypes);
+        return AddAsyncContract((ClassDeclarationSyntax)declaration);
     }
 
     private ClassDeclarationSyntax AddAsyncContract(ClassDeclarationSyntax declaration) =>
@@ -113,11 +100,8 @@ public sealed partial class CompiledQueryClassRenderer(RenderContext context)
         if (!ContainsMethod(members, computeMethodName))
             members.Add(CreatePlaceholderComputeMethod(computeMethodName));
 
-        if (_context.ResultMode == QueryResultMode.TypedEnumerable)
+        if (TypedOutputType is { } outputType)
         {
-            var outputType =
-                _context.OutputType
-                ?? throw new InvalidOperationException("Typed enumerable result mode requires an output type.");
             ClassEmitter.AddTypedRunnableMembers(
                 members,
                 computeMethodName,
@@ -162,14 +146,8 @@ public sealed partial class CompiledQueryClassRenderer(RenderContext context)
 
     private MethodDeclarationSyntax CreatePlaceholderComputeMethod(string computeMethodName)
     {
-        if (_context.ResultMode == QueryResultMode.TypedEnumerable)
-        {
-            return CreatePlaceholderTypedComputeMethod(
-                computeMethodName,
-                _context.OutputType
-                    ?? throw new InvalidOperationException("Typed enumerable result mode requires an output type.")
-            );
-        }
+        if (TypedOutputType is { } outputType)
+            return CreatePlaceholderTypedComputeMethod(computeMethodName, outputType);
 
         if (_context.StreamResult is { } resultInfo)
             return CreatePlaceholderRowsComputeMethod(computeMethodName, resultInfo.RowTypeName);

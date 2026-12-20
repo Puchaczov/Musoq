@@ -102,31 +102,8 @@ public static class ClassEmitter
     )
     {
         ArgumentNullException.ThrowIfNull(generator);
-        var orderedMembers = ReorderMembers(members);
-        var baseTypes = new List<SyntaxNode>
-        {
-            SyntaxFactory.IdentifierName(nameof(BaseOperations)),
-            SyntaxFactory.IdentifierName(nameof(IRowRunnable)),
-            SyntaxFactory.IdentifierName(nameof(IQueryProgressSource)),
-            SyntaxFactory.IdentifierName(nameof(IParameterizedRunnable)),
-            SyntaxFactory.IdentifierName(nameof(ITypedParameterizedRunnable)),
-        };
-
-        if (implementsProfiledRunnable)
-            baseTypes.Add(SyntaxFactory.IdentifierName(nameof(IProfiledRunnable)));
-
-        if (isMetadataOnly)
-            baseTypes.Add(SyntaxFactory.IdentifierName(nameof(IMetadataOnlyRunnable)));
-
-        return generator.ClassDeclaration(
-            className,
-            [],
-            Accessibility.Public,
-            DeclarationModifiers.Sealed,
-            null,
-            baseTypes,
-            orderedMembers
-        );
+        var baseTypes = CreateBaseTypes(null, implementsProfiledRunnable, isMetadataOnly);
+        return DeclareClass(generator, className, members, baseTypes);
     }
 
     public static SyntaxNode CreateTypedClassDeclaration(
@@ -139,41 +116,72 @@ public static class ClassEmitter
     {
         ArgumentNullException.ThrowIfNull(generator);
         ArgumentNullException.ThrowIfNull(outputType);
-        var orderedMembers = ReorderMembers(members);
-        var baseTypes = new List<SyntaxNode>
+        var baseTypes = CreateBaseTypes(outputType, false, isMetadataOnly);
+        return DeclareClass(generator, className, members, baseTypes);
+    }
+
+    internal static IReadOnlyList<TypeSyntax> CreateBaseTypes(
+        Type? typedOutput,
+        bool implementsProfiledRunnable,
+        bool isMetadataOnly
+    )
+    {
+        var baseTypes = new List<TypeSyntax>
         {
             SyntaxFactory.IdentifierName(nameof(BaseOperations)),
-            SyntaxFactory
-                .GenericName(nameof(ITypedRunnable<object>))
-                .WithTypeArgumentList(
-                    SyntaxFactory.TypeArgumentList(
-                        SyntaxFactory.SingletonSeparatedList<TypeSyntax>(
-                            LegacyCodeGenerationSyntaxFactory.CreateTypeSyntax(outputType)
-                        )
-                    )
-                ),
+            CreateRunnableType(typedOutput),
             SyntaxFactory.IdentifierName(nameof(IQueryProgressSource)),
             SyntaxFactory.IdentifierName(nameof(IParameterizedRunnable)),
             SyntaxFactory.IdentifierName(nameof(ITypedParameterizedRunnable)),
         };
 
+        if (typedOutput is null && implementsProfiledRunnable)
+            baseTypes.Add(SyntaxFactory.IdentifierName(nameof(IProfiledRunnable)));
+
         if (isMetadataOnly)
             baseTypes.Add(SyntaxFactory.IdentifierName(nameof(IMetadataOnlyRunnable)));
 
-        return generator.ClassDeclaration(
-            className,
-            [],
-            Accessibility.Public,
-            DeclarationModifiers.Sealed,
-            null,
-            baseTypes,
-            orderedMembers
-        );
+        return baseTypes;
     }
 
-    private static List<SyntaxNode> ReorderMembers(IList<SyntaxNode> members)
+    private static TypeSyntax CreateRunnableType(Type? typedOutput)
     {
-        return members.OrderBy(GetMemberSortOrder).ToList();
+        if (typedOutput is null)
+            return SyntaxFactory.IdentifierName(nameof(IRowRunnable));
+
+        var type = LegacyCodeGenerationSyntaxFactory.CreateTypeSyntax(typedOutput);
+        return SyntaxFactory
+            .GenericName(nameof(ITypedRunnable<object>))
+            .WithTypeArgumentList(
+                SyntaxFactory.TypeArgumentList(SyntaxFactory.SingletonSeparatedList<TypeSyntax>(type))
+            );
+    }
+
+    internal static SyntaxNode DeclareClass(
+        SyntaxGenerator? generator,
+        string className,
+        IList<SyntaxNode> members,
+        IReadOnlyList<TypeSyntax> baseTypes
+    )
+    {
+        var orderedMembers = members.OrderBy(GetMemberSortOrder);
+        if (generator is not null)
+            return generator.ClassDeclaration(
+                className,
+                [],
+                Accessibility.Public,
+                DeclarationModifiers.Sealed,
+                null,
+                baseTypes,
+                orderedMembers
+            );
+
+        // Wrap the compiler's C# nodes directly to avoid initializing a Roslyn workspace.
+        return SyntaxFactory
+            .ClassDeclaration(className)
+            .AddModifiers(SyntaxFactory.Token(SyntaxKind.PublicKeyword), SyntaxFactory.Token(SyntaxKind.SealedKeyword))
+            .AddBaseListTypes(baseTypes.Select(SyntaxFactory.SimpleBaseType).ToArray())
+            .WithMembers(SyntaxFactory.List(orderedMembers.Cast<MemberDeclarationSyntax>()));
     }
 
     private static int GetMemberSortOrder(SyntaxNode member)

@@ -4,6 +4,8 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Editing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Musoq.Evaluator.CompilerServices;
+using Musoq.Evaluator.IR.CodeGeneration;
 using Musoq.Evaluator.Resources;
 using Musoq.Evaluator.Utils;
 using Musoq.Runtime;
@@ -39,6 +41,67 @@ public sealed class CompiledQueryClassRendererTests : IDisposable
     {
         _workspace?.Dispose();
         _workspace = null;
+    }
+
+    [TestMethod]
+    [DataRow(QueryResultMode.Rows, QueryInstrumentationMode.Disabled, false, null)]
+    [DataRow(QueryResultMode.Rows, QueryInstrumentationMode.Full, true, "IReadOnlyRow")]
+    [DataRow(QueryResultMode.TypedEnumerable, QueryInstrumentationMode.Disabled, false, "int")]
+    [DataRow(QueryResultMode.TypedEnumerable, QueryInstrumentationMode.Full, true, null)]
+    public void CompilationContext_ShouldRenderTheSameClassWithoutAccessingTheWorkspace(
+        QueryResultMode mode,
+        QueryInstrumentationMode instrumentation,
+        bool metadataOnly,
+        string? asyncOutput
+    )
+    {
+        var options = new RenderContextOptions(
+            ResultMode: mode,
+            InstrumentationMode: instrumentation,
+            OutputType: mode == QueryResultMode.TypedEnumerable ? typeof(int) : null,
+            IsMetadataOnly: metadataOnly
+        );
+        var supplied = new RenderContext(_generator, options) { AsyncOutputType = asyncOutput };
+        var environment = new EvaluatorRuntimeEnvironment();
+        environment.Dispose();
+        var compilation = new RenderContext(options, environment) { AsyncOutputType = asyncOutput };
+
+        var expected = new CompiledQueryClassRenderer(supplied).Render("example");
+        var actual = new CompiledQueryClassRenderer(compilation).Render("example");
+
+        var code = Normalize(actual);
+        Assert.AreEqual(Normalize(expected), code);
+        Assert.AreEqual(metadataOnly, code.Contains("IMetadataOnlyRunnable", StringComparison.Ordinal));
+        Assert.AreEqual(
+            mode == QueryResultMode.Rows && instrumentation != QueryInstrumentationMode.Disabled,
+            code.Contains("IProfiledRunnable", StringComparison.Ordinal)
+        );
+        if (asyncOutput != null)
+            StringAssert.Contains(code, $"IAsyncStreamRunnable<{asyncOutput}>");
+        Assert.AreSame(_generator, supplied.Generator);
+        Assert.Throws<ObjectDisposedException>(() => _ = compilation.Generator);
+    }
+
+    [TestMethod]
+    public void CompilationContext_WhenGeneratorIsRequested_ShouldUseTheEnvironmentGenerator()
+    {
+        using var environment = new EvaluatorRuntimeEnvironment();
+        var context = new RenderContext(new RenderContextOptions(), environment);
+
+        Assert.AreSame(environment.Generator, context.Generator);
+    }
+
+    [TestMethod]
+    public void PublicRenderingEntryPoints_ShouldRejectMissingGeneratorOrTypedOutput()
+    {
+        Assert.Throws<ArgumentNullException>(() => new RenderContext(null!));
+        Assert.Throws<ArgumentNullException>(() => ClassEmitter.CreateClassDeclaration(null!, "C", []));
+        Assert.Throws<ArgumentNullException>(() =>
+            ClassEmitter.CreateTypedClassDeclaration(null!, "C", typeof(int), [])
+        );
+        Assert.Throws<ArgumentNullException>(() =>
+            ClassEmitter.CreateTypedClassDeclaration(_generator, "C", null!, [])
+        );
     }
 
     [TestMethod]

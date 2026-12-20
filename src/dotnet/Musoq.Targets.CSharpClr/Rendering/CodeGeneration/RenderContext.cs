@@ -3,6 +3,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Editing;
+using Musoq.Evaluator.CompilerServices;
 using Musoq.Evaluator.Utils;
 
 namespace Musoq.Targets.CSharpClr;
@@ -11,8 +12,12 @@ public sealed class RenderContext
 {
     private readonly List<SyntaxNode> _classMembers = [];
     private readonly Dictionary<string, SyntaxNode> _queryRowMembers = new(StringComparer.Ordinal);
+    private readonly EvaluatorRuntimeEnvironment? _runtimeEnvironment;
 
-    public SyntaxGenerator Generator { get; }
+    // Compilation contexts resolve the thread's generator only on explicit access.
+    internal SyntaxGenerator? SuppliedGenerator { get; }
+
+    public SyntaxGenerator Generator => SuppliedGenerator ?? _runtimeEnvironment!.Generator;
 
     public IReadOnlyList<SyntaxNode> ClassMembers => _classMembers;
 
@@ -43,11 +48,20 @@ public sealed class RenderContext
     public StreamResultInfo? StreamResult { get; private set; }
 
     public RenderContext(SyntaxGenerator generator, RenderContextOptions? options = null)
+        : this(options ?? new RenderContextOptions())
     {
         ArgumentNullException.ThrowIfNull(generator);
-        options ??= new RenderContextOptions();
+        SuppliedGenerator = generator;
+    }
 
-        Generator = generator;
+    internal RenderContext(RenderContextOptions options, EvaluatorRuntimeEnvironment runtimeEnvironment)
+        : this(options)
+    {
+        _runtimeEnvironment = runtimeEnvironment ?? throw new ArgumentNullException(nameof(runtimeEnvironment));
+    }
+
+    private RenderContext(RenderContextOptions options)
+    {
         Scope = options.Scope;
         AssemblyName = options.AssemblyName;
         ScriptParameterDefinitions = options.ScriptParameterDefinitions ?? Array.Empty<ScriptParameterDefinition>();

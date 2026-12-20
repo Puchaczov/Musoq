@@ -30,10 +30,8 @@ internal sealed class CSharpClrExecutionBackend : IQueryExecutionBackend
         var inputs = RequireInputs(request);
         var assemblyName = inputs.AssemblyName;
         var safeNamespaceName = inputs.NamespaceName;
-        var generator = _runtimeEnvironment.Generator;
 
         var renderContext = new RenderContext(
-            generator,
             new RenderContextOptions(
                 Scope: inputs.Scope,
                 AssemblyName: safeNamespaceName,
@@ -44,7 +42,8 @@ internal sealed class CSharpClrExecutionBackend : IQueryExecutionBackend
                 FinalResultSinkKind: ResolveFinalResultSinkKind(inputs.QueryResultMode),
                 OutputType: inputs.OutputType,
                 IsMetadataOnly: IsMetadataOnlyDescription(request.ExecutionPlan)
-            )
+            ),
+            _runtimeEnvironment
         )
         {
             EmitValueConsumer = inputs.CompilationOptions.EnableDirectConsumption,
