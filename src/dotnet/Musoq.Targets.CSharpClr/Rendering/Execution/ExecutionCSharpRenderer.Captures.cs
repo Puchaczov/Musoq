@@ -182,6 +182,13 @@ public sealed partial class ExecutionCSharpRenderer
 
             switch (current)
             {
+                case ExecutionSubquery:
+                    AddHelperCapture(
+                        new CapturedLocal(SubqueryReceiver, typeof(object), SubqueryRuntimeName),
+                        excludedNames,
+                        captures
+                    );
+                    break;
                 case ExecutionVariableRead variableRead:
                     AddHelperCapture(variableRead.Variable, excludedNames, captures);
                     break;

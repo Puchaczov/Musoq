@@ -1,5 +1,7 @@
 using System.Linq;
+using System.Text;
 using System.Threading;
+using Musoq.Evaluator.IR.Planning;
 
 namespace Musoq.Converter.Build;
 
@@ -40,9 +42,34 @@ internal static class TargetArtifactSemanticFactsFactory
                 static source => source.Value.ExecutionPermissions
             ),
             sourcePlanning?.SourcePlanResultsBySourceId
-        );
+        )
+        {
+            SubqueryReuseSignature = GetSubqueryReuseSignature(items.PlanningResult, cancellationToken),
+        };
 
         cancellationToken.ThrowIfCancellationRequested();
         return facts;
+    }
+
+    private static string? GetSubqueryReuseSignature(PlanningResult? result, CancellationToken cancellationToken)
+    {
+        if (result?.SubqueryReuse is not { Count: > 0 } contracts)
+            return null;
+
+        var signature = new StringBuilder();
+        foreach (var contract in contracts)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            signature
+                .Append(contract.Identifier)
+                .Append(':')
+                .Append(contract.Strategy)
+                .Append(':')
+                .Append(contract.Permission?.Length ?? 0)
+                .Append(':')
+                .Append(contract.Permission)
+                .AppendLine();
+        }
+        return CompiledQueryArtifactSupport.ComputeHash(signature.ToString());
     }
 }

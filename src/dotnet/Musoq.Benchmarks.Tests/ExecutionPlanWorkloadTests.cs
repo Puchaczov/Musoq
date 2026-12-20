@@ -25,9 +25,47 @@ public sealed class ExecutionPlanWorkloadTests
         ExpectedResult expected;
         if (id.StartsWith("EP_Interval", StringComparison.Ordinal))
             expected = IntervalExpected(id);
+        else if (id.StartsWith("EP_ReuseScalar", StringComparison.Ordinal))
+            expected = new(
+                [("Id", typeof(int)), ("Match", typeof(int?))],
+                [
+                    [0, 0],
+                    [1, 1],
+                    [2, 2],
+                    [3, 2],
+                ]
+            );
+        else if (id.StartsWith("EP_ReuseAll", StringComparison.Ordinal))
+            expected = new(
+                [("Id", typeof(int)), ("Larger", typeof(bool?))],
+                [
+                    [0, false],
+                    [1, false],
+                    [2, false],
+                    [3, true],
+                ]
+            );
         else
             expected = Expected(scenario.DataProfileId);
         ResultAssertions.Execution(expected, query, scenario);
+    }
+
+    [TestMethod]
+    [DataRow("EP_ReuseScalarAllowed", "LazyAsOfScalar")]
+    [DataRow("EP_ReuseScalarFallback", "ApplyScalar")]
+    [DataRow("EP_ReuseAllAllowed", "LazyExtremaAll")]
+    [DataRow("EP_ReuseAllFallback", "ApplyAll")]
+    public void ReuseFixtureSelectsExpectedSubqueryStrategy(string id, string strategy)
+    {
+        var scenario = ScenarioCatalog.Get(id);
+        var inspection = InstanceCreator.CompileForInspection(
+            scenario.Sql,
+            "subquery-reuse-test",
+            FixtureCatalog.Prepare(scenario, 4).CreateSchemaProvider(),
+            BenchmarkLogger.Instance,
+            ExecutionSettings.Create(scenario, 4)
+        );
+        Assert.Contains(strategy, inspection.ExecutionPlanText);
     }
 
     [TestMethod]

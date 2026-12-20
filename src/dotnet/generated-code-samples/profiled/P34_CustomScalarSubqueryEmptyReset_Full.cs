@@ -162,6 +162,7 @@ namespace GeneratedSample_P34_CustomScalarSubqueryEmptyReset_Full
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
+                var __subqueries = new __Subqueries(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged);
                 ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
@@ -187,7 +188,7 @@ namespace GeneratedSample_P34_CustomScalarSubqueryEmptyReset_Full
                                 var ko3iko = ko3ikoChunkViewArray[ko3ikoChunkViewOffset + ko3ikoIndex];
                                 if ((ko3iko.Position == 1))
                                 {
-                                    yield return new ResultRow0(global::Musoq.Runtime.SubqueryExecution.Scalar<Subquery0ResultRow0, decimal?>(__ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged), static row => (decimal?)row.SeededTotal_Amount_, token));
+                                    yield return new ResultRow0(global::Musoq.Runtime.SubqueryExecution.Scalar<Subquery0ResultRow0, decimal?>(__subqueries.__ExecuteSubquery0(), static row => (decimal?)row.SeededTotal_Amount_, token));
                                 }
                             }
 
@@ -207,7 +208,7 @@ namespace GeneratedSample_P34_CustomScalarSubqueryEmptyReset_Full
                                 var ko3iko = ko3ikoChunkViewList[ko3ikoChunkViewOffset + ko3ikoIndex];
                                 if ((ko3iko.Position == 1))
                                 {
-                                    yield return new ResultRow0(global::Musoq.Runtime.SubqueryExecution.Scalar<Subquery0ResultRow0, decimal?>(__ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged), static row => (decimal?)row.SeededTotal_Amount_, token));
+                                    yield return new ResultRow0(global::Musoq.Runtime.SubqueryExecution.Scalar<Subquery0ResultRow0, decimal?>(__subqueries.__ExecuteSubquery0(), static row => (decimal?)row.SeededTotal_Amount_, token));
                                 }
                             }
 
@@ -225,7 +226,7 @@ namespace GeneratedSample_P34_CustomScalarSubqueryEmptyReset_Full
                         var ko3iko = ko3ikoChunk[ko3ikoIndex];
                         if ((ko3iko.Position == 1))
                         {
-                            yield return new ResultRow0(global::Musoq.Runtime.SubqueryExecution.Scalar<Subquery0ResultRow0, decimal?>(__ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged), static row => (decimal?)row.SeededTotal_Amount_, token));
+                            yield return new ResultRow0(global::Musoq.Runtime.SubqueryExecution.Scalar<Subquery0ResultRow0, decimal?>(__subqueries.__ExecuteSubquery0(), static row => (decimal?)row.SeededTotal_Amount_, token));
                         }
                     }
                 }
@@ -256,6 +257,7 @@ namespace GeneratedSample_P34_CustomScalarSubqueryEmptyReset_Full
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
+                var __subqueries = new __ProfiledSubqueries(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, profileRecorder);
                 ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 var __op8Handle = profileRecorder?.GetOperatorHandle("op8", "PhaseBoundary") ?? OperatorProfileHandle.None;
                 var __op9Handle = profileRecorder?.GetOperatorHandle("op9", "PhaseBoundary") ?? OperatorProfileHandle.None;
@@ -310,7 +312,7 @@ namespace GeneratedSample_P34_CustomScalarSubqueryEmptyReset_Full
                                         if ((ko3iko.Position == 1))
                                         {
                                             __op16OutputRows += 1;
-                                            yield return new ResultRow0(global::Musoq.Runtime.SubqueryExecution.Scalar<Subquery0ResultRow0, decimal?>(__ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, profileRecorder), static row => (decimal?)row.SeededTotal_Amount_, token));
+                                            yield return new ResultRow0(global::Musoq.Runtime.SubqueryExecution.Scalar<Subquery0ResultRow0, decimal?>(__subqueries.__ExecuteSubquery0(), static row => (decimal?)row.SeededTotal_Amount_, token));
                                         }
                                     }
 
@@ -333,7 +335,7 @@ namespace GeneratedSample_P34_CustomScalarSubqueryEmptyReset_Full
                                         if ((ko3iko.Position == 1))
                                         {
                                             __op16OutputRows += 1;
-                                            yield return new ResultRow0(global::Musoq.Runtime.SubqueryExecution.Scalar<Subquery0ResultRow0, decimal?>(__ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, profileRecorder), static row => (decimal?)row.SeededTotal_Amount_, token));
+                                            yield return new ResultRow0(global::Musoq.Runtime.SubqueryExecution.Scalar<Subquery0ResultRow0, decimal?>(__subqueries.__ExecuteSubquery0(), static row => (decimal?)row.SeededTotal_Amount_, token));
                                         }
                                     }
 
@@ -354,7 +356,7 @@ namespace GeneratedSample_P34_CustomScalarSubqueryEmptyReset_Full
                                 if ((ko3iko.Position == 1))
                                 {
                                     __op16OutputRows += 1;
-                                    yield return new ResultRow0(global::Musoq.Runtime.SubqueryExecution.Scalar<Subquery0ResultRow0, decimal?>(__ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, profileRecorder), static row => (decimal?)row.SeededTotal_Amount_, token));
+                                    yield return new ResultRow0(global::Musoq.Runtime.SubqueryExecution.Scalar<Subquery0ResultRow0, decimal?>(__subqueries.__ExecuteSubquery0(), static row => (decimal?)row.SeededTotal_Amount_, token));
                                 }
                             }
                         }
@@ -381,312 +383,6 @@ namespace GeneratedSample_P34_CustomScalarSubqueryEmptyReset_Full
                 finally
                 {
                     OnPhaseChanged("compiled", QueryPhase.End);
-                }
-            }
-        }
-
-        private static IEnumerable<Subquery0ResultRow0> __ExecuteSubquery0(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Runtime.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged)
-        {
-            try
-            {
-                OnPhaseChanged("Subquery0", QueryPhase.Begin);
-                OnPhaseChanged("Subquery0", QueryPhase.From);
-                var __vo04qtSchema = provider.GetSchema("#schema");
-                var vo04qtRowsSource = SourceInvocation<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity>.Open(__vo04qtSchema, "first", new SourceExecutionContext("vo04qt:2", sourceExecutionPlans["vo04qt:2"], token, __schemaColumns_Subquery0_vo04qt_0, sourceRuntimeSettingsBySourceContextId["vo04qt:2"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["vo04qt:2"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
-                var vo04qtRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity>(vo04qtRowsSource.Chunks, __musoqProgressContext, "vo04qt:2") : vo04qtRowsSource.Chunks;
-                var groupsToFinalize = new List<Subquery0resultAggregateGroup>();
-                Subquery0resultAggregateGroup group = new Subquery0resultAggregateGroup();
-                groupsToFinalize.Add(group);
-                OnPhaseChanged("Subquery0", QueryPhase.Where);
-                foreach (var vo04qtChunk in vo04qtRows)
-                {
-                    if (vo04qtChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity> vo04qtChunkView)
-                    {
-                        if (vo04qtChunkView.Source is Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity[] vo04qtChunkViewArray)
-                        {
-                            int vo04qtChunkViewOffset = vo04qtChunkView.Offset;
-                            for (int vo04qtIndex = 0, vo04qtIndexCount = vo04qtChunkView.Count; vo04qtIndex < vo04qtIndexCount; ++vo04qtIndex)
-                            {
-                                if ((vo04qtIndex & 1023) == 0)
-                                {
-                                    token.ThrowIfCancellationRequested();
-                                }
-
-                                var vo04qt = vo04qtChunkViewArray[vo04qtChunkViewOffset + vo04qtIndex];
-                                if ((vo04qt.Position < 0))
-                                {
-                                    if (group == null)
-                                    {
-                                        group = new Subquery0resultAggregateGroup();
-                                        groupsToFinalize.Add(group);
-                                    }
-
-                                    decimal? amount = vo04qt.Amount;
-                                    Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionLibrary.SeededTotalKernel.Set(ref group.__agg0, (decimal?)amount);
-                                }
-                            }
-
-                            continue;
-                        }
-
-                        if (vo04qtChunkView.Source is List<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity> vo04qtChunkViewList)
-                        {
-                            int vo04qtChunkViewOffset = vo04qtChunkView.Offset;
-                            for (int vo04qtIndex = 0, vo04qtIndexCount = vo04qtChunkView.Count; vo04qtIndex < vo04qtIndexCount; ++vo04qtIndex)
-                            {
-                                if ((vo04qtIndex & 1023) == 0)
-                                {
-                                    token.ThrowIfCancellationRequested();
-                                }
-
-                                var vo04qt = vo04qtChunkViewList[vo04qtChunkViewOffset + vo04qtIndex];
-                                if ((vo04qt.Position < 0))
-                                {
-                                    if (group == null)
-                                    {
-                                        group = new Subquery0resultAggregateGroup();
-                                        groupsToFinalize.Add(group);
-                                    }
-
-                                    decimal? amount = vo04qt.Amount;
-                                    Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionLibrary.SeededTotalKernel.Set(ref group.__agg0, (decimal?)amount);
-                                }
-                            }
-
-                            continue;
-                        }
-                    }
-
-                    for (int vo04qtIndex = 0, vo04qtIndexCount = vo04qtChunk.Count; vo04qtIndex < vo04qtIndexCount; ++vo04qtIndex)
-                    {
-                        if ((vo04qtIndex & 1023) == 0)
-                        {
-                            token.ThrowIfCancellationRequested();
-                        }
-
-                        var vo04qt = vo04qtChunk[vo04qtIndex];
-                        if ((vo04qt.Position < 0))
-                        {
-                            if (group == null)
-                            {
-                                group = new Subquery0resultAggregateGroup();
-                                groupsToFinalize.Add(group);
-                            }
-
-                            decimal? amount = vo04qt.Amount;
-                            Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionLibrary.SeededTotalKernel.Set(ref group.__agg0, (decimal?)amount);
-                        }
-                    }
-                }
-
-                OnPhaseChanged("Subquery0", QueryPhase.Select);
-                foreach (var finalGroup in groupsToFinalize)
-                {
-                    token.ThrowIfCancellationRequested();
-                    yield return new Subquery0ResultRow0(Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionLibrary.SeededTotalKernel.Get(in finalGroup.__agg0));
-                }
-            }
-            finally
-            {
-                try
-                {
-                    __musoqProgressContext?.CompleteQueryProgress();
-                }
-                finally
-                {
-                    OnPhaseChanged("Subquery0", QueryPhase.End);
-                }
-            }
-        }
-
-        private static IEnumerable<Subquery0ResultRow0> __ExecuteSubquery0(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Runtime.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged, Musoq.Runtime.Diagnostics.QueryProfileRecorder profileRecorder)
-        {
-            try
-            {
-                var __op10Handle = profileRecorder?.GetOperatorHandle("op10", "PhaseBoundary") ?? OperatorProfileHandle.None;
-                var __op11Handle = profileRecorder?.GetOperatorHandle("op11", "PhaseBoundary") ?? OperatorProfileHandle.None;
-                var __op12Handle = profileRecorder?.GetOperatorHandle("op12", "SourceScan") ?? OperatorProfileHandle.None;
-                var __op14Handle = profileRecorder?.GetOperatorHandle("op14", "CreateAggregateContext") ?? OperatorProfileHandle.None;
-                var __op15Handle = profileRecorder?.GetOperatorHandle("op15", "PhaseBoundary") ?? OperatorProfileHandle.None;
-                var __op16Handle = profileRecorder?.GetOperatorHandle("op16", "ChunkedForEach") ?? OperatorProfileHandle.None;
-                var __op18Handle = profileRecorder?.GetOperatorHandle("op18", "EnsureAggregateGroup") ?? OperatorProfileHandle.None;
-                var __op20Handle = profileRecorder?.GetOperatorHandle("op20", "TypedAggregateSet") ?? OperatorProfileHandle.None;
-                var __op22Handle = profileRecorder?.GetOperatorHandle("op22", "PhaseBoundary") ?? OperatorProfileHandle.None;
-                var __op23Handle = profileRecorder?.GetOperatorHandle("op23", "ForEach") ?? OperatorProfileHandle.None;
-                var __op24Handle = profileRecorder?.GetOperatorHandle("op24", "EmitRow") ?? OperatorProfileHandle.None;
-                long __op20OutputRows = 0L;
-                long __op24OutputRows = 0L;
-                try
-                {
-                    var __op10Scope = profileRecorder?.BeginOperatorValue(__op10Handle) ?? OperatorProfileValueScope.None;
-                    OnPhaseChanged("Subquery0", QueryPhase.Begin);
-                    __op10Scope.Dispose();
-                    var __op11Scope = profileRecorder?.BeginOperatorValue(__op11Handle) ?? OperatorProfileValueScope.None;
-                    OnPhaseChanged("Subquery0", QueryPhase.From);
-                    __op11Scope.Dispose();
-                    var __op12Scope = profileRecorder?.BeginOperatorValue(__op12Handle) ?? OperatorProfileValueScope.None;
-                    var __vo04qtSchema = provider.GetSchema("#schema");
-                    var vo04qtRowsProfile = profileRecorder?.CreateSourceRecorder("vo04qt");
-                    var vo04qtRowsSource = SourceInvocation<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity>.Open(__vo04qtSchema, "first", new SourceExecutionContext("vo04qt:2", sourceExecutionPlans["vo04qt:2"], token, __schemaColumns_Subquery0_vo04qt_0, sourceRuntimeSettingsBySourceContextId["vo04qt:2"], logger, OnDataSourceProgress, vo04qtRowsProfile == null ? SourceDiagnostics.None : vo04qtRowsProfile.CreateDiagnostics()) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["vo04qt:2"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
-                    var vo04qtRows = vo04qtRowsProfile == null ? __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity>(vo04qtRowsSource.Chunks, __musoqProgressContext, "vo04qt:2") : vo04qtRowsSource.Chunks : ProfiledChunkedEnumerable<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity>.Create(__musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity>(vo04qtRowsSource.Chunks, __musoqProgressContext, "vo04qt:2") : vo04qtRowsSource.Chunks, vo04qtRowsProfile);
-                    __op12Scope.Dispose();
-                    var __op14Scope = profileRecorder?.BeginOperatorValue(__op14Handle) ?? OperatorProfileValueScope.None;
-                    var groupsToFinalize = new List<Subquery0resultAggregateGroup>();
-                    Subquery0resultAggregateGroup group = new Subquery0resultAggregateGroup();
-                    groupsToFinalize.Add(group);
-                    __op14Scope.Dispose();
-                    var __op15Scope = profileRecorder?.BeginOperatorValue(__op15Handle) ?? OperatorProfileValueScope.None;
-                    OnPhaseChanged("Subquery0", QueryPhase.Where);
-                    __op15Scope.Dispose();
-                    long __op16InputRows = 0L;
-                    long __op16OutputRows = 0L;
-                    var __op16Scope = profileRecorder?.BeginOperatorValue(__op16Handle) ?? OperatorProfileValueScope.None;
-                    try
-                    {
-                        foreach (var vo04qtChunk in vo04qtRows)
-                        {
-                            if (vo04qtChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity> vo04qtChunkView)
-                            {
-                                if (vo04qtChunkView.Source is Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity[] vo04qtChunkViewArray)
-                                {
-                                    int vo04qtChunkViewOffset = vo04qtChunkView.Offset;
-                                    for (int vo04qtIndex = 0, vo04qtIndexCount = vo04qtChunkView.Count; vo04qtIndex < vo04qtIndexCount; ++vo04qtIndex)
-                                    {
-                                        if ((vo04qtIndex & 1023) == 0)
-                                        {
-                                            token.ThrowIfCancellationRequested();
-                                        }
-
-                                        var vo04qt = vo04qtChunkViewArray[vo04qtChunkViewOffset + vo04qtIndex];
-                                        __op16InputRows++;
-                                        __op16OutputRows++;
-                                        if ((vo04qt.Position < 0))
-                                        {
-                                            var __op18Scope = profileRecorder?.BeginOperatorValue(__op18Handle) ?? OperatorProfileValueScope.None;
-                                            if (group == null)
-                                            {
-                                                group = new Subquery0resultAggregateGroup();
-                                                groupsToFinalize.Add(group);
-                                            }
-
-                                            __op18Scope.Dispose();
-                                            decimal? amount = vo04qt.Amount;
-                                            Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionLibrary.SeededTotalKernel.Set(ref group.__agg0, (decimal?)amount);
-                                            __op20OutputRows += 1;
-                                        }
-                                    }
-
-                                    continue;
-                                }
-
-                                if (vo04qtChunkView.Source is List<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity> vo04qtChunkViewList)
-                                {
-                                    int vo04qtChunkViewOffset = vo04qtChunkView.Offset;
-                                    for (int vo04qtIndex = 0, vo04qtIndexCount = vo04qtChunkView.Count; vo04qtIndex < vo04qtIndexCount; ++vo04qtIndex)
-                                    {
-                                        if ((vo04qtIndex & 1023) == 0)
-                                        {
-                                            token.ThrowIfCancellationRequested();
-                                        }
-
-                                        var vo04qt = vo04qtChunkViewList[vo04qtChunkViewOffset + vo04qtIndex];
-                                        __op16InputRows++;
-                                        __op16OutputRows++;
-                                        if ((vo04qt.Position < 0))
-                                        {
-                                            var __op18Scope = profileRecorder?.BeginOperatorValue(__op18Handle) ?? OperatorProfileValueScope.None;
-                                            if (group == null)
-                                            {
-                                                group = new Subquery0resultAggregateGroup();
-                                                groupsToFinalize.Add(group);
-                                            }
-
-                                            __op18Scope.Dispose();
-                                            decimal? amount = vo04qt.Amount;
-                                            Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionLibrary.SeededTotalKernel.Set(ref group.__agg0, (decimal?)amount);
-                                            __op20OutputRows += 1;
-                                        }
-                                    }
-
-                                    continue;
-                                }
-                            }
-
-                            for (int vo04qtIndex = 0, vo04qtIndexCount = vo04qtChunk.Count; vo04qtIndex < vo04qtIndexCount; ++vo04qtIndex)
-                            {
-                                if ((vo04qtIndex & 1023) == 0)
-                                {
-                                    token.ThrowIfCancellationRequested();
-                                }
-
-                                var vo04qt = vo04qtChunk[vo04qtIndex];
-                                __op16InputRows++;
-                                __op16OutputRows++;
-                                if ((vo04qt.Position < 0))
-                                {
-                                    var __op18Scope = profileRecorder?.BeginOperatorValue(__op18Handle) ?? OperatorProfileValueScope.None;
-                                    if (group == null)
-                                    {
-                                        group = new Subquery0resultAggregateGroup();
-                                        groupsToFinalize.Add(group);
-                                    }
-
-                                    __op18Scope.Dispose();
-                                    decimal? amount = vo04qt.Amount;
-                                    Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionLibrary.SeededTotalKernel.Set(ref group.__agg0, (decimal?)amount);
-                                    __op20OutputRows += 1;
-                                }
-                            }
-                        }
-                    }
-                    finally
-                    {
-                        __op16Scope.AddInputRows(__op16InputRows);
-                        __op16Scope.AddOutputRows(__op16OutputRows);
-                        __op16Scope.Dispose();
-                    }
-
-                    var __op22Scope = profileRecorder?.BeginOperatorValue(__op22Handle) ?? OperatorProfileValueScope.None;
-                    OnPhaseChanged("Subquery0", QueryPhase.Select);
-                    __op22Scope.Dispose();
-                    long __op23InputRows = 0L;
-                    long __op23OutputRows = 0L;
-                    var __op23Scope = profileRecorder?.BeginOperatorValue(__op23Handle) ?? OperatorProfileValueScope.None;
-                    try
-                    {
-                        foreach (var finalGroup in groupsToFinalize)
-                        {
-                            token.ThrowIfCancellationRequested();
-                            __op23InputRows++;
-                            __op23OutputRows++;
-                            __op24OutputRows += 1;
-                            yield return new Subquery0ResultRow0(Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionLibrary.SeededTotalKernel.Get(in finalGroup.__agg0));
-                        }
-                    }
-                    finally
-                    {
-                        __op23Scope.AddInputRows(__op23InputRows);
-                        __op23Scope.AddOutputRows(__op23OutputRows);
-                        __op23Scope.Dispose();
-                    }
-                }
-                finally
-                {
-                    if (__op20OutputRows > 0L)
-                        profileRecorder?.AddOperatorOutputRows(__op20Handle, __op20OutputRows);
-                    if (__op24OutputRows > 0L)
-                        profileRecorder?.AddOperatorOutputRows(__op24Handle, __op24OutputRows);
-                }
-            }
-            finally
-            {
-                try
-                {
-                    __musoqProgressContext?.CompleteQueryProgress();
-                }
-                finally
-                {
-                    OnPhaseChanged("Subquery0", QueryPhase.End);
                 }
             }
         }
@@ -739,6 +435,318 @@ namespace GeneratedSample_P34_CustomScalarSubqueryEmptyReset_Full
             public Subquery0resultAggregateGroup()
             {
                 Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionLibrary.SeededTotalKernel.Reset(ref this.__agg0);
+            }
+        }
+
+        private sealed class __ProfiledSubqueries(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Runtime.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged, Musoq.Runtime.Diagnostics.QueryProfileRecorder profileRecorder)
+        {
+            public IEnumerable<Subquery0ResultRow0> __ExecuteSubquery0()
+            {
+                try
+                {
+                    var __op10Handle = profileRecorder?.GetOperatorHandle("op10", "PhaseBoundary") ?? OperatorProfileHandle.None;
+                    var __op11Handle = profileRecorder?.GetOperatorHandle("op11", "PhaseBoundary") ?? OperatorProfileHandle.None;
+                    var __op12Handle = profileRecorder?.GetOperatorHandle("op12", "SourceScan") ?? OperatorProfileHandle.None;
+                    var __op14Handle = profileRecorder?.GetOperatorHandle("op14", "CreateAggregateContext") ?? OperatorProfileHandle.None;
+                    var __op15Handle = profileRecorder?.GetOperatorHandle("op15", "PhaseBoundary") ?? OperatorProfileHandle.None;
+                    var __op16Handle = profileRecorder?.GetOperatorHandle("op16", "ChunkedForEach") ?? OperatorProfileHandle.None;
+                    var __op18Handle = profileRecorder?.GetOperatorHandle("op18", "EnsureAggregateGroup") ?? OperatorProfileHandle.None;
+                    var __op20Handle = profileRecorder?.GetOperatorHandle("op20", "TypedAggregateSet") ?? OperatorProfileHandle.None;
+                    var __op22Handle = profileRecorder?.GetOperatorHandle("op22", "PhaseBoundary") ?? OperatorProfileHandle.None;
+                    var __op23Handle = profileRecorder?.GetOperatorHandle("op23", "ForEach") ?? OperatorProfileHandle.None;
+                    var __op24Handle = profileRecorder?.GetOperatorHandle("op24", "EmitRow") ?? OperatorProfileHandle.None;
+                    long __op20OutputRows = 0L;
+                    long __op24OutputRows = 0L;
+                    try
+                    {
+                        var __op10Scope = profileRecorder?.BeginOperatorValue(__op10Handle) ?? OperatorProfileValueScope.None;
+                        OnPhaseChanged("Subquery0", QueryPhase.Begin);
+                        __op10Scope.Dispose();
+                        var __op11Scope = profileRecorder?.BeginOperatorValue(__op11Handle) ?? OperatorProfileValueScope.None;
+                        OnPhaseChanged("Subquery0", QueryPhase.From);
+                        __op11Scope.Dispose();
+                        var __op12Scope = profileRecorder?.BeginOperatorValue(__op12Handle) ?? OperatorProfileValueScope.None;
+                        var __vo04qtSchema = provider.GetSchema("#schema");
+                        var vo04qtRowsProfile = profileRecorder?.CreateSourceRecorder("vo04qt");
+                        var vo04qtRowsSource = SourceInvocation<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity>.Open(__vo04qtSchema, "first", new SourceExecutionContext("vo04qt:2", sourceExecutionPlans["vo04qt:2"], token, __schemaColumns_Subquery0_vo04qt_0, sourceRuntimeSettingsBySourceContextId["vo04qt:2"], logger, OnDataSourceProgress, vo04qtRowsProfile == null ? SourceDiagnostics.None : vo04qtRowsProfile.CreateDiagnostics()) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["vo04qt:2"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
+                        var vo04qtRows = vo04qtRowsProfile == null ? __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity>(vo04qtRowsSource.Chunks, __musoqProgressContext, "vo04qt:2") : vo04qtRowsSource.Chunks : ProfiledChunkedEnumerable<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity>.Create(__musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity>(vo04qtRowsSource.Chunks, __musoqProgressContext, "vo04qt:2") : vo04qtRowsSource.Chunks, vo04qtRowsProfile);
+                        __op12Scope.Dispose();
+                        var __op14Scope = profileRecorder?.BeginOperatorValue(__op14Handle) ?? OperatorProfileValueScope.None;
+                        var groupsToFinalize = new List<Subquery0resultAggregateGroup>();
+                        Subquery0resultAggregateGroup group = new Subquery0resultAggregateGroup();
+                        groupsToFinalize.Add(group);
+                        __op14Scope.Dispose();
+                        var __op15Scope = profileRecorder?.BeginOperatorValue(__op15Handle) ?? OperatorProfileValueScope.None;
+                        OnPhaseChanged("Subquery0", QueryPhase.Where);
+                        __op15Scope.Dispose();
+                        long __op16InputRows = 0L;
+                        long __op16OutputRows = 0L;
+                        var __op16Scope = profileRecorder?.BeginOperatorValue(__op16Handle) ?? OperatorProfileValueScope.None;
+                        try
+                        {
+                            foreach (var vo04qtChunk in vo04qtRows)
+                            {
+                                if (vo04qtChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity> vo04qtChunkView)
+                                {
+                                    if (vo04qtChunkView.Source is Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity[] vo04qtChunkViewArray)
+                                    {
+                                        int vo04qtChunkViewOffset = vo04qtChunkView.Offset;
+                                        for (int vo04qtIndex = 0, vo04qtIndexCount = vo04qtChunkView.Count; vo04qtIndex < vo04qtIndexCount; ++vo04qtIndex)
+                                        {
+                                            if ((vo04qtIndex & 1023) == 0)
+                                            {
+                                                token.ThrowIfCancellationRequested();
+                                            }
+
+                                            var vo04qt = vo04qtChunkViewArray[vo04qtChunkViewOffset + vo04qtIndex];
+                                            __op16InputRows++;
+                                            __op16OutputRows++;
+                                            if ((vo04qt.Position < 0))
+                                            {
+                                                var __op18Scope = profileRecorder?.BeginOperatorValue(__op18Handle) ?? OperatorProfileValueScope.None;
+                                                if (group == null)
+                                                {
+                                                    group = new Subquery0resultAggregateGroup();
+                                                    groupsToFinalize.Add(group);
+                                                }
+
+                                                __op18Scope.Dispose();
+                                                decimal? amount = vo04qt.Amount;
+                                                Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionLibrary.SeededTotalKernel.Set(ref group.__agg0, (decimal?)amount);
+                                                __op20OutputRows += 1;
+                                            }
+                                        }
+
+                                        continue;
+                                    }
+
+                                    if (vo04qtChunkView.Source is List<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity> vo04qtChunkViewList)
+                                    {
+                                        int vo04qtChunkViewOffset = vo04qtChunkView.Offset;
+                                        for (int vo04qtIndex = 0, vo04qtIndexCount = vo04qtChunkView.Count; vo04qtIndex < vo04qtIndexCount; ++vo04qtIndex)
+                                        {
+                                            if ((vo04qtIndex & 1023) == 0)
+                                            {
+                                                token.ThrowIfCancellationRequested();
+                                            }
+
+                                            var vo04qt = vo04qtChunkViewList[vo04qtChunkViewOffset + vo04qtIndex];
+                                            __op16InputRows++;
+                                            __op16OutputRows++;
+                                            if ((vo04qt.Position < 0))
+                                            {
+                                                var __op18Scope = profileRecorder?.BeginOperatorValue(__op18Handle) ?? OperatorProfileValueScope.None;
+                                                if (group == null)
+                                                {
+                                                    group = new Subquery0resultAggregateGroup();
+                                                    groupsToFinalize.Add(group);
+                                                }
+
+                                                __op18Scope.Dispose();
+                                                decimal? amount = vo04qt.Amount;
+                                                Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionLibrary.SeededTotalKernel.Set(ref group.__agg0, (decimal?)amount);
+                                                __op20OutputRows += 1;
+                                            }
+                                        }
+
+                                        continue;
+                                    }
+                                }
+
+                                for (int vo04qtIndex = 0, vo04qtIndexCount = vo04qtChunk.Count; vo04qtIndex < vo04qtIndexCount; ++vo04qtIndex)
+                                {
+                                    if ((vo04qtIndex & 1023) == 0)
+                                    {
+                                        token.ThrowIfCancellationRequested();
+                                    }
+
+                                    var vo04qt = vo04qtChunk[vo04qtIndex];
+                                    __op16InputRows++;
+                                    __op16OutputRows++;
+                                    if ((vo04qt.Position < 0))
+                                    {
+                                        var __op18Scope = profileRecorder?.BeginOperatorValue(__op18Handle) ?? OperatorProfileValueScope.None;
+                                        if (group == null)
+                                        {
+                                            group = new Subquery0resultAggregateGroup();
+                                            groupsToFinalize.Add(group);
+                                        }
+
+                                        __op18Scope.Dispose();
+                                        decimal? amount = vo04qt.Amount;
+                                        Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionLibrary.SeededTotalKernel.Set(ref group.__agg0, (decimal?)amount);
+                                        __op20OutputRows += 1;
+                                    }
+                                }
+                            }
+                        }
+                        finally
+                        {
+                            __op16Scope.AddInputRows(__op16InputRows);
+                            __op16Scope.AddOutputRows(__op16OutputRows);
+                            __op16Scope.Dispose();
+                        }
+
+                        var __op22Scope = profileRecorder?.BeginOperatorValue(__op22Handle) ?? OperatorProfileValueScope.None;
+                        OnPhaseChanged("Subquery0", QueryPhase.Select);
+                        __op22Scope.Dispose();
+                        long __op23InputRows = 0L;
+                        long __op23OutputRows = 0L;
+                        var __op23Scope = profileRecorder?.BeginOperatorValue(__op23Handle) ?? OperatorProfileValueScope.None;
+                        try
+                        {
+                            foreach (var finalGroup in groupsToFinalize)
+                            {
+                                token.ThrowIfCancellationRequested();
+                                __op23InputRows++;
+                                __op23OutputRows++;
+                                __op24OutputRows += 1;
+                                yield return new Subquery0ResultRow0(Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionLibrary.SeededTotalKernel.Get(in finalGroup.__agg0));
+                            }
+                        }
+                        finally
+                        {
+                            __op23Scope.AddInputRows(__op23InputRows);
+                            __op23Scope.AddOutputRows(__op23OutputRows);
+                            __op23Scope.Dispose();
+                        }
+                    }
+                    finally
+                    {
+                        if (__op20OutputRows > 0L)
+                            profileRecorder?.AddOperatorOutputRows(__op20Handle, __op20OutputRows);
+                        if (__op24OutputRows > 0L)
+                            profileRecorder?.AddOperatorOutputRows(__op24Handle, __op24OutputRows);
+                    }
+                }
+                finally
+                {
+                    try
+                    {
+                        __musoqProgressContext?.CompleteQueryProgress();
+                    }
+                    finally
+                    {
+                        OnPhaseChanged("Subquery0", QueryPhase.End);
+                    }
+                }
+            }
+        }
+
+        private sealed class __Subqueries(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Runtime.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged)
+        {
+            public IEnumerable<Subquery0ResultRow0> __ExecuteSubquery0()
+            {
+                try
+                {
+                    OnPhaseChanged("Subquery0", QueryPhase.Begin);
+                    OnPhaseChanged("Subquery0", QueryPhase.From);
+                    var __vo04qtSchema = provider.GetSchema("#schema");
+                    var vo04qtRowsSource = SourceInvocation<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity>.Open(__vo04qtSchema, "first", new SourceExecutionContext("vo04qt:2", sourceExecutionPlans["vo04qt:2"], token, __schemaColumns_Subquery0_vo04qt_0, sourceRuntimeSettingsBySourceContextId["vo04qt:2"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["vo04qt:2"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
+                    var vo04qtRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity>(vo04qtRowsSource.Chunks, __musoqProgressContext, "vo04qt:2") : vo04qtRowsSource.Chunks;
+                    var groupsToFinalize = new List<Subquery0resultAggregateGroup>();
+                    Subquery0resultAggregateGroup group = new Subquery0resultAggregateGroup();
+                    groupsToFinalize.Add(group);
+                    OnPhaseChanged("Subquery0", QueryPhase.Where);
+                    foreach (var vo04qtChunk in vo04qtRows)
+                    {
+                        if (vo04qtChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity> vo04qtChunkView)
+                        {
+                            if (vo04qtChunkView.Source is Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity[] vo04qtChunkViewArray)
+                            {
+                                int vo04qtChunkViewOffset = vo04qtChunkView.Offset;
+                                for (int vo04qtIndex = 0, vo04qtIndexCount = vo04qtChunkView.Count; vo04qtIndex < vo04qtIndexCount; ++vo04qtIndex)
+                                {
+                                    if ((vo04qtIndex & 1023) == 0)
+                                    {
+                                        token.ThrowIfCancellationRequested();
+                                    }
+
+                                    var vo04qt = vo04qtChunkViewArray[vo04qtChunkViewOffset + vo04qtIndex];
+                                    if ((vo04qt.Position < 0))
+                                    {
+                                        if (group == null)
+                                        {
+                                            group = new Subquery0resultAggregateGroup();
+                                            groupsToFinalize.Add(group);
+                                        }
+
+                                        decimal? amount = vo04qt.Amount;
+                                        Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionLibrary.SeededTotalKernel.Set(ref group.__agg0, (decimal?)amount);
+                                    }
+                                }
+
+                                continue;
+                            }
+
+                            if (vo04qtChunkView.Source is List<Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionEntity> vo04qtChunkViewList)
+                            {
+                                int vo04qtChunkViewOffset = vo04qtChunkView.Offset;
+                                for (int vo04qtIndex = 0, vo04qtIndexCount = vo04qtChunkView.Count; vo04qtIndex < vo04qtIndexCount; ++vo04qtIndex)
+                                {
+                                    if ((vo04qtIndex & 1023) == 0)
+                                    {
+                                        token.ThrowIfCancellationRequested();
+                                    }
+
+                                    var vo04qt = vo04qtChunkViewList[vo04qtChunkViewOffset + vo04qtIndex];
+                                    if ((vo04qt.Position < 0))
+                                    {
+                                        if (group == null)
+                                        {
+                                            group = new Subquery0resultAggregateGroup();
+                                            groupsToFinalize.Add(group);
+                                        }
+
+                                        decimal? amount = vo04qt.Amount;
+                                        Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionLibrary.SeededTotalKernel.Set(ref group.__agg0, (decimal?)amount);
+                                    }
+                                }
+
+                                continue;
+                            }
+                        }
+
+                        for (int vo04qtIndex = 0, vo04qtIndexCount = vo04qtChunk.Count; vo04qtIndex < vo04qtIndexCount; ++vo04qtIndex)
+                        {
+                            if ((vo04qtIndex & 1023) == 0)
+                            {
+                                token.ThrowIfCancellationRequested();
+                            }
+
+                            var vo04qt = vo04qtChunk[vo04qtIndex];
+                            if ((vo04qt.Position < 0))
+                            {
+                                if (group == null)
+                                {
+                                    group = new Subquery0resultAggregateGroup();
+                                    groupsToFinalize.Add(group);
+                                }
+
+                                decimal? amount = vo04qt.Amount;
+                                Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionLibrary.SeededTotalKernel.Set(ref group.__agg0, (decimal?)amount);
+                            }
+                        }
+                    }
+
+                    OnPhaseChanged("Subquery0", QueryPhase.Select);
+                    foreach (var finalGroup in groupsToFinalize)
+                    {
+                        token.ThrowIfCancellationRequested();
+                        yield return new Subquery0ResultRow0(Musoq.Evaluator.Tests.Schema.LibraryExecution.LibraryExecutionLibrary.SeededTotalKernel.Get(in finalGroup.__agg0));
+                    }
+                }
+                finally
+                {
+                    try
+                    {
+                        __musoqProgressContext?.CompleteQueryProgress();
+                    }
+                    finally
+                    {
+                        OnPhaseChanged("Subquery0", QueryPhase.End);
+                    }
+                }
             }
         }
     }

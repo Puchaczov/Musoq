@@ -183,6 +183,8 @@ internal static class CompiledQueryArtifactSupport
             cancellationToken
         );
         AppendSourceIdentities(builder, facts.PortableSourcePlanSignatures, cancellationToken);
+        if (facts.SubqueryReuseSignature is { } reuse)
+            builder.Append("SubqueryReuse=").Append(reuse).AppendLine();
         foreach (var source in facts.SourceScheduling.OrderBy(static source => source.SourceId, StringComparer.Ordinal))
         {
             cancellationToken.ThrowIfCancellationRequested();

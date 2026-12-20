@@ -10,6 +10,7 @@ namespace Musoq.Evaluator.IR.Planning.Subqueries;
 
 internal sealed record OrderedLookupPlan(
     PhysicalNode Candidates,
+    string ReuseKey,
     BinaryOpKind Comparison,
     int RangeBinding,
     int? PartitionBinding,
@@ -48,7 +49,7 @@ internal static class OrderedLookupPlanner
                     Input: PhysicalFilterNode filter
                 }
             || filter.Input is not PhysicalSchemaScanNode scan
-            || ReusableSubquerySource.GetReuseKey(result, scan) == null
+            || ReusableSubquerySource.GetReuseKey(result, scan) is not { } permission
             || !IsStable(value, scan)
             || keys is not { Length: 1 or 2 }
             || keys[0].Expression is not ColumnRef order
@@ -90,6 +91,7 @@ internal static class OrderedLookupPlanner
         var underlying = partitionType == null ? null : Nullable.GetUnderlyingType(partitionType);
         return new OrderedLookupPlan(
             candidates,
+            permission,
             range.Comparison,
             range.Binding,
             partition?.Binding,

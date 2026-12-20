@@ -22,6 +22,11 @@ public static class FixtureCatalog
                 "N events in repeating groups of four starting 0, 4, 8 and 12 minutes after the Unix epoch, lasting 4, 6, 0 and 6 minutes. Fixed UTC window [4,12) minutes."
         ),
         ["standard"] = new(StandardFixture.Prepare, StandardFixture.Requirements, StandardDataProfiles.Distribution),
+        ["subquery-reuse"] = new(
+            SubqueryReuseScenarios.Prepare,
+            ExecutionPlanScenarios.Requirements,
+            s => s.Description
+        ),
         ["execution-plans"] = new(
             ExecutionPlanScenarios.Prepare,
             ExecutionPlanScenarios.Requirements,

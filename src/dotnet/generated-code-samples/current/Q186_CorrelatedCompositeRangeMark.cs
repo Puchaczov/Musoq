@@ -144,6 +144,7 @@ namespace GeneratedSample_Q186_CorrelatedCompositeRangeMark
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
+                var __subqueries = new __Subqueries(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged);
                 ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
@@ -167,7 +168,7 @@ namespace GeneratedSample_Q186_CorrelatedCompositeRangeMark
 
                                 var a = aChunkViewArray[aChunkViewOffset + aIndex];
                                 string city = a.City;
-                                yield return new ResultRow0(city, global::Musoq.Runtime.SubqueryExecution.Exists<Subquery0ResultRow0>(__ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, a.Country, a.City, a.Population), token) ? (string)"Y" : (string)"N");
+                                yield return new ResultRow0(city, global::Musoq.Runtime.SubqueryExecution.Exists<Subquery0ResultRow0>(__subqueries.__ExecuteSubquery0(a.Country, a.City, a.Population), token) ? (string)"Y" : (string)"N");
                             }
 
                             continue;
@@ -185,7 +186,7 @@ namespace GeneratedSample_Q186_CorrelatedCompositeRangeMark
 
                                 var a = aChunkViewList[aChunkViewOffset + aIndex];
                                 string city = a.City;
-                                yield return new ResultRow0(city, global::Musoq.Runtime.SubqueryExecution.Exists<Subquery0ResultRow0>(__ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, a.Country, a.City, a.Population), token) ? (string)"Y" : (string)"N");
+                                yield return new ResultRow0(city, global::Musoq.Runtime.SubqueryExecution.Exists<Subquery0ResultRow0>(__subqueries.__ExecuteSubquery0(a.Country, a.City, a.Population), token) ? (string)"Y" : (string)"N");
                             }
 
                             continue;
@@ -201,7 +202,7 @@ namespace GeneratedSample_Q186_CorrelatedCompositeRangeMark
 
                         var a = aChunk[aIndex];
                         string city = a.City;
-                        yield return new ResultRow0(city, global::Musoq.Runtime.SubqueryExecution.Exists<Subquery0ResultRow0>(__ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, a.Country, a.City, a.Population), token) ? (string)"Y" : (string)"N");
+                        yield return new ResultRow0(city, global::Musoq.Runtime.SubqueryExecution.Exists<Subquery0ResultRow0>(__subqueries.__ExecuteSubquery0(a.Country, a.City, a.Population), token) ? (string)"Y" : (string)"N");
                     }
                 }
             }
@@ -214,126 +215,6 @@ namespace GeneratedSample_Q186_CorrelatedCompositeRangeMark
                 finally
                 {
                     OnPhaseChanged("compiled", QueryPhase.End);
-                }
-            }
-        }
-
-        private static IEnumerable<Subquery0ResultRow0> __ExecuteSubquery0(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Runtime.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged, string __outer0, string __outer1, decimal __outer2)
-        {
-            try
-            {
-                OnPhaseChanged("Subquery0", QueryPhase.Begin);
-                OnPhaseChanged("Subquery0", QueryPhase.From);
-                var __bSchema = provider.GetSchema("#B");
-                var bRowsSource = SourceInvocation<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>.Open(__bSchema, "entities", new SourceExecutionContext("b:2", sourceExecutionPlans["b:2"], token, __schemaColumns_Subquery0_b_0, sourceRuntimeSettingsBySourceContextId["b:2"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["b:2"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
-                var bRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>(bRowsSource.Chunks, __musoqProgressContext, "b:2") : bRowsSource.Chunks;
-                OnPhaseChanged("Subquery0", QueryPhase.Where);
-                OnPhaseChanged("Subquery0", QueryPhase.Select);
-                foreach (var bChunk in bRows)
-                {
-                    if (bChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> bChunkView)
-                    {
-                        if (bChunkView.Source is Musoq.Evaluator.Tests.Schema.Basic.BasicEntity[] bChunkViewArray)
-                        {
-                            int bChunkViewOffset = bChunkView.Offset;
-                            for (int bIndex = 0, bIndexCount = bChunkView.Count; bIndex < bIndexCount; ++bIndex)
-                            {
-                                if ((bIndex & 1023) == 0)
-                                {
-                                    token.ThrowIfCancellationRequested();
-                                }
-
-                                var b = bChunkViewArray[bChunkViewOffset + bIndex];
-                                if (((((bool?)((((bool?)(Operators.SqlCompare<string, string>(b.Country, __outer0, (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)))) switch
-                                {
-                                    false => (bool?)false,
-                                    true => (bool?)Operators.SqlCompare<string, string>(b.City, __outer1, (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)),
-                                    _ => (bool?)Operators.SqlCompare<string, string>(b.City, __outer1, (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)) & (bool?)null
-
-                                }))) switch
-                                {
-                                    false => (bool?)false,
-                                    true => (bool?)(b.Population < __outer2),
-                                    _ => (bool?)(b.Population < __outer2) & (bool?)null
-
-                                })) == true)
-                                {
-                                    yield return new Subquery0ResultRow0(1);
-                                }
-                            }
-
-                            continue;
-                        }
-
-                        if (bChunkView.Source is List<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> bChunkViewList)
-                        {
-                            int bChunkViewOffset = bChunkView.Offset;
-                            for (int bIndex = 0, bIndexCount = bChunkView.Count; bIndex < bIndexCount; ++bIndex)
-                            {
-                                if ((bIndex & 1023) == 0)
-                                {
-                                    token.ThrowIfCancellationRequested();
-                                }
-
-                                var b = bChunkViewList[bChunkViewOffset + bIndex];
-                                if (((((bool?)((((bool?)(Operators.SqlCompare<string, string>(b.Country, __outer0, (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)))) switch
-                                {
-                                    false => (bool?)false,
-                                    true => (bool?)Operators.SqlCompare<string, string>(b.City, __outer1, (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)),
-                                    _ => (bool?)Operators.SqlCompare<string, string>(b.City, __outer1, (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)) & (bool?)null
-
-                                }))) switch
-                                {
-                                    false => (bool?)false,
-                                    true => (bool?)(b.Population < __outer2),
-                                    _ => (bool?)(b.Population < __outer2) & (bool?)null
-
-                                })) == true)
-                                {
-                                    yield return new Subquery0ResultRow0(1);
-                                }
-                            }
-
-                            continue;
-                        }
-                    }
-
-                    for (int bIndex = 0, bIndexCount = bChunk.Count; bIndex < bIndexCount; ++bIndex)
-                    {
-                        if ((bIndex & 1023) == 0)
-                        {
-                            token.ThrowIfCancellationRequested();
-                        }
-
-                        var b = bChunk[bIndex];
-                        if (((((bool?)((((bool?)(Operators.SqlCompare<string, string>(b.Country, __outer0, (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)))) switch
-                        {
-                            false => (bool?)false,
-                            true => (bool?)Operators.SqlCompare<string, string>(b.City, __outer1, (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)),
-                            _ => (bool?)Operators.SqlCompare<string, string>(b.City, __outer1, (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)) & (bool?)null
-
-                        }))) switch
-                        {
-                            false => (bool?)false,
-                            true => (bool?)(b.Population < __outer2),
-                            _ => (bool?)(b.Population < __outer2) & (bool?)null
-
-                        })) == true)
-                        {
-                            yield return new Subquery0ResultRow0(1);
-                        }
-                    }
-                }
-            }
-            finally
-            {
-                try
-                {
-                    __musoqProgressContext?.CompleteQueryProgress();
-                }
-                finally
-                {
-                    OnPhaseChanged("Subquery0", QueryPhase.End);
                 }
             }
         }
@@ -381,6 +262,129 @@ namespace GeneratedSample_Q186_CorrelatedCompositeRangeMark
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
                 global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.__existsValue, ref visitor);
+            }
+        }
+
+        private sealed class __Subqueries(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Runtime.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged)
+        {
+            public IEnumerable<Subquery0ResultRow0> __ExecuteSubquery0(string __outer0, string __outer1, decimal __outer2)
+            {
+                try
+                {
+                    OnPhaseChanged("Subquery0", QueryPhase.Begin);
+                    OnPhaseChanged("Subquery0", QueryPhase.From);
+                    var __bSchema = provider.GetSchema("#B");
+                    var bRowsSource = SourceInvocation<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>.Open(__bSchema, "entities", new SourceExecutionContext("b:2", sourceExecutionPlans["b:2"], token, __schemaColumns_Subquery0_b_0, sourceRuntimeSettingsBySourceContextId["b:2"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["b:2"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
+                    var bRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>(bRowsSource.Chunks, __musoqProgressContext, "b:2") : bRowsSource.Chunks;
+                    OnPhaseChanged("Subquery0", QueryPhase.Where);
+                    OnPhaseChanged("Subquery0", QueryPhase.Select);
+                    foreach (var bChunk in bRows)
+                    {
+                        if (bChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> bChunkView)
+                        {
+                            if (bChunkView.Source is Musoq.Evaluator.Tests.Schema.Basic.BasicEntity[] bChunkViewArray)
+                            {
+                                int bChunkViewOffset = bChunkView.Offset;
+                                for (int bIndex = 0, bIndexCount = bChunkView.Count; bIndex < bIndexCount; ++bIndex)
+                                {
+                                    if ((bIndex & 1023) == 0)
+                                    {
+                                        token.ThrowIfCancellationRequested();
+                                    }
+
+                                    var b = bChunkViewArray[bChunkViewOffset + bIndex];
+                                    if (((((bool?)((((bool?)(Operators.SqlCompare<string, string>(b.Country, __outer0, (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)))) switch
+                                    {
+                                        false => (bool?)false,
+                                        true => (bool?)Operators.SqlCompare<string, string>(b.City, __outer1, (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)),
+                                        _ => (bool?)Operators.SqlCompare<string, string>(b.City, __outer1, (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)) & (bool?)null
+
+                                    }))) switch
+                                    {
+                                        false => (bool?)false,
+                                        true => (bool?)(b.Population < __outer2),
+                                        _ => (bool?)(b.Population < __outer2) & (bool?)null
+
+                                    })) == true)
+                                    {
+                                        yield return new Subquery0ResultRow0(1);
+                                    }
+                                }
+
+                                continue;
+                            }
+
+                            if (bChunkView.Source is List<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> bChunkViewList)
+                            {
+                                int bChunkViewOffset = bChunkView.Offset;
+                                for (int bIndex = 0, bIndexCount = bChunkView.Count; bIndex < bIndexCount; ++bIndex)
+                                {
+                                    if ((bIndex & 1023) == 0)
+                                    {
+                                        token.ThrowIfCancellationRequested();
+                                    }
+
+                                    var b = bChunkViewList[bChunkViewOffset + bIndex];
+                                    if (((((bool?)((((bool?)(Operators.SqlCompare<string, string>(b.Country, __outer0, (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)))) switch
+                                    {
+                                        false => (bool?)false,
+                                        true => (bool?)Operators.SqlCompare<string, string>(b.City, __outer1, (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)),
+                                        _ => (bool?)Operators.SqlCompare<string, string>(b.City, __outer1, (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)) & (bool?)null
+
+                                    }))) switch
+                                    {
+                                        false => (bool?)false,
+                                        true => (bool?)(b.Population < __outer2),
+                                        _ => (bool?)(b.Population < __outer2) & (bool?)null
+
+                                    })) == true)
+                                    {
+                                        yield return new Subquery0ResultRow0(1);
+                                    }
+                                }
+
+                                continue;
+                            }
+                        }
+
+                        for (int bIndex = 0, bIndexCount = bChunk.Count; bIndex < bIndexCount; ++bIndex)
+                        {
+                            if ((bIndex & 1023) == 0)
+                            {
+                                token.ThrowIfCancellationRequested();
+                            }
+
+                            var b = bChunk[bIndex];
+                            if (((((bool?)((((bool?)(Operators.SqlCompare<string, string>(b.Country, __outer0, (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)))) switch
+                            {
+                                false => (bool?)false,
+                                true => (bool?)Operators.SqlCompare<string, string>(b.City, __outer1, (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)),
+                                _ => (bool?)Operators.SqlCompare<string, string>(b.City, __outer1, (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)) & (bool?)null
+
+                            }))) switch
+                            {
+                                false => (bool?)false,
+                                true => (bool?)(b.Population < __outer2),
+                                _ => (bool?)(b.Population < __outer2) & (bool?)null
+
+                            })) == true)
+                            {
+                                yield return new Subquery0ResultRow0(1);
+                            }
+                        }
+                    }
+                }
+                finally
+                {
+                    try
+                    {
+                        __musoqProgressContext?.CompleteQueryProgress();
+                    }
+                    finally
+                    {
+                        OnPhaseChanged("Subquery0", QueryPhase.End);
+                    }
+                }
             }
         }
     }

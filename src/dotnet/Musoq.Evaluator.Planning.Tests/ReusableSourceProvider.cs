@@ -30,6 +30,7 @@ internal sealed class ReusableSourceProvider : SchemaBase, ISchemaProvider
 
     public int Openings { get; private set; }
     public bool Permitted { get; init; } = true;
+    public string ReuseKey { get; init; } = "lookup";
     public bool Replayable { get; init; } = true;
     public Action? OnOpen { get; set; }
     public ReusableRow[] Outer { get; init; } = [new(null), new(-2), new(1), new(2), new(5)];
@@ -53,7 +54,7 @@ internal sealed class ReusableSourceProvider : SchemaBase, ISchemaProvider
         {
             Replayability = replay,
             ExecutionPlan = result.ExecutionPlan with { Replayability = replay },
-            EnumerationReuseKey = Permitted ? "lookup" : null,
+            EnumerationReuseKey = Permitted ? ReuseKey : null,
         };
     }
 

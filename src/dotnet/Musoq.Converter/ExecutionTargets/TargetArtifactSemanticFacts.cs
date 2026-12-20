@@ -114,6 +114,8 @@ internal sealed record TargetArtifactSemanticFacts
 
     public IReadOnlyList<TargetArtifactSourceSchedulingFact> SourceScheduling { get; }
 
+    internal string? SubqueryReuseSignature { get; init; }
+
     public static TargetArtifactSemanticFacts Empty { get; } =
         new(
             QueryResultMode.Rows,

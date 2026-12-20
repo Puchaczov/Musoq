@@ -8,6 +8,9 @@ namespace Musoq.Targets.CSharpClr;
 
 public sealed partial class ExecutionCSharpRenderer
 {
+    private const string SubqueryReceiver = "__subqueries";
+    private string SubqueryRuntimeName => IsInstrumentationEnabled ? "__ProfiledSubqueries" : "__Subqueries";
+
     internal IEnumerable<MemberDeclarationSyntax> RenderSubqueryMembers(ExecutionPlan owner)
     {
         var subqueries = ExecutionSubqueryPlans
@@ -15,6 +18,9 @@ public sealed partial class ExecutionCSharpRenderer
             .SelectMany(static plan => ExecutionIrAnalysis.FlattenExpressions(plan.Body))
             .OfType<ExecutionSubquery>()
             .DistinctBy(static query => query.Identifier);
+        // Keep the run's callbacks and services on one receiver. Each iterator only captures
+        // that receiver and the values specific to its binding. Source opens stay in the iterator.
+        var methods = new List<MemberDeclarationSyntax>();
         foreach (var query in subqueries)
         {
             var final = query.Plan.FinalResult!;
@@ -34,9 +40,13 @@ public sealed partial class ExecutionCSharpRenderer
                 scalarField: query.StreamsScalar ? final.Shape.Fields[0] : null
             );
             method = method
-                .WithModifiers(CreatePrivateStaticModifiers())
+                .WithModifiers(SyntaxFactory.TokenList(SyntaxFactory.Token(SyntaxKind.PublicKeyword)))
                 .WithParameterList(
-                    CreateRuntimeHelperParameterList(SubqueryScriptCaptures(query.Plan), SubqueryRuntimeContext())
+                    SyntaxFactory.ParameterList(
+                        SyntaxFactory.SeparatedList(
+                            SubqueryScriptCaptures(query.Plan).Select(CreateCapturedLocalParameter)
+                        )
+                    )
                 );
             var parameters =
                 query.Lookup != null
@@ -46,22 +56,33 @@ public sealed partial class ExecutionCSharpRenderer
                             (binding, index) => CreateParameter($"__outer{index}", CreateTypeSyntax(binding.ReturnType))
                         )
                         .ToArray();
-            yield return (MethodDeclarationSyntax)
-                names.Visit(
-                    method
-                        .AddParameterListParameters(parameters)
-                        .AddParameterListParameters(
-                            query
-                                .CteBindings.Select(binding =>
-                                    CreateParameter(
-                                        binding.ParameterName,
-                                        SyntaxFactory.ParseTypeName($"IReadOnlyList<{binding.Shape.TypeName}>")
+            methods.Add(
+                (MethodDeclarationSyntax)
+                    names.Visit(
+                        method
+                            .AddParameterListParameters(parameters)
+                            .AddParameterListParameters(
+                                query
+                                    .CteBindings.Select(binding =>
+                                        CreateParameter(
+                                            binding.ParameterName,
+                                            SyntaxFactory.ParseTypeName($"IReadOnlyList<{binding.Shape.TypeName}>")
+                                        )
                                     )
-                                )
-                                .ToArray()
-                        )
-                )!;
+                                    .ToArray()
+                            )
+                    )!
+            );
         }
+        if (methods.Count > 0)
+            yield return SyntaxFactory
+                .ClassDeclaration(SubqueryRuntimeName)
+                .AddModifiers(
+                    SyntaxFactory.Token(SyntaxKind.PrivateKeyword),
+                    SyntaxFactory.Token(SyntaxKind.SealedKeyword)
+                )
+                .WithParameterList(CreateRuntimeHelperParameterList([], SubqueryRuntimeContext()))
+                .WithMembers(SyntaxFactory.List(methods));
     }
 
     private ExpressionSyntax RenderSubquery(ExecutionSubquery query, ExecutionRenderContext context)
@@ -131,10 +152,20 @@ public sealed partial class ExecutionCSharpRenderer
         var queries = ExecutionIrAnalysis
             .FlattenExpressions(plan.Body)
             .OfType<ExecutionSubquery>()
-            .Where(static query => query.Summary != null || query.Lookup != null)
             .DistinctBy(static query => query.Summary?.Identifier ?? query.Identifier);
+        var needsReceiver = true;
         foreach (var query in queries)
         {
+            if (needsReceiver)
+            {
+                needsReceiver = false;
+                ExpressionSyntax receiver = context.Session.IsSubqueryHelper
+                    ? SyntaxFactory.ThisExpression()
+                    : SyntaxFactory
+                        .ObjectCreationExpression(SyntaxFactory.IdentifierName(SubqueryRuntimeName))
+                        .WithArgumentList(CreateArgumentList(CreateRuntimeHelperArguments(SubqueryRuntimeContext())));
+                yield return CreateLocalDeclaration(SyntaxFactory.IdentifierName("var"), SubqueryReceiver, receiver);
+            }
             if (query.Summary is { } summary)
                 yield return CreateQuantifiedSummary(query, summary, context);
             if (query.Lookup is { } lookup)
@@ -153,14 +184,18 @@ public sealed partial class ExecutionCSharpRenderer
 
     private ExpressionSyntax RenderSubqueryRows(ExecutionSubquery query, ExecutionRenderContext context)
     {
-        var arguments = new List<ExpressionSyntax>(CreateRuntimeHelperArguments(SubqueryRuntimeContext()));
+        var arguments = new List<ExpressionSyntax>();
         arguments.AddRange(SubqueryScriptCaptures(query.Plan).Select(CreateCapturedLocalArgument));
         if (query.Lookup == null)
             arguments.AddRange(query.Bindings.Select(binding => RenderExpression(binding, context)));
         arguments.AddRange(query.CapturedCteValues.Select(value => RenderExpression(value, context)));
-        return SyntaxFactory
-            .InvocationExpression(SyntaxFactory.IdentifierName(SubqueryMethodName(query.Identifier)))
-            .WithArgumentList(CreateArgumentList(arguments));
+        var method = SyntaxFactory.IdentifierName(SubqueryMethodName(query.Identifier));
+        var target = SyntaxFactory.MemberAccessExpression(
+            SyntaxKind.SimpleMemberAccessExpression,
+            SyntaxFactory.IdentifierName(SubqueryReceiver),
+            method
+        );
+        return SyntaxFactory.InvocationExpression(target).WithArgumentList(CreateArgumentList(arguments));
     }
 
     private static ExpressionSyntax RenderSubqueryRead(

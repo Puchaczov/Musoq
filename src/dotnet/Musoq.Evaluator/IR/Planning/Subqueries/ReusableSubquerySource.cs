@@ -9,6 +9,7 @@ namespace Musoq.Evaluator.IR.Planning.Subqueries;
 
 internal sealed record QuantifiedSummaryPlan(
     string Identifier,
+    string ReuseKey,
     Type ValueType,
     QuantifiedComparison Comparison,
     bool All,
@@ -121,6 +122,6 @@ internal sealed class QuantifiedSummaryPlanner
         );
         if (!_identifiers.TryGetValue(key, out var identifier))
             _identifiers[key] = identifier = query.Identifier;
-        return new QuantifiedSummaryPlan(identifier, type, comparison, all, membership);
+        return new QuantifiedSummaryPlan(identifier, permission, type, comparison, all, membership);
     }
 }

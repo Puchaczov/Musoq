@@ -151,6 +151,7 @@ namespace GeneratedSample_Q271_SpecCoreAnySomeSubqueries
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
             DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
+            var __subqueries = new __Subqueries(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged);
             ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
             try
             {
@@ -170,7 +171,7 @@ namespace GeneratedSample_Q271_SpecCoreAnySomeSubqueries
                         }
 
                         var a = aChunk[aIndex];
-                        yield return new ResultRow0(a.City, global::Musoq.Runtime.SubqueryExecution.In<string, string, string>(a.Country, __ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged), static value => value, static (left, right) => Operators.SqlCompare<string, string>(left, right, (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)), token), global::Musoq.Runtime.SubqueryExecution.Any<decimal, decimal, decimal>(a.Population, __ExecuteSubquery1(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged), static value => value, static (left, right) => (left > right), token));
+                        yield return new ResultRow0(a.City, global::Musoq.Runtime.SubqueryExecution.In<string, string, string>(a.Country, __subqueries.__ExecuteSubquery0(), static value => value, static (left, right) => Operators.SqlCompare<string, string>(left, right, (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)), token), global::Musoq.Runtime.SubqueryExecution.Any<decimal, decimal, decimal>(a.Population, __subqueries.__ExecuteSubquery1(), static value => value, static (left, right) => (left > right), token));
                     }
                 }
             }
@@ -198,6 +199,7 @@ namespace GeneratedSample_Q271_SpecCoreAnySomeSubqueries
             Action<string, QueryPhase> OnPhaseChanged = queryContext.NotifyPhaseChanged;
             DataSourceEventHandler OnDataSourceProgress = queryContext.NotifyDataSourceProgress;
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
+            var __subqueries = new __Subqueries(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged);
             ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
             try
             {
@@ -221,7 +223,7 @@ namespace GeneratedSample_Q271_SpecCoreAnySomeSubqueries
                         }
 
                         var a = (aChunkArray != null ? aChunkArray[aChunkOffset + aIndex] : aChunkStorage[aChunkOffset + aIndex]);
-                        yield return new ResultRow0(a.City, global::Musoq.Runtime.SubqueryExecution.In<string, string, string>(a.Country, __ExecuteSubquery0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged), static value => value, static (left, right) => Operators.SqlCompare<string, string>(left, right, (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)), token), global::Musoq.Runtime.SubqueryExecution.Any<decimal, decimal, decimal>(a.Population, __ExecuteSubquery1(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged), static value => value, static (left, right) => (left > right), token));
+                        yield return new ResultRow0(a.City, global::Musoq.Runtime.SubqueryExecution.In<string, string, string>(a.Country, __subqueries.__ExecuteSubquery0(), static value => value, static (left, right) => Operators.SqlCompare<string, string>(left, right, (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)), token), global::Musoq.Runtime.SubqueryExecution.Any<decimal, decimal, decimal>(a.Population, __subqueries.__ExecuteSubquery1(), static value => value, static (left, right) => (left > right), token));
                     }
                 }
             }
@@ -234,154 +236,6 @@ namespace GeneratedSample_Q271_SpecCoreAnySomeSubqueries
                 finally
                 {
                     OnPhaseChanged("compiled", QueryPhase.End);
-                }
-            }
-        }
-
-        private static IEnumerable<string> __ExecuteSubquery0(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Runtime.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged)
-        {
-            try
-            {
-                OnPhaseChanged("Subquery0", QueryPhase.Begin);
-                OnPhaseChanged("Subquery0", QueryPhase.From);
-                var __bSchema = provider.GetSchema("#B");
-                var bRowsSource = SourceInvocation<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>.Open(__bSchema, "entities", new SourceExecutionContext("b:2", sourceExecutionPlans["b:2"], token, __schemaColumns_Subquery0_b_0, sourceRuntimeSettingsBySourceContextId["b:2"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["b:2"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
-                var bRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>(bRowsSource.Chunks, __musoqProgressContext, "b:2") : bRowsSource.Chunks;
-                OnPhaseChanged("Subquery0", QueryPhase.Select);
-                foreach (var bChunk in bRows)
-                {
-                    if (bChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> bChunkView)
-                    {
-                        if (bChunkView.Source is Musoq.Evaluator.Tests.Schema.Basic.BasicEntity[] bChunkViewArray)
-                        {
-                            int bChunkViewOffset = bChunkView.Offset;
-                            for (int bIndex = 0, bIndexCount = bChunkView.Count; bIndex < bIndexCount; ++bIndex)
-                            {
-                                if ((bIndex & 1023) == 0)
-                                {
-                                    token.ThrowIfCancellationRequested();
-                                }
-
-                                var b = bChunkViewArray[bChunkViewOffset + bIndex];
-                                yield return b.Country;
-                            }
-
-                            continue;
-                        }
-
-                        if (bChunkView.Source is List<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> bChunkViewList)
-                        {
-                            int bChunkViewOffset = bChunkView.Offset;
-                            for (int bIndex = 0, bIndexCount = bChunkView.Count; bIndex < bIndexCount; ++bIndex)
-                            {
-                                if ((bIndex & 1023) == 0)
-                                {
-                                    token.ThrowIfCancellationRequested();
-                                }
-
-                                var b = bChunkViewList[bChunkViewOffset + bIndex];
-                                yield return b.Country;
-                            }
-
-                            continue;
-                        }
-                    }
-
-                    for (int bIndex = 0, bIndexCount = bChunk.Count; bIndex < bIndexCount; ++bIndex)
-                    {
-                        if ((bIndex & 1023) == 0)
-                        {
-                            token.ThrowIfCancellationRequested();
-                        }
-
-                        var b = bChunk[bIndex];
-                        yield return b.Country;
-                    }
-                }
-            }
-            finally
-            {
-                try
-                {
-                    __musoqProgressContext?.CompleteQueryProgress();
-                }
-                finally
-                {
-                    OnPhaseChanged("Subquery0", QueryPhase.End);
-                }
-            }
-        }
-
-        private static IEnumerable<decimal> __ExecuteSubquery1(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Runtime.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged)
-        {
-            try
-            {
-                OnPhaseChanged("Subquery1", QueryPhase.Begin);
-                OnPhaseChanged("Subquery1", QueryPhase.From);
-                var __cSchema = provider.GetSchema("#C");
-                var cRowsSource = SourceInvocation<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>.Open(__cSchema, "entities", new SourceExecutionContext("c:3", sourceExecutionPlans["c:3"], token, __schemaColumns_Subquery1_c_0, sourceRuntimeSettingsBySourceContextId["c:3"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["c:3"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
-                var cRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>(cRowsSource.Chunks, __musoqProgressContext, "c:3") : cRowsSource.Chunks;
-                OnPhaseChanged("Subquery1", QueryPhase.Select);
-                foreach (var cChunk in cRows)
-                {
-                    if (cChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> cChunkView)
-                    {
-                        if (cChunkView.Source is Musoq.Evaluator.Tests.Schema.Basic.BasicEntity[] cChunkViewArray)
-                        {
-                            int cChunkViewOffset = cChunkView.Offset;
-                            for (int cIndex = 0, cIndexCount = cChunkView.Count; cIndex < cIndexCount; ++cIndex)
-                            {
-                                if ((cIndex & 1023) == 0)
-                                {
-                                    token.ThrowIfCancellationRequested();
-                                }
-
-                                var c = cChunkViewArray[cChunkViewOffset + cIndex];
-                                yield return c.Population;
-                            }
-
-                            continue;
-                        }
-
-                        if (cChunkView.Source is List<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> cChunkViewList)
-                        {
-                            int cChunkViewOffset = cChunkView.Offset;
-                            for (int cIndex = 0, cIndexCount = cChunkView.Count; cIndex < cIndexCount; ++cIndex)
-                            {
-                                if ((cIndex & 1023) == 0)
-                                {
-                                    token.ThrowIfCancellationRequested();
-                                }
-
-                                var c = cChunkViewList[cChunkViewOffset + cIndex];
-                                yield return c.Population;
-                            }
-
-                            continue;
-                        }
-                    }
-
-                    for (int cIndex = 0, cIndexCount = cChunk.Count; cIndex < cIndexCount; ++cIndex)
-                    {
-                        if ((cIndex & 1023) == 0)
-                        {
-                            token.ThrowIfCancellationRequested();
-                        }
-
-                        var c = cChunk[cIndex];
-                        yield return c.Population;
-                    }
-                }
-            }
-            finally
-            {
-                try
-                {
-                    __musoqProgressContext?.CompleteQueryProgress();
-                }
-                finally
-                {
-                    OnPhaseChanged("Subquery1", QueryPhase.End);
                 }
             }
         }
@@ -412,6 +266,157 @@ namespace GeneratedSample_Q271_SpecCoreAnySomeSubqueries
                 global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.City, ref visitor);
                 global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(1, this.AnyMatch, ref visitor);
                 global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(2, this.SomeMatch, ref visitor);
+            }
+        }
+
+        private sealed class __Subqueries(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Runtime.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged)
+        {
+            public IEnumerable<string> __ExecuteSubquery0()
+            {
+                try
+                {
+                    OnPhaseChanged("Subquery0", QueryPhase.Begin);
+                    OnPhaseChanged("Subquery0", QueryPhase.From);
+                    var __bSchema = provider.GetSchema("#B");
+                    var bRowsSource = SourceInvocation<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>.Open(__bSchema, "entities", new SourceExecutionContext("b:2", sourceExecutionPlans["b:2"], token, __schemaColumns_Subquery0_b_0, sourceRuntimeSettingsBySourceContextId["b:2"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["b:2"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
+                    var bRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>(bRowsSource.Chunks, __musoqProgressContext, "b:2") : bRowsSource.Chunks;
+                    OnPhaseChanged("Subquery0", QueryPhase.Select);
+                    foreach (var bChunk in bRows)
+                    {
+                        if (bChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> bChunkView)
+                        {
+                            if (bChunkView.Source is Musoq.Evaluator.Tests.Schema.Basic.BasicEntity[] bChunkViewArray)
+                            {
+                                int bChunkViewOffset = bChunkView.Offset;
+                                for (int bIndex = 0, bIndexCount = bChunkView.Count; bIndex < bIndexCount; ++bIndex)
+                                {
+                                    if ((bIndex & 1023) == 0)
+                                    {
+                                        token.ThrowIfCancellationRequested();
+                                    }
+
+                                    var b = bChunkViewArray[bChunkViewOffset + bIndex];
+                                    yield return b.Country;
+                                }
+
+                                continue;
+                            }
+
+                            if (bChunkView.Source is List<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> bChunkViewList)
+                            {
+                                int bChunkViewOffset = bChunkView.Offset;
+                                for (int bIndex = 0, bIndexCount = bChunkView.Count; bIndex < bIndexCount; ++bIndex)
+                                {
+                                    if ((bIndex & 1023) == 0)
+                                    {
+                                        token.ThrowIfCancellationRequested();
+                                    }
+
+                                    var b = bChunkViewList[bChunkViewOffset + bIndex];
+                                    yield return b.Country;
+                                }
+
+                                continue;
+                            }
+                        }
+
+                        for (int bIndex = 0, bIndexCount = bChunk.Count; bIndex < bIndexCount; ++bIndex)
+                        {
+                            if ((bIndex & 1023) == 0)
+                            {
+                                token.ThrowIfCancellationRequested();
+                            }
+
+                            var b = bChunk[bIndex];
+                            yield return b.Country;
+                        }
+                    }
+                }
+                finally
+                {
+                    try
+                    {
+                        __musoqProgressContext?.CompleteQueryProgress();
+                    }
+                    finally
+                    {
+                        OnPhaseChanged("Subquery0", QueryPhase.End);
+                    }
+                }
+            }
+
+            public IEnumerable<decimal> __ExecuteSubquery1()
+            {
+                try
+                {
+                    OnPhaseChanged("Subquery1", QueryPhase.Begin);
+                    OnPhaseChanged("Subquery1", QueryPhase.From);
+                    var __cSchema = provider.GetSchema("#C");
+                    var cRowsSource = SourceInvocation<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>.Open(__cSchema, "entities", new SourceExecutionContext("c:3", sourceExecutionPlans["c:3"], token, __schemaColumns_Subquery1_c_0, sourceRuntimeSettingsBySourceContextId["c:3"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["c:3"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
+                    var cRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>(cRowsSource.Chunks, __musoqProgressContext, "c:3") : cRowsSource.Chunks;
+                    OnPhaseChanged("Subquery1", QueryPhase.Select);
+                    foreach (var cChunk in cRows)
+                    {
+                        if (cChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> cChunkView)
+                        {
+                            if (cChunkView.Source is Musoq.Evaluator.Tests.Schema.Basic.BasicEntity[] cChunkViewArray)
+                            {
+                                int cChunkViewOffset = cChunkView.Offset;
+                                for (int cIndex = 0, cIndexCount = cChunkView.Count; cIndex < cIndexCount; ++cIndex)
+                                {
+                                    if ((cIndex & 1023) == 0)
+                                    {
+                                        token.ThrowIfCancellationRequested();
+                                    }
+
+                                    var c = cChunkViewArray[cChunkViewOffset + cIndex];
+                                    yield return c.Population;
+                                }
+
+                                continue;
+                            }
+
+                            if (cChunkView.Source is List<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> cChunkViewList)
+                            {
+                                int cChunkViewOffset = cChunkView.Offset;
+                                for (int cIndex = 0, cIndexCount = cChunkView.Count; cIndex < cIndexCount; ++cIndex)
+                                {
+                                    if ((cIndex & 1023) == 0)
+                                    {
+                                        token.ThrowIfCancellationRequested();
+                                    }
+
+                                    var c = cChunkViewList[cChunkViewOffset + cIndex];
+                                    yield return c.Population;
+                                }
+
+                                continue;
+                            }
+                        }
+
+                        for (int cIndex = 0, cIndexCount = cChunk.Count; cIndex < cIndexCount; ++cIndex)
+                        {
+                            if ((cIndex & 1023) == 0)
+                            {
+                                token.ThrowIfCancellationRequested();
+                            }
+
+                            var c = cChunk[cIndex];
+                            yield return c.Population;
+                        }
+                    }
+                }
+                finally
+                {
+                    try
+                    {
+                        __musoqProgressContext?.CompleteQueryProgress();
+                    }
+                    finally
+                    {
+                        OnPhaseChanged("Subquery1", QueryPhase.End);
+                    }
+                }
             }
         }
     }

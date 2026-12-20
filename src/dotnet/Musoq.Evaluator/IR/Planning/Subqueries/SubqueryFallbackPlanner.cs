@@ -14,12 +14,15 @@ internal sealed class SubqueryFallbackPlanner(PlanningContext context) : IrExpre
     internal List<PlanningDecision> Decisions { get; } = [];
 
     private List<SourcePlanningFacts>? _nestedSources;
+    private List<SubqueryReuseContract>? _reuseContracts;
     private readonly QuantifiedSummaryPlanner _summaries = new();
 
     // Keep optimization and diagnostics local to each query. Activation needs every source
     // because fallback expressions execute against the containing query's runtime context.
     internal PlanningResult IncludeNestedSources(PlanningResult result)
     {
+        if (_reuseContracts != null)
+            result = result with { SubqueryReuse = _reuseContracts.AsReadOnly() };
         if (_nestedSources is null)
             return result;
 
@@ -136,6 +139,10 @@ internal sealed class SubqueryFallbackPlanner(PlanningContext context) : IrExpre
                 reason
             )
         );
+        // Record Apply too. An older artifact with no permission checks must never
+        // supply a reusable implementation when the current plan requires Apply.
+        (_reuseContracts ??= []).Add(new(node.Identifier, strategy, summary?.ReuseKey ?? lookup?.ReuseKey));
+        _reuseContracts.AddRange(result.SubqueryReuse);
         Decisions.AddRange(result.Decisions);
         var rewritten = (SubqueryExpression)base.VisitSubquery(node);
         return rewritten with
