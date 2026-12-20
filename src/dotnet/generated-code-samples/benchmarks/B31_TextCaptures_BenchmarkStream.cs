@@ -27,7 +27,7 @@ PhysicalSort [r.Id]
   PhysicalProject [r.Id as Id, p.Fields.Label as Label]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#bench.rows() as r]
-      PhysicalInterpretSource [#Captured(r.Text) as p] [text fields: Fields.Level=Discard, Fields.Number=Discard]
+      PhysicalInterpretSource [#Captured(r.Text) as p] [text fields: Fields.Level=Discard, Fields.Number=Discard] [span captures: Fields]
 */
 
 // === Execution Plan ===
@@ -300,7 +300,7 @@ namespace Musoq.Generated.Interpreters
 
         public override string SchemaName => "Captured";
 
-        private static readonly global::Musoq.Schema.Interpreters.PreparedTextPattern __musoqPattern0 = new(@"(?<Level>[A-Z]+)\|(?<Number>[0-9]+)\|(?<Label>.*)", (global::Musoq.Schema.Interpreters.TextPatternModifiers)0, ["Level", "Number", "Label"]);
+        private static readonly global::Musoq.Schema.Interpreters.PreparedTextPattern __musoqPattern0 = new(@"(?<Level>[A-Z]+)\|(?<Number>[0-9]+)\|(?<Label>.*)", (global::Musoq.Schema.Interpreters.TextPatternModifiers)0);
         public override Captured ParseAt(ReadOnlySpan<char> data, int offset)
         {
             var input = new global::Musoq.Schema.Interpreters.TextParseInput(data);
@@ -318,17 +318,19 @@ namespace Musoq.Generated.Interpreters
                 __parsedValue = new Captured();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Fields");
-                var __musoqReadResult1 = base.ReadPreparedPatternMatchStatus(ref __musoqTextInput, __musoqPattern0, "Fields");
-                if (!__musoqReadResult1.Succeeded)
+                var __musoqCaptureStart0 = ParsePosition;
+                if (base.SkipPreparedPatternStatus(data, __musoqPattern0, "Fields")is { } __musoqReadFailure1)
                 {
-                    return global::Musoq.Schema.Interpreters.ParseAttempt<Captured>.Failed(__parsedValue, __musoqReadResult1.Failure!);
+                    return global::Musoq.Schema.Interpreters.ParseAttempt<Captured>.Failed(__parsedValue, __musoqReadFailure1);
                 }
 
-                var __musoqMatch0 = __musoqReadResult1.Value!;
-                var _field6_Fields = new CaptureResult_Fields
-                {
-                    Label = GetPreparedCapture(__musoqPattern0, __musoqMatch0, 2)
-                };
+                var _field6_Fields = new CaptureResult_Fields();
+                var __musoqCaptureText2 = data[__musoqCaptureStart0..ParsePosition];
+                var __musoqCaptureEnd3 = __musoqCaptureText2.IndexOf('\u007C');
+                __musoqCaptureText2 = __musoqCaptureText2[(__musoqCaptureEnd3 + 1)..];
+                var __musoqCaptureEnd4 = __musoqCaptureText2.IndexOf('\u007C');
+                __musoqCaptureText2 = __musoqCaptureText2[(__musoqCaptureEnd4 + 1)..];
+                _field6_Fields.Label = __musoqCaptureText2.ToString();
                 __parsedValue.Fields = _field6_Fields;
                 base.RecordParsedFieldSlot(0);
                 return global::Musoq.Schema.Interpreters.ParseAttempt<Captured>.Success(__parsedValue);

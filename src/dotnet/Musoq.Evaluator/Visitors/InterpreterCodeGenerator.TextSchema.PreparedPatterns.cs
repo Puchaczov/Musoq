@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using Musoq.Evaluator.IR.Planning;
 using Musoq.Parser.Nodes.InterpretationSchema;
 
 namespace Musoq.Evaluator.Visitors;
@@ -17,7 +18,8 @@ public partial class InterpreterCodeGenerator
     private void AppendPreparedPatternMembers(
         StringBuilder builder,
         IReadOnlyList<BoundTextField> fields,
-        string className
+        string className,
+        InterpretationFieldReaderPlan? reader
     )
     {
         _textPatterns.Clear();
@@ -42,7 +44,8 @@ public partial class InterpreterCodeGenerator
             {
                 var name = AllocateMemberName();
                 _textPatterns.Add(field.Source, new PreparedPatternMember(name, pattern));
-                AppendPatternMember(builder, name, pattern);
+                var usesSlices = reader?.CaptureSlices.ContainsKey(field.Name) == true;
+                AppendPatternMember(builder, name, pattern, usesSlices);
             }
 
             foreach (var arm in field.SwitchArms)
@@ -60,11 +63,16 @@ public partial class InterpreterCodeGenerator
         }
     }
 
-    private static void AppendPatternMember(StringBuilder builder, string name, BoundTextPattern pattern)
+    private static void AppendPatternMember(
+        StringBuilder builder,
+        string name,
+        BoundTextPattern pattern,
+        bool usesSlices
+    )
     {
         var text = InterpretationStringLiterals.EscapeCSharpRegexString(pattern.Pattern);
         var groups =
-            pattern.CaptureGroups.Count == 0
+            usesSlices || pattern.CaptureGroups.Count == 0
                 ? string.Empty
                 : ", ["
                     + string.Join(

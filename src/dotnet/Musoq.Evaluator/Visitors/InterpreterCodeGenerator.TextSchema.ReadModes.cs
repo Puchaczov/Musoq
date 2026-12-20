@@ -185,7 +185,50 @@ public partial class InterpreterCodeGenerator
         if (pattern.Pattern.CaptureGroups.Count == 0)
             return StatusRead(localVar, $"base.ReadPreparedPatternStatus(data, {pattern.Name}, \"{fieldName}\")");
 
+        if (projection?.CaptureSlices.TryGetValue(field.Name, out var slices) == true)
+            return GenerateCaptureSlices(field, localVar, fieldName, pattern, slices);
+
         return GeneratePreparedCaptureRead(field, localVar, fieldName, pattern, projection);
+    }
+
+    private string GenerateCaptureSlices(
+        TextFieldDefinitionNode field,
+        string localVar,
+        string fieldName,
+        PreparedPatternMember pattern,
+        CaptureSlicePlan slices
+    )
+    {
+        var builder = new StringBuilder();
+        var start = NextStatusName("__musoqCaptureStart");
+        if (!slices.Groups.IsEmpty)
+            builder.AppendLine($"var {start} = ParsePosition;");
+        builder.Append(StatusCheck($"base.SkipPreparedPatternStatus(data, {pattern.Name}, \"{fieldName}\")"));
+        builder.AppendLine($"var {localVar} = new {_textResultTypes.Name(field)}();");
+        if (slices.Groups.IsEmpty)
+            return builder.ToString();
+
+        var remaining = NextStatusName("__musoqCaptureText");
+        builder.AppendLine($"var {remaining} = data[{start}..ParsePosition];");
+        foreach (var group in slices.Groups)
+        {
+            var value = remaining;
+            string? boundary = null;
+            if (group.Separator is { } delimiter)
+            {
+                boundary = NextStatusName("__musoqCaptureEnd");
+                builder.AppendLine(
+                    CultureInfo.InvariantCulture,
+                    $"var {boundary} = {remaining}.IndexOf('\\u{(int)delimiter:X4}');"
+                );
+                value += $"[..{boundary}]";
+            }
+            if (group.Read)
+                builder.AppendLine($"{localVar}.{EscapeCSharpIdentifier(group.Name)} = {value}.ToString();");
+            if (boundary != null)
+                builder.AppendLine($"{remaining} = {remaining}[({boundary} + 1)..];");
+        }
+        return builder.ToString();
     }
 
     private string GeneratePreparedCaptureRead(

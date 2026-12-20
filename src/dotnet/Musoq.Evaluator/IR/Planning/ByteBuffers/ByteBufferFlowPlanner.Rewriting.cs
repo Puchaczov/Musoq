@@ -92,9 +92,19 @@ internal sealed partial class ByteBufferFlowPlanner
                     _ => InterpretationFieldDemand.Discard,
                     StringComparer.OrdinalIgnoreCase
                 );
-            return unused.Count == 0
-                ? null
-                : new(source.SchemaName, string.Empty, unused) { IsText = true, ProjectsCaptures = true };
+            if (unused.Count == 0)
+                return null;
+            var slices = ImmutableDictionary.CreateBuilder<string, CaptureSlicePlan>(StringComparer.OrdinalIgnoreCase);
+            if (InterpretationFieldReaderPlan.CaptureSchema(source, registry) is { } schema)
+                foreach (var field in schema.Fields)
+                    if (CaptureSlicePlan.TryCreate(field, unused) is { } slice)
+                        slices.Add(field.Name, slice);
+            return new(source.SchemaName, string.Empty, unused)
+            {
+                IsText = true,
+                ProjectsCaptures = true,
+                CaptureSlices = slices.ToImmutable(),
+            };
         }
         var demands = fields
             .Where(field => !field.Value.Requirement.RequiresCompleteArray)

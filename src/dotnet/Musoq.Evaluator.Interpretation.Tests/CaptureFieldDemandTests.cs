@@ -25,9 +25,86 @@ public sealed class CaptureFieldDemandTests : BasicEntityTestBase
             new TestsLoggerResolver(),
             new CompilationOptions(usePrimitiveTypeValidation: false)
         );
+        StringAssert.Contains(inspection.PhysicalPlanText, "[span captures: Tokens]");
+        StringAssert.Contains(inspection.GeneratedCSharpCode, "SkipPreparedPatternStatus(");
+        StringAssert.Contains(inspection.GeneratedCSharpCode, "RightPart = __musoqCaptureText");
+        Assert.IsFalse(inspection.GeneratedCSharpCode.Contains(".LeftPart =", StringComparison.Ordinal));
+        Assert.IsFalse(
+            inspection.GeneratedCSharpCode.Contains("ReadPreparedPatternMatchStatus(", StringComparison.Ordinal)
+        );
+        Assert.IsFalse(
+            inspection.GeneratedCSharpCode.Contains("LeftPart = GetPreparedCapture(", StringComparison.Ordinal)
+        );
+    }
+
+    [TestMethod]
+    public void FirstCapture_StopsAtTheFirstSeparator()
+    {
+        AssertQueryRows(
+            """
+            text Parts { Tokens: pattern r'(?<Key>[^=]*)=(?<Value>.*)' capture (Value, Key) };
+            select p.Tokens.Key from values { (S: 'a=b=c'), (S: '=b') } v cross apply Parse<Parts>(v.S) p
+            """,
+            ["a"],
+            [""]
+        );
+    }
+
+    [TestMethod]
+    public void DelimitedCaptures_RespectDeclarationOrderAndMatchedRegion()
+    {
+        AssertQueryRows(
+            """
+            text Parts {
+              Header: pattern r'(?<Verb>[A-Z]+) (?<Code>[0-9]+)' capture (Code, Verb),
+              Tokens: pattern r'(?<Prefix>[a-z]*)\|(?<Number>\d+)\|(?<Suffix>.*)' capture (Suffix, Number, Prefix)
+            };
+            select p.Header.Code, p.Tokens.Number, p.Tokens.Suffix
+            from values { (S: 'GET 12abc|34|tail|end'), (S: 'PUT 56|78|'), (S: 'NO 90|bad|tail') } v
+            cross apply TryParse<Parts>(v.S) p
+            """,
+            ["12", "34", "tail|end"],
+            ["56", "78", ""]
+        );
+    }
+
+    [TestMethod]
+    public void AmbiguousSeparator_UsesOriginalGreedyCaptures()
+    {
+        var inspection = InstanceCreator.CompileForInspection(
+            Definition.Replace("[a-z]", "[a-z:]", StringComparison.Ordinal)
+                + " select p.Tokens.RightPart from #schema.first() f cross apply Parse<Parts>('abc:def:123') p",
+            Guid.NewGuid().ToString(),
+            LibraryExecutionFixture.CreateProvider<BufferFlowEntity, BufferFlowLibrary>([new()]),
+            new TestsLoggerResolver(),
+            new CompilationOptions(usePrimitiveTypeValidation: false)
+        );
         StringAssert.Contains(inspection.GeneratedCSharpCode, "RightPart = GetPreparedCapture(");
         Assert.IsFalse(
             inspection.GeneratedCSharpCode.Contains("LeftPart = GetPreparedCapture(", StringComparison.Ordinal)
+        );
+        AssertQueryRows(
+            """
+            text Parts { Tokens: pattern r'(?<LeftPart>[a-z:]+):(?<RightPart>.*)' capture (LeftPart, RightPart) };
+            select p.Tokens.RightPart from values { (S: 'abc:def:123') } v cross apply Parse<Parts>(v.S) p
+            """,
+            ["123"]
+        );
+    }
+
+    [TestMethod]
+    public void NoProjectedCaptures_ConsumesTheOriginalPatternWithoutCreatingAMatch()
+    {
+        var inspection = InstanceCreator.CompileForInspection(
+            Definition + " select 1 as Value from #schema.first() f cross apply TryParse<Parts>('abc:123') p",
+            Guid.NewGuid().ToString(),
+            LibraryExecutionFixture.CreateProvider<BufferFlowEntity, BufferFlowLibrary>([new()]),
+            new TestsLoggerResolver(),
+            new CompilationOptions(usePrimitiveTypeValidation: false)
+        );
+        StringAssert.Contains(inspection.GeneratedCSharpCode, "SkipPreparedPatternStatus(");
+        Assert.IsFalse(
+            inspection.GeneratedCSharpCode.Contains("ReadPreparedPatternMatchStatus(", StringComparison.Ordinal)
         );
     }
 

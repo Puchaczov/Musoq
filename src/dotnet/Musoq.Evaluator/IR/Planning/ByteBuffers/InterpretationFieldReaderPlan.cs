@@ -26,6 +26,9 @@ internal sealed record InterpretationFieldReaderPlan(
 
     internal bool ProjectsCaptures { get; init; }
 
+    internal ImmutableDictionary<string, CaptureSlicePlan> CaptureSlices { get; init; } =
+        ImmutableDictionary<string, CaptureSlicePlan>.Empty;
+
     internal string TypeName =>
         ProjectsCaptures
             ? InterpretationCSharpNames.Qualified(SchemaName)
@@ -35,7 +38,12 @@ internal sealed record InterpretationFieldReaderPlan(
         Fields.GetValueOrDefault(field, InterpretationFieldDemand.Value);
 
     internal string Describe() =>
-        $" [{(IsText ? "text" : "byte")} fields: {string.Join(", ", Fields.OrderBy(field => field.Key, StringComparer.Ordinal).Select(field => $"{field.Key}={field.Value}"))}]";
+        $" [{(IsText ? "text" : "byte")} fields: {string.Join(", ", Fields.OrderBy(field => field.Key, StringComparer.Ordinal).Select(field => $"{field.Key}={field.Value}"))}]"
+        + (
+            CaptureSlices.Count == 0
+                ? string.Empty
+                : $" [span captures: {string.Join(", ", CaptureSlices.Keys.Order(StringComparer.Ordinal))}]"
+        );
 
     internal static IEnumerable<InterpretationFieldReaderPlan> Collect(PhysicalNode node)
     {

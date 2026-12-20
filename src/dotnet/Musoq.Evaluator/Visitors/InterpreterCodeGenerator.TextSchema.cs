@@ -33,7 +33,7 @@ public partial class InterpreterCodeGenerator
             .ToArray();
         var declaration = new InterpreterDeclaration(className, "TextInterpreterBase", "ITextInterpreterStatus");
         OpenInterpreterClass(builder, declaration, properties);
-        AppendPreparedPatternMembers(builder, allFields, className);
+        AppendPreparedPatternMembers(builder, allFields, className, reader);
 
         BeginStatusMethod(declaration.TypeName);
         _statusNames.UnionWith(allFields.Select(static field => field.LocalVariableName));
