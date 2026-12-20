@@ -55,7 +55,7 @@ ExecutionPlan [compiled]
     SourceScan [b: BasicEntity] -> statement0_bRows
     CreateTable [statement0: Statement0Row0]
     CreateHash [statement0BHash: string -> BasicEntity]
-    ChunkedForEach [b in statement0_bRows]
+    ChunkedForEach [b in statement0_bRows] [reserve statement0BHash after 64 new keys, minimum chunk 128, up to 8192 keys]
       HashAdd [statement0BHash[(b.City || $suffix)] += b]
     ChunkedForEach [a in statement0_aRows]
       HashProbe [statement0BHash[(a.City || $suffix)] -> statement0BHashMatches] [match: statement0BHashHasMatch]
@@ -196,6 +196,7 @@ namespace GeneratedSample_Q124_ScriptParameterJoinHelperCapture
             var statement0BHash = new Dictionary<string, HashJoinBucket<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>>();
             foreach (var bChunk in statement0_bRows)
             {
+                var statement0BHashInitialKeys = statement0BHash.Count;
                 if (bChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> bChunkView)
                 {
                     if (bChunkView.Source is Musoq.Evaluator.Tests.Schema.Basic.BasicEntity[] bChunkViewArray)
@@ -209,6 +210,11 @@ namespace GeneratedSample_Q124_ScriptParameterJoinHelperCapture
                             }
 
                             var b = bChunkViewArray[bChunkViewOffset + bIndex];
+                            if (bIndex == 64 && bIndexCount >= 128 && statement0BHashInitialKeys <= bIndexCount && statement0BHashInitialKeys < 8192 && statement0BHash.Count - statement0BHashInitialKeys == 64)
+                            {
+                                statement0BHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + statement0BHashInitialKeys));
+                            }
+
                             string key = (b.City + paramSuffix);
                             if (key == null)
                                 continue;
@@ -239,6 +245,11 @@ namespace GeneratedSample_Q124_ScriptParameterJoinHelperCapture
                             }
 
                             var b = bChunkViewList[bChunkViewOffset + bIndex];
+                            if (bIndex == 64 && bIndexCount >= 128 && statement0BHashInitialKeys <= bIndexCount && statement0BHashInitialKeys < 8192 && statement0BHash.Count - statement0BHashInitialKeys == 64)
+                            {
+                                statement0BHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + statement0BHashInitialKeys));
+                            }
+
                             string key = (b.City + paramSuffix);
                             if (key == null)
                                 continue;
@@ -267,6 +278,11 @@ namespace GeneratedSample_Q124_ScriptParameterJoinHelperCapture
                     }
 
                     var b = bChunk[bIndex];
+                    if (bIndex == 64 && bIndexCount >= 128 && statement0BHashInitialKeys <= bIndexCount && statement0BHashInitialKeys < 8192 && statement0BHash.Count - statement0BHashInitialKeys == 64)
+                    {
+                        statement0BHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + statement0BHashInitialKeys));
+                    }
+
                     string key = (b.City + paramSuffix);
                     if (key == null)
                         continue;

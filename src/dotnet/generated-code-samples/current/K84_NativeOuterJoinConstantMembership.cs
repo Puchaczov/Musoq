@@ -56,7 +56,7 @@ ExecutionPlan [compiled]
     CreateHash [statement0BHash: int? -> OuterMembershipRow]
     PhaseBoundary [Where]
     PhaseBoundary [Select]
-    ChunkedForEach [b in statement0_bRows]
+    ChunkedForEach [b in statement0_bRows] [reserve statement0BHash after 64 new keys, minimum chunk 128, up to 8192 keys]
       HashAdd [statement0BHash[b.Id] += b]
     ChunkedForEach [a in statement0_aRows]
       HashProbe [statement0BHash[(a.Id + 1)] -> statement0BHashMatches] [match: statement0BHashHasMatch]
@@ -204,6 +204,7 @@ namespace GeneratedSample_K84_NativeOuterJoinConstantMembership
             var statement0BHash = new Dictionary<int?, HashJoinBucket<Musoq.Evaluator.Tests.LibraryExecutionProviderQueryTestsFixtures.OuterMembershipRow>>();
             foreach (var bChunk in statement0_bRows)
             {
+                var statement0BHashInitialKeys = statement0BHash.Count;
                 if (bChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.LibraryExecutionProviderQueryTestsFixtures.OuterMembershipRow> bChunkView)
                 {
                     if (bChunkView.Source is Musoq.Evaluator.Tests.LibraryExecutionProviderQueryTestsFixtures.OuterMembershipRow[] bChunkViewArray)
@@ -217,6 +218,11 @@ namespace GeneratedSample_K84_NativeOuterJoinConstantMembership
                             }
 
                             var b = bChunkViewArray[bChunkViewOffset + bIndex];
+                            if (bIndex == 64 && bIndexCount >= 128 && statement0BHashInitialKeys <= bIndexCount && statement0BHashInitialKeys < 8192 && statement0BHash.Count - statement0BHashInitialKeys == 64)
+                            {
+                                statement0BHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + statement0BHashInitialKeys));
+                            }
+
                             int? key = b.Id;
                             if (key == null)
                                 continue;
@@ -247,6 +253,11 @@ namespace GeneratedSample_K84_NativeOuterJoinConstantMembership
                             }
 
                             var b = bChunkViewList[bChunkViewOffset + bIndex];
+                            if (bIndex == 64 && bIndexCount >= 128 && statement0BHashInitialKeys <= bIndexCount && statement0BHashInitialKeys < 8192 && statement0BHash.Count - statement0BHashInitialKeys == 64)
+                            {
+                                statement0BHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + statement0BHashInitialKeys));
+                            }
+
                             int? key = b.Id;
                             if (key == null)
                                 continue;
@@ -275,6 +286,11 @@ namespace GeneratedSample_K84_NativeOuterJoinConstantMembership
                     }
 
                     var b = bChunk[bIndex];
+                    if (bIndex == 64 && bIndexCount >= 128 && statement0BHashInitialKeys <= bIndexCount && statement0BHashInitialKeys < 8192 && statement0BHash.Count - statement0BHashInitialKeys == 64)
+                    {
+                        statement0BHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + statement0BHashInitialKeys));
+                    }
+
                     int? key = b.Id;
                     if (key == null)
                         continue;

@@ -1,11 +1,29 @@
 using Musoq.Evaluator.IR.Expressions;
+using Musoq.Evaluator.IR.Planning;
 
 namespace Musoq.Evaluator.IR.Execution;
+
+internal sealed record ExecutionHashReservation(ExecutionVariable Hash, StreamedHashSizing Sizing)
+{
+    internal static ExecutionSourceLoop Bind(
+        ExecutionSourceLoop loop,
+        ExecutionVariable hash,
+        StreamedHashSizing? sizing
+    ) =>
+        sizing != null && loop is ExecutionForEach each && ExecutionRowStreams.IsChunked(each.Source)
+            ? each with
+            {
+                HashReservation = new ExecutionHashReservation(hash, sizing),
+            }
+            : loop;
+}
 
 public sealed record ExecutionForEach(ExecutionVariable Item, ExecutionExpression Source, ExecutionBlock Body)
     : ExecutionSourceLoop(Item, Source, Body)
 {
     internal ExecutionWindowStream? Windows { get; init; }
+
+    internal ExecutionHashReservation? HashReservation { get; init; }
 
     internal bool UsesCardinality { get; init; }
 

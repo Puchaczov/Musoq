@@ -149,6 +149,7 @@ public sealed partial class ExecutionCSharpRenderer
     {
         var session = context.Session;
         var breakTarget = CreateChunkedLoopBreakTarget(item, session);
+        var reservation = (operatorNode as ExecutionForEach)?.HashReservation;
         return CreateChunkedLoop(
             item,
             source,
@@ -169,6 +170,8 @@ public sealed partial class ExecutionCSharpRenderer
                         operatorNode
                     )
                 );
+                if (reservation is not null)
+                    bodyStatements.Add(HashReservationSyntax.Reserve(reservation, indexVariableName));
                 if (operatorNode is ExecutionForEach { Windows: { } windows })
                     bodyStatements.AddRange(AdvanceWindowState(windows, context));
                 bodyStatements.AddRange(
@@ -176,7 +179,8 @@ public sealed partial class ExecutionCSharpRenderer
                 );
                 return bodyStatements;
             },
-            operatorNode is ExecutionForEach loop ? PrepareChunk(loop, context) : null
+            operatorNode is ExecutionForEach loop ? PrepareChunk(loop, context) : null,
+            reservation is null ? null : HashReservationSyntax.BeginChunk(reservation)
         );
     }
 
@@ -272,7 +276,8 @@ public sealed partial class ExecutionCSharpRenderer
         string breakTarget,
         ExecutionRenderContext context,
         Func<ExpressionSyntax, string, List<StatementSyntax>> createBodyStatements,
-        Func<string, string, StatementSyntax, StatementSyntax>? prepareChunk = null
+        Func<string, string, StatementSyntax, StatementSyntax>? prepareChunk = null,
+        StatementSyntax? chunkPrelude = null
     )
     {
         return ChunkedLoopSyntaxFactory.Create(
@@ -281,7 +286,8 @@ public sealed partial class ExecutionCSharpRenderer
             breakTarget,
             createBodyStatements,
             prepareChunk,
-            source is not ExecutionRowStream { HasRecordBatches: true }
+            source is not ExecutionRowStream { HasRecordBatches: true },
+            chunkPrelude: chunkPrelude
         );
     }
 

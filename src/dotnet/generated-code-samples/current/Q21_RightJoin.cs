@@ -48,7 +48,7 @@ ExecutionPlan [compiled]
     SourceScan [b: BasicEntity] -> bRows
     BeginResult [result: ResultRow0 from ResultRow0]
     CreateHash [aHash: int? -> BasicEntity]
-    ChunkedForEach [a in aRows]
+    ChunkedForEach [a in aRows] [reserve aHash after 64 new keys, minimum chunk 128, up to 8192 keys]
       HashAdd [aHash[a.Id] += a]
     ChunkedForEach [b in bRows]
       HashProbe [aHash[b.Id] -> aHashMatches] [match: aHashHasMatch]
@@ -140,6 +140,7 @@ namespace GeneratedSample_Q21_RightJoin
                     var aHash = new Dictionary<int?, HashJoinBucket<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>>();
                     foreach (var aChunk in aRows)
                     {
+                        var aHashInitialKeys = aHash.Count;
                         if (aChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> aChunkView)
                         {
                             if (aChunkView.Source is Musoq.Evaluator.Tests.Schema.Basic.BasicEntity[] aChunkViewArray)
@@ -153,6 +154,11 @@ namespace GeneratedSample_Q21_RightJoin
                                     }
 
                                     var a = aChunkViewArray[aChunkViewOffset + aIndex];
+                                    if (aIndex == 64 && aIndexCount >= 128 && aHashInitialKeys <= aIndexCount && aHashInitialKeys < 8192 && aHash.Count - aHashInitialKeys == 64)
+                                    {
+                                        aHash.EnsureCapacity((int)System.Math.Min(8192L, (long)aIndexCount + aHashInitialKeys));
+                                    }
+
                                     int? key = a.Id;
                                     if (key == null)
                                         continue;
@@ -183,6 +189,11 @@ namespace GeneratedSample_Q21_RightJoin
                                     }
 
                                     var a = aChunkViewList[aChunkViewOffset + aIndex];
+                                    if (aIndex == 64 && aIndexCount >= 128 && aHashInitialKeys <= aIndexCount && aHashInitialKeys < 8192 && aHash.Count - aHashInitialKeys == 64)
+                                    {
+                                        aHash.EnsureCapacity((int)System.Math.Min(8192L, (long)aIndexCount + aHashInitialKeys));
+                                    }
+
                                     int? key = a.Id;
                                     if (key == null)
                                         continue;
@@ -211,6 +222,11 @@ namespace GeneratedSample_Q21_RightJoin
                             }
 
                             var a = aChunk[aIndex];
+                            if (aIndex == 64 && aIndexCount >= 128 && aHashInitialKeys <= aIndexCount && aHashInitialKeys < 8192 && aHash.Count - aHashInitialKeys == 64)
+                            {
+                                aHash.EnsureCapacity((int)System.Math.Min(8192L, (long)aIndexCount + aHashInitialKeys));
+                            }
+
                             int? key = a.Id;
                             if (key == null)
                                 continue;

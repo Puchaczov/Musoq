@@ -48,7 +48,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     CreateHash [bHash: ValueTuple<int?, string> -> NativeKeyInput]
     PhaseBoundary [Select]
-    ChunkedForEach [b in bRows]
+    ChunkedForEach [b in bRows] [reserve bHash after 64 new keys, minimum chunk 128, up to 8192 keys]
       HashAdd [bHash[(b.Number, b.Text)] += b]
     ChunkedForEach [a in aRows]
       HashProbe [bHash[(a.Number, a.Text)] -> bHashMatches]
@@ -134,6 +134,7 @@ namespace GeneratedSample_K60_NativeResultCompositeJoin
                 OnPhaseChanged("compiled", QueryPhase.Select);
                 foreach (var bChunk in bRows)
                 {
+                    var bHashInitialKeys = bHash.Count;
                     if (bChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.LibraryExecutionNativeRowQueryTestsFixtures.NativeKeyInput> bChunkView)
                     {
                         if (bChunkView.Source is Musoq.Evaluator.Tests.LibraryExecutionNativeRowQueryTestsFixtures.NativeKeyInput[] bChunkViewArray)
@@ -147,6 +148,11 @@ namespace GeneratedSample_K60_NativeResultCompositeJoin
                                 }
 
                                 var b = bChunkViewArray[bChunkViewOffset + bIndex];
+                                if (bIndex == 64 && bIndexCount >= 128 && bHashInitialKeys <= bIndexCount && bHashInitialKeys < 8192 && bHash.Count - bHashInitialKeys == 64)
+                                {
+                                    bHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + bHashInitialKeys));
+                                }
+
                                 var key0 = b.Number;
                                 var key1 = b.Text;
                                 if (key0 == null || key1 == null)
@@ -179,6 +185,11 @@ namespace GeneratedSample_K60_NativeResultCompositeJoin
                                 }
 
                                 var b = bChunkViewList[bChunkViewOffset + bIndex];
+                                if (bIndex == 64 && bIndexCount >= 128 && bHashInitialKeys <= bIndexCount && bHashInitialKeys < 8192 && bHash.Count - bHashInitialKeys == 64)
+                                {
+                                    bHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + bHashInitialKeys));
+                                }
+
                                 var key0 = b.Number;
                                 var key1 = b.Text;
                                 if (key0 == null || key1 == null)
@@ -209,6 +220,11 @@ namespace GeneratedSample_K60_NativeResultCompositeJoin
                         }
 
                         var b = bChunk[bIndex];
+                        if (bIndex == 64 && bIndexCount >= 128 && bHashInitialKeys <= bIndexCount && bHashInitialKeys < 8192 && bHash.Count - bHashInitialKeys == 64)
+                        {
+                            bHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + bHashInitialKeys));
+                        }
+
                         var key0 = b.Number;
                         var key1 = b.Text;
                         if (key0 == null || key1 == null)

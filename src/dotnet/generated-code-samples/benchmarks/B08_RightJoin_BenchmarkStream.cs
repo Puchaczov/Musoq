@@ -48,7 +48,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     CreateHash [rHash: int? -> FixtureRow]
     PhaseBoundary [Select]
-    ChunkedForEach [r in rRows]
+    ChunkedForEach [r in rRows] [reserve rHash after 64 new keys, minimum chunk 128, up to 8192 keys]
       HashAdd [rHash[r.Key] += r]
     ChunkedForEach [d in dRows]
       HashProbe [rHash[d.Key] -> rHashMatches] [match: rHashHasMatch]
@@ -132,6 +132,7 @@ namespace GeneratedSample_B08_RightJoin_BenchmarkStream
                 OnPhaseChanged("compiled", QueryPhase.Select);
                 foreach (var rChunk in rRows)
                 {
+                    var rHashInitialKeys = rHash.Count;
                     if (rChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Benchmarks.Scenarios.FixtureRow> rChunkView)
                     {
                         if (rChunkView.Source is Musoq.Benchmarks.Scenarios.FixtureRow[] rChunkViewArray)
@@ -145,6 +146,11 @@ namespace GeneratedSample_B08_RightJoin_BenchmarkStream
                                 }
 
                                 var r = rChunkViewArray[rChunkViewOffset + rIndex];
+                                if (rIndex == 64 && rIndexCount >= 128 && rHashInitialKeys <= rIndexCount && rHashInitialKeys < 8192 && rHash.Count - rHashInitialKeys == 64)
+                                {
+                                    rHash.EnsureCapacity((int)System.Math.Min(8192L, (long)rIndexCount + rHashInitialKeys));
+                                }
+
                                 int? key = r.Key;
                                 if (key == null)
                                     continue;
@@ -175,6 +181,11 @@ namespace GeneratedSample_B08_RightJoin_BenchmarkStream
                                 }
 
                                 var r = rChunkViewList[rChunkViewOffset + rIndex];
+                                if (rIndex == 64 && rIndexCount >= 128 && rHashInitialKeys <= rIndexCount && rHashInitialKeys < 8192 && rHash.Count - rHashInitialKeys == 64)
+                                {
+                                    rHash.EnsureCapacity((int)System.Math.Min(8192L, (long)rIndexCount + rHashInitialKeys));
+                                }
+
                                 int? key = r.Key;
                                 if (key == null)
                                     continue;
@@ -203,6 +214,11 @@ namespace GeneratedSample_B08_RightJoin_BenchmarkStream
                         }
 
                         var r = rChunk[rIndex];
+                        if (rIndex == 64 && rIndexCount >= 128 && rHashInitialKeys <= rIndexCount && rHashInitialKeys < 8192 && rHash.Count - rHashInitialKeys == 64)
+                        {
+                            rHash.EnsureCapacity((int)System.Math.Min(8192L, (long)rIndexCount + rHashInitialKeys));
+                        }
+
                         int? key = r.Key;
                         if (key == null)
                             continue;

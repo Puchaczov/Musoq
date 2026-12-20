@@ -65,6 +65,76 @@ public sealed class TypedHashJoinTests
 
     public readonly record struct Identifier(int Id);
 
+    [TestMethod]
+    public void StreamedBuildGuardsReservationWithObservedDistinctKeys()
+    {
+        var inspection = MusoqApi
+            .Query(Query)
+            .Source<Input>("#A", "entities")
+            .Source<Input>("#B", "entities")
+            .WithCompilationOptions(new CompilationOptions(ParallelizationMode.None))
+            .InspectTyped<Pair>();
+        var code = inspection.GeneratedCSharpCode;
+        Assert.Contains("HashInitialKeys", code);
+        Assert.Contains("Hash.EnsureCapacity(", code);
+        Assert.Contains("Hash.Count - ", code);
+        Assert.DoesNotContain("TryGetNonEnumeratedCount(", code);
+    }
+
+    [TestMethod]
+    [DataRow(0)]
+    [DataRow(1)]
+    [DataRow(63)]
+    [DataRow(64)]
+    [DataRow(65)]
+    [DataRow(128)]
+    [DataRow(4048)]
+    [DataRow(4049)]
+    [DataRow(4050)]
+    [DataRow(4051)]
+    [DataRow(17000)]
+    public void StreamedBuildKeepsDuplicateOrderAcrossEmptyAndUnevenChunks(int size)
+    {
+        Input[] build = Enumerable.Range(0, size).Reverse().Select(i => new Input(i, "original")).ToArray();
+        Input[][] probe =
+        [
+            [new(0, null), new(-1, null)],
+        ];
+        Input[][] chunks =
+        [
+            [],
+            build,
+            [],
+            [new(0, "last"), new(0, null)],
+        ];
+        var actual = MusoqApi.CompileAndRun<Input, Input, Pair>(Query, probe, chunks, CancellationToken.None);
+        var expected = new Pair[] { new("original", 0), new("last", 0), new(null, 0) };
+        CollectionAssert.AreEqual(size == 0 ? expected[1..] : expected, actual.ToArray());
+    }
+
+    [TestMethod]
+    public void DuplicateHeavyBuildRetainsEveryMatchAndIgnoresNullCompositeKeys()
+    {
+        const string sql =
+            "select a.Id as Id from #A.entities() a inner join #B.entities() b on a.Id = b.Id and a.Key = b.Key";
+        NullableKey[][] probe =
+        [
+            [new(8, null), new(4, 9)],
+        ];
+        NullableKey[][] chunks =
+        [
+            Enumerable.Repeat(new NullableKey(4, 9), 2048).ToArray(),
+            [new(8, null), new(4, 9), new(4, 10)],
+        ];
+        var actual = MusoqApi.CompileAndRun<NullableKey, NullableKey, Identifier>(
+            sql,
+            probe,
+            chunks,
+            CancellationToken.None
+        );
+        CollectionAssert.AreEqual(Enumerable.Repeat(new Identifier(4), 2049).ToArray(), actual.ToArray());
+    }
+
     public sealed record NullableKey(int Id, long? Key);
 
     public sealed record WideKey(int Id, long Key);

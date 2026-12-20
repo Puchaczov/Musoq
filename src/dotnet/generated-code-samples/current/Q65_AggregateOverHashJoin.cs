@@ -49,7 +49,7 @@ ExecutionPlan [compiled]
     SourceScan [a: BasicEntity] -> aRows
     SourceScan [b: BasicEntity] -> bRows
     CreateHash [bHash: string -> BasicEntity]
-    ChunkedForEach [b in bRows]
+    ChunkedForEach [b in bRows] [reserve bHash after 64 new keys, minimum chunk 128, up to 8192 keys]
       HashAdd [bHash[b.City] += b]
     BeginResult [result: ResultRow0 from ResultRow0]
     PhaseBoundary [GroupBy]
@@ -142,6 +142,7 @@ namespace GeneratedSample_Q65_AggregateOverHashJoin
                 var bHash = new Dictionary<string, HashJoinBucket<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>>();
                 foreach (var bChunk in bRows)
                 {
+                    var bHashInitialKeys = bHash.Count;
                     if (bChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> bChunkView)
                     {
                         if (bChunkView.Source is Musoq.Evaluator.Tests.Schema.Basic.BasicEntity[] bChunkViewArray)
@@ -155,6 +156,11 @@ namespace GeneratedSample_Q65_AggregateOverHashJoin
                                 }
 
                                 var b = bChunkViewArray[bChunkViewOffset + bIndex];
+                                if (bIndex == 64 && bIndexCount >= 128 && bHashInitialKeys <= bIndexCount && bHashInitialKeys < 8192 && bHash.Count - bHashInitialKeys == 64)
+                                {
+                                    bHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + bHashInitialKeys));
+                                }
+
                                 string key = b.City;
                                 if (key == null)
                                     continue;
@@ -185,6 +191,11 @@ namespace GeneratedSample_Q65_AggregateOverHashJoin
                                 }
 
                                 var b = bChunkViewList[bChunkViewOffset + bIndex];
+                                if (bIndex == 64 && bIndexCount >= 128 && bHashInitialKeys <= bIndexCount && bHashInitialKeys < 8192 && bHash.Count - bHashInitialKeys == 64)
+                                {
+                                    bHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + bHashInitialKeys));
+                                }
+
                                 string key = b.City;
                                 if (key == null)
                                     continue;
@@ -213,6 +224,11 @@ namespace GeneratedSample_Q65_AggregateOverHashJoin
                         }
 
                         var b = bChunk[bIndex];
+                        if (bIndex == 64 && bIndexCount >= 128 && bHashInitialKeys <= bIndexCount && bHashInitialKeys < 8192 && bHash.Count - bHashInitialKeys == 64)
+                        {
+                            bHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + bHashInitialKeys));
+                        }
+
                         string key = b.City;
                         if (key == null)
                             continue;

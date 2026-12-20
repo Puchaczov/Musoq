@@ -55,7 +55,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "    SourceScan [o: Order] -> oRows",
             "    BeginResult [result: ResultRow0 from ResultRow0]",
             "    CreateHash [oHash: int -> Order]",
-            "    ChunkedForEach [o in oRows]",
+            "    ChunkedForEach [o in oRows] [reserve oHash after 64 new keys, minimum chunk 128, up to 8192 keys]",
             "      HashAdd [oHash[o.PersonAge] += o]",
             "    ChunkedForEach [p in pRows]",
             "      HashProbe [oHash[p.Age] -> oHashMatches]",

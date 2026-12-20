@@ -48,7 +48,7 @@ ExecutionPlan [compiled]
     SourceScan [d: PerformanceRow] -> dRows
     BeginResult [result: ResultRow0 from ResultRow0]
     CreateHash [dHash: string -> PerformanceRow]
-    ChunkedForEach [d in dRows]
+    ChunkedForEach [d in dRows] [reserve dHash after 64 new keys, minimum chunk 128, up to 8192 keys]
       HashAdd [dHash[d.StringKey] += d]
     ChunkedForEach [r in rRows]
       HashProbe [dHash[r.StringKey] -> dHashMatches]
@@ -131,6 +131,7 @@ namespace GeneratedSample_B07_StringKeyJoin_BenchmarkStream
                     var dHash = new Dictionary<string, HashJoinBucket<Musoq.Benchmarks.Scenarios.PerformanceRow>>();
                     foreach (var dChunk in dRows)
                     {
+                        var dHashInitialKeys = dHash.Count;
                         if (dChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Benchmarks.Scenarios.PerformanceRow> dChunkView)
                         {
                             if (dChunkView.Source is Musoq.Benchmarks.Scenarios.PerformanceRow[] dChunkViewArray)
@@ -144,6 +145,11 @@ namespace GeneratedSample_B07_StringKeyJoin_BenchmarkStream
                                     }
 
                                     var d = dChunkViewArray[dChunkViewOffset + dIndex];
+                                    if (dIndex == 64 && dIndexCount >= 128 && dHashInitialKeys <= dIndexCount && dHashInitialKeys < 8192 && dHash.Count - dHashInitialKeys == 64)
+                                    {
+                                        dHash.EnsureCapacity((int)System.Math.Min(8192L, (long)dIndexCount + dHashInitialKeys));
+                                    }
+
                                     string key = d.StringKey;
                                     if (key == null)
                                         continue;
@@ -174,6 +180,11 @@ namespace GeneratedSample_B07_StringKeyJoin_BenchmarkStream
                                     }
 
                                     var d = dChunkViewList[dChunkViewOffset + dIndex];
+                                    if (dIndex == 64 && dIndexCount >= 128 && dHashInitialKeys <= dIndexCount && dHashInitialKeys < 8192 && dHash.Count - dHashInitialKeys == 64)
+                                    {
+                                        dHash.EnsureCapacity((int)System.Math.Min(8192L, (long)dIndexCount + dHashInitialKeys));
+                                    }
+
                                     string key = d.StringKey;
                                     if (key == null)
                                         continue;
@@ -202,6 +213,11 @@ namespace GeneratedSample_B07_StringKeyJoin_BenchmarkStream
                             }
 
                             var d = dChunk[dIndex];
+                            if (dIndex == 64 && dIndexCount >= 128 && dHashInitialKeys <= dIndexCount && dHashInitialKeys < 8192 && dHash.Count - dHashInitialKeys == 64)
+                            {
+                                dHash.EnsureCapacity((int)System.Math.Min(8192L, (long)dIndexCount + dHashInitialKeys));
+                            }
+
                             string key = d.StringKey;
                             if (key == null)
                                 continue;

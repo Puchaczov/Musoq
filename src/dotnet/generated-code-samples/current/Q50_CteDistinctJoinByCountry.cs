@@ -64,7 +64,7 @@ ExecutionPlan [compiled]
     PhaseBoundary [GroupBy:cte0]
     SourceScan [b: BasicEntity] -> cte0_bRows
     CreateHash [cte0BHash: string -> BasicEntity]
-    ChunkedForEach [b in cte0_bRows]
+    ChunkedForEach [b in cte0_bRows] [reserve cte0BHash after 64 new keys, minimum chunk 128, up to 8192 keys]
       HashAdd [cte0BHash[b.Country] += b]
     CreateTable [cte0: Cte0Row0]
     CreateKeySet [cte0DistinctKeys: string]
@@ -193,6 +193,7 @@ namespace GeneratedSample_Q50_CteDistinctJoinByCountry
                 var cte0BHash = new Dictionary<string, HashJoinBucket<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>>();
                 foreach (var bChunk in cte0_bRows)
                 {
+                    var cte0BHashInitialKeys = cte0BHash.Count;
                     if (bChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> bChunkView)
                     {
                         if (bChunkView.Source is Musoq.Evaluator.Tests.Schema.Basic.BasicEntity[] bChunkViewArray)
@@ -206,6 +207,11 @@ namespace GeneratedSample_Q50_CteDistinctJoinByCountry
                                 }
 
                                 var b = bChunkViewArray[bChunkViewOffset + bIndex];
+                                if (bIndex == 64 && bIndexCount >= 128 && cte0BHashInitialKeys <= bIndexCount && cte0BHashInitialKeys < 8192 && cte0BHash.Count - cte0BHashInitialKeys == 64)
+                                {
+                                    cte0BHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + cte0BHashInitialKeys));
+                                }
+
                                 string key = b.Country;
                                 if (key == null)
                                     continue;
@@ -236,6 +242,11 @@ namespace GeneratedSample_Q50_CteDistinctJoinByCountry
                                 }
 
                                 var b = bChunkViewList[bChunkViewOffset + bIndex];
+                                if (bIndex == 64 && bIndexCount >= 128 && cte0BHashInitialKeys <= bIndexCount && cte0BHashInitialKeys < 8192 && cte0BHash.Count - cte0BHashInitialKeys == 64)
+                                {
+                                    cte0BHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + cte0BHashInitialKeys));
+                                }
+
                                 string key = b.Country;
                                 if (key == null)
                                     continue;
@@ -264,6 +275,11 @@ namespace GeneratedSample_Q50_CteDistinctJoinByCountry
                         }
 
                         var b = bChunk[bIndex];
+                        if (bIndex == 64 && bIndexCount >= 128 && cte0BHashInitialKeys <= bIndexCount && cte0BHashInitialKeys < 8192 && cte0BHash.Count - cte0BHashInitialKeys == 64)
+                        {
+                            cte0BHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + cte0BHashInitialKeys));
+                        }
+
                         string key = b.Country;
                         if (key == null)
                             continue;

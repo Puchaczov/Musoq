@@ -48,7 +48,7 @@ ExecutionPlan [compiled]
     SourceScan [b: BasicEntity] -> bRows
     BeginResult [result: ResultRow0 from ResultRow0]
     CreateHash [bHash: int -> BasicEntity]
-    ChunkedForEach [b in bRows]
+    ChunkedForEach [b in bRows] [reserve bHash after 64 new keys, minimum chunk 128, up to 8192 keys]
       HashAdd [bHash[b.Id] += b]
     CreateObject [__resultLibraryBase0: LibraryBase]
     ChunkedForEach [a in aRows]
@@ -139,6 +139,7 @@ namespace GeneratedSample_Q40_InnerJoinWithCoalesceInSelect
                     var bHash = new Dictionary<int, HashJoinBucket<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity>>();
                     foreach (var bChunk in bRows)
                     {
+                        var bHashInitialKeys = bHash.Count;
                         if (bChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> bChunkView)
                         {
                             if (bChunkView.Source is Musoq.Evaluator.Tests.Schema.Basic.BasicEntity[] bChunkViewArray)
@@ -152,6 +153,11 @@ namespace GeneratedSample_Q40_InnerJoinWithCoalesceInSelect
                                     }
 
                                     var b = bChunkViewArray[bChunkViewOffset + bIndex];
+                                    if (bIndex == 64 && bIndexCount >= 128 && bHashInitialKeys <= bIndexCount && bHashInitialKeys < 8192 && bHash.Count - bHashInitialKeys == 64)
+                                    {
+                                        bHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + bHashInitialKeys));
+                                    }
+
                                     int key = b.Id;
                                     {
                                         ref var matches = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(bHash, key, out var matchesExists);
@@ -180,6 +186,11 @@ namespace GeneratedSample_Q40_InnerJoinWithCoalesceInSelect
                                     }
 
                                     var b = bChunkViewList[bChunkViewOffset + bIndex];
+                                    if (bIndex == 64 && bIndexCount >= 128 && bHashInitialKeys <= bIndexCount && bHashInitialKeys < 8192 && bHash.Count - bHashInitialKeys == 64)
+                                    {
+                                        bHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + bHashInitialKeys));
+                                    }
+
                                     int key = b.Id;
                                     {
                                         ref var matches = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(bHash, key, out var matchesExists);
@@ -206,6 +217,11 @@ namespace GeneratedSample_Q40_InnerJoinWithCoalesceInSelect
                             }
 
                             var b = bChunk[bIndex];
+                            if (bIndex == 64 && bIndexCount >= 128 && bHashInitialKeys <= bIndexCount && bHashInitialKeys < 8192 && bHash.Count - bHashInitialKeys == 64)
+                            {
+                                bHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + bHashInitialKeys));
+                            }
+
                             int key = b.Id;
                             {
                                 ref var matches = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(bHash, key, out var matchesExists);

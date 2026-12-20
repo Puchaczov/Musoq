@@ -121,7 +121,7 @@ ExecutionPlan [compiled]
     SourceScan [d: FixtureRow] -> cte0_dRows
     CreateTable [cte0: Cte0Row0]
     CreateHash [cte0DHash: int? -> FixtureRow]
-    ChunkedForEach [d in cte0_dRows]
+    ChunkedForEach [d in cte0_dRows] [reserve cte0DHash after 64 new keys, minimum chunk 128, up to 8192 keys]
       HashAdd [cte0DHash[d.Id] += d]
     ForEach [ri in _cteRowResults.Slot1]
       HashProbe [cte0DHash[ri.i.Value] -> cte0DHashMatches] [match: cte0DHashHasMatch]
@@ -531,6 +531,7 @@ namespace GeneratedSample_X05_CollectionPivot_BenchmarkStream
                 var cte0DHash = new Dictionary<int?, HashJoinBucket<Musoq.Benchmarks.Scenarios.FixtureRow>>();
                 foreach (var dChunk in cte0_dRows)
                 {
+                    var cte0DHashInitialKeys = cte0DHash.Count;
                     if (dChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Benchmarks.Scenarios.FixtureRow> dChunkView)
                     {
                         if (dChunkView.Source is Musoq.Benchmarks.Scenarios.FixtureRow[] dChunkViewArray)
@@ -544,6 +545,11 @@ namespace GeneratedSample_X05_CollectionPivot_BenchmarkStream
                                 }
 
                                 var d = dChunkViewArray[dChunkViewOffset + dIndex];
+                                if (dIndex == 64 && dIndexCount >= 128 && cte0DHashInitialKeys <= dIndexCount && cte0DHashInitialKeys < 8192 && cte0DHash.Count - cte0DHashInitialKeys == 64)
+                                {
+                                    cte0DHash.EnsureCapacity((int)System.Math.Min(8192L, (long)dIndexCount + cte0DHashInitialKeys));
+                                }
+
                                 int? key = d.Id;
                                 if (key == null)
                                     continue;
@@ -574,6 +580,11 @@ namespace GeneratedSample_X05_CollectionPivot_BenchmarkStream
                                 }
 
                                 var d = dChunkViewList[dChunkViewOffset + dIndex];
+                                if (dIndex == 64 && dIndexCount >= 128 && cte0DHashInitialKeys <= dIndexCount && cte0DHashInitialKeys < 8192 && cte0DHash.Count - cte0DHashInitialKeys == 64)
+                                {
+                                    cte0DHash.EnsureCapacity((int)System.Math.Min(8192L, (long)dIndexCount + cte0DHashInitialKeys));
+                                }
+
                                 int? key = d.Id;
                                 if (key == null)
                                     continue;
@@ -602,6 +613,11 @@ namespace GeneratedSample_X05_CollectionPivot_BenchmarkStream
                         }
 
                         var d = dChunk[dIndex];
+                        if (dIndex == 64 && dIndexCount >= 128 && cte0DHashInitialKeys <= dIndexCount && cte0DHashInitialKeys < 8192 && cte0DHash.Count - cte0DHashInitialKeys == 64)
+                        {
+                            cte0DHash.EnsureCapacity((int)System.Math.Min(8192L, (long)dIndexCount + cte0DHashInitialKeys));
+                        }
+
                         int? key = d.Id;
                         if (key == null)
                             continue;

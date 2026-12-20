@@ -31,7 +31,9 @@ internal sealed partial class PhysicalLoweringImplementation
     {
         if (build.FusedHashBuild is not { } fused)
         {
-            return CreateSourceLoop(build.Shape, build.Rows, build.Variable, new ExecutionBlock([hashAdd]));
+            var loop = CreateSourceLoop(build.Shape, build.Rows, build.Variable, new ExecutionBlock([hashAdd]));
+            var sizing = ExecutionStrategies.SelectStreamedHashSizing(build.Node);
+            return ExecutionHashReservation.Bind(loop, hashAdd.Hash, sizing);
         }
 
         var buildNodes = CreateFusedHashBuildNodes(ref build, fused, hashAdd, matchedBody);

@@ -4,6 +4,17 @@ namespace Musoq.Evaluator.IR.Execution;
 
 public static partial class ExecutionPlanPrinter
 {
+    private static string FormatHashReservation(ExecutionHashReservation? reservation)
+    {
+        if (reservation is null)
+            return string.Empty;
+        var (sample, minimum, maximum) = reservation.Sizing;
+        return string.Create(
+            CultureInfo.InvariantCulture,
+            $" [reserve {reservation.Hash.Name} after {sample} new keys, minimum chunk {minimum}, up to {maximum} keys]"
+        );
+    }
+
     private static string FormatCapacityHint(ExecutionCapacityHint capacityHint)
     {
         return capacityHint switch

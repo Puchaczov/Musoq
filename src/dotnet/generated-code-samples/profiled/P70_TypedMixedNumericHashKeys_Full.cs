@@ -48,7 +48,7 @@ ExecutionPlan [compiled]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     CreateHash [bHash: string -> MixedInput]
     PhaseBoundary [Select]
-    ChunkedForEach [b in bRows]
+    ChunkedForEach [b in bRows] [reserve bHash after 64 new keys, minimum chunk 128, up to 8192 keys]
       HashAdd [bHash[b.Label] += b]
     ChunkedForEach [a in aRows]
       HashProbe [bHash[a.Label] -> bHashMatches]
@@ -150,6 +150,7 @@ namespace GeneratedSample_P70_TypedMixedNumericHashKeys_Full
                 OnPhaseChanged("compiled", QueryPhase.Select);
                 foreach (var bChunk in bRows)
                 {
+                    var bHashInitialKeys = bHash.Count;
                     if (bChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput> bChunkView)
                     {
                         if (bChunkView.Source is Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput[] bChunkViewArray)
@@ -163,6 +164,11 @@ namespace GeneratedSample_P70_TypedMixedNumericHashKeys_Full
                                 }
 
                                 var b = bChunkViewArray[bChunkViewOffset + bIndex];
+                                if (bIndex == 64 && bIndexCount >= 128 && bHashInitialKeys <= bIndexCount && bHashInitialKeys < 8192 && bHash.Count - bHashInitialKeys == 64)
+                                {
+                                    bHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + bHashInitialKeys));
+                                }
+
                                 string key = b.Label;
                                 if (key == null)
                                     continue;
@@ -193,6 +199,11 @@ namespace GeneratedSample_P70_TypedMixedNumericHashKeys_Full
                                 }
 
                                 var b = bChunkViewList[bChunkViewOffset + bIndex];
+                                if (bIndex == 64 && bIndexCount >= 128 && bHashInitialKeys <= bIndexCount && bHashInitialKeys < 8192 && bHash.Count - bHashInitialKeys == 64)
+                                {
+                                    bHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + bHashInitialKeys));
+                                }
+
                                 string key = b.Label;
                                 if (key == null)
                                     continue;
@@ -221,6 +232,11 @@ namespace GeneratedSample_P70_TypedMixedNumericHashKeys_Full
                         }
 
                         var b = bChunk[bIndex];
+                        if (bIndex == 64 && bIndexCount >= 128 && bHashInitialKeys <= bIndexCount && bHashInitialKeys < 8192 && bHash.Count - bHashInitialKeys == 64)
+                        {
+                            bHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + bHashInitialKeys));
+                        }
+
                         string key = b.Label;
                         if (key == null)
                             continue;
@@ -419,6 +435,7 @@ namespace GeneratedSample_P70_TypedMixedNumericHashKeys_Full
                         {
                             foreach (var bChunk in bRows)
                             {
+                                var bHashInitialKeys = bHash.Count;
                                 if (bChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput> bChunkView)
                                 {
                                     if (bChunkView.Source is Musoq.Evaluator.Tests.LibraryExecutionMixedKeyQueryTestsFixtures.MixedInput[] bChunkViewArray)
@@ -434,6 +451,11 @@ namespace GeneratedSample_P70_TypedMixedNumericHashKeys_Full
                                             var b = bChunkViewArray[bChunkViewOffset + bIndex];
                                             __op22InputRows++;
                                             __op22OutputRows++;
+                                            if (bIndex == 64 && bIndexCount >= 128 && bHashInitialKeys <= bIndexCount && bHashInitialKeys < 8192 && bHash.Count - bHashInitialKeys == 64)
+                                            {
+                                                bHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + bHashInitialKeys));
+                                            }
+
                                             string key = b.Label;
                                             if (key == null)
                                                 continue;
@@ -468,6 +490,11 @@ namespace GeneratedSample_P70_TypedMixedNumericHashKeys_Full
                                             var b = bChunkViewList[bChunkViewOffset + bIndex];
                                             __op22InputRows++;
                                             __op22OutputRows++;
+                                            if (bIndex == 64 && bIndexCount >= 128 && bHashInitialKeys <= bIndexCount && bHashInitialKeys < 8192 && bHash.Count - bHashInitialKeys == 64)
+                                            {
+                                                bHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + bHashInitialKeys));
+                                            }
+
                                             string key = b.Label;
                                             if (key == null)
                                                 continue;
@@ -500,6 +527,11 @@ namespace GeneratedSample_P70_TypedMixedNumericHashKeys_Full
                                     var b = bChunk[bIndex];
                                     __op22InputRows++;
                                     __op22OutputRows++;
+                                    if (bIndex == 64 && bIndexCount >= 128 && bHashInitialKeys <= bIndexCount && bHashInitialKeys < 8192 && bHash.Count - bHashInitialKeys == 64)
+                                    {
+                                        bHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + bHashInitialKeys));
+                                    }
+
                                     string key = b.Label;
                                     if (key == null)
                                         continue;

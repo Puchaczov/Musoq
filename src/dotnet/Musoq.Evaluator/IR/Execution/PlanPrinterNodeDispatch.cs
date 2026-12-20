@@ -154,7 +154,7 @@ public static partial class ExecutionPlanPrinter
             case ExecutionForEach forEach:
                 builder.AppendLine(
                     CultureInfo.InvariantCulture,
-                    $"{prefix}{(forEach.IsCountedLoop ? "Repeat" : FormatForEachName(forEach.Source))} [{forEach.Item.Name} in {FormatExpression(forEach.Source)}]"
+                    $"{prefix}{(forEach.IsCountedLoop ? "Repeat" : FormatForEachName(forEach.Source))} [{forEach.Item.Name} in {FormatExpression(forEach.Source)}]{FormatHashReservation(forEach.HashReservation)}"
                 );
                 if (forEach.Windows is { } windows)
                     foreach (var step in windows.Steps)

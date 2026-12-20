@@ -96,7 +96,7 @@ ExecutionPlan [compiled]
     SourceScan [b: CoverageRow] -> cte0_bRows
     CreateTable [cte0: Cte0Row0]
     CreateHash [cte0BHash: int? -> CoverageRow]
-    ChunkedForEach [b in cte0_bRows]
+    ChunkedForEach [b in cte0_bRows] [reserve cte0BHash after 64 new keys, minimum chunk 128, up to 8192 keys]
       HashAdd [cte0BHash[b.Position] += b]
     ChunkedForEach [a in cte0_aRows]
       HashProbe [cte0BHash[(a.Position - 1)] -> cte0BHashMatches] [match: cte0BHashHasMatch]
@@ -651,6 +651,7 @@ namespace GeneratedSample_P88_NativeJoinedFramesQualify_Full
                 var cte0BHash = new Dictionary<int?, HashJoinBucket<Musoq.Evaluator.Tests.LibraryExecutionCoverageQueryTestsFixtures.CoverageRow>>();
                 foreach (var bChunk in cte0_bRows)
                 {
+                    var cte0BHashInitialKeys = cte0BHash.Count;
                     if (bChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.LibraryExecutionCoverageQueryTestsFixtures.CoverageRow> bChunkView)
                     {
                         if (bChunkView.Source is Musoq.Evaluator.Tests.LibraryExecutionCoverageQueryTestsFixtures.CoverageRow[] bChunkViewArray)
@@ -664,6 +665,11 @@ namespace GeneratedSample_P88_NativeJoinedFramesQualify_Full
                                 }
 
                                 var b = bChunkViewArray[bChunkViewOffset + bIndex];
+                                if (bIndex == 64 && bIndexCount >= 128 && cte0BHashInitialKeys <= bIndexCount && cte0BHashInitialKeys < 8192 && cte0BHash.Count - cte0BHashInitialKeys == 64)
+                                {
+                                    cte0BHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + cte0BHashInitialKeys));
+                                }
+
                                 int? key = b.Position;
                                 if (key == null)
                                     continue;
@@ -694,6 +700,11 @@ namespace GeneratedSample_P88_NativeJoinedFramesQualify_Full
                                 }
 
                                 var b = bChunkViewList[bChunkViewOffset + bIndex];
+                                if (bIndex == 64 && bIndexCount >= 128 && cte0BHashInitialKeys <= bIndexCount && cte0BHashInitialKeys < 8192 && cte0BHash.Count - cte0BHashInitialKeys == 64)
+                                {
+                                    cte0BHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + cte0BHashInitialKeys));
+                                }
+
                                 int? key = b.Position;
                                 if (key == null)
                                     continue;
@@ -722,6 +733,11 @@ namespace GeneratedSample_P88_NativeJoinedFramesQualify_Full
                         }
 
                         var b = bChunk[bIndex];
+                        if (bIndex == 64 && bIndexCount >= 128 && cte0BHashInitialKeys <= bIndexCount && cte0BHashInitialKeys < 8192 && cte0BHash.Count - cte0BHashInitialKeys == 64)
+                        {
+                            cte0BHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + cte0BHashInitialKeys));
+                        }
+
                         int? key = b.Position;
                         if (key == null)
                             continue;
@@ -894,6 +910,7 @@ namespace GeneratedSample_P88_NativeJoinedFramesQualify_Full
                     {
                         foreach (var bChunk in cte0_bRows)
                         {
+                            var cte0BHashInitialKeys = cte0BHash.Count;
                             if (bChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.LibraryExecutionCoverageQueryTestsFixtures.CoverageRow> bChunkView)
                             {
                                 if (bChunkView.Source is Musoq.Evaluator.Tests.LibraryExecutionCoverageQueryTestsFixtures.CoverageRow[] bChunkViewArray)
@@ -909,6 +926,11 @@ namespace GeneratedSample_P88_NativeJoinedFramesQualify_Full
                                         var b = bChunkViewArray[bChunkViewOffset + bIndex];
                                         __op37InputRows++;
                                         __op37OutputRows++;
+                                        if (bIndex == 64 && bIndexCount >= 128 && cte0BHashInitialKeys <= bIndexCount && cte0BHashInitialKeys < 8192 && cte0BHash.Count - cte0BHashInitialKeys == 64)
+                                        {
+                                            cte0BHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + cte0BHashInitialKeys));
+                                        }
+
                                         int? key = b.Position;
                                         if (key == null)
                                             continue;
@@ -943,6 +965,11 @@ namespace GeneratedSample_P88_NativeJoinedFramesQualify_Full
                                         var b = bChunkViewList[bChunkViewOffset + bIndex];
                                         __op37InputRows++;
                                         __op37OutputRows++;
+                                        if (bIndex == 64 && bIndexCount >= 128 && cte0BHashInitialKeys <= bIndexCount && cte0BHashInitialKeys < 8192 && cte0BHash.Count - cte0BHashInitialKeys == 64)
+                                        {
+                                            cte0BHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + cte0BHashInitialKeys));
+                                        }
+
                                         int? key = b.Position;
                                         if (key == null)
                                             continue;
@@ -975,6 +1002,11 @@ namespace GeneratedSample_P88_NativeJoinedFramesQualify_Full
                                 var b = bChunk[bIndex];
                                 __op37InputRows++;
                                 __op37OutputRows++;
+                                if (bIndex == 64 && bIndexCount >= 128 && cte0BHashInitialKeys <= bIndexCount && cte0BHashInitialKeys < 8192 && cte0BHash.Count - cte0BHashInitialKeys == 64)
+                                {
+                                    cte0BHash.EnsureCapacity((int)System.Math.Min(8192L, (long)bIndexCount + cte0BHashInitialKeys));
+                                }
+
                                 int? key = b.Position;
                                 if (key == null)
                                     continue;

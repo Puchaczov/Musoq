@@ -47,7 +47,7 @@ ExecutionPlan [compiled]
     SourceScan [l: RuntimeDynamicLookupRow] -> lRows
     BeginResult [result: ResultRow0 from ResultRow0]
     CreateHash [lHash: int -> RuntimeDynamicLookupRow]
-    ChunkedForEach [l in lRows]
+    ChunkedForEach [l in lRows] [reserve lHash after 64 new keys, minimum chunk 128, up to 8192 keys]
       HashAdd [lHash[l.Id] += l]
     CreateObject [__resultRuntimeDynamicLibrary0: RuntimeDynamicLibrary]
     ChunkedForEach [e in eRows]
@@ -137,6 +137,7 @@ namespace GeneratedSample_Q234_PublicDynamicJoinMethod
                     var lHash = new Dictionary<int, HashJoinBucket<Musoq.Evaluator.Tests.Schema.RuntimeDynamic.RuntimeDynamicLookupRow>>();
                     foreach (var lChunk in lRows)
                     {
+                        var lHashInitialKeys = lHash.Count;
                         if (lChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.RuntimeDynamic.RuntimeDynamicLookupRow> lChunkView)
                         {
                             if (lChunkView.Source is Musoq.Evaluator.Tests.Schema.RuntimeDynamic.RuntimeDynamicLookupRow[] lChunkViewArray)
@@ -150,6 +151,11 @@ namespace GeneratedSample_Q234_PublicDynamicJoinMethod
                                     }
 
                                     var l = lChunkViewArray[lChunkViewOffset + lIndex];
+                                    if (lIndex == 64 && lIndexCount >= 128 && lHashInitialKeys <= lIndexCount && lHashInitialKeys < 8192 && lHash.Count - lHashInitialKeys == 64)
+                                    {
+                                        lHash.EnsureCapacity((int)System.Math.Min(8192L, (long)lIndexCount + lHashInitialKeys));
+                                    }
+
                                     int key = l.Id;
                                     {
                                         ref var matches = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(lHash, key, out var matchesExists);
@@ -178,6 +184,11 @@ namespace GeneratedSample_Q234_PublicDynamicJoinMethod
                                     }
 
                                     var l = lChunkViewList[lChunkViewOffset + lIndex];
+                                    if (lIndex == 64 && lIndexCount >= 128 && lHashInitialKeys <= lIndexCount && lHashInitialKeys < 8192 && lHash.Count - lHashInitialKeys == 64)
+                                    {
+                                        lHash.EnsureCapacity((int)System.Math.Min(8192L, (long)lIndexCount + lHashInitialKeys));
+                                    }
+
                                     int key = l.Id;
                                     {
                                         ref var matches = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(lHash, key, out var matchesExists);
@@ -204,6 +215,11 @@ namespace GeneratedSample_Q234_PublicDynamicJoinMethod
                             }
 
                             var l = lChunk[lIndex];
+                            if (lIndex == 64 && lIndexCount >= 128 && lHashInitialKeys <= lIndexCount && lHashInitialKeys < 8192 && lHash.Count - lHashInitialKeys == 64)
+                            {
+                                lHash.EnsureCapacity((int)System.Math.Min(8192L, (long)lIndexCount + lHashInitialKeys));
+                            }
+
                             int key = l.Id;
                             {
                                 ref var matches = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(lHash, key, out var matchesExists);

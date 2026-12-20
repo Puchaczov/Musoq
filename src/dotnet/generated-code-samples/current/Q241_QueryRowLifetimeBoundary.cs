@@ -46,7 +46,7 @@ ExecutionPlan [compiled]
     SourceScan [r: QueryRow_3D4EDDB8B07D_C] -> rRows [query-row:SealedClass;lifetime=EscapesScan;shape=3D4EDDB8B07DA3CD9EFD8F267D363EC943ADE8917A3F2B49DF8EE4CBED47227B]
     BeginResult [result: ResultRow0 from ResultRow0]
     CreateHash [rHash: int -> object]
-    ChunkedForEach [r in rRows]
+    ChunkedForEach [r in rRows] [reserve rHash after 64 new keys, minimum chunk 128, up to 8192 keys]
       HashAdd [rHash[r.Id] += r]
     ChunkedForEach [l in lRows]
       HashProbe [rHash[l.Id] -> rHashMatches]
@@ -137,6 +137,7 @@ namespace GeneratedSample_Q241_QueryRowLifetimeBoundary
                     var rHash = new Dictionary<int, HashJoinBucket<QueryRow_3D4EDDB8B07D_C>>();
                     foreach (var rChunk in rRows)
                     {
+                        var rHashInitialKeys = rHash.Count;
                         if (rChunk is global::Musoq.Schema.DataSources.RowChunk<QueryRow_3D4EDDB8B07D_C> rChunkView)
                         {
                             if (rChunkView.Source is QueryRow_3D4EDDB8B07D_C[] rChunkViewArray)
@@ -150,6 +151,11 @@ namespace GeneratedSample_Q241_QueryRowLifetimeBoundary
                                     }
 
                                     var r = rChunkViewArray[rChunkViewOffset + rIndex];
+                                    if (rIndex == 64 && rIndexCount >= 128 && rHashInitialKeys <= rIndexCount && rHashInitialKeys < 8192 && rHash.Count - rHashInitialKeys == 64)
+                                    {
+                                        rHash.EnsureCapacity((int)System.Math.Min(8192L, (long)rIndexCount + rHashInitialKeys));
+                                    }
+
                                     int key = r.Field0;
                                     {
                                         ref var matches = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(rHash, key, out var matchesExists);
@@ -178,6 +184,11 @@ namespace GeneratedSample_Q241_QueryRowLifetimeBoundary
                                     }
 
                                     var r = rChunkViewList[rChunkViewOffset + rIndex];
+                                    if (rIndex == 64 && rIndexCount >= 128 && rHashInitialKeys <= rIndexCount && rHashInitialKeys < 8192 && rHash.Count - rHashInitialKeys == 64)
+                                    {
+                                        rHash.EnsureCapacity((int)System.Math.Min(8192L, (long)rIndexCount + rHashInitialKeys));
+                                    }
+
                                     int key = r.Field0;
                                     {
                                         ref var matches = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(rHash, key, out var matchesExists);
@@ -204,6 +215,11 @@ namespace GeneratedSample_Q241_QueryRowLifetimeBoundary
                             }
 
                             var r = rChunk[rIndex];
+                            if (rIndex == 64 && rIndexCount >= 128 && rHashInitialKeys <= rIndexCount && rHashInitialKeys < 8192 && rHash.Count - rHashInitialKeys == 64)
+                            {
+                                rHash.EnsureCapacity((int)System.Math.Min(8192L, (long)rIndexCount + rHashInitialKeys));
+                            }
+
                             int key = r.Field0;
                             {
                                 ref var matches = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(rHash, key, out var matchesExists);

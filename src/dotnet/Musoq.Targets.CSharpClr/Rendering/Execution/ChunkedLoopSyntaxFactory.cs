@@ -15,7 +15,8 @@ internal static partial class ChunkedLoopSyntaxFactory
         Func<string, string, StatementSyntax, StatementSyntax>? prepareChunk = null,
         bool specializeChunkViews = true,
         bool asynchronous = false,
-        bool singleProjectionBody = false
+        bool singleProjectionBody = false,
+        StatementSyntax? chunkPrelude = null
     )
     {
         var chunkVariableName = CreateIdentifierCandidate($"{item.Name}Chunk", 0);
@@ -27,6 +28,10 @@ internal static partial class ChunkedLoopSyntaxFactory
                     ? CreateProjectionChunkLoop(itemType, chunkVariableName, indexVariableName, createBodyStatements)
                     : CreateChunkFastPathStatement(itemType, chunkVariableName, indexVariableName, createBodyStatements)
                 : CreateGenericChunkLoop(chunkVariableName, indexVariableName, createBodyStatements);
+        if (chunkPrelude != null)
+            body = body is BlockSyntax block
+                ? block.WithStatements(block.Statements.Insert(0, chunkPrelude))
+                : StatementEmitter.CreateBlock(chunkPrelude, body);
         var inputName = chunkVariableName;
         if (prepareChunk != null)
         {
@@ -208,13 +213,16 @@ internal static partial class ChunkedLoopSyntaxFactory
         );
     }
 
+    internal static string IndexCountName(string indexVariableName) =>
+        CreateIdentifierCandidate($"{indexVariableName}Count", 0);
+
     internal static ForStatementSyntax CreateChunkIndexLoop(
         string indexVariableName,
         ExpressionSyntax countExpression,
         StatementSyntax body
     )
     {
-        var countVariableName = CreateIdentifierCandidate($"{indexVariableName}Count", 0);
+        var countVariableName = IndexCountName(indexVariableName);
 
         return SyntaxFactory
             .ForStatement(body)

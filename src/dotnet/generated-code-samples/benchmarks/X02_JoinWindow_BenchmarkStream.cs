@@ -64,7 +64,7 @@ ExecutionPlan [compiled]
     CreateTable [statement0: Statement0Row0]
     CreateHash [statement0DHash: int -> FixtureRow]
     PhaseBoundary [Select]
-    ChunkedForEach [d in statement0_dRows]
+    ChunkedForEach [d in statement0_dRows] [reserve statement0DHash after 64 new keys, minimum chunk 128, up to 8192 keys]
       HashAdd [statement0DHash[d.Key] += d]
     ChunkedForEach [r in statement0_rRows]
       HashProbe [statement0DHash[r.Key] -> statement0DHashMatches]
@@ -290,6 +290,7 @@ namespace GeneratedSample_X02_JoinWindow_BenchmarkStream
             var statement0DHash = new Dictionary<int, HashJoinBucket<Musoq.Benchmarks.Scenarios.FixtureRow>>();
             foreach (var dChunk in statement0_dRows)
             {
+                var statement0DHashInitialKeys = statement0DHash.Count;
                 if (dChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Benchmarks.Scenarios.FixtureRow> dChunkView)
                 {
                     if (dChunkView.Source is Musoq.Benchmarks.Scenarios.FixtureRow[] dChunkViewArray)
@@ -303,6 +304,11 @@ namespace GeneratedSample_X02_JoinWindow_BenchmarkStream
                             }
 
                             var d = dChunkViewArray[dChunkViewOffset + dIndex];
+                            if (dIndex == 64 && dIndexCount >= 128 && statement0DHashInitialKeys <= dIndexCount && statement0DHashInitialKeys < 8192 && statement0DHash.Count - statement0DHashInitialKeys == 64)
+                            {
+                                statement0DHash.EnsureCapacity((int)System.Math.Min(8192L, (long)dIndexCount + statement0DHashInitialKeys));
+                            }
+
                             int key = d.Key;
                             {
                                 ref var matches = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(statement0DHash, key, out var matchesExists);
@@ -331,6 +337,11 @@ namespace GeneratedSample_X02_JoinWindow_BenchmarkStream
                             }
 
                             var d = dChunkViewList[dChunkViewOffset + dIndex];
+                            if (dIndex == 64 && dIndexCount >= 128 && statement0DHashInitialKeys <= dIndexCount && statement0DHashInitialKeys < 8192 && statement0DHash.Count - statement0DHashInitialKeys == 64)
+                            {
+                                statement0DHash.EnsureCapacity((int)System.Math.Min(8192L, (long)dIndexCount + statement0DHashInitialKeys));
+                            }
+
                             int key = d.Key;
                             {
                                 ref var matches = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(statement0DHash, key, out var matchesExists);
@@ -357,6 +368,11 @@ namespace GeneratedSample_X02_JoinWindow_BenchmarkStream
                     }
 
                     var d = dChunk[dIndex];
+                    if (dIndex == 64 && dIndexCount >= 128 && statement0DHashInitialKeys <= dIndexCount && statement0DHashInitialKeys < 8192 && statement0DHash.Count - statement0DHashInitialKeys == 64)
+                    {
+                        statement0DHash.EnsureCapacity((int)System.Math.Min(8192L, (long)dIndexCount + statement0DHashInitialKeys));
+                    }
+
                     int key = d.Key;
                     {
                         ref var matches = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(statement0DHash, key, out var matchesExists);
