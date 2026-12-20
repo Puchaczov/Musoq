@@ -2,7 +2,7 @@ namespace Musoq.Evaluator.IR.Planning;
 
 internal enum SourcePredicateContract
 {
-    PushedSourcePredicate,
+    SourcePredicateCandidate,
     RuntimeOnlyPredicate,
     None,
 }

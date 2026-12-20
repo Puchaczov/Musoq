@@ -23,10 +23,12 @@ PhysicalMultiStatement
   PhysicalProject [a.Position as a.Position]
     PhysicalHashJoin [LeftOuter] [build: b.Position] [probe: a.Position] [residual: (b.Position > 0)]
       PhysicalSchemaScan [#schema.first() as a]
-      PhysicalSchemaScan [#schema.first() as b]
+      PhysicalSchemaScan [#schema.first() as b] [candidates: (b.Position > 0)]
   PhysicalSort [a.Position]
     PhysicalProject [a.Position as Position, ValueSourcePosition() as OtherPosition]
       PhysicalCteRef [ab as ab]
+    Source [b:1] b | offered: (b.Position > 0) | accepted: none
+    Core join guard: (b.Position > 0)
 */
 
 // === Execution Plan ===

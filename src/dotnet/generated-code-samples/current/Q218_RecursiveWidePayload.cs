@@ -43,6 +43,7 @@ PhysicalCte
       PhysicalSort [wide.Id]
         PhysicalProject [wide.Id as Id, wide.Depth as Depth, wide.A as A, wide.B as B, wide.C as C, wide.D as D, wide.E as E, wide.F as F, wide.Name as Name, wide.Flag as Flag, wide.Amount as Amount, wide.Code as Code]
           PhysicalCteRef [wide as wide]
+    Core filter: (w.Depth < 2)
 */
 
 // === Execution Plan ===

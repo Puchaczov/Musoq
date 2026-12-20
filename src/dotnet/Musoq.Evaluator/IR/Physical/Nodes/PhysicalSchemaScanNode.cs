@@ -23,6 +23,8 @@ public sealed record PhysicalSchemaScanNode(
     IReadOnlyList<ExecutionStructuralLimitPlan?>? StructuralArgumentLimits = null
 ) : PhysicalNode(OutputSchema)
 {
+    internal PredicatePlacementOrigin PredicateOrigin { get; init; } = PredicatePlacementOrigin.Where;
+
     internal BoundTableContract? BoundTable { get; init; }
 
     public override IReadOnlyList<PhysicalNode> Children { get; } = Array.Empty<PhysicalNode>();

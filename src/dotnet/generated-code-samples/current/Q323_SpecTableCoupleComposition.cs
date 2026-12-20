@@ -96,6 +96,7 @@ PhysicalCte
             PhysicalSchemaScan [#A.entities() as nnr1je]
         PhysicalProject [nnr1je.Name as Name, nnr1je.Sum(nnr1je.Population) as Total]
           PhysicalCteRef [nnr1jeScore as nnr1jeScore]
+    Core filter: (l.Id = r.Id)
 */
 
 // === Execution Plan ===

@@ -58,6 +58,7 @@ PhysicalCte
           PhysicalSchemaScan [#inputs.numbers(CTE(numbers)) as n]
       PhysicalProject [m.PatternId as PatternId, n.Value as Value]
         PhysicalCteRef [mn as mn]
+    Core join guard: TRUE
 */
 
 // === Execution Plan ===

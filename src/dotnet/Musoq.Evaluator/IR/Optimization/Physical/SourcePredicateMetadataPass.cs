@@ -49,6 +49,11 @@ internal sealed class SourcePredicateMetadataPass : IPhysicalOptimizationPass
                 : scan with
                 {
                     PushedPredicates = predicates,
+                    PredicateOrigin =
+                        scan.SourceContextId is { } id
+                        && state.Facts.SourceRewrite.SourcePredicatePlansBySourceId.TryGetValue(id, out var sourcePlan)
+                            ? sourcePlan.Origin
+                            : PredicatePlacementOrigin.Where,
                 };
         }
 

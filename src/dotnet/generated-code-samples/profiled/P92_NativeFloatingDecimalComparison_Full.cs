@@ -19,6 +19,7 @@ PhysicalMultiStatement
     PhysicalProject [ko3iko.Position as Position, ko3iko.Floating as Floating]
       PhysicalFilter [(ko3iko.Floating > ko3iko.Amount)]
         PhysicalSchemaScan [#schema.first() as ko3iko]
+    Source [ko3iko:1] ko3iko    Core filter: (ko3iko.Floating > ko3iko.Amount)
 */
 
 // === Execution Plan ===

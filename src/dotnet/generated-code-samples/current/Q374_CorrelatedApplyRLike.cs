@@ -25,6 +25,7 @@ PhysicalMultiStatement
   PhysicalProject [i.Name as Name, s.Value as Value]
     PhysicalFilter [s.Value RLIKE i.Name]
       PhysicalCteRef [is as is]
+    Core filter: s.Value RLIKE i.Name
 */
 
 // === Execution Plan ===

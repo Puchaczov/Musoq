@@ -17,6 +17,7 @@ PhysicalMultiStatement
   PhysicalProject [a.VolatileValue as VolatileValue, a.Value as Value]
     PhysicalFilter [(a.VolatileValue > 0)]
       PhysicalSchemaScan [#licm.outers() as a]
+    Source [a:1] a    Core filter: (a.VolatileValue > 0)
 */
 
 // === Execution Plan ===

@@ -25,6 +25,7 @@ PhysicalMultiStatement
   PhysicalSort [a.Position]
     PhysicalProject [a.Position as LeftPosition, b.Position as RightPosition]
       PhysicalCteRef [ab as ab]
+    Core join guard: (((a.Partition = b.Partition) AND (a.Label = b.Label)) AND (a.Key >= b.Key))
 */
 
 // === Execution Plan ===

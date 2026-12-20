@@ -16,7 +16,9 @@ MultiStatement
 PhysicalMultiStatement
   PhysicalProject [ko3iko.City as City, ko3iko.Country as Country, ko3iko.Population as Population]
     PhysicalFilter [(ko3iko.Population > 500000)]
-      PhysicalSchemaScan [#A.Entities() as ko3iko] [pushdown: (ko3iko.Population > 500000)]
+      PhysicalSchemaScan [#A.Entities() as ko3iko] [candidates: (ko3iko.Population > 500000)]
+    Source [ko3iko:1] ko3iko | offered: (ko3iko.Population > 500000) | accepted: none
+    Source [ko3iko:1] ko3iko    Core filter: (ko3iko.Population > 500000)
 */
 
 // === Execution Plan ===

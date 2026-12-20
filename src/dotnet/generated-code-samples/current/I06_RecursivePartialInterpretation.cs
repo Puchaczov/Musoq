@@ -49,6 +49,7 @@ PhysicalCte
     PhysicalMultiStatement
       PhysicalProject [o.Off as Off, o.Used as Used]
         PhysicalCteRef [offs as o]
+    Core filter: ((o.Off + o.Used) < Length(o.Bytes))
 */
 
 // === Execution Plan ===

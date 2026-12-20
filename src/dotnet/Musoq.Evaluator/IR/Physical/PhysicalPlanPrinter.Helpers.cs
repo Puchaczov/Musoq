@@ -34,7 +34,7 @@ public static partial class PhysicalPlanPrinter
         if (pushedPredicates.Length == 0)
             return;
 
-        sb.Append(" [pushdown: ");
+        sb.Append(" [candidates: ");
         PlanPrinterHelpers.AppendExpressions(sb, pushedPredicates);
         sb.Append(']');
     }

@@ -21,6 +21,7 @@ PhysicalMultiStatement
   PhysicalProject [ExpensiveCompute(ko3iko.Value) as Computed, (ExpensiveCompute(ko3iko.Value) + 10) as PlusTen, CASE WHEN (ExpensiveCompute(ko3iko.Value) > 300) THEN 'High' ELSE 'Low' END as Bucket]
     PhysicalFilter [(ExpensiveCompute(ko3iko.Value) > 50)]
       PhysicalSchemaScan [#test.entities() as ko3iko]
+    Source [ko3iko:1] ko3iko    Core filter: (ExpensiveCompute(ko3iko.Value) > 50)
 */
 
 // === Execution Plan ===

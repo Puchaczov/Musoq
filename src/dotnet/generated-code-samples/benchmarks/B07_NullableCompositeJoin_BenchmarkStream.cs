@@ -20,7 +20,7 @@ PhysicalMultiStatement
   PhysicalProject [r.Id as r.Id, d.Id as d.Id]
     PhysicalHashJoin [Inner] [build: d.Partition, d.Subkey] [probe: r.Partition, r.Subkey] [residual: r.Subkey IS NOT NULL]
       PhysicalFilter [r.Subkey IS NOT NULL]
-        PhysicalSchemaScan [#perf.rows() as r] [pushdown: r.Subkey IS NOT NULL]
+        PhysicalSchemaScan [#perf.rows() as r] [candidates: r.Subkey IS NOT NULL]
       PhysicalSchemaScan [#perf.right() as d]
   PhysicalProject [r.Id as Id, d.Id as Match]
     PhysicalCteRef [rd as rd]

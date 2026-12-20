@@ -19,6 +19,7 @@ PhysicalMultiStatement
     PhysicalProject [ko3iko.Position as Position, ko3iko.Value as Value]
       PhysicalFilter [(((ko3iko.Value * 2) > 100) OR ((ko3iko.Value % 3) = 1))]
         PhysicalSchemaScan [#schema.first() as ko3iko]
+    Source [ko3iko:1] ko3iko    Core filter: (((ko3iko.Value * 2) > 100) OR ((ko3iko.Value % 3) = 1))
 */
 
 // === Execution Plan ===

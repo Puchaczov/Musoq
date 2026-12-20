@@ -17,6 +17,7 @@ PhysicalMultiStatement
   PhysicalProject [ko3iko.Name as Name]
     PhysicalFilter [(TryConvertToInt32Strict(ko3iko.Name) = 42)]
       PhysicalSchemaScan [#A.entities() as ko3iko]
+    Source [ko3iko:1] ko3iko    Core filter: (TryConvertToInt32Strict(ko3iko.Name) = 42)
 */
 
 // === Execution Plan ===

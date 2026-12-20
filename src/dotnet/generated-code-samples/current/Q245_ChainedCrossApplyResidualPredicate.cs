@@ -22,9 +22,11 @@ PhysicalMultiStatement
     PhysicalFilter [(((i.Name = 'left') AND (n.Value = 1)) AND (m.Value = 2))]
       PhysicalNestedLoopApply [Cross] [guards: PreApplyRight: (n.Value = 1)]
         PhysicalNestedLoopApply [Cross] [guards: PreApplyRight: (i.Name = 'left')]
-          PhysicalSchemaScan [#apply.items() as i] [pushdown: (i.Name = 'left')]
+          PhysicalSchemaScan [#apply.items() as i] [candidates: (i.Name = 'left')]
           PhysicalPropertySource [i.Numbers as n] [apply: Cross] [type: Int32[]]
         PhysicalPropertySource [i.Numbers as m] [apply: Cross] [type: Int32[]]
+    Source [i:1] i | offered: (i.Name = 'left') | accepted: none
+    Core filter: (((i.Name = 'left') AND (n.Value = 1)) AND (m.Value = 2))
 */
 
 // === Execution Plan ===

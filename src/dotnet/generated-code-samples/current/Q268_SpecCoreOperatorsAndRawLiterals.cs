@@ -31,6 +31,7 @@ PhysicalMultiStatement
   PhysicalProject ['C:\\new\\test' as RawPath, '\'' as Escaped, (-1 * ko3iko.Population) as UnaryValue, (ko3iko.Population + 0) as ArithmeticValue, ((ko3iko.Id & 3) | (ko3iko.Id << 2)) as BitwiseValue, (ko3iko.Id >> 1) as ShiftedValue, 16 as HexValue, 10 as BinaryValue, 15 as OctalValue, 18,5 as DecimalValue, ((ko3iko.Population >= 1) AND (ko3iko.Population <= 2000000)) as InRange, CASE WHEN (ko3iko.Population > 0) THEN 'positive' ELSE 'zero' END as CaseValue, (NULL + ko3iko.Population) as NullPropagation, ko3iko.Population as NullFallback]
     PhysicalFilter [(Match('\\d+', ko3iko.Name) = TRUE)]
       PhysicalSchemaScan [#A.entities() as ko3iko]
+    Source [ko3iko:1] ko3iko    Core filter: (Match('\\d+', ko3iko.Name) = TRUE)
 */
 
 // === Execution Plan ===

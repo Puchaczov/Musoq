@@ -38,6 +38,7 @@ PhysicalMultiStatement
   PhysicalProject [ko3iko.Id as Id, ko3iko.Value as Value, (ko3iko.Value * 2) as Value * 2, (ko3iko.Value + 100) as Value + 100, ExpensiveCompute(ko3iko.Value) as ExpensiveCompute(Value), (ExpensiveCompute(ko3iko.Value) * 2) as ExpensiveCompute(Value) * 2, (ExpensiveCompute(ko3iko.Value) + ko3iko.Value) as ExpensiveCompute(Value) + Value, ko3iko.Name as Name, StringTransform(ko3iko.Name) as StringTransform(Name), ko3iko.Category as Category, CASE WHEN ((ko3iko.Value > 500) AND (ExpensiveCompute(ko3iko.Value) > 1000)) THEN 'VeryHigh' WHEN ((ko3iko.Value > 200) AND (ExpensiveCompute(ko3iko.Value) > 500)) THEN 'High' WHEN (ko3iko.Value > 100) THEN 'Medium' ELSE 'Low' END as Classification, ((ko3iko.Value + ExpensiveCompute(ko3iko.Value)) + (ko3iko.Value * 2)) as Value + ExpensiveCompute(Value) + Value * 2]
     PhysicalFilter [(((ko3iko.Value > 50) AND (ExpensiveCompute(ko3iko.Value) > 0)) AND (ko3iko.Value < 900))]
       PhysicalSchemaScan [#test.entities() as ko3iko]
+    Source [ko3iko:1] ko3iko    Core filter: (((ko3iko.Value > 50) AND (ExpensiveCompute(ko3iko.Value) > 0)) AND (ko3iko.Value < 900))
 */
 
 // === Execution Plan ===

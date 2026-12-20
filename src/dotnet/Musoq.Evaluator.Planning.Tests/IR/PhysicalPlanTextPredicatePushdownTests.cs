@@ -26,9 +26,9 @@ public sealed partial class PhysicalPlanTextPredicatePushdownTests : BasicEntity
                 "  PhysicalProject [a.Name as a.Name, a.Population as a.Population, b.City as b.City]",
                 "    PhysicalHashJoin [Inner] [build: b.City] [probe: a.City]",
                 "      PhysicalFilter [(a.Population > 100)]",
-                "        PhysicalSchemaScan [#A.Entities() as a] [pushdown: (a.Population > 100)]",
+                "        PhysicalSchemaScan [#A.Entities() as a] [candidates: (a.Population > 100)]",
                 "      PhysicalFilter [(b.City = 'NYC')]",
-                "        PhysicalSchemaScan [#B.Entities() as b] [pushdown: (b.City = 'NYC')]",
+                "        PhysicalSchemaScan [#B.Entities() as b] [candidates: (b.City = 'NYC')]",
                 "  PhysicalProject [a.Name as Name, b.City as City]",
                 "    PhysicalFilter [((a.Population > 100) AND (b.City = 'NYC'))]",
                 "      PhysicalCteRef [ab as ab]"
@@ -47,10 +47,7 @@ public sealed partial class PhysicalPlanTextPredicatePushdownTests : BasicEntity
         Assert.Contains("predicate where: a.Population > 100 and 1 = 1", buildItems.RequirePlanningText());
         Assert.Contains("predicate where: 1 = 1 and b.City = 'NYC'", buildItems.RequirePlanningText());
         Assert.Contains("PredicatePushdown [SourcePredicatePlan]", buildItems.RequirePlanningText());
-        Assert.Contains(
-            "Pushed 1 source-local predicate(s); runtime filter remains for full predicate semantics.",
-            buildItems.RequirePlanningText()
-        );
+        Assert.Contains("Identified 1 source-local predicate candidate(s).", buildItems.RequirePlanningText());
         Assert.Contains("movement: Where -> PreInnerJoinLeft", buildItems.RequirePlanningText());
         Assert.Contains("movement: Where -> PreInnerJoinRight", buildItems.RequirePlanningText());
         Assert.Contains("PredicateMovement [PredicateMovementPlan]", buildItems.RequirePlanningText());
@@ -240,7 +237,7 @@ public sealed partial class PhysicalPlanTextPredicatePushdownTests : BasicEntity
                 "    PhysicalHaving [(AggRef(e.Count(e.City)) >= 2)]",
                 "      PhysicalSingleKeyAggregate [key: e.City (String)] [aggs: Count(City)]",
                 "        PhysicalFilter [(e.Population > 100)]",
-                "          PhysicalSchemaScan [#A.Entities() as e] [pushdown: (e.Population > 100)]",
+                "          PhysicalSchemaScan [#A.Entities() as e] [candidates: (e.Population > 100)]",
                 "  PhysicalProject [e.City as City, e.Count(e.City) as CityCount]",
                 "    PhysicalCteRef [eScore as eScore]"
             ),
@@ -272,7 +269,7 @@ public sealed partial class PhysicalPlanTextPredicatePushdownTests : BasicEntity
         var planText = PhysicalPlanPrinter.Print(scan);
 
         PlanTextAssertions.AreEqual(
-            "PhysicalSchemaScan [#A.Entities() as a] [pushdown: (a.Population > 100), (a.City = 'NYC')]",
+            "PhysicalSchemaScan [#A.Entities() as a] [candidates: (a.Population > 100), (a.City = 'NYC')]",
             planText
         );
     }

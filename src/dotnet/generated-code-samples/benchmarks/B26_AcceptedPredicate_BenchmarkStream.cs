@@ -17,7 +17,7 @@ MultiStatement
 PhysicalMultiStatement
   PhysicalSort [r.Id]
     PhysicalProject [r.Id as Id]
-      PhysicalSchemaScan [#bench.planned() as r] [pushdown: r.Name LIKE 'item-1%']
+      PhysicalSchemaScan [#bench.planned() as r] [candidates: r.Name LIKE 'item-1%']
 */
 
 // === Execution Plan ===

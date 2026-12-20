@@ -367,7 +367,8 @@ internal static class ExecutionPhaseBoundaryPlanner
         return node switch
         {
             PhysicalFilterNode => true,
-            PhysicalSchemaScanNode scan when scan.PushedPredicates.Length > 0 => true,
+            PhysicalSchemaScanNode { PredicateOrigin: PredicatePlacementOrigin.Where, PushedPredicates.Length: > 0 } =>
+                true,
             _ => node.Children.Any(ContainsSqlWhere),
         };
     }

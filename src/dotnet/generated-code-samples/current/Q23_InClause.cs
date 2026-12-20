@@ -16,7 +16,9 @@ MultiStatement
 PhysicalMultiStatement
   PhysicalProject [ko3iko.Name as Name, ko3iko.City as City]
     PhysicalFilter [ko3iko.City IN ('Warsaw', 'Berlin', 'Paris')]
-      PhysicalSchemaScan [#A.entities() as ko3iko] [pushdown: ko3iko.City IN ('Warsaw', 'Berlin', 'Paris')]
+      PhysicalSchemaScan [#A.entities() as ko3iko] [candidates: ko3iko.City IN ('Warsaw', 'Berlin', 'Paris')]
+    Source [ko3iko:1] ko3iko | offered: ko3iko.City IN ('Warsaw', 'Berlin', 'Paris') | accepted: none
+    Source [ko3iko:1] ko3iko    Core filter: ko3iko.City IN ('Warsaw', 'Berlin', 'Paris')
 */
 
 // === Execution Plan ===

@@ -30,7 +30,7 @@ PhysicalCte
     PhysicalMultiStatement
       PhysicalProject [ko3iko.Name as Name, ko3iko.City as City, ko3iko.Population as Population]
         PhysicalFilter [(ko3iko.Population > 0)]
-          PhysicalSchemaScan [#A.entities() as ko3iko] [pushdown: (ko3iko.Population > 0)]
+          PhysicalSchemaScan [#A.entities() as ko3iko] [candidates: (ko3iko.Population > 0)]
   Query
     PhysicalMultiStatement
       PhysicalProject [b.Name as b.Name, b.Population as b.Population, a.City as a.City]
@@ -42,6 +42,8 @@ PhysicalCte
           PhysicalWindow [Sum(idx:0; partition: a.City; order: b.Name; args: b.Population; frame: rows between unbounded preceding and current row)]
             PhysicalMaterialize
               PhysicalCteRef [ba as ba]
+    Source [ko3iko:1] ko3iko | offered: (ko3iko.Population > 0) | accepted: none
+    Source [ko3iko:1] ko3iko    Core filter: (ko3iko.Population > 0)
 */
 
 // === Execution Plan ===

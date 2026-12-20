@@ -29,7 +29,9 @@ PhysicalMultiStatement
   Project [vo04qt.SeededTotal(vo04qt.Amount) as SeededTotal(Amount)]
     CteRef [vo04qtScore as vo04qtScore]) as Total]
     PhysicalFilter [(ko3iko.Position = 1)]
-      PhysicalSchemaScan [#schema.first() as ko3iko]
+      PhysicalSchemaScan [#schema.first() as ko3iko] [candidates: (ko3iko.Position = 1)]
+    Source [ko3iko:2] ko3iko | offered: (ko3iko.Position = 1) | accepted: none
+    Source [ko3iko:2] ko3iko    Core filter: (ko3iko.Position = 1)
 */
 
 // === Execution Plan ===

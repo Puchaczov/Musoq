@@ -102,6 +102,7 @@ public sealed class SourcePlanningRowSource(
             nameof(SourcePlanningEntity.Name) => static entity => entity.Name,
             nameof(SourcePlanningEntity.Category) => static entity => entity.Category,
             nameof(SourcePlanningEntity.Score) => static entity => entity.Score,
+            nameof(SourcePlanningEntity.Opt) => static entity => entity.Opt,
             nameof(SourcePlanningEntity.CreatedAt) => static entity => entity.CreatedAt,
             nameof(SourcePlanningEntity.JoinKey) => static entity => entity.JoinKey,
             nameof(SourcePlanningEntity.ExpensivePayload) => static entity => entity.ExpensivePayload,

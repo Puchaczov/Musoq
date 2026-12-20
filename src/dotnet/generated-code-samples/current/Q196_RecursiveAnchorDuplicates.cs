@@ -43,6 +43,7 @@ PhysicalCte
       PhysicalSort [numbers.Id]
         PhysicalProject [numbers.Id as Id]
           PhysicalCteRef [numbers as numbers]
+    Core filter: (n.Id < 2)
 */
 
 // === Execution Plan ===

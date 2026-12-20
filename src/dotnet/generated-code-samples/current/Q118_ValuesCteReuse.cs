@@ -47,6 +47,7 @@ PhysicalCte
       PhysicalProject [leftPolicy.Name as Name, rightPolicy.Approved as Approved]
         PhysicalFilter [(rightPolicy.Approved = FALSE)]
           PhysicalCteRef [leftPolicyrightPolicy as leftPolicyrightPolicy]
+    Core filter: (rightPolicy.Approved = FALSE)
 */
 
 // === Execution Plan ===

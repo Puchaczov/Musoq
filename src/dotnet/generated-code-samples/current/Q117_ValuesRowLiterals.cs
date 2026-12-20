@@ -22,6 +22,7 @@ PhysicalMultiStatement
   PhysicalProject [packages.Name as Name, packages.Score as Score]
     PhysicalFilter [(packages.Approved = FALSE)]
       PhysicalValuesScan [2 rows as packages]
+    Core filter: (packages.Approved = FALSE)
 */
 
 // === Execution Plan ===

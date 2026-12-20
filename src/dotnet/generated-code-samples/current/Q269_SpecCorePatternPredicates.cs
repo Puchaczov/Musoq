@@ -16,7 +16,9 @@ MultiStatement
 PhysicalMultiStatement
   PhysicalProject [ko3iko.Name as Name, ko3iko.Name LIKE 'A%' as IsLike, NOT ko3iko.Name LIKE 'Z%' as IsNotLike, ko3iko.Name RLIKE '^[A-Z]' as IsRlike, NOT ko3iko.Name RLIKE '^$' as IsNotRlike]
     PhysicalFilter [((ko3iko.Name LIKE '%a%' OR ko3iko.City LIKE '%a%') AND (NOT ko3iko.Name LIKE '%z%' AND NOT ko3iko.City LIKE '%z%'))]
-      PhysicalSchemaScan [#A.entities() as ko3iko] [pushdown: (ko3iko.Name LIKE '%a%' OR ko3iko.City LIKE '%a%'), NOT ko3iko.Name LIKE '%z%', NOT ko3iko.City LIKE '%z%']
+      PhysicalSchemaScan [#A.entities() as ko3iko] [candidates: (ko3iko.Name LIKE '%a%' OR ko3iko.City LIKE '%a%'), NOT ko3iko.Name LIKE '%z%', NOT ko3iko.City LIKE '%z%']
+    Source [ko3iko:1] ko3iko | offered: none | accepted: none
+    Source [ko3iko:1] ko3iko    Core filter: ((ko3iko.Name LIKE '%a%' OR ko3iko.City LIKE '%a%') AND (NOT ko3iko.Name LIKE '%z%' AND NOT ko3iko.City LIKE '%z%'))
 */
 
 // === Execution Plan ===

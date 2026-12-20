@@ -28,7 +28,7 @@ PhysicalCte
     PhysicalMultiStatement
       PhysicalProject [ko3iko.Name as Name]
         PhysicalFilter [(ko3iko.Population > 0)]
-          PhysicalSchemaScan [#A.entities() as ko3iko] [pushdown: (ko3iko.Population > 0)]
+          PhysicalSchemaScan [#A.entities() as ko3iko] [candidates: (ko3iko.Population > 0)]
   Query
     PhysicalMultiStatement
       PhysicalProject [c.Name as c.Name, a.Country as a.Country]
@@ -37,6 +37,8 @@ PhysicalCte
           PhysicalSchemaScan [#A.entities() as a]
       PhysicalProject [c.Name as Name, a.Country as Country]
         PhysicalCteRef [ca as ca]
+    Source [ko3iko:1] ko3iko | offered: (ko3iko.Population > 0) | accepted: none
+    Source [ko3iko:1] ko3iko    Core filter: (ko3iko.Population > 0)
 */
 
 // === Execution Plan ===

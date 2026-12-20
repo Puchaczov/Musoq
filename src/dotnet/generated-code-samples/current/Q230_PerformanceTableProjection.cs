@@ -18,7 +18,9 @@ MultiStatement
 PhysicalMultiStatement
   PhysicalProject [ko3iko.Name as Name, ko3iko.City as City, ko3iko.Population as Population]
     PhysicalFilter [(ko3iko.Population > 0)]
-      PhysicalSchemaScan [#A.entities() as ko3iko] [pushdown: (ko3iko.Population > 0)]
+      PhysicalSchemaScan [#A.entities() as ko3iko] [candidates: (ko3iko.Population > 0)]
+    Source [ko3iko:1] ko3iko | offered: (ko3iko.Population > 0) | accepted: none
+    Source [ko3iko:1] ko3iko    Core filter: (ko3iko.Population > 0)
 */
 
 // === Execution Plan ===

@@ -71,6 +71,9 @@ PhysicalCte
           PhysicalCteRef [down as d]
       PhysicalProject [u.Value as Up, d.Value as Down]
         PhysicalCteRef [ud as ud]
+    Core filter: (u.Value < 3)
+    Core filter: (d.Value > 3)
+    Core join guard: ((u.Value + d.Value) = 6)
 */
 
 // === Execution Plan ===

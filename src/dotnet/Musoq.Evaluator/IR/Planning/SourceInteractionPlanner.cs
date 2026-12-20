@@ -108,7 +108,7 @@ internal static partial class SourceInteractionPlanner
         if (predicatePlan.PushedPredicates.Length > 0)
         {
             return new SourceInteractionPredicate(
-                SourcePredicateContract.PushedSourcePredicate,
+                SourcePredicateContract.SourcePredicateCandidate,
                 predicatePlan.PushedWhereNode,
                 predicatePlan.Confidence,
                 predicatePlan.Reason

@@ -23,6 +23,7 @@ PhysicalMultiStatement
       PhysicalSchemaScan [#B.entities() as b]
   PhysicalProject [a.Id as Id, b.Id as Id]
     PhysicalCteRef [ab as ab]
+    Core join guard: ((a.Id < b.Id) AND (NextValue() = 1))
 */
 
 // === Execution Plan ===

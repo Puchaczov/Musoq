@@ -19,7 +19,9 @@ MultiStatement
 PhysicalMultiStatement
   PhysicalProject [ko3iko.Name as Name, $label as Label, HeavyComputation(ko3iko.Value) as Heavy]
     PhysicalFilter [(ko3iko.Value > $threshold)]
-      PhysicalSchemaScan [#test.entities() as ko3iko] [pushdown: (ko3iko.Value > $threshold)]
+      PhysicalSchemaScan [#test.entities() as ko3iko] [candidates: (ko3iko.Value > $threshold)]
+    Source [ko3iko:1] ko3iko | offered: none | accepted: none
+    Source [ko3iko:1] ko3iko    Core filter: (ko3iko.Value > $threshold)
 */
 
 // === Execution Plan ===

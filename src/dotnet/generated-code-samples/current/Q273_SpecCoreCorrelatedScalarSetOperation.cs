@@ -40,7 +40,7 @@ PhysicalCte
       PhysicalMultiStatement
         PhysicalProject [b.Country as _sq_1_corr_0, b.City as _sm_1_value]
           PhysicalFilter [((b.City = 'KRAKOW') OR (b.City = 'PARIS'))]
-            PhysicalSchemaScan [#B.entities() as b]
+            PhysicalSchemaScan [#B.entities() as b] [candidates: ((b.City = 'KRAKOW') OR (b.City = 'PARIS'))]
       PhysicalMultiStatement
         PhysicalProject [c.Country as _sq_1_corr_0, c.City as _sm_1_value]
           PhysicalSchemaScan [#C.entities() as c]
@@ -59,6 +59,8 @@ PhysicalCte
           PhysicalCteRef [_sq_1 as _sq_1]
       PhysicalProject [a.City as City, __CorrelatedScalarSubqueryResult(_sq_1._sq_1_value) as MatchCity]
         PhysicalCteRef [a_sq_1 as a_sq_1]
+    Source [b:2] b | offered: ((b.City = 'KRAKOW') OR (b.City = 'PARIS')) | accepted: none
+    Source [b:2] b    Core filter: ((b.City = 'KRAKOW') OR (b.City = 'PARIS'))
 */
 
 // === Execution Plan ===

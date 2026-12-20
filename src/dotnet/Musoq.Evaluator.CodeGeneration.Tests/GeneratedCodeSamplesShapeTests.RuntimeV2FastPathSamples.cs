@@ -374,7 +374,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
 
         Assert.Contains("WHERE Contains(Email, 'gmail') AND StartsWith(FirstName, 'A')", sample);
         Assert.Contains(
-            "PhysicalSchemaScan [#test.entities() as ko3iko] [pushdown: Contains(ko3iko.Email, 'gmail'), StartsWith(ko3iko.FirstName, 'A')]",
+            "PhysicalSchemaScan [#test.entities() as ko3iko] [candidates: Contains(ko3iko.Email, 'gmail'), StartsWith(ko3iko.FirstName, 'A')]",
             sample
         );
         Assert.Contains("Contains(\"gmail\", StringComparison.OrdinalIgnoreCase)", sample);

@@ -16,7 +16,9 @@ MultiStatement
 PhysicalMultiStatement
   PhysicalProject [ko3iko.Label as Label, ko3iko.Metric as Metric, ko3iko.Payload as Payload]
     PhysicalFilter [(((2 = ko3iko.RuntimeKey) AND (ko3iko.RuntimeKey = 2)) AND (TRUE = ko3iko.Enabled))]
-      PhysicalSchemaScan [#runtime.events() as ko3iko] [pushdown: (2 = ko3iko.RuntimeKey), (ko3iko.RuntimeKey = 2), (TRUE = ko3iko.Enabled)]
+      PhysicalSchemaScan [#runtime.events() as ko3iko] [candidates: (2 = ko3iko.RuntimeKey), (ko3iko.RuntimeKey = 2), (TRUE = ko3iko.Enabled)]
+    Source [ko3iko:1] ko3iko | offered: (2 = ko3iko.RuntimeKey), (ko3iko.RuntimeKey = 2), (TRUE = ko3iko.Enabled) | accepted: none
+    Source [ko3iko:1] ko3iko    Core filter: (((2 = ko3iko.RuntimeKey) AND (ko3iko.RuntimeKey = 2)) AND (TRUE = ko3iko.Enabled))
 */
 
 // === Execution Plan ===

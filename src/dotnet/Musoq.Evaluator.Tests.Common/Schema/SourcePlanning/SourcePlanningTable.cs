@@ -16,6 +16,7 @@ public sealed class SourcePlanningTable : ISchemaTable
         new SchemaColumn(nameof(SourcePlanningEntity.CreatedAt), 4, typeof(DateTime)),
         new SchemaColumn(nameof(SourcePlanningEntity.JoinKey), 5, typeof(int)),
         new SchemaColumn(nameof(SourcePlanningEntity.ExpensivePayload), 6, typeof(string)),
+        new SchemaColumn(nameof(SourcePlanningEntity.Opt), 7, typeof(int?)),
     ];
 
     public SchemaTableMetadata Metadata { get; } = new(typeof(SourcePlanningEntity));

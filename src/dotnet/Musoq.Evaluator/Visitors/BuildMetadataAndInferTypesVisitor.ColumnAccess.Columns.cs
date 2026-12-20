@@ -180,14 +180,7 @@ public partial class BuildMetadataAndInferTypesVisitor
         AddAssembly(column.ColumnType.Assembly);
         node.ChangeReturnType(column.ColumnType);
 
-        var sourceQueryKey = isOuterReference
-            ? _semanticState.Subqueries.ResolveOuterSubquerySourceKey(tuple.TableName)
-            : _sourceBinding.SchemaFromKey;
-        var usedColumns = _sourceBinding
-            .UsedColumns.Where(c => c.Key.Alias == tuple.TableName && c.Key.QueryId == sourceQueryKey)
-            .Select(f => f.Value)
-            .FirstOrDefault();
-
+        var usedColumns = ResolveUsedSourceColumns(tuple.TableName, isOuterReference);
         if (usedColumns is not null && column is not ApplyOrdinalityColumn)
             if (usedColumns.All(c => c.ColumnName != column.ColumnName))
                 usedColumns.Add(column);
@@ -238,6 +231,19 @@ public partial class BuildMetadataAndInferTypesVisitor
                 );
         _resultShapeBindingService.BindStar(node, columns);
         PushSemanticNode(node);
+    }
+
+    private List<ISchemaColumn>? ResolveUsedSourceColumns(string alias, bool isOuterReference)
+    {
+        if (!isOuterReference && _sourceBinding.AliasToSchemaFromNodeMap.TryGetValue(alias, out var source))
+            return _sourceBinding.UsedColumns.GetValueOrDefault(source);
+
+        var queryKey = isOuterReference
+            ? _semanticState.Subqueries.ResolveOuterSubquerySourceKey(alias)
+            : _sourceBinding.SchemaFromKey;
+        return _sourceBinding
+            .UsedColumns.FirstOrDefault(entry => entry.Key.Alias == alias && entry.Key.QueryId == queryKey)
+            .Value;
     }
 
     private static string ResolveSingleTableStarIdentifier(

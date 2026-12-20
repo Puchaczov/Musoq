@@ -23,10 +23,12 @@ PhysicalMultiStatement
     PhysicalHaving [ko3iko.City LIKE 'Ł%']
       PhysicalSingleKeyAggregate [key: City (String)] [aggs: Count(Name) filter (where Name like 'Ż%')]
         PhysicalFilter [(ko3iko.Name LIKE '%ó%' OR ko3iko.City LIKE 'Ł%')]
-          PhysicalSchemaScan [#A.entities() as ko3iko] [pushdown: (ko3iko.Name LIKE '%ó%' OR ko3iko.City LIKE 'Ł%')]
+          PhysicalSchemaScan [#A.entities() as ko3iko] [candidates: (ko3iko.Name LIKE '%ó%' OR ko3iko.City LIKE 'Ł%')]
   PhysicalSort [ko3iko.City]
     PhysicalProject [ko3iko.City as City, ko3iko.City LIKE 'Ł%' as IsPolish, ko3iko.Count(ko3iko.Name) filter (where ko3iko.Name like 'Ż%') as MatchingNames]
       PhysicalCteRef [ko3ikoScore as ko3ikoScore]
+    Source [ko3iko:1] ko3iko | offered: none | accepted: none
+    Source [ko3iko:1] ko3iko    Core filter: (ko3iko.Name LIKE '%ó%' OR ko3iko.City LIKE 'Ł%')
 */
 
 // === Execution Plan ===

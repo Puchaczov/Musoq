@@ -29,7 +29,7 @@ PhysicalCte
     PhysicalMultiStatement
       PhysicalProject [ko3iko.Name as Name, ko3iko.City as City]
         PhysicalFilter [(ko3iko.Population > 0)]
-          PhysicalSchemaScan [#A.entities() as ko3iko] [pushdown: (ko3iko.Population > 0)]
+          PhysicalSchemaScan [#A.entities() as ko3iko] [candidates: (ko3iko.Population > 0)]
   Definition [cte2]
     PhysicalMultiStatement
       PhysicalProject [cte1.Name as Name, cte1.City as City]
@@ -39,6 +39,9 @@ PhysicalCte
     PhysicalMultiStatement
       PhysicalProject [cte2.Name as Name, cte2.City as City]
         PhysicalCteRef [cte2 as cte2]
+    Source [ko3iko:1] ko3iko | offered: (ko3iko.Population > 0) | accepted: none
+    Source [ko3iko:1] ko3iko    Core filter: (ko3iko.Population > 0)
+    Core filter: cte1.City IS NOT NULL
 */
 
 // === Execution Plan ===

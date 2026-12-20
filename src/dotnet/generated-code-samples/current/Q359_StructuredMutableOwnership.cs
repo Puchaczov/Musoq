@@ -25,6 +25,7 @@ PhysicalMultiStatement
       PhysicalSchemaScan [#inputs.mutable(array { (Value: 1) }) as right]
   PhysicalProject [left.Value as Value, right.Value as Value]
     PhysicalCteRef [leftright as leftright]
+    Core join guard: TRUE
 */
 
 // === Execution Plan ===

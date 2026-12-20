@@ -16,7 +16,9 @@ MultiStatement
 PhysicalMultiStatement
   PhysicalProject [ko3iko.Branch.Measurement as branch.Measurement, ko3iko.Branch.Raw as branch.Raw]
     PhysicalFilter [ko3iko.Branch IS NOT NULL]
-      PhysicalSchemaScan [#runtime.events() as ko3iko] [pushdown: ko3iko.Branch IS NOT NULL]
+      PhysicalSchemaScan [#runtime.events() as ko3iko] [candidates: ko3iko.Branch IS NOT NULL]
+    Source [ko3iko:1] ko3iko | offered: ko3iko.Branch IS NOT NULL | accepted: none
+    Source [ko3iko:1] ko3iko    Core filter: ko3iko.Branch IS NOT NULL
 */
 
 // === Execution Plan ===

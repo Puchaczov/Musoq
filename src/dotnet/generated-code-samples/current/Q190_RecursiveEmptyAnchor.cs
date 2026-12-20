@@ -45,6 +45,8 @@ PhysicalCte
       PhysicalSort [counter.Value]
         PhysicalProject [counter.Value as Value]
           PhysicalCteRef [counter as counter]
+    Core filter: (seed.Value < 0)
+    Core filter: (c.Value < 4)
 */
 
 // === Execution Plan ===

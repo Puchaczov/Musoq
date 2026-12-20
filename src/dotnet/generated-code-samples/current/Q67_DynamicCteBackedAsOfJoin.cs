@@ -35,6 +35,7 @@ PhysicalCte
           PhysicalCteRef [rightCte as r]
       PhysicalProject [l.Name as LeftName, r.Name as RightName]
         PhysicalCteRef [lr as lr]
+    Core join guard: ((l.Team = r.Team) AND (l.Score >= r.Score))
 */
 
 // === Execution Plan ===

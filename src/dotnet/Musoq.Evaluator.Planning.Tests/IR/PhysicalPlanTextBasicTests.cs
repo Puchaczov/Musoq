@@ -38,7 +38,7 @@ public sealed class PhysicalPlanTextBasicTests : BasicEntityTestBase
                 "PhysicalMultiStatement",
                 "  PhysicalProject [e.Name as Name]",
                 "    PhysicalFilter [((e.Population > 100) AND e.NullableValue IS NOT NULL)]",
-                "      PhysicalSchemaScan [#A.Entities() as e] [pushdown: (e.Population > 100), e.NullableValue IS NOT NULL]"
+                "      PhysicalSchemaScan [#A.Entities() as e] [candidates: (e.Population > 100), e.NullableValue IS NOT NULL]"
             ),
             planText
         );

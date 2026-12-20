@@ -59,6 +59,7 @@ PhysicalCte
     PhysicalMultiStatement
       PhysicalProject [deep.Id as Id, deep.Depth as Depth]
         PhysicalCteRef [deep as deep]
+    Core filter: (reachable.Depth > 0)
 */
 
 // === Execution Plan ===

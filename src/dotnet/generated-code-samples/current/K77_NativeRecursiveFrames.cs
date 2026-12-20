@@ -52,6 +52,7 @@ PhysicalCte
           PhysicalWindow [Sum(idx:0; order: counter.Value; args: counter.Value; frame: rows between 2 preceding and current row), Avg(idx:1; args: counter.Value), Count(idx:2; partition: (counter.Value % 3); args: counter.Value)]
             PhysicalMaterialize
               PhysicalCteRef [counter as counter]
+    Core filter: (c.Value < 39)
 */
 
 // === Execution Plan ===

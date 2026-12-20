@@ -49,6 +49,7 @@ PhysicalCte
           PhysicalValuesScan [3 rows as l]
       PhysicalProject [w.Id as Id, l.Name as Name]
         PhysicalCteRef [wl as wl]
+    Core filter: (w.Id < 3)
 */
 
 // === Execution Plan ===

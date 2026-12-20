@@ -17,6 +17,7 @@ PhysicalMultiStatement
   PhysicalProject [ko3iko.Name as Name]
     PhysicalFilter [(ko3iko.Time >= ToDateTime('2024-01-01'))]
       PhysicalSchemaScan [#A.entities() as ko3iko]
+    Source [ko3iko:1] ko3iko    Core filter: (ko3iko.Time >= ToDateTime('2024-01-01'))
 */
 
 // === Execution Plan ===

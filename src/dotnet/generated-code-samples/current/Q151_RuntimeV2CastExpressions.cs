@@ -24,6 +24,7 @@ PhysicalMultiStatement
     PhysicalProject [(ko3iko.Quantity + 1)::Int64 as QuantityNext, ko3iko.Population::Int32::String as PopulationText, ko3iko.CreatedAt::DateTimeOffset as CreatedOffset]
       PhysicalFilter [(ko3iko.Population::Int32 > 1000)]
         PhysicalSchemaScan [#features.items() as ko3iko]
+    Source [ko3iko:1] ko3iko    Core filter: (ko3iko.Population::Int32 > 1000)
 */
 
 // === Execution Plan ===

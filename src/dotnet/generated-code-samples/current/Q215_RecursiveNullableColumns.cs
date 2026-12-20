@@ -45,6 +45,8 @@ PhysicalCte
       PhysicalSort [states.Id]
         PhysicalProject [states.Id as Id, states.ParentId as ParentId, states.Depth as Depth]
           PhysicalCteRef [states as states]
+    Core filter: (seed.Id = 1)
+    Core filter: (s.Depth < 2)
 */
 
 // === Execution Plan ===

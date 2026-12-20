@@ -20,11 +20,13 @@ MultiStatement
 PhysicalMultiStatement
   PhysicalProject [i.Name as i.Name, n.Value as n.Value]
     PhysicalNestedLoopApply [Cross] [guards: PreApplyRight: (i.Name = 'left')]
-      PhysicalSchemaScan [#apply.items() as i] [pushdown: (i.Name = 'left')]
+      PhysicalSchemaScan [#apply.items() as i] [candidates: (i.Name = 'left')]
       PhysicalPropertySource [i.Numbers as n] [apply: Cross] [type: Int32[]]
   PhysicalProject [n.Value as Value]
     PhysicalFilter [(i.Name = 'left')]
       PhysicalCteRef [in as in]
+    Source [i:1] i | offered: (i.Name = 'left') | accepted: none
+    Core filter: (i.Name = 'left')
 */
 
 // === Execution Plan ===

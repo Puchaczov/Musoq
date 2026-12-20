@@ -28,6 +28,7 @@ PhysicalMultiStatement
   PhysicalProject [ko3iko.Value as Value, ExpensiveCompute(ko3iko.Value) as ExpensiveCompute(Value), (ko3iko.Value + ExpensiveCompute(ko3iko.Value)) as Value + ExpensiveCompute(Value), (ko3iko.Value * ExpensiveCompute(ko3iko.Value)) as Value * ExpensiveCompute(Value), ko3iko.Name as Name, StringTransform(ko3iko.Name) as StringTransform(Name), ((ko3iko.Name + '_') + StringTransform(ko3iko.Name)) as Name + _ + StringTransform(Name)]
     PhysicalFilter [(((ko3iko.Value > 100) AND (ExpensiveCompute(ko3iko.Value) > 50)) AND ko3iko.Name IS NOT NULL)]
       PhysicalSchemaScan [#test.entities() as ko3iko]
+    Source [ko3iko:1] ko3iko    Core filter: (((ko3iko.Value > 100) AND (ExpensiveCompute(ko3iko.Value) > 50)) AND ko3iko.Name IS NOT NULL)
 */
 
 // === Execution Plan ===

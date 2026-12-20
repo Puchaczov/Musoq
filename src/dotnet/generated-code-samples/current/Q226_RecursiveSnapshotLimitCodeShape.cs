@@ -53,6 +53,7 @@ PhysicalCte
       PhysicalSort [reachable.Id]
         PhysicalProject [reachable.Id as Id, reachable.Depth as Depth]
           PhysicalCteRef [reachable as reachable]
+    Core filter: (e.SourceId IS NULL OR (e.SourceId = r.Id))
 */
 
 // === Execution Plan ===

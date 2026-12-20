@@ -21,7 +21,7 @@ PhysicalMultiStatement
   PhysicalSort [r.Id]
     PhysicalProject [r.Id as Id]
       PhysicalFilter [(r.Name LIKE '%em-_' AND r.Name RLIKE 'item-[02]$')]
-        PhysicalSchemaScan [#bench.rows() as r] [pushdown: r.Name LIKE '%em-_', r.Name RLIKE 'item-[02]$']
+        PhysicalSchemaScan [#bench.rows() as r] [candidates: r.Name LIKE '%em-_', r.Name RLIKE 'item-[02]$']
 */
 
 // === Execution Plan ===

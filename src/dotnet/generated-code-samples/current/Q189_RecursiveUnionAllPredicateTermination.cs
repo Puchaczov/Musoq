@@ -43,6 +43,7 @@ PhysicalCte
       PhysicalSort [powers.Depth]
         PhysicalProject [powers.Value as Value, powers.Depth as Depth]
           PhysicalCteRef [powers as powers]
+    Core filter: (p.Depth < 3)
 */
 
 // === Execution Plan ===

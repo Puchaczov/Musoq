@@ -81,6 +81,7 @@ PhysicalCte
         PhysicalHashJoin [LeftSemi] [build: e.Id] [probe: j.Id]
           PhysicalCteRef [joined as j]
           PhysicalCteRef [eligible as e]
+    Core filter: (raw.Population > 0)
 */
 
 // === Execution Plan ===

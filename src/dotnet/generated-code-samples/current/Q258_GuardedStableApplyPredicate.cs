@@ -20,11 +20,13 @@ MultiStatement
 PhysicalMultiStatement
   PhysicalProject [a.Value as a.Value, b.Value as b.Value]
     PhysicalNestedLoopApply [Cross] [guards: PreApplyRight: (a.Value > 0)]
-      PhysicalSchemaScan [#licm.outers() as a] [pushdown: (a.Value > 0)]
+      PhysicalSchemaScan [#licm.outers() as a] [candidates: (a.Value > 0)]
       PhysicalPropertySource [a.Middles as b] [apply: Cross] [type: LoopInvariantSampleMiddle[]]
   PhysicalProject [a.Value as Value, b.Value as Value]
     PhysicalFilter [((a.Value > 0) AND (b.Value > 0))]
       PhysicalCteRef [ab as ab]
+    Source [a:1] a | offered: (a.Value > 0) | accepted: none
+    Core filter: ((a.Value > 0) AND (b.Value > 0))
 */
 
 // === Execution Plan ===

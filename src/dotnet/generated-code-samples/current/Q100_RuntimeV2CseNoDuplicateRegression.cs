@@ -19,6 +19,7 @@ PhysicalMultiStatement
   PhysicalProject [(ko3iko.Value * 2) as Value * 2, ko3iko.Name as Name]
     PhysicalFilter [(ExpensiveMethod(ko3iko.Value) > 100)]
       PhysicalSchemaScan [#test.entities() as ko3iko]
+    Source [ko3iko:1] ko3iko    Core filter: (ExpensiveMethod(ko3iko.Value) > 100)
 */
 
 // === Execution Plan ===

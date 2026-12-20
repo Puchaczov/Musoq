@@ -57,6 +57,8 @@ PhysicalCte
             PhysicalMaterialize
               PhysicalFilter [(walk.Id = 3)]
                 PhysicalCteRef [walk as walk]
+    Core filter: (w.Id < 3)
+    Core filter: (walk.Id = 3)
 */
 
 // === Execution Plan ===

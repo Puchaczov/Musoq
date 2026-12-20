@@ -61,6 +61,7 @@ PhysicalCte
         PhysicalWindow [Avg(idx:0; args: totals.Total)]
           PhysicalMaterialize
             PhysicalCteRef [totals as totals]
+    Source [vo04qt:2] vo04qt    Core filter: ((vo04qt.Position % 2) = 0)
 */
 
 // === Execution Plan ===

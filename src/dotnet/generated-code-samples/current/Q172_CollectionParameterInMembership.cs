@@ -22,7 +22,9 @@ PhysicalMultiStatement
   PhysicalSort [ko3iko.Name]
     PhysicalProject [ko3iko.Name as Name, ko3iko.Id as Id]
       PhysicalFilter [ko3iko.Id IN $ids]
-        PhysicalSchemaScan [#A.entities() as ko3iko] [pushdown: ko3iko.Id IN $ids]
+        PhysicalSchemaScan [#A.entities() as ko3iko] [candidates: ko3iko.Id IN $ids]
+    Source [ko3iko:1] ko3iko | offered: none | accepted: none
+    Source [ko3iko:1] ko3iko    Core filter: ko3iko.Id IN $ids
 */
 
 // === Execution Plan ===

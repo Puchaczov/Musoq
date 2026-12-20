@@ -67,7 +67,7 @@ public static partial class InstanceCreator
             logicalPlan,
             physicalPlan,
             LogicalPlanPrinter.Print(logicalPlan),
-            PhysicalPlanPrinter.Print(physicalPlan),
+            SourcePredicateInspection.PrintPhysical(physicalPlan, items.PlanningResult),
             InspectGeneratedCSharpCode(renderedArtifact, items.CancellationToken)
         )
         {
@@ -77,7 +77,10 @@ public static partial class InstanceCreator
             InitialLogicalPlanText = LogicalPlanPrinter.Print(initialLogicalPlan),
             OptimizedLogicalPlanText = LogicalPlanPrinter.Print(optimizedLogicalPlan),
             InitialPhysicalPlanText = PhysicalPlanPrinter.Print(initialPhysicalPlan),
-            OptimizedPhysicalPlanText = PhysicalPlanPrinter.Print(optimizedPhysicalPlan),
+            OptimizedPhysicalPlanText = SourcePredicateInspection.PrintPhysical(
+                optimizedPhysicalPlan,
+                items.PlanningResult
+            ),
             InitialExecutionPlanText = initialExecutionPlanText,
             OptimizedExecutionPlanText = optimizedExecutionPlanText,
             OptimizerTraceText = items.OptimizerTraceText ?? "OptimizerTrace [not produced]",

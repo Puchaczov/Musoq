@@ -19,7 +19,9 @@ PhysicalMultiStatement
     PhysicalWindow [Sum(idx:0; order: ko3iko.Name; args: ko3iko.Population; frame: rows between 1 preceding and current row)]
       PhysicalMaterialize
         PhysicalFilter [(ko3iko.Population > 100)]
-          PhysicalSchemaScan [#A.entities() as ko3iko] [pushdown: (ko3iko.Population > 100)]
+          PhysicalSchemaScan [#A.entities() as ko3iko] [candidates: (ko3iko.Population > 100)]
+    Source [ko3iko:1] ko3iko | offered: (ko3iko.Population > 100) | accepted: none
+    Source [ko3iko:1] ko3iko    Core filter: (ko3iko.Population > 100)
 */
 
 // === Execution Plan ===

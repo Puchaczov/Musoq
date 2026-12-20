@@ -21,7 +21,7 @@ PhysicalMultiStatement
   PhysicalSort [r.Id]
     PhysicalProject [r.Id as Id]
       PhysicalFilter [(r.Id >= $minimum)]
-        PhysicalSchemaScan [#bench.rows() as r] [pushdown: (r.Id >= $minimum)]
+        PhysicalSchemaScan [#bench.rows() as r] [candidates: (r.Id >= $minimum)]
 */
 
 // === Execution Plan ===

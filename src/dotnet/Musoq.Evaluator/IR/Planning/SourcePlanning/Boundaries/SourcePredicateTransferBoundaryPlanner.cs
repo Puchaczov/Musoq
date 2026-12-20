@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Musoq.Evaluator.IR.Expressions;
 using Musoq.Evaluator.IR.Logical;
 using Musoq.Evaluator.IR.Logical.Nodes;
 
@@ -7,7 +8,8 @@ namespace Musoq.Evaluator.IR.Planning;
 internal sealed record SourcePredicateTransferBoundary(
     PredicatePlacementOrigin Origin,
     PredicateMovementSide Side,
-    JoinKind JoinKind
+    JoinKind JoinKind,
+    IrExpression? DirectRightOn = null
 );
 
 internal static class SourcePredicateTransferBoundaryPlanner
@@ -29,7 +31,14 @@ internal static class SourcePredicateTransferBoundaryPlanner
             if (join.Kind is JoinKind.RightOuter or JoinKind.FullOuter)
                 Mark(join.Left, new(PredicatePlacementOrigin.Where, PredicateMovementSide.Left, join.Kind), result);
             if (join.Kind is JoinKind.LeftOuter or JoinKind.FullOuter or JoinKind.AsofLeft)
-                Mark(join.Right, new(PredicatePlacementOrigin.Where, PredicateMovementSide.Right, join.Kind), result);
+            {
+                var on = join.Kind == JoinKind.LeftOuter && join.Right is SchemaScanNode ? join.OnPredicate : null;
+                Mark(
+                    join.Right,
+                    new(PredicatePlacementOrigin.Where, PredicateMovementSide.Right, join.Kind, on),
+                    result
+                );
+            }
         }
         foreach (var child in node.Children)
             Visit(child, result);

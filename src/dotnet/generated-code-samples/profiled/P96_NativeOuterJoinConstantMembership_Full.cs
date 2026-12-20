@@ -27,6 +27,7 @@ PhysicalMultiStatement
     PhysicalProject [a.Id as Id]
       PhysicalFilter [b.Label IN ('match', NULL)]
         PhysicalCteRef [ab as ab]
+    Core filter: b.Label IN ('match', NULL)
 */
 
 // === Execution Plan ===

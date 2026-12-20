@@ -23,9 +23,11 @@ PhysicalMultiStatement
   PhysicalProject [ko3iko.City as ko3iko.City, AggRef(ko3iko.Count(*)) as ko3iko.Count(*)]
     PhysicalSingleKeyAggregate [key: c (String)] [aggs: Count(*)]
       PhysicalFilter [(ko3iko.City <> '')]
-        PhysicalSchemaScan [#features.items() as ko3iko] [pushdown: (ko3iko.City <> '')]
+        PhysicalSchemaScan [#features.items() as ko3iko] [candidates: (ko3iko.City <> '')]
   PhysicalProject [ko3iko.City as c, ko3iko.Count(*) as Cnt]
     PhysicalCteRef [ko3ikoScore as ko3ikoScore]
+    Source [ko3iko:1] ko3iko | offered: (ko3iko.City <> '') | accepted: none
+    Source [ko3iko:1] ko3iko    Core filter: (ko3iko.City <> '')
 */
 
 // === Execution Plan ===

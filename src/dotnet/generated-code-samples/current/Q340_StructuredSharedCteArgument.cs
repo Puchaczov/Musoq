@@ -43,6 +43,7 @@ PhysicalCte
           PhysicalSchemaScan [#inputs.match('TODO', CTE(patterns)) as rightMatch]
       PhysicalProject [leftMatch.PatternId as PatternId, rightMatch.PatternId as PatternId]
         PhysicalCteRef [leftMatchrightMatch as leftMatchrightMatch]
+    Core join guard: TRUE
 */
 
 // === Execution Plan ===

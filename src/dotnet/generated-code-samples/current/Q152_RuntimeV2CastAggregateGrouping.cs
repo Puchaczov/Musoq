@@ -29,6 +29,7 @@ PhysicalMultiStatement
           PhysicalSchemaScan [#features.items() as ko3iko]
   PhysicalProject [ko3iko.City as City, ko3iko.Sum(ko3iko.Amount::Decimal) as TotalAmount]
     PhysicalCteRef [ko3ikoScore as ko3ikoScore]
+    Source [ko3iko:1] ko3iko    Core filter: (ko3iko.Population::Int32 > 0)
 */
 
 // === Execution Plan ===

@@ -43,6 +43,7 @@ PhysicalCte
       PhysicalSort [labels.Depth]
         PhysicalProject [labels.Value as Value, labels.Depth as Depth, labels.Label as Label]
           PhysicalCteRef [labels as labels]
+    Core filter: (l.Depth < 2)
 */
 
 // === Execution Plan ===

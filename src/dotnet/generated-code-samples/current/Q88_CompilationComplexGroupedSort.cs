@@ -23,10 +23,12 @@ PhysicalMultiStatement
     PhysicalHaving [(AggRef(ko3iko.Count(ko3iko.City)) > 0)]
       PhysicalValueTupleAggregate [keys: City, Country, Population] [aggs: Count(City)]
         PhysicalFilter [(ko3iko.Population > 500000)]
-          PhysicalSchemaScan [#A.Entities() as ko3iko] [pushdown: (ko3iko.Population > 500000)]
+          PhysicalSchemaScan [#A.Entities() as ko3iko] [candidates: (ko3iko.Population > 500000)]
   PhysicalSort [ko3iko.Population DESC]
     PhysicalProject [ko3iko.City as City, ko3iko.Country as Country, ko3iko.Population as Population, (((ko3iko.City + ' (') + ko3iko.Country) + ')') as CityCountry]
       PhysicalCteRef [ko3ikoScore as ko3ikoScore]
+    Source [ko3iko:1] ko3iko | offered: (ko3iko.Population > 500000) | accepted: none
+    Source [ko3iko:1] ko3iko    Core filter: (ko3iko.Population > 500000)
 */
 
 // === Execution Plan ===

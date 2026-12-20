@@ -43,6 +43,7 @@ PhysicalCte
       PhysicalSort [totals.Depth]
         PhysicalProject [totals.Total as Total, totals.Depth as Depth]
           PhysicalCteRef [totals as totals]
+    Core filter: (t.Depth < 2)
 */
 
 // === Execution Plan ===

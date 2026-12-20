@@ -45,6 +45,8 @@ PhysicalCte
         PhysicalProject [walk.Id as Id, walk.Depth as Depth]
           PhysicalFilter [(walk.Depth > 0)]
             PhysicalCteRef [walk as walk]
+    Core filter: (w.Depth < 3)
+    Core filter: (walk.Depth > 0)
 */
 
 // === Execution Plan ===

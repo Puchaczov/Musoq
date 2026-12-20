@@ -35,6 +35,7 @@ PhysicalMultiStatement
   PhysicalSort [ko3iko.City]
     PhysicalProject [ko3iko.City as c, ko3iko.Population::Int32 as pop, ko3iko.Count(*) as cnt, ko3iko.Sum(ko3iko.Amount::Decimal) as total]
       PhysicalCteRef [ko3ikoScore as ko3ikoScore]
+    Source [ko3iko:1] ko3iko    Core filter: (ko3iko.Population::Int32 > 0)
 */
 
 // === Execution Plan ===

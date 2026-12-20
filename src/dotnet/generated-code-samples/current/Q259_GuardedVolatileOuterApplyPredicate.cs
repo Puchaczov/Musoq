@@ -25,6 +25,7 @@ PhysicalMultiStatement
   PhysicalProject [a.VolatileValue as VolatileValue, b.Value as Value]
     PhysicalFilter [(a.VolatileValue > 0)]
       PhysicalCteRef [ab as ab]
+    Core filter: (a.VolatileValue > 0)
 */
 
 // === Execution Plan ===

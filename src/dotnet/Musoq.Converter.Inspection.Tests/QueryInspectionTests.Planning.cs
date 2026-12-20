@@ -173,7 +173,7 @@ public partial class QueryInspectionTests
 
         Assert.Contains("interaction shape: KnownClr", result.PlanningText);
         Assert.Contains("interaction columns: ProjectedColumns [Name, Line]", result.PlanningText);
-        Assert.Contains("interaction predicate: PushedSourcePredicate", result.PlanningText);
+        Assert.Contains("interaction predicate: SourcePredicateCandidate", result.PlanningText);
         Assert.Contains("interaction arguments: ConstantArguments", result.PlanningText);
     }
 

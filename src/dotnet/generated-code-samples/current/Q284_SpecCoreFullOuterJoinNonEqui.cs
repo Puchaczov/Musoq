@@ -23,6 +23,7 @@ PhysicalMultiStatement
       PhysicalSchemaScan [#B.entities() as b]
   PhysicalProject [a.Name as Name, b.Name as Name]
     PhysicalCteRef [ab as ab]
+    Core join guard: TRUE
 */
 
 // === Execution Plan ===

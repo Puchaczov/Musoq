@@ -31,6 +31,7 @@ PhysicalMultiStatement
   PhysicalSort [a.Position, b.Position]
     PhysicalProject [a.Position as FirstPosition, b.Position as SecondPosition]
       PhysicalCteRef [ab as ab]
+    Core join guard: ((((((((((a.K1 = b.K1) AND (a.K2 = b.K2)) AND (a.K3 = b.K3)) AND (a.K4 = b.K4)) AND (a.K5 = b.K5)) AND (a.K6 = b.K6)) AND (a.K7 = b.K7)) AND (a.K8 = b.K8)) AND (a.K9 = b.K9)) AND (a.Amount > b.Amount))
 */
 
 // === Execution Plan ===

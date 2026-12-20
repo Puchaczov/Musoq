@@ -51,7 +51,7 @@ internal static partial class PlanningTextPrinter
             return;
         }
 
-        if (sourcePlanning.SourcePlanRequestsBySourceId.TryGetValue(sourceContextId, out var request))
+        if (SourcePredicateInspection.ProviderRequest(sourcePlanning, sourceContextId) is { } request)
         {
             builder.AppendLine(
                 System.Globalization.CultureInfo.InvariantCulture,
@@ -59,7 +59,12 @@ internal static partial class PlanningTextPrinter
             );
             AppendSourceCapabilityDiagnostics(builder, request, plan);
             if (sourcePlanning.SourceDescriptorsBySourceId.TryGetValue(sourceContextId, out var descriptor))
-                AppendSourceStringMatchDiagnostics(builder, request.Predicate, plan, descriptor.PredicateCapabilities);
+                AppendSourceStringMatchDiagnostics(
+                    builder,
+                    sourcePlanning.SourcePlanRequestsBySourceId[sourceContextId].Predicate,
+                    plan,
+                    descriptor.PredicateCapabilities
+                );
         }
 
         builder.AppendLine(

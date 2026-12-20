@@ -16,7 +16,7 @@ public sealed class PredicatePlacementPlanningTextTests : BasicEntityTestBase
             "select e.Name from #A.Entities() e where e.Population > 100"
         );
 
-        Assert.Contains("pushdown: (e.Population > 100)", buildItems.RequirePlanningText());
+        Assert.Contains("candidates: (e.Population > 100)", buildItems.RequirePlanningText());
         Assert.Contains(
             "placement: Where -> SourcePushdown (High) aliases: e predicate: (e.Population > 100)",
             buildItems.RequirePlanningText()

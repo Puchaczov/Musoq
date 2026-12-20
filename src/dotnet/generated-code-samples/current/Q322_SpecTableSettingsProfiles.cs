@@ -38,6 +38,8 @@ PhysicalMultiStatement
       PhysicalSchemaScan [#settings.items() as c]
   PhysicalProject [a.Token as Token, b.Token as Token, c.Token as Token]
     PhysicalCteRef [abc as abc]
+    Core join guard: TRUE
+    Core join guard: TRUE
 */
 
 // === Execution Plan ===

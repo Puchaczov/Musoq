@@ -65,6 +65,8 @@ PhysicalCte
               PhysicalCteRef [_sq_3 as _sq_3]
       PhysicalProject [a.Count(a.City) as NotMemberCount]
         PhysicalCteRef [a_sq_1_sq_2_sq_3Score as a_sq_1_sq_2_sq_3Score]
+    Core filter: _sq_1.City IS NULL
+    Core filter: (a.City IS NOT NULL OR NOT _sq_3._sq_3_key IS NOT NULL)
 */
 
 // === Execution Plan ===

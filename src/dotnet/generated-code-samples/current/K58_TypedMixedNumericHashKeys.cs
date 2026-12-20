@@ -22,6 +22,7 @@ PhysicalSort [a.Position, b.Position]
     PhysicalHashJoin [Inner] [build: b.Label] [probe: a.Label] [residual: (a.IntKey = b.LongKey)]
       PhysicalSchemaScan [#schema.first() as a]
       PhysicalSchemaScan [#schema.first() as b]
+    Core join guard: (a.IntKey = b.LongKey)
 */
 
 // === Execution Plan ===

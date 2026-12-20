@@ -18,7 +18,7 @@ PhysicalMultiStatement
   PhysicalSort [r.Id]
     PhysicalProject [r.Id as Id]
       PhysicalFilter [r.Key IN (0, 2, 2, NULL)]
-        PhysicalSchemaScan [#bench.rows() as r] [pushdown: r.Key IN (0, 2, 2, NULL)]
+        PhysicalSchemaScan [#bench.rows() as r] [candidates: r.Key IN (0, 2, 2, NULL)]
 */
 
 // === Execution Plan ===

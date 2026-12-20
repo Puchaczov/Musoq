@@ -16,7 +16,9 @@ MultiStatement
 PhysicalMultiStatement
   PhysicalProject [ko3iko.Name as Name]
     PhysicalFilter [((ko3iko.Name IN ('Alice', 'Bob', 'Cara', 'Dora', 'Eve', 'Fay', 'Gina', 'Hana', 'Ivy', 'Jill', 'Kara', 'Liam', 'Mona', 'Nora', 'Owen', 'Pia', 'Quin', 'Rita', 'Sara', 'Tara') AND NOT ko3iko.Name IN $names) AND ko3iko.Name IN ('a'))]
-      PhysicalSchemaScan [#A.entities() as ko3iko] [pushdown: ko3iko.Name IN ('Alice', 'Bob', 'Cara', 'Dora', 'Eve', 'Fay', 'Gina', 'Hana', 'Ivy', 'Jill', 'Kara', 'Liam', 'Mona', 'Nora', 'Owen', 'Pia', 'Quin', 'Rita', 'Sara', 'Tara'), NOT ko3iko.Name IN $names, ko3iko.Name IN ('a')]
+      PhysicalSchemaScan [#A.entities() as ko3iko] [candidates: ko3iko.Name IN ('Alice', 'Bob', 'Cara', 'Dora', 'Eve', 'Fay', 'Gina', 'Hana', 'Ivy', 'Jill', 'Kara', 'Liam', 'Mona', 'Nora', 'Owen', 'Pia', 'Quin', 'Rita', 'Sara', 'Tara'), NOT ko3iko.Name IN $names, ko3iko.Name IN ('a')]
+    Source [ko3iko:1] ko3iko | offered: ko3iko.Name IN ('Alice', 'Bob', 'Cara', 'Dora', 'Eve', 'Fay', 'Gina', 'Hana', 'Ivy', 'Jill', 'Kara', 'Liam', 'Mona', 'Nora', 'Owen', 'Pia', 'Quin', 'Rita', 'Sara', 'Tara') | accepted: none
+    Source [ko3iko:1] ko3iko    Core filter: ((ko3iko.Name IN ('Alice', 'Bob', 'Cara', 'Dora', 'Eve', 'Fay', 'Gina', 'Hana', 'Ivy', 'Jill', 'Kara', 'Liam', 'Mona', 'Nora', 'Owen', 'Pia', 'Quin', 'Rita', 'Sara', 'Tara') AND NOT ko3iko.Name IN $names) AND ko3iko.Name IN ('a'))
 */
 
 // === Execution Plan ===

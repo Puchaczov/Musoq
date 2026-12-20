@@ -46,7 +46,7 @@ PhysicalCte
       PhysicalProject [r.Key as r.Key, r.Amount as r.Amount]
         PhysicalHashJoin [Inner] [build: d.Key] [probe: r.Key]
           PhysicalFilter [(r.Amount >= 2)]
-            PhysicalSchemaScan [#bench.rows() as r] [pushdown: (r.Amount >= 2)]
+            PhysicalSchemaScan [#bench.rows() as r] [candidates: (r.Amount >= 2)]
           PhysicalSchemaScan [#bench.lookup() as d]
       PhysicalProject [r.Key as r.Key, AggRef(r.Sum(r.Amount)) as r.Sum(r.Amount)]
         PhysicalHaving [(AggRef(r.Sum(r.Amount)) > 0)]

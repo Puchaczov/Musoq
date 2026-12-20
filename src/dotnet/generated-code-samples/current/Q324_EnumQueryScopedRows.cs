@@ -16,7 +16,9 @@ MultiStatement
 PhysicalMultiStatement
   PhysicalProject [ko3iko.Status as Status, EnumNameNullable(ko3iko.Status) as StatusName, HasAllFlagsNullable(ko3iko.Access, 3) as CanWrite]
     PhysicalFilter [ko3iko.Status IN (10, 20)]
-      PhysicalSchemaScan [#queryrowsample.rows() as ko3iko] [pushdown: ko3iko.Status IN (10, 20)] [query-row:ReadonlyStruct;lifetime=ScanLocal;shape=B9994CBC6B098622748934DC82B5D4412ADA3DF973EC63272596E7EDF94F7B6E]
+      PhysicalSchemaScan [#queryrowsample.rows() as ko3iko] [candidates: ko3iko.Status IN (10, 20)] [query-row:ReadonlyStruct;lifetime=ScanLocal;shape=B9994CBC6B098622748934DC82B5D4412ADA3DF973EC63272596E7EDF94F7B6E]
+    Source [ko3iko:1] ko3iko | offered: ko3iko.Status IN (10, 20) | accepted: none
+    Source [ko3iko:1] ko3iko    Core filter: ko3iko.Status IN (10, 20)
 */
 
 // === Execution Plan ===

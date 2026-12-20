@@ -37,6 +37,7 @@ PhysicalCte
         PhysicalHashJoin [LeftAntiSemi] [build: _sq_1._sq_1_greater_all_key, _sq_1._sq_1_corr_0] [probe: 1, a.Country] [group maximum] [residual: ((a.Population > _sq_1._sq_1_corr_1) IS DISTINCT FROM TRUE)]
           PhysicalSchemaScan [#A.entities() as a]
           PhysicalCteRef [_sq_1 as _sq_1]
+    Core join guard: ((a.Population > _sq_1._sq_1_corr_1) IS DISTINCT FROM TRUE)
 */
 
 // === Execution Plan ===

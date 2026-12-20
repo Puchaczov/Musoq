@@ -47,6 +47,7 @@ PhysicalCte
           PhysicalCteRef [walk as walk]
       PhysicalProject [walk.Count(walk.Id) as NodeCount, walk.Max(walk.Depth) as MaxDepth]
         PhysicalCteRef [walkScore as walkScore]
+    Core filter: (w.Depth < 3)
 */
 
 // === Execution Plan ===

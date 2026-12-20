@@ -21,7 +21,7 @@ PhysicalMultiStatement
   PhysicalSort [r.Id]
     PhysicalProject [r.Id as Id, r.State as State]
       PhysicalFilter [HasAnyFlagsNonNullable(r.State, 1)]
-        PhysicalSchemaScan [#bench.rows() as r] [pushdown: HasAnyFlagsNonNullable(r.State, 1)]
+        PhysicalSchemaScan [#bench.rows() as r] [candidates: HasAnyFlagsNonNullable(r.State, 1)]
 */
 
 // === Execution Plan ===

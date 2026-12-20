@@ -58,6 +58,8 @@ PhysicalCte
           PhysicalSchemaScan [#unknown.others(Input) as c] [query-row:SealedClass;lifetime=EscapesScan;shape=5CCBCDD23DD545647DDFD640C554AC8F516CBAF92DEE0B1B5E09C53C2A8B74A8]
       PhysicalProject [d.First as First, d.Second as Second, p.First as First, p.Second as Second, c.Text as Text]
         PhysicalCteRef [dpc as dpc]
+    Core join guard: TRUE
+    Core join guard: TRUE
 */
 
 // === Execution Plan ===

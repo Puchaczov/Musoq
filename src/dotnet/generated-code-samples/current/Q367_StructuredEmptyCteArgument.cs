@@ -35,6 +35,7 @@ PhysicalCte
     PhysicalMultiStatement
       PhysicalProject [n.Value as Value]
         PhysicalSchemaScan [#inputs.numbers(CTE(empty)) as n]
+    Core filter: (p.Value < 0)
 */
 
 // === Execution Plan ===

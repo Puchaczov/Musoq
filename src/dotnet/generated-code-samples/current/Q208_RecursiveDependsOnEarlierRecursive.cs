@@ -67,6 +67,9 @@ PhysicalCte
       PhysicalSort [second.Value]
         PhysicalProject [second.Value as Value]
           PhysicalCteRef [second as second]
+    Core filter: (f.Value < 3)
+    Core filter: (first.Value = 2)
+    Core filter: (s.Value < 4)
 */
 
 // === Execution Plan ===

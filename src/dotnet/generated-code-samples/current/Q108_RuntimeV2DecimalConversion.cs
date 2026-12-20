@@ -19,6 +19,7 @@ PhysicalMultiStatement
   PhysicalProject [ko3iko.Id as Id, ToDecimal(ko3iko.Amount) as AmountDecimal]
     PhysicalFilter [(ToDecimal(ko3iko.Amount) > 100,50)]
       PhysicalSchemaScan [#test.entities() as ko3iko]
+    Source [ko3iko:1] ko3iko    Core filter: (ToDecimal(ko3iko.Amount) > 100,50)
 */
 
 // === Execution Plan ===

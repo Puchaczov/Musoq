@@ -35,6 +35,7 @@ PhysicalMultiStatement
         PhysicalMaterialize
           PhysicalFilter [(((Contains(ko3iko.Email, 'gmail') = TRUE) AND (StartsWith(ko3iko.FirstName, 'A') = TRUE)) AND (ExpensiveCompute(ko3iko.Value) > 50))]
             PhysicalSchemaScan [#test.entities() as ko3iko]
+    Source [ko3iko:1] ko3iko    Core filter: (((Contains(ko3iko.Email, 'gmail') = TRUE) AND (StartsWith(ko3iko.FirstName, 'A') = TRUE)) AND (ExpensiveCompute(ko3iko.Value) > 50))
 */
 
 // === Execution Plan ===

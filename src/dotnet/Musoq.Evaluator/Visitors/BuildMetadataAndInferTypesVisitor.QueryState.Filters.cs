@@ -1,4 +1,3 @@
-using System.Linq;
 using Musoq.Evaluator.Exceptions;
 using Musoq.Evaluator.Resources;
 using Musoq.Evaluator.Utils.Symbols;
@@ -19,20 +18,12 @@ public partial class BuildMetadataAndInferTypesVisitor
         var rewrittenWhereNode = (WhereNode)
             new WhereNode(PopSemanticNode()).WithSpan(node.Span).WithFullSpan(node.FullSpan);
 
-        var usedIdentifiers = _sourceBinding
-            .UsedWhereNodes.Where(f => f.Key.QueryId == _sourceBinding.SchemaFromKey)
-            .Select(f => f.Key)
-            .ToArray();
-
-        foreach (
-            var aliasSchemaPair in tableSymbol.CompoundTables.Join(
-                usedIdentifiers,
-                t => t,
-                f => f.Alias,
-                (t, f) => (Alias: t, Schema: f)
-            )
-        )
-            _sourceBinding.UsedWhereNodes[aliasSchemaPair.Schema] = rewrittenWhereNode;
+        // A derived table rewritten as a CTE can be visited in a different order from its parser query ID.
+        foreach (var alias in tableSymbol.CompoundTables)
+        {
+            if (_sourceBinding.AliasToSchemaFromNodeMap.TryGetValue(alias, out var source))
+                _sourceBinding.UsedWhereNodes[source] = rewrittenWhereNode;
+        }
 
         PushSemanticNode(rewrittenWhereNode);
     }

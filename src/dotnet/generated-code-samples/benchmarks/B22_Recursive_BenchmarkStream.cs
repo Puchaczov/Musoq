@@ -44,7 +44,7 @@ PhysicalCte
         PhysicalMultiStatement
           PhysicalProject [r.Id as Id]
             PhysicalFilter [(r.Id = 0)]
-              PhysicalSchemaScan [#bench.rows() as r] [pushdown: (r.Id = 0)]
+              PhysicalSchemaScan [#bench.rows() as r] [candidates: (r.Id = 0)]
       Invariant [__recursive_walk_invariant_0; HashIndex; fields Id]
         PhysicalSchemaScan [#bench.rows() as e]
       RecursiveMember

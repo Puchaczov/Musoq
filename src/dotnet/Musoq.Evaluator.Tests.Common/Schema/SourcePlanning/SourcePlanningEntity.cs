@@ -12,6 +12,8 @@ public sealed class SourcePlanningEntity
 
     public int Score { get; init; }
 
+    public int? Opt { get; init; }
+
     public DateTime CreatedAt { get; init; }
 
     public int JoinKey { get; init; }

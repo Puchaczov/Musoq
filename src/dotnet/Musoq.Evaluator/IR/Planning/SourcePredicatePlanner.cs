@@ -44,22 +44,20 @@ internal static partial class SourcePredicatePlanner
             var scopedColumns = ResolveScopedColumns(sourceNode, inferredColumns, sourceColumns);
             var converter = CreateExpressionConverter(scopedColumns);
             var pushedWhereNode = CreatePushedWhereNode(sourceNode, rawWhereNode);
+            var transfer = new SourcePredicateTransferContext(
+                sourceNode.Alias,
+                scopedColumns,
+                filters.GetValueOrDefault(sourceNode.Id)
+            );
             PredicateConversionResult conversionResult;
             if (boundaries.TryGetValue(sourceNode.Id, out var boundary))
-                conversionResult = new PredicateConversionResult(
-                    [],
-                    $"{boundary.Origin} predicate remains after null extension on {boundary.JoinKind} {boundary.Side} input."
-                );
+                conversionResult = PlanAtBoundary(boundary, transfer);
             else
                 conversionResult = CreatePushedPredicates(
                     converter,
                     pushedWhereNode.Expression,
                     rawWhereNode.Expression,
-                    new SourcePredicateTransferContext(
-                        sourceNode.Alias,
-                        scopedColumns,
-                        filters.GetValueOrDefault(sourceNode.Id)
-                    )
+                    transfer
                 );
             var reason = CreatePredicateReason(
                 rawWhereNode,
@@ -76,7 +74,11 @@ internal static partial class SourcePredicatePlanner
                 conversionResult.PushedPredicates,
                 reason,
                 confidence
-            );
+            )
+            {
+                Origin =
+                    boundary?.DirectRightOn == null ? PredicatePlacementOrigin.Where : PredicatePlacementOrigin.JoinOn,
+            };
             pushedPredicates[sourceNode.Id] = conversionResult.PushedPredicates;
 
             decisions.Add(
@@ -84,7 +86,7 @@ internal static partial class SourcePredicatePlanner
                     PlanningDecisionCategory.PredicatePushdown,
                     "SourcePredicatePlan",
                     sourceNode.Id,
-                    conversionResult.PushedPredicates.Length == 0 ? "RetainedRuntimeOnly" : "Pushed",
+                    conversionResult.PushedPredicates.Length == 0 ? "RetainedRuntimeOnly" : "Candidate",
                     confidence,
                     reason
                 )
@@ -128,19 +130,7 @@ internal static partial class SourcePredicatePlanner
                 ExtractNonNeutralPredicates(predicate)
                     .Where(candidate =>
                         IsSourceTransferSafe(candidate, context)
-                        && ColumnRefExtractor
-                            .Extract(candidate)
-                            .All(column =>
-                                string.Equals(column.Alias, context.Alias, StringComparison.OrdinalIgnoreCase)
-                                && context.Columns.TryGetValue(context.Alias, out var columns)
-                                && columns.Any(binding =>
-                                    string.Equals(
-                                        binding.ColumnName,
-                                        column.ColumnName,
-                                        StringComparison.OrdinalIgnoreCase
-                                    )
-                                )
-                            )
+                        && ColumnRefExtractor.Extract(candidate).All(column => BelongsToSource(column, context))
                     )
                     .ToArray(),
                 null
@@ -150,53 +140,6 @@ internal static partial class SourcePredicatePlanner
         {
             return new PredicateConversionResult([], $"Predicate expression could not be converted: {ex.Message}");
         }
-    }
-
-    private static IEnumerable<IrExpression> ExtractNonNeutralPredicates(IrExpression predicate)
-    {
-        if (predicate is BinaryOp { Kind: BinaryOpKind.And } andExpression)
-        {
-            foreach (var nestedPredicate in ExtractNonNeutralPredicates(andExpression.Left))
-                yield return nestedPredicate;
-
-            foreach (var nestedPredicate in ExtractNonNeutralPredicates(andExpression.Right))
-                yield return nestedPredicate;
-
-            yield break;
-        }
-
-        if (IsNeutralPredicate(predicate))
-            yield break;
-
-        yield return predicate;
-    }
-
-    private static bool IsNeutralPredicate(IrExpression predicate)
-    {
-        if (predicate is not BinaryOp { Kind: BinaryOpKind.Equal, Left: Literal left, Right: Literal right })
-            return false;
-
-        return IsOneLiteral(left.Value) && IsOneLiteral(right.Value);
-    }
-
-    private static bool IsOneLiteral(object? value)
-    {
-        return value switch
-        {
-            byte literal => literal == 1,
-            sbyte literal => literal == 1,
-            short literal => literal == 1,
-            ushort literal => literal == 1,
-            int literal => literal == 1,
-            uint literal => literal == 1,
-            long literal => literal == 1,
-            ulong literal => literal == 1,
-            float literal => Math.Abs(literal - 1f) < float.Epsilon,
-            double literal => Math.Abs(literal - 1d) < double.Epsilon,
-            decimal literal => literal == 1m,
-            string literal => string.Equals(literal, "1", StringComparison.Ordinal),
-            _ => false,
-        };
     }
 
     private static string CreatePredicateReason(
@@ -210,7 +153,7 @@ internal static partial class SourcePredicatePlanner
             return unsupportedReason;
 
         if (pushedPredicates.Length > 0)
-            return $"Pushed {pushedPredicates.Length} source-local predicate(s); runtime filter remains for full predicate semantics.";
+            return $"Identified {pushedPredicates.Length} source-local predicate candidate(s).";
 
         return string.Equals(
             rawWhereNode.Expression.ToString(),

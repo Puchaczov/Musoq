@@ -35,6 +35,7 @@ PhysicalCte
           PhysicalCteRef [rightCte as r]
       PhysicalProject [a.Name as Name, a.Population as Population, r.Name as Name, r.Population as Population]
         PhysicalCteRef [ar as ar]
+    Core join guard: (a.Population >= r.Population)
 */
 
 // === Execution Plan ===

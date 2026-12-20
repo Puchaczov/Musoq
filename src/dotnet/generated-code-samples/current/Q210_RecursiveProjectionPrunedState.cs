@@ -43,6 +43,7 @@ PhysicalCte
       PhysicalSort [walk.Id]
         PhysicalProject [walk.Id as Id]
           PhysicalCteRef [walk as walk]
+    Core filter: (w.Depth < 2)
 */
 
 // === Execution Plan ===

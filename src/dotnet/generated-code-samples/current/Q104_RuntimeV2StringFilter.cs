@@ -18,7 +18,9 @@ MultiStatement
 PhysicalMultiStatement
   PhysicalProject [ko3iko.FirstName as FirstName, ko3iko.LastName as LastName, ko3iko.Email as Email]
     PhysicalFilter [((Contains(ko3iko.Email, 'gmail') = TRUE) AND (StartsWith(ko3iko.FirstName, 'A') = TRUE))]
-      PhysicalSchemaScan [#test.entities() as ko3iko] [pushdown: Contains(ko3iko.Email, 'gmail'), StartsWith(ko3iko.FirstName, 'A')]
+      PhysicalSchemaScan [#test.entities() as ko3iko] [candidates: Contains(ko3iko.Email, 'gmail'), StartsWith(ko3iko.FirstName, 'A')]
+    Source [ko3iko:1] ko3iko | offered: none | accepted: none
+    Source [ko3iko:1] ko3iko    Core filter: ((Contains(ko3iko.Email, 'gmail') = TRUE) AND (StartsWith(ko3iko.FirstName, 'A') = TRUE))
 */
 
 // === Execution Plan ===

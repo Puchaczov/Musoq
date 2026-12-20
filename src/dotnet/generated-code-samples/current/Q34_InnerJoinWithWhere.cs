@@ -21,11 +21,14 @@ PhysicalMultiStatement
   PhysicalProject [a.Name as a.Name, a.Population as a.Population, b.Country as b.Country]
     PhysicalHashJoin [Inner] [build: b.Id] [probe: a.Id]
       PhysicalFilter [(a.Population > 0)]
-        PhysicalSchemaScan [#A.entities() as a] [pushdown: (a.Population > 0)]
+        PhysicalSchemaScan [#A.entities() as a] [candidates: (a.Population > 0)]
       PhysicalSchemaScan [#A.entities() as b]
   PhysicalProject [a.Name as Name, b.Country as Country]
     PhysicalFilter [(a.Population > 0)]
       PhysicalCteRef [ab as ab]
+    Source [a:1] a | offered: (a.Population > 0) | accepted: none
+    Source [a:1] a    Core filter: (a.Population > 0)
+    Core filter: (a.Population > 0)
 */
 
 // === Execution Plan ===

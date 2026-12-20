@@ -16,7 +16,9 @@ MultiStatement
 PhysicalMultiStatement
   PhysicalProject [ko3iko.Label as Label]
     PhysicalFilter [(ko3iko.Value > 10)]
-      PhysicalSchemaScan [#object.items() as ko3iko] [pushdown: (ko3iko.Value > 10)]
+      PhysicalSchemaScan [#object.items() as ko3iko] [candidates: (ko3iko.Value > 10)]
+    Source [ko3iko:1] ko3iko | offered: (ko3iko.Value > 10) | accepted: none
+    Source [ko3iko:1] ko3iko    Core filter: (ko3iko.Value > 10)
 */
 
 // === Execution Plan ===

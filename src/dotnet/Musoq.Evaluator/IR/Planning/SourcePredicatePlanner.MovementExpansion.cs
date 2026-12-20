@@ -67,7 +67,7 @@ internal static partial class SourcePredicatePlanner
                         source.SourceContextId,
                         "AlreadyAvailable",
                         PlanningConfidence.High,
-                        $"Moved predicate {movement.PredicateText} was already part of the source predicate request."
+                        $"Moved predicate {movement.PredicateText} was already a source candidate."
                     )
                 );
                 continue;
@@ -84,9 +84,9 @@ internal static partial class SourcePredicatePlanner
             decisions.Add(
                 CreateMovementExpansionDecision(
                     source.SourceContextId,
-                    "Pushed",
+                    "Candidate",
                     PlanningConfidence.High,
-                    $"Added moved source-local predicate {movement.PredicateText} to the source predicate request; the original runtime predicate remains as a semantic guard."
+                    $"Added moved source-local predicate {movement.PredicateText} as a source candidate."
                 )
             );
             changed = true;

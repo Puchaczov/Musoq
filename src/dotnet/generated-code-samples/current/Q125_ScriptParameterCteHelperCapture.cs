@@ -36,7 +36,7 @@ PhysicalCte
     PhysicalMultiStatement
       PhysicalProject [ko3iko.Name as Name, $country as RequestedCountry]
         PhysicalFilter [(ko3iko.Country = $country)]
-          PhysicalSchemaScan [#A.entities() as ko3iko] [pushdown: (ko3iko.Country = $country)]
+          PhysicalSchemaScan [#A.entities() as ko3iko] [candidates: (ko3iko.Country = $country)]
   Query
     PhysicalMultiStatement
       PhysicalProject [l.Name as l.Name, r.RequestedCountry as r.RequestedCountry]
@@ -45,6 +45,8 @@ PhysicalCte
           PhysicalCteRef [filtered as r]
       PhysicalProject [l.Name as Name, r.RequestedCountry as RequestedCountry]
         PhysicalCteRef [lr as lr]
+    Source [ko3iko:1] ko3iko | offered: none | accepted: none
+    Source [ko3iko:1] ko3iko    Core filter: (ko3iko.Country = $country)
 */
 
 // === Execution Plan ===

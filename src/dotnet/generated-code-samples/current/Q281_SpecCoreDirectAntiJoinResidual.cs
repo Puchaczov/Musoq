@@ -19,6 +19,7 @@ PhysicalMultiStatement
     PhysicalHashJoin [LeftAntiSemi] [build: b.Id] [probe: a.Id] [residual: (b.Population > 100)]
       PhysicalSchemaScan [#A.entities() as a]
       PhysicalSchemaScan [#B.entities() as b]
+    Core join guard: (b.Population > 100)
 */
 
 // === Execution Plan ===

@@ -19,7 +19,9 @@ MultiStatement
 PhysicalMultiStatement
   PhysicalProject [ko3iko.Name as Name, ko3iko.Country as Country]
     PhysicalFilter [(ko3iko.Country = $country)]
-      PhysicalSchemaScan [#A.entities() as ko3iko] [pushdown: (ko3iko.Country = $country)]
+      PhysicalSchemaScan [#A.entities() as ko3iko] [candidates: (ko3iko.Country = $country)]
+    Source [ko3iko:1] ko3iko | offered: none | accepted: none
+    Source [ko3iko:1] ko3iko    Core filter: (ko3iko.Country = $country)
 */
 
 // === Execution Plan ===

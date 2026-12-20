@@ -12,5 +12,7 @@ internal sealed record SourcePredicatePlan(
     PlanningConfidence Confidence
 )
 {
+    internal PredicatePlacementOrigin Origin { get; init; } = PredicatePlacementOrigin.Where;
+
     public TimeSpan RegexMatchTimeout { get; init; } = Musoq.Runtime.RuntimeCacheOptions.DefaultRegexTimeout;
 }

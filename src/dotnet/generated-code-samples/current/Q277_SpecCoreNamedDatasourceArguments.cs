@@ -23,6 +23,7 @@ PhysicalMultiStatement
       PhysicalSchemaScan [#named.any('positional', 7) as p]
   PhysicalProject [d.Value as Value, d.First as First, d.Second as Second, p.Value as Value, p.First as First, p.Second as Second]
     PhysicalCteRef [dp as dp]
+    Core join guard: TRUE
 */
 
 // === Execution Plan ===

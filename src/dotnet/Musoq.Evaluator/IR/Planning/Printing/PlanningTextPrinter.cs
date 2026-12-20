@@ -17,6 +17,7 @@ internal static partial class PlanningTextPrinter
         var builder = new StringBuilder();
         builder.AppendLine("Planning");
         AppendProperties(builder, result.Facts);
+        SourcePredicateInspection.Append(builder, result);
         AppendDecisions(builder, result.Decisions);
         return builder.ToString().TrimEnd();
     }
@@ -50,7 +51,7 @@ internal static partial class PlanningTextPrinter
                 AppendRequiredUsages(builder, facts.RequiredColumns, source.SourceContextId);
                 builder.AppendLine(
                     System.Globalization.CultureInfo.InvariantCulture,
-                    $"      pushdown: {FormatPredicates(source.PushedPredicates)}"
+                    $"      candidates: {FormatPredicates(source.PushedPredicates)}"
                 );
                 AppendSourcePredicatePlan(builder, sourcePlanning, source.SourceContextId);
                 builder.AppendLine(

@@ -16,7 +16,9 @@ MultiStatement
 PhysicalMultiStatement
   PhysicalProject [ko3iko.Population as LeftPopulation, ko3iko.Population as RightPopulation]
     PhysicalFilter [(ko3iko.Population = ko3iko.Population)]
-      PhysicalSchemaScan [#A.Entities() as ko3iko] [pushdown: (ko3iko.Population = ko3iko.Population)]
+      PhysicalSchemaScan [#A.Entities() as ko3iko] [candidates: (ko3iko.Population = ko3iko.Population)]
+    Source [ko3iko:1] ko3iko | offered: (ko3iko.Population = ko3iko.Population) | accepted: none
+    Source [ko3iko:1] ko3iko    Core filter: (ko3iko.Population = ko3iko.Population)
 */
 
 // === Execution Plan ===
