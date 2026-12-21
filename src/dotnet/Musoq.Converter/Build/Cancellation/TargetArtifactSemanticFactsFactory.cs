@@ -67,8 +67,10 @@ internal static class TargetArtifactSemanticFactsFactory
                 .Append(':')
                 .Append(contract.Permission?.Length ?? 0)
                 .Append(':')
-                .Append(contract.Permission)
-                .AppendLine();
+                .Append(contract.Permission);
+            if (contract.ArgumentIdentity is { Length: > 0 } arguments)
+                signature.Append(':').Append(arguments);
+            signature.AppendLine();
         }
         return CompiledQueryArtifactSupport.ComputeHash(signature.ToString());
     }

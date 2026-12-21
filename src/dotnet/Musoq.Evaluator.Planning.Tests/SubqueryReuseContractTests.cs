@@ -18,6 +18,7 @@ public sealed class SubqueryReuseContractTests : BasicEntityTestBase
 
     [TestMethod]
     [DataRow(All)]
+    [DataRow("select r.Value > all (select d.Value from #reuse.lookup(6l) d) as Result from #reuse.items(8l) r")]
     [DataRow(Scalar)]
     public void StoredArtifact_RequiresTheSameReuseContract(string sql)
     {
@@ -70,6 +71,7 @@ public sealed class SubqueryReuseContractTests : BasicEntityTestBase
 
     [TestMethod]
     [DataRow(All)]
+    [DataRow("select r.Value > all (select d.Value from #reuse.lookup(6l) d) as Result from #reuse.items(8l) r")]
     [DataRow(Scalar)]
     public void Recompilation_ObservesRevokedPermission(string sql)
     {

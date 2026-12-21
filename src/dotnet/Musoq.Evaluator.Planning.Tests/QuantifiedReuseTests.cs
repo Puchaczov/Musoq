@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Converter;
 using Musoq.Evaluator.Tests.Schema.Basic;
@@ -13,6 +14,89 @@ public sealed class QuantifiedReuseTests : BasicEntityTestBase
 {
     private const string Comparison = "r.Value > all (select d.Value from #reuse.lookup() d)";
     private const string Sql = "select " + Comparison + " as Result from #reuse.items() r";
+
+    private const string FixedSql =
+        "select r.Value > all (select d.Value from #reuse.lookup(6l) d) as Result from #reuse.items(8l) r";
+
+    [TestMethod]
+    [DataRow(true, 1)]
+    [DataRow(false, 8)]
+    public void LiteralBound_RespectsPermissionAndExecutionLifetime(bool permitted, int opens)
+    {
+        var source = new ReusableSourceProvider
+        {
+            Permitted = permitted,
+            Outer = Enumerable.Range(0, 8).Select(i => new ReusableRow(i)).ToArray(),
+            Inner = Enumerable.Range(0, 6).Select(i => new ReusableRow(i)).ToArray(),
+        };
+        using var query = Compile(FixedSql, source);
+        bool?[] expected = [false, false, false, false, false, false, true, true];
+
+        CollectionAssert.AreEqual(expected, Read(query));
+        Assert.AreEqual(opens, source.Openings);
+        source.Inner = [];
+        Assert.IsTrue(Read(query).All(value => value == true));
+        Assert.AreEqual(2 * opens, source.Openings);
+    }
+
+    [TestMethod]
+    public void FixedArguments_EmptyOuterDoesNotOpenLookup()
+    {
+        var source = new ReusableSourceProvider { Outer = [] };
+        using var query = Compile(FixedSql, source);
+        Assert.IsEmpty(Read(query));
+        Assert.AreEqual(0, source.Openings);
+    }
+
+    [TestMethod]
+    [DataRow("6l", 1)]
+    [DataRow("5l", 2)]
+    [DataRow("6", 2)]
+    public void OnlyEquivalentTypedBoundsShareASummary(string other, int opens)
+    {
+        var sql =
+            $"select r.Value > all (select d.Value from #reuse.lookup(6l) d) as A, r.Value > all (select e.Value from #reuse.lookup({other}) e) as B from #reuse.items() r";
+        var source = new ReusableSourceProvider();
+        using var query = Compile(sql, source);
+        Assert.AreEqual(source.Outer.Length, query.Run().Count());
+        Assert.AreEqual(opens, source.Openings);
+    }
+
+    [TestMethod]
+    [DataRow("r.Key")]
+    [DataRow("r.Changing")]
+    [DataRow("6.0d")]
+    public void UnprovenSourceArgument_RemainsPerBinding(string argument)
+    {
+        var source = new ReusableSourceProvider();
+        using var query = Compile(FixedSql.Replace("6l", argument, StringComparison.Ordinal), source);
+        Assert.AreEqual(source.Outer.Length, Read(query).Length);
+        Assert.AreEqual(source.Outer.Length, source.Openings);
+    }
+
+    [TestMethod]
+    public void ParameterWithDefault_RemainsVariable()
+    {
+        var source = new ReusableSourceProvider();
+        using var query = Compile(
+            "param (bound: int = 6) " + FixedSql.Replace("6l", "$bound", StringComparison.Ordinal),
+            source
+        );
+        Assert.AreEqual(source.Outer.Length, Read(query).Length);
+        Assert.AreEqual(source.Outer.Length, source.Openings);
+    }
+
+    [TestMethod]
+    public async Task ConcurrentSummaries_AreIsolatedAndPreserveUnknown()
+    {
+        var source = new ReusableSourceProvider();
+        using var query = Compile(FixedSql, source);
+        var results = await Task.WhenAll(Task.Run(() => Read(query)), Task.Run(() => Read(query)));
+        bool?[] expected = [null, false, false, false, null];
+        CollectionAssert.AreEqual(expected, results[0]);
+        CollectionAssert.AreEqual(expected, results[1]);
+        Assert.AreEqual(2, source.Openings);
+    }
 
     [TestMethod]
     [DataRow(">", "any")]
@@ -110,10 +194,12 @@ public sealed class QuantifiedReuseTests : BasicEntityTestBase
     }
 
     [TestMethod]
-    public void Failure_DoesNotPoisonNextRun()
+    [DataRow(Sql)]
+    [DataRow(FixedSql)]
+    public void Failure_DoesNotPoisonNextRun(string sql)
     {
         var source = new ReusableSourceProvider { OnOpen = () => throw new InvalidOperationException("lookup failed") };
-        using var query = Compile(Sql, source);
+        using var query = Compile(sql, source);
         var exception = Assert.Throws<Exception>(() => Read(query));
         Assert.Contains("lookup failed", exception.ToString());
         source.OnOpen = null;
@@ -122,11 +208,13 @@ public sealed class QuantifiedReuseTests : BasicEntityTestBase
     }
 
     [TestMethod]
-    public void Cancellation_DoesNotPoisonNextRun()
+    [DataRow(Sql)]
+    [DataRow(FixedSql)]
+    public void Cancellation_DoesNotPoisonNextRun(string sql)
     {
         using var cancel = new CancellationTokenSource();
         var source = new ReusableSourceProvider { OnOpen = cancel.Cancel };
-        using var query = Compile(Sql, source);
+        using var query = Compile(sql, source);
         Assert.Throws<OperationCanceledException>(() => query.Run(cancel.Token).ToArray());
         source.OnOpen = null;
         Assert.AreEqual(5, Read(query).Length);

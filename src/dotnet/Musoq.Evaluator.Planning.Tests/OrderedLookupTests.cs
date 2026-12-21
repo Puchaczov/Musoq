@@ -42,6 +42,15 @@ public sealed class OrderedLookupTests : BasicEntityTestBase
     }
 
     [TestMethod]
+    public void FixedArguments_KeepOrderedLookupOnThePerBindingPath()
+    {
+        var source = Provider(true);
+        using var query = Compile(Query.Replace("lookup()", "lookup(6l)", StringComparison.Ordinal), source);
+        CollectionAssert.AreEqual(new int?[] { null, null, 20, 20, 20, 30, 30 }, Read(query));
+        Assert.AreEqual(source.Outer.Length, source.Openings);
+    }
+
+    [TestMethod]
     public void FirstEncounterWinsEqualKeys()
     {
         var source = Provider(true);

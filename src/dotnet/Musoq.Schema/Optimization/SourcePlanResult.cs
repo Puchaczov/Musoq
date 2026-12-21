@@ -40,6 +40,9 @@ public sealed record SourcePlanResult
     /// keys on the same schema and method must identify equivalent rows across aliases and settings.
     /// Opening, reading additional rows and omitting subsequent calls must have no observable effects,
     /// including warnings, failures or volatile values. Leave unset unless all these conditions hold.
+    /// For numeric quantified comparisons Core can also summarize scans with fixed integral
+    /// literals. The provider must still grant permission and account for the arguments in its key.
+    /// Outer-row references and runtime parameters do not qualify as fixed literals.
     /// </summary>
     public string? EnumerationReuseKey { get; init; }
 

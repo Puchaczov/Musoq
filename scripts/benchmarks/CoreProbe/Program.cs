@@ -29,6 +29,9 @@ internal static class Program
             case ["compile", var mode, var shape, var setting]:
                 ResolverProbe.Run(mode, shape, setting);
                 break;
+            case ["reuse"]:
+                ReuseProbe.Run();
+                break;
             default:
                 throw new ArgumentException("Expected compile cold|warm|trace half|page|empty default|custom|declared");
         }

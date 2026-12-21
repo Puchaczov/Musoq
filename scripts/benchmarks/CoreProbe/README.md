@@ -30,3 +30,10 @@ Standard output contains one JSON object per line. Each measured series records 
 process-wide allocated bytes per operation after six warmups. Compare medians and interquartile ranges
 on matching runtime, processor and GC settings. Preserve raw runs and repeat noisy comparisons in reverse
 order. These development probes are separate from the canonical benchmark catalog.
+
+## Quantified subqueries
+
+Run `dotnet $probe reuse` for 4,096 outer integers compared with ALL over the integers 0 through 5.
+The first two cases differ only in provider permission. The correlated control uses the outer value
+modulo seven as its bound. The untimed check counts source openings and reads one row per chunk
+to observe early termination. Timing uses ordinary 4,096-row chunks without diagnostic counters.

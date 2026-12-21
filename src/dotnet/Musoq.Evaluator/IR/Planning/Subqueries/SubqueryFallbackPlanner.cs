@@ -141,7 +141,9 @@ internal sealed class SubqueryFallbackPlanner(PlanningContext context) : IrExpre
         );
         // Record Apply too. An older artifact with no permission checks must never
         // supply a reusable implementation when the current plan requires Apply.
-        (_reuseContracts ??= []).Add(new(node.Identifier, strategy, summary?.ReuseKey ?? lookup?.ReuseKey));
+        (_reuseContracts ??= []).Add(
+            new(node.Identifier, strategy, summary?.ReuseKey ?? lookup?.ReuseKey, summary?.ArgumentIdentity)
+        );
         _reuseContracts.AddRange(result.SubqueryReuse);
         Decisions.AddRange(result.Decisions);
         var rewritten = (SubqueryExpression)base.VisitSubquery(node);

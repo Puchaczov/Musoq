@@ -28,7 +28,8 @@ internal sealed class ReusableSourceProvider : SchemaBase, ISchemaProvider
     internal ReusableSourceProvider()
         : base("reuse", Library()) { }
 
-    public int Openings { get; private set; }
+    private int _openings;
+    public int Openings => System.Threading.Volatile.Read(ref _openings);
     public bool Permitted { get; init; } = true;
     public string ReuseKey { get; init; } = "lookup";
     public bool Replayable { get; init; } = true;
@@ -66,7 +67,7 @@ internal sealed class ReusableSourceProvider : SchemaBase, ISchemaProvider
     {
         if (name == "lookup")
         {
-            Openings++;
+            System.Threading.Interlocked.Increment(ref _openings);
             OnOpen?.Invoke();
         }
         return EnsureSourceType<T, ReusableRow>(name, new Rows(name == "lookup" ? Inner : Outer));

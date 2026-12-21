@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text;
 using Musoq.Evaluator.IR.Expressions;
 using Musoq.Evaluator.IR.Physical.Nodes;
 using Musoq.Runtime;
@@ -10,6 +11,7 @@ namespace Musoq.Evaluator.IR.Planning.Subqueries;
 internal sealed record QuantifiedSummaryPlan(
     string Identifier,
     string ReuseKey,
+    string ArgumentIdentity,
     Type ValueType,
     QuantifiedComparison Comparison,
     bool All,
@@ -29,11 +31,13 @@ internal static class ReusableSubquerySource
         || type == typeof(short)
         || type == typeof(ushort);
 
-    public static string? GetReuseKey(PlanningResult result, PhysicalSchemaScanNode scan)
+    public static string? GetReuseKey(PlanningResult result, PhysicalSchemaScanNode scan) =>
+        scan.Arguments.Length == 0 ? GetProviderPermission(result, scan) : null;
+
+    internal static string? GetProviderPermission(PlanningResult result, PhysicalSchemaScanNode scan)
     {
         if (
-            scan.Arguments.Length != 0
-            || scan.PushedPredicates.Length != 0
+            scan.PushedPredicates.Length != 0
             || scan.SourceContextId is not { } id
             || !result.Facts.SourcePlanning.SourcePlanResultsBySourceId.TryGetValue(id, out var source)
             || source.Replayability is not (RowStreamReplayability.Replayable or RowStreamReplayability.Materialized)
@@ -55,12 +59,34 @@ internal sealed class QuantifiedSummaryPlanner
         string Schema,
         string Method,
         string Permission,
+        string ArgumentIdentity,
         string Column,
         Type ColumnType,
         bool Membership
     );
 
     private readonly Dictionary<SummaryKey, string> _identifiers = [];
+
+    // Inspect the bound scan. A parameter with an integral default is still variable at execution.
+    private static string? FixedArguments(PhysicalSchemaScanNode scan)
+    {
+        if (scan.Arguments.Length == 0)
+            return string.Empty;
+
+        var identity = new StringBuilder();
+        foreach (var argument in scan.Arguments)
+        {
+            if (
+                argument
+                    is not Literal { Value: sbyte or byte or short or ushort or int or uint or long or ulong } literal
+                || literal.ReturnType != literal.Value.GetType()
+            )
+                return null;
+
+            identity.Append(FormattableString.Invariant($"{literal.ReturnType}:{literal.Value};"));
+        }
+        return identity.ToString();
+    }
 
     public QuantifiedSummaryPlan? TryPlan(SubqueryExpression query, PlanningResult result)
     {
@@ -89,7 +115,8 @@ internal sealed class QuantifiedSummaryPlanner
                     ]
                 }
             || !string.Equals(field.Alias, scan.Alias, StringComparison.OrdinalIgnoreCase)
-            || ReusableSubquerySource.GetReuseKey(result, scan) is not { } permission
+            || ReusableSubquerySource.GetProviderPermission(result, scan) is not { } permission
+            || FixedArguments(scan) is not { } arguments
         )
             return null;
         var type = Nullable.GetUnderlyingType(field.ReturnType) ?? field.ReturnType;
@@ -116,12 +143,13 @@ internal sealed class QuantifiedSummaryPlanner
             scan.SchemaName,
             scan.MethodName,
             permission,
+            arguments,
             field.ColumnName,
             field.ReturnType,
             membership
         );
         if (!_identifiers.TryGetValue(key, out var identifier))
             _identifiers[key] = identifier = query.Identifier;
-        return new QuantifiedSummaryPlan(identifier, permission, type, comparison, all, membership);
+        return new QuantifiedSummaryPlan(identifier, permission, arguments, type, comparison, all, membership);
     }
 }
