@@ -53,6 +53,7 @@ internal sealed partial class PhysicalLoweringImplementation
                 )
             );
             nodes.Add(buildLoop);
+            probeLoop = ExecutionProbeFilter.Bind(context, probeLoop);
         }
 
         nodes.Add(probeLoop);

@@ -152,6 +152,10 @@ public static partial class ExecutionPlanPrinter
                 );
                 break;
             case ExecutionForEach forEach:
+                if (forEach.ProbeFilter is { } filter)
+                    builder.AppendLine(
+                        $"{prefix}Int32ProbeFilter [offer {filter.Hash.Name} to {filter.Rows.Name}.{filter.Column}]"
+                    );
                 builder.AppendLine(
                     CultureInfo.InvariantCulture,
                     $"{prefix}{(forEach.IsCountedLoop ? "Repeat" : FormatForEachName(forEach.Source))} [{forEach.Item.Name} in {FormatExpression(forEach.Source)}]{FormatHashReservation(forEach.HashReservation)}"

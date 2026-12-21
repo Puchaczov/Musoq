@@ -49,3 +49,11 @@ Each first-row measurement includes enumerator disposal. The diagnostic samples 
 memory after chunks 6, 12, 18, 24 and 25 and at first yield, relative to a collected heap with
 fixtures already live. This sampled high-water mark can miss short-lived allocations. Inspect
 the printed plan and generated call sites alongside first and full consumption.
+
+Run `filter` for service membership. The 50,000 event rows span 1,000 service IDs plus NULLs.
+Full reads check every body and the joined multiset. The first-read sink checks existence without
+assuming an order. The conditional provider adapter compiles only with the optional Core contract.
+Earlier revisions execute the same source, inputs and SQL with no offer. Compare disabled, provider
+decline and acceptance within each selectivity. Timings include the build and offer.
+The accepting provider stops testing keys if at least 250 of its first 256 events survive.
+This local heuristic permits extra candidates and leaves the join responsible for final checks.

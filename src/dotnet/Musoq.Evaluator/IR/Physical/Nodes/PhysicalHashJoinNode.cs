@@ -13,6 +13,8 @@ public sealed record PhysicalHashJoinNode(
     PhysicalNode Right
 ) : PhysicalNode(JoinKindSemantics.SelectOutputSchema(Kind, Left.OutputSchema, Right.OutputSchema))
 {
+    internal ProbeFilterSelection? ProbeFilter { get; init; }
+
     internal bool BuildFromProducer { get; init; }
 
     internal GroupMaximumSummary? GroupMaximum { get; init; }

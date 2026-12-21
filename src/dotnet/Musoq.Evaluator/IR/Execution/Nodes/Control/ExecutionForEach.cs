@@ -23,6 +23,8 @@ public sealed record ExecutionForEach(ExecutionVariable Item, ExecutionExpressio
 {
     internal ExecutionWindowStream? Windows { get; init; }
 
+    internal ExecutionProbeFilter? ProbeFilter { get; init; }
+
     internal ExecutionHashReservation? HashReservation { get; init; }
 
     internal bool UsesCardinality { get; init; }

@@ -634,8 +634,21 @@ public static partial class DataSourceLifecycle
         string sourceName,
         string alias,
         string sourceContextId
-    ) : RowSource<T>
+    ) : RowSource<T>, IInt32ProbeFilterSource
     {
+        public bool TryAccept(Int32ProbeFilter filter)
+        {
+            try
+            {
+                return inner is IInt32ProbeFilterSource source && source.TryAccept(filter);
+            }
+            catch (Exception exception)
+                when (exception is not (OperationCanceledException or DataSourceLifecycleException))
+            {
+                throw DataSourceLifecycleException.ForRead(schemaName, sourceName, alias, sourceContextId, exception);
+            }
+        }
+
         protected IAsyncEnumerable<IReadOnlyList<T>> GetChunksAsync(IAsyncRowSource<T> source) =>
             ReadAsync(source, schemaName, sourceName, alias, sourceContextId);
 

@@ -232,6 +232,7 @@ internal sealed record TargetArtifactSemanticFacts
                 result?.ResidualComputedProjections ?? [],
                 cancellationToken
             ),
+            Int32ProbeFilterColumn = result?.Int32ProbeFilterColumn,
             Replayability = request.Replayability,
         };
     }
@@ -375,6 +376,7 @@ internal sealed record TargetArtifactSourcePlanFact(
     string PredicateTypeName
 )
 {
+    public string? Int32ProbeFilterColumn { get; init; }
     public IReadOnlyList<string> RequestedComputedProjectionFingerprints { get; init; } = [];
     public IReadOnlyList<string> AcceptedComputedProjectionFingerprints { get; init; } = [];
     public IReadOnlyList<string> ResidualComputedProjectionFingerprints { get; init; } = [];

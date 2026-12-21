@@ -38,6 +38,9 @@ internal static class Program
             case ["page"]:
                 PageProbe.Run();
                 break;
+            case ["filter"]:
+                FilterProbe.Run();
+                break;
             default:
                 throw new ArgumentException("Expected compile cold|warm|trace half|page|empty default|custom|declared");
         }

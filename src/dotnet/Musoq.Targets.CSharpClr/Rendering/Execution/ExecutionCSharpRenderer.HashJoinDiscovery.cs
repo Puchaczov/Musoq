@@ -160,7 +160,7 @@ public sealed partial class ExecutionCSharpRenderer
 
     private static bool CanExtractHashProbeLoop(ExecutionSourceLoop loop)
     {
-        return !ContainsStoredTableRows(loop.Source);
+        return loop is not ExecutionForEach { ProbeFilter: not null } && !ContainsStoredTableRows(loop.Source);
     }
 
     private static GeneratedRowShape? TryGetRawGeneratedRowsShape(ExecutionExpression source)

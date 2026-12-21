@@ -54,7 +54,25 @@ public sealed partial class ExecutionCSharpRenderer
         if (forEach.Windows is { } windows)
             foreach (var declaration in DeclareWindowState(windows))
                 yield return declaration;
-        yield return RenderChunkedForEachCore(forEach.Item, forEach.Source, forEach.Body, forEach, context);
+        var loop = RenderChunkedForEachCore(forEach.Item, forEach.Source, forEach.Body, forEach, context);
+        yield return forEach.ProbeFilter is { } filter ? OfferProbeFilter(filter, loop) : loop;
+    }
+
+    private static StatementSyntax OfferProbeFilter(ExecutionProbeFilter filter, StatementSyntax loop)
+    {
+        var offer = SyntaxFactory
+            .InvocationExpression(
+                SyntaxFactory.ParseExpression("global::Musoq.Schema.Optimization.Int32ProbeFilter.Offer")
+            )
+            .WithArgumentList(
+                CreateArgumentList(
+                    SyntaxFactory.IdentifierName(CreateRowSourceVariableName(filter.Rows.Name)),
+                    CreateStringLiteral(filter.Column),
+                    SyntaxFactory.IdentifierName(filter.Hash.Name),
+                    SyntaxFactory.IdentifierName("token")
+                )
+            );
+        return SyntaxFactory.UsingStatement(null, offer, StatementEmitter.CreateBlock(loop));
     }
 
     private IEnumerable<StatementSyntax> RenderScalarForEach(ExecutionForEach forEach, ExecutionRenderContext context)

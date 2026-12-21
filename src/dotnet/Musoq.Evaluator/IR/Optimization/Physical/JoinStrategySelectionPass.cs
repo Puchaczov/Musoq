@@ -115,17 +115,20 @@ internal sealed class JoinStrategySelectionPass : IPhysicalOptimizationPass
 
         return strategyKind switch
         {
-            JoinStrategyKind.HashJoin => new PhysicalHashJoinNode(
-                join.Kind,
-                strategy.HashJoin!.BuildKeys,
-                strategy.HashJoin.ProbeKeys,
-                strategy.HashJoin.Residual,
-                left,
-                right
-            )
-            {
-                GroupMaximum = GroupMaximumSelection.Select(join.Kind, right, strategy.HashJoin),
-            },
+            JoinStrategyKind.HashJoin => SelectHashJoin(
+                new PhysicalHashJoinNode(
+                    join.Kind,
+                    strategy.HashJoin!.BuildKeys,
+                    strategy.HashJoin.ProbeKeys,
+                    strategy.HashJoin.Residual,
+                    left,
+                    right
+                )
+                {
+                    GroupMaximum = GroupMaximumSelection.Select(join.Kind, right, strategy.HashJoin),
+                },
+                state
+            ),
             JoinStrategyKind.SortMergeJoin => new PhysicalSortMergeJoinNode(
                 join.Kind,
                 indexed?.Keys.Upper.LeftKey ?? strategy.SortMergeJoin!.LeftKey,
@@ -151,6 +154,12 @@ internal sealed class JoinStrategySelectionPass : IPhysicalOptimizationPass
             ),
             _ => throw UnsupportedShape.Of($"Join strategy '{strategy.Kind}'"),
         };
+    }
+
+    private static PhysicalHashJoinNode SelectHashJoin(PhysicalHashJoinNode join, PhysicalOptimizationState state)
+    {
+        var filter = ProbeFilterSelection.Select(join, state.Facts.SourceRewrite.SourcePlanResultsBySourceId);
+        return filter == null ? join : join with { ProbeFilter = filter };
     }
 
     private static bool RequiresNestedLoopForSortMergeProbe(PhysicalNode right, PhysicalOptimizationState state)

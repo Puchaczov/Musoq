@@ -136,6 +136,31 @@ accepted/residual partition. Accepted values are materialized once per source
 row. Missing accepted fields, malformed partitions, and shape mismatches are
 deterministic source-contract failures, never silent recomputation.
 
+## Optional integer membership for inner joins
+
+For a fresh typed source that can skip decoding a nonmatching row without changing
+errors, warnings, cancellation, ordering, slices or side effects, set
+`SourcePlanResult.Int32ProbeFilterColumn` to the exact stable Int32 or nullable
+Int32 column name. Leave it unset for shared or eager sources and for decoders that
+must observe every row. The provider must also implement `IInt32ProbeFilterSource`
+on the execution-local row source. This capability is independent of static predicate acceptance.
+
+Core can call `TryAccept` after opening the source and obtaining its chunk enumerable,
+once the opposite hash build has finished and before Core advances the probe. Decline
+if a producer has started, if the column differs, or if the current read cannot safely skip
+misses. Keep the ordinary path when there is no offer. Core can omit offers for unsupported
+shapes, sliced inputs or more than 4,096 distinct build keys.
+
+On acceptance, read the key first. Skip payload construction only when
+`filter.MayContain(key)` returns false. A SQL NULL key cannot match. Keep duplicates
+and input order for every surviving row. Core still checks equality, expands matches
+and evaluates residuals. An exact empty set rejects all keys. The filter borrows the
+completed index for this enumeration only. Core expires membership on decline,
+failure, cancellation, exhaustion or early disposal. An expired filter allows all rows.
+A provider may stop checking keys when few rows are being rejected. Send all
+subsequent candidates to Core for final checks. Never retain the filter across reads or cache keys in provider plans. Change a versioned
+provider's compilation identity when changing its planning permissions.
+
 ## Source pattern predicate pushdown
 
 Core can offer constant `LIKE` and `RLIKE` predicates to a datasource through

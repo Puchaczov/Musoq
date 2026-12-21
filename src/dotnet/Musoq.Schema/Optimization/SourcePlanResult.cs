@@ -46,6 +46,14 @@ public sealed record SourcePlanResult
     /// </summary>
     public string? EnumerationReuseKey { get; init; }
 
+    /// <summary>
+    /// Optional exact Int32 or nullable Int32 column for a completed inner join filter.
+    /// Grant only for a fresh <see cref="IInt32ProbeFilterSource"/> per execution when
+    /// discarding misses before decoding cannot affect errors, warnings, slicing or side effects.
+    /// The source can decline each offer. No runtime membership is stored in this plan.
+    /// </summary>
+    public string? Int32ProbeFilterColumn { get; init; }
+
     public SourcePredicateExpression? AcceptedPredicate { get; init; }
 
     public SourcePredicateExpression? ResidualPredicate { get; init; }

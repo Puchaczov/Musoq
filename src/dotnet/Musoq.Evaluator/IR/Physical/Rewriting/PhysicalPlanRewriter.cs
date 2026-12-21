@@ -170,6 +170,7 @@ internal static class PhysicalPlanRewriter
                 (left, right) =>
                     new PhysicalHashJoinNode(join.Kind, join.BuildKeys, join.ProbeKeys, join.Residual, left, right)
                     {
+                        ProbeFilter = join.ProbeFilter,
                         GroupMaximum = join.GroupMaximum,
                     },
                 join
