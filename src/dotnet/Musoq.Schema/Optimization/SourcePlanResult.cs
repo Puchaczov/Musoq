@@ -97,6 +97,9 @@ public sealed record SourcePlanResult
 
     public CardinalityEstimate? Cardinality { get; init; }
 
+    /// <summary>Optional post-pushdown key statistics. Supply only when either input may be read first.</summary>
+    public SourceKeyStatistics? KeyStatistics { get; init; }
+
     public IReadOnlyList<OptimizationDiagnostic> Diagnostics { get; init; } = [];
 
     /// <summary>Provider-authored public warnings or recognized errors.</summary>

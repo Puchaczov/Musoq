@@ -41,6 +41,9 @@ internal static class Program
             case ["filter"]:
                 FilterProbe.Run();
                 break;
+            case ["size"]:
+                SizeProbe.Run();
+                break;
             default:
                 throw new ArgumentException("Expected compile cold|warm|trace half|page|empty default|custom|declared");
         }

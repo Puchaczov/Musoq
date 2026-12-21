@@ -136,6 +136,30 @@ accepted/residual partition. Accepted values are materialized once per source
 row. Missing accepted fields, malformed partitions, and shape mismatches are
 deterministic source-contract failures, never silent recomputation.
 
+## Optional hash join size estimates
+
+Set `SourcePlanResult.KeyStatistics` with `SourceKeyStatistics.ForRows<TRow>`
+only for a source that permits either input to run first. Opening and reading in
+either order must preserve observable behavior, including errors and side effects.
+Use the actual typed scan row as `TRow`. Referenced data must remain alive independently
+of the join. Core counts a managed reference as one slot and includes inline value
+fields in the row size.
+
+Supply the exact stable Int32 or nullable Int32 column name and the number of
+distinct non-null keys. Supply `nullRows` for rows with missing keys and
+`duplicateKeys` for the number of distinct keys with more than one row.
+For keys 1, 2, 2, 2 and NULL these counts are 2, 1 and 1 respectively.
+Use the same rows as the exact cardinality after accepted operations and before
+Core residuals. Leave statistics unset when they are unavailable or would require
+an extra scan. Update the versioned compilation identity when planning permissions
+or facts change.
+
+For a simple inner equality join, Core can use these statistics to choose a
+smaller hash index. Inspect the `RetainedHash` decision for estimated bytes and
+the reason for keeping or changing the build side. Existing order guarantees and
+uncertain storage after projection can prevent a change. Runtime membership
+filtering requires separate permission.
+
 ## Optional integer membership for inner joins
 
 For a fresh typed source that can skip decoding a nonmatching row without changing

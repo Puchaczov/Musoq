@@ -392,6 +392,8 @@ internal static class CompiledQueryArtifactSupport
                     .Append(string.Join(",", entry.ResidualComputedProjectionFingerprints));
             }
 
+            if (entry.ReorderableKey is { Length: > 0 } key)
+                builder.Append("|ReorderableKey=").Append(key.Length).Append(':').Append(key);
             if (entry.Int32ProbeFilterColumn is { Length: > 0 } column)
                 builder.Append("|Int32ProbeFilter=").Append(column.Length).Append(':').Append(column);
             if (entry.Replayability != RowStreamReplayability.Unknown)

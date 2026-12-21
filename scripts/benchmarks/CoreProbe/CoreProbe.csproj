@@ -7,6 +7,8 @@
         <IsPackable>false</IsPackable>
         <DefineConstants Condition="Exists('../../../src/dotnet/Musoq.Schema/Optimization/Int32ProbeFilter.cs')"
             >$(DefineConstants);PROBE_FILTER</DefineConstants>
+        <DefineConstants Condition="Exists('../../../src/dotnet/Musoq.Schema/Optimization/SourceKeyStatistics.cs')"
+            >$(DefineConstants);KEY_STATISTICS</DefineConstants>
     </PropertyGroup>
     <ItemGroup>
         <ProjectReference Include="../../../src/dotnet/Musoq.Runtime/Musoq.Runtime.csproj" />

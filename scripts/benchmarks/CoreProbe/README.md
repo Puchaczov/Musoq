@@ -57,3 +57,11 @@ Earlier revisions execute the same source, inputs and SQL with no offer. Compare
 decline and acceptance within each selectivity. Timings include the build and offer.
 The accepting provider stops testing keys if at least 250 of its first 256 events survive.
 This local heuristic permits extra candidates and leaves the join responsible for final checks.
+
+Run `size` to compare 20,000 256-byte structs with 60,000 16-byte structs, including
+a one-sided projection, equal widths, duplicates, NULLs and low confidence. Seed the left build
+with exact row counts and no key statistics. Withhold the left count for the stable right-side
+fallback, keeping the right count exact. Each control checks the actual build side. The automatic
+case supplies optional typed statistics on supporting revisions. The diagnostic estimates live
+managed bytes at the first yielded row after a full warmup, with fixture arrays already live.
+Check the recorded generated dictionary declaration for payload and capacity.

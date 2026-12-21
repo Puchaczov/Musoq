@@ -21,7 +21,8 @@ internal sealed class SourcePlanPhysicalRewritePass : IPhysicalOptimizationPass
         };
 
         var ordering = new RedundantSortElimination(rewriteResult.SourcePlanResultsBySourceId);
-        var rewritten = ordering.Rewrite(rewriteResult.PhysicalPlan);
+        var sized = RetainedHashBuildAdvisor.Refine(rewriteResult.PhysicalPlan, state);
+        var rewritten = ordering.Rewrite(sized);
         return ReferenceEquals(plan, rewritten)
             ? OptimizationResult<PhysicalNode>.NoChange(
                 rewritten,
@@ -29,8 +30,12 @@ internal sealed class SourcePlanPhysicalRewritePass : IPhysicalOptimizationPass
             )
             : OptimizationResult<PhysicalNode>.Changed(
                 rewritten,
-                (ReferenceEquals(rewritten, rewriteResult.PhysicalPlan) ? null : ordering.Reason)
-                    ?? "Removed source-local order or slice operations accepted by source planning."
+                (
+                    !ReferenceEquals(sized, rewriteResult.PhysicalPlan)
+                        ? "Updated the hash build side before deriving probe ordering."
+                    : ReferenceEquals(rewritten, rewriteResult.PhysicalPlan) ? null
+                    : ordering.Reason
+                ) ?? "Removed source-local order or slice operations accepted by source planning."
             );
     }
 }
