@@ -106,7 +106,7 @@ build-machine paths.
 
 ## Execution package qualification
 
-For a full 18.0.0-alpha.1 build, check all eight archive pairs against the
+For a full 18.0.0-alpha.2 build, check all eight archive pairs against the
 registry and the current commit with [Test-ExecutionPackages.ps1](../scripts/release/Test-ExecutionPackages.ps1).
 Supply the package directory as `-Directory` and the version without the leading
 `v` as `-Version`. Keep Abstractions as a public package in the datasource ABI

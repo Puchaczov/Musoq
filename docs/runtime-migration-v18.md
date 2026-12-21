@@ -1,8 +1,193 @@
-# Upgrade query hosts and providers to Musoq 18.0.0-alpha.1
+# Upgrade query hosts and providers to Musoq 18.0.0-alpha.2
+
+## Upgrading from alpha.1 to alpha.2
+
+Align the .NET 10 packages you consume on `18.0.0-alpha.2`, rebuild the host
+and providers, and [regenerate stored queries](#rebuild-stored-queries).
+The alpha train permits binary contract changes. Deploy generated queries
+with matching Schema and Runtime binaries. Keep the previous package set
+and compiled artifacts together for [rollback](#roll-back).
+
+Start with the existing provider behavior. The two new source plan properties
+default to unset. Enable each capability separately after checking that the
+provider can keep its promises. A query may use either capability, both or
+neither. Keep the ordinary scan available.
+
+### Reuse compilation and independent scans
+
+A public provider implementing [compilation identity](#reuse-validated-execution-plans)
+can reuse emitted code for ordinary queries with a custom resolver when
+there are no declared settings and the resolver returns no values. Expect a
+fresh bind, resolver call and render. The compiler can then skip emission and
+type loading. Keep validation and logger binding on every call. Never log
+settings or include secrets in an identity. Change the revision before
+changing permissions, metadata or statistics used to plan a query. Return
+a null identity if those dependencies cannot be versioned. See the
+[versioned range provider](../scripts/benchmarks/CoreProbe/ResolverProbe.cs).
+
+For an immutable range, use this helper in `TryPlanSource` only when all
+calls with the same bound arguments are equivalent for the execution.
+The imports in this example also apply to the following snippets.
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using Musoq.Schema.DataSources;
+using Musoq.Schema.Optimization;
+
+public static class RangePlanning
+{
+    public static SourcePlanResult Plan(SourcePlanRequest request)
+    {
+        var plan = SourcePlanResult.RejectAll(request);
+        return plan with
+        {
+            EnumerationReuseKey = "snapshot-range-v1",
+            Replayability = RowStreamReplayability.Replayable,
+            ExecutionPlan = plan.ExecutionPlan with { Replayability = RowStreamReplayability.Replayable },
+        };
+    }
+}
+```
+
+Core distinguishes the bound types and values of fixed integral literals
+in eligible quantified comparisons. A parameter with an integral default
+and a bound derived from an outer row are still variable. This permission
+does not extend argument-based reuse to ordered lookups. Leave the key
+unset if full enumeration at first demand or skipping subsequent calls
+could change errors, warnings, access checks or side effects. Keep live
+readers and summaries out of plans. See [reuse requirements](#permit-reuse-of-an-independent-source).
+
+### Skip payload decoding on an integer probe
+
+For a fresh, unsliced scan of events, return
+`SourcePlanResult.RejectAll(request) with { Int32ProbeFilterColumn = nameof(EventRow.ServiceId) }`
+from `TryPlanSource`. If you already accept other operations, add the property
+to the existing result and preserve its accepted and residual operations.
+Core currently offers membership on a direct, unfiltered probe with a
+stable single `int` or `int?` equality key in an inner hash join.
+
+Return a new instance of this row source from each execution's typed
+`GetRowSource`. Supply `context.EndWorkToken` and a lazy sequence
+of keys and payload lengths. Here a payload is a string of a known valid
+length. A real decoder must still observe mandatory validation, errors,
+warnings and cancellation for rejected rows. If it cannot, decline the offer.
+
+```csharp
+public sealed record EventRow(int? ServiceId, string Body);
+
+public sealed class EventRows(
+    IEnumerable<(int? Key, int Length)> records,
+    CancellationToken token,
+    bool expectDenseMatches
+) : RowSource<EventRow>, IInt32ProbeFilterSource
+{
+    private Int32ProbeFilter? _filter;
+    private bool _started;
+
+    public bool TryAccept(Int32ProbeFilter filter)
+    {
+        if (_started || _filter != null || expectDenseMatches || filter.ColumnName != nameof(EventRow.ServiceId))
+            return false;
+
+        _filter = filter;
+        return true;
+    }
+
+    public override IEnumerable<IReadOnlyList<EventRow>> Chunks
+    {
+        get
+        {
+            _started = true;
+            try
+            {
+                foreach (var record in records)
+                {
+                    token.ThrowIfCancellationRequested();
+                    if (_filter != null && !_filter.MayContain(record.Key))
+                        continue;
+
+                    yield return new[] { new EventRow(record.Key, new string('x', record.Length)) };
+                }
+            }
+            finally
+            {
+                _filter = null;
+            }
+        }
+    }
+}
+```
+
+Core can obtain the chunk enumerable before offering the completed index.
+Start work on the first iterator advance. Decline if a background producer
+is already running. A production reader should batch surviving rows in
+input order and dispose its reader even on early termination. Keep every
+duplicate and pass possible matches to Core for final equality and residual
+checks. An active filter rejects NULL and an empty index rejects all keys.
+Core may omit the offer above 4,096 distinct keys. Without an offer or
+after expiry, read normally. Never cache membership across executions.
+When few rows are rejected, stop checking and forward the remaining rows.
+
+### Report the retained row shape and key counts
+
+Only advertise statistics when either source may run first without observable
+changes and referenced data is already kept alive independently of the hash
+table. Use the actual typed scan row. A value type contributes its inline size.
+A class contributes a reference. Do not count the bytes of referenced strings.
+
+For a snapshot with keys `[1, 2, 2, 2, NULL]`, the following plan describes
+five rows, two distinct non-null keys, one NULL row and one distinct key
+occurring more than once. The repeated key contributes one to `duplicateKeys`
+regardless of its three occurrences.
+
+```csharp
+public static class EventPlanning
+{
+    public static SourcePlanResult Snapshot(SourcePlanRequest request) =>
+        SourcePlanResult.RejectAll(request) with
+        {
+            Cardinality = CardinalityEstimate.Exact(5),
+            KeyStatistics = SourceKeyStatistics.ForRows<EventRow>(
+                nameof(EventRow.ServiceId), distinctKeys: 2, nullRows: 1, duplicateKeys: 1),
+        };
+}
+```
+
+Use the same population for all counts, after accepted operations and before
+Core residuals. Do not apply selectivity twice or open a source to discover
+statistics. If only a bound is known, report the bound and omit key statistics.
+Both sides need comparable exact facts for a size-based switch. Core preserves
+the existing choice for close estimates, order dependencies and possible
+count-only storage. When a switch occurs, only the new probe can receive a
+membership offer. Advertise the two capabilities independently.
+
+### Verify adoption before deployment
+
+Compare full results with each permission disabled, declined and enabled.
+Check ordering where promised, otherwise compare multisets. Inspect plans
+separately from performance measurements.
+
+| Check | Expected observation |
+| --- | --- |
+| Compile repeatedly, then change settings and provider revision | The empty custom path can hit the canonical cache after validation. A changed contract must be rebound. |
+| Compare 0 through 7 with `> ALL` over 0 through 5 | Only 6 and 7 qualify. One eligible inner open on demand, none for an empty outer input and a fresh open next run. |
+| Probe keys 1, 2, 2, 3 and NULL against two matching 2s | Four pairs and only two payloads decoded on acceptance. Look for `Int32ProbeFilter` in the execution plan. |
+| Compare wide and narrow value rows, then remove the wide projection | Inspect `RetainedHash` for both costs and the build side. Check count-only storage and repeat with missing statistics. |
+| Cancel, stop early, run concurrently and reload after withdrawing permission | Readers are disposed, keys stay execution-local and stale permissions cannot be used. |
+
+Two improvements require no new permission. Preserve integral or enum
+types and NULLs for eligible single-key grouped counts. Core handles sparse
+outliers. Bounded pages can defer output-only invariant casing over stable
+immutable strings. Getters still run eagerly. Mark observable values volatile,
+never expose a recycled buffer as stable and use requested columns to avoid
+unnecessary provider reads. See the [executable Core examples](../scripts/benchmarks/CoreProbe/README.md)
+for independent controls and full-result checks.
 
 ## Upgrade the host
 
-1. Keep the .NET 10 target. Align the Core packages you use on `18.0.0-alpha.1`.
+1. Keep the .NET 10 target. Align the Core packages you use on `18.0.0-alpha.2`.
    Keep the existing Converter or Evaluator package reference. The Evaluator package
    includes `Musoq.Runtime.dll` and its XML documentation. Its symbol package includes
    the Runtime PDB. There is no separate Runtime package to install.
@@ -183,7 +368,7 @@ Use `RunWithProfile` when you also need the data from that execution.
 
 ## Update datasource and diagnostic code
 
-Use the public `Musoq.Abstractions` package at `18.0.0-alpha.1` for shared
+Use the public `Musoq.Abstractions` package at `18.0.0-alpha.2` for shared
 types. Schema brings it in transitively. Add a direct package reference if
 your project exposes those types or previously referenced Parser just to use
 them. Retain Parser when you parse SQL or work with syntax nodes.
@@ -280,7 +465,7 @@ different contract. Row data can change between calls.
 Share only immutable source plans that remain valid for every instance with
 that identity. Return null if a dependency cannot be versioned. Core then
 validates each submission. Inspection, instrumentation, interpretation, and
-sources with runtime settings still require the regular compilation path.
+sources with declared settings or supplied values still require the regular compilation path.
 Each activation binds the current provider and logger and starts with its
 own parameters, warning collector and reader state.
 
@@ -297,7 +482,7 @@ access. An end before the start still represents an empty frame.
 
 Keep the original SQL, schema inputs, options and typed output contracts. Invalidate
 old caches and regenerate ordinary artifacts in format 12 and typed artifacts in version 10.
-This includes queries built with earlier local 18.0.0-alpha.1 binaries.
+Recompile alpha.1 queries to use the new plans even though the format numbers remain unchanged.
 Rebuild both sets if you have format 11 or typed version 9 or earlier.
 Generated code can call numeric summary helpers and positional window batch factories that older runtimes lack.
 Replace generated assemblies and the execution-only host together. Test one

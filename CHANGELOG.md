@@ -4,6 +4,14 @@ All notable Musoq package releases are documented here. Release entries are grou
 
 ## Unreleased
 
+## 18.0.0-alpha.2
+
+See the [release notes](release-notes/v18.0.0-alpha.2.md) and [datasource migration steps](docs/runtime-migration-v18.md#upgrading-from-alpha1-to-alpha2).
+
+- **Converter** — Reuse emitted code after validating an empty custom settings result on a versioned provider.
+- **Evaluator** — Summarize eligible quantified subqueries with fixed integral arguments, count small integral groups directly and defer eligible output casing until a bounded page is selected.
+- **Schema and Evaluator** — Allow providers to skip decoding definite misses using completed integer join keys and to supply optional statistics for choosing a smaller hash index.
+
 ## 18.0.0-alpha.1
 
 See the [release notes](release-notes/v18.0.0-alpha.1.md) and [migration guide](docs/runtime-migration-v18.md) before upgrading to this experimental .NET 10 prerelease.
