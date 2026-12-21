@@ -33,6 +33,8 @@ internal sealed record CanonicalExecutionArtifactContract(
     CSharpArtifactCompilationIdentity? InterpreterCompilationIdentity = null
 )
 {
+    internal object? ProviderTypeIdentity { get; init; }
+
     public string NormalizedGeneratedSyntax => GeneratedSyntaxIdentity.Descriptor;
 }
 
@@ -46,6 +48,16 @@ public static partial class InstanceCreator
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
+        // A custom resolver is invoked during every bind. Only the emitted code may be shared,
+        // and only under a provider's explicit versioned contract after empty settings validation.
+        CompilationDependencyIdentity? dependency = null;
+        if (!compilationOptions.UsesDefaultSourceRuntimeSettingsResolver)
+        {
+            dependency = ReadCompilationIdentity(schemaProvider);
+            if (dependency is null || items.InterpreterSourceCode is not null)
+                return null;
+        }
+
         var interpreterSource = items.InterpreterSourceCode;
         var interpretation = interpreterSource is null
             ? null
@@ -72,9 +84,15 @@ public static partial class InstanceCreator
         var renderProfile = TargetRenderPurposeFactory.CreateProfile(items.CompilationPurpose, items.EmitPdb);
         // Interpretation compares the freshly rendered contract and receives a
         // new runtime binding. Provider instance fields are runtime data.
-        var providerContract = interpretation is null
-            ? CreateCanonicalProviderContractSignature(schemaProvider, cancellationToken)
-            : schemaProvider.GetType().AssemblyQualifiedName ?? schemaProvider.GetType().Name;
+        var providerContract = dependency switch
+        {
+            { } identity => IdentityBucket(identity),
+            _ when interpretation is null => CreateCanonicalProviderContractSignature(
+                schemaProvider,
+                cancellationToken
+            ),
+            _ => schemaProvider.GetType().AssemblyQualifiedName ?? schemaProvider.GetType().Name,
+        };
         var optionsFingerprint = CompilationOptionsFingerprint.Compute(compilationOptions);
         var canonicalSemanticContractFingerprint = CompiledQueryArtifactSupport.ComputeHash(
             string.Join(
@@ -110,7 +128,12 @@ public static partial class InstanceCreator
             providerContract,
             interpreterSource ?? string.Empty,
             interpretation?.Compilation
-        );
+        )
+        {
+            ProviderTypeIdentity = dependency.HasValue
+                ? ProviderTypes.GetValue(schemaProvider.GetType(), static _ => new object())
+                : null,
+        };
     }
 
     private static string GetAdditionalReferenceIdentity(

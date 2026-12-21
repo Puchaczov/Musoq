@@ -229,7 +229,9 @@ public static partial class InstanceCreator
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 canonicalContract =
-                    cacheKey.HasValue && CanUseCanonicalExecutionCompilationCache(items)
+                    !requireExecutionPlan
+                    && CanUseExecutionCompilationCache(schemaProvider)
+                    && CanUseCanonicalExecutionCompilationCache(items)
                         ? CreateCanonicalExecutionArtifactContract(
                             items,
                             schemaProvider,
@@ -240,6 +242,7 @@ public static partial class InstanceCreator
                 cancellationToken.ThrowIfCancellationRequested();
             }
 
+            telemetry.CacheEligible |= canonicalContract is not null;
             using var canonicalCompilationFlight = canonicalContract is not null
                 ? AcquireCanonicalExecutionCompilationFlight(canonicalContract, cancellationToken)
                 : null;

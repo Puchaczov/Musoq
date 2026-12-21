@@ -1,0 +1,32 @@
+# Core execution probes
+
+Build once from the repository root with `dotnet build scripts/benchmarks/CoreProbe -c Release --nologo --verbosity quiet`.
+Use a fresh process for each invocation, with no debugger and no overlapping builds, tests or measurements.
+
+```powershell
+$probe = 'scripts/benchmarks/CoreProbe/bin/Release/net10.0/CoreProbe.dll'
+foreach ($shape in 'half', 'page', 'empty') {
+    foreach ($settings in 'default', 'custom', 'declared') {
+        1..7 | ForEach-Object { dotnet $probe compile cold $shape $settings }
+        dotnet $probe compile warm $shape $settings
+        dotnet $probe compile trace $shape $settings
+    }
+}
+```
+
+The range fixture contains 100,000 consecutive integers starting at zero. The three shapes select the upper half,
+the top 16 descending values and an empty result. Each uses the same public provider type, SQL within the pair,
+assembly name and instrumentation options. The custom resolver supplies no settings. The declared case
+supplies a required execution setting.
+
+Cold measures the first preparation in a fresh process. Warm reports separate preparation and disposal,
+in-memory artifact loading and disposal, full execution including enumeration, and provider construction.
+Compilation and input generation precede execution timing. Results are checked against the range outside
+measurement and the timed read consumes every projected value. Trace enables compilation events and
+counts metadata and resolver calls across one initial and eight subsequent compilations. Nested phase
+intervals overlap their parent. Exclude traces from latency comparisons.
+
+Standard output contains one JSON object per line. Each measured series records milliseconds and
+process-wide allocated bytes per operation after six warmups. Compare medians and interquartile ranges
+on matching runtime, processor and GC settings. Preserve raw runs and repeat noisy comparisons in reverse
+order. These development probes are separate from the canonical benchmark catalog.
