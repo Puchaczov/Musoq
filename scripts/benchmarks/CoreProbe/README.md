@@ -43,3 +43,9 @@ The two string loops isolate ordinal dictionary counting versus per-run ID assig
 and key reconstruction for non-null names. Compare these loops to each other. The separate
 liveBytes diagnostic samples the managed heap delta at first result for queries and just before
 enumerating dictionaries for the loops. This is noisy and excludes fixture data.
+
+Run `page` for shuffled scores with seed 244 and immutable 257-character output inputs.
+Each first-row measurement includes enumerator disposal. The diagnostic samples live managed
+memory after chunks 6, 12, 18, 24 and 25 and at first yield, relative to a collected heap with
+fixtures already live. This sampled high-water mark can miss short-lived allocations. Inspect
+the printed plan and generated call sites alongside first and full consumption.

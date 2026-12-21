@@ -1,14 +1,10 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Converter;
 using Musoq.Evaluator.Tests.Schema.Basic;
-using Musoq.Plugins;
-using Musoq.Schema;
 using Musoq.Schema.DataSources;
-using Musoq.Schema.Managers;
 
 namespace Musoq.Evaluator.Tests;
 
@@ -116,60 +112,11 @@ public sealed class DenseGroupTests : BasicEntityTestBase
         }
     }
 
-    private sealed class Source(GroupEvent[] rows) : SchemaBase("bench", Library()), ISchemaProvider, ISchemaTable
-    {
-        public int Opens { get; private set; }
-
-        public ISchema GetSchema(string name) => this;
-
-        public ISchemaColumn[] Columns { get; } =
-        [
+    private sealed class Source(GroupEvent[] rows)
+        : SinglePassSource<GroupEvent>(
+            rows,
             new SchemaColumn("Code", 0, typeof(int?)),
             new SchemaColumn("Reading", 1, typeof(int?)),
-            new SchemaColumn("Severity", 2, typeof(SeverityCode)),
-        ];
-        public SchemaTableMetadata Metadata { get; } = new(typeof(GroupEvent));
-
-        public ISchemaColumn? GetColumnByName(string name) => Columns.SingleOrDefault(c => c.ColumnName == name);
-
-        public ISchemaColumn[] GetColumnsByName(string name) => Columns.Where(c => c.ColumnName == name).ToArray();
-
-        public override ISchemaTable GetTableByName(
-            string name,
-            SourceMetadataContext context,
-            params object?[] parameters
-        ) => this;
-
-        public override RowSource<T> GetRowSource<T, TArguments>(
-            string name,
-            SourceExecutionContext context,
-            TArguments arguments
-        )
-        {
-            Opens++;
-            return EnsureSourceType<T, GroupEvent>(name, new Events(rows));
-        }
-
-        private sealed class Events(GroupEvent[] rows) : RowSource<GroupEvent>
-        {
-            private bool _started;
-            public override IEnumerable<IReadOnlyList<GroupEvent>> Chunks
-            {
-                get
-                {
-                    Assert.IsFalse(_started);
-                    _started = true;
-                    foreach (var chunk in rows.Chunk(31))
-                        yield return chunk;
-                }
-            }
-        }
-
-        private static MethodsAggregator Library()
-        {
-            var methods = new MethodsManager();
-            methods.RegisterLibraries(new LibraryBase());
-            return new MethodsAggregator(methods);
-        }
-    }
+            new SchemaColumn("Severity", 2, typeof(SeverityCode))
+        );
 }

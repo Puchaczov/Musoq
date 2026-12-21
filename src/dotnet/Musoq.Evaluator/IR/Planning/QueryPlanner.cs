@@ -59,7 +59,7 @@ internal sealed class QueryPlanner
             rowShapePlanningResult.Plans
         );
         context.CancellationToken.ThrowIfCancellationRequested();
-        var rowWidthPruningResult = RowWidthPruningPlanner.Plan(rowShapePlanningResult.Plans);
+        var rowWidthPruningResult = RowWidthPruningPlanner.Plan(rowShapePlanningResult.Plans, physicalPlan);
         context.CancellationToken.ThrowIfCancellationRequested();
         var cardinalityFactResult = CardinalityFactPlanner.Plan(
             physicalPlan,

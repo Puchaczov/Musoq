@@ -101,25 +101,22 @@ internal sealed partial class PhysicalLoweringImplementation
         var appendValues = materializedFields
             .Select(field => new ExecutionRowValue(field.OutputName, ConvertProjectedExpression(field, sourceLookup)))
             .ToArray();
-        var appendRecord = new ExecutionAppendRecord(recordList, recordShape, appendValues);
+        var kind = ResolveOrderedBoundaryKind(pipeline.PostOperations);
+        var plan = kind.HasValue ? ExecutionStrategies.GetAppliedRowWidthPruning(kind.Value)?.PageProjection : null;
+        var materialization = OrderRecordMaterialization.Lower(
+            plan,
+            pipeline.Project,
+            appendValues,
+            recordShape,
+            orderFields
+        );
+        var appendRecord = new ExecutionAppendRecord(recordList, recordShape, materialization.Inputs);
         var loopBody = CreateLoopBody(pipeline.Filter, appendRecord, sourceShape);
         var loop = CreateSourceLoop(sourceShape, sourceRows, source, loopBody);
         var finalTable = new ExecutionVariable(resultTableName, typeof(object));
         var renumberFieldIndexes = ResolveRenumberFieldIndexes(materializedFields, workingShape);
 
         var boundedSelection = IsBoundedOrderSelection(selection);
-        ExecutionCapacityHint? materializeCapacityHint = selection switch
-        {
-            ExecutionTakeOrderRecordSelection take => ExecutionCapacityHintCandidates.CreateConstantCandidate(
-                finalTable,
-                take.Count
-            ),
-            ExecutionSkipTakeOrderRecordSelection skipTake => ExecutionCapacityHintCandidates.CreateConstantCandidate(
-                finalTable,
-                skipTake.TakeCount
-            ),
-            _ => ExecutionCapacityHintCandidates.CreateCollectionCountCandidate(finalTable, recordList),
-        };
 
         var nodes = new List<ExecutionNode>(sourceSetup.Count + 4);
         nodes.AddRange(sourceSetup);
@@ -131,17 +128,15 @@ internal sealed partial class PhysicalLoweringImplementation
         nodes.Add(loop);
         if (!boundedSelection)
             nodes.Add(new ExecutionOrderRecordList(recordList, recordShape, orderFields, selection));
-        nodes.Add(
-            new ExecutionMaterializeRecordListToTable(
-                recordList,
-                finalTable,
-                recordShape,
-                publicShape,
-                Enumerable.Range(0, pipeline.Project.Fields.Length).ToArray(),
-                renumberFieldIndexes,
-                materializeCapacityHint,
-                SerialAppendMode
-            )
+        materialization.AddOutput(
+            nodes,
+            recordList,
+            recordShape,
+            finalTable,
+            publicShape,
+            selection,
+            renumberFieldIndexes,
+            SerialAppendMode
         );
 
         result = TableBuildResult.Success([sourceShape, recordShape, publicShape], nodes, finalTable, publicShape);

@@ -10,5 +10,7 @@ internal sealed record RowWidthPruningPlan(
     string Reason
 )
 {
+    internal BoundedPageProjection? PageProjection { get; init; }
+
     public string[] RetainedColumns { get; init; } = [];
 }

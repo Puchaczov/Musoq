@@ -1,16 +1,21 @@
 using System.Collections.Generic;
 using System.Linq;
+using Musoq.Evaluator.IR.Physical;
 
 namespace Musoq.Evaluator.IR.Planning;
 
 internal static class RowWidthPruningPlanner
 {
-    public static RowWidthPruningPlanningResult Plan(IReadOnlyList<BoundaryRowShapePlan> rowShapePlans)
+    public static RowWidthPruningPlanningResult Plan(
+        IReadOnlyList<BoundaryRowShapePlan> rowShapePlans,
+        PhysicalNode? physicalPlan = null
+    )
     {
         ArgumentNullException.ThrowIfNull(rowShapePlans);
+        var page = BoundedPageProjection.Select(physicalPlan);
         var plans = rowShapePlans
-            .Where(static plan => plan.FutureDroppableColumns.Length > 0)
-            .Select(CreatePlan)
+            .Where(plan => plan.FutureDroppableColumns.Length > 0 || plan.Kind == page?.Kind)
+            .Select(plan => plan.Kind == page?.Kind ? page.Apply(plan) : CreatePlan(plan))
             .ToArray();
 
         return new RowWidthPruningPlanningResult(plans, plans.Select(CreateDecision).ToArray());
