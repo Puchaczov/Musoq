@@ -176,7 +176,8 @@ public sealed partial class ExecutionCSharpRenderer
             SyntaxFactory.IdentifierName(keyVariableName),
             groupCreation,
             [addToFinalize],
-            declareGroupVariable
+            declareGroupVariable,
+            getOrAddGroup.GroupPlan.DenseCount
         );
     }
 
@@ -282,7 +283,8 @@ public sealed partial class ExecutionCSharpRenderer
         ExpressionSyntax keyExpression,
         ExpressionSyntax groupCreation,
         IReadOnlyList<StatementSyntax> onCreatedStatements,
-        bool declareGroupVariable
+        bool declareGroupVariable,
+        bool denseCount = false
     )
     {
         var groupRefName = CreateGroupRefVariableName(groupName);
@@ -311,16 +313,38 @@ public sealed partial class ExecutionCSharpRenderer
 
         return
         [
-            CreateDictionaryGroupRefDeclaration(dictionaryName, keyExpression, groupRefName, existsName),
+            denseCount
+                ? CreateGroupRefDeclaration(groupRefName, CreateDenseSlotAccess(dictionaryName, keyExpression))
+                : CreateDictionaryGroupRefDeclaration(dictionaryName, keyExpression, groupRefName, existsName),
             SyntaxFactory.IfStatement(
-                SyntaxFactory.PrefixUnaryExpression(
-                    SyntaxKind.LogicalNotExpression,
-                    SyntaxFactory.IdentifierName(existsName)
-                ),
+                denseCount
+                    ? SyntaxFactory.BinaryExpression(
+                        SyntaxKind.EqualsExpression,
+                        SyntaxFactory.IdentifierName(groupRefName),
+                        SyntaxFactory.LiteralExpression(SyntaxKind.NullLiteralExpression)
+                    )
+                    : SyntaxFactory.PrefixUnaryExpression(
+                        SyntaxKind.LogicalNotExpression,
+                        SyntaxFactory.IdentifierName(existsName)
+                    ),
                 StatementEmitter.CreateBlock(createdStatements)
             ),
             assignGroup,
         ];
+    }
+
+    private static InvocationExpressionSyntax CreateDenseSlotAccess(string map, ExpressionSyntax key)
+    {
+        var slot = SyntaxFactory.MemberAccessExpression(
+            SyntaxKind.SimpleMemberAccessExpression,
+            SyntaxFactory.IdentifierName(map),
+            SyntaxFactory.IdentifierName("Slot")
+        );
+        var index = SyntaxFactory.CastExpression(
+            SyntaxFactory.PredefinedType(SyntaxFactory.Token(SyntaxKind.IntKeyword)),
+            key
+        );
+        return SyntaxFactory.InvocationExpression(slot).AddArgumentListArguments(SyntaxFactory.Argument(index));
     }
 
     private static LocalDeclarationStatementSyntax CreateDictionaryGroupRefDeclaration(
@@ -353,6 +377,14 @@ public sealed partial class ExecutionCSharpRenderer
                 )
             );
 
+        return CreateGroupRefDeclaration(groupRefName, invocation);
+    }
+
+    private static LocalDeclarationStatementSyntax CreateGroupRefDeclaration(
+        string groupRefName,
+        InvocationExpressionSyntax invocation
+    )
+    {
         return SyntaxFactory
             .LocalDeclarationStatement(
                 SyntaxFactory

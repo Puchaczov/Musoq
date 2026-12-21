@@ -231,7 +231,7 @@ public sealed partial class ExecutionCSharpRenderer
         yield return CreateParameter(aggregateContext.GroupsToFinalize.Name, CreateListTypeSyntax(groupType));
         yield return CreateParameter(
             aggregateContext.Groups.Name,
-            CreateGroupDictionaryTypeSyntax(aggregateContext.KeyType, groupType)
+            CreateSingleKeyGroupMap(aggregateContext.GroupPlan, aggregateContext.KeyType, groupType)
         );
 
         if (aggregateContext.NullGroup is not null)

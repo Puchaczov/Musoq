@@ -40,11 +40,6 @@ internal sealed partial class PhysicalLoweringImplementation
         var resultShape = projection.WorkingShape;
         var resultTable = projection.WorkingTable;
         var aggregateScopeName = CreateAggregateScopeName(resultTableName, scopeAggregateVariables);
-        var finalizationGroupKeys = new AggregateFinalizationGroupKeys(
-            [pipeline.GroupKey],
-            [pipeline.GroupKeyName],
-            [pipeline.GroupKeyType]
-        );
         var rootGroup = CreateAggregateGroupVariable(aggregateScopeName, "rootGroup");
         var groupsToFinalize = CreateAggregateGroupVariable(aggregateScopeName, "groupsToFinalize");
         var groups = CreateAggregateVariable(aggregateScopeName, "groups", typeof(object));
@@ -62,7 +57,7 @@ internal sealed partial class PhysicalLoweringImplementation
                 outputFields,
                 pipeline.HavingPredicate,
                 projection.PostOperations,
-                finalizationGroupKeys,
+                pipeline.FinalizationKeys,
                 currentGroup,
                 finalGroup,
                 source.Lookup,
@@ -74,6 +69,7 @@ internal sealed partial class PhysicalLoweringImplementation
 
         var aggregate = aggregateResources.Value;
         var aggregateBody = new ExecutionBlock([.. aggregate.SetNodes.Nodes, .. aggregate.ValueCapture.Nodes]);
+        var serialPlan = pipeline.SerialPlan(aggregate.Group.Plan);
         var getGroup = new ExecutionGetOrAddSingleKeyAggregateGroup(
             rootGroup,
             groups,
@@ -83,7 +79,7 @@ internal sealed partial class PhysicalLoweringImplementation
             pipeline.GroupKeyName,
             pipeline.GroupKeyType,
             nullGroup,
-            aggregate.Group.Plan
+            serialPlan
         );
         var initializeGroup = pipeline.Aggregate.InitializeConstantGroup;
         var serialAggregateBody = initializeGroup
@@ -139,7 +135,7 @@ internal sealed partial class PhysicalLoweringImplementation
                     groupsToFinalize,
                     nullGroup,
                     pipeline.GroupKeyType,
-                    aggregate.Group.Plan
+                    ReferenceEquals(aggregateLoop, loop) ? serialPlan : aggregate.Group.Plan
                 ),
                 aggregateLoop,
                 groupsToFinalize,

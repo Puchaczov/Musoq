@@ -115,6 +115,7 @@ internal static class PhysicalPlanRewriter
                 )
                 {
                     InitializeConstantGroup = aggregate.InitializeConstantGroup,
+                    DenseCount = aggregate.DenseCount,
                 },
                 aggregate
             ),

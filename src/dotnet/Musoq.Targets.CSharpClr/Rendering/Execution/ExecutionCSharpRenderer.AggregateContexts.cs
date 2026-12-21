@@ -248,7 +248,9 @@ public sealed partial class ExecutionCSharpRenderer
                 SyntaxFactory.IdentifierName("var"),
                 aggregateContext.Groups.Name,
                 SyntaxFactory
-                    .ObjectCreationExpression(CreateGroupDictionaryTypeSyntax(aggregateContext.KeyType, groupType))
+                    .ObjectCreationExpression(
+                        CreateSingleKeyGroupMap(aggregateContext.GroupPlan, aggregateContext.KeyType, groupType)
+                    )
                     .WithArgumentList(SyntaxFactory.ArgumentList())
             )
         );

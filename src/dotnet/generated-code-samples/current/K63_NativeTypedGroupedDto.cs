@@ -125,7 +125,7 @@ namespace GeneratedSample_K63_NativeTypedGroupedDto
                 var ko3ikoRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.LibraryExecutionNativeRowQueryTestsFixtures.NativeKeyInput>(ko3ikoRowsSource.Chunks, __musoqProgressContext, "ko3iko:1") : ko3ikoRowsSource.Chunks;
                 OnPhaseChanged("compiled", QueryPhase.GroupBy);
                 var groupsToFinalize = new List<ResultAggregateGroup>();
-                var groups = new Dictionary<int?, ResultAggregateGroup>();
+                var groups = new global::Musoq.Runtime.Tables.DenseGroupMap<ResultAggregateGroup>();
                 ResultAggregateGroup nullGroup = null;
                 foreach (var ko3ikoChunk in ko3ikoRows)
                 {
@@ -146,8 +146,8 @@ namespace GeneratedSample_K63_NativeTypedGroupedDto
                                 ResultAggregateGroup group = null;
                                 if (groupKey != null)
                                 {
-                                    ref var groupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(groups, groupKey, out var groupExists);
-                                    if (!groupExists)
+                                    ref var groupRef = ref groups.Slot((int)groupKey);
+                                    if (groupRef == null)
                                     {
                                         groupRef = new ResultAggregateGroup(groupKey);
                                         groupsToFinalize.Add(groupRef);
@@ -191,8 +191,8 @@ namespace GeneratedSample_K63_NativeTypedGroupedDto
                                 ResultAggregateGroup group = null;
                                 if (groupKey != null)
                                 {
-                                    ref var groupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(groups, groupKey, out var groupExists);
-                                    if (!groupExists)
+                                    ref var groupRef = ref groups.Slot((int)groupKey);
+                                    if (groupRef == null)
                                     {
                                         groupRef = new ResultAggregateGroup(groupKey);
                                         groupsToFinalize.Add(groupRef);
@@ -234,8 +234,8 @@ namespace GeneratedSample_K63_NativeTypedGroupedDto
                         ResultAggregateGroup group = null;
                         if (groupKey != null)
                         {
-                            ref var groupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(groups, groupKey, out var groupExists);
-                            if (!groupExists)
+                            ref var groupRef = ref groups.Slot((int)groupKey);
+                            if (groupRef == null)
                             {
                                 groupRef = new ResultAggregateGroup(groupKey);
                                 groupsToFinalize.Add(groupRef);

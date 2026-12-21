@@ -19,6 +19,15 @@ namespace Musoq.Targets.CSharpClr;
 /// </summary>
 internal static class ExecutionSyntaxFactory
 {
+    internal static TypeSyntax CreateSingleKeyGroupMap(
+        AggregateGroupPlan plan,
+        ExecutionTypeRef keyType,
+        TypeSyntax groupType
+    ) =>
+        plan.DenseCount
+            ? SyntaxFactory.ParseTypeName($"global::Musoq.Runtime.Tables.DenseGroupMap<{groupType}>")
+            : CreateGroupDictionaryTypeSyntax(keyType, groupType);
+
     internal static TypeSyntax CreateGroupDictionaryTypeSyntax(Type keyType, TypeSyntax groupType)
     {
         return SyntaxFactory.ParseTypeName(

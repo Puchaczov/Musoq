@@ -23,7 +23,13 @@ internal sealed record AggregateSingleKeyPipeline(
     string GroupKeyName,
     Type GroupKeyType,
     IReadOnlyList<PostOperation> PostOperations
-);
+)
+{
+    public AggregateFinalizationGroupKeys FinalizationKeys => new([GroupKey], [GroupKeyName], [GroupKeyType]);
+
+    public AggregateGroupPlan SerialPlan(AggregateGroupPlan plan) =>
+        Aggregate.DenseCount ? plan with { DenseCount = true } : plan;
+}
 
 internal sealed record ValueTupleAggregatePipeline(
     PhysicalProjectNode Project,

@@ -1,3 +1,5 @@
+using Musoq.Evaluator.IR.Execution;
+using Musoq.Evaluator.IR.Expressions;
 using Musoq.Evaluator.IR.Physical;
 using Musoq.Evaluator.IR.Physical.Nodes;
 using Musoq.Evaluator.IR.Physical.Rewriting;
@@ -33,6 +35,28 @@ internal sealed class AggregateStrategySelectionPass : IPhysicalOptimizationPass
         return PhysicalPlanRewriter.RewriteChildren(node, child => Rewrite(child, state));
     }
 
+    private static bool CanUseDenseCount(PhysicalAggregateCandidateNode aggregate)
+    {
+        if (
+            aggregate.GroupKeys is not [ColumnRef]
+            || aggregate.Bindings is not [{ Kernel: { } kernel, ParentDepth: 0, FilterPredicate: null }]
+            || AggregateInlinePolicy.Resolve(kernel)
+                is not (
+                    AggregateInlineKind.CountAll
+                    or AggregateInlineKind.CountNullable
+                    or AggregateInlineKind.CountReference
+                )
+        )
+            return false;
+
+        var type = Nullable.GetUnderlyingType(aggregate.GroupKeyTypes[0]) ?? aggregate.GroupKeyTypes[0];
+        return type == typeof(int)
+            || type == typeof(short)
+            || type == typeof(byte)
+            || type == typeof(sbyte)
+            || type == typeof(ushort);
+    }
+
     private static PhysicalNode SelectAggregateStrategy(
         PhysicalAggregateCandidateNode aggregate,
         PhysicalOptimizationState state
@@ -63,6 +87,7 @@ internal sealed class AggregateStrategySelectionPass : IPhysicalOptimizationPass
             )
             {
                 InitializeConstantGroup = strategy.InitializeConstantGroup,
+                DenseCount = CanUseDenseCount(aggregate),
             },
             AggregateStrategyKind.ValueTuple => new PhysicalValueTupleAggregateNode(
                 aggregate.GroupKeys,

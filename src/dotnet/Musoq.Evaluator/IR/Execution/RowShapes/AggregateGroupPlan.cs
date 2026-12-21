@@ -14,5 +14,7 @@ public sealed record AggregateGroupPlan
 
     public IReadOnlyList<AggregateGroupLevelPlan> Levels { get; init; }
 
+    internal bool DenseCount { get; init; }
+
     public bool RequiresParentLinks => LeafShape.RequiresParentLinks;
 }

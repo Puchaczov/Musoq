@@ -37,3 +37,9 @@ Run `dotnet $probe reuse` for 4,096 outer integers compared with ALL over the in
 The first two cases differ only in provider permission. The correlated control uses the outer value
 modulo seven as its bound. The untimed check counts source openings and reads one row per chunk
 to observe early termination. Timing uses ordinary 4,096-row chunks without diagnostic counters.
+
+Run `group` for full grouped COUNT over 100,000 rows. Severity and ServiceName use the engine.
+The two string loops isolate ordinal dictionary counting versus per-run ID assignment, counting
+and key reconstruction for non-null names. Compare these loops to each other. The separate
+liveBytes diagnostic samples the managed heap delta at first result for queries and just before
+enumerating dictionaries for the loops. This is noisy and excludes fixture data.

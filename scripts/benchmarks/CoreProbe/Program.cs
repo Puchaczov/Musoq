@@ -32,6 +32,9 @@ internal static class Program
             case ["reuse"]:
                 ReuseProbe.Run();
                 break;
+            case ["group"]:
+                GroupProbe.Run();
+                break;
             default:
                 throw new ArgumentException("Expected compile cold|warm|trace half|page|empty default|custom|declared");
         }

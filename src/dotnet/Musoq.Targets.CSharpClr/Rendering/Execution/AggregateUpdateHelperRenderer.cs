@@ -287,7 +287,7 @@ public sealed partial class ExecutionCSharpRenderer
         yield return CreateParameter(getOrAddGroup.GroupsToFinalize.Name, CreateListTypeSyntax(groupType));
         yield return CreateParameter(
             getOrAddGroup.Groups.Name,
-            CreateGroupDictionaryTypeSyntax(getOrAddGroup.KeyType, groupType)
+            CreateSingleKeyGroupMap(getOrAddGroup.GroupPlan, getOrAddGroup.KeyType, groupType)
         );
 
         if (getOrAddGroup.NullGroup is not null)

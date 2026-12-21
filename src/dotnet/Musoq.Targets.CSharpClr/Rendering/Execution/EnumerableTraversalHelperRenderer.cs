@@ -201,7 +201,10 @@ public sealed partial class ExecutionCSharpRenderer
 
             var groupType = CreateAggregateGroupType(getOrAdd.GroupShape, context);
             result.TryAdd(getOrAdd.GroupsToFinalize.Name, CreateListTypeSyntax(groupType));
-            result.TryAdd(getOrAdd.Groups.Name, CreateGroupDictionaryTypeSyntax(getOrAdd.KeyType, groupType));
+            result.TryAdd(
+                getOrAdd.Groups.Name,
+                CreateSingleKeyGroupMap(getOrAdd.GroupPlan, getOrAdd.KeyType, groupType)
+            );
 
             if (getOrAdd.NullGroup is not null)
                 result.TryAdd(getOrAdd.NullGroup.Name, groupType);

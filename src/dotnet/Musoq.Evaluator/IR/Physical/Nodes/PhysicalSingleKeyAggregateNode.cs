@@ -21,6 +21,8 @@ public sealed record PhysicalSingleKeyAggregateNode(
         )
     )
 {
+    internal bool DenseCount { get; init; }
+
     public bool InitializeConstantGroup { get; init; }
 
     public override IReadOnlyList<PhysicalNode> Children { get; } = [Input];
