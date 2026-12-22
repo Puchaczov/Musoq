@@ -74,7 +74,11 @@ internal sealed partial class PhysicalLoweringImplementation
             finalPipeline.Project,
             finalPipeline.Filter,
             producerPipeline.Project,
-            cteRef
+            new FinalJoinBindings(
+                CreateProducerProjectionExpressionMap(producerPipeline.Project.Fields),
+                cteRef,
+                recursiveSink == null ? null : producerPipeline.Source
+            )
         );
         if (rewrite == null)
         {

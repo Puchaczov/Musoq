@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Converter;
@@ -46,17 +48,57 @@ public sealed class RecursiveCteJoinExecutionTests
     [DataRow(RecursiveJoinQueries.InlineOuterJoin)]
     public void RecursiveInnerJoinFollowedByLeftJoin_ShouldPreserveUnmatchedTickAndNullableColumn(string query)
     {
-        using var compiled = InstanceCreator.CompileForExecution(
-            query,
-            Guid.NewGuid().ToString(),
-            new TestSchemaProvider(),
-            _loggerResolver
-        );
+        using var compiled = CompileValuesQuery(query);
 
         var table = TableMaterializationTestHelper.Materialize(compiled.RunTable());
 
         TableMaterializationTestHelper.AssertColumns(table, ("Tick", typeof(int)), ("Pc", typeof(int?)));
         TableMaterializationTestHelper.AssertRowsUnordered(table, [0, 0], [1, null]);
+    }
+
+    [TestMethod]
+    public void RecursiveJoinBudget_ShouldFollowOverridesAndRestoreDefaultOnTheSameCompiledQuery()
+    {
+        using var compiled = CompileValuesQuery(RecursiveJoinQueries.ParameterizedBudget);
+
+        var defaults = ReadTicks(compiled);
+        compiled.TypedParameters.Set("budget", 2);
+        var reduced = ReadTicks(compiled);
+        compiled.TypedParameters.Set("budget", 0);
+        var anchorOnly = ReadTicks(compiled);
+        compiled.TypedParameters.Clear();
+        var restored = ReadTicks(compiled);
+
+        AssertTicksMatchLiteral(3, defaults);
+        AssertTicksMatchLiteral(2, reduced);
+        AssertTicksMatchLiteral(0, anchorOnly);
+        CollectionAssert.AreEquivalent(defaults, restored);
+    }
+
+    [TestMethod]
+    public void RecursiveJoinBudget_WhenOuterJoinReusesCte_ShouldPreserveTheUnmatchedTick()
+    {
+        const string query = """
+            param(budget: int = 3)
+            with recursive code as (
+                select f.Pc from values { (Pc: 0), (Pc: 1), (Pc: 2) } f
+            ), machine as (
+                select 0 as Tick from values { (Seed: 0) } a
+                union all
+                select m.Tick + 1 as Tick
+                from machine m inner join code i on m.Tick = i.Pc
+                where m.Tick < $budget
+            )
+            select m.Tick, y.Pc from machine m left outer join code y on m.Tick = y.Pc
+            """;
+        using var compiled = CompileValuesQuery(query);
+
+        var defaults = TableMaterializationTestHelper.Materialize(compiled.RunTable());
+        compiled.TypedParameters.Set("budget", 2);
+        var reduced = TableMaterializationTestHelper.Materialize(compiled.RunTable());
+
+        TableMaterializationTestHelper.AssertRowsUnordered(defaults, [0, 0], [1, 1], [2, 2], [3, null]);
+        TableMaterializationTestHelper.AssertRowsUnordered(reduced, [0, 0], [1, 1], [2, 2]);
     }
 
     [TestMethod]
@@ -407,6 +449,29 @@ public sealed class RecursiveCteJoinExecutionTests
         TableMaterializationTestHelper.AssertRowsInOrder(table, [42]);
         Assert.AreEqual(0, provider.Recorder.Created("roots"));
         Assert.AreEqual(0, provider.Recorder.Enumerated("roots"));
+    }
+
+    private CompiledQuery CompileValuesQuery(string query) =>
+        InstanceCreator.CompileForExecution(
+            query,
+            Guid.NewGuid().ToString(),
+            new TestSchemaProvider(),
+            _loggerResolver
+        );
+
+    private static int[] ReadTicks(CompiledQuery query) => query.Run().Select(row => row.GetValue<int>(0)).ToArray();
+
+    private void AssertTicksMatchLiteral(int budget, int[] actual)
+    {
+        var query = RecursiveJoinQueries.ParameterizedBudget.Replace(
+            "$budget",
+            budget.ToString(CultureInfo.InvariantCulture),
+            StringComparison.Ordinal
+        );
+        using var literal = CompileValuesQuery(query);
+
+        CollectionAssert.AreEquivalent(Enumerable.Range(0, budget + 1).ToArray(), actual);
+        CollectionAssert.AreEquivalent(ReadTicks(literal), actual);
     }
 
     private CompiledQuery Compile(string query, RecursiveGraphSchemaProvider provider)

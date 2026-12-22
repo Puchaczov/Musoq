@@ -2,6 +2,18 @@ namespace Musoq.Evaluator.Tests.Schema.RecursiveCte;
 
 internal static class RecursiveJoinQueries
 {
+    public const string ParameterizedBudget = """
+        param(budget: int = 3)
+        with recursive machine as (
+            select 0 as Tick from values { (Seed: 0) } a
+            union all
+            select m.Tick + 1 as Tick
+            from machine m inner join values { (Pc: 0) } i on m.Tick >= i.Pc
+            where m.Tick < $budget
+        )
+        select m.Tick from machine m
+        """;
+
     private const string Machine = """
         with recursive code as (
             select f.Pc from values { (Pc: 0) } f

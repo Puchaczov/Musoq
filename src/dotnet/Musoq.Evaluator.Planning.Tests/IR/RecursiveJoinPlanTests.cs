@@ -12,6 +12,17 @@ namespace Musoq.Evaluator.Tests.IR;
 public sealed class RecursiveJoinPlanTests
 {
     [TestMethod]
+    public void RecursiveJoinBudget_ShouldKeepTypedParameterReadInTheFilter()
+    {
+        var body = Inspect(RecursiveJoinQueries.ParameterizedBudget);
+
+        var budget = ExecutionIrAnalysis.CollectExpressions<ExecutionScriptParameterRead>(body).Single();
+
+        Assert.AreEqual("budget", budget.Name);
+        Assert.AreEqual(typeof(int), budget.ReturnType.RequireClrType());
+    }
+
+    [TestMethod]
     [DataRow(RecursiveJoinQueries.OuterJoin)]
     [DataRow(RecursiveJoinQueries.OuterJoinBeforeRecursion)]
     public void MixedJoinKeyNullability_ShouldLoadBothTypedIndexesRegardlessOfConsumerOrder(string query)

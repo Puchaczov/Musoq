@@ -119,14 +119,26 @@ internal sealed partial class PhysicalLoweringImplementation
         PhysicalFilterNode? finalFilter,
         PhysicalProjectNode producerProject,
         PhysicalCteRefNode cteRef
+    ) =>
+        RewriteFinalJoinProjection(
+            finalProject,
+            finalFilter,
+            producerProject,
+            new FinalJoinBindings(CreateProducerProjectionExpressionMap(producerProject.Fields), cteRef)
+        );
+
+    private static FinalJoinProjectionRewrite? RewriteFinalJoinProjection(
+        PhysicalProjectNode finalProject,
+        PhysicalFilterNode? finalFilter,
+        PhysicalProjectNode producerProject,
+        FinalJoinBindings bindings
     )
     {
-        var projectedExpressions = CreateProducerProjectionExpressionMap(producerProject.Fields);
         var fields = new ProjectedField[finalProject.Fields.Length];
         for (var index = 0; index < finalProject.Fields.Length; index++)
         {
             var field = finalProject.Fields[index];
-            var expression = RewriteFinalJoinExpression(field.Expression, projectedExpressions, cteRef);
+            var expression = RewriteFinalJoinExpression(field.Expression, bindings);
             if (expression == null)
                 return null;
 
@@ -143,7 +155,7 @@ internal sealed partial class PhysicalLoweringImplementation
                 null
             );
 
-        var predicate = RewriteFinalJoinExpression(finalFilter.Predicate, projectedExpressions, cteRef);
+        var predicate = RewriteFinalJoinExpression(finalFilter.Predicate, bindings);
         if (predicate == null)
             return null;
 
