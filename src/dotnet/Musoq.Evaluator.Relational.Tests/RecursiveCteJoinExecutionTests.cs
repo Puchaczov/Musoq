@@ -42,6 +42,24 @@ public sealed class RecursiveCteJoinExecutionTests
     private readonly TestsLoggerResolver _loggerResolver = new();
 
     [TestMethod]
+    [DataRow(RecursiveJoinQueries.OuterJoin)]
+    [DataRow(RecursiveJoinQueries.InlineOuterJoin)]
+    public void RecursiveInnerJoinFollowedByLeftJoin_ShouldPreserveUnmatchedTickAndNullableColumn(string query)
+    {
+        using var compiled = InstanceCreator.CompileForExecution(
+            query,
+            Guid.NewGuid().ToString(),
+            new TestSchemaProvider(),
+            _loggerResolver
+        );
+
+        var table = TableMaterializationTestHelper.Materialize(compiled.RunTable());
+
+        TableMaterializationTestHelper.AssertColumns(table, ("Tick", typeof(int)), ("Pc", typeof(int?)));
+        TableMaterializationTestHelper.AssertRowsUnordered(table, [0, 0], [1, null]);
+    }
+
+    [TestMethod]
     public void RecursiveInnerJoinEdges_ShouldTraverseChain()
     {
         var provider = RecursiveGraphFixtures.CreateChainProvider();

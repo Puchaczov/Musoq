@@ -197,12 +197,10 @@ internal sealed partial class PhysicalLoweringImplementation
         if (keyColumns.Length != invariant.HashKeys.Length)
             return false;
 
+        var keyType = ResolveRecursiveInvariantHashKeyType(invariant);
         var sidecar = ExecutionStrategies
             .GetCteSidecarIndexSpecs(owningCte, invariant.ExistingCteName)
-            .FirstOrDefault(spec =>
-                spec.Kind == CteSidecarIndexKind.Hash
-                && spec.KeyColumns.SequenceEqual(keyColumns, StringComparer.OrdinalIgnoreCase)
-            );
+            .FirstOrDefault(spec => spec.Matches(CteSidecarIndexKind.Hash, keyType, keyColumns));
         if (sidecar == null)
             return false;
 

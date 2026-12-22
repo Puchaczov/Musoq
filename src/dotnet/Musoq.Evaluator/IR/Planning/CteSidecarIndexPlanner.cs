@@ -31,7 +31,7 @@ internal static partial class CteSidecarIndexPlanner
         var consumersByJoin = new Dictionary<PhysicalHashJoinNode, CteSidecarIndexSpec>(
             ReferenceComparer<PhysicalHashJoinNode>.Instance
         );
-        var specsByStableKey = new Dictionary<string, CteSidecarIndexSpec>(StringComparer.OrdinalIgnoreCase);
+        var indexes = new HashSet<CteSidecarIndexSpec>(CteSidecarIndexSpec.ReuseComparer);
         var currentSlot = nextIndexSlot;
 
         for (var definitionIndex = 0; definitionIndex < node.Definitions.Length; definitionIndex++)
@@ -85,11 +85,10 @@ internal static partial class CteSidecarIndexPlanner
                     continue;
                 }
 
-                var stableKey = candidate.StableKey;
-                if (!specsByStableKey.TryGetValue(stableKey, out var spec))
+                if (!indexes.TryGetValue(candidate, out var spec))
                 {
                     spec = candidate;
-                    specsByStableKey.Add(stableKey, spec);
+                    indexes.Add(spec);
                     currentSlot++;
                 }
 
@@ -98,9 +97,7 @@ internal static partial class CteSidecarIndexPlanner
             }
         }
 
-        foreach (
-            var group in specsByStableKey.Values.GroupBy(static spec => spec.CteName, StringComparer.OrdinalIgnoreCase)
-        )
+        foreach (var group in indexes.GroupBy(static spec => spec.CteName, StringComparer.OrdinalIgnoreCase))
         {
             definitionsByName[group.Key] = group.OrderBy(static spec => spec.IndexSlot).ToArray();
         }
@@ -113,11 +110,6 @@ internal static partial class CteSidecarIndexPlanner
             decisions,
             currentSlot
         );
-    }
-
-    public static string CreateStableKey(string cteName, CteSidecarIndexKind kind, IReadOnlyList<string> keyColumns)
-    {
-        return string.Join("|", cteName, kind.ToString(), string.Join("\u001f", keyColumns));
     }
 
     private static bool TryGetDefinitionEligibility(
