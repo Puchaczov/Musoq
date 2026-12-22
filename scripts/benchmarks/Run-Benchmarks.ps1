@@ -1,8 +1,11 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Run', 'List', 'Status', 'Verify', 'Latest', 'SnapshotDiff', 'Compare', 'CompareNative')][string] $Action = 'Run',
+    [ValidateSet('Run', 'List', 'Status', 'Verify', 'Latest', 'SnapshotDiff', 'Compare', 'CompareNative', 'Affected', 'Estimate')][string] $Action = 'Run',
     [ValidateSet('Official', 'Local')][string] $Mode = 'Local',
-    [ValidateSet('Short', 'Dry', 'Default')][string] $Job = 'Short',
+    [ValidateSet('Short', 'Dry', 'Default', 'Balanced')][string] $Job = 'Short',
+    [ValidateSet('Quick')][string] $Preset,
+    [string] $SelectionFile,
+    [string[]] $AdditionalCaseIds,
     [string] $Filter = '*',
     [string] $MachineProfile,
     [string] $Output,
@@ -21,7 +24,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $repoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $runnerPath = Join-Path $repoRoot 'src/dotnet/Musoq.Benchmarks/bin/Release/net10.0/Musoq.Benchmarks.dll'
-$inspection = $Action -in @('Status', 'Verify', 'Latest', 'SnapshotDiff', 'Compare', 'CompareNative')
+$inspection = $Action -in @('Status', 'Verify', 'Latest', 'SnapshotDiff', 'Compare', 'CompareNative', 'Affected', 'Estimate')
 
 if ($inspection -and !(Test-Path -LiteralPath $runnerPath)) {
     [Console]::Error.WriteLine('Build prerequisite: dotnet build src/dotnet/Musoq.Benchmarks -c Release --nologo --verbosity quiet')
@@ -54,6 +57,7 @@ if (!$inspection) {
 
 $runnerArguments = @($runnerPath, '--action', $Action)
 $values = @{
+    Preset = '--preset'; SelectionFile = '--selection-file'
     Mode = '--mode'; Job = '--job'; Filter = '--filter'; MachineProfile = '--machine-profile'
     Output = '--output'; Resume = '--resume'; Size = '--size'
     RunDirectory = '--run-directory'; HistoryRoot = '--history-root'
@@ -64,6 +68,7 @@ foreach ($name in $values.Keys | Sort-Object) {
         $runnerArguments += @($values[$name], [string]$PSBoundParameters[$name])
     }
 }
+if ($AdditionalCaseIds) { $runnerArguments += @('--additional-case-ids', ($AdditionalCaseIds -join ',')) }
 if ($InProcess) { $runnerArguments += '--in-process' }
 if ($IncludeRetired) { $runnerArguments += '--include-retired' }
 if ($Json) { $runnerArguments += '--json' }

@@ -40,7 +40,11 @@ public abstract class CompilationCase
 public class ColdCompilationBenchmark : CompilationCase
 {
     [GlobalSetup]
-    public void Setup() => Prepare();
+    public void Setup()
+    {
+        using var setupTiming = MeasuredProcess.TrackSetup();
+        Prepare();
+    }
 
     [Benchmark]
     public void CompileAndDispose() => Compile();
@@ -52,6 +56,7 @@ public class WarmCompilationBenchmark : CompilationCase
     [GlobalSetup]
     public void Setup()
     {
+        using var setupTiming = MeasuredProcess.TrackSetup();
         Prepare();
         Compile();
     }
@@ -74,6 +79,7 @@ public class ArtifactLoadBenchmark
     [GlobalSetup]
     public void Setup()
     {
+        using var setupTiming = MeasuredProcess.TrackSetup();
         _scenario = ScenarioCatalog.Get(ScenarioId);
         MeasuredProcess.Record(_scenario, FixtureData.TestSize);
         _provider = FixtureCatalog.Prepare(_scenario, FixtureData.TestSize).CreateSchemaProvider();

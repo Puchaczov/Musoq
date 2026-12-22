@@ -17,6 +17,8 @@ public sealed record CampaignOptions(
 {
     [System.Text.Json.Serialization.JsonIgnore]
     public string[] Supplied { get; init; } = [];
+    public string? Preset { get; init; }
+    public string[]? SelectedIds { get; init; }
     public bool IncludeRetired { get; init; }
     public bool Official => Mode == "Official";
     public bool Inspecting => Action is "Status" or "Verify" or "Latest";
@@ -55,9 +57,14 @@ public sealed record CampaignOptions(
         argument switch
         {
             "--mode" => options with { Mode = Canonical(value, "Local", "Official") },
-            "--job" => options with { Job = Canonical(value, "Short", "Dry", "Default") },
-            "--action" => options with { Action = Canonical(value, "Run", "List", "Status", "Verify", "Latest") },
+            "--job" => options with { Job = Canonical(value, "Short", "Dry", "Default", "Balanced") },
+            "--action" => options with
+            {
+                Action = Canonical(value, "Run", "List", "Status", "Verify", "Latest", "Estimate"),
+            },
             "--size" => options with { Size = BenchmarkSizes.Parse(value) },
+            "--preset" => options with { Preset = Canonical(value, "Quick"), SelectedIds = CampaignSelection.Quick() },
+            "--selection-file" => options with { SelectedIds = CampaignSelection.Load(value) },
             "--filter" => options with { Filter = value },
             "--machine-profile" => options with { MachineProfile = value },
             "--output" => options with { Output = value },
@@ -69,6 +76,22 @@ public sealed record CampaignOptions(
 
     private static void Validate(CampaignOptions options)
     {
+        if (
+            options.SelectedIds != null
+            && (
+                options.Inspecting
+                || options.Official
+                || options.Size != null
+                || options.Filter != "*"
+                || options.IncludeRetired
+                || options.Preset != null && (options.Job != "Short" || options.Supplied.Contains("--selection-file"))
+            )
+        )
+            throw new ArgumentException(
+                "Selections require Local mode without filter, retired cases or size overrides. Quick requires Short and no selection file."
+            );
+        if (options.Action == "Estimate" && (options.RunDirectory == null || options.Output != null))
+            throw new ArgumentException("Estimate requires --run-directory and no output.");
         if (options.Inspecting)
         {
             if (options.Action != "Latest" && options.RunDirectory is null)
@@ -92,7 +115,7 @@ public sealed record CampaignOptions(
                 throw new ArgumentException("Latest accepts --history-root; Status and Verify accept --run-directory.");
             return;
         }
-        if (options.RunDirectory is not null || options.HistoryRoot is not null)
+        if (options.RunDirectory is not null && options.Action != "Estimate" || options.HistoryRoot is not null)
             throw new ArgumentException("--run-directory and --history-root are inspection options.");
         if (options.Official && options.IncludeRetired && options.Action != "List")
             throw new ArgumentException("Retired cases may be measured only in Local mode.");

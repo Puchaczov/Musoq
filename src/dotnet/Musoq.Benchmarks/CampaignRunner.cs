@@ -92,18 +92,16 @@ public static class CampaignRunner
         CancellationToken cancellation
     )
     {
-        foreach (var item in cases)
+        var pending = cases.Where(item => !store.Completed(item.Definition.Id)).ToArray();
+        foreach (
+            var batch in pending.Chunk(
+                store.Manifest.Provenance.Environment.InProcess ? 1 : BenchmarkMeasurement.BatchSize
+            )
+        )
         {
             if (cancellation.IsCancellationRequested)
                 break;
-            if (store.Completed(item.Definition.Id))
-                continue;
-            Console.WriteLine($"[{store.Attempts.Count + 1}] {item.Definition.Id}");
-            CampaignIntegrity.ValidateSource(root, store.Manifest);
-            var attempt = store.Begin(item.Definition.Id);
-            var measurement = BenchmarkMeasurement.Measure(item, store, attempt);
-            CampaignIntegrity.ValidateSource(root, store.Manifest);
-            store.Complete(attempt, measurement);
+            BenchmarkMeasurement.Run(root, store, batch, cancellation);
         }
     }
 

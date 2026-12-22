@@ -16,10 +16,22 @@ public static class CampaignCli
             if (arguments.Length == 0 || arguments.Contains("--help", StringComparer.Ordinal))
             {
                 Console.WriteLine(
-                    "--action Run|List|Status|Verify|Latest --mode Local|Official --filter <glob> --size <count> --job Short|Dry|Default --machine-profile <name> --output <directory> --resume <directory> --run-directory <directory> --history-root <directory> --json --include-retired (Local measurement or List) --in-process (local Dry only); --compare-readme <script.sql>"
+                    "--action Run|List|Status|Verify|Latest --mode Local|Official --filter <glob> --size <count> --job Short|Dry|Default|Balanced --preset Quick --selection-file <receipt> --machine-profile <name> --output <directory> --resume <directory> --run-directory <directory> --history-root <directory> --json --include-retired (Local measurement or List) --in-process (local Dry only); --compare-readme <script.sql>"
                 );
+                Console.WriteLine(
+                    "--action Affected --baseline-ref <ref> [--additional-case-ids <comma-separated>] [--candidate-patch <path>]"
+                );
+                Console.WriteLine("--action Estimate --run-directory <verified-run>");
                 Console.WriteLine("--action SnapshotDiff --baseline-ref <ref> [--candidate-patch <path>] --json");
                 Console.WriteLine("--action Compare|CompareNative --comparison-input <path> --json");
+                return 0;
+            }
+            if (
+                arguments is ["--action", var command, .. var args]
+                && command.Equals("Affected", StringComparison.OrdinalIgnoreCase)
+            )
+            {
+                Write(output, CampaignSelection.Affected(args.Where(a => a != "--json").ToArray()));
                 return 0;
             }
             if (
@@ -83,6 +95,11 @@ public static class CampaignCli
 
     private static int Dispatch(CampaignOptions options, TextWriter output)
     {
+        if (options.Action == "Estimate")
+        {
+            Write(output, CampaignCosts.Estimate(options));
+            return 0;
+        }
         if (options.Action == "List")
             return ListCases(options, output);
         if (options.Action == "Latest")

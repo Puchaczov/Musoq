@@ -235,7 +235,7 @@ internal static class BenchmarkSnapshotChanges
         return Convert.ToHexString(SHA256.HashData(stream));
     }
 
-    private static string[] ChangedPaths(string root, string baseline, string[] paths)
+    internal static string[] ChangedPaths(string root, string baseline, string[] paths)
     {
         var tracked = ProcessCommand.Require(
             root,

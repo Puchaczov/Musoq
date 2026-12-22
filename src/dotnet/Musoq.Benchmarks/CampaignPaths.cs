@@ -17,6 +17,7 @@ public static class CampaignPaths
             "manifest.json",
             "measurements.json",
             "summary.md",
+            "costs.json",
             "complete.json",
             $"attempts/{ExampleId}/start.json",
             $"attempts/{ExampleId}/result.json",

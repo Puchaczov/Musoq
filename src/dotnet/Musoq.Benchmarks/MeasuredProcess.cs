@@ -24,6 +24,19 @@ public static class MeasuredProcess
 {
     public const string OutputVariable = "MUSOQ_BENCHMARK_PROCESS_METADATA";
 
+    internal static IDisposable? TrackSetup() =>
+        Environment.GetEnvironmentVariable(OutputVariable) is { Length: > 0 } directory
+            ? new SetupTimer(directory)
+            : null;
+
+    private sealed class SetupTimer(string directory) : IDisposable
+    {
+        private readonly System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
+
+        public void Dispose() =>
+            ArtifactJson.Write(Path.Combine(directory, $"setup-{Guid.NewGuid():N}.json"), clock.Elapsed.TotalSeconds);
+    }
+
     public static void Record(Scenario scenario, int inputCount)
     {
         var directory = Environment.GetEnvironmentVariable(OutputVariable);

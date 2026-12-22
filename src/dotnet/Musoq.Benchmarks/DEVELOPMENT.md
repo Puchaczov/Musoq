@@ -36,6 +36,15 @@ Follow the repository-wide guide and the measurement contract in README.md.
 - Artifact paths must fit the 180-character repository-relative and 240-character absolute budgets, including temporary writes.
 - Keep artifacts free of fingerprints and checksums. Verify checks structure and readable evidence; Latest selects by engine version only.
 
+## Batch collection and coverage
+
+Keep one BenchmarkRunInfo per case and one shared artifact directory per batch. Finalize the native
+single-case export in the end-of-type callback before the next case starts. Keep setup timers outside
+benchmark methods. Reconstruct costs from finalized observations and count each batch ID once.
+Extend CampaignSelection mappings alongside new shared runtime helpers. Review unmatched paths and
+include explicit case IDs in comparisons for coverage beyond snapshot changes. Check the
+[frequent measurement workflow](README.md#frequent-measurements) before estimating new workloads.
+
 ## Checking interval support with an existing datasource binary
 
 Keep a pre-upgrade copy of `Musoq.Benchmarks.Scenarios.dll` with the

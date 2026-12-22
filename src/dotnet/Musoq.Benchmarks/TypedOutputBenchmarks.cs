@@ -27,6 +27,7 @@ public abstract class TypedOutputBenchmark<T>
     [GlobalSetup]
     public void Setup()
     {
+        using var setupTiming = MeasuredProcess.TrackSetup();
         var scenario = ScenarioCatalog.Get(ScenarioId);
         var count = BenchmarkSizes.Count(Size);
         MeasuredProcess.Record(scenario, count);

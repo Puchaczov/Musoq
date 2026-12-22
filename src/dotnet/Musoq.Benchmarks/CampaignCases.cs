@@ -31,7 +31,8 @@ public static class CampaignCases
         CampaignOptions options,
         CaseCatalogSnapshot catalog
     ) =>
-        complete
+        CampaignSelection
+            .Resolve(complete, options, catalog)
             .Where(item =>
                 (options.IncludeRetired || catalog.Retirement(item.Definition.Id) is null)
                 && (
@@ -211,7 +212,7 @@ public static class CampaignCases
                 "Short" => 3,
                 _ => 1,
             };
-            if (options.Official)
+            if (options.Official || options.Job == "Balanced")
                 launches = 8;
             job = Job
                 .Dry.WithStrategy(RunStrategy.ColdStart)
@@ -222,7 +223,9 @@ public static class CampaignCases
                 .WithUnrollFactor(1)
                 .WithId("FirstCompilation");
         }
-        else if (options.Official)
+        else if (options.Job == "Balanced" && BenchmarkRegistrations.For(type).Phase == "execution")
+            job = Job.Default.WithLaunchCount(2).WithIterationCount(15).WithId("BalancedExecution");
+        else if (options.Official || options.Job == "Balanced")
             job = Job.Default.WithLaunchCount(2).WithId("OfficialThroughput");
         else
             job = options.Job switch

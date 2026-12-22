@@ -159,7 +159,8 @@ public sealed record Measurement(
     int? Gen2Collections = null,
     long? GcOperations = null,
     string[]? RawReports = null,
-    string? AttemptId = null
+    string? AttemptId = null,
+    CaseCost? Cost = null
 );
 
 public sealed record AttemptStart(string Id, string CaseId, DateTimeOffset StartedUtc);

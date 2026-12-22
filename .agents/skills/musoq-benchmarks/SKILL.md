@@ -18,6 +18,11 @@ Do not reproduce those decisions in ad hoc scripts or infer success from console
 | Intent | Command arguments |
 |---|---|
 | Official overnight collection | `-Mode Official -MachineProfile <user-profile> -Json` |
+| Mixed Local Short screening | `-Preset Quick -Json` |
+| Two-launch Local execution sampling | `-Job Balanced -Json` |
+| Inspect affected selection after snapshot regeneration | `-Action Affected -BaselineRef <commit> -Json` |
+| Measure reviewed Local selection | `-SelectionFile <receipt> -Json` |
+| Estimate matching selection from verified evidence | `-Action Estimate -RunDirectory <directory> -Json` |
 | Fast local execution check | `-Mode Local -Job Dry -InProcess -Size 1_000 -Json` |
 | Local performance measurement | `-Mode Local -Job Short -Size 1_000 -Json` |
 | Inspect selected cases | `-Action List -Filter '<glob>' -Size 1_000 -Json` |
@@ -25,6 +30,9 @@ Do not reproduce those decisions in ad hoc scripts or infer success from console
 | Resume | `-Resume '<directory>' -Json` |
 | Verify completed results | `-Action Verify -RunDirectory '<directory>' -Json` |
 | Find validated Official results | `-Action Latest -Json` |
+
+Review unmapped paths and supplement coverage with `-AdditionalCaseIds` on Affected. Check
+`costs.json` for progress estimates and shared build costs. Keep estimates separate from measured results.
 
 Honor user-supplied filters, sizes and jobs. Omit `-Size` to use the standard size matrix.
 Local `-Size` affects execution only; compilation and artifact-load fixtures remain fixed.

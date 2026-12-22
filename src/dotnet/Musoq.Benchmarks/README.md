@@ -56,6 +56,39 @@ Do not overlap measurements with builds, tests or other heavy work.
 
 For optimizer work, use the [benchmark verification workflow](DEVELOPMENT.md#verifying-performance-changes) to regenerate snapshots, resolve affected cases, and compare saved runs.
 
+## Frequent measurements
+
+Run these commands from the repository root in PowerShell 7.
+
+```powershell
+./scripts/benchmarks/Run-Benchmarks.ps1 -Preset Quick -Json
+./scripts/benchmarks/Run-Benchmarks.ps1 -Job Balanced -Json
+```
+
+Quick selects the ten Large composed workflows, Large streaming scan, typed grouping and first row of
+the one-percent filter, plus warmed scan compilation. It uses Local Short sampling. Use it for early
+feedback and confirm potential regressions with matched repeats. Balanced uses two launches with
+15 measured iterations per launch for full execution. It keeps adaptive warmup and the Official
+settings for previews and lifecycle cases. Only Official runs qualify for history.
+
+After regenerating snapshots, run `-Action Affected -BaselineRef <commit> -Json` and save stdout
+under `.artifacts/`. Review the snapshot changes, per-case reasons and unmapped paths. Add missing
+coverage with `-AdditionalCaseIds` (comma-separated exact IDs). The mappings are suggestions.
+Shared code and fixture changes can require extra measurements even if generated code is identical.
+Use `-Action List -SelectionFile <receipt> -Json` to preview and omit `-Action List` to measure.
+Use the same IDs on the baseline where available. Resume restores saved IDs without the receipt.
+An empty selection cannot start a campaign. Use Quick and selection files separately from filters
+and custom sizes.
+
+Compatible cases share builds in batches of up to 20. Measurements run sequentially in isolated
+processes. Check `costs.json` for elapsed time since campaign creation, estimated remaining seconds,
+executable count, shared build time and slowest cases first. Per-case wall time excludes shared builds.
+Other time includes process startup, diagnostics, overhead and export. Use
+`-Action Estimate -RunDirectory <verified-run> -Json` with matching mode, job, machine and runtime to
+estimate a selection. The estimate excludes preflight and wrapper startup. Missing exact matches use
+the middle observed duration for matching phase, API, size and settings. Missing groups prevent a total.
+Legacy timings include individual builds and can overestimate batched runs.
+
 ## Local basic query workloads
 
 The Local filter `BQ_*` measures projection, filter selectivity, bounded ordering, paging, counting and joins.

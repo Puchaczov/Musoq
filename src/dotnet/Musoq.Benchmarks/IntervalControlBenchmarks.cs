@@ -27,6 +27,7 @@ public class IntervalFailureBenchmark : CompilationCase
     [GlobalSetup]
     public void Setup()
     {
+        using var setupTiming = MeasuredProcess.TrackSetup();
         Prepare();
         _query = InstanceCreator.CompileForExecution(
             Scenario.Sql,

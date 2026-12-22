@@ -7,6 +7,7 @@ namespace Musoq.Benchmarks;
 public sealed class CampaignStore
 {
     private readonly List<Measurement> _attempts;
+    internal int ReadyCases { get; set; }
     public string DirectoryPath { get; }
     public RunManifest Manifest { get; }
     public IReadOnlyList<Measurement> Attempts => _attempts.AsReadOnly();
@@ -143,6 +144,7 @@ public sealed class CampaignStore
         EnsureMutable();
         ArtifactJson.Write(Path.Combine(DirectoryPath, "measurements.json"), Latest());
         WriteSummary();
+        CampaignCosts.Report(this);
         ArtifactJson.Write(Path.Combine(DirectoryPath, "manifest.json"), Manifest);
     }
 
