@@ -292,7 +292,7 @@ jobs:
       # softprops/action-gh-release@v2.2.2
       - name: Create GitHub Release with curated notes
         if: steps.release-notes.outputs.exists == 'true'
-        uses: softprops/action-gh-release@da05d552573ad5aba039eaac05058a918a7bf631
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3
         with:
           tag_name: ${{ needs.validate-pack.outputs.release_tag }}
           name: Release ${{ needs.validate-pack.outputs.release_tag }}
@@ -306,7 +306,7 @@ jobs:
       # softprops/action-gh-release@v2.2.2
       - name: Create GitHub Release with generated notes
         if: steps.release-notes.outputs.exists != 'true'
-        uses: softprops/action-gh-release@da05d552573ad5aba039eaac05058a918a7bf631
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3
         with:
           tag_name: ${{ needs.validate-pack.outputs.release_tag }}
           name: Release ${{ needs.validate-pack.outputs.release_tag }}
