@@ -4,6 +4,13 @@ All notable Musoq package releases are documented here. Release entries are grou
 
 ## Unreleased
 
+## 18.0.0-alpha.3
+
+See the [release notes](release-notes/v18.0.0-alpha.3.md) for upgrade and provider rebuild guidance.
+
+- **Evaluator** — Keep separate indexes when joins on the same CTE use different key types (#247). Preserve script parameters in recursive inner joins so a compiled query respects the current recursion limit (#246).
+- **Benchmark tooling** — Share builds across cases and add Quick and Balanced options for local measurements.
+
 ## 18.0.0-alpha.2
 
 See the [release notes](release-notes/v18.0.0-alpha.2.md) and [datasource migration steps](docs/runtime-migration-v18.md#upgrading-from-alpha1-to-alpha2).
