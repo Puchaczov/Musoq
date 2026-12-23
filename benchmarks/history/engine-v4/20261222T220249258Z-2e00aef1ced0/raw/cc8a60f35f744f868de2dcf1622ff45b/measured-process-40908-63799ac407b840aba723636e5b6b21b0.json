@@ -1,0 +1,20 @@
+{
+  "processId": 40908,
+  "capturedUtc": "2026-12-23T03:02:51.9101533+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "suiteInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "source": {
+    "commit": "2e00aef1ced02349415b258fe4347174806cb30f",
+    "branch": "release/18.0.0-alpha.3",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "B34_IntervalCoverage",
+  "sql": "select CoveredDuration(Interval(q.StartTime,q.EndTime)) as Busy,\r\n    PeakConcurrency(Interval(q.StartTime,q.EndTime)) as Peak\r\nfrom bench.executions() q",
+  "inputCount": 10000
+}

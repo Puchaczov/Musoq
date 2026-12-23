@@ -1,0 +1,20 @@
+{
+  "processId": 27536,
+  "capturedUtc": "2026-12-23T02:59:38.5984504+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "suiteInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "source": {
+    "commit": "2e00aef1ced02349415b258fe4347174806cb30f",
+    "branch": "release/18.0.0-alpha.3",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "B34_GroupedPeakConcurrency",
+  "sql": "with Processes as (\r\n    select q.ProcessId,IntervalUnion(Interval(q.StartTime,q.EndTime)) as Occupied\r\n    from bench.executions() q group by q.ProcessId\r\n)\r\nselect CoveredDuration(p.Occupied) as Busy,PeakConcurrency(p.Occupied) as ActiveProcesses\r\nfrom Processes p",
+  "inputCount": 100000
+}

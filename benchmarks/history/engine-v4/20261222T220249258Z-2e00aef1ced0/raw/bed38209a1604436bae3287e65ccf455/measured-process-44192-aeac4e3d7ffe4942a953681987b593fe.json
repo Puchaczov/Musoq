@@ -1,0 +1,20 @@
+{
+  "processId": 44192,
+  "capturedUtc": "2026-12-23T03:45:59.4248337+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "suiteInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "source": {
+    "commit": "2e00aef1ced02349415b258fe4347174806cb30f",
+    "branch": "release/18.0.0-alpha.3",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "X04_TemporalAnalytics",
+  "sql": "select r.Id as Id, Lag(d.Amount) over (order by r.Id) as Previous, Sum(d.Amount) over (order by r.Id) as Total\nfrom bench.rows() r asof\nleft join bench.lookup() d on r.Time \u003E= d.Time tie break by d.Id desc\norder by r.Id",
+  "inputCount": 1000
+}

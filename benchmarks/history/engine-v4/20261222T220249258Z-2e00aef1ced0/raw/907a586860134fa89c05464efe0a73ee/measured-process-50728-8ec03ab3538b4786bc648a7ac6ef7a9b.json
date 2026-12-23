@@ -1,0 +1,20 @@
+{
+  "processId": 50728,
+  "capturedUtc": "2026-12-23T03:50:46.9512828+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "suiteInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "source": {
+    "commit": "2e00aef1ced02349415b258fe4347174806cb30f",
+    "branch": "release/18.0.0-alpha.3",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "X05_CollectionPivot",
+  "sql": "with expanded as (select r.Key as Id, i.Ordinal as Bucket, r.Amount as Amount\nfrom bench.rows() r\nouter apply r.Items i with ordinality\nleft join bench.lookup() d on i.Value = d.Id) pivot expanded e on e.Bucket in (0 as Even, 1 as Odd) using Sum(e.Amount) as Total\ngroup by e.Id\norder by Id",
+  "inputCount": 1000
+}

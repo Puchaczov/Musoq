@@ -1,0 +1,20 @@
+{
+  "processId": 9000,
+  "capturedUtc": "2026-12-23T01:06:52.3095988+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "suiteInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "source": {
+    "commit": "2e00aef1ced02349415b258fe4347174806cb30f",
+    "branch": "release/18.0.0-alpha.3",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "B19_Intersect",
+  "sql": "select r.Key as Id\r\nfrom bench.rows() r intersect select d.Key as Id\r\nfrom bench.lookup() d\r\norder by Id",
+  "inputCount": 10000
+}

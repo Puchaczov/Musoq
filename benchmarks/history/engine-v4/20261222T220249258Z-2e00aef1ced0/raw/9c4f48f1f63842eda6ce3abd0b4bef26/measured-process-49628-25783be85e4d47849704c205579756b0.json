@@ -1,0 +1,20 @@
+{
+  "processId": 49628,
+  "capturedUtc": "2026-12-23T02:23:58.4730509+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "suiteInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "source": {
+    "commit": "2e00aef1ced02349415b258fe4347174806cb30f",
+    "branch": "release/18.0.0-alpha.3",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "B32_TryParse",
+  "sql": "text Valid { Prefix: literal \u0027INFO|\u0027, Message: rest }; select r.Id as Id, p.Message as Message\r\nfrom bench.rows() r\r\nouter apply TryParse\u003CValid\u003E(case when r.Id % 2 = 0 then r.Text else \u0027bad\u0027 end) p\r\norder by r.Id",
+  "inputCount": 10000
+}

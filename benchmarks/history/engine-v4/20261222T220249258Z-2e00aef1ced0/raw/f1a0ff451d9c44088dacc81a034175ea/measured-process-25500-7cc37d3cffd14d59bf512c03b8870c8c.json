@@ -1,0 +1,20 @@
+{
+  "processId": 25500,
+  "capturedUtc": "2026-12-23T01:45:40.884122+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "suiteInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "source": {
+    "commit": "2e00aef1ced02349415b258fe4347174806cb30f",
+    "branch": "release/18.0.0-alpha.3",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "B27_Binary4KiB",
+  "sql": "binary LargePacket { Value: int le, Tail: byte[4092] }; select r.Id as Id, p.Value as Value, Length(p.Tail) as TailLength from perf.rows() r cross apply Interpret\u003CLargePacket\u003E(r.Payload) p",
+  "inputCount": 100000
+}

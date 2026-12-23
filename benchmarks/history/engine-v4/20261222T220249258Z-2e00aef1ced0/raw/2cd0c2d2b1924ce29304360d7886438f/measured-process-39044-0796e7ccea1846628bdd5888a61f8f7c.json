@@ -1,0 +1,20 @@
+{
+  "processId": 39044,
+  "capturedUtc": "2026-12-22T22:58:10.2638354+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "suiteInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "source": {
+    "commit": "2e00aef1ced02349415b258fe4347174806cb30f",
+    "branch": "release/18.0.0-alpha.3",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "B04_Patterns",
+  "sql": "select r.Id as Id\r\nfrom bench.rows() r\r\nwhere r.Name like \u0027%em-_\u0027 and r.Name rlike r\u0027item-[02]$\u0027\r\norder by r.Id",
+  "inputCount": 100000
+}

@@ -1,0 +1,20 @@
+{
+  "processId": 4732,
+  "capturedUtc": "2026-12-23T00:00:31.8322503+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "suiteInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "source": {
+    "commit": "2e00aef1ced02349415b258fe4347174806cb30f",
+    "branch": "release/18.0.0-alpha.3",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "B10_PartitionedRangeExists",
+  "sql": "select r.Id as Id from perf.rows() r where exists (select d.Id from perf.right() d where d.Partition = r.Partition and d.Id \u003E r.Id)",
+  "inputCount": 10000
+}

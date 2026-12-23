@@ -1,0 +1,20 @@
+{
+  "processId": 61016,
+  "capturedUtc": "2026-12-23T02:02:55.9868404+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "suiteInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "source": {
+    "commit": "2e00aef1ced02349415b258fe4347174806cb30f",
+    "branch": "release/18.0.0-alpha.3",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "B29_BinaryRepeat",
+  "sql": "binary Repeated { Kind: byte, Value: int le, Count: byte, Tail: byte repeat until eof }; select r.Id as Id, Length(p.Tail) as Count\r\nfrom bench.rows() r\r\ncross apply Interpret\u003CRepeated\u003E(r.Payload) p\r\norder by r.Id",
+  "inputCount": 100000
+}

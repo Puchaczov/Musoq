@@ -1,0 +1,20 @@
+{
+  "processId": 40592,
+  "capturedUtc": "2026-12-23T01:20:56.1072142+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "suiteInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "source": {
+    "commit": "2e00aef1ced02349415b258fe4347174806cb30f",
+    "branch": "release/18.0.0-alpha.3",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "B22_Recursive",
+  "sql": "with recursive walk as (select r.Id as Id\r\nfrom bench.rows() r\r\nwhere r.Id = 0\r\nunion all select e.Id\r\nfrom walk w\r\ninner join bench.rows() e on e.Id = w.Id \u002B 1) select Id\r\nfrom walk\r\norder by Id",
+  "inputCount": 1000
+}

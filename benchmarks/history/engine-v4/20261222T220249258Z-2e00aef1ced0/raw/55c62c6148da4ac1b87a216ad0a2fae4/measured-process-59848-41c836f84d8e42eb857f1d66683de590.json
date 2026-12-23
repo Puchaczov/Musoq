@@ -1,0 +1,20 @@
+{
+  "processId": 59848,
+  "capturedUtc": "2026-12-23T00:15:40.8458914+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "suiteInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "source": {
+    "commit": "2e00aef1ced02349415b258fe4347174806cb30f",
+    "branch": "release/18.0.0-alpha.3",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "B13_ApplyInvariant",
+  "sql": "select r.Id as Id, i.Value as Item, r.StableWork(r.Text) as Work from perf.rows() r cross apply r.Items i",
+  "inputCount": 1000
+}

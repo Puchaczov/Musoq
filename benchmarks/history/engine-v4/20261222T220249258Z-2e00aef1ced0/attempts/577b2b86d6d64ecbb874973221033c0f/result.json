@@ -1,0 +1,37 @@
+{
+  "caseId": "B08_ThetaJoin-execution-Stream-Large",
+  "startedUtc": "2026-12-22T23:47:41.2681016+00:00",
+  "finishedUtc": "2026-12-22T23:49:08.1513838+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 4251627.904548267,
+  "medianNanoseconds": 4218780.859375,
+  "standardDeviationNanoseconds": 177461.91914603903,
+  "confidenceLowerNanoseconds": 4191758.1990030403,
+  "confidenceUpperNanoseconds": 4311497.610093493,
+  "sampleCount": 101,
+  "allocatedBytesPerOperation": 8399174,
+  "gen0Collections": 9,
+  "gen1Collections": 8,
+  "gen2Collections": 6,
+  "gcOperations": 128,
+  "rawReports": [
+    "raw/577b2b86d6d64ecbb874973221033c0f/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/577b2b86d6d64ecbb874973221033c0f/measured-process-29832-b835bf3330ef495f987cb435b2aba169.json",
+    "raw/577b2b86d6d64ecbb874973221033c0f/measured-process-34608-02a77ad506d249daaff203f39db887f0.json",
+    "raw/577b2b86d6d64ecbb874973221033c0f/setup-32082a81e3274c6cb0ac050ad4ac6cc8.json",
+    "raw/577b2b86d6d64ecbb874973221033c0f/setup-dc3c78893d8e4164a628a2fb012b3632.json"
+  ],
+  "attemptId": "577b2b86d6d64ecbb874973221033c0f",
+  "cost": {
+    "batch": {
+      "id": "0c33f0a98dd448e9931060581e6717ba",
+      "seconds": 25.809835,
+      "executables": 1
+    },
+    "setupSeconds": 4.3006506,
+    "pilotSeconds": 2.2869848,
+    "warmupSeconds": 8.1751625,
+    "actualSeconds": 56.1650023
+  }
+}

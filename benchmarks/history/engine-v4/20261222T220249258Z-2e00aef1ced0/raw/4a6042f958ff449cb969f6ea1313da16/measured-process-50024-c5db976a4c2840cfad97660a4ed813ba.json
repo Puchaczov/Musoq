@@ -1,0 +1,20 @@
+{
+  "processId": 50024,
+  "capturedUtc": "2026-12-23T03:53:48.6253883+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "suiteInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "source": {
+    "commit": "2e00aef1ced02349415b258fe4347174806cb30f",
+    "branch": "release/18.0.0-alpha.3",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "X06_Consolidation",
+  "sql": "with combined as (select r.Key as Id\nfrom bench.rows() r\nunion (Id) select d.Key as Id\nfrom bench.lookup() d) select distinct Id\nfrom combined\norder by Id\nskip 1\ntake 2",
+  "inputCount": 1000
+}

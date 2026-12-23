@@ -1,0 +1,20 @@
+{
+  "processId": 59384,
+  "capturedUtc": "2026-12-23T04:07:16.3770426+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "suiteInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "source": {
+    "commit": "2e00aef1ced02349415b258fe4347174806cb30f",
+    "branch": "release/18.0.0-alpha.3",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "X10_StructuredPipeline",
+  "sql": "table MetricsRow { Id: int, Amount: decimal }; couple bench.structured with table MetricsRow as Metrics; with keys as (select r.Key as Id, r.Key \u002B 1d as Amount\nfrom bench.rows() r\ngroup by r.Key) select m.Id as Id, Sum(m.Amount) over (order by m.Id) as Total\nfrom Metrics(items: keys) m\ninner join bench.lookup() d on m.Id = d.Id\norder by m.Id",
+  "inputCount": 10000
+}

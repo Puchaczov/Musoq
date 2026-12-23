@@ -1,0 +1,20 @@
+{
+  "processId": 53824,
+  "capturedUtc": "2026-12-23T03:27:03.6544204+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "suiteInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "source": {
+    "commit": "2e00aef1ced02349415b258fe4347174806cb30f",
+    "branch": "release/18.0.0-alpha.3",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "BQ_Filter1",
+  "sql": "select r.Id as Id, r.Name as Name from bench.rows() r where r.Id % 100 \u003C 1",
+  "inputCount": 1000
+}

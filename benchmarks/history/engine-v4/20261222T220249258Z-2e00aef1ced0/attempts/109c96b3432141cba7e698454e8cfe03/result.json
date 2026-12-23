@@ -1,0 +1,37 @@
+{
+  "caseId": "B20_TopOffset-execution-Stream-Large",
+  "startedUtc": "2026-12-23T01:12:27.2401032+00:00",
+  "finishedUtc": "2026-12-23T01:13:09.0356615+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 2333079.0755208335,
+  "medianNanoseconds": 2332367.96875,
+  "standardDeviationNanoseconds": 95194.39174765351,
+  "confidenceLowerNanoseconds": 2269478.4751759223,
+  "confidenceUpperNanoseconds": 2396679.6758657447,
+  "sampleCount": 30,
+  "allocatedBytesPerOperation": 3314,
+  "gen0Collections": 0,
+  "gen1Collections": 0,
+  "gen2Collections": 0,
+  "gcOperations": 256,
+  "rawReports": [
+    "raw/109c96b3432141cba7e698454e8cfe03/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/109c96b3432141cba7e698454e8cfe03/measured-process-32272-72bd00e9f6f6481fb1d85aa0a2b68ea0.json",
+    "raw/109c96b3432141cba7e698454e8cfe03/measured-process-61204-403e50ebb5794ba7b5944bc78a81ab46.json",
+    "raw/109c96b3432141cba7e698454e8cfe03/setup-0e51aa98c7e343ee84b2fd5ce2822016.json",
+    "raw/109c96b3432141cba7e698454e8cfe03/setup-5c98c1692e5f4c86b2b3f8f3e071e19f.json"
+  ],
+  "attemptId": "109c96b3432141cba7e698454e8cfe03",
+  "cost": {
+    "batch": {
+      "id": "3639f58e2324479f9e7d5da1aba2e748",
+      "seconds": 25.5569493,
+      "executables": 1
+    },
+    "setupSeconds": 4.0699676,
+    "pilotSeconds": 2.3497747,
+    "warmupSeconds": 8.3289002,
+    "actualSeconds": 17.9181103
+  }
+}

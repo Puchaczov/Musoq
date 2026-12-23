@@ -1,0 +1,37 @@
+{
+  "caseId": "B14_Group-artifact-load-Stream-ContractFixture",
+  "startedUtc": "2026-12-23T00:21:54.915381+00:00",
+  "finishedUtc": "2026-12-23T00:23:04.4440385+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 2520623.8954741377,
+  "medianNanoseconds": 2494143.75,
+  "standardDeviationNanoseconds": 83148.48209121314,
+  "confidenceLowerNanoseconds": 2482743.459217619,
+  "confidenceUpperNanoseconds": 2558504.3317306563,
+  "sampleCount": 58,
+  "allocatedBytesPerOperation": 712415,
+  "gen0Collections": 4,
+  "gen1Collections": 1,
+  "gen2Collections": 1,
+  "gcOperations": 256,
+  "rawReports": [
+    "raw/3436236dbc26454fa134bef317d5db94/Musoq.Benchmarks.ArtifactLoadBenchmark-report-full.json",
+    "raw/3436236dbc26454fa134bef317d5db94/measured-process-16196-eacbb1ba12e34bcd8b6ab6aabf812b37.json",
+    "raw/3436236dbc26454fa134bef317d5db94/measured-process-62152-84f45beef408488bb283b4f6df98775d.json",
+    "raw/3436236dbc26454fa134bef317d5db94/setup-0ec1f52b831e45f48c0c8d23718011c3.json",
+    "raw/3436236dbc26454fa134bef317d5db94/setup-39fc7d62843040898c6a2fc81448e874.json"
+  ],
+  "attemptId": "3436236dbc26454fa134bef317d5db94",
+  "cost": {
+    "batch": {
+      "id": "03877d4d20934fb2905085798b05d578",
+      "seconds": 25.4250904,
+      "executables": 1
+    },
+    "setupSeconds": 3.9853513,
+    "pilotSeconds": 4.7187571,
+    "warmupSeconds": 17.486657,
+    "actualSeconds": 38.8123059
+  }
+}

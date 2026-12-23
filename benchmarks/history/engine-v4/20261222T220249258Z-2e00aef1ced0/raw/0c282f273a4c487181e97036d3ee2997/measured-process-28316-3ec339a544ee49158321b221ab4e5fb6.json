@@ -1,0 +1,20 @@
+{
+  "processId": 28316,
+  "capturedUtc": "2026-12-23T02:57:33.5164991+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "suiteInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "source": {
+    "commit": "2e00aef1ced02349415b258fe4347174806cb30f",
+    "branch": "release/18.0.0-alpha.3",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "B34_GapExpansion",
+  "sql": "with Gaps as (\r\n    select Difference(Interval(Min(p.StartTime),Max(p.EndTime)),\r\n        IntervalUnion(Interval(p.StartTime,p.EndTime))) as Missing\r\n    from bench.pauses() p\r\n)\r\nselect s.Start as GapStart,s.End as GapEnd,s.End-s.Start as GapLength\r\nfrom Gaps g cross apply g.Missing s",
+  "inputCount": 100000
+}

@@ -1,0 +1,20 @@
+{
+  "processId": 40176,
+  "capturedUtc": "2026-12-23T03:57:02.6846809+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "suiteInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "source": {
+    "commit": "2e00aef1ced02349415b258fe4347174806cb30f",
+    "branch": "release/18.0.0-alpha.3",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "X08_PacketAnalytics",
+  "sql": "binary Body { Value: int le };\r\nbinary Packet {\r\n    Kind: byte,\r\n    Body: substream[4] as Body exact,\r\n    Count: byte,\r\n    Tail: byte[Count]\r\n};\r\ntext Entry { Level: until \u0027|\u0027, Number: until \u0027|\u0027, Label: rest }; select t.Level as Level, Sum(p.Body.Value::long) as Total, Count(*) as Count\nfrom bench.rows() r\ncross apply Interpret\u003CPacket\u003E(r.Payload) p\ncross apply p.Tail b\ncross apply Parse\u003CEntry\u003E(r.Text) t\ninner join bench.lookup() d on r.Key = d.Key\ngroup by t.Level\norder by t.Level",
+  "inputCount": 100000
+}

@@ -1,0 +1,20 @@
+{
+  "processId": 10516,
+  "capturedUtc": "2026-12-23T02:16:15.6164677+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "suiteInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "source": {
+    "commit": "2e00aef1ced02349415b258fe4347174806cb30f",
+    "branch": "release/18.0.0-alpha.3",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "B31_TextCaptures",
+  "sql": "text Captured {\r\n    Fields: pattern r\u0027(?\u003CLevel\u003E[A-Z]\u002B)\\|(?\u003CNumber\u003E[0-9]\u002B)\\|(?\u003CLabel\u003E.*)\u0027 capture (Level, Number, Label)\r\n};\r\nselect r.Id as Id, p.Fields.Label as Label\r\nfrom bench.rows() r\r\ncross apply Parse\u003CCaptured\u003E(r.Text) p\r\norder by r.Id",
+  "inputCount": 4
+}

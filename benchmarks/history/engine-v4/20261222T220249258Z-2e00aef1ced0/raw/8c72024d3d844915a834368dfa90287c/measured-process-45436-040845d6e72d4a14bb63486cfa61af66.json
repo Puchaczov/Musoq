@@ -1,0 +1,20 @@
+{
+  "processId": 45436,
+  "capturedUtc": "2026-12-23T01:16:02.8815034+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "suiteInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "source": {
+    "commit": "2e00aef1ced02349415b258fe4347174806cb30f",
+    "branch": "release/18.0.0-alpha.3",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "B21_CteReuse",
+  "sql": "with totals as (select r.Key as Id, Sum(r.Amount) as Total\r\nfrom bench.rows() r\r\ngroup by r.Key) select a.Id as Id, a.Total \u002B b.Total as Total\r\nfrom totals a\r\ninner join totals b on a.Id = b.Id\r\norder by a.Id",
+  "inputCount": 10000
+}

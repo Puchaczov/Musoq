@@ -1,0 +1,37 @@
+{
+  "caseId": "X10_StructuredPipeline-execution-Stream-Medium",
+  "startedUtc": "2026-12-23T04:06:59.9031303+00:00",
+  "finishedUtc": "2026-12-23T04:07:32.571607+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 32858.27069963728,
+  "medianNanoseconds": 32775.86975097656,
+  "standardDeviationNanoseconds": 385.1441915696905,
+  "confidenceLowerNanoseconds": 32589.72225157643,
+  "confidenceUpperNanoseconds": 33126.81914769813,
+  "sampleCount": 28,
+  "allocatedBytesPerOperation": 27072,
+  "gen0Collections": 8,
+  "gen1Collections": 0,
+  "gen2Collections": 0,
+  "gcOperations": 16384,
+  "rawReports": [
+    "raw/b9348618f5b14e7a8fa7a2c1e0c0e10f/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/b9348618f5b14e7a8fa7a2c1e0c0e10f/measured-process-42636-fd2164c7a05e44458565ce6946b967a1.json",
+    "raw/b9348618f5b14e7a8fa7a2c1e0c0e10f/measured-process-59384-081a652ee3aa430eb16b68715134d4cd.json",
+    "raw/b9348618f5b14e7a8fa7a2c1e0c0e10f/setup-0f518b7343ed4dc0af84e91b1b126065.json",
+    "raw/b9348618f5b14e7a8fa7a2c1e0c0e10f/setup-b6ca36ae5a6544d29ad73608599339fa.json"
+  ],
+  "attemptId": "b9348618f5b14e7a8fa7a2c1e0c0e10f",
+  "cost": {
+    "batch": {
+      "id": "e416a090a9cb4ca88010861c3adf8de5",
+      "seconds": 23.7642406,
+      "executables": 1
+    },
+    "setupSeconds": 4.5416232999999995,
+    "pilotSeconds": 2.4316418,
+    "warmupSeconds": 6.5099669,
+    "actualSeconds": 16.2302839
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "processId": 26588,
+  "capturedUtc": "2026-12-23T03:15:26.7138668+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "suiteInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "source": {
+    "commit": "2e00aef1ced02349415b258fe4347174806cb30f",
+    "branch": "release/18.0.0-alpha.3",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "B34_IntervalValueJoin",
+  "sql": "select q.Id as QueryId, g.Id as PauseId\r\nfrom bench.executions() q\r\ninner join bench.pauses() g\r\n    on Interval(q.StartTime,q.EndTime) overlaps Interval(g.StartTime,g.EndTime)\r\norder by q.Id,g.Id",
+  "inputCount": 1000
+}

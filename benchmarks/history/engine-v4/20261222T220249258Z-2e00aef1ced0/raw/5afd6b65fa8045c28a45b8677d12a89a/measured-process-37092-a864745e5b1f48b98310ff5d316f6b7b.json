@@ -1,0 +1,20 @@
+{
+  "processId": 37092,
+  "capturedUtc": "2026-12-23T01:27:03.4057881+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "suiteInformationalVersion": "18.0.0-alpha.3\u002B2e00aef1ced02349415b258fe4347174806cb30f",
+  "source": {
+    "commit": "2e00aef1ced02349415b258fe4347174806cb30f",
+    "branch": "release/18.0.0-alpha.3",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "B23_StructuredInput",
+  "sql": "with inputs as (select r.Id as Id, r.Amount as Amount\r\nfrom bench.rows() r\r\nwhere r.Id % 2 = 1) select s.Id as Id, s.Amount as Amount\r\nfrom bench.structured(items: inputs) s\r\norder by s.Id",
+  "inputCount": 1000
+}
