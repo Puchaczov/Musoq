@@ -115,7 +115,7 @@ internal static class BenchmarkSnapshotGenerator
         );
     }
 
-    internal static string ObservationSample(Scenario scenario, QueryInstrumentationMode mode)
+    internal static string ExecutionSample(Scenario scenario, QueryInstrumentationMode mode)
     {
         const int size = 100_000;
         var options = GeneratedCodeSampleArtifacts.CreateSnapshotCompilationOptions(

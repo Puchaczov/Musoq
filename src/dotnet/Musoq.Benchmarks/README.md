@@ -1,9 +1,9 @@
 # Musoq.Benchmarks
 
-The complete catalog has **357 canonical cases**. The 104 full-read scenarios supply 312 dynamic
+The complete catalog has **369 canonical cases**. The 108 full-read scenarios supply 324 dynamic
 executions. Nine typed, 18 compilation and artifact-load, and 18 preview measurements
 complete the catalog. The previews include two basic projection scenarios outside the
-104 full-read scenarios.
+108 full-read scenarios.
 
 The suite measures 34 feature families and ten composed pipelines. Results are individual elapsed times
 and allocations, with separate execution, first-compilation, warmed-compilation, artifact-load and typed-output
@@ -170,6 +170,10 @@ Correctness tests use four-row fixtures (plus focused empty/eight-row edge fixtu
 Ordered results are compared in order; other results use multiset equality including duplicates. There are
 no timing thresholds or automatic expectation updates. Added workloads also have independent standard-size
 cardinality/checksum checks and empty/partition/frame edge coverage.
+
+Use Local filter `EP_Text_*` to separate event scans, validation, selected fields, full records and filtered counts.
+The canonical workloads B30_TextFixed, B31_TextPattern, B32_TextOptional and B32_TextPartial use the same event
+source with a truncated message every seventeenth row. The optional canonical case additionally decodes escapes.
 
 ## Artifacts and graphs
 

@@ -75,3 +75,19 @@ Build CoreProbe in Release. From the repository root run the following with a tr
 ```
 
 The probe compares every materialized value after artifact reload with ordinary execution. Match the assembly name in query.json to ComputeShapeRows_compiled_0 in query.il and the corresponding assembly listing. Look for Accumulate on partitioned paths. The two processes use default tiering and forced full optimization respectively. Inspect the JIT header for the actual tier. Dynamic methods can receive FullOpts immediately even in a tiered process. Keep binaries, disassembly and machine-specific measurements outside Git. Use the local benchmark runner for timing.
+
+## Text interpretation disassembly
+
+Build CoreProbe in Release and use a fresh destination for each comparison.
+
+```powershell
+./scripts/benchmarks/Inspect-Observations.ps1 -Text -IlSpyDll $ilSpyDll -Output .artifacts/txt/before
+```
+
+The text manifest selects the primary and extended scenarios. Use `-Cases Main_Fixed,Main_Optional`
+for a subset. Text inputs accept 1000, 10000 and 100000 rows. Each process warms eight times,
+runs 32 executions and checks values after artifact reload and again after the final execution.
+Compare the assembly identity in query.json with the matching query type in query.il and the
+native listing. Ignore the reference query. Follow BuildCte and iterator MoveNext into ReadAt
+and its field readers. Check the actual JIT tier and allocations in the caller when a helper
+has been inlined. Use Local benchmark timings separately.

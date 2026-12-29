@@ -11,8 +11,14 @@ internal static class ObservationProbe
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(repeats);
         var scenario = ScenarioCatalog.Get(id);
-        if (scenario.FixtureId != "observations" || count is not (100 or 10000 or 100000))
-            throw new ArgumentException("Expected an observation scenario and supported size.");
+        var valid = scenario.FixtureId switch
+        {
+            "observations" => count is 100 or 10000 or 100000,
+            "text-events" => count is 1000 or 10000 or 100000,
+            _ => false,
+        };
+        if (!valid)
+            throw new ArgumentException("Expected an observation or text event scenario and supported size.");
         var fixture = FixtureCatalog.Prepare(scenario, count);
         var options = new CompilationOptions(maxDegreeOfParallelismOverride: Environment.ProcessorCount);
         var provider = fixture.CreateSchemaProvider();
@@ -68,6 +74,8 @@ internal static class ObservationProbe
                 throw new InvalidDataException("Incomplete execution.");
         }
         Phase.Log.ExecutionStop();
+        if (!expected.SequenceEqual(Read(query)))
+            throw new InvalidDataException("Repeated execution changed values.");
     }
 
     [EventSource(Name = "Musoq-Observation-Probe")]

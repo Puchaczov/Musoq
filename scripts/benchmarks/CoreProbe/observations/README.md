@@ -26,3 +26,22 @@ and explicit ParallelAvg showed about 608 and 502 MB of sampled group allocation
 and 66 and 58 GC pauses. Filtered serial decimal and ordered double showed about
 24 and 21 MB and 5 and 4 pauses. Check partition state reuse and cardinality
 before increasing parallelism. These resident inputs exclude CSV decoding.
+
+## Text event runs
+
+Use the same isolated environment and the same working directory as above. For example, run
+`sh /tmp/observations/collect.sh EP_Text_Main_Fixed`. The text profile measures 80 executions of
+100,000 rows after eight warmups. Each ID needs a fresh output location. Select the seven Main
+cases and Feature_Nested, Feature_RepeatChild, Feature_Switch and Feature_Partial from the text
+sample manifest. Keep the CLI and the diagnostic provider outside the measured process.
+
+Verify matching start and stop markers and capture coverage for each process. Compare sampled
+allocations for strings, generated types, intermediate rows and arrays. Nested generated types may
+appear without a namespace. Group by type within a single query. Divide sampled bytes by 8 million
+for an estimate per input record. Use Local execution results for allocation totals.
+
+The text-stacks query counts matching frames during execution. Multiple frames may belong to one
+sample. Inspect leaves and workers separately. The text-jit query includes warmup and reference
+executions. Check method names against the selected assembly. Missing CPU samples and incomplete
+thread coverage restrict attribution to observed stacks. Avoid drawing CPU utilization conclusions
+from these counts. Check for GC pauses that overlap the interval when interpreting boundaries.

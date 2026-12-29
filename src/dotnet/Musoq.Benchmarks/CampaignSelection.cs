@@ -129,6 +129,12 @@ internal static class CampaignSelection
             || path.StartsWith("src/dotnet/Musoq.Targets.", StringComparison.Ordinal)
         )
             return c.Phase is "compilation-cold" or "compilation-warm" or "artifact-load";
+        if (
+            path.StartsWith("src/dotnet/Musoq.Schema/Interpreters/Text", StringComparison.Ordinal)
+            || path.EndsWith("/TolerantInterpretation.cs", StringComparison.Ordinal)
+        )
+            return c.Sql.Contains("text ", StringComparison.OrdinalIgnoreCase)
+                || c.Sql.Contains("TryInterpret<", StringComparison.OrdinalIgnoreCase);
         if (!path.StartsWith("src/dotnet/Musoq.Runtime/", StringComparison.Ordinal))
             return false;
         var name = Path.GetFileNameWithoutExtension(path);

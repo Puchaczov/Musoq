@@ -51,6 +51,7 @@ public sealed class BuildConfigurationGuardrailTests
                 + EvaluatorProfiledSampleFixtures.Samples.Count
                 + benchmarkCount
                 + ManifestCount("observations")
+                + ManifestCount("text")
                 + ManifestCount("1brc"),
             sampleFiles
         );

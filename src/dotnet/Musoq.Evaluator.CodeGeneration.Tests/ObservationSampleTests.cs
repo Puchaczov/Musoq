@@ -18,7 +18,6 @@ public sealed class ObservationSampleTests
     [TestMethod]
     public void GeneratedObservationPlansAndCodeMatch()
     {
-        var samples = new SortedDictionary<string, string>(StringComparer.Ordinal);
         string[] names =
         [
             "A01_DecimalAll",
@@ -31,11 +30,41 @@ public sealed class ObservationSampleTests
             "A08_DoubleAll",
             "A12_DoubleAll",
         ];
-        foreach (var name in names)
+        VerifyCollection(
+            names.Select(name => "EP_P1_" + name + "Partitions"),
+            "observations",
+            "MUSOQ_OBSERVATION_PREVIEW",
+            "p1"
+        );
+    }
+
+    [TestMethod]
+    public void GeneratedTextPlansAndCodeMatch()
+    {
+        var ids = ExecutionPlanScenarios
+            .All.Where(s =>
+                s.Id.StartsWith("EP_Text_Main_", StringComparison.Ordinal)
+                || s.Id.StartsWith("EP_Text_Feature_", StringComparison.Ordinal)
+            )
+            .Select(s => s.Id)
+            .ToArray();
+        Assert.HasCount(18, ids);
+        VerifyCollection(ids, "text", "MUSOQ_TEXT_PREVIEW", "txt");
+    }
+
+    private static void VerifyCollection(
+        IEnumerable<string> scenarioIds,
+        string collection,
+        string previewVariable,
+        string outputRoot
+    )
+    {
+        var samples = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        foreach (var id in scenarioIds)
         foreach (var mode in new[] { QueryInstrumentationMode.Disabled, QueryInstrumentationMode.Full })
         {
-            var scenario = ScenarioCatalog.Get("EP_P1_" + name + "Partitions");
-            var sample = BenchmarkSnapshotGenerator.ObservationSample(scenario, mode).ReplaceLineEndings("\n");
+            var scenario = ScenarioCatalog.Get(id);
+            var sample = BenchmarkSnapshotGenerator.ExecutionSample(scenario, mode).ReplaceLineEndings("\n");
             _ = BenchmarkSnapshotSections.Parse(sample);
             samples.Add($"{scenario.Id}_{mode}.cs", sample);
         }
@@ -47,16 +76,10 @@ public sealed class ObservationSampleTests
                 )
             ) + "\n";
         samples.Add("manifest.sha256", manifest);
-        var directory = Path.Combine(
-            RepositoryPaths.FindRoot(),
-            "src",
-            "dotnet",
-            "generated-code-samples",
-            "observations"
-        );
-        if (Environment.GetEnvironmentVariable("MUSOQ_OBSERVATION_PREVIEW") == "1")
+        var directory = Path.Combine(RepositoryPaths.FindRoot(), "src", "dotnet", "generated-code-samples", collection);
+        if (Environment.GetEnvironmentVariable(previewVariable) == "1")
         {
-            var output = Path.Combine(RepositoryPaths.FindRoot(), ".artifacts", "p1", "observations");
+            var output = Path.Combine(RepositoryPaths.FindRoot(), ".artifacts", outputRoot, collection);
             Directory.CreateDirectory(output);
             foreach (var pair in samples)
                 File.WriteAllText(Path.Combine(output, pair.Key), pair.Value);

@@ -5,6 +5,28 @@ public static partial class Expectations
     private static void AddInterpretation(Dictionary<string, ExpectedResult> results)
     {
         var id = ("Id", typeof(int));
+        foreach (var name in new[] { "B30_TextFixed", "B31_TextPattern", "B32_TextOptional" })
+            results.Add(
+                name,
+                new(
+                    [("Hits", typeof(long))],
+                    [
+                        [1L],
+                    ]
+                )
+            );
+        results.Add(
+            "B32_TextPartial",
+            new(
+                [id, ("Consumed", typeof(int)), ("Fault", typeof(string))],
+                [
+                    [0, 0, "Channel"],
+                    [1, 43, null],
+                    [2, 64, null],
+                    [3, 74, null],
+                ]
+            )
+        );
         results.Add(
             "B23_Parameters",
             new(

@@ -27,6 +27,11 @@ public static class FixtureCatalog
             ExecutionPlanScenarios.Requirements,
             s => s.Description
         ),
+        ["text-events"] = new(
+            TextEventScenarios.Prepare,
+            ExecutionPlanScenarios.Requirements,
+            TextEventScenarios.Describe
+        ),
         ["observations"] = new(ObservationScenarios.Prepare, ExecutionPlanScenarios.Requirements, s => s.Description),
         ["aggregation"] = new(AggregationScenarios.Prepare, ExecutionPlanScenarios.Requirements, s => s.Description),
         ["execution-plans"] = new(
