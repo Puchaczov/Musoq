@@ -71,7 +71,12 @@ internal static class ExecutionStrategyPlanner
             if (ExecutionStrategyPipelineDecomposer.TryDecomposeSupportedPipeline(node) is { } supportedPipeline)
                 AddDecision(_parallelStrategyPlanner.AddFilterProjectCandidate(supportedPipeline));
 
-            if (compilationOptions.InstrumentationMode == QueryInstrumentationMode.Disabled && CanOfferCount(node))
+            if (
+                compilationOptions.InstrumentationMode
+                    is QueryInstrumentationMode.Disabled
+                        or QueryInstrumentationMode.SourceBoundaries
+                && CanOfferCount(node)
+            )
                 _exactCounts.Add(node);
             else
                 AddDecision(_parallelStrategyPlanner.AddPartitionedAggregate(node));

@@ -2,6 +2,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Benchmarks.Scenarios;
 using Musoq.Converter;
 using Musoq.Evaluator;
+using Musoq.Runtime;
 using Musoq.Schema.DataSources;
 using Musoq.Schema.Exceptions;
 using Musoq.Schema.Optimization;
@@ -14,7 +15,7 @@ public sealed class SearchEventTests
     [TestMethod]
     [DataRow("select Count(*) from hits.rows() r", QueryInstrumentationMode.Disabled, true)]
     [DataRow("select Count(*) from hits.rows() r", QueryInstrumentationMode.Full, false)]
-    [DataRow("select Count(*) from hits.rows() r", QueryInstrumentationMode.SourceBoundaries, false)]
+    [DataRow("select Count(*) from hits.rows() r", QueryInstrumentationMode.SourceBoundaries, true)]
     [DataRow("select Count(*) from hits.rows() r where r.Id > 2", QueryInstrumentationMode.Disabled, false)]
     [DataRow("select Count(*) from hits.rows() r group by r.Id", QueryInstrumentationMode.Disabled, false)]
     [DataRow("select Count(r.Subkey) from hits.rows() r", QueryInstrumentationMode.Disabled, false)]
@@ -30,7 +31,31 @@ public sealed class SearchEventTests
             ExecutionSettings.Create(scenario, 1000).WithInstrumentationMode(mode)
         );
         Assert.AreEqual(selected, plan.ExecutionPlanText.Contains("ExactCount [provider or enumerate]"));
-        Assert.AreEqual(selected, plan.GeneratedCSharpCode.Contains(".TryGetExactCount("));
+        Assert.AreEqual(selected, plan.GeneratedCSharpCode.Contains("QueryProgressRuntime.TryGetExactCount("));
+    }
+
+    [TestMethod]
+    [DataRow("EP_Search_S01", 0L)]
+    [DataRow("EP_Search_S04", 999L)]
+    [DataRow("EP_Search_S17", 12L)]
+    public void CountReportsAcceptedMultiplicityOnce(string scenarioId, long expected)
+    {
+        var scenario = ScenarioCatalog.Get(scenarioId);
+        using var query = InstanceCreator.CompileForExecution(
+            scenario.Sql,
+            "count",
+            FixtureCatalog.Prepare(scenario, 1000).CreateSchemaProvider(),
+            BenchmarkLogger.Instance,
+            ExecutionSettings.Create(scenario, 1000).WithInstrumentationMode(QueryInstrumentationMode.SourceBoundaries)
+        );
+        var snapshots = new List<QueryProgressEventArgs>();
+        query.QueryProgress += (_, args) => snapshots.Add(args);
+
+        var result = query.RunWithProfile(new QueryProgressOptions { RowsPerUpdate = 1 });
+        Assert.AreEqual(expected, result.Rows.Single().GetValue<long>(0));
+        Assert.AreEqual(expected, result.Profile.Sources.Single().RowsRead);
+        Assert.AreEqual(expected, snapshots.Single(e => e.IsFinal).QueryRowsProcessed);
+        Assert.AreEqual(expected == 0 ? 0 : 1, snapshots.Count(e => !e.IsFinal));
     }
 
     [TestMethod]

@@ -6,12 +6,68 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Runtime;
+using Musoq.Runtime.Diagnostics;
+using Musoq.Schema.DataSources;
 
 namespace Musoq.Evaluator.Tests;
 
 [TestClass]
 public sealed class QueryProgressTests
 {
+    private sealed class InventoryCount(long? units) : IExactCountSource
+    {
+        public bool TryGetExactCount(CancellationToken token, out long count)
+        {
+            token.ThrowIfCancellationRequested();
+            count = units.GetValueOrDefault();
+            return units.HasValue;
+        }
+    }
+
+    [TestMethod]
+    [DataRow(true, 4000000000L)]
+    [DataRow(false, 5L)]
+    public void CountOfferHasOneOwnerForProfileAndProgress(bool accept, long expected)
+    {
+        var events = new List<QueryProgressEventArgs>();
+        var context = CreateContext((_, args) => events.Add(args), new QueryProgressOptions());
+        var recorder = new SourceProfileRecorder("inventory", StopwatchProfileClock.Instance);
+        var progress = QueryProgressRuntime.WrapChunks(CreateChunks(2, 3), context, "inventory");
+        var chunks = ProfiledChunkedEnumerable<int>.Create(progress, recorder);
+        var source = new InventoryCount(accept ? expected : null);
+
+        var accepted = QueryProgressRuntime.TryGetExactCount(source, chunks, default, out var count);
+        Assert.AreEqual(accept, accepted);
+        if (!accepted)
+        {
+            Assert.AreEqual(0, recorder.CreateSnapshot().TimedMoveNextCalls);
+            Assert.IsEmpty(events);
+            count = chunks.Sum(chunk => chunk.Count);
+        }
+        context.CompleteQueryProgress();
+
+        Assert.AreEqual(expected, count);
+        Assert.AreEqual(expected, recorder.CreateSnapshot().RowsRead);
+        Assert.AreEqual(expected, events.Last(e => e.SourceContextId == "inventory").SourceRowsProcessed);
+        Assert.AreEqual(expected, events.Single(e => e.IsFinal).QueryRowsProcessed);
+    }
+
+    [TestMethod]
+    public void CancelledCountRecordsFailureWithoutPublishingRows()
+    {
+        var recorder = new SourceProfileRecorder("inventory", StopwatchProfileClock.Instance);
+        var chunks = ProfiledChunkedEnumerable<int>.Create(CreateChunks(2), recorder);
+        var token = new CancellationToken(true);
+
+        Assert.Throws<OperationCanceledException>(() =>
+            QueryProgressRuntime.TryGetExactCount(new InventoryCount(2), chunks, token, out _)
+        );
+
+        var snapshot = recorder.CreateSnapshot();
+        Assert.AreEqual(0, snapshot.RowsRead);
+        Assert.AreEqual(1, snapshot.ExceptionCount);
+    }
+
     [TestMethod]
     public void WrapChunks_WhenNoHandlerIsConfigured_ReturnsOriginalEnumerable()
     {

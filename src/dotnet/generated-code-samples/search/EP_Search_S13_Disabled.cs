@@ -124,7 +124,7 @@ namespace Sample_EP_Search_S13
                 var groupsToFinalize = new List<ResultAggregateGroup>();
                 ResultAggregateGroup group = new ResultAggregateGroup();
                 groupsToFinalize.Add(group);
-                if (__musoqProgressContext == null && rRowsSource is global::Musoq.Schema.DataSources.IExactCountSource rRowsSourceCounter && rRowsSourceCounter.TryGetExactCount(token, out var rRowsSourceCount))
+                if (rRowsSource is global::Musoq.Schema.DataSources.IExactCountSource rRowsSourceCounter && global::Musoq.Runtime.QueryProgressRuntime.TryGetExactCount(rRowsSourceCounter, rRows, token, out var rRowsSourceCount))
                 {
                     if (rRowsSourceCount > 0)
                     {

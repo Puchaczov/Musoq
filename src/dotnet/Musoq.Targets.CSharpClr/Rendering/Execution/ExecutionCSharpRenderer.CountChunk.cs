@@ -64,13 +64,15 @@ public sealed partial class ExecutionCSharpRenderer
     )
     {
         var (group, set, _) = loop.GlobalCount!;
-        var source = CreateRowSourceVariableName(((ExecutionRowStream)loop.Source).Variable.Name);
+        var rows = ((ExecutionRowStream)loop.Source).Variable.Name;
+        var source = CreateRowSourceVariableName(rows);
         var count = GeneratedRowNamingPolicy.CreateRendererIdentifierCandidate($"{source}Count", 0);
         var counter = GeneratedRowNamingPolicy.CreateRendererIdentifierCandidate($"{source}Counter", 0);
         var state = CreateAggregateAccumulatorAccess(set.Group, set.Accumulator);
         return SyntaxFactory.IfStatement(
             SyntaxFactory.ParseExpression(
-                $"__musoqProgressContext == null && {source} is global::Musoq.Schema.DataSources.IExactCountSource {counter} && {counter}.TryGetExactCount(token, out var {count})"
+                $"{source} is global::Musoq.Schema.DataSources.IExactCountSource {counter} && "
+                    + $"global::Musoq.Runtime.QueryProgressRuntime.TryGetExactCount({counter}, {EscapeIdentifier(rows)}, token, out var {count})"
             ),
             SyntaxFactory.Block(
                 StatementEmitter.CreateIf(

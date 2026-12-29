@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
+using Musoq.Runtime.Diagnostics;
 using Musoq.Schema.DataSources;
 
 namespace Musoq.Runtime;
@@ -9,6 +11,37 @@ namespace Musoq.Runtime;
 /// </summary>
 public static class QueryProgressRuntime
 {
+    /// <summary>
+    /// Account for an accepted count as one source operation. A declined offer leaves both
+    /// wrappers untouched so enumeration owns all subsequent diagnostics.
+    /// </summary>
+    public static bool TryGetExactCount<T>(
+        IExactCountSource source,
+        IEnumerable<IReadOnlyList<T>> chunks,
+        CancellationToken token,
+        out long count
+    )
+    {
+        var profiled = chunks as ProfiledChunkedEnumerable<T>;
+        var profile = profiled is null ? null : new PartitionScanProfile(profiled.Recorder);
+        try
+        {
+            if (!source.TryGetExactCount(token, out count))
+                return false;
+            profile?.Add(count);
+            if ((profiled?.Source ?? chunks) is QueryProgressChunkEnumerable<T> progress)
+                progress.ReportCount(count);
+        }
+        catch (Exception error)
+        {
+            profile?.Finish(error);
+            throw;
+        }
+
+        profile?.Finish();
+        return true;
+    }
+
     public static async IAsyncEnumerable<IReadOnlyList<T>> ReadChunksAsync<T>(
         RowSource<T> source,
         QueryRunContext context,

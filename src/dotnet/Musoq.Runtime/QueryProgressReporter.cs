@@ -227,6 +227,12 @@ internal sealed class QueryProgressChunkEnumerable<T>(
 
     internal IEnumerable<IReadOnlyList<T>> Source => _source;
 
+    internal void ReportCount(long rows)
+    {
+        _reporter.Add(rows);
+        _reporter.Flush();
+    }
+
     bool IRetainedSourceChunks.RetainsSuppliedChunks =>
         _source is IReadOnlyList<T>[] or IRetainedSourceChunks { RetainsSuppliedChunks: true };
 
