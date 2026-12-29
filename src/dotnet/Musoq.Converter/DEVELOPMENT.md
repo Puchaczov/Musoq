@@ -116,6 +116,16 @@ Eligible row queries with interpretation schemas reuse executable artifacts afte
 - Compiled assembly bytes
 - Compilation diagnostics and errors
 
+### First execution on multiple processors
+
+After a cache miss the production C# target starts Roslyn once alongside planning. One fixed generic
+method exercises binding and emission with the existing runtime references. Its output goes to a null
+stream. This trades a small amount of extra CPU and transient allocation for lower first-query latency.
+It never uses provider references or SQL, loads an assembly, or enters a query cache. The worker does
+not inherit caller context and may finish after a cancelled first request. The regular query path still
+owns cancellation, errors and artifact creation. Cache hits, single-processor hosts, inspection and
+stored artifact loading do not start the worker.
+
 ## Key Classes
 
 | Class | Purpose |

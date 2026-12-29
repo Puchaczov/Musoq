@@ -8,6 +8,14 @@ internal static class CSharpClrTargetComposition
 {
     private static readonly EvaluatorRuntimeEnvironment RuntimeEnvironment = new();
 
+    private static readonly CSharpCompilerStartup Startup = new(RuntimeEnvironment);
+
+    internal static void PrepareForExecution()
+    {
+        if (Environment.ProcessorCount > 1)
+            _ = Startup.Start();
+    }
+
     public static ExecutionTargetDescriptor CreateDescriptor()
     {
         return ExecutionTargetDescriptor.Create(

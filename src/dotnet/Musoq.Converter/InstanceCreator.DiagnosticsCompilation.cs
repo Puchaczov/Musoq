@@ -150,6 +150,7 @@ public static partial class InstanceCreator
                 telemetry.SetCacheOutcome("miss");
         }
 
+        CSharpClrTargetComposition.PrepareForExecution();
         var diagnosticContext = new DiagnosticContext(new SourceText(script));
 
         var items = CreateBuildItems(script, assemblyName, schemaProvider, diagnosticContext, cancellationToken);
