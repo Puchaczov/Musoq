@@ -28,6 +28,8 @@ public sealed record PhysicalInterpretSourceNode(
 
     internal string? DescribeReader() =>
         ReuseRepeatedText ? " [reuse repeated text]" + FieldReader?.Describe()
+        : ReuseScalarReader && UsesFreshBinaryResult
+            ? " [fresh binary result] [reusable scalar reader]" + FieldReader?.Describe()
         : ReuseScalarReader ? " [reusable scalar reader]" + FieldReader?.Describe()
         : UsesFreshTextResult ? " [fresh text result]" + FieldReader?.Describe()
         : UsesFreshBinaryResult ? " [fresh binary result]" + FieldReader?.Describe()

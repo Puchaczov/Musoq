@@ -23,7 +23,7 @@ PhysicalMultiStatement
   PhysicalProject [r.Payload as r.Payload]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#perf.rows() as r]
-      PhysicalInterpretSource [#Frame(r.Payload) as f]
+      PhysicalInterpretSource [#Frame(r.Payload) as f] [reusable scalar reader] [validate binary batch] [byte fields: Samples=Discard]
   PhysicalProject [AggRef(rf.Count(*)) as rf.Count(*)]
     PhysicalSingleKeyAggregate [key: 1 (Int16)] [aggs: Count(*)]
       PhysicalCteRef [rf as rf]
@@ -55,9 +55,11 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin]
     PhaseBoundary [From]
     SourceScan [r: PerformanceRow] -> statement0_rRows
+    Let [statement0_fRowsReaderBuffer: object = NULL]
     CreateTable [statement0: Statement0Row0]
     ChunkedForEach [r in statement0_rRows]
       InterpretSource [Frame.Interpret(r.Payload) -> statement0_fRows]
+      Assign [statement0_fRowsReaderBuffer = statement0_fRows]
       ScalarForEach [f in statement0_fRows]
         AppendRow [statement0 <- Statement0Row0(r.Payload: r.Payload)]
     StoreTable [statement0 -> _cteRowResults.Slot0: List<Statement0Row0>]
@@ -199,10 +201,10 @@ namespace Sample_EP_Binary_Validate
                 ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 var __op19Handle = profileRecorder?.GetOperatorHandle("op19", "PhaseBoundary") ?? OperatorProfileHandle.None;
                 var __op20Handle = profileRecorder?.GetOperatorHandle("op20", "PhaseBoundary") ?? OperatorProfileHandle.None;
-                var __op38Handle = profileRecorder?.GetOperatorHandle("op38", "PhaseBoundary") ?? OperatorProfileHandle.None;
-                var __op39Handle = profileRecorder?.GetOperatorHandle("op39", "ForEach") ?? OperatorProfileHandle.None;
-                var __op40Handle = profileRecorder?.GetOperatorHandle("op40", "EmitRow") ?? OperatorProfileHandle.None;
-                long __op40OutputRows = 0L;
+                var __op40Handle = profileRecorder?.GetOperatorHandle("op40", "PhaseBoundary") ?? OperatorProfileHandle.None;
+                var __op41Handle = profileRecorder?.GetOperatorHandle("op41", "ForEach") ?? OperatorProfileHandle.None;
+                var __op42Handle = profileRecorder?.GetOperatorHandle("op42", "EmitRow") ?? OperatorProfileHandle.None;
+                long __op42OutputRows = 0L;
                 try
                 {
                     var __op19Scope = profileRecorder?.BeginOperatorValue(__op19Handle) ?? OperatorProfileValueScope.None;
@@ -213,12 +215,12 @@ namespace Sample_EP_Binary_Validate
                     __op20Scope.Dispose();
                     _cteRowResults.Slot0 = BuildCte0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, profileRecorder, _cteRowResults);
                     _cteRowResults.Slot1 = BuildCte1(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, profileRecorder, _cteRowResults);
-                    var __op38Scope = profileRecorder?.BeginOperatorValue(__op38Handle) ?? OperatorProfileValueScope.None;
+                    var __op40Scope = profileRecorder?.BeginOperatorValue(__op40Handle) ?? OperatorProfileValueScope.None;
                     OnPhaseChanged("compiled", QueryPhase.Select);
-                    __op38Scope.Dispose();
-                    long __op39InputRows = 0L;
-                    long __op39OutputRows = 0L;
-                    var __op39Scope = profileRecorder?.BeginOperatorValue(__op39Handle) ?? OperatorProfileValueScope.None;
+                    __op40Scope.Dispose();
+                    long __op41InputRows = 0L;
+                    long __op41OutputRows = 0L;
+                    var __op41Scope = profileRecorder?.BeginOperatorValue(__op41Handle) ?? OperatorProfileValueScope.None;
                     try
                     {
                         var __storedTable1Rows = _cteRowResults.Slot1;
@@ -230,23 +232,23 @@ namespace Sample_EP_Binary_Validate
                             }
 
                             Statement1Row0 rfScore = __storedTable1Rows[__storedTable1Index];
-                            __op39InputRows++;
-                            __op39OutputRows++;
-                            __op40OutputRows += 1;
+                            __op41InputRows++;
+                            __op41OutputRows++;
+                            __op42OutputRows += 1;
                             yield return new ResultRow0(rfScore.rf_Count___);
                         }
                     }
                     finally
                     {
-                        __op39Scope.AddInputRows(__op39InputRows);
-                        __op39Scope.AddOutputRows(__op39OutputRows);
-                        __op39Scope.Dispose();
+                        __op41Scope.AddInputRows(__op41InputRows);
+                        __op41Scope.AddOutputRows(__op41OutputRows);
+                        __op41Scope.Dispose();
                     }
                 }
                 finally
                 {
-                    if (__op40OutputRows > 0L)
-                        profileRecorder?.AddOperatorOutputRows(__op40Handle, __op40OutputRows);
+                    if (__op42OutputRows > 0L)
+                        profileRecorder?.AddOperatorOutputRows(__op42Handle, __op42OutputRows);
                 }
             }
             finally
@@ -278,6 +280,7 @@ namespace Sample_EP_Binary_Validate
             var __statement0_rSchema = provider.GetSchema("#perf");
             var statement0_rRowsSource = SourceInvocation<Musoq.Benchmarks.Scenarios.PerformanceRow>.Open(__statement0_rSchema, "rows", new SourceExecutionContext("r:1", sourceExecutionPlans["r:1"], token, __schemaColumns_compiled_r_0, sourceRuntimeSettingsBySourceContextId["r:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["r:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
             var statement0_rRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.PerformanceRow>(statement0_rRowsSource.Chunks, __musoqProgressContext, "r:1") : statement0_rRowsSource.Chunks;
+            Musoq.Generated.Interpreters.__MusoqBatchReader0.Frame statement0_fRowsReaderBuffer = null;
             var statement0 = new List<Statement0Row0>();
             foreach (var rChunk in statement0_rRows)
             {
@@ -294,8 +297,9 @@ namespace Sample_EP_Binary_Validate
                             }
 
                             var r = rChunkViewArray[rChunkViewOffset + rIndex];
-                            var _interpreter_Frame = new Musoq.Generated.Interpreters.Frame();
+                            var _interpreter_Frame = (statement0_fRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqBatchReader0.Frame());
                             var statement0_fRows = _interpreter_Frame.Interpret(r.Payload);
+                            statement0_fRowsReaderBuffer = statement0_fRows;
                             if (statement0_fRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -318,8 +322,9 @@ namespace Sample_EP_Binary_Validate
                             }
 
                             var r = rChunkViewList[rChunkViewOffset + rIndex];
-                            var _interpreter_Frame = new Musoq.Generated.Interpreters.Frame();
+                            var _interpreter_Frame = (statement0_fRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqBatchReader0.Frame());
                             var statement0_fRows = _interpreter_Frame.Interpret(r.Payload);
+                            statement0_fRowsReaderBuffer = statement0_fRows;
                             if (statement0_fRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -340,8 +345,9 @@ namespace Sample_EP_Binary_Validate
                     }
 
                     var r = rChunk[rIndex];
-                    var _interpreter_Frame = new Musoq.Generated.Interpreters.Frame();
+                    var _interpreter_Frame = (statement0_fRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqBatchReader0.Frame());
                     var statement0_fRows = _interpreter_Frame.Interpret(r.Payload);
+                    statement0_fRowsReaderBuffer = statement0_fRows;
                     if (statement0_fRows != null)
                     {
                         token.ThrowIfCancellationRequested();
@@ -396,24 +402,25 @@ namespace Sample_EP_Binary_Validate
             try
             {
                 var __op21Handle = profileRecorder?.GetOperatorHandle("op21", "SourceScan") ?? OperatorProfileHandle.None;
-                var __op22Handle = profileRecorder?.GetOperatorHandle("op22", "CreateTable") ?? OperatorProfileHandle.None;
-                var __op23Handle = profileRecorder?.GetOperatorHandle("op23", "ChunkedForEach") ?? OperatorProfileHandle.None;
-                var __op24Handle = profileRecorder?.GetOperatorHandle("op24", "InterpretSource") ?? OperatorProfileHandle.None;
-                var __op25Handle = profileRecorder?.GetOperatorHandle("op25", "ScalarForEach") ?? OperatorProfileHandle.None;
-                var __op26Handle = profileRecorder?.GetOperatorHandle("op26", "AppendRow") ?? OperatorProfileHandle.None;
-                long __op26OutputRows = 0L;
+                var __op23Handle = profileRecorder?.GetOperatorHandle("op23", "CreateTable") ?? OperatorProfileHandle.None;
+                var __op24Handle = profileRecorder?.GetOperatorHandle("op24", "ChunkedForEach") ?? OperatorProfileHandle.None;
+                var __op25Handle = profileRecorder?.GetOperatorHandle("op25", "InterpretSource") ?? OperatorProfileHandle.None;
+                var __op27Handle = profileRecorder?.GetOperatorHandle("op27", "ScalarForEach") ?? OperatorProfileHandle.None;
+                var __op28Handle = profileRecorder?.GetOperatorHandle("op28", "AppendRow") ?? OperatorProfileHandle.None;
+                long __op28OutputRows = 0L;
                 var __op21Scope = profileRecorder?.BeginOperatorValue(__op21Handle) ?? OperatorProfileValueScope.None;
                 var __statement0_rSchema = provider.GetSchema("#perf");
                 var statement0_rRowsProfile = profileRecorder?.CreateSourceRecorder("r");
                 var statement0_rRowsSource = SourceInvocation<Musoq.Benchmarks.Scenarios.PerformanceRow>.Open(__statement0_rSchema, "rows", new SourceExecutionContext("r:1", sourceExecutionPlans["r:1"], token, __schemaColumns_compiled_r_0, sourceRuntimeSettingsBySourceContextId["r:1"], logger, OnDataSourceProgress, statement0_rRowsProfile == null ? SourceDiagnostics.None : statement0_rRowsProfile.CreateDiagnostics()) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["r:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
                 var statement0_rRows = statement0_rRowsProfile == null ? __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.PerformanceRow>(statement0_rRowsSource.Chunks, __musoqProgressContext, "r:1") : statement0_rRowsSource.Chunks : ProfiledChunkedEnumerable<Musoq.Benchmarks.Scenarios.PerformanceRow>.Create(__musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.PerformanceRow>(statement0_rRowsSource.Chunks, __musoqProgressContext, "r:1") : statement0_rRowsSource.Chunks, statement0_rRowsProfile);
                 __op21Scope.Dispose();
-                var __op22Scope = profileRecorder?.BeginOperatorValue(__op22Handle) ?? OperatorProfileValueScope.None;
-                var statement0 = new List<Statement0Row0>();
-                __op22Scope.Dispose();
-                long __op23InputRows = 0L;
-                long __op23OutputRows = 0L;
+                Musoq.Generated.Interpreters.__MusoqBatchReader0.Frame statement0_fRowsReaderBuffer = null;
                 var __op23Scope = profileRecorder?.BeginOperatorValue(__op23Handle) ?? OperatorProfileValueScope.None;
+                var statement0 = new List<Statement0Row0>();
+                __op23Scope.Dispose();
+                long __op24InputRows = 0L;
+                long __op24OutputRows = 0L;
+                var __op24Scope = profileRecorder?.BeginOperatorValue(__op24Handle) ?? OperatorProfileValueScope.None;
                 try
                 {
                     foreach (var rChunk in statement0_rRows)
@@ -431,32 +438,33 @@ namespace Sample_EP_Binary_Validate
                                     }
 
                                     var r = rChunkViewArray[rChunkViewOffset + rIndex];
-                                    __op23InputRows++;
-                                    __op23OutputRows++;
-                                    var __op24Scope = profileRecorder?.BeginOperatorValue(__op24Handle) ?? OperatorProfileValueScope.None;
-                                    var _interpreter_Frame = new Musoq.Generated.Interpreters.Frame();
-                                    var statement0_fRows = _interpreter_Frame.Interpret(r.Payload);
-                                    __op24Scope.Dispose();
-                                    long __op25InputRows = 0L;
-                                    long __op25OutputRows = 0L;
+                                    __op24InputRows++;
+                                    __op24OutputRows++;
                                     var __op25Scope = profileRecorder?.BeginOperatorValue(__op25Handle) ?? OperatorProfileValueScope.None;
+                                    var _interpreter_Frame = (statement0_fRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqBatchReader0.Frame());
+                                    var statement0_fRows = _interpreter_Frame.Interpret(r.Payload);
+                                    __op25Scope.Dispose();
+                                    statement0_fRowsReaderBuffer = statement0_fRows;
+                                    long __op27InputRows = 0L;
+                                    long __op27OutputRows = 0L;
+                                    var __op27Scope = profileRecorder?.BeginOperatorValue(__op27Handle) ?? OperatorProfileValueScope.None;
                                     try
                                     {
                                         if (statement0_fRows != null)
                                         {
                                             token.ThrowIfCancellationRequested();
                                             var f = statement0_fRows;
-                                            __op25InputRows++;
-                                            __op25OutputRows++;
+                                            __op27InputRows++;
+                                            __op27OutputRows++;
                                             statement0.Add(new Statement0Row0(r.Payload));
-                                            __op26OutputRows += 1;
+                                            __op28OutputRows += 1;
                                         }
                                     }
                                     finally
                                     {
-                                        __op25Scope.AddInputRows(__op25InputRows);
-                                        __op25Scope.AddOutputRows(__op25OutputRows);
-                                        __op25Scope.Dispose();
+                                        __op27Scope.AddInputRows(__op27InputRows);
+                                        __op27Scope.AddOutputRows(__op27OutputRows);
+                                        __op27Scope.Dispose();
                                     }
                                 }
 
@@ -474,32 +482,33 @@ namespace Sample_EP_Binary_Validate
                                     }
 
                                     var r = rChunkViewList[rChunkViewOffset + rIndex];
-                                    __op23InputRows++;
-                                    __op23OutputRows++;
-                                    var __op24Scope = profileRecorder?.BeginOperatorValue(__op24Handle) ?? OperatorProfileValueScope.None;
-                                    var _interpreter_Frame = new Musoq.Generated.Interpreters.Frame();
-                                    var statement0_fRows = _interpreter_Frame.Interpret(r.Payload);
-                                    __op24Scope.Dispose();
-                                    long __op25InputRows = 0L;
-                                    long __op25OutputRows = 0L;
+                                    __op24InputRows++;
+                                    __op24OutputRows++;
                                     var __op25Scope = profileRecorder?.BeginOperatorValue(__op25Handle) ?? OperatorProfileValueScope.None;
+                                    var _interpreter_Frame = (statement0_fRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqBatchReader0.Frame());
+                                    var statement0_fRows = _interpreter_Frame.Interpret(r.Payload);
+                                    __op25Scope.Dispose();
+                                    statement0_fRowsReaderBuffer = statement0_fRows;
+                                    long __op27InputRows = 0L;
+                                    long __op27OutputRows = 0L;
+                                    var __op27Scope = profileRecorder?.BeginOperatorValue(__op27Handle) ?? OperatorProfileValueScope.None;
                                     try
                                     {
                                         if (statement0_fRows != null)
                                         {
                                             token.ThrowIfCancellationRequested();
                                             var f = statement0_fRows;
-                                            __op25InputRows++;
-                                            __op25OutputRows++;
+                                            __op27InputRows++;
+                                            __op27OutputRows++;
                                             statement0.Add(new Statement0Row0(r.Payload));
-                                            __op26OutputRows += 1;
+                                            __op28OutputRows += 1;
                                         }
                                     }
                                     finally
                                     {
-                                        __op25Scope.AddInputRows(__op25InputRows);
-                                        __op25Scope.AddOutputRows(__op25OutputRows);
-                                        __op25Scope.Dispose();
+                                        __op27Scope.AddInputRows(__op27InputRows);
+                                        __op27Scope.AddOutputRows(__op27OutputRows);
+                                        __op27Scope.Dispose();
                                     }
                                 }
 
@@ -515,45 +524,46 @@ namespace Sample_EP_Binary_Validate
                             }
 
                             var r = rChunk[rIndex];
-                            __op23InputRows++;
-                            __op23OutputRows++;
-                            var __op24Scope = profileRecorder?.BeginOperatorValue(__op24Handle) ?? OperatorProfileValueScope.None;
-                            var _interpreter_Frame = new Musoq.Generated.Interpreters.Frame();
-                            var statement0_fRows = _interpreter_Frame.Interpret(r.Payload);
-                            __op24Scope.Dispose();
-                            long __op25InputRows = 0L;
-                            long __op25OutputRows = 0L;
+                            __op24InputRows++;
+                            __op24OutputRows++;
                             var __op25Scope = profileRecorder?.BeginOperatorValue(__op25Handle) ?? OperatorProfileValueScope.None;
+                            var _interpreter_Frame = (statement0_fRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqBatchReader0.Frame());
+                            var statement0_fRows = _interpreter_Frame.Interpret(r.Payload);
+                            __op25Scope.Dispose();
+                            statement0_fRowsReaderBuffer = statement0_fRows;
+                            long __op27InputRows = 0L;
+                            long __op27OutputRows = 0L;
+                            var __op27Scope = profileRecorder?.BeginOperatorValue(__op27Handle) ?? OperatorProfileValueScope.None;
                             try
                             {
                                 if (statement0_fRows != null)
                                 {
                                     token.ThrowIfCancellationRequested();
                                     var f = statement0_fRows;
-                                    __op25InputRows++;
-                                    __op25OutputRows++;
+                                    __op27InputRows++;
+                                    __op27OutputRows++;
                                     statement0.Add(new Statement0Row0(r.Payload));
-                                    __op26OutputRows += 1;
+                                    __op28OutputRows += 1;
                                 }
                             }
                             finally
                             {
-                                __op25Scope.AddInputRows(__op25InputRows);
-                                __op25Scope.AddOutputRows(__op25OutputRows);
-                                __op25Scope.Dispose();
+                                __op27Scope.AddInputRows(__op27InputRows);
+                                __op27Scope.AddOutputRows(__op27OutputRows);
+                                __op27Scope.Dispose();
                             }
                         }
                     }
                 }
                 finally
                 {
-                    __op23Scope.AddInputRows(__op23InputRows);
-                    __op23Scope.AddOutputRows(__op23OutputRows);
-                    __op23Scope.Dispose();
+                    __op24Scope.AddInputRows(__op24InputRows);
+                    __op24Scope.AddOutputRows(__op24OutputRows);
+                    __op24Scope.Dispose();
                 }
 
-                if (__op26OutputRows > 0L)
-                    profileRecorder?.AddOperatorOutputRows(__op26Handle, __op26OutputRows);
+                if (__op28OutputRows > 0L)
+                    profileRecorder?.AddOperatorOutputRows(__op28Handle, __op28OutputRows);
                 return statement0;
             }
             catch (Exception __profileException)when (profileRecorder != null && profileRecorder.RecordActiveOperatorException(__profileException, __profileScopeDepth))
@@ -569,27 +579,27 @@ namespace Sample_EP_Binary_Validate
             var __profileScopeDepth = profileRecorder?.GetCurrentOperatorScopeDepth() ?? 0;
             try
             {
-                var __op28Handle = profileRecorder?.GetOperatorHandle("op28", "CreateTable") ?? OperatorProfileHandle.None;
-                var __op29Handle = profileRecorder?.GetOperatorHandle("op29", "CreateAggregateContext") ?? OperatorProfileHandle.None;
-                var __op30Handle = profileRecorder?.GetOperatorHandle("op30", "ForEach") ?? OperatorProfileHandle.None;
-                var __op31Handle = profileRecorder?.GetOperatorHandle("op31", "EnsureAggregateGroup") ?? OperatorProfileHandle.None;
-                var __op32Handle = profileRecorder?.GetOperatorHandle("op32", "TypedAggregateSet") ?? OperatorProfileHandle.None;
-                var __op33Handle = profileRecorder?.GetOperatorHandle("op33", "EnsureCapacity") ?? OperatorProfileHandle.None;
-                var __op34Handle = profileRecorder?.GetOperatorHandle("op34", "ForEach") ?? OperatorProfileHandle.None;
-                var __op35Handle = profileRecorder?.GetOperatorHandle("op35", "AppendRow") ?? OperatorProfileHandle.None;
-                long __op32OutputRows = 0L;
-                long __op35OutputRows = 0L;
-                var __op28Scope = profileRecorder?.BeginOperatorValue(__op28Handle) ?? OperatorProfileValueScope.None;
+                var __op30Handle = profileRecorder?.GetOperatorHandle("op30", "CreateTable") ?? OperatorProfileHandle.None;
+                var __op31Handle = profileRecorder?.GetOperatorHandle("op31", "CreateAggregateContext") ?? OperatorProfileHandle.None;
+                var __op32Handle = profileRecorder?.GetOperatorHandle("op32", "ForEach") ?? OperatorProfileHandle.None;
+                var __op33Handle = profileRecorder?.GetOperatorHandle("op33", "EnsureAggregateGroup") ?? OperatorProfileHandle.None;
+                var __op34Handle = profileRecorder?.GetOperatorHandle("op34", "TypedAggregateSet") ?? OperatorProfileHandle.None;
+                var __op35Handle = profileRecorder?.GetOperatorHandle("op35", "EnsureCapacity") ?? OperatorProfileHandle.None;
+                var __op36Handle = profileRecorder?.GetOperatorHandle("op36", "ForEach") ?? OperatorProfileHandle.None;
+                var __op37Handle = profileRecorder?.GetOperatorHandle("op37", "AppendRow") ?? OperatorProfileHandle.None;
+                long __op34OutputRows = 0L;
+                long __op37OutputRows = 0L;
+                var __op30Scope = profileRecorder?.BeginOperatorValue(__op30Handle) ?? OperatorProfileValueScope.None;
                 var statement1 = new List<Statement1Row0>();
-                __op28Scope.Dispose();
-                var __op29Scope = profileRecorder?.BeginOperatorValue(__op29Handle) ?? OperatorProfileValueScope.None;
+                __op30Scope.Dispose();
+                var __op31Scope = profileRecorder?.BeginOperatorValue(__op31Handle) ?? OperatorProfileValueScope.None;
                 var statement1GroupsToFinalize = new List<Statement1AggregateGroup>();
                 Statement1AggregateGroup statement1Group = new Statement1AggregateGroup();
                 statement1GroupsToFinalize.Add(statement1Group);
-                __op29Scope.Dispose();
-                long __op30InputRows = 0L;
-                long __op30OutputRows = 0L;
-                var __op30Scope = profileRecorder?.BeginOperatorValue(__op30Handle) ?? OperatorProfileValueScope.None;
+                __op31Scope.Dispose();
+                long __op32InputRows = 0L;
+                long __op32OutputRows = 0L;
+                var __op32Scope = profileRecorder?.BeginOperatorValue(__op32Handle) ?? OperatorProfileValueScope.None;
                 try
                 {
                     var __storedTable0Rows = _cteRowResults.Slot0;
@@ -601,62 +611,62 @@ namespace Sample_EP_Binary_Validate
                         }
 
                         Statement0Row0 rf = __storedTable0Rows[__storedTable0Index];
-                        __op30InputRows++;
-                        __op30OutputRows++;
-                        var __op31Scope = profileRecorder?.BeginOperatorValue(__op31Handle) ?? OperatorProfileValueScope.None;
+                        __op32InputRows++;
+                        __op32OutputRows++;
+                        var __op33Scope = profileRecorder?.BeginOperatorValue(__op33Handle) ?? OperatorProfileValueScope.None;
                         if (statement1Group == null)
                         {
                             statement1Group = new Statement1AggregateGroup();
                             statement1GroupsToFinalize.Add(statement1Group);
                         }
 
-                        __op31Scope.Dispose();
+                        __op33Scope.Dispose();
                         statement1Group.__agg0.Count = checked(statement1Group.__agg0.Count + 1L);
-                        __op32OutputRows += 1;
+                        __op34OutputRows += 1;
                     }
                 }
                 finally
                 {
-                    __op30Scope.AddInputRows(__op30InputRows);
-                    __op30Scope.AddOutputRows(__op30OutputRows);
-                    __op30Scope.Dispose();
+                    __op32Scope.AddInputRows(__op32InputRows);
+                    __op32Scope.AddOutputRows(__op32OutputRows);
+                    __op32Scope.Dispose();
                 }
 
-                var __op33Scope = profileRecorder?.BeginOperatorValue(__op33Handle) ?? OperatorProfileValueScope.None;
+                var __op35Scope = profileRecorder?.BeginOperatorValue(__op35Handle) ?? OperatorProfileValueScope.None;
                 try
                 {
                     statement1.EnsureCapacity(statement1GroupsToFinalize.Count);
                 }
                 finally
                 {
-                    __op33Scope.Dispose();
+                    __op35Scope.Dispose();
                 }
 
-                long __op34InputRows = 0L;
-                long __op34OutputRows = 0L;
-                var __op34Scope = profileRecorder?.BeginOperatorValue(__op34Handle) ?? OperatorProfileValueScope.None;
+                long __op36InputRows = 0L;
+                long __op36OutputRows = 0L;
+                var __op36Scope = profileRecorder?.BeginOperatorValue(__op36Handle) ?? OperatorProfileValueScope.None;
                 try
                 {
                     foreach (var statement1FinalGroup in statement1GroupsToFinalize)
                     {
                         token.ThrowIfCancellationRequested();
-                        __op34InputRows++;
-                        __op34OutputRows++;
+                        __op36InputRows++;
+                        __op36OutputRows++;
                         statement1.Add(new Statement1Row0(statement1FinalGroup.__agg0.Count));
-                        __op35OutputRows += 1;
+                        __op37OutputRows += 1;
                     }
                 }
                 finally
                 {
-                    __op34Scope.AddInputRows(__op34InputRows);
-                    __op34Scope.AddOutputRows(__op34OutputRows);
-                    __op34Scope.Dispose();
+                    __op36Scope.AddInputRows(__op36InputRows);
+                    __op36Scope.AddOutputRows(__op36OutputRows);
+                    __op36Scope.Dispose();
                 }
 
-                if (__op32OutputRows > 0L)
-                    profileRecorder?.AddOperatorOutputRows(__op32Handle, __op32OutputRows);
-                if (__op35OutputRows > 0L)
-                    profileRecorder?.AddOperatorOutputRows(__op35Handle, __op35OutputRows);
+                if (__op34OutputRows > 0L)
+                    profileRecorder?.AddOperatorOutputRows(__op34Handle, __op34OutputRows);
+                if (__op37OutputRows > 0L)
+                    profileRecorder?.AddOperatorOutputRows(__op37Handle, __op37OutputRows);
                 return statement1;
             }
             catch (Exception __profileException)when (profileRecorder != null && profileRecorder.RecordActiveOperatorException(__profileException, __profileScopeDepth))
@@ -968,6 +978,119 @@ namespace Musoq.Generated.Interpreters
             catch (global::Musoq.Schema.Interpreters.ParseException __parseFailure)
             {
                 return global::Musoq.Schema.Interpreters.ParseAttempt<Frame>.Failed(__parsedValue, global::Musoq.Schema.Interpreters.ParseFailure.FromException(__parseFailure));
+            }
+        }
+    }
+
+    internal static class __MusoqBatchReader0
+    {
+        /// <summary>
+        /// Generated interpreter for binary schema 'Frame'.
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonConverter(typeof(global::Musoq.Plugins.JsonPayloadConverterFactory))]
+        public sealed class Frame : BytesInterpreterBase<Frame>, IBytesInterpreterStatus<Frame>, IParserCompletionLayoutSource, global::Musoq.Plugins.IJsonPayload
+        {
+            public Sensor[] Samples { get; set; }
+
+            private static readonly global::Musoq.Schema.Interpreters.ParserCompletionLayout __musoqCompletionLayout = new(new string[] { "Samples" });
+            global::Musoq.Schema.Interpreters.ParserCompletionLayout global::Musoq.Schema.Interpreters.IParserCompletionLayoutSource.CompletionLayout => __musoqCompletionLayout;
+
+            private System.Collections.Generic.IReadOnlySet<string>? __completedFieldNames;
+            public bool IsFieldComplete(string name) => __completedFieldNames?.Contains(name) ?? true;
+            protected override void AttachPartialFieldNames(Frame value, System.Collections.Generic.IReadOnlySet<string> completedFields)
+            {
+                value.__completedFieldNames = completedFields;
+            }
+
+            public void WriteJson(global::System.Text.Json.Utf8JsonWriter writer, global::System.Text.Json.JsonSerializerOptions? options = null)
+            {
+                writer.WriteStartObject();
+                if (IsFieldComplete("Samples"))
+                {
+                    writer.WritePropertyName("Samples");
+                    var fieldValue = this.Samples;
+                    global::Musoq.Plugins.JsonPayloadWriter.Write(writer, in fieldValue, options);
+                }
+
+                writer.WriteEndObject();
+            }
+
+            public override string SchemaName => "Frame";
+
+            private static int __MusoqCountRecords(ReadOnlySpan<byte> bytes)
+            {
+                var count = 0;
+                while (!bytes.IsEmpty)
+                {
+                    if (bytes.Length < 8 || count >= 10000)
+                        return -1;
+                    var size = 8 + bytes[7];
+                    if (size > bytes.Length)
+                        return -1;
+                    bytes = bytes.Slice(size);
+                    count++;
+                }
+
+                return count;
+            }
+
+            public override Frame InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Frame>)this).ReadAt(data, offset).GetValueOrThrow();
+            global::Musoq.Schema.Interpreters.ParseAttempt<Frame> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Frame>.ReadAt(ReadOnlySpan<byte> data, int offset)
+            {
+                Frame? __parsedValue = null;
+                try
+                {
+                    if (base.InitializeParsePositionStatus(data, offset)is { } __musoqReadFailure0)
+                    {
+                        return global::Musoq.Schema.Interpreters.ParseAttempt<Frame>.Failed(__parsedValue, __musoqReadFailure0);
+                    }
+
+                    SetCurrentField(null);
+                    var __recordCount = __MusoqCountRecords(data.Slice(offset));
+                    if (__recordCount >= 0)
+                    {
+                        return global::Musoq.Schema.Interpreters.ParseAttempt<Frame>.Success((Frame)this);
+                    }
+
+                    __parsedValue = new Frame();
+                    RecordParsedValue(__parsedValue);
+                    SetCurrentField("Samples");
+                    var __field7_Samples_list = new System.Collections.Generic.List<Sensor>();
+                    Sensor __field7_Samples_lastElem;
+                    var __field7_Samples_iteration = 0;
+                    while (!IsAtEnd(data))
+                    {
+                        if (base.CheckRepeatIterationStatus("Samples", __field7_Samples_iteration++, 10000)is { } __musoqReadFailure1)
+                        {
+                            return global::Musoq.Schema.Interpreters.ParseAttempt<Frame>.Failed(__parsedValue, __musoqReadFailure1);
+                        }
+
+                        var __field7_Samples_startPos = ParsePosition;
+                        var __field7_Samples_startBit = BitOffset;
+                        var ___field7_Samples_lastElem_value_interpreter = new Sensor();
+                        var __musoqReadResult2 = base.InterpretNestedStatus(___field7_Samples_lastElem_value_interpreter, data, "Samples");
+                        if (!__musoqReadResult2.Succeeded)
+                        {
+                            return global::Musoq.Schema.Interpreters.ParseAttempt<Frame>.Failed(__parsedValue, __musoqReadResult2.Failure!);
+                        }
+
+                        var __field7_Samples_lastElem_value = __musoqReadResult2.Value!;
+                        __field7_Samples_lastElem = __field7_Samples_lastElem_value;
+                        __field7_Samples_list.Add(__field7_Samples_lastElem);
+                        if (base.CheckRepeatProgressStatus("Samples", __field7_Samples_startPos, __field7_Samples_startBit)is { } __musoqReadFailure3)
+                        {
+                            return global::Musoq.Schema.Interpreters.ParseAttempt<Frame>.Failed(__parsedValue, __musoqReadFailure3);
+                        }
+                    }
+
+                    var _field7_Samples = __field7_Samples_list.ToArray();
+                    base.RecordParsedFieldSlot(0);
+                    return global::Musoq.Schema.Interpreters.ParseAttempt<Frame>.Success(__parsedValue);
+                }
+                catch (global::Musoq.Schema.Interpreters.ParseException __parseFailure)
+                {
+                    return global::Musoq.Schema.Interpreters.ParseAttempt<Frame>.Failed(__parsedValue, global::Musoq.Schema.Interpreters.ParseFailure.FromException(__parseFailure));
+                }
             }
         }
     }

@@ -32,22 +32,7 @@ public partial class InterpreterCodeGenerator
 
         var allFields = plan.Fields.Select(f => f.Source).ToList();
 
-        builder.AppendLine("/// <summary>");
-        builder.AppendLine(
-            System.Globalization.CultureInfo.InvariantCulture,
-            $"/// Generated interpreter for binary schema '{className}'."
-        );
-        if (schema.IsGeneric)
-            builder.AppendLine(
-                System.Globalization.CultureInfo.InvariantCulture,
-                $"/// This is a generic schema with type parameters: {string.Join(", ", typeParameters)}."
-            );
-        if (!string.IsNullOrEmpty(schema.Extends))
-            builder.AppendLine(
-                System.Globalization.CultureInfo.InvariantCulture,
-                $"/// Extends schema '{schema.Extends}'."
-            );
-        builder.AppendLine("/// </summary>");
+        BinaryInterpreterDocumentation.Append(builder, schema, typeParameters);
         var properties = plan
             .Fields.Where(static field => field.EmitsProperty)
             .Select(field => new PayloadProperty(
@@ -65,10 +50,17 @@ public partial class InterpreterCodeGenerator
         var implementation = OpenInterpreterClass(builder, declaration, properties);
         builder.Append(GenerateParentContextMembers(className, implementation));
 
+        if (reader?.Batch is { } layout)
+            BinaryBatchCodeEmitter.AppendRecordCount(builder, layout, _maxRepeatIterations);
+
         BeginStatusMethod(fullClassName);
         builder.Append(InterpreterStatusCodeEmitter.BeginBinary(fullClassName, supportsFresh));
         builder.Append(StatusCheck("base.InitializeParsePositionStatus(data, offset)"));
         builder.AppendLine("        SetCurrentField(null);");
+        if (reader?.Batch is not null)
+        {
+            BinaryBatchCodeEmitter.AppendRead(builder, fullClassName, reader.Batch);
+        }
         builder.AppendLine(
             System.Globalization.CultureInfo.InvariantCulture,
             $"        __parsedValue = {(supportsFresh ? "__destination ?? " : string.Empty)}new {fullClassName}();"
@@ -90,7 +82,7 @@ public partial class InterpreterCodeGenerator
                         Indent(
                             GenerateFieldReadCodeWithModifiers(
                                 parsedField,
-                                reader?.Demand(field.Name) ?? InterpretationFieldDemand.Value
+                                reader is { Batch: null } ? reader.Demand(field.Name) : InterpretationFieldDemand.Value
                             ),
                             2
                         )

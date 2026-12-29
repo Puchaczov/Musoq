@@ -87,6 +87,8 @@ internal sealed record InterpretationFieldReaderPlan(
             name is ReadMetadata or "BytesConsumed" or "IsSuccess" or "BitOffset" or "ErrorField";
     }
 
+    internal BinaryBatchLayout? Batch { get; init; }
+
     internal bool IsText { get; init; }
 
     internal bool ProjectsCaptures { get; init; }
@@ -103,7 +105,12 @@ internal sealed record InterpretationFieldReaderPlan(
         Fields.GetValueOrDefault(field, InterpretationFieldDemand.Value);
 
     internal string Describe() =>
-        (PartialMetadata ? " [partial metadata]" : string.Empty)
+        (
+            PartialMetadata ? " [partial metadata]"
+            : Batch is null ? string.Empty
+            : Batch.Materialize ? " [owned binary batch]"
+            : " [validate binary batch]"
+        )
         + $" [{(IsText ? "text" : "byte")} fields: {string.Join(", ", Fields.OrderBy(field => field.Key, StringComparer.Ordinal).Select(field => $"{field.Key}={field.Value}"))}]"
         + (
             CaptureSlices.Count == 0

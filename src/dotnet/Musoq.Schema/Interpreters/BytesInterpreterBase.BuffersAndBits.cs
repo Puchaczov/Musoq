@@ -187,6 +187,24 @@ public abstract partial class BytesInterpreterBase<TOut>
                 $"Bit count must be between 1 and 64, got {bitCount}"
             );
 
+        // Most packed flags occupy one or two bytes. Keep the incremental path for
+        // short input so a failed read reports the exact partially consumed cursor.
+        var position = ParsePosition;
+        var offset = BitOffset;
+        var end = offset + bitCount;
+        if (
+            (uint)offset < 8
+            && end <= 16
+            && (uint)position < (uint)data.Length
+            && (end <= 8 || position + 1 < data.Length)
+        )
+        {
+            var word = end <= 8 ? data[position] : data[position] | data[position + 1] << 8;
+            ParsePosition = position + (end >> 3);
+            BitOffset = end & 7;
+            return (uint)((word >> offset) & ((1 << bitCount) - 1));
+        }
+
         ulong result = 0;
         var bitsRead = 0;
 

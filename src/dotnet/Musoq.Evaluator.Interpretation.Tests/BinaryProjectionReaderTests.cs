@@ -55,6 +55,37 @@ public sealed class BinaryProjectionReaderTests
     }
 
     [TestMethod]
+    public void PackedScalarRows_AreCopiedBeforeReaderReuse()
+    {
+        const string sql =
+            "binary Packed { ModeCode: bits[3], Code: bits[11], _: align[8] }; "
+            + "select p.Code from #schema.first() f cross apply Interpret<Packed>(f.Content) p";
+        var provider = LibraryExecutionFixture.CreateProvider<BufferFlowEntity, BufferFlowLibrary>([
+            new() { Content = [8, 0] },
+            new() { Content = [16, 1] },
+        ]);
+        var options = new CompilationOptions(usePrimitiveTypeValidation: false);
+        var inspection = InstanceCreator.CompileForInspection(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        StringAssert.Contains(inspection.OptimizedPhysicalPlanText, "reusable scalar reader");
+        StringAssert.Contains(inspection.GeneratedCSharpCode, "ReaderBuffer");
+        using var query = InstanceCreator.CompileForExecution(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        for (var i = 0; i < 2; i++)
+            CollectionAssert.AreEqual(new ushort[] { 1, 34 }, query.Run().Select(r => r.GetValue<ushort>(0)).ToArray());
+    }
+
+    [TestMethod]
     public void StrictNestedRead_PreservesExactSubstreamAndTrailingField()
     {
         const string sql = """

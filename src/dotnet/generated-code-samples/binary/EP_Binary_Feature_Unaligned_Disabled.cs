@@ -20,7 +20,7 @@ PhysicalMultiStatement
   PhysicalProject [r.Id as r.Id, f.Code as f.Code]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#perf.rows() as r]
-      PhysicalInterpretSource [#Frame(r.Payload) as f]
+      PhysicalInterpretSource [#Frame(r.Payload) as f] [fresh binary result] [reusable scalar reader]
   PhysicalProject [r.Id as Id, f.Code as Observed]
     PhysicalCteRef [rf as rf]
 */
@@ -45,10 +45,12 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin:cte0]
     PhaseBoundary [Select]
     SourceScan [r: PerformanceRow] -> rRows
+    Let [fRowsReaderBuffer: object = NULL]
     BeginResult [result: ResultRow0 from ResultRow0]
     ChunkedForEach [r in rRows]
       Let [rId: int = r.Id]
       InterpretSource [Frame.Interpret(r.Payload) -> fRows]
+      Assign [fRowsReaderBuffer = fRows]
       ScalarForEach [f in fRows]
         EmitRow [result <- ResultRow0(Id: rId, Observed: f.Code)]
     PhaseBoundary [End:cte0]
@@ -122,6 +124,7 @@ namespace Sample_EP_Binary_Feature_Unaligned
                     var __rSchema = provider.GetSchema("#perf");
                     var rRowsSource = SourceInvocation<Musoq.Benchmarks.Scenarios.PerformanceRow>.Open(__rSchema, "rows", new SourceExecutionContext("r:1", sourceExecutionPlans["r:1"], token, __schemaColumns_compiled_r_0, sourceRuntimeSettingsBySourceContextId["r:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["r:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
                     var rRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.PerformanceRow>(rRowsSource.Chunks, __musoqProgressContext, "r:1") : rRowsSource.Chunks;
+                    Musoq.Generated.Interpreters.Frame fRowsReaderBuffer = null;
                     foreach (var rChunk in rRows)
                     {
                         if (rChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Benchmarks.Scenarios.PerformanceRow> rChunkView)
@@ -138,8 +141,9 @@ namespace Sample_EP_Binary_Feature_Unaligned
 
                                     var r = rChunkViewArray[rChunkViewOffset + rIndex];
                                     int rId = r.Id;
-                                    var _interpreter_Frame = new Musoq.Generated.Interpreters.Frame();
-                                    var fRows = _interpreter_Frame.Interpret(r.Payload);
+                                    var _interpreter_Frame = (fRowsReaderBuffer ?? new Musoq.Generated.Interpreters.Frame());
+                                    var fRows = _interpreter_Frame.__MusoqReadFresh(r.Payload);
+                                    fRowsReaderBuffer = fRows;
                                     if (fRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -163,8 +167,9 @@ namespace Sample_EP_Binary_Feature_Unaligned
 
                                     var r = rChunkViewList[rChunkViewOffset + rIndex];
                                     int rId = r.Id;
-                                    var _interpreter_Frame = new Musoq.Generated.Interpreters.Frame();
-                                    var fRows = _interpreter_Frame.Interpret(r.Payload);
+                                    var _interpreter_Frame = (fRowsReaderBuffer ?? new Musoq.Generated.Interpreters.Frame());
+                                    var fRows = _interpreter_Frame.__MusoqReadFresh(r.Payload);
+                                    fRowsReaderBuffer = fRows;
                                     if (fRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -186,8 +191,9 @@ namespace Sample_EP_Binary_Feature_Unaligned
 
                             var r = rChunk[rIndex];
                             int rId = r.Id;
-                            var _interpreter_Frame = new Musoq.Generated.Interpreters.Frame();
-                            var fRows = _interpreter_Frame.Interpret(r.Payload);
+                            var _interpreter_Frame = (fRowsReaderBuffer ?? new Musoq.Generated.Interpreters.Frame());
+                            var fRows = _interpreter_Frame.__MusoqReadFresh(r.Payload);
+                            fRowsReaderBuffer = fRows;
                             if (fRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -304,7 +310,17 @@ namespace Musoq.Generated.Interpreters
         public override string SchemaName => "Frame";
 
         public override Frame InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Frame>)this).ReadAt(data, offset).GetValueOrThrow();
-        global::Musoq.Schema.Interpreters.ParseAttempt<Frame> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Frame>.ReadAt(ReadOnlySpan<byte> data, int offset)
+        global::Musoq.Schema.Interpreters.ParseAttempt<Frame> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Frame>.ReadAt(ReadOnlySpan<byte> data, int offset) => __MusoqReadCore(data, offset, null);
+        internal Frame __MusoqReadFresh(ReadOnlySpan<byte> data, int offset = 0)
+        {
+            var value = __MusoqReadCore(data, offset, (Frame)this).GetValueOrThrow();
+            ParsePosition = 0;
+            BitOffset = 0;
+            SetCurrentField(null);
+            return value;
+        }
+
+        private global::Musoq.Schema.Interpreters.ParseAttempt<Frame> __MusoqReadCore(ReadOnlySpan<byte> data, int offset, Frame? __destination)
         {
             Frame? __parsedValue = null;
             try
@@ -315,7 +331,7 @@ namespace Musoq.Generated.Interpreters
                 }
 
                 SetCurrentField(null);
-                __parsedValue = new Frame();
+                __parsedValue = __destination ?? new Frame();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("K");
                 if (base.PrepareBitsStatus(data, 3)is { } __musoqReadFailure1)

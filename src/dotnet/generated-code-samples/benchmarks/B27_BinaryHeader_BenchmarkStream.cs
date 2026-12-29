@@ -30,7 +30,7 @@ PhysicalSort [r.Id]
   PhysicalProject [r.Id as Id, h.Value as Value, h.Kind as Kind]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#bench.rows() as r]
-      PhysicalInterpretSource [#Header(r.Payload) as h] [fresh binary result] [byte fields: Tail=Discard]
+      PhysicalInterpretSource [#Header(r.Payload) as h] [fresh binary result] [reusable scalar reader] [byte fields: Tail=Discard]
 */
 
 // === Execution Plan ===
@@ -54,11 +54,13 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin]
     PhaseBoundary [From]
     SourceScan [r: FixtureRow] -> rRows
+    Let [hRowsReaderBuffer: object = NULL]
     CreateShapeRows [result: ResultShape0 from ResultRow0]
     PhaseBoundary [Select]
     ChunkedForEach [r in rRows]
       Let [rId: int = r.Id]
       InterpretSource [Header.Interpret(r.Payload) -> hRows]
+      Assign [hRowsReaderBuffer = hRows]
       ScalarForEach [h in hRows]
         AppendShape [result <- ResultShape0(Id: rId, Value: h.Value, Kind: h.Kind)]
     SortOwnedBuffer [result by Id ASC, stable sequence __musoqSequence] (adaptive)
@@ -129,6 +131,7 @@ namespace GeneratedSample_B27_BinaryHeader_BenchmarkStream
                 var __rSchema = provider.GetSchema("#bench");
                 var rRowsSource = SourceInvocation<Musoq.Benchmarks.Scenarios.FixtureRow>.Open(__rSchema, "rows", new SourceExecutionContext("r:1", sourceExecutionPlans["r:1"], token, __schemaColumns_compiled_r_0, sourceRuntimeSettingsBySourceContextId["r:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["r:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
                 var rRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.FixtureRow>(rRowsSource.Chunks, __musoqProgressContext, "r:1") : rRowsSource.Chunks;
+                Musoq.Generated.Interpreters.__MusoqFieldReader0.Header hRowsReaderBuffer = null;
                 var result = new List<ResultShape0>();
                 OnPhaseChanged("compiled", QueryPhase.Select);
                 foreach (var rChunk in rRows)
@@ -147,8 +150,9 @@ namespace GeneratedSample_B27_BinaryHeader_BenchmarkStream
 
                                 var r = rChunkViewArray[rChunkViewOffset + rIndex];
                                 int rId = r.Id;
-                                var _interpreter_Header = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Header();
+                                var _interpreter_Header = (hRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqFieldReader0.Header());
                                 var hRows = _interpreter_Header.__MusoqReadFresh(r.Payload);
+                                hRowsReaderBuffer = hRows;
                                 if (hRows != null)
                                 {
                                     token.ThrowIfCancellationRequested();
@@ -172,8 +176,9 @@ namespace GeneratedSample_B27_BinaryHeader_BenchmarkStream
 
                                 var r = rChunkViewList[rChunkViewOffset + rIndex];
                                 int rId = r.Id;
-                                var _interpreter_Header = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Header();
+                                var _interpreter_Header = (hRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqFieldReader0.Header());
                                 var hRows = _interpreter_Header.__MusoqReadFresh(r.Payload);
+                                hRowsReaderBuffer = hRows;
                                 if (hRows != null)
                                 {
                                     token.ThrowIfCancellationRequested();
@@ -195,8 +200,9 @@ namespace GeneratedSample_B27_BinaryHeader_BenchmarkStream
 
                         var r = rChunk[rIndex];
                         int rId = r.Id;
-                        var _interpreter_Header = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Header();
+                        var _interpreter_Header = (hRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqFieldReader0.Header());
                         var hRows = _interpreter_Header.__MusoqReadFresh(r.Payload);
+                        hRowsReaderBuffer = hRows;
                         if (hRows != null)
                         {
                             token.ThrowIfCancellationRequested();

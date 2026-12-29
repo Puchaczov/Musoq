@@ -24,7 +24,7 @@ PhysicalMultiStatement
   PhysicalProject [r.Id as r.Id, f.Samples as f.Samples]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#perf.rows() as r]
-      PhysicalInterpretSource [#Frame(r.Payload) as f]
+      PhysicalInterpretSource [#Frame(r.Payload) as f] [reusable scalar reader] [owned binary batch] [byte fields: Samples=Value]
   PhysicalProject [rf.r.Id as r.Id, x.Flags as x.Flags, x.Channel as x.Channel, x.Magnitude as x.Magnitude, x.Size as x.Size, x.Info as x.Info]
     PhysicalNestedLoopApply [Cross]
       PhysicalCteRef [rf as rf]
@@ -66,10 +66,12 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin]
     PhaseBoundary [From]
     SourceScan [r: PerformanceRow] -> statement0_rRows
+    Let [statement0_fRowsReaderBuffer: object = NULL]
     CreateTable [statement0: Statement0Row0]
     ChunkedForEach [r in statement0_rRows]
       Let [rId: int = r.Id]
       InterpretSource [Frame.Interpret(r.Payload) -> statement0_fRows]
+      Assign [statement0_fRowsReaderBuffer = statement0_fRows]
       ScalarForEach [f in statement0_fRows]
         AppendRow [statement0 <- Statement0Row0(r.Id: rId, f.Samples: f.Samples)]
     StoreTable [statement0 -> _cteRowResults.Slot0: List<Statement0Row0>]
@@ -215,6 +217,7 @@ namespace Sample_EP_Binary_Full
             var __statement0_rSchema = provider.GetSchema("#perf");
             var statement0_rRowsSource = SourceInvocation<Musoq.Benchmarks.Scenarios.PerformanceRow>.Open(__statement0_rSchema, "rows", new SourceExecutionContext("r:1", sourceExecutionPlans["r:1"], token, __schemaColumns_compiled_r_0, sourceRuntimeSettingsBySourceContextId["r:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["r:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
             var statement0_rRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.PerformanceRow>(statement0_rRowsSource.Chunks, __musoqProgressContext, "r:1") : statement0_rRowsSource.Chunks;
+            Musoq.Generated.Interpreters.__MusoqBatchReader0.Frame statement0_fRowsReaderBuffer = null;
             var statement0 = new List<Statement0Row0>();
             foreach (var rChunk in statement0_rRows)
             {
@@ -232,8 +235,9 @@ namespace Sample_EP_Binary_Full
 
                             var r = rChunkViewArray[rChunkViewOffset + rIndex];
                             int rId = r.Id;
-                            var _interpreter_Frame = new Musoq.Generated.Interpreters.Frame();
+                            var _interpreter_Frame = (statement0_fRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqBatchReader0.Frame());
                             var statement0_fRows = _interpreter_Frame.Interpret(r.Payload);
+                            statement0_fRowsReaderBuffer = statement0_fRows;
                             if (statement0_fRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -257,8 +261,9 @@ namespace Sample_EP_Binary_Full
 
                             var r = rChunkViewList[rChunkViewOffset + rIndex];
                             int rId = r.Id;
-                            var _interpreter_Frame = new Musoq.Generated.Interpreters.Frame();
+                            var _interpreter_Frame = (statement0_fRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqBatchReader0.Frame());
                             var statement0_fRows = _interpreter_Frame.Interpret(r.Payload);
+                            statement0_fRowsReaderBuffer = statement0_fRows;
                             if (statement0_fRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -280,8 +285,9 @@ namespace Sample_EP_Binary_Full
 
                     var r = rChunk[rIndex];
                     int rId = r.Id;
-                    var _interpreter_Frame = new Musoq.Generated.Interpreters.Frame();
+                    var _interpreter_Frame = (statement0_fRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqBatchReader0.Frame());
                     var statement0_fRows = _interpreter_Frame.Interpret(r.Payload);
+                    statement0_fRowsReaderBuffer = statement0_fRows;
                     if (statement0_fRows != null)
                     {
                         token.ThrowIfCancellationRequested();
@@ -593,6 +599,136 @@ namespace Musoq.Generated.Interpreters
             catch (global::Musoq.Schema.Interpreters.ParseException __parseFailure)
             {
                 return global::Musoq.Schema.Interpreters.ParseAttempt<Frame>.Failed(__parsedValue, global::Musoq.Schema.Interpreters.ParseFailure.FromException(__parseFailure));
+            }
+        }
+    }
+
+    internal static class __MusoqBatchReader0
+    {
+        /// <summary>
+        /// Generated interpreter for binary schema 'Frame'.
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonConverter(typeof(global::Musoq.Plugins.JsonPayloadConverterFactory))]
+        public sealed class Frame : BytesInterpreterBase<Frame>, IBytesInterpreterStatus<Frame>, IParserCompletionLayoutSource, global::Musoq.Plugins.IJsonPayload
+        {
+            public Sensor[] Samples { get; set; }
+
+            private static readonly global::Musoq.Schema.Interpreters.ParserCompletionLayout __musoqCompletionLayout = new(new string[] { "Samples" });
+            global::Musoq.Schema.Interpreters.ParserCompletionLayout global::Musoq.Schema.Interpreters.IParserCompletionLayoutSource.CompletionLayout => __musoqCompletionLayout;
+
+            private System.Collections.Generic.IReadOnlySet<string>? __completedFieldNames;
+            public bool IsFieldComplete(string name) => __completedFieldNames?.Contains(name) ?? true;
+            protected override void AttachPartialFieldNames(Frame value, System.Collections.Generic.IReadOnlySet<string> completedFields)
+            {
+                value.__completedFieldNames = completedFields;
+            }
+
+            public void WriteJson(global::System.Text.Json.Utf8JsonWriter writer, global::System.Text.Json.JsonSerializerOptions? options = null)
+            {
+                writer.WriteStartObject();
+                if (IsFieldComplete("Samples"))
+                {
+                    writer.WritePropertyName("Samples");
+                    var fieldValue = this.Samples;
+                    global::Musoq.Plugins.JsonPayloadWriter.Write(writer, in fieldValue, options);
+                }
+
+                writer.WriteEndObject();
+            }
+
+            public override string SchemaName => "Frame";
+
+            private static int __MusoqCountRecords(ReadOnlySpan<byte> bytes)
+            {
+                var count = 0;
+                while (!bytes.IsEmpty)
+                {
+                    if (bytes.Length < 8 || count >= 10000)
+                        return -1;
+                    var size = 8 + bytes[7];
+                    if (size > bytes.Length)
+                        return -1;
+                    bytes = bytes.Slice(size);
+                    count++;
+                }
+
+                return count;
+            }
+
+            public override Frame InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Frame>)this).ReadAt(data, offset).GetValueOrThrow();
+            global::Musoq.Schema.Interpreters.ParseAttempt<Frame> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Frame>.ReadAt(ReadOnlySpan<byte> data, int offset)
+            {
+                Frame? __parsedValue = null;
+                try
+                {
+                    if (base.InitializeParsePositionStatus(data, offset)is { } __musoqReadFailure0)
+                    {
+                        return global::Musoq.Schema.Interpreters.ParseAttempt<Frame>.Failed(__parsedValue, __musoqReadFailure0);
+                    }
+
+                    SetCurrentField(null);
+                    var __recordCount = __MusoqCountRecords(data.Slice(offset));
+                    if (__recordCount >= 0)
+                    {
+                        var __remaining = data.Slice(offset);
+                        var __records = new global::Musoq.Generated.Interpreters.Sensor[__recordCount];
+                        for (var __index = 0; __index < __recordCount; __index++)
+                        {
+                            var __item = new global::Musoq.Generated.Interpreters.Sensor();
+                            var __tail = __remaining[7];
+                            __item.Flags = __remaining.Slice(0, 1)[0];
+                            __item.Channel = global::System.Buffers.Binary.BinaryPrimitives.ReadInt16BigEndian(__remaining.Slice(1, 2));
+                            __item.Magnitude = global::System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(__remaining.Slice(3, 4));
+                            __item.Size = __remaining.Slice(7, 1)[0];
+                            __item.Info = __remaining.Slice(8, __tail).ToArray();
+                            __records[__index] = __item;
+                            __remaining = __remaining.Slice(8 + __tail);
+                        }
+
+                        ((Frame)this).Samples = __records;
+                        return global::Musoq.Schema.Interpreters.ParseAttempt<Frame>.Success((Frame)this);
+                    }
+
+                    __parsedValue = new Frame();
+                    RecordParsedValue(__parsedValue);
+                    SetCurrentField("Samples");
+                    var __field7_Samples_list = new System.Collections.Generic.List<Sensor>();
+                    Sensor __field7_Samples_lastElem;
+                    var __field7_Samples_iteration = 0;
+                    while (!IsAtEnd(data))
+                    {
+                        if (base.CheckRepeatIterationStatus("Samples", __field7_Samples_iteration++, 10000)is { } __musoqReadFailure1)
+                        {
+                            return global::Musoq.Schema.Interpreters.ParseAttempt<Frame>.Failed(__parsedValue, __musoqReadFailure1);
+                        }
+
+                        var __field7_Samples_startPos = ParsePosition;
+                        var __field7_Samples_startBit = BitOffset;
+                        var ___field7_Samples_lastElem_value_interpreter = new Sensor();
+                        var __musoqReadResult2 = base.InterpretNestedStatus(___field7_Samples_lastElem_value_interpreter, data, "Samples");
+                        if (!__musoqReadResult2.Succeeded)
+                        {
+                            return global::Musoq.Schema.Interpreters.ParseAttempt<Frame>.Failed(__parsedValue, __musoqReadResult2.Failure!);
+                        }
+
+                        var __field7_Samples_lastElem_value = __musoqReadResult2.Value!;
+                        __field7_Samples_lastElem = __field7_Samples_lastElem_value;
+                        __field7_Samples_list.Add(__field7_Samples_lastElem);
+                        if (base.CheckRepeatProgressStatus("Samples", __field7_Samples_startPos, __field7_Samples_startBit)is { } __musoqReadFailure3)
+                        {
+                            return global::Musoq.Schema.Interpreters.ParseAttempt<Frame>.Failed(__parsedValue, __musoqReadFailure3);
+                        }
+                    }
+
+                    var _field7_Samples = __field7_Samples_list.ToArray();
+                    __parsedValue.Samples = _field7_Samples;
+                    base.RecordParsedFieldSlot(0);
+                    return global::Musoq.Schema.Interpreters.ParseAttempt<Frame>.Success(__parsedValue);
+                }
+                catch (global::Musoq.Schema.Interpreters.ParseException __parseFailure)
+                {
+                    return global::Musoq.Schema.Interpreters.ParseAttempt<Frame>.Failed(__parsedValue, global::Musoq.Schema.Interpreters.ParseFailure.FromException(__parseFailure));
+                }
             }
         }
     }

@@ -43,6 +43,8 @@ internal static class BinaryProjectionReader
                 {
                     Name: not (MethodName or CoreMethodName),
                     TypeAnnotation: PrimitiveTypeNode
+                        or BitsTypeNode
+                        or AlignmentNode
                         or ByteArrayTypeNode
                         or SubstreamTypeNode { Target: SchemaReferenceTypeNode },
                     WhenCondition: null,

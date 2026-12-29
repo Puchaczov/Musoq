@@ -29,7 +29,7 @@ PhysicalMultiStatement
   PhysicalProject [t.Type as t.Type, t.Length as t.Length]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#test.files() as f]
-      PhysicalInterpretSource [#TlvRecord(f.Content) as t] [fresh binary result] [byte fields: Value=Discard]
+      PhysicalInterpretSource [#TlvRecord(f.Content) as t] [fresh binary result] [reusable scalar reader] [byte fields: Value=Discard]
   PhysicalProject [t.Type as Type, t.Length as Length]
     PhysicalCteRef [ft as ft]
 */
@@ -54,9 +54,11 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin:cte0]
     PhaseBoundary [Select]
     SourceScan [f: BinaryEntity] -> fRows
+    Let [tRowsReaderBuffer: object = NULL]
     BeginResult [result: ResultRow0 from ResultRow0]
     ChunkedForEach [f in fRows]
       InterpretSource [TlvRecord.Interpret(f.Content) -> tRows]
+      Assign [tRowsReaderBuffer = tRows]
       ScalarForEach [t in tRows]
         EmitRow [result <- ResultRow0(Type: t.Type, Length: t.Length)]
     PhaseBoundary [End:cte0]
@@ -135,6 +137,7 @@ namespace GeneratedSample_Q16_BinaryInterpret
                     var __fSchema = provider.GetSchema("#test");
                     var fRowsSource = SourceInvocation<Musoq.Evaluator.Tests.BinaryOrTextualEvaluatorTestBase.BinaryEntity>.Open(__fSchema, "files", new SourceExecutionContext("f:1", sourceExecutionPlans["f:1"], token, __schemaColumns_compiled_f_0, sourceRuntimeSettingsBySourceContextId["f:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["f:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
                     var fRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.BinaryOrTextualEvaluatorTestBase.BinaryEntity>(fRowsSource.Chunks, __musoqProgressContext, "f:1") : fRowsSource.Chunks;
+                    Musoq.Generated.Interpreters.__MusoqFieldReader0.TlvRecord tRowsReaderBuffer = null;
                     foreach (var fChunk in fRows)
                     {
                         if (fChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.BinaryOrTextualEvaluatorTestBase.BinaryEntity> fChunkView)
@@ -150,8 +153,9 @@ namespace GeneratedSample_Q16_BinaryInterpret
                                     }
 
                                     var f = fChunkViewArray[fChunkViewOffset + fIndex];
-                                    var _interpreter_TlvRecord = new Musoq.Generated.Interpreters.__MusoqFieldReader0.TlvRecord();
+                                    var _interpreter_TlvRecord = (tRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqFieldReader0.TlvRecord());
                                     var tRows = _interpreter_TlvRecord.__MusoqReadFresh(f.Content);
+                                    tRowsReaderBuffer = tRows;
                                     if (tRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -174,8 +178,9 @@ namespace GeneratedSample_Q16_BinaryInterpret
                                     }
 
                                     var f = fChunkViewList[fChunkViewOffset + fIndex];
-                                    var _interpreter_TlvRecord = new Musoq.Generated.Interpreters.__MusoqFieldReader0.TlvRecord();
+                                    var _interpreter_TlvRecord = (tRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqFieldReader0.TlvRecord());
                                     var tRows = _interpreter_TlvRecord.__MusoqReadFresh(f.Content);
+                                    tRowsReaderBuffer = tRows;
                                     if (tRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -196,8 +201,9 @@ namespace GeneratedSample_Q16_BinaryInterpret
                             }
 
                             var f = fChunk[fIndex];
-                            var _interpreter_TlvRecord = new Musoq.Generated.Interpreters.__MusoqFieldReader0.TlvRecord();
+                            var _interpreter_TlvRecord = (tRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqFieldReader0.TlvRecord());
                             var tRows = _interpreter_TlvRecord.__MusoqReadFresh(f.Content);
+                            tRowsReaderBuffer = tRows;
                             if (tRows != null)
                             {
                                 token.ThrowIfCancellationRequested();

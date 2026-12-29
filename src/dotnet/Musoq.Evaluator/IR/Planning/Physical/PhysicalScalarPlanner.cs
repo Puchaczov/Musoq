@@ -46,6 +46,31 @@ internal static class PhysicalScalarPlanner
 
         PhysicalNode RewriteProject(PhysicalProjectNode project)
         {
+            if (
+                planFieldReaders
+                && registry is not null
+                && project.Input
+                    is PhysicalNestedLoopApplyNode
+                    {
+                        Kind: ApplyKind.Cross,
+                        WithOrdinality: false,
+                        Left: PhysicalSchemaScanNode outer,
+                        Right: PhysicalInterpretSourceNode binary,
+                        ApplyPredicateMovementPlans.Count: 0
+                    }
+                && BinaryBatchLayout.Plan(binary, project, outer.Alias, registry, ref nextMetadataReader) is { } batch
+            )
+            {
+                var reader = binary with { FieldReader = batch, ReuseScalarReader = true };
+                return new PhysicalProjectNode(
+                    project.Fields,
+                    new PhysicalNestedLoopApplyNode(ApplyKind.Cross, outer, reader)
+                )
+                {
+                    IsDistinct = project.IsDistinct,
+                };
+            }
+
             // This loop observes only immutable status scalars. A payload,
             // completion set, method call or outer row retains the normal result.
             if (
@@ -91,9 +116,10 @@ internal static class PhysicalScalarPlanner
                         Kind: ApplyKind.Cross,
                         WithOrdinality: false,
                         Left: PhysicalSchemaScanNode scan,
-                        Right: PhysicalInterpretSourceNode { UsesFreshTextResult: true } parser,
+                        Right: PhysicalInterpretSourceNode parser,
                         ApplyPredicateMovementPlans.Count: 0
                     } apply
+                && (parser.UsesFreshTextResult || parser.UsesFreshBinaryResult)
                 && project.Fields.All(field =>
                     field.Expression is ColumnRef column
                     && !column.ColumnName.Contains('.')
@@ -103,6 +129,7 @@ internal static class PhysicalScalarPlanner
                             column.Alias == parser.Alias
                             && (
                                 column.ReturnType == typeof(string)
+                                || parser.UsesFreshBinaryResult && column.ReturnType.IsPrimitive
                                 || (
                                     column.ReturnType == typeof(object)
                                     && InterpretationFieldReaderPlan

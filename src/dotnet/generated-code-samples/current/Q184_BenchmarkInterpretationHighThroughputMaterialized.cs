@@ -25,7 +25,7 @@ PhysicalMultiStatement
   PhysicalProject [h.Id as h.Id]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#test.files() as f]
-      PhysicalInterpretSource [#TinyHeader(f.Content) as h] [fresh binary result]
+      PhysicalInterpretSource [#TinyHeader(f.Content) as h] [fresh binary result] [reusable scalar reader]
   PhysicalProject [h.Id as Id]
     PhysicalCteRef [fh as fh]
 */
@@ -47,9 +47,11 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin:cte0]
     PhaseBoundary [Select]
     SourceScan [f: BinaryEntity] -> fRows
+    Let [hRowsReaderBuffer: object = NULL]
     BeginResult [result: ResultRow0 from ResultRow0]
     ChunkedForEach [f in fRows]
       InterpretSource [TinyHeader.Interpret(f.Content) -> hRows]
+      Assign [hRowsReaderBuffer = hRows]
       ScalarForEach [h in hRows]
         EmitRow [result <- ResultRow0(Id: h.Id)]
     PhaseBoundary [End:cte0]
@@ -127,6 +129,7 @@ namespace GeneratedSample_Q184_BenchmarkInterpretationHighThroughputMaterialized
                     var __fSchema = provider.GetSchema("#test");
                     var fRowsSource = SourceInvocation<Musoq.Evaluator.Tests.BinaryOrTextualEvaluatorTestBase.BinaryEntity>.Open(__fSchema, "files", new SourceExecutionContext("f:1", sourceExecutionPlans["f:1"], token, __schemaColumns_compiled_f_0, sourceRuntimeSettingsBySourceContextId["f:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["f:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
                     var fRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.BinaryOrTextualEvaluatorTestBase.BinaryEntity>(fRowsSource.Chunks, __musoqProgressContext, "f:1") : fRowsSource.Chunks;
+                    Musoq.Generated.Interpreters.TinyHeader hRowsReaderBuffer = null;
                     foreach (var fChunk in fRows)
                     {
                         if (fChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.BinaryOrTextualEvaluatorTestBase.BinaryEntity> fChunkView)
@@ -142,8 +145,9 @@ namespace GeneratedSample_Q184_BenchmarkInterpretationHighThroughputMaterialized
                                     }
 
                                     var f = fChunkViewArray[fChunkViewOffset + fIndex];
-                                    var _interpreter_TinyHeader = new Musoq.Generated.Interpreters.TinyHeader();
+                                    var _interpreter_TinyHeader = (hRowsReaderBuffer ?? new Musoq.Generated.Interpreters.TinyHeader());
                                     var hRows = _interpreter_TinyHeader.__MusoqReadFresh(f.Content);
+                                    hRowsReaderBuffer = hRows;
                                     if (hRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -166,8 +170,9 @@ namespace GeneratedSample_Q184_BenchmarkInterpretationHighThroughputMaterialized
                                     }
 
                                     var f = fChunkViewList[fChunkViewOffset + fIndex];
-                                    var _interpreter_TinyHeader = new Musoq.Generated.Interpreters.TinyHeader();
+                                    var _interpreter_TinyHeader = (hRowsReaderBuffer ?? new Musoq.Generated.Interpreters.TinyHeader());
                                     var hRows = _interpreter_TinyHeader.__MusoqReadFresh(f.Content);
+                                    hRowsReaderBuffer = hRows;
                                     if (hRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -188,8 +193,9 @@ namespace GeneratedSample_Q184_BenchmarkInterpretationHighThroughputMaterialized
                             }
 
                             var f = fChunk[fIndex];
-                            var _interpreter_TinyHeader = new Musoq.Generated.Interpreters.TinyHeader();
+                            var _interpreter_TinyHeader = (hRowsReaderBuffer ?? new Musoq.Generated.Interpreters.TinyHeader());
                             var hRows = _interpreter_TinyHeader.__MusoqReadFresh(f.Content);
+                            hRowsReaderBuffer = hRows;
                             if (hRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
