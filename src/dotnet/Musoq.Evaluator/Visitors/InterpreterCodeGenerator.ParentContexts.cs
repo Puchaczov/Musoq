@@ -2,6 +2,7 @@ using System.Linq;
 using Musoq.Evaluator.Exceptions;
 using Musoq.Parser;
 using Musoq.Parser.Nodes;
+using Musoq.Parser.Nodes.InterpretationSchema;
 
 namespace Musoq.Evaluator.Visitors;
 
@@ -137,7 +138,11 @@ public partial class InterpreterCodeGenerator
             _registry.ParentBindings.Find(slot.ResultType) is not { } valueContext
             || (valueContext.Requirements.Count == 0 && valueContext.Factories.Count == 0)
         )
-            return "null";
+            return
+                _registry.TryGetSchema(slot.ResultType, out var leaf)
+                && leaf?.Node is BinarySchemaNode { IsGeneric: false }
+                ? $"static (_, _) => new {InterpretationCSharpNames.Reference(slot.ResultType)}()"
+                : "null";
         var index = _factoryCounter++;
         var record = $"__record{index}";
         var parent = $"__enclosing{index}";

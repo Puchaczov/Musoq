@@ -88,7 +88,7 @@ internal static partial class ExecutionExpressionFingerprint
                 ? $"chunked-rows:{AggregateVariableFingerprint.Create(rows.Variable, parallelAggregate)}"
                 : $"rows:{rows.RowsAccess}:{AggregateVariableFingerprint.Create(rows.Variable, parallelAggregate)}",
             ExecutionScalarRowStream rows =>
-                $"scalar-row:{AggregateVariableFingerprint.Create(rows.Variable, parallelAggregate)}",
+                $"scalar-row:{AggregateVariableFingerprint.Create(rows.Variable, parallelAggregate)}{rows.BatchMember}",
             ExecutionStoredTable storedTable =>
                 $"stored-table:{storedTable.TableIndex.ToString(CultureInfo.InvariantCulture)}",
             ExecutionStoredTableRows storedTableRows =>

@@ -19,6 +19,14 @@ internal static partial class SingleUsePipelinePlanner
         var output = new List<PhysicalNode>();
         for (var i = 0; i < plan.Statements.Length; i++)
         {
+            if (i + 2 < plan.Statements.Length && FuseBinaryReduction(plan, i) is { } reduction)
+            {
+                i += 2;
+                kept.Add(i);
+                output.Add(reduction);
+                continue;
+            }
+
             var next = plan.Statements[i];
             if (
                 i > 0
@@ -194,7 +202,8 @@ internal static partial class SingleUsePipelinePlanner
         ProjectedField[] fields,
         string alias,
         string? retainedAlias,
-        bool allowTextMembers = false
+        bool allowTextMembers = false,
+        bool allowBinaryMembers = false
     ) : IrExpressionRewriter
     {
         internal bool Valid { get; private set; } = true;
@@ -226,9 +235,8 @@ internal static partial class SingleUsePipelinePlanner
                 if (parent.ColumnName == field.OutputName)
                     return node with { Alias = parent.Alias, SourceColumnIndex = null };
                 if (
-                    allowTextMembers
+                    (allowTextMembers && node.ReturnType == typeof(string) || allowBinaryMembers)
                     && $"{parent.Alias}.{parent.ColumnName}" == field.OutputName
-                    && node.ReturnType == typeof(string)
                     && name.AsSpan(field.OutputName.Length + 1).IndexOfAny('.', '[') < 0
                 )
                     return node with

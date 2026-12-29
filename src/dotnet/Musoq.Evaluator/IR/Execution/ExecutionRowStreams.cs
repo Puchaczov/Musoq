@@ -23,7 +23,7 @@ internal static class ExecutionRowStreams
                 HasRecordBatches = stream.HasRecordBatches,
                 IsValueEnumerable = stream.IsValueEnumerable,
             },
-            ExecutionScalarRowStream => new ExecutionScalarRowStream(variable),
+            ExecutionScalarRowStream scalar => scalar with { Variable = variable },
             _ => new ExecutionVariableRead(variable),
         };
     }

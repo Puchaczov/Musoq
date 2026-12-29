@@ -51,7 +51,7 @@ public partial class InterpreterCodeGenerator
         builder.Append(GenerateParentContextMembers(className, implementation));
 
         if (reader?.Batch is { } layout)
-            BinaryBatchCodeEmitter.AppendRecordCount(builder, layout, _maxRepeatIterations);
+            BinaryBatchCodeEmitter.AppendRecordCount(builder, layout, _maxRepeatIterations, fullClassName);
 
         BeginStatusMethod(fullClassName);
         builder.Append(InterpreterStatusCodeEmitter.BeginBinary(fullClassName, supportsFresh));

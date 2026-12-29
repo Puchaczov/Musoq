@@ -27,7 +27,7 @@ PhysicalMultiStatement
   PhysicalProject [r.Version as r.Version, r.Signature as r.Signature, r.Kind as r.Kind]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#test.files() as f]
-      PhysicalInterpretSource [#ValidatedRecord(f.Content) as r]
+      PhysicalInterpretSource [#ValidatedRecord(f.Content) as r] [fresh binary result] [reusable scalar reader]
   PhysicalProject [r.Version as Version, r.Signature as Signature, r.Kind as Kind]
     PhysicalCteRef [fr as fr]
 */
@@ -53,9 +53,11 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin:cte0]
     PhaseBoundary [Select]
     SourceScan [f: BinaryEntity] -> fRows
+    Let [rRowsReaderBuffer: object = NULL]
     BeginResult [result: ResultRow0 from ResultRow0]
     ChunkedForEach [f in fRows]
       InterpretSource [ValidatedRecord.Interpret(f.Content) -> rRows]
+      Assign [rRowsReaderBuffer = rRows]
       ScalarForEach [r in rRows]
         EmitRow [result <- ResultRow0(Version: r.Version, Signature: r.Signature, Kind: r.Kind)]
     PhaseBoundary [End:cte0]
@@ -135,6 +137,7 @@ namespace GeneratedSample_Q305_SpecBinaryChecksConstMagicOneOf
                     var __fSchema = provider.GetSchema("#test");
                     var fRowsSource = SourceInvocation<Musoq.Evaluator.Tests.BinaryOrTextualEvaluatorTestBase.BinaryEntity>.Open(__fSchema, "files", new SourceExecutionContext("f:1", sourceExecutionPlans["f:1"], token, __schemaColumns_compiled_f_0, sourceRuntimeSettingsBySourceContextId["f:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["f:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
                     var fRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.BinaryOrTextualEvaluatorTestBase.BinaryEntity>(fRowsSource.Chunks, __musoqProgressContext, "f:1") : fRowsSource.Chunks;
+                    Musoq.Generated.Interpreters.ValidatedRecord rRowsReaderBuffer = null;
                     foreach (var fChunk in fRows)
                     {
                         if (fChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.BinaryOrTextualEvaluatorTestBase.BinaryEntity> fChunkView)
@@ -150,8 +153,9 @@ namespace GeneratedSample_Q305_SpecBinaryChecksConstMagicOneOf
                                     }
 
                                     var f = fChunkViewArray[fChunkViewOffset + fIndex];
-                                    var _interpreter_ValidatedRecord = new Musoq.Generated.Interpreters.ValidatedRecord();
-                                    var rRows = _interpreter_ValidatedRecord.Interpret(f.Content);
+                                    var _interpreter_ValidatedRecord = (rRowsReaderBuffer ?? new Musoq.Generated.Interpreters.ValidatedRecord());
+                                    var rRows = _interpreter_ValidatedRecord.__MusoqReadFresh(f.Content);
+                                    rRowsReaderBuffer = rRows;
                                     if (rRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -174,8 +178,9 @@ namespace GeneratedSample_Q305_SpecBinaryChecksConstMagicOneOf
                                     }
 
                                     var f = fChunkViewList[fChunkViewOffset + fIndex];
-                                    var _interpreter_ValidatedRecord = new Musoq.Generated.Interpreters.ValidatedRecord();
-                                    var rRows = _interpreter_ValidatedRecord.Interpret(f.Content);
+                                    var _interpreter_ValidatedRecord = (rRowsReaderBuffer ?? new Musoq.Generated.Interpreters.ValidatedRecord());
+                                    var rRows = _interpreter_ValidatedRecord.__MusoqReadFresh(f.Content);
+                                    rRowsReaderBuffer = rRows;
                                     if (rRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -196,8 +201,9 @@ namespace GeneratedSample_Q305_SpecBinaryChecksConstMagicOneOf
                             }
 
                             var f = fChunk[fIndex];
-                            var _interpreter_ValidatedRecord = new Musoq.Generated.Interpreters.ValidatedRecord();
-                            var rRows = _interpreter_ValidatedRecord.Interpret(f.Content);
+                            var _interpreter_ValidatedRecord = (rRowsReaderBuffer ?? new Musoq.Generated.Interpreters.ValidatedRecord());
+                            var rRows = _interpreter_ValidatedRecord.__MusoqReadFresh(f.Content);
+                            rRowsReaderBuffer = rRows;
                             if (rRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -319,7 +325,17 @@ namespace Musoq.Generated.Interpreters
         public override string SchemaName => "ValidatedRecord";
 
         public override ValidatedRecord InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<ValidatedRecord>)this).ReadAt(data, offset).GetValueOrThrow();
-        global::Musoq.Schema.Interpreters.ParseAttempt<ValidatedRecord> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<ValidatedRecord>.ReadAt(ReadOnlySpan<byte> data, int offset)
+        global::Musoq.Schema.Interpreters.ParseAttempt<ValidatedRecord> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<ValidatedRecord>.ReadAt(ReadOnlySpan<byte> data, int offset) => __MusoqReadCore(data, offset, null);
+        internal ValidatedRecord __MusoqReadFresh(ReadOnlySpan<byte> data, int offset = 0)
+        {
+            var value = __MusoqReadCore(data, offset, (ValidatedRecord)this).GetValueOrThrow();
+            ParsePosition = 0;
+            BitOffset = 0;
+            SetCurrentField(null);
+            return value;
+        }
+
+        private global::Musoq.Schema.Interpreters.ParseAttempt<ValidatedRecord> __MusoqReadCore(ReadOnlySpan<byte> data, int offset, ValidatedRecord? __destination)
         {
             ValidatedRecord? __parsedValue = null;
             try
@@ -330,7 +346,7 @@ namespace Musoq.Generated.Interpreters
                 }
 
                 SetCurrentField(null);
-                __parsedValue = new ValidatedRecord();
+                __parsedValue = __destination ?? new ValidatedRecord();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Version");
                 if (base.PrepareByteInputStatus(data, 1)is { } __musoqReadFailure1)

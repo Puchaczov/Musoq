@@ -28,7 +28,7 @@ PhysicalMultiStatement
   PhysicalProject [p.Length as p.Length, p.Text as p.Text]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#test.files() as f]
-      PhysicalInterpretSource [#TextPacket(f.Content) as p]
+      PhysicalInterpretSource [#TextPacket(f.Content) as p] [fresh binary result] [reusable scalar reader]
   PhysicalProject [p.Length as Length, p.Text as Text]
     PhysicalCteRef [fp as fp]
 */
@@ -52,9 +52,11 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin:cte0]
     PhaseBoundary [Select]
     SourceScan [f: BinaryEntity] -> fRows
+    Let [pRowsReaderBuffer: object = NULL]
     BeginResult [result: ResultRow0 from ResultRow0]
     ChunkedForEach [f in fRows]
       InterpretSource [TextPacket.Interpret(f.Content) -> pRows]
+      Assign [pRowsReaderBuffer = pRows]
       ScalarForEach [p in pRows]
         EmitRow [result <- ResultRow0(Length: p.Length, Text: p.Text)]
     PhaseBoundary [End:cte0]
@@ -133,6 +135,7 @@ namespace GeneratedSample_Q52_BinaryStringInterpret
                     var __fSchema = provider.GetSchema("#test");
                     var fRowsSource = SourceInvocation<Musoq.Evaluator.Tests.BinaryOrTextualEvaluatorTestBase.BinaryEntity>.Open(__fSchema, "files", new SourceExecutionContext("f:1", sourceExecutionPlans["f:1"], token, __schemaColumns_compiled_f_0, sourceRuntimeSettingsBySourceContextId["f:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["f:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
                     var fRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.BinaryOrTextualEvaluatorTestBase.BinaryEntity>(fRowsSource.Chunks, __musoqProgressContext, "f:1") : fRowsSource.Chunks;
+                    Musoq.Generated.Interpreters.TextPacket pRowsReaderBuffer = null;
                     foreach (var fChunk in fRows)
                     {
                         if (fChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.BinaryOrTextualEvaluatorTestBase.BinaryEntity> fChunkView)
@@ -148,8 +151,9 @@ namespace GeneratedSample_Q52_BinaryStringInterpret
                                     }
 
                                     var f = fChunkViewArray[fChunkViewOffset + fIndex];
-                                    var _interpreter_TextPacket = new Musoq.Generated.Interpreters.TextPacket();
-                                    var pRows = _interpreter_TextPacket.Interpret(f.Content);
+                                    var _interpreter_TextPacket = (pRowsReaderBuffer ?? new Musoq.Generated.Interpreters.TextPacket());
+                                    var pRows = _interpreter_TextPacket.__MusoqReadFresh(f.Content);
+                                    pRowsReaderBuffer = pRows;
                                     if (pRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -172,8 +176,9 @@ namespace GeneratedSample_Q52_BinaryStringInterpret
                                     }
 
                                     var f = fChunkViewList[fChunkViewOffset + fIndex];
-                                    var _interpreter_TextPacket = new Musoq.Generated.Interpreters.TextPacket();
-                                    var pRows = _interpreter_TextPacket.Interpret(f.Content);
+                                    var _interpreter_TextPacket = (pRowsReaderBuffer ?? new Musoq.Generated.Interpreters.TextPacket());
+                                    var pRows = _interpreter_TextPacket.__MusoqReadFresh(f.Content);
+                                    pRowsReaderBuffer = pRows;
                                     if (pRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -194,8 +199,9 @@ namespace GeneratedSample_Q52_BinaryStringInterpret
                             }
 
                             var f = fChunk[fIndex];
-                            var _interpreter_TextPacket = new Musoq.Generated.Interpreters.TextPacket();
-                            var pRows = _interpreter_TextPacket.Interpret(f.Content);
+                            var _interpreter_TextPacket = (pRowsReaderBuffer ?? new Musoq.Generated.Interpreters.TextPacket());
+                            var pRows = _interpreter_TextPacket.__MusoqReadFresh(f.Content);
+                            pRowsReaderBuffer = pRows;
                             if (pRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -305,7 +311,17 @@ namespace Musoq.Generated.Interpreters
         public override string SchemaName => "TextPacket";
 
         public override TextPacket InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<TextPacket>)this).ReadAt(data, offset).GetValueOrThrow();
-        global::Musoq.Schema.Interpreters.ParseAttempt<TextPacket> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<TextPacket>.ReadAt(ReadOnlySpan<byte> data, int offset)
+        global::Musoq.Schema.Interpreters.ParseAttempt<TextPacket> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<TextPacket>.ReadAt(ReadOnlySpan<byte> data, int offset) => __MusoqReadCore(data, offset, null);
+        internal TextPacket __MusoqReadFresh(ReadOnlySpan<byte> data, int offset = 0)
+        {
+            var value = __MusoqReadCore(data, offset, (TextPacket)this).GetValueOrThrow();
+            ParsePosition = 0;
+            BitOffset = 0;
+            SetCurrentField(null);
+            return value;
+        }
+
+        private global::Musoq.Schema.Interpreters.ParseAttempt<TextPacket> __MusoqReadCore(ReadOnlySpan<byte> data, int offset, TextPacket? __destination)
         {
             TextPacket? __parsedValue = null;
             try
@@ -316,7 +332,7 @@ namespace Musoq.Generated.Interpreters
                 }
 
                 SetCurrentField(null);
-                __parsedValue = new TextPacket();
+                __parsedValue = __destination ?? new TextPacket();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Length");
                 if (base.PrepareByteInputStatus(data, 1)is { } __musoqReadFailure1)

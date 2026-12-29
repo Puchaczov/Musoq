@@ -20,7 +20,7 @@ PhysicalMultiStatement
   PhysicalProject [r.Id as r.Id, p.Value as p.Value, p.Tail as p.Tail]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#perf.rows() as r]
-      PhysicalInterpretSource [#LargePacket(r.Payload) as p] [fresh binary result] [byte fields: Tail=Length]
+      PhysicalInterpretSource [#LargePacket(r.Payload) as p] [fresh binary result] [reusable scalar reader] [byte fields: Tail=Length]
   PhysicalProject [r.Id as Id, p.Value as Value, p.Tail as TailLength]
     PhysicalCteRef [rp as rp]
 */
@@ -46,10 +46,12 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin:cte0]
     PhaseBoundary [Select]
     SourceScan [r: PerformanceRow] -> rRows
+    Let [pRowsReaderBuffer: object = NULL]
     BeginResult [result: ResultRow0 from ResultRow0]
     ChunkedForEach [r in rRows]
       Let [rId: int = r.Id]
       InterpretSource [LargePacket.Interpret(r.Payload) -> pRows]
+      Assign [pRowsReaderBuffer = pRows]
       ScalarForEach [p in pRows]
         EmitRow [result <- ResultRow0(Id: rId, Value: p.Value, TailLength: p.Tail)]
     PhaseBoundary [End:cte0]
@@ -124,6 +126,7 @@ namespace GeneratedSample_B27_Binary4KiB_BenchmarkStream
                     var __rSchema = provider.GetSchema("#perf");
                     var rRowsSource = SourceInvocation<Musoq.Benchmarks.Scenarios.PerformanceRow>.Open(__rSchema, "rows", new SourceExecutionContext("r:1", sourceExecutionPlans["r:1"], token, __schemaColumns_compiled_r_0, sourceRuntimeSettingsBySourceContextId["r:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["r:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
                     var rRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.PerformanceRow>(rRowsSource.Chunks, __musoqProgressContext, "r:1") : rRowsSource.Chunks;
+                    Musoq.Generated.Interpreters.__MusoqFieldReader0.LargePacket pRowsReaderBuffer = null;
                     foreach (var rChunk in rRows)
                     {
                         if (rChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Benchmarks.Scenarios.PerformanceRow> rChunkView)
@@ -140,8 +143,9 @@ namespace GeneratedSample_B27_Binary4KiB_BenchmarkStream
 
                                     var r = rChunkViewArray[rChunkViewOffset + rIndex];
                                     int rId = r.Id;
-                                    var _interpreter_LargePacket = new Musoq.Generated.Interpreters.__MusoqFieldReader0.LargePacket();
+                                    var _interpreter_LargePacket = (pRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqFieldReader0.LargePacket());
                                     var pRows = _interpreter_LargePacket.__MusoqReadFresh(r.Payload);
+                                    pRowsReaderBuffer = pRows;
                                     if (pRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -165,8 +169,9 @@ namespace GeneratedSample_B27_Binary4KiB_BenchmarkStream
 
                                     var r = rChunkViewList[rChunkViewOffset + rIndex];
                                     int rId = r.Id;
-                                    var _interpreter_LargePacket = new Musoq.Generated.Interpreters.__MusoqFieldReader0.LargePacket();
+                                    var _interpreter_LargePacket = (pRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqFieldReader0.LargePacket());
                                     var pRows = _interpreter_LargePacket.__MusoqReadFresh(r.Payload);
+                                    pRowsReaderBuffer = pRows;
                                     if (pRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -188,8 +193,9 @@ namespace GeneratedSample_B27_Binary4KiB_BenchmarkStream
 
                             var r = rChunk[rIndex];
                             int rId = r.Id;
-                            var _interpreter_LargePacket = new Musoq.Generated.Interpreters.__MusoqFieldReader0.LargePacket();
+                            var _interpreter_LargePacket = (pRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqFieldReader0.LargePacket());
                             var pRows = _interpreter_LargePacket.__MusoqReadFresh(r.Payload);
+                            pRowsReaderBuffer = pRows;
                             if (pRows != null)
                             {
                                 token.ThrowIfCancellationRequested();

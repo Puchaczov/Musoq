@@ -112,7 +112,11 @@ public sealed partial class ExecutionCSharpRenderer
         if (session.EmitChunkLoopCancellationChecks)
             bodyStatements.Add(QueryEmitter.GenerateCancellationCheck());
 
-        bodyStatements.Add(CreateLocalDeclaration(SyntaxFactory.IdentifierName("var"), item.Name, sourceExpression));
+        var member = (source as ExecutionScalarRowStream)?.BatchMember;
+        if (member is null)
+            bodyStatements.Add(
+                CreateLocalDeclaration(SyntaxFactory.IdentifierName("var"), item.Name, sourceExpression)
+            );
         bodyStatements.AddRange(
             LoopOperatorProfilingStatementFactory.Create(
                 IsOperatorProfilingEnabledFor(context),
@@ -122,26 +126,7 @@ public sealed partial class ExecutionCSharpRenderer
         );
         bodyStatements.AddRange(RenderBlock(body, context).Statements);
 
-        if (operatorNode is ExecutionForEachWithOrdinality ordinality)
-        {
-            bodyStatements.Add(
-                SyntaxFactory.ExpressionStatement(
-                    SyntaxFactory.PrefixUnaryExpression(
-                        SyntaxKind.PreIncrementExpression,
-                        SyntaxFactory.IdentifierName(ordinality.Ordinal.Name)
-                    )
-                )
-            );
-        }
-
-        return StatementEmitter.CreateIf(
-            SyntaxFactory.BinaryExpression(
-                SyntaxKind.NotEqualsExpression,
-                sourceExpression,
-                SyntaxFactory.LiteralExpression(SyntaxKind.NullLiteralExpression)
-            ),
-            StatementEmitter.CreateBlock(bodyStatements)
-        );
+        return ScalarLoopEmitter.Guard(item, sourceExpression, member, operatorNode, bodyStatements);
     }
 
     private IEnumerable<StatementSyntax> RenderChunkedForEachWithOrdinality(

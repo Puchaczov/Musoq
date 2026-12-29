@@ -46,7 +46,7 @@ PhysicalMultiStatement
   PhysicalProject [c.Items as c.Items]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#test.files() as f]
-      PhysicalInterpretSource [#NestedGenericContainer(f.Content) as c]
+      PhysicalInterpretSource [#NestedGenericContainer(f.Content) as c] [fresh binary result]
   PhysicalProject [p.LeftItem as p.LeftItem, p.RightItem as p.RightItem]
     PhysicalNestedLoopApply [Cross]
       PhysicalCteRef [fc as fc]
@@ -238,7 +238,7 @@ namespace GeneratedSample_Q59_BinaryNestedGenericInterpret
 
                             var f = fChunkViewArray[fChunkViewOffset + fIndex];
                             var _interpreter_NestedGenericContainer = new Musoq.Generated.Interpreters.NestedGenericContainer();
-                            var statement0_cRows = _interpreter_NestedGenericContainer.Interpret(f.Content);
+                            var statement0_cRows = _interpreter_NestedGenericContainer.__MusoqReadFresh(f.Content);
                             if (statement0_cRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -262,7 +262,7 @@ namespace GeneratedSample_Q59_BinaryNestedGenericInterpret
 
                             var f = fChunkViewList[fChunkViewOffset + fIndex];
                             var _interpreter_NestedGenericContainer = new Musoq.Generated.Interpreters.NestedGenericContainer();
-                            var statement0_cRows = _interpreter_NestedGenericContainer.Interpret(f.Content);
+                            var statement0_cRows = _interpreter_NestedGenericContainer.__MusoqReadFresh(f.Content);
                             if (statement0_cRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -284,7 +284,7 @@ namespace GeneratedSample_Q59_BinaryNestedGenericInterpret
 
                     var f = fChunk[fIndex];
                     var _interpreter_NestedGenericContainer = new Musoq.Generated.Interpreters.NestedGenericContainer();
-                    var statement0_cRows = _interpreter_NestedGenericContainer.Interpret(f.Content);
+                    var statement0_cRows = _interpreter_NestedGenericContainer.__MusoqReadFresh(f.Content);
                     if (statement0_cRows != null)
                     {
                         token.ThrowIfCancellationRequested();
@@ -731,7 +731,17 @@ namespace Musoq.Generated.Interpreters
         public override string SchemaName => "NestedGenericContainer";
 
         public override NestedGenericContainer InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<NestedGenericContainer>)this).ReadAt(data, offset).GetValueOrThrow();
-        global::Musoq.Schema.Interpreters.ParseAttempt<NestedGenericContainer> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<NestedGenericContainer>.ReadAt(ReadOnlySpan<byte> data, int offset)
+        global::Musoq.Schema.Interpreters.ParseAttempt<NestedGenericContainer> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<NestedGenericContainer>.ReadAt(ReadOnlySpan<byte> data, int offset) => __MusoqReadCore(data, offset, null);
+        internal NestedGenericContainer __MusoqReadFresh(ReadOnlySpan<byte> data, int offset = 0)
+        {
+            var value = __MusoqReadCore(data, offset, (NestedGenericContainer)this).GetValueOrThrow();
+            ParsePosition = 0;
+            BitOffset = 0;
+            SetCurrentField(null);
+            return value;
+        }
+
+        private global::Musoq.Schema.Interpreters.ParseAttempt<NestedGenericContainer> __MusoqReadCore(ReadOnlySpan<byte> data, int offset, NestedGenericContainer? __destination)
         {
             NestedGenericContainer? __parsedValue = null;
             try
@@ -742,10 +752,10 @@ namespace Musoq.Generated.Interpreters
                 }
 
                 SetCurrentField(null);
-                __parsedValue = new NestedGenericContainer();
+                __parsedValue = __destination ?? new NestedGenericContainer();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Items");
-                var __field5_Items_interpreter = new LengthPrefixed<Pair<ByteValue, ShortValue>>(new LengthPrefixed<Pair<ByteValue, ShortValue>>.ParentContext(), static (LengthPrefixed<Pair<ByteValue, ShortValue>> __record0, LengthPrefixed<Pair<ByteValue, ShortValue>>.ParentContext __enclosing0) => new Pair<ByteValue, ShortValue>(new Pair<ByteValue, ShortValue>.ParentContext(), null, null));
+                var __field5_Items_interpreter = new LengthPrefixed<Pair<ByteValue, ShortValue>>(new LengthPrefixed<Pair<ByteValue, ShortValue>>.ParentContext(), static (LengthPrefixed<Pair<ByteValue, ShortValue>> __record0, LengthPrefixed<Pair<ByteValue, ShortValue>>.ParentContext __enclosing0) => new Pair<ByteValue, ShortValue>(new Pair<ByteValue, ShortValue>.ParentContext(), static (_, _) => new ByteValue(), static (_, _) => new ShortValue()));
                 var __musoqReadResult1 = base.InterpretNestedStatus(__field5_Items_interpreter, data, "Items");
                 if (!__musoqReadResult1.Succeeded)
                 {

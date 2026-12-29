@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.Globalization;
 using Musoq.Evaluator.IR.Expressions;
 using Musoq.Evaluator.IR.Logical.Nodes;
 using Musoq.Evaluator.IR.Physical.Nodes;
@@ -20,6 +19,15 @@ internal sealed record BinaryBatchLayout(
     bool Materialize
 )
 {
+    internal bool Tolerant { get; init; }
+    internal const string TryMethod = "__MusoqTryBatch";
+    internal const string RowsMember = "__MusoqBatchRows";
+
+    // Only the aggregate consumes these fields. The array and its elements can
+    // be overwritten after the last row of the validated batch has been consumed.
+    internal PhysicalPropertySourceNode? Expansion { get; init; }
+    internal ImmutableHashSet<string> Required { get; init; } = ImmutableHashSet<string>.Empty;
+
     internal static InterpretationFieldReaderPlan? Plan(
         PhysicalInterpretSourceNode source,
         PhysicalProjectNode project,
@@ -35,7 +43,8 @@ internal sealed record BinaryBatchLayout(
                 is not BinarySchemaNode { IsGeneric: false, Extends: null, Fields: [FieldDefinitionNode field] } parent
             || !Unconditional(field)
             || field.Name is "_" or "__MusoqCountRecords"
-            || parent.Name == "__MusoqCountRecords"
+            || parent.Name is "__MusoqCountRecords" or TryMethod
+            || field.Name == TryMethod
             || field.TypeAnnotation
                 is not RepeatUntilTypeNode
                 {
@@ -78,7 +87,11 @@ internal sealed record BinaryBatchLayout(
             )
         )
         {
-            Batch = layout with { Materialize = materialize },
+            Batch = layout with
+            {
+                Materialize = materialize,
+                Tolerant = source.Kind == InterpretSourceKind.TryInterpret,
+            },
         };
     }
 
@@ -109,12 +122,7 @@ internal sealed record BinaryBatchLayout(
                             SizeExpression: IntegerNode sizeLiteral,
                             Target: SchemaReferenceTypeNode { IsGenericInstantiation: false } target
                         }
-                    || !int.TryParse(
-                        Convert.ToString(sizeLiteral.ObjValue, CultureInfo.InvariantCulture),
-                        NumberStyles.Integer,
-                        CultureInfo.InvariantCulture,
-                        out var lengthBytes
-                    )
+                    || !BinaryMetadataField.TrySize(sizeLiteral, out var lengthBytes)
                     || lengthBytes > int.MaxValue - width
                     || !registry.TryGetSchema(target.SchemaName, out var registration)
                     || registration?.Node is not BinarySchemaNode { Extends: null, IsGeneric: false } nested
@@ -153,13 +161,7 @@ internal sealed record BinaryBatchLayout(
                 case ByteArrayTypeNode { SizeExpression: IdentifierNode length }
                     when bits == 0
                         && width <= int.MaxValue - byte.MaxValue
-                        && length
-                            is not (
-                                PropertyValueNode
-                                or AccessObjectArrayNode
-                                or AccessObjectKeyNode
-                                or AccessColumnNode { Alias.Length: > 0 }
-                            )
+                        && BinaryMetadataField.IsLocal(length)
                         && sizes.TryGetValue(length.Name, out var offset):
                     lengthOffset = offset;
                     break;

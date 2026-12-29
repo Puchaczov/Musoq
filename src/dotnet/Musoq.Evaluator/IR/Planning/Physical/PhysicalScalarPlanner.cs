@@ -82,7 +82,10 @@ internal static class PhysicalScalarPlanner
                         Kind: ApplyKind.Cross,
                         WithOrdinality: false,
                         Left: PhysicalSchemaScanNode input,
-                        Right: PhysicalInterpretSourceNode { Kind: InterpretSourceKind.PartialParse } partial,
+                        Right: PhysicalInterpretSourceNode
+                        {
+                            Kind: InterpretSourceKind.PartialParse or InterpretSourceKind.PartialInterpret
+                        } partial,
                         ApplyPredicateMovementPlans.Count: 0
                     } statusApply
                 && project.Fields.All(field =>
@@ -129,7 +132,8 @@ internal static class PhysicalScalarPlanner
                             column.Alias == parser.Alias
                             && (
                                 column.ReturnType == typeof(string)
-                                || parser.UsesFreshBinaryResult && column.ReturnType.IsPrimitive
+                                || parser.UsesFreshBinaryResult
+                                    && BinaryProjectionReader.IsOwnedProjection(column.ReturnType)
                                 || (
                                     column.ReturnType == typeof(object)
                                     && InterpretationFieldReaderPlan

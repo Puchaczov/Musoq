@@ -135,6 +135,7 @@ public partial class InterpreterCodeGenerator
                 continue;
             var code = _registry.GetSchema(reader.SchemaName).Node switch
             {
+                BinarySchemaNode when reader.PartialMetadata => BinaryMetadataEmitter.Generate(reader),
                 BinarySchemaNode binary => GenerateBinaryInterpreterClass(
                     binary,
                     reader,

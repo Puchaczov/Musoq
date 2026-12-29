@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using Musoq.Evaluator.IR.Bindings;
 using Musoq.Evaluator.IR.Logical.Nodes;
 using Musoq.Evaluator.IR.Physical;
 using Musoq.Evaluator.IR.Physical.Nodes;
@@ -40,8 +41,16 @@ internal sealed record InterpretationFieldReaderPlan(
     private static IReadOnlyList<TextFieldDefinitionNode> TextFields(TextSchemaNode schema, SchemaRegistry registry) =>
         string.IsNullOrEmpty(schema.Extends) ? schema.Fields : InterpretationSchemaFields.GetFields(schema, registry);
 
+    internal static string? ReadMethod(PhysicalInterpretSourceNode source, SchemaRegistry? registry) =>
+        source.FieldReader is { PartialMetadata: true } ? ReadMetadata
+        : source.FieldReader?.Batch is { Tolerant: true } ? BinaryBatchLayout.TryMethod
+        : CanReadScalarRow(source, registry) ? ReadScalarRow
+        : source.UsesFreshBinaryResult ? BinaryProjectionReader.MethodName
+        : null;
+
     internal const string ReadMetadata = "__MusoqReadMetadata";
     internal bool PartialMetadata { get; init; }
+    internal ImmutableArray<BinaryMetadataField> BinaryMetadata { get; init; }
 
     internal static InterpretationFieldReaderPlan? PlanPartialMetadata(
         PhysicalInterpretSourceNode source,
@@ -49,11 +58,24 @@ internal sealed record InterpretationFieldReaderPlan(
         ref int nextId
     )
     {
-        if (
-            !registry.TryGetSchema(source.SchemaName, out var registration)
-            || registration?.Node is not TextSchemaNode schema
-            || Reserved(schema.Name)
-        )
+        if (!registry.TryGetSchema(source.SchemaName, out var registration) || Reserved(source.SchemaName))
+            return null;
+        if (registration?.Node is BinarySchemaNode binary && source.Kind == InterpretSourceKind.PartialInterpret)
+        {
+            var steps = BinaryMetadataField.Plan(binary);
+            if (steps.IsDefault)
+                return null;
+            return new(
+                source.SchemaName,
+                Container(registry, ref nextId),
+                ImmutableDictionary<string, InterpretationFieldDemand>.Empty
+            )
+            {
+                PartialMetadata = true,
+                BinaryMetadata = steps,
+            };
+        }
+        if (registration?.Node is not TextSchemaNode schema)
             return null;
 
         var fields = TextFields(schema, registry);
@@ -69,11 +91,15 @@ internal sealed record InterpretationFieldReaderPlan(
         )
             return null;
 
-        string container;
-        do
+        static string Container(SchemaRegistry registry, ref int nextId)
         {
-            container = $"__MusoqMetadataReader{nextId++}";
-        } while (registry.ContainsSchema(container));
+            string container;
+            do
+            {
+                container = $"__MusoqMetadataReader{nextId++}";
+            } while (registry.ContainsSchema(container));
+            return container;
+        }
         var demands = fields
             .Where(CanSlice)
             .ToImmutableDictionary(
@@ -81,7 +107,11 @@ internal sealed record InterpretationFieldReaderPlan(
                 _ => InterpretationFieldDemand.Discard,
                 StringComparer.OrdinalIgnoreCase
             );
-        return new(source.SchemaName, container, demands) { IsText = true, PartialMetadata = true };
+        return new(source.SchemaName, Container(registry, ref nextId), demands)
+        {
+            IsText = true,
+            PartialMetadata = true,
+        };
 
         static bool Reserved(string name) =>
             name is ReadMetadata or "BytesConsumed" or "IsSuccess" or "BitOffset" or "ErrorField";
@@ -104,19 +134,33 @@ internal sealed record InterpretationFieldReaderPlan(
     internal InterpretationFieldDemand Demand(string field) =>
         Fields.GetValueOrDefault(field, InterpretationFieldDemand.Value);
 
+    internal ColumnSchema ProjectColumn(ColumnSchema column) =>
+        Demand(column.Name) == InterpretationFieldDemand.Length
+            ? column with
+            {
+                Type = typeof(int?),
+                SourceReadType = typeof(int?),
+                IntendedTypeName = null,
+            }
+            : column;
+
     internal string Describe() =>
-        (
-            PartialMetadata ? " [partial metadata]"
-            : Batch is null ? string.Empty
-            : Batch.Materialize ? " [owned binary batch]"
-            : " [validate binary batch]"
-        )
-        + $" [{(IsText ? "text" : "byte")} fields: {string.Join(", ", Fields.OrderBy(field => field.Key, StringComparer.Ordinal).Select(field => $"{field.Key}={field.Value}"))}]"
-        + (
-            CaptureSlices.Count == 0
-                ? string.Empty
-                : $" [span captures: {string.Join(", ", CaptureSlices.Keys.Order(StringComparer.Ordinal))}]"
-        );
+        !BinaryMetadata.IsDefault
+            ? " [partial binary metadata]"
+            : (
+                PartialMetadata ? " [partial metadata]"
+                : Batch is null ? string.Empty
+                : Batch.Expansion is not null
+                    ? $" [binary batch reduction: {string.Join(", ", Batch.Required.Order(StringComparer.Ordinal))}]"
+                : Batch.Materialize ? " [owned binary batch]"
+                : " [validate binary batch]"
+            )
+                + $" [{(IsText ? "text" : "byte")} fields: {string.Join(", ", Fields.OrderBy(field => field.Key, StringComparer.Ordinal).Select(field => $"{field.Key}={field.Value}"))}]"
+                + (
+                    CaptureSlices.Count == 0
+                        ? string.Empty
+                        : $" [span captures: {string.Join(", ", CaptureSlices.Keys.Order(StringComparer.Ordinal))}]"
+                );
 
     internal static IEnumerable<InterpretationFieldReaderPlan> Collect(PhysicalNode node)
     {

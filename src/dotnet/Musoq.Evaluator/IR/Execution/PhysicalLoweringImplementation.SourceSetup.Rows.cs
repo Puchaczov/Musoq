@@ -32,8 +32,9 @@ internal sealed partial class PhysicalLoweringImplementation
         return source switch
         {
             PhysicalSchemaScanNode scan => CreateSchemaScanRowsExpression(scan.Alias, sourceRowsScope),
-            PhysicalInterpretSourceNode interpret => new ExecutionScalarRowStream(
-                new ExecutionVariable(CreateSourceRowsName(interpret.Alias, sourceRowsScope), typeof(object))
+            PhysicalInterpretSourceNode interpret => ExecutionScalarRowStream.Create(
+                interpret,
+                CreateSourceRowsName(interpret.Alias, sourceRowsScope)
             ),
             PhysicalPropertySourceNode property => CreateEnumerableRowsExpression(
                 property.Alias,
@@ -90,10 +91,8 @@ internal sealed partial class PhysicalLoweringImplementation
         return new ExecutionRowStream(rows, ExecutionRowStreamKind.Chunks);
     }
 
-    private static string? CreateSourceRowsScope(string resultTableName)
-    {
-        return string.Equals(resultTableName, "result", StringComparison.Ordinal) ? null : resultTableName;
-    }
+    private static string? CreateSourceRowsScope(string resultTableName) =>
+        string.Equals(resultTableName, "result", StringComparison.Ordinal) ? null : resultTableName;
 
     private static string CreateSourceRowsName(string alias, string? sourceRowsScope)
     {

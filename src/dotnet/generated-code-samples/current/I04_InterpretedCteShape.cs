@@ -28,7 +28,7 @@ PhysicalCte
       PhysicalProject [s.Inner as s.Inner]
         PhysicalNestedLoopApply [Cross]
           PhysicalSchemaScan [#test.files() as f]
-          PhysicalInterpretSource [#Outer(f.Content) as s]
+          PhysicalInterpretSource [#Outer(f.Content) as s] [fresh binary result]
       PhysicalProject [s.Inner as Renamed]
         PhysicalCteRef [fs as fs]
   Query
@@ -202,7 +202,7 @@ namespace GeneratedSample_I04_InterpretedCteShape
 
                                 var f = fChunkViewArray[fChunkViewOffset + fIndex];
                                 var _interpreter_Outer = new Musoq.Generated.Interpreters.Outer();
-                                var cte0_sRows = _interpreter_Outer.Interpret(f.Content);
+                                var cte0_sRows = _interpreter_Outer.__MusoqReadFresh(f.Content);
                                 if (cte0_sRows != null)
                                 {
                                     token.ThrowIfCancellationRequested();
@@ -226,7 +226,7 @@ namespace GeneratedSample_I04_InterpretedCteShape
 
                                 var f = fChunkViewList[fChunkViewOffset + fIndex];
                                 var _interpreter_Outer = new Musoq.Generated.Interpreters.Outer();
-                                var cte0_sRows = _interpreter_Outer.Interpret(f.Content);
+                                var cte0_sRows = _interpreter_Outer.__MusoqReadFresh(f.Content);
                                 if (cte0_sRows != null)
                                 {
                                     token.ThrowIfCancellationRequested();
@@ -248,7 +248,7 @@ namespace GeneratedSample_I04_InterpretedCteShape
 
                         var f = fChunk[fIndex];
                         var _interpreter_Outer = new Musoq.Generated.Interpreters.Outer();
-                        var cte0_sRows = _interpreter_Outer.Interpret(f.Content);
+                        var cte0_sRows = _interpreter_Outer.__MusoqReadFresh(f.Content);
                         if (cte0_sRows != null)
                         {
                             token.ThrowIfCancellationRequested();
@@ -437,7 +437,17 @@ namespace Musoq.Generated.Interpreters
         public override string SchemaName => "Outer";
 
         public override Outer InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Outer>)this).ReadAt(data, offset).GetValueOrThrow();
-        global::Musoq.Schema.Interpreters.ParseAttempt<Outer> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Outer>.ReadAt(ReadOnlySpan<byte> data, int offset)
+        global::Musoq.Schema.Interpreters.ParseAttempt<Outer> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Outer>.ReadAt(ReadOnlySpan<byte> data, int offset) => __MusoqReadCore(data, offset, null);
+        internal Outer __MusoqReadFresh(ReadOnlySpan<byte> data, int offset = 0)
+        {
+            var value = __MusoqReadCore(data, offset, (Outer)this).GetValueOrThrow();
+            ParsePosition = 0;
+            BitOffset = 0;
+            SetCurrentField(null);
+            return value;
+        }
+
+        private global::Musoq.Schema.Interpreters.ParseAttempt<Outer> __MusoqReadCore(ReadOnlySpan<byte> data, int offset, Outer? __destination)
         {
             Outer? __parsedValue = null;
             try
@@ -448,7 +458,7 @@ namespace Musoq.Generated.Interpreters
                 }
 
                 SetCurrentField(null);
-                __parsedValue = new Outer();
+                __parsedValue = __destination ?? new Outer();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Inner");
                 var __field5_Inner_interpreter = new Inner();

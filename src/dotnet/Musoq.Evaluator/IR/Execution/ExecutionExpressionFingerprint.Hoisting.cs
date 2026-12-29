@@ -60,7 +60,7 @@ internal static partial class ExecutionExpressionFingerprint
                 $"between:{ForHoist(between.Expression)}:{ForHoist(between.Low)}:{ForHoist(between.High)}:{HoistType(between.ReturnType)}",
             ExecutionVariableRead variableRead =>
                 $"variable:{variableRead.Variable.Name}:{HoistType(variableRead.ReturnType)}",
-            ExecutionScalarRowStream rows => $"scalar-row:{rows.Variable.Name}:{HoistType(rows.ReturnType)}",
+            ExecutionScalarRowStream rows => $"scalar-row:{rows.DisplayName}:{HoistType(rows.ReturnType)}",
             ExecutionStructuralRecord structuralRecord => ForStructuralRecord(structuralRecord),
             ExecutionStructuralArray structuralArray => ForStructuralArray(structuralArray),
             ExecutionStructuralConversion structuralConversion =>

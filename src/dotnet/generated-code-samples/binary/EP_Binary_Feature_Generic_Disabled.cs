@@ -20,7 +20,7 @@ PhysicalMultiStatement
   PhysicalProject [r.Id as r.Id, f.P as f.P]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#perf.rows() as r]
-      PhysicalInterpretSource [#Frame(r.Payload) as f]
+      PhysicalInterpretSource [#Frame(r.Payload) as f] [fresh binary result]
   PhysicalProject [r.Id as Id, f.P.Items[1].V as Observed]
     PhysicalCteRef [rf as rf]
 */
@@ -139,7 +139,7 @@ namespace Sample_EP_Binary_Feature_Generic
                                     var r = rChunkViewArray[rChunkViewOffset + rIndex];
                                     int rId = r.Id;
                                     var _interpreter_Frame = new Musoq.Generated.Interpreters.Frame();
-                                    var fRows = _interpreter_Frame.Interpret(r.Payload);
+                                    var fRows = _interpreter_Frame.__MusoqReadFresh(r.Payload);
                                     if (fRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -164,7 +164,7 @@ namespace Sample_EP_Binary_Feature_Generic
                                     var r = rChunkViewList[rChunkViewOffset + rIndex];
                                     int rId = r.Id;
                                     var _interpreter_Frame = new Musoq.Generated.Interpreters.Frame();
-                                    var fRows = _interpreter_Frame.Interpret(r.Payload);
+                                    var fRows = _interpreter_Frame.__MusoqReadFresh(r.Payload);
                                     if (fRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -187,7 +187,7 @@ namespace Sample_EP_Binary_Feature_Generic
                             var r = rChunk[rIndex];
                             int rId = r.Id;
                             var _interpreter_Frame = new Musoq.Generated.Interpreters.Frame();
-                            var fRows = _interpreter_Frame.Interpret(r.Payload);
+                            var fRows = _interpreter_Frame.__MusoqReadFresh(r.Payload);
                             if (fRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -390,7 +390,7 @@ namespace Musoq.Generated.Interpreters
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Items");
                 var __field5_Items_count = 2;
-                var __field5_Items_list = __field5_Items_count == 0 ? null : new System.Collections.Generic.List<T>();
+                var _field5_Items = __field5_Items_count == 0 ? System.Array.Empty<T>() : global::System.GC.AllocateArray<T>(__field5_Items_count);
                 for (int __field5_Items_i = 0; __field5_Items_i < __field5_Items_count; __field5_Items_i++)
                 {
                     var ___field5_Items_elem_interpreter = (__factory0 is null ? new T() : __factory0.Invoke(__parsedValue, __parentContext));
@@ -401,10 +401,9 @@ namespace Musoq.Generated.Interpreters
                     }
 
                     var __field5_Items_elem = __musoqReadResult1.Value!;
-                    __field5_Items_list!.Add(__field5_Items_elem);
+                    _field5_Items[__field5_Items_i] = __field5_Items_elem;
                 }
 
-                var _field5_Items = __field5_Items_list?.ToArray() ?? System.Array.Empty<T>();
                 __parsedValue.Items = _field5_Items;
                 base.RecordParsedFieldSlot(0);
                 return global::Musoq.Schema.Interpreters.ParseAttempt<Pair<T>>.Success(__parsedValue);
@@ -450,7 +449,17 @@ namespace Musoq.Generated.Interpreters
         public override string SchemaName => "Frame";
 
         public override Frame InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Frame>)this).ReadAt(data, offset).GetValueOrThrow();
-        global::Musoq.Schema.Interpreters.ParseAttempt<Frame> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Frame>.ReadAt(ReadOnlySpan<byte> data, int offset)
+        global::Musoq.Schema.Interpreters.ParseAttempt<Frame> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Frame>.ReadAt(ReadOnlySpan<byte> data, int offset) => __MusoqReadCore(data, offset, null);
+        internal Frame __MusoqReadFresh(ReadOnlySpan<byte> data, int offset = 0)
+        {
+            var value = __MusoqReadCore(data, offset, (Frame)this).GetValueOrThrow();
+            ParsePosition = 0;
+            BitOffset = 0;
+            SetCurrentField(null);
+            return value;
+        }
+
+        private global::Musoq.Schema.Interpreters.ParseAttempt<Frame> __MusoqReadCore(ReadOnlySpan<byte> data, int offset, Frame? __destination)
         {
             Frame? __parsedValue = null;
             try
@@ -461,10 +470,10 @@ namespace Musoq.Generated.Interpreters
                 }
 
                 SetCurrentField(null);
-                __parsedValue = new Frame();
+                __parsedValue = __destination ?? new Frame();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("P");
-                var __field1_P_interpreter = new Pair<Scalar>(new Pair<Scalar>.ParentContext(), null);
+                var __field1_P_interpreter = new Pair<Scalar>(new Pair<Scalar>.ParentContext(), static (_, _) => new Scalar());
                 var __musoqReadResult1 = base.InterpretNestedStatus(__field1_P_interpreter, data, "P");
                 if (!__musoqReadResult1.Succeeded)
                 {

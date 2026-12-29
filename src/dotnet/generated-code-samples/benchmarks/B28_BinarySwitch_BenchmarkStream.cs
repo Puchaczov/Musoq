@@ -24,7 +24,7 @@ PhysicalSort [r.Id]
   PhysicalProject [r.Id as Id, p.Body.Case as Kind]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#bench.rows() as r]
-      PhysicalInterpretSource [#Tagged(r.Payload) as p]
+      PhysicalInterpretSource [#Tagged(r.Payload) as p] [fresh binary result]
 */
 
 // === Execution Plan ===
@@ -138,7 +138,7 @@ namespace GeneratedSample_B28_BinarySwitch_BenchmarkStream
                                 var r = rChunkViewArray[rChunkViewOffset + rIndex];
                                 int rId = r.Id;
                                 var _interpreter_Tagged = new Musoq.Generated.Interpreters.Tagged();
-                                var pRows = _interpreter_Tagged.Interpret(r.Payload);
+                                var pRows = _interpreter_Tagged.__MusoqReadFresh(r.Payload);
                                 if (pRows != null)
                                 {
                                     token.ThrowIfCancellationRequested();
@@ -163,7 +163,7 @@ namespace GeneratedSample_B28_BinarySwitch_BenchmarkStream
                                 var r = rChunkViewList[rChunkViewOffset + rIndex];
                                 int rId = r.Id;
                                 var _interpreter_Tagged = new Musoq.Generated.Interpreters.Tagged();
-                                var pRows = _interpreter_Tagged.Interpret(r.Payload);
+                                var pRows = _interpreter_Tagged.__MusoqReadFresh(r.Payload);
                                 if (pRows != null)
                                 {
                                     token.ThrowIfCancellationRequested();
@@ -186,7 +186,7 @@ namespace GeneratedSample_B28_BinarySwitch_BenchmarkStream
                         var r = rChunk[rIndex];
                         int rId = r.Id;
                         var _interpreter_Tagged = new Musoq.Generated.Interpreters.Tagged();
-                        var pRows = _interpreter_Tagged.Interpret(r.Payload);
+                        var pRows = _interpreter_Tagged.__MusoqReadFresh(r.Payload);
                         if (pRows != null)
                         {
                             token.ThrowIfCancellationRequested();
@@ -372,7 +372,17 @@ namespace Musoq.Generated.Interpreters
         public override string SchemaName => "Tagged";
 
         public override Tagged InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Tagged>)this).ReadAt(data, offset).GetValueOrThrow();
-        global::Musoq.Schema.Interpreters.ParseAttempt<Tagged> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Tagged>.ReadAt(ReadOnlySpan<byte> data, int offset)
+        global::Musoq.Schema.Interpreters.ParseAttempt<Tagged> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Tagged>.ReadAt(ReadOnlySpan<byte> data, int offset) => __MusoqReadCore(data, offset, null);
+        internal Tagged __MusoqReadFresh(ReadOnlySpan<byte> data, int offset = 0)
+        {
+            var value = __MusoqReadCore(data, offset, (Tagged)this).GetValueOrThrow();
+            ParsePosition = 0;
+            BitOffset = 0;
+            SetCurrentField(null);
+            return value;
+        }
+
+        private global::Musoq.Schema.Interpreters.ParseAttempt<Tagged> __MusoqReadCore(ReadOnlySpan<byte> data, int offset, Tagged? __destination)
         {
             Tagged? __parsedValue = null;
             try
@@ -383,7 +393,7 @@ namespace Musoq.Generated.Interpreters
                 }
 
                 SetCurrentField(null);
-                __parsedValue = new Tagged();
+                __parsedValue = __destination ?? new Tagged();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Kind");
                 if (base.PrepareByteInputStatus(data, 1)is { } __musoqReadFailure1)

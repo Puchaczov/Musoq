@@ -50,7 +50,7 @@ PhysicalMultiStatement
   PhysicalProject [r.Key as r.Key, r.Text as r.Text, p.Body as p.Body, p.Tail as p.Tail]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#bench.rows() as r]
-      PhysicalInterpretSource [#Packet(r.Payload) as p] [fresh binary result] [byte fields: Tail=Length]
+      PhysicalInterpretSource [#Packet(r.Payload) as p] [fresh binary result] [reusable scalar reader] [byte fields: Tail=Length]
   PhysicalProject [rp.r.Key as r.Key, rp.p.Body as p.Body, t.Level as t.Level]
     PhysicalNestedLoopApply [Cross]
       PhysicalNestedLoopApply [Cross]
@@ -125,12 +125,14 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin]
     PhaseBoundary [From]
     SourceScan [r: FixtureRow] -> statement0_rRows
+    Let [statement0_pRowsReaderBuffer: object = NULL]
     CreateTable [statement0: Statement0Row0]
     PhaseBoundary [Select]
     ChunkedForEach [r in statement0_rRows]
       Let [rKey: int = r.Key]
       Let [rText: string = r.Text]
       InterpretSource [Packet.Interpret(r.Payload) -> statement0_pRows]
+      Assign [statement0_pRowsReaderBuffer = statement0_pRows]
       ScalarForEach [p in statement0_pRows]
         AppendRow [statement0 <- Statement0Row0(r.Key: rKey, r.Text: rText, p.Body: p.Body, p.Tail: p.Tail)]
     StoreTable [statement0 -> _cteRowResults.Slot0: List<Statement0Row0>]
@@ -304,6 +306,7 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkStream
             var __statement0_rSchema = provider.GetSchema("#bench");
             var statement0_rRowsSource = SourceInvocation<Musoq.Benchmarks.Scenarios.FixtureRow>.Open(__statement0_rSchema, "rows", new SourceExecutionContext("r:1", sourceExecutionPlans["r:1"], token, __schemaColumns_compiled_r_0, sourceRuntimeSettingsBySourceContextId["r:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["r:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
             var statement0_rRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.FixtureRow>(statement0_rRowsSource.Chunks, __musoqProgressContext, "r:1") : statement0_rRowsSource.Chunks;
+            Musoq.Generated.Interpreters.__MusoqFieldReader0.Packet statement0_pRowsReaderBuffer = null;
             var statement0 = new List<Statement0Row0>();
             foreach (var rChunk in statement0_rRows)
             {
@@ -322,8 +325,9 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkStream
                             var r = rChunkViewArray[rChunkViewOffset + rIndex];
                             int rKey = r.Key;
                             string rText = r.Text;
-                            var _interpreter_Packet = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Packet();
+                            var _interpreter_Packet = (statement0_pRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqFieldReader0.Packet());
                             var statement0_pRows = _interpreter_Packet.__MusoqReadFresh(r.Payload);
+                            statement0_pRowsReaderBuffer = statement0_pRows;
                             if (statement0_pRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -348,8 +352,9 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkStream
                             var r = rChunkViewList[rChunkViewOffset + rIndex];
                             int rKey = r.Key;
                             string rText = r.Text;
-                            var _interpreter_Packet = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Packet();
+                            var _interpreter_Packet = (statement0_pRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqFieldReader0.Packet());
                             var statement0_pRows = _interpreter_Packet.__MusoqReadFresh(r.Payload);
+                            statement0_pRowsReaderBuffer = statement0_pRows;
                             if (statement0_pRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -372,8 +377,9 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkStream
                     var r = rChunk[rIndex];
                     int rKey = r.Key;
                     string rText = r.Text;
-                    var _interpreter_Packet = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Packet();
+                    var _interpreter_Packet = (statement0_pRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqFieldReader0.Packet());
                     var statement0_pRows = _interpreter_Packet.__MusoqReadFresh(r.Payload);
+                    statement0_pRowsReaderBuffer = statement0_pRows;
                     if (statement0_pRows != null)
                     {
                         token.ThrowIfCancellationRequested();

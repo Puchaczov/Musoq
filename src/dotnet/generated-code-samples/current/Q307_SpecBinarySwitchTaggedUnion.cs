@@ -33,7 +33,7 @@ PhysicalMultiStatement
   PhysicalProject [p.Type as p.Type, p.Payload as p.Payload]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#test.files() as f]
-      PhysicalInterpretSource [#Packet(f.Content) as p]
+      PhysicalInterpretSource [#Packet(f.Content) as p] [fresh binary result]
   PhysicalProject [p.Type as Type, p.Payload.Case as p.Payload.Case, p.Payload.Login.UserId as p.Payload.Login.UserId, p.Payload.Data.Size as p.Payload.Data.Size, p.Payload.Raw as p.Payload.Raw]
     PhysicalCteRef [fp as fp]
 */
@@ -161,7 +161,7 @@ namespace GeneratedSample_Q307_SpecBinarySwitchTaggedUnion
 
                                     var f = fChunkViewArray[fChunkViewOffset + fIndex];
                                     var _interpreter_Packet = new Musoq.Generated.Interpreters.Packet();
-                                    var pRows = _interpreter_Packet.Interpret(f.Content);
+                                    var pRows = _interpreter_Packet.__MusoqReadFresh(f.Content);
                                     if (pRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -185,7 +185,7 @@ namespace GeneratedSample_Q307_SpecBinarySwitchTaggedUnion
 
                                     var f = fChunkViewList[fChunkViewOffset + fIndex];
                                     var _interpreter_Packet = new Musoq.Generated.Interpreters.Packet();
-                                    var pRows = _interpreter_Packet.Interpret(f.Content);
+                                    var pRows = _interpreter_Packet.__MusoqReadFresh(f.Content);
                                     if (pRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -207,7 +207,7 @@ namespace GeneratedSample_Q307_SpecBinarySwitchTaggedUnion
 
                             var f = fChunk[fIndex];
                             var _interpreter_Packet = new Musoq.Generated.Interpreters.Packet();
-                            var pRows = _interpreter_Packet.Interpret(f.Content);
+                            var pRows = _interpreter_Packet.__MusoqReadFresh(f.Content);
                             if (pRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -467,7 +467,17 @@ namespace Musoq.Generated.Interpreters
         public override string SchemaName => "Packet";
 
         public override Packet InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Packet>)this).ReadAt(data, offset).GetValueOrThrow();
-        global::Musoq.Schema.Interpreters.ParseAttempt<Packet> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Packet>.ReadAt(ReadOnlySpan<byte> data, int offset)
+        global::Musoq.Schema.Interpreters.ParseAttempt<Packet> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Packet>.ReadAt(ReadOnlySpan<byte> data, int offset) => __MusoqReadCore(data, offset, null);
+        internal Packet __MusoqReadFresh(ReadOnlySpan<byte> data, int offset = 0)
+        {
+            var value = __MusoqReadCore(data, offset, (Packet)this).GetValueOrThrow();
+            ParsePosition = 0;
+            BitOffset = 0;
+            SetCurrentField(null);
+            return value;
+        }
+
+        private global::Musoq.Schema.Interpreters.ParseAttempt<Packet> __MusoqReadCore(ReadOnlySpan<byte> data, int offset, Packet? __destination)
         {
             Packet? __parsedValue = null;
             try
@@ -478,7 +488,7 @@ namespace Musoq.Generated.Interpreters
                 }
 
                 SetCurrentField(null);
-                __parsedValue = new Packet();
+                __parsedValue = __destination ?? new Packet();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Type");
                 if (base.PrepareByteInputStatus(data, 1)is { } __musoqReadFailure1)

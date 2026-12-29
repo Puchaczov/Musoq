@@ -33,7 +33,7 @@ PhysicalMultiStatement
   PhysicalProject [v.Id as v.Id, v.Position as v.Position]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#test.files() as f]
-      PhysicalInterpretSource [#Vertex(f.Content) as v]
+      PhysicalInterpretSource [#Vertex(f.Content) as v] [fresh binary result]
   PhysicalProject [v.Id as Id, v.Position.X as X, v.Position.Y as Y]
     PhysicalCteRef [fv as fv]
 */
@@ -158,7 +158,7 @@ namespace GeneratedSample_Q54_BinaryNestedInterpret
 
                                     var f = fChunkViewArray[fChunkViewOffset + fIndex];
                                     var _interpreter_Vertex = new Musoq.Generated.Interpreters.Vertex();
-                                    var vRows = _interpreter_Vertex.Interpret(f.Content);
+                                    var vRows = _interpreter_Vertex.__MusoqReadFresh(f.Content);
                                     if (vRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -182,7 +182,7 @@ namespace GeneratedSample_Q54_BinaryNestedInterpret
 
                                     var f = fChunkViewList[fChunkViewOffset + fIndex];
                                     var _interpreter_Vertex = new Musoq.Generated.Interpreters.Vertex();
-                                    var vRows = _interpreter_Vertex.Interpret(f.Content);
+                                    var vRows = _interpreter_Vertex.__MusoqReadFresh(f.Content);
                                     if (vRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -204,7 +204,7 @@ namespace GeneratedSample_Q54_BinaryNestedInterpret
 
                             var f = fChunk[fIndex];
                             var _interpreter_Vertex = new Musoq.Generated.Interpreters.Vertex();
-                            var vRows = _interpreter_Vertex.Interpret(f.Content);
+                            var vRows = _interpreter_Vertex.__MusoqReadFresh(f.Content);
                             if (vRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -400,7 +400,17 @@ namespace Musoq.Generated.Interpreters
         public override string SchemaName => "Vertex";
 
         public override Vertex InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Vertex>)this).ReadAt(data, offset).GetValueOrThrow();
-        global::Musoq.Schema.Interpreters.ParseAttempt<Vertex> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Vertex>.ReadAt(ReadOnlySpan<byte> data, int offset)
+        global::Musoq.Schema.Interpreters.ParseAttempt<Vertex> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Vertex>.ReadAt(ReadOnlySpan<byte> data, int offset) => __MusoqReadCore(data, offset, null);
+        internal Vertex __MusoqReadFresh(ReadOnlySpan<byte> data, int offset = 0)
+        {
+            var value = __MusoqReadCore(data, offset, (Vertex)this).GetValueOrThrow();
+            ParsePosition = 0;
+            BitOffset = 0;
+            SetCurrentField(null);
+            return value;
+        }
+
+        private global::Musoq.Schema.Interpreters.ParseAttempt<Vertex> __MusoqReadCore(ReadOnlySpan<byte> data, int offset, Vertex? __destination)
         {
             Vertex? __parsedValue = null;
             try
@@ -411,7 +421,7 @@ namespace Musoq.Generated.Interpreters
                 }
 
                 SetCurrentField(null);
-                __parsedValue = new Vertex();
+                __parsedValue = __destination ?? new Vertex();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Id");
                 if (base.PrepareByteInputStatus(data, 1)is { } __musoqReadFailure1)

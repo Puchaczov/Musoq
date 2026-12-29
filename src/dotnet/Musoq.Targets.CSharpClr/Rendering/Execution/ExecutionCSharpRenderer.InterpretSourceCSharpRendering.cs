@@ -135,7 +135,10 @@ public sealed partial class ExecutionCSharpRenderer
         ExecutionRenderContext context
     )
     {
-        if (interpret.Kind == InterpretSourceKind.TryParse && interpret.FreshReadMethod is { } method)
+        if (
+            interpret.Kind is InterpretSourceKind.TryParse or InterpretSourceKind.TryInterpret
+            && interpret.FreshReadMethod is { } method
+        )
             return SyntaxFactory
                 .InvocationExpression(
                     SyntaxFactory.MemberAccessExpression(

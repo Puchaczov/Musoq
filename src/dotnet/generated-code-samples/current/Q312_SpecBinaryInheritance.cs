@@ -25,7 +25,7 @@ PhysicalMultiStatement
   PhysicalProject [g.Id as g.Id, g.Version as g.Version, g.Flags as g.Flags]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#test.files() as f]
-      PhysicalInterpretSource [#Grandchild(f.Content) as g]
+      PhysicalInterpretSource [#Grandchild(f.Content) as g] [fresh binary result] [reusable scalar reader]
   PhysicalProject [g.Id as Id, g.Version as Version, g.Flags as Flags]
     PhysicalCteRef [fg as fg]
 */
@@ -51,9 +51,11 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin:cte0]
     PhaseBoundary [Select]
     SourceScan [f: BinaryEntity] -> fRows
+    Let [gRowsReaderBuffer: object = NULL]
     BeginResult [result: ResultRow0 from ResultRow0]
     ChunkedForEach [f in fRows]
       InterpretSource [Grandchild.Interpret(f.Content) -> gRows]
+      Assign [gRowsReaderBuffer = gRows]
       ScalarForEach [g in gRows]
         EmitRow [result <- ResultRow0(Id: g.Id, Version: g.Version, Flags: g.Flags)]
     PhaseBoundary [End:cte0]
@@ -133,6 +135,7 @@ namespace GeneratedSample_Q312_SpecBinaryInheritance
                     var __fSchema = provider.GetSchema("#test");
                     var fRowsSource = SourceInvocation<Musoq.Evaluator.Tests.BinaryOrTextualEvaluatorTestBase.BinaryEntity>.Open(__fSchema, "files", new SourceExecutionContext("f:1", sourceExecutionPlans["f:1"], token, __schemaColumns_compiled_f_0, sourceRuntimeSettingsBySourceContextId["f:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["f:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
                     var fRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.BinaryOrTextualEvaluatorTestBase.BinaryEntity>(fRowsSource.Chunks, __musoqProgressContext, "f:1") : fRowsSource.Chunks;
+                    Musoq.Generated.Interpreters.Grandchild gRowsReaderBuffer = null;
                     foreach (var fChunk in fRows)
                     {
                         if (fChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.BinaryOrTextualEvaluatorTestBase.BinaryEntity> fChunkView)
@@ -148,8 +151,9 @@ namespace GeneratedSample_Q312_SpecBinaryInheritance
                                     }
 
                                     var f = fChunkViewArray[fChunkViewOffset + fIndex];
-                                    var _interpreter_Grandchild = new Musoq.Generated.Interpreters.Grandchild();
-                                    var gRows = _interpreter_Grandchild.Interpret(f.Content);
+                                    var _interpreter_Grandchild = (gRowsReaderBuffer ?? new Musoq.Generated.Interpreters.Grandchild());
+                                    var gRows = _interpreter_Grandchild.__MusoqReadFresh(f.Content);
+                                    gRowsReaderBuffer = gRows;
                                     if (gRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -172,8 +176,9 @@ namespace GeneratedSample_Q312_SpecBinaryInheritance
                                     }
 
                                     var f = fChunkViewList[fChunkViewOffset + fIndex];
-                                    var _interpreter_Grandchild = new Musoq.Generated.Interpreters.Grandchild();
-                                    var gRows = _interpreter_Grandchild.Interpret(f.Content);
+                                    var _interpreter_Grandchild = (gRowsReaderBuffer ?? new Musoq.Generated.Interpreters.Grandchild());
+                                    var gRows = _interpreter_Grandchild.__MusoqReadFresh(f.Content);
+                                    gRowsReaderBuffer = gRows;
                                     if (gRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -194,8 +199,9 @@ namespace GeneratedSample_Q312_SpecBinaryInheritance
                             }
 
                             var f = fChunk[fIndex];
-                            var _interpreter_Grandchild = new Musoq.Generated.Interpreters.Grandchild();
-                            var gRows = _interpreter_Grandchild.Interpret(f.Content);
+                            var _interpreter_Grandchild = (gRowsReaderBuffer ?? new Musoq.Generated.Interpreters.Grandchild());
+                            var gRows = _interpreter_Grandchild.__MusoqReadFresh(f.Content);
+                            gRowsReaderBuffer = gRows;
                             if (gRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -466,7 +472,17 @@ namespace Musoq.Generated.Interpreters
         public override string SchemaName => "Grandchild";
 
         public override Grandchild InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Grandchild>)this).ReadAt(data, offset).GetValueOrThrow();
-        global::Musoq.Schema.Interpreters.ParseAttempt<Grandchild> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Grandchild>.ReadAt(ReadOnlySpan<byte> data, int offset)
+        global::Musoq.Schema.Interpreters.ParseAttempt<Grandchild> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Grandchild>.ReadAt(ReadOnlySpan<byte> data, int offset) => __MusoqReadCore(data, offset, null);
+        internal Grandchild __MusoqReadFresh(ReadOnlySpan<byte> data, int offset = 0)
+        {
+            var value = __MusoqReadCore(data, offset, (Grandchild)this).GetValueOrThrow();
+            ParsePosition = 0;
+            BitOffset = 0;
+            SetCurrentField(null);
+            return value;
+        }
+
+        private global::Musoq.Schema.Interpreters.ParseAttempt<Grandchild> __MusoqReadCore(ReadOnlySpan<byte> data, int offset, Grandchild? __destination)
         {
             Grandchild? __parsedValue = null;
             try
@@ -477,7 +493,7 @@ namespace Musoq.Generated.Interpreters
                 }
 
                 SetCurrentField(null);
-                __parsedValue = new Grandchild();
+                __parsedValue = __destination ?? new Grandchild();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Id");
                 if (base.PrepareByteInputStatus(data, 1)is { } __musoqReadFailure1)

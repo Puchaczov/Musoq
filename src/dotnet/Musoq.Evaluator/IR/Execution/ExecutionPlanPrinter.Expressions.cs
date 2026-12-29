@@ -97,7 +97,7 @@ public static partial class ExecutionPlanPrinter
                 ? rows.Variable.Name
                 : $"{rows.Variable.Name}.Rows",
             ExecutionRowStream rows => rows.Variable.Name,
-            ExecutionScalarRowStream rows => rows.Variable.Name,
+            ExecutionScalarRowStream rows => rows.DisplayName,
             ExecutionStoredTable storedTable => FormatStoredTableRead(storedTable.TableIndex),
             ExecutionStoredTableRows storedRows => FormatStoredTableRowsRead(storedRows),
             ExecutionVariableRead variableRead => variableRead.Variable.Name,

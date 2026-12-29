@@ -31,7 +31,7 @@ PhysicalMultiStatement
   PhysicalProject [c.Version as c.Version, c.Data as c.Data, c.Checksum as c.Checksum]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#test.files() as f]
-      PhysicalInterpretSource [#Config(f.Content) as c]
+      PhysicalInterpretSource [#Config(f.Content) as c] [fresh binary result]
   PhysicalProject [c.Version as Version, c.Data.Key as c.Data.Key, c.Data.Value as c.Data.Value, c.Checksum as Checksum]
     PhysicalCteRef [fc as fc]
 */
@@ -158,7 +158,7 @@ namespace GeneratedSample_Q313_SpecBinaryTextComposition
 
                                     var f = fChunkViewArray[fChunkViewOffset + fIndex];
                                     var _interpreter_Config = new Musoq.Generated.Interpreters.Config();
-                                    var cRows = _interpreter_Config.Interpret(f.Content);
+                                    var cRows = _interpreter_Config.__MusoqReadFresh(f.Content);
                                     if (cRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -183,7 +183,7 @@ namespace GeneratedSample_Q313_SpecBinaryTextComposition
 
                                     var f = fChunkViewList[fChunkViewOffset + fIndex];
                                     var _interpreter_Config = new Musoq.Generated.Interpreters.Config();
-                                    var cRows = _interpreter_Config.Interpret(f.Content);
+                                    var cRows = _interpreter_Config.__MusoqReadFresh(f.Content);
                                     if (cRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -206,7 +206,7 @@ namespace GeneratedSample_Q313_SpecBinaryTextComposition
 
                             var f = fChunk[fIndex];
                             var _interpreter_Config = new Musoq.Generated.Interpreters.Config();
-                            var cRows = _interpreter_Config.Interpret(f.Content);
+                            var cRows = _interpreter_Config.__MusoqReadFresh(f.Content);
                             if (cRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -419,7 +419,17 @@ namespace Musoq.Generated.Interpreters
         public override string SchemaName => "Config";
 
         public override Config InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Config>)this).ReadAt(data, offset).GetValueOrThrow();
-        global::Musoq.Schema.Interpreters.ParseAttempt<Config> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Config>.ReadAt(ReadOnlySpan<byte> data, int offset)
+        global::Musoq.Schema.Interpreters.ParseAttempt<Config> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Config>.ReadAt(ReadOnlySpan<byte> data, int offset) => __MusoqReadCore(data, offset, null);
+        internal Config __MusoqReadFresh(ReadOnlySpan<byte> data, int offset = 0)
+        {
+            var value = __MusoqReadCore(data, offset, (Config)this).GetValueOrThrow();
+            ParsePosition = 0;
+            BitOffset = 0;
+            SetCurrentField(null);
+            return value;
+        }
+
+        private global::Musoq.Schema.Interpreters.ParseAttempt<Config> __MusoqReadCore(ReadOnlySpan<byte> data, int offset, Config? __destination)
         {
             Config? __parsedValue = null;
             try
@@ -430,7 +440,7 @@ namespace Musoq.Generated.Interpreters
                 }
 
                 SetCurrentField(null);
-                __parsedValue = new Config();
+                __parsedValue = __destination ?? new Config();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Version");
                 if (base.PrepareByteInputStatus(data, 1)is { } __musoqReadFailure1)

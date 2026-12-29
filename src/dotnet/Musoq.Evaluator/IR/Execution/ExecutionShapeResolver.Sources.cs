@@ -47,33 +47,24 @@ public sealed partial class ExecutionShapeResolver
     public RowShape ResolveInterpretSourceShape(PhysicalInterpretSourceNode interpret)
     {
         ArgumentNullException.ThrowIfNull(interpret);
+        if (interpret.FieldReader?.Batch?.Expansion is { } expansion)
+            return ResolvePropertySourceShape(expansion);
         var entityType = ResolveInterpretEntityType(interpret);
         var columns = ResolveInterpretColumns(interpret);
         if (interpret.FieldReader is { } reader)
-            columns = columns
-                .Select(column =>
-                    reader.Demand(column.Name) == InterpretationFieldDemand.Length
-                        ? column with
-                        {
-                            Type = typeof(int?),
-                            SourceReadType = typeof(int?),
-                            IntendedTypeName = null,
-                        }
-                        : column
-                )
-                .ToArray();
+            columns = columns.Select(reader.ProjectColumn).ToArray();
         if (HasGeneratedInterpreterTypeName(interpret.SchemaName))
         {
             _schemaRegistry!.TryGetSchema(interpret.SchemaName, out var registration);
+            var partial = interpret.Kind is InterpretSourceKind.PartialInterpret or InterpretSourceKind.PartialParse;
             var shape = CreateClrMemberSourceShape(
                 interpret.Alias,
                 columns,
-                interpret.Kind is InterpretSourceKind.PartialInterpret or InterpretSourceKind.PartialParse
+                partial
                     ? $"Musoq.Schema.Interpreters.PartialInterpretResult<{registration?.GeneratedTypeName}>"
                     : interpret.FieldReader?.TypeName ?? registration?.GeneratedTypeName,
                 column =>
-                    column == "ParsedFields"
-                    && interpret.Kind is InterpretSourceKind.PartialInterpret or InterpretSourceKind.PartialParse
+                    column == "ParsedFields" && partial
                         ? registration?.GeneratedTypeName
                         : InterpretationPropertyTypeNameResolver.ResolvePropertyTypeName(
                             interpret.SchemaName,
@@ -89,7 +80,6 @@ public sealed partial class ExecutionShapeResolver
                     );
             if (result == null)
                 return shape;
-            var partial = interpret.Kind is InterpretSourceKind.PartialInterpret or InterpretSourceKind.PartialParse;
             return shape with
             {
                 Fields = shape

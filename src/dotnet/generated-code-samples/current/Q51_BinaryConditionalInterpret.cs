@@ -28,7 +28,7 @@ PhysicalMultiStatement
   PhysicalProject [p.HasValue as p.HasValue, p.Value as p.Value]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#test.files() as f]
-      PhysicalInterpretSource [#OptionalPacket(f.Content) as p]
+      PhysicalInterpretSource [#OptionalPacket(f.Content) as p] [fresh binary result]
   PhysicalProject [p.HasValue as HasValue, p.Value as Value]
     PhysicalCteRef [fp as fp]
 */
@@ -149,7 +149,7 @@ namespace GeneratedSample_Q51_BinaryConditionalInterpret
 
                                     var f = fChunkViewArray[fChunkViewOffset + fIndex];
                                     var _interpreter_OptionalPacket = new Musoq.Generated.Interpreters.OptionalPacket();
-                                    var pRows = _interpreter_OptionalPacket.Interpret(f.Content);
+                                    var pRows = _interpreter_OptionalPacket.__MusoqReadFresh(f.Content);
                                     if (pRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -173,7 +173,7 @@ namespace GeneratedSample_Q51_BinaryConditionalInterpret
 
                                     var f = fChunkViewList[fChunkViewOffset + fIndex];
                                     var _interpreter_OptionalPacket = new Musoq.Generated.Interpreters.OptionalPacket();
-                                    var pRows = _interpreter_OptionalPacket.Interpret(f.Content);
+                                    var pRows = _interpreter_OptionalPacket.__MusoqReadFresh(f.Content);
                                     if (pRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -195,7 +195,7 @@ namespace GeneratedSample_Q51_BinaryConditionalInterpret
 
                             var f = fChunk[fIndex];
                             var _interpreter_OptionalPacket = new Musoq.Generated.Interpreters.OptionalPacket();
-                            var pRows = _interpreter_OptionalPacket.Interpret(f.Content);
+                            var pRows = _interpreter_OptionalPacket.__MusoqReadFresh(f.Content);
                             if (pRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -305,7 +305,17 @@ namespace Musoq.Generated.Interpreters
         public override string SchemaName => "OptionalPacket";
 
         public override OptionalPacket InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<OptionalPacket>)this).ReadAt(data, offset).GetValueOrThrow();
-        global::Musoq.Schema.Interpreters.ParseAttempt<OptionalPacket> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<OptionalPacket>.ReadAt(ReadOnlySpan<byte> data, int offset)
+        global::Musoq.Schema.Interpreters.ParseAttempt<OptionalPacket> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<OptionalPacket>.ReadAt(ReadOnlySpan<byte> data, int offset) => __MusoqReadCore(data, offset, null);
+        internal OptionalPacket __MusoqReadFresh(ReadOnlySpan<byte> data, int offset = 0)
+        {
+            var value = __MusoqReadCore(data, offset, (OptionalPacket)this).GetValueOrThrow();
+            ParsePosition = 0;
+            BitOffset = 0;
+            SetCurrentField(null);
+            return value;
+        }
+
+        private global::Musoq.Schema.Interpreters.ParseAttempt<OptionalPacket> __MusoqReadCore(ReadOnlySpan<byte> data, int offset, OptionalPacket? __destination)
         {
             OptionalPacket? __parsedValue = null;
             try
@@ -316,7 +326,7 @@ namespace Musoq.Generated.Interpreters
                 }
 
                 SetCurrentField(null);
-                __parsedValue = new OptionalPacket();
+                __parsedValue = __destination ?? new OptionalPacket();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("HasValue");
                 if (base.PrepareByteInputStatus(data, 1)is { } __musoqReadFailure1)

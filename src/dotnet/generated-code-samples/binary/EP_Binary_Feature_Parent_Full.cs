@@ -20,7 +20,7 @@ PhysicalMultiStatement
   PhysicalProject [r.Id as r.Id, f.C as f.C]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#perf.rows() as r]
-      PhysicalInterpretSource [#Frame(r.Payload) as f]
+      PhysicalInterpretSource [#Frame(r.Payload) as f] [fresh binary result]
   PhysicalProject [r.Id as Id, Length(f.C.Data) as Observed]
     PhysicalCteRef [rf as rf]
 */
@@ -152,7 +152,7 @@ namespace Sample_EP_Binary_Feature_Parent
                                     var r = rChunkViewArray[rChunkViewOffset + rIndex];
                                     int rId = r.Id;
                                     var _interpreter_Frame = new Musoq.Generated.Interpreters.Frame();
-                                    var fRows = _interpreter_Frame.Interpret(r.Payload);
+                                    var fRows = _interpreter_Frame.__MusoqReadFresh(r.Payload);
                                     if (fRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -177,7 +177,7 @@ namespace Sample_EP_Binary_Feature_Parent
                                     var r = rChunkViewList[rChunkViewOffset + rIndex];
                                     int rId = r.Id;
                                     var _interpreter_Frame = new Musoq.Generated.Interpreters.Frame();
-                                    var fRows = _interpreter_Frame.Interpret(r.Payload);
+                                    var fRows = _interpreter_Frame.__MusoqReadFresh(r.Payload);
                                     if (fRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -200,7 +200,7 @@ namespace Sample_EP_Binary_Feature_Parent
                             var r = rChunk[rIndex];
                             int rId = r.Id;
                             var _interpreter_Frame = new Musoq.Generated.Interpreters.Frame();
-                            var fRows = _interpreter_Frame.Interpret(r.Payload);
+                            var fRows = _interpreter_Frame.__MusoqReadFresh(r.Payload);
                             if (fRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -305,7 +305,7 @@ namespace Sample_EP_Binary_Feature_Parent
                                             int rId = r.Id;
                                             var __op23Scope = profileRecorder?.BeginOperatorValue(__op23Handle) ?? OperatorProfileValueScope.None;
                                             var _interpreter_Frame = new Musoq.Generated.Interpreters.Frame();
-                                            var fRows = _interpreter_Frame.Interpret(r.Payload);
+                                            var fRows = _interpreter_Frame.__MusoqReadFresh(r.Payload);
                                             __op23Scope.Dispose();
                                             long __op24InputRows = 0L;
                                             long __op24OutputRows = 0L;
@@ -349,7 +349,7 @@ namespace Sample_EP_Binary_Feature_Parent
                                             int rId = r.Id;
                                             var __op23Scope = profileRecorder?.BeginOperatorValue(__op23Handle) ?? OperatorProfileValueScope.None;
                                             var _interpreter_Frame = new Musoq.Generated.Interpreters.Frame();
-                                            var fRows = _interpreter_Frame.Interpret(r.Payload);
+                                            var fRows = _interpreter_Frame.__MusoqReadFresh(r.Payload);
                                             __op23Scope.Dispose();
                                             long __op24InputRows = 0L;
                                             long __op24OutputRows = 0L;
@@ -391,7 +391,7 @@ namespace Sample_EP_Binary_Feature_Parent
                                     int rId = r.Id;
                                     var __op23Scope = profileRecorder?.BeginOperatorValue(__op23Handle) ?? OperatorProfileValueScope.None;
                                     var _interpreter_Frame = new Musoq.Generated.Interpreters.Frame();
-                                    var fRows = _interpreter_Frame.Interpret(r.Payload);
+                                    var fRows = _interpreter_Frame.__MusoqReadFresh(r.Payload);
                                     __op23Scope.Dispose();
                                     long __op24InputRows = 0L;
                                     long __op24OutputRows = 0L;
@@ -627,7 +627,17 @@ namespace Musoq.Generated.Interpreters
         public override string SchemaName => "Frame";
 
         public override Frame InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Frame>)this).ReadAt(data, offset).GetValueOrThrow();
-        global::Musoq.Schema.Interpreters.ParseAttempt<Frame> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Frame>.ReadAt(ReadOnlySpan<byte> data, int offset)
+        global::Musoq.Schema.Interpreters.ParseAttempt<Frame> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Frame>.ReadAt(ReadOnlySpan<byte> data, int offset) => __MusoqReadCore(data, offset, null);
+        internal Frame __MusoqReadFresh(ReadOnlySpan<byte> data, int offset = 0)
+        {
+            var value = __MusoqReadCore(data, offset, (Frame)this).GetValueOrThrow();
+            ParsePosition = 0;
+            BitOffset = 0;
+            SetCurrentField(null);
+            return value;
+        }
+
+        private global::Musoq.Schema.Interpreters.ParseAttempt<Frame> __MusoqReadCore(ReadOnlySpan<byte> data, int offset, Frame? __destination)
         {
             Frame? __parsedValue = null;
             try
@@ -638,7 +648,7 @@ namespace Musoq.Generated.Interpreters
                 }
 
                 SetCurrentField(null);
-                __parsedValue = new Frame();
+                __parsedValue = __destination ?? new Frame();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("N");
                 if (base.PrepareByteInputStatus(data, 1)is { } __musoqReadFailure1)

@@ -24,7 +24,7 @@ PhysicalMultiStatement
   PhysicalProject [r.Id as r.Id, p.Tail as p.Tail]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#bench.rows() as r]
-      PhysicalInterpretSource [#Repeated(r.Payload) as p]
+      PhysicalInterpretSource [#Repeated(r.Payload) as p] [fresh binary result] [reusable scalar reader]
   PhysicalSort [r.Id]
     PhysicalProject [r.Id as Id, Length(p.Tail) as Count]
       PhysicalCteRef [rp as rp]
@@ -56,11 +56,13 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin]
     PhaseBoundary [From]
     SourceScan [r: FixtureRow] -> statement0_rRows
+    Let [statement0_pRowsReaderBuffer: object = NULL]
     CreateTable [statement0: Statement0Row0]
     PhaseBoundary [Select]
     ChunkedForEach [r in statement0_rRows]
       Let [rId: int = r.Id]
       InterpretSource [Repeated.Interpret(r.Payload) -> statement0_pRows]
+      Assign [statement0_pRowsReaderBuffer = statement0_pRows]
       ScalarForEach [p in statement0_pRows]
         AppendRow [statement0 <- Statement0Row0(r.Id: rId, p.Tail: p.Tail)]
     StoreTable [statement0 -> _cteRowResults.Slot0: List<Statement0Row0>]
@@ -187,6 +189,7 @@ namespace GeneratedSample_B29_BinaryRepeat_BenchmarkStream
             var __statement0_rSchema = provider.GetSchema("#bench");
             var statement0_rRowsSource = SourceInvocation<Musoq.Benchmarks.Scenarios.FixtureRow>.Open(__statement0_rSchema, "rows", new SourceExecutionContext("r:1", sourceExecutionPlans["r:1"], token, __schemaColumns_compiled_r_0, sourceRuntimeSettingsBySourceContextId["r:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["r:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
             var statement0_rRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.FixtureRow>(statement0_rRowsSource.Chunks, __musoqProgressContext, "r:1") : statement0_rRowsSource.Chunks;
+            Musoq.Generated.Interpreters.Repeated statement0_pRowsReaderBuffer = null;
             var statement0 = new List<Statement0Row0>();
             foreach (var rChunk in statement0_rRows)
             {
@@ -204,8 +207,9 @@ namespace GeneratedSample_B29_BinaryRepeat_BenchmarkStream
 
                             var r = rChunkViewArray[rChunkViewOffset + rIndex];
                             int rId = r.Id;
-                            var _interpreter_Repeated = new Musoq.Generated.Interpreters.Repeated();
-                            var statement0_pRows = _interpreter_Repeated.Interpret(r.Payload);
+                            var _interpreter_Repeated = (statement0_pRowsReaderBuffer ?? new Musoq.Generated.Interpreters.Repeated());
+                            var statement0_pRows = _interpreter_Repeated.__MusoqReadFresh(r.Payload);
+                            statement0_pRowsReaderBuffer = statement0_pRows;
                             if (statement0_pRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -229,8 +233,9 @@ namespace GeneratedSample_B29_BinaryRepeat_BenchmarkStream
 
                             var r = rChunkViewList[rChunkViewOffset + rIndex];
                             int rId = r.Id;
-                            var _interpreter_Repeated = new Musoq.Generated.Interpreters.Repeated();
-                            var statement0_pRows = _interpreter_Repeated.Interpret(r.Payload);
+                            var _interpreter_Repeated = (statement0_pRowsReaderBuffer ?? new Musoq.Generated.Interpreters.Repeated());
+                            var statement0_pRows = _interpreter_Repeated.__MusoqReadFresh(r.Payload);
+                            statement0_pRowsReaderBuffer = statement0_pRows;
                             if (statement0_pRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -252,8 +257,9 @@ namespace GeneratedSample_B29_BinaryRepeat_BenchmarkStream
 
                     var r = rChunk[rIndex];
                     int rId = r.Id;
-                    var _interpreter_Repeated = new Musoq.Generated.Interpreters.Repeated();
-                    var statement0_pRows = _interpreter_Repeated.Interpret(r.Payload);
+                    var _interpreter_Repeated = (statement0_pRowsReaderBuffer ?? new Musoq.Generated.Interpreters.Repeated());
+                    var statement0_pRows = _interpreter_Repeated.__MusoqReadFresh(r.Payload);
+                    statement0_pRowsReaderBuffer = statement0_pRows;
                     if (statement0_pRows != null)
                     {
                         token.ThrowIfCancellationRequested();
@@ -383,7 +389,17 @@ namespace Musoq.Generated.Interpreters
         public override string SchemaName => "Repeated";
 
         public override Repeated InterpretAt(ReadOnlySpan<byte> data, int offset) => ((global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Repeated>)this).ReadAt(data, offset).GetValueOrThrow();
-        global::Musoq.Schema.Interpreters.ParseAttempt<Repeated> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Repeated>.ReadAt(ReadOnlySpan<byte> data, int offset)
+        global::Musoq.Schema.Interpreters.ParseAttempt<Repeated> global::Musoq.Schema.Interpreters.IBytesInterpreterStatus<Repeated>.ReadAt(ReadOnlySpan<byte> data, int offset) => __MusoqReadCore(data, offset, null);
+        internal Repeated __MusoqReadFresh(ReadOnlySpan<byte> data, int offset = 0)
+        {
+            var value = __MusoqReadCore(data, offset, (Repeated)this).GetValueOrThrow();
+            ParsePosition = 0;
+            BitOffset = 0;
+            SetCurrentField(null);
+            return value;
+        }
+
+        private global::Musoq.Schema.Interpreters.ParseAttempt<Repeated> __MusoqReadCore(ReadOnlySpan<byte> data, int offset, Repeated? __destination)
         {
             Repeated? __parsedValue = null;
             try
@@ -394,7 +410,7 @@ namespace Musoq.Generated.Interpreters
                 }
 
                 SetCurrentField(null);
-                __parsedValue = new Repeated();
+                __parsedValue = __destination ?? new Repeated();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Kind");
                 if (base.PrepareByteInputStatus(data, 1)is { } __musoqReadFailure1)
