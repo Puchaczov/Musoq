@@ -13,7 +13,9 @@ public sealed partial class PartitionedAggregate<TRow, TKey, TGroup> : IOrderedP
     public delegate bool Accumulate(scoped in TRow row, TGroup group, ref DecimalAggregationBounds bounds);
 
     private const long PartialStateBudget = 64L * 1024 * 1024;
+    private const int MinimumGroupSample = 2048;
     private readonly long _groupBytes;
+    private readonly long _observationBudget;
     private readonly Func<TKey, long>? _variableBytes;
     private long _reserved;
     private long _committed;
@@ -36,6 +38,7 @@ public sealed partial class PartitionedAggregate<TRow, TKey, TGroup> : IOrderedP
         List<TGroup> output,
         bool global,
         long groupBytes,
+        int degree,
         Func<TKey, long>? variableBytes,
         ReadKey readKey,
         Func<TKey, TGroup> create,
@@ -47,6 +50,9 @@ public sealed partial class PartitionedAggregate<TRow, TKey, TGroup> : IOrderedP
         _output = output;
         _global = global;
         _groupBytes = groupBytes;
+        // Avoid extending a sample that cannot even double before exhausting its share.
+        var share = PartialStateBudget / Math.Clamp(degree, 1, 64);
+        _observationBudget = share / (2 * MinimumGroupSample) >= groupBytes ? share : 0;
         _variableBytes = variableBytes;
         _readKey = readKey;
         _create = create;
@@ -85,6 +91,7 @@ public sealed partial class PartitionedAggregate<TRow, TKey, TGroup> : IOrderedP
             output,
             global,
             groupBytes,
+            degree,
             variableBytes,
             readKey,
             create,
@@ -201,6 +208,7 @@ public sealed partial class PartitionedAggregate<TRow, TKey, TGroup> : IOrderedP
             Ordered.Clear();
             _local.Clear();
             ReleaseStringSlots();
+            _integerGroups = null;
             Global = null;
         }
 
@@ -217,12 +225,23 @@ public sealed partial class PartitionedAggregate<TRow, TKey, TGroup> : IOrderedP
             return true;
         }
 
+        // An initially distinct run can be just the first cycle of a repeating key set.
+        // Defer the ratio check until we have enough rows or have used one worker's
+        // share of the budget. Reserve still enforces the shared limit on every insertion.
+        private bool HasLowReuse()
+        {
+            const int observationRows = 16384;
+            return Ordered.Count >= MinimumGroupSample
+                && Ordered.Count * 2L > Rows
+                && (Rows >= observationRows || Reserved >= owner._observationBudget);
+        }
+
         private TGroup? FindGroup(TKey key)
         {
-            ref var slot = ref _local.FindOrAdd(key);
+            ref var slot = ref FindSlot(key);
             if (slot is not null)
                 return slot;
-            if ((Ordered.Count >= 2048 && Ordered.Count * 2L > Rows) || !Reserve(key))
+            if (HasLowReuse() || !Reserve(key))
                 return null;
 
             var group = owner._create(key);
@@ -232,7 +251,8 @@ public sealed partial class PartitionedAggregate<TRow, TKey, TGroup> : IOrderedP
             // Keep the remaining growth within the per-group table and order-entry allowance.
             if (_capacityHint >= 16 && Ordered.Count == _capacityHint / 8)
             {
-                _local.EnsureCapacity(_capacityHint);
+                if (_integerGroups is null)
+                    _local.EnsureCapacity(_capacityHint);
                 Ordered.EnsureCapacity(_capacityHint);
             }
             return group;

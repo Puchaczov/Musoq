@@ -9,19 +9,85 @@ namespace Musoq.Runtime;
 public struct DecimalAggregationBounds
 {
     private decimal _maximum;
+    private ulong _coefficient;
     private byte _scale;
     private long _count;
     private long _capacity;
+    private bool _wide;
     private bool _serial;
 
     internal static DecimalAggregationBounds Serial => new() { _serial = true };
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public bool TryInclude(decimal? input)
+    public bool TryInclude(decimal? input) => !input.HasValue || TryInclude(input.GetValueOrDefault());
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public bool TryInclude(decimal current)
     {
-        if (_serial || !input.HasValue)
+        if (_serial)
             return true;
-        var current = input.GetValueOrDefault();
+
+        // While every absolute coefficient fits in 64 bits at the common scale,
+        // up to UInt32.MaxValue contributions fit in 96 bits. Defer the full proof.
+        if (!_wide && _count < uint.MaxValue)
+        {
+            DecimalBits parts = default;
+            decimal.GetBits(current, parts);
+            if (parts[2] == 0 && IncludeCoefficient((uint)parts[0] | ((ulong)(uint)parts[1] << 32), current.Scale))
+            {
+                _count++;
+                return true;
+            }
+        }
+        return IncludeWide(current);
+    }
+
+    [InlineArray(4)]
+    private struct DecimalBits
+    {
+        private int _element;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private bool IncludeCoefficient(ulong value, byte scale)
+    {
+        if (scale == _scale)
+        {
+            _coefficient = Math.Max(value, _coefficient);
+            return true;
+        }
+
+        return Rescale(value, scale);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private bool Rescale(ulong value, byte scale)
+    {
+        if (_coefficient == 0 && scale > _scale)
+        {
+            _scale = scale;
+            _coefficient = value;
+            return true;
+        }
+
+        // Larger shifts and products leave the compact representation. No precision is discarded.
+        ReadOnlySpan<uint> powers = [1, 10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000, 1000000000];
+        var delta = Math.Abs(scale - _scale);
+        if (delta >= powers.Length)
+            return false;
+        var lowerScaleCoefficient = scale > _scale ? _coefficient : value;
+        if (Math.BigMul(lowerScaleCoefficient, powers[delta], out var product) != 0)
+            return false;
+        _coefficient = Math.Max(product, scale > _scale ? value : _coefficient);
+        _scale = Math.Max(_scale, scale);
+        return true;
+    }
+
+    private readonly decimal Maximum =>
+        _wide ? _maximum : new decimal((int)_coefficient, (int)(_coefficient >> 32), 0, false, _scale);
+
+    private bool IncludeWide(decimal current)
+    {
         var magnitude = decimal.Abs(current);
         if (current.Scale > _scale || magnitude > _maximum || _capacity == 0)
             Widen(magnitude, current.Scale);
@@ -35,8 +101,9 @@ public struct DecimalAggregationBounds
     {
         if (source._count == 0)
             return true;
-        if (source._scale > _scale || source._maximum > _maximum || _capacity == 0)
-            Widen(source._maximum, source._scale);
+        var magnitude = source.Maximum;
+        if (source._scale > _scale || magnitude > _maximum || _capacity == 0)
+            Widen(magnitude, source._scale);
         if (source._count > _capacity - _count)
             return false;
         _count += source._count;
@@ -45,8 +112,9 @@ public struct DecimalAggregationBounds
 
     private void Widen(decimal magnitude, byte scale)
     {
-        _maximum = decimal.Max(_maximum, magnitude);
+        _maximum = decimal.Max(Maximum, magnitude);
         _scale = Math.Max(_scale, scale);
+        _wide = true;
         _capacity = MaximumContributions(_maximum, _scale);
     }
 
