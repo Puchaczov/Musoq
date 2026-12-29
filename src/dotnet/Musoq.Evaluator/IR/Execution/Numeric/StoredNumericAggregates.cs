@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Linq;
+using Musoq.Plugins;
 using Musoq.Targets.Abstractions;
 
 namespace Musoq.Evaluator.IR.Execution;
@@ -8,7 +10,14 @@ internal sealed record StoredNumericReduction(
     AggregateInlineKind Kind,
     NumericPredicate? Filter,
     NumericColumn? Input
-);
+)
+{
+    internal bool IsSum => Kind is AggregateInlineKind.Sum or AggregateInlineKind.Avg;
+    internal bool IsCheckedSum => IsSum && Input?.Type.StableId is "primitive:int32" or "primitive:int64";
+    internal bool IsCount => Kind is AggregateInlineKind.CountAll or AggregateInlineKind.CountNullable;
+    internal bool NeedsValidity => Input?.Type.Descriptor.Kind == ExecutionPortableTypeKind.Nullable;
+    internal bool UsesMaskedExtremum => !IsCount && (Filter != null || NeedsValidity);
+}
 
 internal sealed record StoredNumericAggregates(
     ExecutionEnsureAggregateGroup? GlobalGroup,
@@ -53,10 +62,23 @@ internal sealed record StoredNumericAggregates(
                     {
                         var expression = arguments.Length == 1 ? arguments[0] : set.AccumulatorInput;
                         if (
-                            kind is not (AggregateInlineKind.Min or AggregateInlineKind.Max)
-                            || arguments.Length > 1
+                            arguments.Length > 1
                             || expression == null
                             || bindings.Operand(expression) is not NumericColumn column
+                        )
+                            return null;
+                        if (kind is AggregateInlineKind.Sum or AggregateInlineKind.Avg)
+                        {
+                            if (global == null || filter != null || !CanSum(set, column, kind))
+                                return null;
+                        }
+                        else if (
+                            kind
+                                is not (
+                                    AggregateInlineKind.Min
+                                    or AggregateInlineKind.Max
+                                    or AggregateInlineKind.CountNullable
+                                )
                             || column.Type.StableId
                                 is not (
                                     "primitive:int32"
@@ -78,7 +100,20 @@ internal sealed record StoredNumericAggregates(
         }
         if (group == null || reductions.Count is < 1 or > 8)
             return null;
-        // Keyed updates and nullable/filtered extrema retain the existing per-row kernel.
-        return new(canReduceInBlocks ? global : null, ExecutionIrCollections.Freeze(reductions));
+        // Nullable counts can share their input validity with other reductions in the same segment.
+        var useBlocks = canReduceInBlocks || reductions.Exists(r => r.Kind == AggregateInlineKind.CountNullable);
+        // Preserve the first failure if multiple ordered accumulators could overflow.
+        if (reductions.Exists(r => r.IsSum) && (!useBlocks || reductions.Count(r => r.IsCheckedSum) > 1))
+            return null;
+        return new(useBlocks ? global : null, ExecutionIrCollections.Freeze(reductions));
+    }
+
+    private static bool CanSum(ExecutionAggregateSet set, NumericColumn input, AggregateInlineKind kind)
+    {
+        if (input.Type.StableId is "primitive:int32" or "primitive:int64")
+            return kind == AggregateInlineKind.Sum;
+        return input.Type.StableId is "primitive:float32" or "primitive:float64"
+            && (set.Accumulator.Kernel.ExecutionPermissions & FunctionExecutionPermissions.ReassociatedPartialMerge)
+                != 0;
     }
 }

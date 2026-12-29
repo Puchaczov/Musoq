@@ -10,6 +10,8 @@ public sealed class VectorizationWorkloadTests
     public static IEnumerable<object[]> Cases => VectorizationScenarios.All.Select(s => new object[] { s.Id });
 
     [TestMethod]
+    [DataRow("V_CpuReductions", "BitOperations.PopCount")]
+    [DataRow("V_CpuReductions", "BitOperations.TrailingZeroCount")]
     [DataRow("V_StoredCounts", "BitOperations.PopCount")]
     [DataRow("V_StoredExtrema", "Vector256.Max")]
     [DataRow("V_StoredGroups", "StoredNumericColumn<int>")]

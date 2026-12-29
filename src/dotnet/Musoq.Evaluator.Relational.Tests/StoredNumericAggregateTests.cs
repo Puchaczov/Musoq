@@ -16,6 +16,40 @@ public sealed class StoredNumericAggregateTests : GenericEntityTestBase
     [TestMethod]
     [DataRow(0)]
     [DataRow(1)]
+    [DataRow(63)]
+    [DataRow(64)]
+    [DataRow(65)]
+    [DataRow(1025)]
+    [DataRow(65537)]
+    public void NullableCountsAndExtremaRetainIndependentFiltersAndEmptyStates(int count)
+    {
+        var input = MakeRows(count);
+        const string sql =
+            Source
+            + """
+                select Count(r.Reading) as Present,
+                       Count(r.Reading) filter (where r.Bucket < 2) as Selected,
+                       Min(r.Reading) filter (where r.Bucket >= 1) as Minimum,
+                       Max(r.Reading) as Maximum,
+                       Min(r.Reading) filter (where r.Bucket = 3) as EmptyMinimum,
+                       Max(r.Score) filter (where r.Bucket <> 3) as Latest
+                from samples r
+                """;
+        using var query = CreateAndRunVirtualMachine(sql, input, input.Reverse().ToArray());
+        using var table = query.RunTable(TestContext.CancellationToken);
+
+        var row = table.Single();
+        Assert.AreEqual(input.LongCount(r => r.Reading.HasValue), row.GetValue<long>(0));
+        Assert.AreEqual(input.LongCount(r => r.Reading.HasValue && r.Bucket < 2), row.GetValue<long>(1));
+        Assert.AreEqual(input.Where(r => r.Bucket >= 1).Min(r => r.Reading), row.GetValue<long?>(2));
+        Assert.AreEqual(input.Max(r => r.Reading), row.GetValue<long?>(3));
+        Assert.IsNull(row.GetValue<long?>(4));
+        Assert.AreEqual(input.Where(r => r.Bucket != 3).Max(r => (long?)r.Score), row.GetValue<long?>(5));
+    }
+
+    [TestMethod]
+    [DataRow(0)]
+    [DataRow(1)]
     [DataRow(2)]
     [DataRow(3)]
     [DataRow(4)]
