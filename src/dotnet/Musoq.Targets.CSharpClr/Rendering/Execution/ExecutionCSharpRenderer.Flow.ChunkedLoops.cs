@@ -59,6 +59,11 @@ public sealed partial class ExecutionCSharpRenderer
             yield return RenderOrderedBinaryRead(forEach, orderedRead, context);
             yield break;
         }
+        if (forEach.OffsetSums is { } sums)
+        {
+            yield return RenderOffsetSums(forEach, sums, context);
+            yield break;
+        }
         var loop = RenderChunkedForEachCore(forEach.Item, forEach.Source, forEach.Body, forEach, context);
         if (forEach.OfferExactCount)
             loop = RenderExactCount(forEach, loop, context);

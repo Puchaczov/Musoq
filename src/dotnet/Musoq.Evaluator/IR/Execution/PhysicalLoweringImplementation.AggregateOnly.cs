@@ -84,6 +84,15 @@ internal sealed partial class PhysicalLoweringImplementation
             ])
         );
         var loop = source.CreateLoop(accumulationBlock);
+        if (
+            source.ParallelSource != null
+            && _compilationOptions.InstrumentationMode
+                is QueryInstrumentationMode.Disabled
+                    or QueryInstrumentationMode.SourceBoundaries
+            && loop is ExecutionForEach each
+            && OffsetSumReduction.Match(each) != null
+        )
+            loop = each with { UseOffsetSums = true };
         var appendRow = CreateAggregateAppendRow(resultTable, resultShape, outputFields, aggregate.FinalizationContext);
 
         if (!appendRow.IsBuilt)

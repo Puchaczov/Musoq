@@ -38,6 +38,11 @@ public sealed record ExecutionForEach(ExecutionVariable Item, ExecutionExpressio
 
     internal bool OfferExactCount { get; init; }
 
+    internal bool UseOffsetSums { get; init; }
+
+    internal OffsetSumReduction? OffsetSums =>
+        UseOffsetSums && PartitionedAggregate == null && Windows == null ? OffsetSumReduction.Match(this) : null;
+
     internal bool UsesCardinality { get; init; }
 
     internal bool RepeatsHashMatches { get; init; }

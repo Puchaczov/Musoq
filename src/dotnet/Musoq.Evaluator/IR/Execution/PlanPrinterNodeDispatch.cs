@@ -160,6 +160,11 @@ public static partial class ExecutionPlanPrinter
                     );
                 if (forEach.OfferExactCount)
                     builder.AppendLine($"{prefix}ExactCount [provider or enumerate]");
+                if (forEach.OffsetSums is { } sums)
+                    builder.AppendLine(
+                        CultureInfo.InvariantCulture,
+                        $"{prefix}IntegralOffsetSums [{FormatExpression(sums.Input)}, {sums.Terms.Count} sums, checked prefixes]"
+                    );
                 if (forEach.PartitionedAggregate is { } partitions)
                     builder.AppendLine(
                         CultureInfo.InvariantCulture,
