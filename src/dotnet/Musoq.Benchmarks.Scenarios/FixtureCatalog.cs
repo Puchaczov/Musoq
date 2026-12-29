@@ -39,6 +39,7 @@ public static class FixtureCatalog
             s =>
                 $"Type {s.DataProfileId}; Id=0..N-1; Reading=Id%64, nullable readings are null every fifth row, bounds 2 and 15; independently shuffled join input."
         ),
+        ["cpu"] = new(CpuWorkloads.Prepare, VectorizationScenarios.Requirements, scenario => scenario.Description),
         ["vectorization"] = new(
             VectorizationScenarios.Prepare,
             VectorizationScenarios.Requirements,

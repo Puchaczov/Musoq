@@ -67,13 +67,112 @@ public sealed class VectorizationWorkloadTests
             BenchmarkLogger.Instance,
             ExecutionSettings.Create(scenario, count)
         );
-        if (scenario.MembershipIds is { } keys)
+        if (scenario is { DataProfileId: "Long", MembershipIds: { } integers })
+            query.TypedParameters.SetCollection("ids", integers.Select(i => (long)i).ToArray());
+        else if (scenario.MembershipIds is { } keys)
             query.TypedParameters.SetCollection("ids", keys);
         ResultAssertions.Execution(Expected(scenario), query, scenario);
     }
 
+    private static ExpectedResult CpuExpected(string profile) =>
+        profile switch
+        {
+            "Token" or "Unicode" => new(
+                [("Word", typeof(string))],
+                Enumerable.Repeat(new object?[] { new string('x', profile == "Token" ? 512 : 255) }, 4).ToArray()
+            ),
+            "Null0" => new(
+                [("Id", typeof(int))],
+                [
+                    [2],
+                    [3],
+                ]
+            ),
+            "Reuse" => new(
+                [("Id", typeof(int))],
+                [
+                    [0],
+                    [3],
+                ]
+            ),
+            "Null1" => new(
+                [("Id", typeof(int))],
+                [
+                    [0],
+                    [2],
+                    [3],
+                ]
+            ),
+            "Mixed" => new(
+                [("Label", typeof(string))],
+                [
+                    ["00000002"],
+                    ["00000003"],
+                ]
+            ),
+            "Arithmetic" => new(
+                [("Score", typeof(int))],
+                [
+                    [3],
+                    [6],
+                    [9],
+                ]
+            ),
+            "Reductions" => new(
+                [("Present", typeof(long)), ("Low", typeof(int?)), ("High", typeof(int?))],
+                [
+                    [4L, 2, 3],
+                ]
+            ),
+            "Sum" => new(
+                [("Total", typeof(int?))],
+                [
+                    [6],
+                ]
+            ),
+            "Groups" => new(
+                [("K", typeof(int)), ("C", typeof(long))],
+                [
+                    [0, 1L],
+                    [1, 1L],
+                    [2, 1L],
+                    [3, 1L],
+                ]
+            ),
+            "Join" => new(
+                [("Id", typeof(int)), ("P", typeof(int))],
+                [
+                    [0, 0],
+                    [1, 1],
+                    [2, 2],
+                    [3, 3],
+                ]
+            ),
+            "Window" => new(
+                [("Position", typeof(long))],
+                [
+                    [1L],
+                    [2L],
+                    [3L],
+                    [4L],
+                ]
+            ),
+            "Long" or "Ascending" or "Reversed" or "Shuffled" or "Peers" or "Null50" or "Null99" or "Null100" => new(
+                [("Id", typeof(int))],
+                [
+                    [0],
+                    [1],
+                    [2],
+                    [3],
+                ]
+            ),
+            _ => throw new ArgumentOutOfRangeException(nameof(profile)),
+        };
+
     private static ExpectedResult Expected(Scenario scenario)
     {
+        if (scenario.FixtureId == "cpu")
+            return CpuExpected(scenario.DataProfileId);
         if (scenario.FixtureId == "numeric-batch")
         {
             var type = scenario.DataProfileId switch

@@ -1,8 +1,23 @@
+using System.Buffers;
+
 namespace Musoq.Schema.Interpreters;
 
 public abstract partial class TextInterpreterBase<TOut>
 {
     private static readonly char[] TextWhitespaceCharacters = [' ', '\t', '\r', '\n'];
+
+    private static readonly SearchValues<char> Whitespace = SearchValues.Create(TextWhitespaceCharacters);
+
+    private static int WhitespaceLength(ReadOnlySpan<char> text)
+    {
+        if (text.IsEmpty || !IsTextWhitespace(text[0]))
+            return 0;
+        if (text.Length == 1 || !IsTextWhitespace(text[1]))
+            return 1;
+
+        var end = text[2..].IndexOfAnyExcept(Whitespace);
+        return end < 0 ? text.Length : end + 2;
+    }
 
     private static bool IsTextWhitespace(char value)
     {
@@ -23,7 +38,6 @@ public abstract partial class TextInterpreterBase<TOut>
         if (CheckTextPositionStatus(text, fieldName) is { } failure)
             return ParseAttempt<string>.Failed(default, failure);
         var start = ParsePosition;
-        var maximum = quantifier == "?" ? 1 : int.MaxValue;
 
         if (quantifier is not ("+" or "*" or "?"))
             return FailText<string>(
@@ -32,8 +46,8 @@ public abstract partial class TextInterpreterBase<TOut>
                 $"Unknown whitespace quantifier '{quantifier}'"
             );
 
-        while (ParsePosition < text.Length && ParsePosition - start < maximum && IsTextWhitespace(text[ParsePosition]))
-            ParsePosition++;
+        var remaining = text[start..];
+        ParsePosition += WhitespaceLength(quantifier == "?" && !remaining.IsEmpty ? remaining[..1] : remaining);
 
         if (quantifier == "+" && ParsePosition == start)
             return FailText<string>(ParseErrorCode.ExpectedWhitespace, fieldName, "Expected whitespace");

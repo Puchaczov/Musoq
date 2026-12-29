@@ -16,6 +16,12 @@ public sealed class StoredNumericAggregateTests : GenericEntityTestBase
     [TestMethod]
     [DataRow(0)]
     [DataRow(1)]
+    [DataRow(2)]
+    [DataRow(3)]
+    [DataRow(4)]
+    [DataRow(7)]
+    [DataRow(8)]
+    [DataRow(9)]
     [DataRow(65)]
     [DataRow(1025)]
     public void GlobalReductionsPreserveEmptyResultsTailsAndBothIntegerExtremes(int count)

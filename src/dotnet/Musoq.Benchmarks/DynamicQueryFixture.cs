@@ -39,7 +39,9 @@ public abstract class DynamicQueryFixture
             BenchmarkLogger.Instance,
             ExecutionSettings.Create(scenario, count)
         );
-        if (scenario.MembershipIds is { } keys)
+        if (scenario is { DataProfileId: "Long", MembershipIds: { } integers })
+            Query.TypedParameters.SetCollection("ids", integers.Select(i => (long)i).ToArray());
+        else if (scenario.MembershipIds is { } keys)
             Query.TypedParameters.SetCollection("ids", keys);
     }
 

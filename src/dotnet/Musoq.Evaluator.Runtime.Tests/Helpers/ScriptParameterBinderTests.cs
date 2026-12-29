@@ -400,6 +400,39 @@ public sealed class ScriptParameterBinderTests
         CollectionAssert.AreEqual(keys, captured.ToArray());
     }
 
+    [TestMethod]
+    [DataRow(0)]
+    [DataRow(1)]
+    [DataRow(17)]
+    [DataRow(128)]
+    [DataRow(513)]
+    public void IntegralMembershipUsesExactCapturedValuesAcrossVectorBoundaries(int length)
+    {
+        CheckCapturedKeys(length, long.MinValue, long.MaxValue);
+        CheckCapturedKeys(length, 0UL, ulong.MaxValue);
+        CheckCapturedKeys(length, 0U, uint.MaxValue);
+        CheckCapturedKeys(length, short.MinValue, short.MaxValue);
+        CheckCapturedKeys(length, ushort.MinValue, ushort.MaxValue);
+        CheckCapturedKeys(length, byte.MinValue, byte.MaxValue);
+        CheckCapturedKeys(length, sbyte.MinValue, sbyte.MaxValue);
+    }
+
+    private static void CheckCapturedKeys<T>(int length, T first, T last)
+        where T : struct
+    {
+        var keys = Enumerable.Repeat(first, length).Append(last).ToArray();
+        var values = new TypedParameterValues();
+        values.SetCollection("keys", keys);
+        var captured = values.Capture().GetRequiredCollection<T>("keys");
+        keys[^1] = first;
+        values.SetCollection<T>("keys", []);
+        Assert.IsTrue(EvaluationHelper.CollectionParameterContains(last, captured));
+        Assert.AreEqual(length != 0, EvaluationHelper.CollectionParameterContains(first, captured));
+        Assert.IsFalse(
+            EvaluationHelper.CollectionParameterContains(last, values.Capture().GetRequiredCollection<T>("keys"))
+        );
+    }
+
     private static ExecutionState Capture(Action<TypedParameterValues> configure)
     {
         var slots = new TypedParameterValues();

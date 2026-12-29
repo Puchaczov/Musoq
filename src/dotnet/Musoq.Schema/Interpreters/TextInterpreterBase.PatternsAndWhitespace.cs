@@ -137,8 +137,7 @@ public abstract partial class TextInterpreterBase<TOut>
         if (CheckTextPositionStatus(text, fieldName) is { } failure)
             return failure;
         var startPos = ParsePosition;
-        while (ParsePosition < text.Length && IsTextWhitespace(text[ParsePosition]))
-            ParsePosition++;
+        ParsePosition += WhitespaceLength(text[startPos..]);
 
         if (required && ParsePosition == startPos)
             return ParseFailure.ForText(

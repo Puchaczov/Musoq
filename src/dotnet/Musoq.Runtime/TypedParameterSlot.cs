@@ -34,7 +34,9 @@ internal sealed class CollectionParameterSlot<T>(IReadOnlyList<T>? values) : Typ
         if (Values is null)
             return this;
         var captured = new T[Values.Count];
-        var directScan = captured.Length >= MinimumDirectScanLength && typeof(T) != typeof(int);
+        var directScan =
+            CapturedCollection<T>.IsIntegral
+            || (captured.Length >= MinimumDirectScanLength && typeof(T) != typeof(int));
         var containsNull = false;
         for (var index = 0; index < captured.Length; index++)
         {
@@ -59,8 +61,22 @@ internal sealed class CollectionParameterSlot<T>(IReadOnlyList<T>? values) : Typ
 
 internal sealed class CapturedCollection<T>(T[] values, bool containsNull) : ReadOnlyCollection<T>(values)
 {
+    // Array.IndexOf uses the runtime's width-specific SIMD search for integral values.
+    // Nullable and custom types retain ordered, three-valued comparison.
+    internal static bool IsIntegral =>
+        typeof(T) == typeof(long)
+        || typeof(T) == typeof(ulong)
+        || typeof(T) == typeof(uint)
+        || typeof(T) == typeof(short)
+        || typeof(T) == typeof(ushort)
+        || typeof(T) == typeof(byte)
+        || typeof(T) == typeof(sbyte);
+
     internal bool? Matches(T value)
     {
+        if (IsIntegral)
+            return Array.IndexOf((T[])Items, value) >= 0;
+
         var comparer = EqualityComparer<T>.Default;
         foreach (var item in (T[])Items)
         {

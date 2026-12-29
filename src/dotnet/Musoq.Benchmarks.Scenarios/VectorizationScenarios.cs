@@ -70,6 +70,7 @@ public static class VectorizationScenarios
             );
         }
         cases.AddRange(NumericBatchWorkloads.Cases());
+        cases.AddRange(CpuWorkloads.Cases());
         return cases;
     }
 

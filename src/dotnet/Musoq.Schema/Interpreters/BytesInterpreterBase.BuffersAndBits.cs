@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace Musoq.Schema.Interpreters;
@@ -137,13 +138,9 @@ public abstract partial class BytesInterpreterBase<TOut>
 
         if (encoding == Encoding.Unicode || encoding == Encoding.BigEndianUnicode)
         {
-            actualLength = maxBytes;
-            for (var i = 0; i <= maxBytes - 2; i += 2)
-                if (bytes[i] == 0 && bytes[i + 1] == 0)
-                {
-                    actualLength = i;
-                    break;
-                }
+            // Zero is endian independent. Keep an unmatched final byte for strict decoding.
+            var terminator = MemoryMarshal.Cast<byte, ushort>(bytes).IndexOf((ushort)0);
+            actualLength = terminator < 0 ? maxBytes : terminator * sizeof(ushort);
         }
         else
         {

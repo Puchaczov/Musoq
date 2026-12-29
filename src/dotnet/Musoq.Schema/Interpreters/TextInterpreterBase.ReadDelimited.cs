@@ -133,32 +133,40 @@ public abstract partial class TextInterpreterBase<TOut>
                 $"Closing delimiter '{close}' not found"
             );
 
-        var result = remaining.Slice(0, endIndex).ToString();
-        if (escape.HasValue)
-            result = DecodeEscapedContent(result, close, escape.Value);
+        var content = remaining[..endIndex];
+        var result = escape.HasValue ? DecodeEscapedContent(content, close, escape.Value) : content.ToString();
 
         ParsePosition += endIndex + close.Length;
 
         return ParseAttempt<string>.Success(ApplyModifiers(result, ltrim || trim, rtrim || trim, lower, upper));
     }
 
-    private static string DecodeEscapedContent(string value, string close, char escapeCharacter)
+    private static string DecodeEscapedContent(ReadOnlySpan<char> value, string close, char escapeCharacter)
     {
-        var result = new StringBuilder(value.Length);
-        for (var position = 0; position < value.Length; position++)
+        StringBuilder? result = null;
+        var start = 0;
+        var position = 0;
+        while (position < value.Length)
         {
-            var escapedLength = EscapedTokenLength(value.AsSpan(position), close, escapeCharacter);
-            if (escapedLength > 0)
+            var offset = value[position..].IndexOf(escapeCharacter);
+            if (offset < 0)
+                break;
+
+            position += offset;
+            var length = EscapedTokenLength(value[position..], close, escapeCharacter);
+            if (length == 0)
             {
-                result.Append(value.AsSpan(position + 1, escapedLength - 1));
-                position += escapedLength - 1;
+                position++;
                 continue;
             }
 
-            result.Append(value[position]);
+            result ??= new StringBuilder(value.Length);
+            result.Append(value[start..position]);
+            start = position + 1;
+            position += length;
         }
 
-        return result.ToString();
+        return result is null ? value.ToString() : result.Append(value[start..]).ToString();
     }
 
     /// <summary>
@@ -199,10 +207,9 @@ public abstract partial class TextInterpreterBase<TOut>
         if (CheckTextPositionStatus(text, fieldName) is { } failure)
             return ParseAttempt<string>.Failed(default, failure);
         var remaining = text[ParsePosition..];
-        var length = 0;
-
-        while (length < remaining.Length && !IsTextWhitespace(remaining[length]))
-            length++;
+        var length = remaining.IndexOfAny(Whitespace);
+        if (length < 0)
+            length = remaining.Length;
 
         var result = remaining.Slice(0, length).ToString();
         ParsePosition += length;

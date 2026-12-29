@@ -7,6 +7,18 @@ namespace Musoq.Schema.Tests;
 public partial class TextInterpreterBaseTests
 {
     [TestMethod]
+    public void ReadBetween_AdjacentEscapesAndUnknownSequencesPreserveLiteralRuns()
+    {
+        var interpreter = new TestTextInterpreter();
+        var run = new string('x', 129);
+        var input = "<<" + run + @"\q\>>\\\>>" + run + ">>tail";
+        var value = interpreter.TestReadBetween(input.AsSpan(), "<<", ">>", escaped: true);
+
+        Assert.AreEqual(run + @"\q>>\>>" + run, value);
+        Assert.AreEqual("tail", interpreter.TestReadRest(input.AsSpan()));
+    }
+
+    [TestMethod]
     [DataRow(@"<a\>b>tail", "<", ">", null, "a>b")]
     [DataRow(@"<a\\>tail", "<", ">", null, @"a\")]
     [DataRow(@"<a\\\>b>tail", "<", ">", null, @"a\>b")]
