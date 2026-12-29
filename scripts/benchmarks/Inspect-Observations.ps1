@@ -16,7 +16,7 @@ foreach($case in $Cases){
         $start.UseShellExecute=$false
         foreach($argument in @($probe,'observations',$id,"$Size",$dest,'180')){$start.ArgumentList.Add($argument)}
         $start.Environment['DOTNET_TieredCompilation']=if($tier -eq 'tiered'){'1'}else{'0'}
-        $start.Environment['DOTNET_JitDisasm']='ComputeShapeRows* Accumulate TryConsumePartitions TryAdd TryCommit ConsumeSerial MergeFrom FindOrAdd'
+        $start.Environment['DOTNET_JitDisasm']='ComputeShapeRows* Accumulate TryConsumePartitions TryAdd TryCommit ConsumeSerial MergeFrom FindOrAdd FindGroup Reserve ReserveBytes TryCharge'
         $start.Environment['DOTNET_JitDisasmAssemblies']="$id Musoq.Runtime Musoq.Benchmarks.Scenarios"
         $start.Environment['DOTNET_JitStdOutFile']=Join-Path $folder "$tier.asm"
         $process=[Diagnostics.Process]::Start($start)

@@ -22,6 +22,74 @@ public sealed class PartitionedAggregateChunkTests
         public override IEnumerable<IReadOnlyList<int>> Chunks => chunks;
     }
 
+    private sealed class BudgetSource(bool exceeds) : RowSource<int>, IPartitionedRowSource<int>
+    {
+        public override IEnumerable<IReadOnlyList<int>> Chunks => throw new InvalidOperationException();
+
+        public bool TryConsumePartitions(
+            IOrderedPartitionConsumer<int> consumer,
+            int maximumParallelism,
+            CancellationToken token
+        )
+        {
+            for (var i = 0; i < 3; i++)
+            {
+                var partial = consumer.CreatePartition();
+                Assert.IsTrue(partial.TryAdd(1));
+                Assert.IsTrue(partial.TryAdd(2));
+                Assert.IsTrue(consumer.TryCommit(partial));
+            }
+
+            var final = consumer.CreatePartition();
+            Assert.IsTrue(final.TryAdd(3));
+            Assert.AreEqual(!exceeds, final.TryAdd(4));
+            var committed = consumer.TryCommit(final);
+            Assert.AreEqual(!exceeds, committed);
+            if (!committed)
+            {
+                consumer.ConsumeSerial(3);
+                consumer.ConsumeSerial(4);
+            }
+            return true;
+        }
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void PartitionBudgetReturnsUnusedAllowanceAndChecksExactRemainingBytes(bool exceeds)
+    {
+        var groups = new List<Group>();
+        const long budget = 64L * 1024 * 1024;
+        const int groupBytes = 1024;
+        var ran = PartitionedAggregate<int, int, Group>.TryRun(
+            new BudgetSource(exceeds),
+            Array.Empty<IReadOnlyList<int>>(),
+            null,
+            CancellationToken.None,
+            "Budget",
+            2,
+            true,
+            false,
+            groupBytes,
+            key => key == 3 ? budget - 2 * groupBytes + (exceeds ? 1 : 0) : 0,
+            groups,
+            static (scoped in int key) => key,
+            static key => new Group(key),
+            static (scoped in int key, Group group, ref DecimalAggregationBounds bounds) =>
+            {
+                group.Count++;
+                return true;
+            },
+            static (destination, partial) => destination.Count += partial.Count
+        );
+        Assert.IsTrue(ran);
+        CollectionAssert.AreEqual(
+            new[] { (1, 3), (2, 3), (3, 1), (4, 1) },
+            groups.Select(group => (group.Key, group.Count)).ToArray()
+        );
+    }
+
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]

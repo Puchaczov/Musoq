@@ -201,6 +201,7 @@ internal sealed partial class PartitionReduction<TRow, TKey, TGroup, TOperations
         internal TGroup? Global;
         internal long Rows;
         internal long Reserved = (buffer?.Slots.Count ?? 0) * owner._groupBytes;
+        private long _credit;
         internal DecimalAggregationBounds Bounds;
         internal bool Valid = true;
         internal bool Retired { get; private set; }
@@ -215,7 +216,7 @@ internal sealed partial class PartitionReduction<TRow, TKey, TGroup, TOperations
             var retained = committed && Reusable ? owner.ReturnBuffer(_local, Ordered, GroupCount, Rows) : 0L;
             if (retained == 0)
                 Ordered.Clear();
-            Interlocked.Add(ref owner._reserved, retained - Reserved);
+            Interlocked.Add(ref owner._reserved, retained - Reserved - _credit);
         }
 
         private bool Reserve(TKey key)
@@ -228,13 +229,34 @@ internal sealed partial class PartitionReduction<TRow, TKey, TGroup, TOperations
 
         private bool ReserveBytes(long bytes)
         {
-            if (Interlocked.Add(ref owner._reserved, bytes) > PartialStateBudget)
+            // Refill a partition in small batches to reduce shared writes. Only bytes
+            // consumed count towards the low-reuse threshold. Retire returns the surplus.
+            if (bytes > _credit)
             {
-                Interlocked.Add(ref owner._reserved, -bytes);
-                return false;
+                if (bytes > PartialStateBudget)
+                    return false;
+                const long quantum = 32 * 1024;
+                var needed = bytes - _credit;
+                var charge = Math.Max(quantum, needed);
+                if (!TryCharge(charge))
+                {
+                    if (charge == needed || !TryCharge(needed))
+                        return false;
+                    charge = needed;
+                }
+                _credit += charge;
             }
+            _credit -= bytes;
             Reserved += bytes;
             return true;
+        }
+
+        private bool TryCharge(long bytes)
+        {
+            if (Interlocked.Add(ref owner._reserved, bytes) <= PartialStateBudget)
+                return true;
+            Interlocked.Add(ref owner._reserved, -bytes);
+            return false;
         }
 
         // An initially distinct run can be just the first cycle of a repeating key set.

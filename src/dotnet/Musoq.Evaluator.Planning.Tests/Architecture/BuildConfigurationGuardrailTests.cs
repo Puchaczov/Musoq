@@ -31,10 +31,22 @@ public sealed class BuildConfigurationGuardrailTests
             .Distinct(StringComparer.Ordinal)
             .Count();
 
+        var observationManifest = Path.Combine(
+            repositoryRoot,
+            "src",
+            "dotnet",
+            "generated-code-samples",
+            "observations",
+            "manifest.sha256"
+        );
+        var observationCount = File.ReadLines(observationManifest).Count();
         var productionFiles = RepositorySourceScan.ProductionSourceFiles(repositoryRoot);
 
         Assert.HasCount(
-            EvaluatorSampleFixtures.Samples.Count + EvaluatorProfiledSampleFixtures.Samples.Count + benchmarkCount,
+            EvaluatorSampleFixtures.Samples.Count
+                + EvaluatorProfiledSampleFixtures.Samples.Count
+                + benchmarkCount
+                + observationCount,
             sampleFiles
         );
         Assert.IsTrue(sampleFiles.All(file => RepositorySourceScan.IsGeneratedCodeSample(repositoryRoot, file)));
