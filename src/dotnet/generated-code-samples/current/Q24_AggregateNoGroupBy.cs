@@ -134,59 +134,7 @@ namespace GeneratedSample_Q24_AggregateNoGroupBy
                 var groupsToFinalize = new List<ResultAggregateGroup>();
                 ResultAggregateGroup group = new ResultAggregateGroup();
                 groupsToFinalize.Add(group);
-                if (!global::Musoq.Runtime.PartitionedAggregate<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity, int, ResultAggregateGroup>.TryRun(ko3ikoRowsSource, ko3ikoRows, __musoqProgressContext, token, "ko3iko:1", 24, false, true, 768L, null, groupsToFinalize, static (in Musoq.Evaluator.Tests.Schema.Basic.BasicEntity ko3iko) => 0, static __key => new ResultAggregateGroup(), static (in Musoq.Evaluator.Tests.Schema.Basic.BasicEntity ko3iko, ResultAggregateGroup group, ref global::Musoq.Runtime.DecimalAggregationBounds __bounds) =>
-                {
-                    decimal population = ko3iko.Population;
-                    {
-                        var __agg0Input = (decimal?)population;
-                        if (__agg0Input.HasValue)
-                        {
-                            var __agg0Current = __agg0Input.GetValueOrDefault();
-                            if (!group.__agg0.HasValue || __agg0Current > group.__agg0.Value)
-                            {
-                                group.__agg0.Value = __agg0Current;
-                            }
-
-                            group.__agg0.HasValue = true;
-                        }
-                    }
-
-                    decimal population1 = ko3iko.Population;
-                    {
-                        var __agg1Input = (decimal?)population1;
-                        if (__agg1Input.HasValue)
-                        {
-                            var __agg1Current = __agg1Input.GetValueOrDefault();
-                            if (!group.__agg1.HasValue || __agg1Current < group.__agg1.Value)
-                            {
-                                group.__agg1.Value = __agg1Current;
-                            }
-
-                            group.__agg1.HasValue = true;
-                        }
-                    }
-
-                    decimal population2 = ko3iko.Population;
-                    if (!__bounds.TryInclude(population2))
-                        return false;
-                    {
-                        var __agg2Input = (decimal?)population2;
-                        if (__agg2Input.HasValue)
-                        {
-                            var __agg2Current = __agg2Input.GetValueOrDefault();
-                            group.__agg2.Value = group.__agg2.HasValue ? checked(group.__agg2.Value + __agg2Current) : __agg2Current;
-                            group.__agg2.HasValue = true;
-                        }
-                    }
-
-                    string name = ko3iko.Name;
-                    if ((string)name != null)
-                    {
-                        group.__agg3.Count = checked(group.__agg3.Count + 1L);
-                    }
-
-                    return true;
-                }, static (__target, __partial) => __target.MergeFrom(__partial)))
+                if (!global::Musoq.Runtime.PartitionedAggregate<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity, int, ResultAggregateGroup>.TryRun(ko3ikoRowsSource, ko3ikoRows, __musoqProgressContext, token, "ko3iko:1", 24, false, true, 768L, null, groupsToFinalize, new PartitionOperations0()))
                 {
                     foreach (var ko3ikoChunk in ko3ikoRows)
                     {
@@ -411,6 +359,67 @@ namespace GeneratedSample_Q24_AggregateNoGroupBy
                     OnPhaseChanged("compiled", QueryPhase.End);
                 }
             }
+        }
+
+        private readonly struct PartitionOperations0 : global::Musoq.Runtime.IPartitionedAggregateOperations<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity, int, ResultAggregateGroup>
+        {
+            public int ReadKey(scoped in Musoq.Evaluator.Tests.Schema.Basic.BasicEntity ko3iko) => 0;
+            public ResultAggregateGroup Create(int __key) => new ResultAggregateGroup();
+            public bool Accumulate(scoped in Musoq.Evaluator.Tests.Schema.Basic.BasicEntity ko3iko, ResultAggregateGroup group, ref global::Musoq.Runtime.DecimalAggregationBounds __bounds)
+            {
+                decimal population = ko3iko.Population;
+                {
+                    var __agg0Input = (decimal?)population;
+                    if (__agg0Input.HasValue)
+                    {
+                        var __agg0Current = __agg0Input.GetValueOrDefault();
+                        if (!group.__agg0.HasValue || __agg0Current > group.__agg0.Value)
+                        {
+                            group.__agg0.Value = __agg0Current;
+                        }
+
+                        group.__agg0.HasValue = true;
+                    }
+                }
+
+                decimal population1 = ko3iko.Population;
+                {
+                    var __agg1Input = (decimal?)population1;
+                    if (__agg1Input.HasValue)
+                    {
+                        var __agg1Current = __agg1Input.GetValueOrDefault();
+                        if (!group.__agg1.HasValue || __agg1Current < group.__agg1.Value)
+                        {
+                            group.__agg1.Value = __agg1Current;
+                        }
+
+                        group.__agg1.HasValue = true;
+                    }
+                }
+
+                decimal population2 = ko3iko.Population;
+                if (!__bounds.TryInclude(population2))
+                    return false;
+                {
+                    var __agg2Input = (decimal?)population2;
+                    if (__agg2Input.HasValue)
+                    {
+                        var __agg2Current = __agg2Input.GetValueOrDefault();
+                        group.__agg2.Value = group.__agg2.HasValue ? checked(group.__agg2.Value + __agg2Current) : __agg2Current;
+                        group.__agg2.HasValue = true;
+                    }
+                }
+
+                string name = ko3iko.Name;
+                if ((string)name != null)
+                {
+                    group.__agg3.Count = checked(group.__agg3.Count + 1L);
+                }
+
+                return true;
+            }
+
+            public void Merge(ResultAggregateGroup __target, ResultAggregateGroup __partial) => __target.MergeFrom(__partial);
         }
 
         private sealed class ResultAggregateGroup

@@ -50,6 +50,7 @@ ExecutionPlan [compiled]
     CreateSingleKeyAggregateContext [groups: int -> ResultAggregateGroup]
     PhaseBoundary [Select]
     PartitionedAggregate [ordered, provider False, maxDegree 24]
+    ReusablePartialGroups
     ChunkedForEach [r in rRows]
       GetOrAddSingleKeyAggregateGroup [group = groups[r.Key] by r.Key; typed: ResultAggregateGroup]
       Let [amount: decimal = r.Amount]
@@ -131,24 +132,7 @@ namespace GeneratedSample_B14_Skewed_BenchmarkStream
                 var groupsToFinalize = new List<ResultAggregateGroup>();
                 var groups = new Dictionary<int, ResultAggregateGroup>();
                 OnPhaseChanged("compiled", QueryPhase.Select);
-                if (!global::Musoq.Runtime.PartitionedAggregate<Musoq.Benchmarks.Scenarios.FixtureRow, int, ResultAggregateGroup>.TryRun(rRowsSource, rRows, __musoqProgressContext, token, "r:1", 24, false, false, 896L, null, groupsToFinalize, static (in Musoq.Benchmarks.Scenarios.FixtureRow r) => r.Key, static __key => new ResultAggregateGroup(__key), static (in Musoq.Benchmarks.Scenarios.FixtureRow r, ResultAggregateGroup group, ref global::Musoq.Runtime.DecimalAggregationBounds __bounds) =>
-                {
-                    decimal amount = r.Amount;
-                    if (!__bounds.TryInclude(amount))
-                        return false;
-                    {
-                        var __agg0Input = (decimal?)amount;
-                        if (__agg0Input.HasValue)
-                        {
-                            var __agg0Current = __agg0Input.GetValueOrDefault();
-                            group.__agg0.Value = group.__agg0.HasValue ? checked(group.__agg0.Value + __agg0Current) : __agg0Current;
-                            group.__agg0.HasValue = true;
-                        }
-                    }
-
-                    group.__agg1.Count = checked(group.__agg1.Count + 1L);
-                    return true;
-                }, static (__target, __partial) => __target.MergeFrom(__partial)))
+                if (!global::Musoq.Runtime.PartitionedAggregate<Musoq.Benchmarks.Scenarios.FixtureRow, int, ResultAggregateGroup>.TryRun(rRowsSource, rRows, __musoqProgressContext, token, "r:1", 24, false, false, 896L, null, groupsToFinalize, new PartitionOperations0()))
                 {
                     foreach (var rChunk in rRows)
                     {
@@ -343,6 +327,38 @@ namespace GeneratedSample_B14_Skewed_BenchmarkStream
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Total),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
             public int __musoqSequence { get; init; }
+        }
+
+        private readonly struct PartitionOperations0 : global::Musoq.Runtime.IPartitionedAggregateOperations<Musoq.Benchmarks.Scenarios.FixtureRow, int, ResultAggregateGroup>, global::Musoq.Runtime.IReusablePartitionGroups<ResultAggregateGroup>
+        {
+            public void ResetPartial(ResultAggregateGroup __state)
+            {
+                Musoq.Plugins.SumAggregateKernel<decimal>.Reset(ref __state.__agg0);
+                Musoq.Plugins.CountAllAggregateKernel.Reset(ref __state.__agg1);
+            }
+
+            public int ReadKey(scoped in Musoq.Benchmarks.Scenarios.FixtureRow r) => r.Key;
+            public ResultAggregateGroup Create(int __key) => new ResultAggregateGroup(__key);
+            public bool Accumulate(scoped in Musoq.Benchmarks.Scenarios.FixtureRow r, ResultAggregateGroup group, ref global::Musoq.Runtime.DecimalAggregationBounds __bounds)
+            {
+                decimal amount = r.Amount;
+                if (!__bounds.TryInclude(amount))
+                    return false;
+                {
+                    var __agg0Input = (decimal?)amount;
+                    if (__agg0Input.HasValue)
+                    {
+                        var __agg0Current = __agg0Input.GetValueOrDefault();
+                        group.__agg0.Value = group.__agg0.HasValue ? checked(group.__agg0.Value + __agg0Current) : __agg0Current;
+                        group.__agg0.HasValue = true;
+                    }
+                }
+
+                group.__agg1.Count = checked(group.__agg1.Count + 1L);
+                return true;
+            }
+
+            public void Merge(ResultAggregateGroup __target, ResultAggregateGroup __partial) => __target.MergeFrom(__partial);
         }
     }
 }

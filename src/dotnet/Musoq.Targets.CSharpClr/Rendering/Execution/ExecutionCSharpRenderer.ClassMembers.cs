@@ -270,6 +270,9 @@ public sealed partial class ExecutionCSharpRenderer
                 .Select(static group => group.First())
                 .Select(loop => CreateParallelFilterProjectFunction(loop, context))
         );
+        foreach (var (loop, name) in session.PartitionOperations)
+            members.Add(RenderPartitionOperations(loop, name, context));
+
         var parallelAggregateLoops = CollectParallelSingleKeyAggregateLoops(plan.Body).ToArray();
         var uniqueParallelAggregateLoops = parallelAggregateLoops
             .GroupBy(loop => CreateParallelSingleKeyAggregateFunctionName(loop, context))

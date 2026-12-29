@@ -9,7 +9,13 @@ using Musoq.Schema.Optimization;
 
 namespace Musoq.Evaluator.IR.Planning;
 
-internal sealed record PartitionedAggregateStrategy(string SourceId, int Degree, bool ProviderOwned, long GroupBytes);
+internal sealed record PartitionedAggregateStrategy(
+    string SourceId,
+    int Degree,
+    bool ProviderOwned,
+    long GroupBytes,
+    bool ReusePartialGroups
+);
 
 internal sealed partial class ParallelStrategyPlanner
 {
@@ -76,7 +82,10 @@ internal sealed partial class ParallelStrategyPlanner
 
         // Include table growth, insertion-order entries, typed keys, group objects and accumulator fields.
         var groupBytes = 512L + 256L * keys.Length + 64L * bindings.Length;
-        Partitions.Add(node, new(scan.SourceContextId, degree, provider, groupBytes));
+        Partitions.Add(
+            node,
+            new(scan.SourceContextId, degree, provider, groupBytes, ReusePartialGroups: keys.Length > 0)
+        );
         return CreateParallelDecision(
             "PartitionedAggregate",
             node.GetType().Name,

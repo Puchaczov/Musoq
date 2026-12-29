@@ -11,6 +11,11 @@ public sealed partial class ExecutionCSharpRenderer
     private void EnsureAggregateGenerationState(ExecutionPlan plan, ExecutionRenderContext context)
     {
         var session = context.Session;
+        session.PartitionOperations.Clear();
+        foreach (var node in FlattenNodes(plan.Body))
+            if (node is ExecutionForEach { PartitionedAggregate: not null } loop)
+                session.PartitionOperations.TryAdd(loop, $"PartitionOperations{session.PartitionOperations.Count}");
+
         session.AggregateGroupTypeNames.Clear();
         session.ParallelFilterProjectFunctionNames.Clear();
         session.ParallelSingleKeyAggregateFunctionNames.Clear();

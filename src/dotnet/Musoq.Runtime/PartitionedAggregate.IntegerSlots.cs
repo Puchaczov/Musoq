@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace Musoq.Runtime;
 
-public sealed partial class PartitionedAggregate<TRow, TKey, TGroup>
+internal sealed partial class PartitionReduction<TRow, TKey, TGroup, TOperations>
 {
     private sealed partial class Partial
     {

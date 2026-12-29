@@ -10,6 +10,8 @@ internal sealed class ExecutionRenderSession
     internal List<ExecutionCSharpRenderer.ConstantInSetField> ConstantInSetFields { get; } = [];
     internal Dictionary<string, string> StaticMetadataFieldNames { get; } = new(StringComparer.Ordinal);
     internal List<ExecutionCSharpRenderer.StaticMetadataField> StaticMetadataFields { get; } = [];
+    internal Dictionary<ExecutionForEach, string> PartitionOperations { get; } =
+        new(ReferenceEqualityComparer.Instance);
     internal Dictionary<string, string> AggregateGroupTypeNames { get; } = new(StringComparer.Ordinal);
     internal Dictionary<ExecutionParallelFilterProjectLoop, string> ParallelFilterProjectFunctionNames { get; } = [];
     internal Dictionary<string, string> ParallelSingleKeyAggregateFunctionNames { get; } = new(StringComparer.Ordinal);

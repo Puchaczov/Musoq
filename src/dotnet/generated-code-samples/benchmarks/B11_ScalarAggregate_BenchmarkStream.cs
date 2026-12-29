@@ -87,6 +87,7 @@ ExecutionPlan [compiled]
     PhaseBoundary [GroupBy:cte0]
     CreateSingleKeyAggregateContext [cte0Groups: int -> Cte0AggregateGroup]
     PartitionedAggregate [ordered, provider False, maxDegree 24]
+    ReusablePartialGroups
     ChunkedForEach [d in cte0_dRows]
       GetOrAddSingleKeyAggregateGroup [cte0Group = cte0Groups[d.Key] by d.Key; typed: Cte0AggregateGroup]
       Let [amount: decimal = d.Amount]
@@ -246,23 +247,7 @@ namespace GeneratedSample_B11_ScalarAggregate_BenchmarkStream
                 var cte0 = new List<Cte0Row0>();
                 var cte0GroupsToFinalize = new List<Cte0AggregateGroup>();
                 var cte0Groups = new Dictionary<int, Cte0AggregateGroup>();
-                if (!global::Musoq.Runtime.PartitionedAggregate<Musoq.Benchmarks.Scenarios.FixtureRow, int, Cte0AggregateGroup>.TryRun(cte0_dRowsSource, cte0_dRows, __musoqProgressContext, token, "d:2", 24, false, false, 832L, null, cte0GroupsToFinalize, static (in Musoq.Benchmarks.Scenarios.FixtureRow d) => d.Key, static __key => new Cte0AggregateGroup(__key), static (in Musoq.Benchmarks.Scenarios.FixtureRow d, Cte0AggregateGroup cte0Group, ref global::Musoq.Runtime.DecimalAggregationBounds __bounds) =>
-                {
-                    decimal amount = d.Amount;
-                    if (!__bounds.TryInclude(amount))
-                        return false;
-                    {
-                        var __agg0Input = (decimal?)amount;
-                        if (__agg0Input.HasValue)
-                        {
-                            var __agg0Current = __agg0Input.GetValueOrDefault();
-                            cte0Group.__agg0.Value = cte0Group.__agg0.HasValue ? checked(cte0Group.__agg0.Value + __agg0Current) : __agg0Current;
-                            cte0Group.__agg0.HasValue = true;
-                        }
-                    }
-
-                    return true;
-                }, static (__target, __partial) => __target.MergeFrom(__partial)))
+                if (!global::Musoq.Runtime.PartitionedAggregate<Musoq.Benchmarks.Scenarios.FixtureRow, int, Cte0AggregateGroup>.TryRun(cte0_dRowsSource, cte0_dRows, __musoqProgressContext, token, "d:2", 24, false, false, 832L, null, cte0GroupsToFinalize, new PartitionOperations0()))
                 {
                     foreach (var dChunk in cte0_dRows)
                     {
@@ -595,6 +580,36 @@ namespace GeneratedSample_B11_ScalarAggregate_BenchmarkStream
         {
             public List<Cte0Row0> Slot0;
             public List<Statement0Row0> Slot1;
+        }
+
+        private readonly struct PartitionOperations0 : global::Musoq.Runtime.IPartitionedAggregateOperations<Musoq.Benchmarks.Scenarios.FixtureRow, int, Cte0AggregateGroup>, global::Musoq.Runtime.IReusablePartitionGroups<Cte0AggregateGroup>
+        {
+            public void ResetPartial(Cte0AggregateGroup __state)
+            {
+                Musoq.Plugins.SumAggregateKernel<decimal>.Reset(ref __state.__agg0);
+            }
+
+            public int ReadKey(scoped in Musoq.Benchmarks.Scenarios.FixtureRow d) => d.Key;
+            public Cte0AggregateGroup Create(int __key) => new Cte0AggregateGroup(__key);
+            public bool Accumulate(scoped in Musoq.Benchmarks.Scenarios.FixtureRow d, Cte0AggregateGroup cte0Group, ref global::Musoq.Runtime.DecimalAggregationBounds __bounds)
+            {
+                decimal amount = d.Amount;
+                if (!__bounds.TryInclude(amount))
+                    return false;
+                {
+                    var __agg0Input = (decimal?)amount;
+                    if (__agg0Input.HasValue)
+                    {
+                        var __agg0Current = __agg0Input.GetValueOrDefault();
+                        cte0Group.__agg0.Value = cte0Group.__agg0.HasValue ? checked(cte0Group.__agg0.Value + __agg0Current) : __agg0Current;
+                        cte0Group.__agg0.HasValue = true;
+                    }
+                }
+
+                return true;
+            }
+
+            public void Merge(Cte0AggregateGroup __target, Cte0AggregateGroup __partial) => __target.MergeFrom(__partial);
         }
     }
 }

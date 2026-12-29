@@ -4,7 +4,7 @@ using System.Threading;
 
 namespace Musoq.Runtime;
 
-public sealed partial class PartitionedAggregate<TRow, TKey, TGroup>
+internal sealed partial class PartitionReduction<TRow, TKey, TGroup, TOperations>
 {
     // Providers join their workers before returning, including when a partition was
     // rejected or a worker failed. Only outstanding rentals need scan-wide tracking.

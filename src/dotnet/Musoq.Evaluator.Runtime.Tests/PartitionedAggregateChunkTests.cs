@@ -72,4 +72,68 @@ public sealed class PartitionedAggregateChunkTests
             .ToArray();
         CollectionAssert.AreEqual(expected, groups.Select(g => (g.Key, g.Count)).ToArray());
     }
+
+    private readonly struct ResettableOperations(List<Group> released)
+        : IPartitionedAggregateOperations<int, int, Group>,
+            IReusablePartitionGroups<Group>
+    {
+        public int ReadKey(scoped in int row) => row;
+
+        public Group Create(int key) => new(key);
+
+        public bool Accumulate(scoped in int row, Group group, ref DecimalAggregationBounds bounds)
+        {
+            group.Count++;
+            return true;
+        }
+
+        public void Merge(Group target, Group partial) => target.Count += partial.Count;
+
+        public void ResetPartial(Group group)
+        {
+            released.Add(group);
+            group.Count = 0;
+        }
+    }
+
+    [TestMethod]
+    public void RecycledSlotsAreChargedOnceAndNeverAliasPublishedGroups()
+    {
+        IReadOnlyList<int>[] chunks =
+        [
+            [1, 1],
+            [1, 2, 1, 2],
+            [3, 3],
+            [4, 1, 4, 1],
+        ];
+        var source = new Source(chunks.Select(static chunk => chunk));
+        var groups = new List<Group>();
+        var released = new List<Group>();
+
+        var ran = PartitionedAggregate<int, int, Group>.TryRun(
+            source,
+            source.Chunks,
+            null,
+            CancellationToken.None,
+            "Keys",
+            2,
+            false,
+            false,
+            16L * 1024 * 1024,
+            null,
+            groups,
+            new ResettableOperations(released)
+        );
+
+        Assert.IsTrue(ran);
+        CollectionAssert.AreEqual(
+            new[] { (1, 6), (2, 2), (3, 2), (4, 2) },
+            groups.Select(group => (group.Key, group.Count)).ToArray()
+        );
+        Assert.HasCount(5, released);
+        Assert.AreSame(released[0], released[2]);
+        Assert.AreSame(released[0], released[3]);
+        Assert.AreSame(released[1], released[4]);
+        Assert.IsFalse(groups.Any(released.Contains));
+    }
 }

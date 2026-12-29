@@ -50,6 +50,7 @@ ExecutionPlan [compiled]
     CreateValueTupleAggregateContext [groups: (string, string) -> ResultAggregateGroup]
     PhaseBoundary [Select]
     PartitionedAggregate [ordered, provider False, maxDegree 24]
+    ReusablePartialGroups
     ChunkedForEach [ko3iko in ko3ikoRows]
       GetOrAddValueTupleAggregateGroup [group = groups[(ko3iko.City, ko3iko.Country)] by City, Country; typed: ResultAggregateGroup]
       Let [population: decimal = ko3iko.Population]
@@ -138,29 +139,7 @@ namespace GeneratedSample_Q07_GroupByHavingOrderBy
                 var groupsToFinalize = new List<ResultAggregateGroup>();
                 var groups = new Dictionary<(string, string), ResultAggregateGroup>();
                 OnPhaseChanged("compiled", QueryPhase.Select);
-                if (!global::Musoq.Runtime.PartitionedAggregate<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity, (string, string), ResultAggregateGroup>.TryRun(ko3ikoRowsSource, ko3ikoRows, __musoqProgressContext, token, "ko3iko:1", 24, false, false, 1152L, static __key => 2L * (__key.Item1?.Length ?? 0) + 2L * (__key.Item2?.Length ?? 0), groupsToFinalize, static (in Musoq.Evaluator.Tests.Schema.Basic.BasicEntity ko3iko) => (ko3iko.City, ko3iko.Country), static __key => new ResultAggregateGroup(__key.Item1, __key.Item2), static (in Musoq.Evaluator.Tests.Schema.Basic.BasicEntity ko3iko, ResultAggregateGroup group, ref global::Musoq.Runtime.DecimalAggregationBounds __bounds) =>
-                {
-                    decimal population = ko3iko.Population;
-                    if (!__bounds.TryInclude(population))
-                        return false;
-                    {
-                        var __agg0Input = (decimal?)population;
-                        if (__agg0Input.HasValue)
-                        {
-                            var __agg0Current = __agg0Input.GetValueOrDefault();
-                            group.__agg0.Value = group.__agg0.HasValue ? checked(group.__agg0.Value + __agg0Current) : __agg0Current;
-                            group.__agg0.HasValue = true;
-                        }
-                    }
-
-                    string city = ko3iko.City;
-                    if ((string)city != null)
-                    {
-                        group.__agg1.Count = checked(group.__agg1.Count + 1L);
-                    }
-
-                    return true;
-                }, static (__target, __partial) => __target.MergeFrom(__partial)))
+                if (!global::Musoq.Runtime.PartitionedAggregate<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity, (string, string), ResultAggregateGroup>.TryRun(ko3ikoRowsSource, ko3ikoRows, __musoqProgressContext, token, "ko3iko:1", 24, false, false, 1152L, static __key => 2L * (__key.Item1?.Length ?? 0) + 2L * (__key.Item2?.Length ?? 0), groupsToFinalize, new PartitionOperations0()))
                 {
                     foreach (var ko3ikoChunk in ko3ikoRows)
                     {
@@ -320,6 +299,43 @@ namespace GeneratedSample_Q07_GroupByHavingOrderBy
                     OnPhaseChanged("compiled", QueryPhase.End);
                 }
             }
+        }
+
+        private readonly struct PartitionOperations0 : global::Musoq.Runtime.IPartitionedAggregateOperations<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity, (string, string), ResultAggregateGroup>, global::Musoq.Runtime.IReusablePartitionGroups<ResultAggregateGroup>
+        {
+            public void ResetPartial(ResultAggregateGroup __state)
+            {
+                Musoq.Plugins.SumAggregateKernel<decimal>.Reset(ref __state.__agg0);
+                Musoq.Plugins.CountReferenceAggregateKernel<string>.Reset(ref __state.__agg1);
+            }
+
+            public (string, string) ReadKey(scoped in Musoq.Evaluator.Tests.Schema.Basic.BasicEntity ko3iko) => (ko3iko.City, ko3iko.Country);
+            public ResultAggregateGroup Create((string, string) __key) => new ResultAggregateGroup(__key.Item1, __key.Item2);
+            public bool Accumulate(scoped in Musoq.Evaluator.Tests.Schema.Basic.BasicEntity ko3iko, ResultAggregateGroup group, ref global::Musoq.Runtime.DecimalAggregationBounds __bounds)
+            {
+                decimal population = ko3iko.Population;
+                if (!__bounds.TryInclude(population))
+                    return false;
+                {
+                    var __agg0Input = (decimal?)population;
+                    if (__agg0Input.HasValue)
+                    {
+                        var __agg0Current = __agg0Input.GetValueOrDefault();
+                        group.__agg0.Value = group.__agg0.HasValue ? checked(group.__agg0.Value + __agg0Current) : __agg0Current;
+                        group.__agg0.HasValue = true;
+                    }
+                }
+
+                string city = ko3iko.City;
+                if ((string)city != null)
+                {
+                    group.__agg1.Count = checked(group.__agg1.Count + 1L);
+                }
+
+                return true;
+            }
+
+            public void Merge(ResultAggregateGroup __target, ResultAggregateGroup __partial) => __target.MergeFrom(__partial);
         }
 
         private sealed class ResultAggregateGroup

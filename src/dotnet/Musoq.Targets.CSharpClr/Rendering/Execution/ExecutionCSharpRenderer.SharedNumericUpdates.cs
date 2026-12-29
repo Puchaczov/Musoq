@@ -13,8 +13,56 @@ public sealed partial class ExecutionCSharpRenderer
             first,
             CreateAggregateAccumulatorAccess(first.Group, first.Accumulator),
             CastIfNeeded(RenderExpression(shared.Input, context), first.Accumulator.Kernel.ResultType),
-            (current, _) => SharedNumericBody(shared, current)
+            (current, state) =>
+                shared.ShareExtremaInitialization
+                    ? SharedExtremaBody(shared, current, state)
+                    : SharedNumericBody(shared, current)
         );
+    }
+
+    private static List<StatementSyntax> SharedExtremaBody(
+        SharedNumericUpdates shared,
+        IdentifierNameSyntax current,
+        ExpressionSyntax initializationState
+    )
+    {
+        var statements = new List<StatementSyntax>();
+        var initial = new List<StatementSyntax>();
+        var next = new List<StatementSyntax>();
+        foreach (var set in shared.Sets)
+        {
+            var state = CreateAggregateAccumulatorAccess(set.Group, set.Accumulator);
+            var kind = AggregateInlinePolicy.Resolve(set.Accumulator.Kernel);
+            if (kind == AggregateInlineKind.CountNullable)
+            {
+                statements.Add(CreateCountIncrementStatement(state));
+                continue;
+            }
+
+            var value = CreateStateFieldAccess(state, "Value");
+            var assign = SyntaxFactory.ExpressionStatement(
+                SyntaxFactory.AssignmentExpression(SyntaxKind.SimpleAssignmentExpression, value, current)
+            );
+            initial.Add(assign);
+            initial.Add(CreateHasValueAssignment(state));
+            var comparison =
+                kind == AggregateInlineKind.Min ? SyntaxKind.LessThanExpression : SyntaxKind.GreaterThanExpression;
+            next.Add(
+                SyntaxFactory.IfStatement(
+                    SyntaxFactory.BinaryExpression(comparison, current, value),
+                    StatementEmitter.CreateBlock(assign)
+                )
+            );
+        }
+
+        statements.Add(
+            SyntaxFactory.IfStatement(
+                CreateStateFieldAccess(initializationState, "HasValue"),
+                SyntaxFactory.Block(next),
+                SyntaxFactory.ElseClause(SyntaxFactory.Block(initial))
+            )
+        );
+        return statements;
     }
 
     private static List<StatementSyntax> SharedNumericBody(SharedNumericUpdates shared, IdentifierNameSyntax current)

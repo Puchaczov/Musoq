@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 
 namespace Musoq.Runtime;
 
-public sealed partial class PartitionedAggregate<TRow, TKey, TGroup>
+internal sealed partial class PartitionReduction<TRow, TKey, TGroup, TOperations>
 {
     // A direct string dictionary can use the runtime's optimized ordinal comparer.
     // The null group still participates in first-seen ordering through the caller.

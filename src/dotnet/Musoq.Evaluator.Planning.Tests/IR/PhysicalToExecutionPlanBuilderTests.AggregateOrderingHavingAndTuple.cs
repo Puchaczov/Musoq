@@ -258,6 +258,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "    BeginResult [result: ResultRow0 from ResultRow0]",
             "    CreateValueTupleAggregateContext [groups: (string, int) -> ResultAggregateGroup]",
             "    PartitionedAggregate [ordered, provider False, maxDegree 2]",
+            "    ReusablePartialGroups",
             "    ChunkedForEach [p in pRows]",
             "      GetOrAddValueTupleAggregateGroup [group = groups[(p.Name, p.Age)] by p.Name, p.Age; typed: ResultAggregateGroup]",
             "      TypedAggregateSet [Set(group.__agg0, 1)]",

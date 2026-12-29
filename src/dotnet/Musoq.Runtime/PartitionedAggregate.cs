@@ -6,13 +6,10 @@ using Musoq.Schema.DataSources;
 
 namespace Musoq.Runtime;
 
-/// <summary>Typed reduction used by compiled queries. Partial state never escapes the current execution.</summary>
-public sealed partial class PartitionedAggregate<TRow, TKey, TGroup> : IOrderedPartitionConsumer<TRow>
+internal sealed partial class PartitionReduction<TRow, TKey, TGroup, TOperations> : IOrderedPartitionConsumer<TRow>
     where TGroup : class
+    where TOperations : struct, IPartitionedAggregateOperations<TRow, TKey, TGroup>
 {
-    public delegate TKey ReadKey(scoped in TRow row);
-    public delegate bool Accumulate(scoped in TRow row, TGroup group, ref DecimalAggregationBounds bounds);
-
     private const long PartialStateBudget = 64L * 1024 * 1024;
     private const int MinimumGroupSample = 2048;
     private readonly long _groupBytes;
@@ -23,10 +20,7 @@ public sealed partial class PartitionedAggregate<TRow, TKey, TGroup> : IOrderedP
     private DecimalAggregationBounds _bounds;
     private DecimalAggregationBounds _serialBounds = DecimalAggregationBounds.Serial;
 
-    private readonly ReadKey _readKey;
-    private readonly Func<TKey, TGroup> _create;
-    private readonly Accumulate _add;
-    private readonly Action<TGroup, TGroup> _merge;
+    private readonly TOperations _operations;
     private readonly List<TGroup> _output;
     private readonly GroupIndex _groups = new();
     private int _lastGroupCount;
@@ -35,16 +29,13 @@ public sealed partial class PartitionedAggregate<TRow, TKey, TGroup> : IOrderedP
     private bool _serial;
     private PartitionScanProfile? _profile;
 
-    private PartitionedAggregate(
+    private PartitionReduction(
         List<TGroup> output,
         bool global,
         long groupBytes,
         int degree,
         Func<TKey, long>? variableBytes,
-        ReadKey readKey,
-        Func<TKey, TGroup> create,
-        Accumulate add,
-        Action<TGroup, TGroup> merge,
+        TOperations operations,
         QueryProgressReporter.QueryProgressSourceReporter? progress
     )
     {
@@ -55,14 +46,16 @@ public sealed partial class PartitionedAggregate<TRow, TKey, TGroup> : IOrderedP
         var share = PartialStateBudget / Math.Clamp(degree, 1, 64);
         _observationBudget = share / (2 * MinimumGroupSample) >= groupBytes ? share : 0;
         _variableBytes = variableBytes;
-        _readKey = readKey;
-        _create = create;
-        _add = add;
-        _merge = merge;
+        _operations = operations;
+        if (!global && groupBytes > 0 && operations is IReusablePartitionGroups<TGroup> reset)
+        {
+            _resetPartial = reset;
+            _buffers = new();
+        }
         _progress = progress;
     }
 
-    public static bool TryRun(
+    internal static bool TryRun(
         RowSource<TRow> source,
         IEnumerable<IReadOnlyList<TRow>> chunks,
         QueryRunContext? context,
@@ -74,10 +67,7 @@ public sealed partial class PartitionedAggregate<TRow, TKey, TGroup> : IOrderedP
         long groupBytes,
         Func<TKey, long>? variableBytes,
         List<TGroup> output,
-        ReadKey readKey,
-        Func<TKey, TGroup> create,
-        Accumulate add,
-        Action<TGroup, TGroup> merge
+        TOperations operations
     )
     {
         var provider = source as IPartitionedRowSource<TRow>;
@@ -89,16 +79,13 @@ public sealed partial class PartitionedAggregate<TRow, TKey, TGroup> : IOrderedP
 
         token.ThrowIfCancellationRequested();
         var progress = providerOwned ? context?.CreateProgressSource(sourceId) : null;
-        var consumer = new PartitionedAggregate<TRow, TKey, TGroup>(
+        var consumer = new PartitionReduction<TRow, TKey, TGroup, TOperations>(
             output,
             global,
             groupBytes,
             degree,
             variableBytes,
-            readKey,
-            create,
-            add,
-            merge,
+            operations,
             progress
         );
         if (!providerOwned)
@@ -114,7 +101,7 @@ public sealed partial class PartitionedAggregate<TRow, TKey, TGroup> : IOrderedP
             consumer._profile = new PartitionScanProfile(profiled.Recorder);
         try
         {
-            if (!provider!.TryConsumePartitions(consumer, degree, token))
+            if (!provider!.TryConsumePartitions(new PartitionedAggregate<TRow, TKey, TGroup>(consumer), degree, token))
                 return false;
             consumer._profile?.Finish();
             return true;
@@ -131,7 +118,7 @@ public sealed partial class PartitionedAggregate<TRow, TKey, TGroup> : IOrderedP
         }
     }
 
-    public IRowPartition<TRow> CreatePartition() => new Partial(this);
+    public IRowPartition<TRow> CreatePartition() => CreatePartial();
 
     public bool TryCommit(IRowPartition<TRow> partition)
     {
@@ -148,77 +135,96 @@ public sealed partial class PartitionedAggregate<TRow, TKey, TGroup> : IOrderedP
         if (_global)
         {
             if (local.Global is { } group)
-                _merge(_output[0], group);
+                _operations.Merge(_output[0], group);
         }
         else
         {
-            Volatile.Write(ref _lastGroupCount, local.Ordered.Count);
-            foreach (var pair in local.Ordered)
-                CommitGroup(pair.Key, pair.Value);
+            Volatile.Write(ref _lastGroupCount, local.GroupCount);
+            for (var index = 0; index < local.GroupCount; index++)
+            {
+                var pair = local.Ordered[index];
+                CommitGroup(pair.Key, pair.Value, local.Reusable);
+            }
         }
         _committed += local.Rows;
-        Interlocked.Add(ref _reserved, -local.Reserved);
-        local.Retire();
+        local.Retire(committed: true);
         _profile?.Add(local.Rows);
         _progress?.Add(local.Rows);
         return true;
     }
 
-    private void CommitGroup(TKey key, TGroup partial)
+    private void CommitGroup(TKey key, TGroup partial, bool reusable)
     {
         ref var existing = ref _groups.FindOrAdd(key);
         if (existing is null)
         {
-            existing = partial;
-            _output.Add(partial);
+            existing = reusable ? _operations.Create(key) : partial;
+            _output.Add(existing);
+            if (!reusable)
+                return;
         }
-        else
-            _merge(existing, partial);
+        _operations.Merge(existing, partial);
     }
 
     public void ConsumeSerial(scoped in TRow row)
     {
         if (_global)
-            _add(in row, _output[0], ref _serialBounds);
+            _operations.Accumulate(in row, _output[0], ref _serialBounds);
         else
         {
-            var key = _readKey(in row);
+            var key = _operations.ReadKey(in row);
             ref var group = ref _groups.FindOrAdd(key);
             if (group is null)
             {
-                group = _create(key);
+                group = _operations.Create(key);
                 _output.Add(group);
             }
-            _add(in row, group, ref _serialBounds);
+            _operations.Accumulate(in row, group, ref _serialBounds);
         }
         _profile?.Add(1);
         _progress?.Add(1);
     }
 
-    private sealed partial class Partial(PartitionedAggregate<TRow, TKey, TGroup> owner) : IStringKeyPartition<TRow>
+    private sealed partial class Partial(
+        PartitionReduction<TRow, TKey, TGroup, TOperations> owner,
+        int capacityHint,
+        bool reusable,
+        GroupBuffer? buffer
+    ) : IStringKeyPartition<TRow>
     {
-        private readonly GroupIndex _local = new();
-        private readonly int _capacityHint = Math.Min(Volatile.Read(ref owner._lastGroupCount), 2048);
-        internal readonly List<KeyValuePair<TKey, TGroup>> Ordered = [];
-        internal PartitionedAggregate<TRow, TKey, TGroup> Owner => owner;
+        private readonly GroupIndex _local = buffer?.Index ?? new();
+        private readonly int _capacityHint = capacityHint;
+        internal readonly bool Reusable = reusable;
+        internal readonly List<KeyValuePair<TKey, TGroup>> Ordered = buffer?.Slots ?? [];
+        internal int GroupCount;
+        internal PartitionReduction<TRow, TKey, TGroup, TOperations> Owner => owner;
         internal TGroup? Global;
         internal long Rows;
-        internal long Reserved;
+        internal long Reserved = (buffer?.Slots.Count ?? 0) * owner._groupBytes;
         internal DecimalAggregationBounds Bounds;
         internal bool Valid = true;
         internal bool Retired { get; private set; }
 
-        internal void Retire()
+        internal void Retire(bool committed = false)
         {
             Retired = true;
-            Ordered.Clear();
-            _local.Clear();
             ReleaseStringSlots();
             _integerGroups = null;
             Global = null;
+            _local.Clear();
+            var retained = committed && Reusable ? owner.ReturnBuffer(_local, Ordered, GroupCount, Rows) : 0L;
+            if (retained == 0)
+                Ordered.Clear();
+            Interlocked.Add(ref owner._reserved, retained - Reserved);
         }
 
-        private bool Reserve(TKey key) => ReserveBytes(owner._groupBytes + (owner._variableBytes?.Invoke(key) ?? 0L));
+        private bool Reserve(TKey key)
+        {
+            // A leased slot is still charged for its fixed storage. New keys are always charged.
+            var bytes =
+                (GroupCount < Ordered.Count ? 0L : owner._groupBytes) + (owner._variableBytes?.Invoke(key) ?? 0L);
+            return bytes == 0 || ReserveBytes(bytes);
+        }
 
         private bool ReserveBytes(long bytes)
         {
@@ -237,8 +243,8 @@ public sealed partial class PartitionedAggregate<TRow, TKey, TGroup> : IOrderedP
         private bool HasLowReuse()
         {
             const int observationRows = 16384;
-            return Ordered.Count >= MinimumGroupSample
-                && Ordered.Count * 2L > Rows
+            return GroupCount >= MinimumGroupSample
+                && GroupCount * 2L > Rows
                 && (Rows >= observationRows || Reserved >= owner._observationBudget);
         }
 
@@ -250,12 +256,22 @@ public sealed partial class PartitionedAggregate<TRow, TKey, TGroup> : IOrderedP
             if (HasLowReuse() || !Reserve(key))
                 return null;
 
-            var group = owner._create(key);
+            TGroup group;
+            if (GroupCount < Ordered.Count)
+            {
+                group = Ordered[GroupCount].Value;
+                Ordered[GroupCount] = new(key, group);
+            }
+            else
+            {
+                group = owner._operations.Create(Reusable ? default! : key);
+                Ordered.Add(new(key, group));
+            }
+            GroupCount++;
             slot = group;
-            Ordered.Add(new(key, group));
             // Use the last committed partition only after this one demonstrates demand.
             // Keep the remaining growth within the per-group table and order-entry allowance.
-            if (_capacityHint >= 16 && Ordered.Count == _capacityHint / 8)
+            if (_capacityHint >= 16 && GroupCount == _capacityHint / 8)
             {
                 if (_integerGroups is null)
                     _local.EnsureCapacity(_capacityHint);
@@ -276,19 +292,19 @@ public sealed partial class PartitionedAggregate<TRow, TKey, TGroup> : IOrderedP
                 {
                     if (!Reserve(default!))
                         return Valid = false;
-                    Global = owner._create(default!);
+                    Global = owner._operations.Create(default!);
                 }
-                if (!owner._add(in row, Global, ref Bounds))
+                if (!owner._operations.Accumulate(in row, Global, ref Bounds))
                     return Valid = false;
             }
             else
             {
-                var key = owner._readKey(in row);
+                var key = owner._operations.ReadKey(in row);
                 var group =
                     AcceptsStringKeyHints && stringKeyHint >= 0 && key is string text
                         ? FindByHint(key, text, stringKeyHint)
                         : FindGroup(key);
-                if (group is null || !owner._add(in row, group, ref Bounds))
+                if (group is null || !owner._operations.Accumulate(in row, group, ref Bounds))
                     return Valid = false;
             }
             Rows++;

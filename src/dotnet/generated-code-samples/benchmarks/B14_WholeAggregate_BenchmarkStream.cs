@@ -124,26 +124,7 @@ namespace GeneratedSample_B14_WholeAggregate_BenchmarkStream
                 var groupsToFinalize = new List<ResultAggregateGroup>();
                 ResultAggregateGroup group = new ResultAggregateGroup();
                 groupsToFinalize.Add(group);
-                if (!global::Musoq.Runtime.PartitionedAggregate<Musoq.Benchmarks.Scenarios.FixtureRow, int, ResultAggregateGroup>.TryRun(rRowsSource, rRows, __musoqProgressContext, token, "r:1", 24, false, true, 704L, null, groupsToFinalize, static (in Musoq.Benchmarks.Scenarios.FixtureRow r) => 0, static __key => new ResultAggregateGroup(), static (in Musoq.Benchmarks.Scenarios.FixtureRow r, ResultAggregateGroup group, ref global::Musoq.Runtime.DecimalAggregationBounds __bounds) =>
-                {
-                    {
-                        var __agg0Input = (decimal?)r.Amount;
-                        if (__agg0Input.HasValue)
-                        {
-                            var __agg0Current = __agg0Input.GetValueOrDefault();
-                            if (!__bounds.TryInclude(__agg0Current))
-                                return false;
-                            group.__agg0.Sum = group.__agg0.HasValue ? checked(group.__agg0.Sum + __agg0Current) : __agg0Current;
-                            group.__agg0.Count = checked(group.__agg0.Count + 1L);
-                            group.__agg0.HasValue = true;
-                            group.__agg1.Value = group.__agg0.Sum;
-                            group.__agg1.HasValue = true;
-                        }
-                    }
-
-                    group.__agg2.Count = checked(group.__agg2.Count + 1L);
-                    return true;
-                }, static (__target, __partial) => __target.MergeFrom(__partial)))
+                if (!global::Musoq.Runtime.PartitionedAggregate<Musoq.Benchmarks.Scenarios.FixtureRow, int, ResultAggregateGroup>.TryRun(rRowsSource, rRows, __musoqProgressContext, token, "r:1", 24, false, true, 704L, null, groupsToFinalize, new PartitionOperations0()))
                 {
                     foreach (var rChunk in rRows)
                     {
@@ -357,6 +338,34 @@ namespace GeneratedSample_B14_WholeAggregate_BenchmarkStream
                 1 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Total),
                 2 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, decimal?>(this.Average),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
+        }
+
+        private readonly struct PartitionOperations0 : global::Musoq.Runtime.IPartitionedAggregateOperations<Musoq.Benchmarks.Scenarios.FixtureRow, int, ResultAggregateGroup>
+        {
+            public int ReadKey(scoped in Musoq.Benchmarks.Scenarios.FixtureRow r) => 0;
+            public ResultAggregateGroup Create(int __key) => new ResultAggregateGroup();
+            public bool Accumulate(scoped in Musoq.Benchmarks.Scenarios.FixtureRow r, ResultAggregateGroup group, ref global::Musoq.Runtime.DecimalAggregationBounds __bounds)
+            {
+                {
+                    var __agg0Input = (decimal?)r.Amount;
+                    if (__agg0Input.HasValue)
+                    {
+                        var __agg0Current = __agg0Input.GetValueOrDefault();
+                        if (!__bounds.TryInclude(__agg0Current))
+                            return false;
+                        group.__agg0.Sum = group.__agg0.HasValue ? checked(group.__agg0.Sum + __agg0Current) : __agg0Current;
+                        group.__agg0.Count = checked(group.__agg0.Count + 1L);
+                        group.__agg0.HasValue = true;
+                        group.__agg1.Value = group.__agg0.Sum;
+                        group.__agg1.HasValue = true;
+                    }
+                }
+
+                group.__agg2.Count = checked(group.__agg2.Count + 1L);
+                return true;
+            }
+
+            public void Merge(ResultAggregateGroup __target, ResultAggregateGroup __partial) => __target.MergeFrom(__partial);
         }
     }
 }

@@ -194,6 +194,7 @@ ExecutionPlan [compiled]
     PhaseBoundary [GroupBy:right]
     CreateSingleKeyAggregateContext [rightGroups: string -> RightAggregateGroup]
     PartitionedAggregate [ordered, provider False, maxDegree 24]
+    ReusablePartialGroups
     ChunkedForEach [nnr1je in right_nnr1jeRows]
       GetOrAddSingleKeyAggregateGroup [rightGroup = rightGroups[nnr1je.Name] by Name; typed: RightAggregateGroup]
       Let [population: decimal = nnr1je.Population]
@@ -358,23 +359,7 @@ namespace GeneratedSample_Q323_SpecTableCoupleComposition
                 var rightGroupsToFinalize = new List<AggregateGroup0>();
                 var rightGroups = new Dictionary<string, AggregateGroup0>();
                 AggregateGroup0 rightNullGroup = null;
-                if (!global::Musoq.Runtime.PartitionedAggregate<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity, string, AggregateGroup0>.TryRun(right_nnr1jeRowsSource, right_nnr1jeRows, __musoqProgressContext, token, "nnr1je:4", 24, false, false, 832L, static __key => 2L * (__key?.Length ?? 0), rightGroupsToFinalize, static (in Musoq.Evaluator.Tests.Schema.Basic.BasicEntity nnr1je) => nnr1je.Name, static __key => new AggregateGroup0(__key), static (in Musoq.Evaluator.Tests.Schema.Basic.BasicEntity nnr1je, AggregateGroup0 rightGroup, ref global::Musoq.Runtime.DecimalAggregationBounds __bounds) =>
-                {
-                    decimal population = nnr1je.Population;
-                    if (!__bounds.TryInclude(population))
-                        return false;
-                    {
-                        var __agg0Input = (decimal?)population;
-                        if (__agg0Input.HasValue)
-                        {
-                            var __agg0Current = __agg0Input.GetValueOrDefault();
-                            rightGroup.__agg0.Value = rightGroup.__agg0.HasValue ? checked(rightGroup.__agg0.Value + __agg0Current) : __agg0Current;
-                            rightGroup.__agg0.HasValue = true;
-                        }
-                    }
-
-                    return true;
-                }, static (__target, __partial) => __target.MergeFrom(__partial)))
+                if (!global::Musoq.Runtime.PartitionedAggregate<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity, string, AggregateGroup0>.TryRun(right_nnr1jeRowsSource, right_nnr1jeRows, __musoqProgressContext, token, "nnr1je:4", 24, false, false, 832L, static __key => 2L * (__key?.Length ?? 0), rightGroupsToFinalize, new PartitionOperations0()))
                 {
                     foreach (var nnr1jeChunk in right_nnr1jeRows)
                     {
@@ -1018,6 +1003,36 @@ namespace GeneratedSample_Q323_SpecTableCoupleComposition
 
             public string Name { get; }
             public decimal? Total { get; }
+        }
+
+        private readonly struct PartitionOperations0 : global::Musoq.Runtime.IPartitionedAggregateOperations<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity, string, AggregateGroup0>, global::Musoq.Runtime.IReusablePartitionGroups<AggregateGroup0>
+        {
+            public void ResetPartial(AggregateGroup0 __state)
+            {
+                Musoq.Plugins.SumAggregateKernel<decimal>.Reset(ref __state.__agg0);
+            }
+
+            public string ReadKey(scoped in Musoq.Evaluator.Tests.Schema.Basic.BasicEntity nnr1je) => nnr1je.Name;
+            public AggregateGroup0 Create(string __key) => new AggregateGroup0(__key);
+            public bool Accumulate(scoped in Musoq.Evaluator.Tests.Schema.Basic.BasicEntity nnr1je, AggregateGroup0 rightGroup, ref global::Musoq.Runtime.DecimalAggregationBounds __bounds)
+            {
+                decimal population = nnr1je.Population;
+                if (!__bounds.TryInclude(population))
+                    return false;
+                {
+                    var __agg0Input = (decimal?)population;
+                    if (__agg0Input.HasValue)
+                    {
+                        var __agg0Current = __agg0Input.GetValueOrDefault();
+                        rightGroup.__agg0.Value = rightGroup.__agg0.HasValue ? checked(rightGroup.__agg0.Value + __agg0Current) : __agg0Current;
+                        rightGroup.__agg0.HasValue = true;
+                    }
+                }
+
+                return true;
+            }
+
+            public void Merge(AggregateGroup0 __target, AggregateGroup0 __partial) => __target.MergeFrom(__partial);
         }
 
         private sealed class RightRow0 : Row

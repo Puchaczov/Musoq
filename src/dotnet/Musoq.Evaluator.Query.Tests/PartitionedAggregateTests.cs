@@ -46,6 +46,8 @@ public sealed partial class PartitionedAggregateTests : MSTestContextTestBase
             Options
         );
         Assert.Contains("PartitionedAggregate", inspection.ExecutionPlanText, inspection.PlanningText);
+        Assert.Contains("IPartitionedAggregateOperations<", inspection.GeneratedCSharpCode);
+        Assert.Contains("new PartitionOperations", inspection.GeneratedCSharpCode);
         using var query = InstanceCreator.CompileForExecution(
             sql,
             Guid.NewGuid().ToString("N"),

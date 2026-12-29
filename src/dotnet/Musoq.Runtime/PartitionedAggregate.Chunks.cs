@@ -6,7 +6,7 @@ using Musoq.Runtime.Helpers;
 
 namespace Musoq.Runtime;
 
-public sealed partial class PartitionedAggregate<TRow, TKey, TGroup>
+internal sealed partial class PartitionReduction<TRow, TKey, TGroup, TOperations>
 {
     // Avoid starting workers when a resident input cannot amortize their partial tables.
     // Probe only known, array-backed storage. Never advance an iterator or call a provider's indexer.
@@ -85,7 +85,7 @@ public sealed partial class PartitionedAggregate<TRow, TKey, TGroup>
 
     private Partial ReduceChunk(IReadOnlyList<TRow> chunk, CancellationToken token)
     {
-        var partial = new Partial(this);
+        var partial = CreatePartial();
         try
         {
             for (var index = 0; index < chunk.Count; index++)

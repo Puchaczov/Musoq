@@ -157,13 +157,18 @@ public static partial class ExecutionPlanPrinter
                         CultureInfo.InvariantCulture,
                         $"{prefix}PartitionedAggregate [ordered, provider {partitions.ProviderOwned}, maxDegree {partitions.Degree}]"
                     );
+                if (forEach.PartitionedAggregate is { ReusePartialGroups: true })
+                    builder.AppendLine($"{prefix}ReusablePartialGroups");
                 if (forEach.SharedUpdates is { } shared)
                 {
                     var inputKind =
                         shared.Numeric.Accumulator.Kernel.UnderlyingResultType == typeof(decimal)
                             ? "SharedDecimalInput"
                             : "SharedNumericInput";
-                    builder.AppendLine($"{prefix}{inputKind} [{shared.Input.FieldName}]");
+                    var initialization = shared.ShareExtremaInitialization
+                        ? " [shared extrema initialization]"
+                        : string.Empty;
+                    builder.AppendLine($"{prefix}{inputKind} [{shared.Input.FieldName}]{initialization}");
                 }
                 if (forEach.ProbeFilter is { } filter)
                     builder.AppendLine(

@@ -15,21 +15,15 @@ public sealed partial class ExecutionCSharpRenderer
         IReadOnlyList<ExecutionExpression> Keys
     );
 
-    private StatementSyntax RenderPartitionedAggregate(
-        ExecutionForEach loop,
-        StatementSyntax fallback,
-        ExecutionRenderContext context
-    )
+    private static PartitionGroup GetPartitionGroup(ExecutionForEach loop, out ExecutionNode lookup)
     {
-        var strategy = loop.PartitionedAggregate!;
-        var rows = ((ExecutionRowStream)loop.Source).Variable.Name;
-        var lookup = loop.Body.Nodes.Single(node =>
+        lookup = loop.Body.Nodes.Single(node =>
             node
                 is ExecutionGetOrAddSingleKeyAggregateGroup
                     or ExecutionGetOrAddValueTupleAggregateGroup
                     or ExecutionEnsureAggregateGroup
         );
-        var target = lookup switch
+        return lookup switch
         {
             ExecutionGetOrAddSingleKeyAggregateGroup single => new PartitionGroup(
                 single.GroupShape,
@@ -51,13 +45,32 @@ public sealed partial class ExecutionCSharpRenderer
             ),
             _ => throw new InvalidOperationException("Missing aggregate group."),
         };
-        var body = RenderPartitionUpdates(loop, lookup, context);
+    }
+
+    private (string Row, string Key, string Group) GetPartitionTypes(
+        ExecutionForEach loop,
+        PartitionGroup target,
+        ExecutionRenderContext context
+    )
+    {
         var rowType = CreateVariableTypeSyntax(loop.Item).NormalizeWhitespace().ToFullString();
         var groupType = GetAggregateGroupTypeName(target.Shape, context);
         var keyType = KeyComponents(
             target.Keys.Select(key => CreateTypeSyntax(key.ReturnType).NormalizeWhitespace().ToFullString()),
             "int"
         );
+        return (rowType, keyType, groupType);
+    }
+
+    private MemberDeclarationSyntax RenderPartitionOperations(
+        ExecutionForEach loop,
+        string name,
+        ExecutionRenderContext context
+    )
+    {
+        var target = GetPartitionGroup(loop, out var lookup);
+        var (rowType, keyType, groupType) = GetPartitionTypes(loop, target, context);
+        var body = RenderPartitionUpdates(loop, lookup, context);
         var key = KeyComponents(
             target.Keys.Select(key =>
                 RenderExpression(ResolvePartitionKey(key, loop.Body), context).NormalizeWhitespace().ToFullString()
@@ -68,6 +81,51 @@ public sealed partial class ExecutionCSharpRenderer
             target.Keys.Count == 1
                 ? "__key"
                 : string.Join(", ", Enumerable.Range(1, target.Keys.Count).Select(index => $"__key.Item{index}"));
+        var reuse = loop.PartitionedAggregate!.ReusePartialGroups;
+        var contract = reuse ? $", global::Musoq.Runtime.IReusablePartitionGroups<{groupType}>" : string.Empty;
+        var reset = reuse ? RenderPartialGroupReset(target.Shape, groupType) : string.Empty;
+        return SyntaxFactory.ParseMemberDeclaration(
+            $$"""
+            private readonly struct {{name}} : global::Musoq.Runtime.IPartitionedAggregateOperations<{{rowType}}, {{keyType}}, {{groupType}}>{{contract}}
+            {
+                {{reset}}
+                public {{keyType}} ReadKey(scoped in {{rowType}} {{loop.Item.Name}}) => {{key}};
+                public {{groupType}} Create({{keyType}} __key) => new {{groupType}}({{arguments}});
+                public bool Accumulate(scoped in {{rowType}} {{loop.Item.Name}}, {{groupType}} {{target.Group.Name}}, ref global::Musoq.Runtime.DecimalAggregationBounds __bounds)
+                    {{body.NormalizeWhitespace().ToFullString()}}
+                public void Merge({{groupType}} __target, {{groupType}} __partial) => __target.MergeFrom(__partial);
+            }
+            """
+        )!;
+    }
+
+    private static string RenderPartialGroupReset(AggregateGroupShape shape, string groupType)
+    {
+        var group = SyntaxFactory.IdentifierName("__state");
+        var reset = SyntaxFactory.Block(
+            shape.Accumulators.Select(field =>
+                SyntaxFactory.ExpressionStatement(
+                    CreateKernelStateResetInvocation(
+                        field.Kernel.ResetMethod,
+                        CreateAggregateAccumulatorAccess(group, field, false)
+                    )
+                )
+            )
+        );
+        return $"public void ResetPartial({groupType} __state) {reset.NormalizeWhitespace().ToFullString()}";
+    }
+
+    private StatementSyntax RenderPartitionedAggregate(
+        ExecutionForEach loop,
+        StatementSyntax fallback,
+        ExecutionRenderContext context
+    )
+    {
+        var strategy = loop.PartitionedAggregate!;
+        var rows = ((ExecutionRowStream)loop.Source).Variable.Name;
+        var target = GetPartitionGroup(loop, out _);
+        var (rowType, keyType, groupType) = GetPartitionTypes(loop, target, context);
+        var operations = context.Session.PartitionOperations[loop];
         var sourceId = CreateStringLiteral(strategy.SourceId).ToFullString();
         var sourceVariable = CreateRowSourceVariableName(rows);
         var variableBytes = StringKeyBytes(target.Keys);
@@ -77,11 +135,7 @@ public sealed partial class ExecutionCSharpRenderer
                 {{sourceVariable}}, {{rows}}, __musoqProgressContext, token, {{sourceId}}, {{strategy.Degree}},
                 {{(strategy.ProviderOwned ? "true" : "false")}}, {{(target.Keys.Count == 0 ? "true" : "false")}},
                 {{strategy.GroupBytes}}L, {{variableBytes}}, {{target.Output.Name}},
-                static (in {{rowType}} {{loop.Item.Name}}) => {{key}},
-                static __key => new {{groupType}}({{arguments}}),
-                static (in {{rowType}} {{loop.Item.Name}}, {{groupType}} {{target.Group.Name}}, ref global::Musoq.Runtime.DecimalAggregationBounds __bounds) =>
-                    {{body.NormalizeWhitespace().ToFullString()}},
-                static (__target, __partial) => __target.MergeFrom(__partial))
+                new {{operations}}())
             """
         );
         return SyntaxFactory.IfStatement(

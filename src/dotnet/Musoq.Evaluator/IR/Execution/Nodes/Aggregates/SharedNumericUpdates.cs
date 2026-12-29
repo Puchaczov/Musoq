@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Musoq.Schema;
 
 namespace Musoq.Evaluator.IR.Execution;
@@ -10,6 +11,14 @@ internal sealed record SharedNumericUpdates(
     ExecutionAggregateSet? Total
 )
 {
+    // Extrema over one stable input are initialized by the same first present value.
+    // Keep totals on their separate checked arithmetic and decimal proof path.
+    internal bool ShareExtremaInitialization =>
+        Total is null
+        && Sets.Count(set =>
+            AggregateInlinePolicy.Resolve(set.Accumulator.Kernel) is AggregateInlineKind.Min or AggregateInlineKind.Max
+        ) > 1;
+
     // Resolve the final loop after local extraction. The serial loop is kept intact for replay.
     internal static SharedNumericUpdates? FromLoop(ExecutionForEach loop)
     {
@@ -56,6 +65,8 @@ internal sealed record SharedNumericUpdates(
                         _ => null,
                     };
                     if (field is not { Stability: ColumnStability.Stable } || input != null && input != field)
+                        return null;
+                    if (sets.Count > 0 && sets[0].Group != set.Group)
                         return null;
                     if (kind != AggregateInlineKind.CountNullable)
                     {

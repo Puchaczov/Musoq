@@ -47,6 +47,7 @@ public sealed partial class PartitionedAggregateTests
         var plan = InstanceCreator.CompileForInspection(sql, Guid.NewGuid().ToString("N"), provider, _logger, Options);
         Assert.Contains("SharedDecimalInput", plan.ExecutionPlanText, plan.ExecutionPlanText);
         Assert.AreEqual(2, plan.GeneratedCSharpCode.Split("__bounds.TryInclude(").Length);
+        Assert.DoesNotContain("shared extrema initialization", plan.ExecutionPlanText);
 
         using var query = InstanceCreator.CompileForExecution(
             sql,
@@ -86,6 +87,43 @@ public sealed partial class PartitionedAggregateTests
         var provider = Sales().Provider();
         var plan = InstanceCreator.CompileForInspection(sql, Guid.NewGuid().ToString("N"), provider, _logger, Options);
         Assert.Contains(expected, plan.ExecutionPlanText, plan.ExecutionPlanText);
+    }
+
+    [TestMethod]
+    public void GroupedExtremaInitializeOnceFromFirstNonNullValueAndKeepEqualDecimalScales()
+    {
+        var source = new PartitionedSalesSource(
+            [new("A", 0, null), new("B", 0, null), new("A", 0, 3.00m), new("A", 0, 3m)],
+            [new("A", 0, 5.0m), new("A", 0, 5.00m), new("B", 0, null)]
+        );
+        const string sql =
+            "select Region, Max(Amount), Count(Amount), Min(Amount) from #schema.sales() group by Region";
+        var provider = source.Provider();
+        var plan = InstanceCreator.CompileForInspection(sql, Guid.NewGuid().ToString("N"), provider, _logger, Options);
+
+        using var query = InstanceCreator.CompileForExecution(
+            sql,
+            Guid.NewGuid().ToString("N"),
+            provider,
+            _logger,
+            Options
+        );
+        using var result = query.RunTable(TestContext.CancellationToken);
+        var rows = result.ToArray();
+
+        Assert.Contains("shared extrema initialization", plan.ExecutionPlanText);
+        var operation = plan.GeneratedCSharpCode.Split("public bool Accumulate(")[1].Split("public void Merge(")[0];
+        Assert.AreEqual(2, operation.Split("if (group.__agg").Length, operation);
+        Assert.AreEqual(1, source.Attempts);
+        Assert.HasCount(2, rows);
+        Assert.AreEqual(5m, rows[0].GetValue<decimal?>(1));
+        Assert.AreEqual((byte)1, rows[0].GetValue<decimal?>(1)!.Value.Scale);
+        Assert.AreEqual(4L, rows[0].GetValue<long>(2));
+        Assert.AreEqual(3m, rows[0].GetValue<decimal?>(3));
+        Assert.AreEqual((byte)2, rows[0].GetValue<decimal?>(3)!.Value.Scale);
+        Assert.IsNull(rows[1].GetValue<decimal?>(1));
+        Assert.AreEqual(0L, rows[1].GetValue<long>(2));
+        Assert.IsNull(rows[1].GetValue<decimal?>(3));
     }
 
     [TestMethod]
