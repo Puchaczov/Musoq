@@ -24,8 +24,7 @@ public partial class InterpreterCodeGenerator
         if (
             width == 0
             && arrayType.SizeExpression is IntegerNode literal
-            && BinaryMetadataField.TrySize(literal, out var length)
-            && length <= 32
+            && BinaryMetadataField.ConstantSize(literal) is <= 32
         )
         {
             AppendGeneratedLine(

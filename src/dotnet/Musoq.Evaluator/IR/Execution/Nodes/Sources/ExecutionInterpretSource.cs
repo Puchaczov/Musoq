@@ -24,6 +24,8 @@ public sealed record ExecutionInterpretSource : ExecutionNode
 
     internal ExecutionVariableRead? Receiver { get; init; }
 
+    internal bool RetainReaderOnFailure { get; init; }
+
     internal string? OwnRowMethod { get; init; }
 
     internal string? FreshReadMethod { get; init; }

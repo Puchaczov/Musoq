@@ -16,12 +16,7 @@ public sealed partial class ExecutionCSharpRenderer
     {
         var interpreterVariableName = CreateInterpreterVariableName(interpret.SchemaName);
         var invocation = CreateInterpretInvocation(interpret, interpreterVariableName, context);
-        var declaration = CreateInterpreterDeclaration(
-            interpreterVariableName,
-            interpret.InterpreterTypeName,
-            interpret.OwnRowMethod,
-            interpret.Receiver?.Variable.Name
-        );
+        var declaration = CreateInterpreterDeclaration(interpreterVariableName, interpret);
         if (interpret.Kind is InterpretSourceKind.TryInterpret or InterpretSourceKind.TryParse)
             return RenderTolerantInterpretSource(interpret, declaration, invocation);
 
@@ -202,23 +197,22 @@ public sealed partial class ExecutionCSharpRenderer
 
     private static LocalDeclarationStatementSyntax CreateInterpreterDeclaration(
         string variableName,
-        string typeName,
-        string? ownRowMethod,
-        string? buffer
+        ExecutionInterpretSource interpret
     )
     {
         ExpressionSyntax receiver = SyntaxFactory
-            .ObjectCreationExpression(SyntaxFactory.ParseTypeName(typeName))
+            .ObjectCreationExpression(SyntaxFactory.ParseTypeName(interpret.InterpreterTypeName))
             .WithArgumentList(SyntaxFactory.ArgumentList());
-        if (buffer is not null)
+        if (interpret.Receiver is { } read)
+        {
+            var buffer = SyntaxFactory.IdentifierName(read.Variable.Name);
             receiver = SyntaxFactory.ParenthesizedExpression(
-                SyntaxFactory.BinaryExpression(
-                    SyntaxKind.CoalesceExpression,
-                    SyntaxFactory.IdentifierName(buffer),
-                    receiver
-                )
+                interpret.RetainReaderOnFailure
+                    ? SyntaxFactory.AssignmentExpression(SyntaxKind.CoalesceAssignmentExpression, buffer, receiver)
+                    : SyntaxFactory.BinaryExpression(SyntaxKind.CoalesceExpression, buffer, receiver)
             );
-        if (ownRowMethod is not null)
+        }
+        if (interpret.OwnRowMethod is { } ownRowMethod)
             receiver = SyntaxFactory.InvocationExpression(
                 SyntaxFactory.MemberAccessExpression(
                     SyntaxKind.SimpleMemberAccessExpression,

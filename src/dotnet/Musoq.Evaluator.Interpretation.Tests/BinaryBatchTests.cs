@@ -91,13 +91,17 @@ public sealed partial class BinaryBatchTests
     }
 
     [TestMethod]
-    public void ExpandedPayloadsOwnEveryByteAcrossRowsAndExecutions()
+    [DataRow(false)]
+    [DataRow(true)]
+    public void ExpandedPayloadsOwnEveryByteAcrossRowsAndExecutions(bool tolerant)
     {
-        const string sql = Definition + "select x.Key, x.Payload" + From + " cross apply b.Items x";
+        var source = tolerant ? Expand.Replace("Interpret<", "TryInterpret<") : Expand;
+        var sql = Definition + "select x.Key, x.Payload" + source;
         byte[] bytes = [1, 2, 1, 9, 255, 254, 2, 5, 6];
         var provider = LibraryExecutionFixture.CreateProvider<BufferFlowEntity, BufferFlowLibrary>([
             new() { Content = bytes },
             new() { Content = [] },
+            new() { Content = tolerant ? [0, 9, 0, 1] : [] },
             new() { Content = bytes },
         ]);
         var options = new CompilationOptions(usePrimitiveTypeValidation: false);
@@ -109,6 +113,7 @@ public sealed partial class BinaryBatchTests
             options
         );
         StringAssert.Contains(inspection.OptimizedPhysicalPlanText, "owned binary batch");
+        Assert.DoesNotContain("retain reader on failure", inspection.ExecutionPlanText);
         using var run = InstanceCreator.CompileForExecution(
             sql,
             Guid.NewGuid().ToString(),

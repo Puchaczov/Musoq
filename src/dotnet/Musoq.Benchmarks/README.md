@@ -1,13 +1,20 @@
 # Musoq.Benchmarks
 
-The complete catalog has **384 canonical cases**. The 113 full-read scenarios supply 339 dynamic
+The complete catalog has **399 canonical cases**. The 118 full-read scenarios supply 354 dynamic
 executions. Nine typed, 18 compilation and artifact-load, and 18 preview measurements
 complete the catalog. The previews include two basic projection scenarios outside the
-113 full-read scenarios.
+118 full-read scenarios.
 
 The suite measures 34 feature families and ten composed pipelines. Results are individual elapsed times
 and allocations, with separate execution, first-compilation, warmed-compilation, artifact-load and typed-output
 cases. There is no overall score. The runner and tests are non-packable. The shared scenarios ship as a separate package.
+
+The five B29 binary batch scenarios consume 1,000, 10,000 or 100,000 synthetic sensor frames.
+Each frame holds one to seven observations with a mixed-endian header and a variable byte payload.
+The scenarios reduce signed readings, total payload lengths, read exact nested substreams, skip damaged
+frames or return complete observations including the bytes. The tolerant case damages every seventeenth
+frame starting at frame zero. Use the Local filter `B29_Binary*Batch*-*` to select all 15 cases.
+The focused `EP_Binary_*` cases also include packed bits, projection controls and calibration schemas.
 
 ## Projects
 

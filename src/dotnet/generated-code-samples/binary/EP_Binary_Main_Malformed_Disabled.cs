@@ -59,8 +59,7 @@ ExecutionPlan [compiled]
     BeginResult [result: ResultRow0 from ResultRow0]
     CreateAggregateContext [rootGroup, group, groupsToFinalize; typed: ResultAggregateGroup]
     ChunkedForEach [r in rRows]
-      InterpretSource [Frame.TryInterpret(r.Payload) -> xRows]
-      Assign [xRowsReaderBuffer = xRows]
+      InterpretSource [Frame.TryInterpret(r.Payload) -> xRows] [retain reader on failure]
       ScalarForEach [x in xRows.__MusoqBatchRows]
         EnsureAggregateGroup [group; typed: ResultAggregateGroup]
         Let [magnitude: int = x.Magnitude]
@@ -157,7 +156,7 @@ namespace Sample_EP_Binary_Main_Malformed
                                 }
 
                                 var r = rChunkViewArray[rChunkViewOffset + rIndex];
-                                var _interpreter_Frame = (xRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqBatchReader0.Frame());
+                                var _interpreter_Frame = (xRowsReaderBuffer ??= new Musoq.Generated.Interpreters.__MusoqBatchReader0.Frame());
                                 Musoq.Generated.Interpreters.__MusoqBatchReader0.Frame? xRows = null;
                                 try
                                 {
@@ -168,7 +167,6 @@ namespace Sample_EP_Binary_Main_Malformed
                                     xRows = null;
                                 }
 
-                                xRowsReaderBuffer = xRows;
                                 if (xRows != null)
                                 {
                                     foreach (var x in xRows.__MusoqBatchRows)
@@ -211,7 +209,7 @@ namespace Sample_EP_Binary_Main_Malformed
                                 }
 
                                 var r = rChunkViewList[rChunkViewOffset + rIndex];
-                                var _interpreter_Frame = (xRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqBatchReader0.Frame());
+                                var _interpreter_Frame = (xRowsReaderBuffer ??= new Musoq.Generated.Interpreters.__MusoqBatchReader0.Frame());
                                 Musoq.Generated.Interpreters.__MusoqBatchReader0.Frame? xRows = null;
                                 try
                                 {
@@ -222,7 +220,6 @@ namespace Sample_EP_Binary_Main_Malformed
                                     xRows = null;
                                 }
 
-                                xRowsReaderBuffer = xRows;
                                 if (xRows != null)
                                 {
                                     foreach (var x in xRows.__MusoqBatchRows)
@@ -263,7 +260,7 @@ namespace Sample_EP_Binary_Main_Malformed
                         }
 
                         var r = rChunk[rIndex];
-                        var _interpreter_Frame = (xRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqBatchReader0.Frame());
+                        var _interpreter_Frame = (xRowsReaderBuffer ??= new Musoq.Generated.Interpreters.__MusoqBatchReader0.Frame());
                         Musoq.Generated.Interpreters.__MusoqBatchReader0.Frame? xRows = null;
                         try
                         {
@@ -274,7 +271,6 @@ namespace Sample_EP_Binary_Main_Malformed
                             xRows = null;
                         }
 
-                        xRowsReaderBuffer = xRows;
                         if (xRows != null)
                         {
                             foreach (var x in xRows.__MusoqBatchRows)

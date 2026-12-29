@@ -58,6 +58,7 @@ public static partial class ScenarioCatalog
         scenarios.AddRange(Relational());
         scenarios.AddRange(Analytics());
         scenarios.AddRange(Interpretation());
+        scenarios.AddRange(BinaryEventScenarios.Canonical());
         scenarios.AddRange(TextEventScenarios.Canonical());
         scenarios.AddRange(Composed());
         AddProfiles(scenarios);

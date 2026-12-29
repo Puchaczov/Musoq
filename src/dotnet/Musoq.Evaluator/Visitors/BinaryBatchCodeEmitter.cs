@@ -127,6 +127,28 @@ internal static class BinaryBatchCodeEmitter
         builder.AppendLine(CultureInfo.InvariantCulture, $"                var __item = {slot}new {item}();");
         if (layout.LengthOffset is int length)
             builder.AppendLine(CultureInfo.InvariantCulture, $"                var __tail = __remaining[{length}];");
+        AppendFields(builder, layout);
+        var tail = layout.LengthOffset.HasValue ? " + __tail" : string.Empty;
+        builder.AppendLine("                __records[__index] = __item;");
+        builder.AppendLine(
+            CultureInfo.InvariantCulture,
+            $"                __remaining = __remaining.Slice({layout.PrefixBytes}{tail});"
+        );
+        builder.AppendLine("            }");
+        if (reuse)
+            builder.AppendLine(
+                CultureInfo.InvariantCulture,
+                $"            {BinaryBatchLayout.RowsMember} = new global::System.ArraySegment<{item}>(__records, 0, __recordCount);"
+            );
+        builder.AppendLine(
+            CultureInfo.InvariantCulture,
+            $"            (({fullClassName})this).{property} = __records;"
+        );
+    }
+
+    private static void AppendFields(StringBuilder builder, BinaryBatchLayout layout)
+    {
+        var reuse = layout.Expansion is not null;
         foreach (var field in layout.Fields)
         {
             if (reuse && !layout.Required.Contains(field.Name))
@@ -153,22 +175,6 @@ internal static class BinaryBatchCodeEmitter
                 );
             }
         }
-        var tail = layout.LengthOffset.HasValue ? " + __tail" : string.Empty;
-        builder.AppendLine("                __records[__index] = __item;");
-        builder.AppendLine(
-            CultureInfo.InvariantCulture,
-            $"                __remaining = __remaining.Slice({layout.PrefixBytes}{tail});"
-        );
-        builder.AppendLine("            }");
-        if (reuse)
-            builder.AppendLine(
-                CultureInfo.InvariantCulture,
-                $"            {BinaryBatchLayout.RowsMember} = new global::System.ArraySegment<{item}>(__records, 0, __recordCount);"
-            );
-        builder.AppendLine(
-            CultureInfo.InvariantCulture,
-            $"            (({fullClassName})this).{property} = __records;"
-        );
     }
 
     private static string Read(BinaryBatchField field) =>

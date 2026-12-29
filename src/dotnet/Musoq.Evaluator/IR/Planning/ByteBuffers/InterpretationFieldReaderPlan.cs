@@ -42,11 +42,14 @@ internal sealed record InterpretationFieldReaderPlan(
         string.IsNullOrEmpty(schema.Extends) ? schema.Fields : InterpretationSchemaFields.GetFields(schema, registry);
 
     internal static string? ReadMethod(PhysicalInterpretSourceNode source, SchemaRegistry? registry) =>
-        source.FieldReader is { PartialMetadata: true } ? ReadMetadata
-        : source.FieldReader?.Batch is { Tolerant: true } ? BinaryBatchLayout.TryMethod
-        : CanReadScalarRow(source, registry) ? ReadScalarRow
-        : source.UsesFreshBinaryResult ? BinaryProjectionReader.MethodName
-        : null;
+        source switch
+        {
+            { FieldReader.PartialMetadata: true } => ReadMetadata,
+            { FieldReader.Batch.Tolerant: true } => BinaryBatchLayout.TryMethod,
+            _ when CanReadScalarRow(source, registry) => ReadScalarRow,
+            { UsesFreshBinaryResult: true } => BinaryProjectionReader.MethodName,
+            _ => null,
+        };
 
     internal const string ReadMetadata = "__MusoqReadMetadata";
     internal bool PartialMetadata { get; init; }
@@ -144,23 +147,27 @@ internal sealed record InterpretationFieldReaderPlan(
             }
             : column;
 
-    internal string Describe() =>
-        !BinaryMetadata.IsDefault
-            ? " [partial binary metadata]"
-            : (
-                PartialMetadata ? " [partial metadata]"
-                : Batch is null ? string.Empty
-                : Batch.Expansion is not null
-                    ? $" [binary batch reduction: {string.Join(", ", Batch.Required.Order(StringComparer.Ordinal))}]"
-                : Batch.Materialize ? " [owned binary batch]"
-                : " [validate binary batch]"
-            )
-                + $" [{(IsText ? "text" : "byte")} fields: {string.Join(", ", Fields.OrderBy(field => field.Key, StringComparer.Ordinal).Select(field => $"{field.Key}={field.Value}"))}]"
-                + (
-                    CaptureSlices.Count == 0
-                        ? string.Empty
-                        : $" [span captures: {string.Join(", ", CaptureSlices.Keys.Order(StringComparer.Ordinal))}]"
-                );
+    internal string Describe()
+    {
+        if (!BinaryMetadata.IsDefault)
+            return " [partial binary metadata]";
+        var operation = Batch switch
+        {
+            { Expansion: not null } =>
+                $" [binary batch reduction: {string.Join(", ", Batch.Required.Order(StringComparer.Ordinal))}]",
+            { Materialize: true } => " [owned binary batch]",
+            { } => " [validate binary batch]",
+            null when PartialMetadata => " [partial metadata]",
+            _ => string.Empty,
+        };
+        var fields = Fields
+            .OrderBy(field => field.Key, StringComparer.Ordinal)
+            .Select(field => $"{field.Key}={field.Value}");
+        var result = operation + $" [{(IsText ? "text" : "byte")} fields: {string.Join(", ", fields)}]";
+        if (CaptureSlices.Count > 0)
+            result += $" [span captures: {string.Join(", ", CaptureSlices.Keys.Order(StringComparer.Ordinal))}]";
+        return result;
+    }
 
     internal static IEnumerable<InterpretationFieldReaderPlan> Collect(PhysicalNode node)
     {

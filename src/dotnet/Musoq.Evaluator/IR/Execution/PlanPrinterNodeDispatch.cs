@@ -65,9 +65,10 @@ public static partial class ExecutionPlanPrinter
                 builder.AppendLine(sourceDescription);
                 break;
             case ExecutionInterpretSource interpret:
+                var retention = interpret.RetainReaderOnFailure ? " [retain reader on failure]" : string.Empty;
                 builder.AppendLine(
                     CultureInfo.InvariantCulture,
-                    $"{prefix}InterpretSource [{interpret.SchemaName}.{interpret.Kind}({FormatExpressionList(interpret.Arguments)}) -> {interpret.Rows.Name}]"
+                    $"{prefix}InterpretSource [{interpret.SchemaName}.{interpret.Kind}({FormatExpressionList(interpret.Arguments)}) -> {interpret.Rows.Name}]{retention}"
                 );
                 break;
             case ExecutionEnumerableSource enumerable:

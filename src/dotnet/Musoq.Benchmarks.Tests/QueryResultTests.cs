@@ -148,6 +148,7 @@ public static partial class Expectations
                     .ToArray()
             )
         );
+        AddBinaryBatches(results);
         AddProfiles(results);
         AddCosts(results);
         return results;
@@ -207,15 +208,32 @@ public static class ResultAssertions
         }
     }
 
+    private static bool SameRow(object?[] left, object?[] right)
+    {
+        if (left.Length != right.Length)
+            return false;
+        for (var i = 0; i < left.Length; i++)
+        {
+            if (left[i] is byte[] a && right[i] is byte[] b)
+            {
+                if (!a.AsSpan().SequenceEqual(b))
+                    return false;
+            }
+            else if (!Equals(left[i], right[i]))
+                return false;
+        }
+        return true;
+    }
+
     public static void Rows(object?[][] expected, object?[][] actual, bool ordered, string id)
     {
         Assert.HasCount(expected.Length, actual, id);
         var remaining = actual.ToList();
         for (var index = 0; index < expected.Length; index++)
         {
-            var match = ordered ? 0 : remaining.FindIndex(row => row.SequenceEqual(expected[index]));
+            var match = ordered ? 0 : remaining.FindIndex(row => SameRow(row, expected[index]));
             Assert.IsTrue(match >= 0, $"{id}: missing row {index}.");
-            CollectionAssert.AreEqual(expected[index], remaining[match], $"{id}: row {index}.");
+            Assert.IsTrue(SameRow(expected[index], remaining[match]), $"{id}: row {index}.");
             remaining.RemoveAt(match);
         }
     }

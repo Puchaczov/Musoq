@@ -39,7 +39,7 @@ internal sealed record BinaryMetadataField(string Name, int Offset, int Size, in
                     if (primitive.TypeName == PrimitiveTypeName.Byte && field.Name != "_")
                         sizes[field.Name] = position;
                     break;
-                case ByteArrayTypeNode { SizeExpression: IntegerNode value } when TrySize(value, out var size):
+                case ByteArrayTypeNode { SizeExpression: IntegerNode value } when ConstantSize(value) is int size:
                     width = size;
                     break;
                 case ByteArrayTypeNode { SizeExpression: IdentifierNode id }
@@ -69,12 +69,14 @@ internal sealed record BinaryMetadataField(string Name, int Offset, int Size, in
                 or AccessColumnNode { Alias.Length: > 0 }
             );
 
-    internal static bool TrySize(IntegerNode value, out int size) =>
+    internal static int? ConstantSize(IntegerNode value) =>
         int.TryParse(
             Convert.ToString(value.ObjValue, CultureInfo.InvariantCulture),
             NumberStyles.Integer,
             CultureInfo.InvariantCulture,
-            out size
+            out var size
         )
-        && size >= 0;
+        && size >= 0
+            ? size
+            : null;
 }

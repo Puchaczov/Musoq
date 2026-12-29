@@ -71,6 +71,43 @@ internal static partial class SingleUsePipelinePlanner
 
         var forward = new ForwardedColumns(expanded.Fields, rows.Alias, null, allowBinaryMembers: true);
         var demand = new BinaryReductionInputs(layout, property.Alias);
+        var bindings = BindReduction(aggregate, forward, demand);
+        if (bindings is null)
+            return null;
+        var batch = layout with { Expansion = property, Required = demand.Fields.ToImmutable() };
+        var source = new PhysicalInterpretSourceNode(
+            parser.SchemaName,
+            parser.Kind,
+            parser.Arguments,
+            property.Alias,
+            property.ResultType,
+            ApplyKind.Cross,
+            property.OutputSchema
+        )
+        {
+            FieldReader = reader with { Batch = batch },
+            ReuseScalarReader = true,
+        };
+        var apply = new PhysicalNestedLoopApplyNode(ApplyKind.Cross, scan, source);
+        var grouped = new PhysicalSingleKeyAggregateNode(
+            aggregate.GroupKey,
+            aggregate.GroupKeyName,
+            aggregate.GroupKeyType,
+            bindings,
+            apply
+        )
+        {
+            InitializeConstantGroup = aggregate.InitializeConstantGroup,
+        };
+        return new PhysicalProjectNode(consumer.Fields, grouped) { IsDistinct = consumer.IsDistinct };
+    }
+
+    private static AggregateBinding[]? BindReduction(
+        PhysicalSingleKeyAggregateNode aggregate,
+        ForwardedColumns forward,
+        BinaryReductionInputs demand
+    )
+    {
         var bindings = new AggregateBinding[aggregate.Bindings.Length];
         for (var i = 0; i < bindings.Length; i++)
         {
@@ -104,32 +141,7 @@ internal static partial class SingleUsePipelinePlanner
                 return null;
             bindings[i] = binding with { SetArguments = [identifier, call with { Arguments = [value] }] };
         }
-        var batch = layout with { Expansion = property, Required = demand.Fields.ToImmutable() };
-        var source = new PhysicalInterpretSourceNode(
-            parser.SchemaName,
-            parser.Kind,
-            parser.Arguments,
-            property.Alias,
-            property.ResultType,
-            ApplyKind.Cross,
-            property.OutputSchema
-        )
-        {
-            FieldReader = reader with { Batch = batch },
-            ReuseScalarReader = true,
-        };
-        var apply = new PhysicalNestedLoopApplyNode(ApplyKind.Cross, scan, source);
-        var grouped = new PhysicalSingleKeyAggregateNode(
-            aggregate.GroupKey,
-            aggregate.GroupKeyName,
-            aggregate.GroupKeyType,
-            bindings,
-            apply
-        )
-        {
-            InitializeConstantGroup = aggregate.InitializeConstantGroup,
-        };
-        return new PhysicalProjectNode(consumer.Fields, grouped) { IsDistinct = consumer.IsDistinct };
+        return bindings;
     }
 
     private sealed class BinaryReductionInputs(BinaryBatchLayout layout, string alias)

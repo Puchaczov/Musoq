@@ -5938,6 +5938,330 @@
     },
     {
       "definition": {
+        "id": "B29_BinaryBatchAggregate-execution-Stream-Large",
+        "scenarioId": "B29_BinaryBatchAggregate",
+        "category": "Interpretation",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "binary-text/4,7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "N frames of 1..7 observations, mixed endian, 0..31 bytes per payload.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "sensors",
+          "fixtureId": "binary-events",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B29_BinaryBatchAggregate_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B29_BinaryBatchAggregate-execution-Stream-Medium",
+        "scenarioId": "B29_BinaryBatchAggregate",
+        "category": "Interpretation",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "binary-text/4,7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "N frames of 1..7 observations, mixed endian, 0..31 bytes per payload.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "sensors",
+          "fixtureId": "binary-events",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B29_BinaryBatchAggregate_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B29_BinaryBatchAggregate-execution-Stream-Small",
+        "scenarioId": "B29_BinaryBatchAggregate",
+        "category": "Interpretation",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "binary-text/4,7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "N frames of 1..7 observations, mixed endian, 0..31 bytes per payload.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "sensors",
+          "fixtureId": "binary-events",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B29_BinaryBatchAggregate_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B29_BinaryBatchFull-execution-Stream-Large",
+        "scenarioId": "B29_BinaryBatchFull",
+        "category": "Interpretation",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "binary-text/4,7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "N frames of 1..7 observations, mixed endian, 0..31 bytes per payload.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "sensors",
+          "fixtureId": "binary-events",
+          "primitiveTypeValidation": "False",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B29_BinaryBatchFull_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B29_BinaryBatchFull-execution-Stream-Medium",
+        "scenarioId": "B29_BinaryBatchFull",
+        "category": "Interpretation",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "binary-text/4,7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "N frames of 1..7 observations, mixed endian, 0..31 bytes per payload.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "sensors",
+          "fixtureId": "binary-events",
+          "primitiveTypeValidation": "False",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B29_BinaryBatchFull_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B29_BinaryBatchFull-execution-Stream-Small",
+        "scenarioId": "B29_BinaryBatchFull",
+        "category": "Interpretation",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "binary-text/4,7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "N frames of 1..7 observations, mixed endian, 0..31 bytes per payload.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "sensors",
+          "fixtureId": "binary-events",
+          "primitiveTypeValidation": "False",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B29_BinaryBatchFull_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B29_BinaryBatchLength-execution-Stream-Large",
+        "scenarioId": "B29_BinaryBatchLength",
+        "category": "Interpretation",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "binary-text/4,7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "N frames of 1..7 observations, mixed endian, 0..31 bytes per payload.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "sensors",
+          "fixtureId": "binary-events",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B29_BinaryBatchLength_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B29_BinaryBatchLength-execution-Stream-Medium",
+        "scenarioId": "B29_BinaryBatchLength",
+        "category": "Interpretation",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "binary-text/4,7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "N frames of 1..7 observations, mixed endian, 0..31 bytes per payload.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "sensors",
+          "fixtureId": "binary-events",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B29_BinaryBatchLength_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B29_BinaryBatchLength-execution-Stream-Small",
+        "scenarioId": "B29_BinaryBatchLength",
+        "category": "Interpretation",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "binary-text/4,7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "N frames of 1..7 observations, mixed endian, 0..31 bytes per payload.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "sensors",
+          "fixtureId": "binary-events",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B29_BinaryBatchLength_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B29_BinaryNestedBatch-execution-Stream-Large",
+        "scenarioId": "B29_BinaryNestedBatch",
+        "category": "Interpretation",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "binary-text/4,7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "N frames of 1..7 observations, mixed endian, 0..31 bytes per payload.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "sensors",
+          "fixtureId": "binary-events",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B29_BinaryNestedBatch_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B29_BinaryNestedBatch-execution-Stream-Medium",
+        "scenarioId": "B29_BinaryNestedBatch",
+        "category": "Interpretation",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "binary-text/4,7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "N frames of 1..7 observations, mixed endian, 0..31 bytes per payload.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "sensors",
+          "fixtureId": "binary-events",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B29_BinaryNestedBatch_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B29_BinaryNestedBatch-execution-Stream-Small",
+        "scenarioId": "B29_BinaryNestedBatch",
+        "category": "Interpretation",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "binary-text/4,7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "N frames of 1..7 observations, mixed endian, 0..31 bytes per payload.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "sensors",
+          "fixtureId": "binary-events",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B29_BinaryNestedBatch_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
         "id": "B29_BinaryRepeat-execution-Stream-Large",
         "scenarioId": "B29_BinaryRepeat",
         "category": "Interpretation",
@@ -6009,6 +6333,87 @@
         }
       },
       "file": "B29_BinaryRepeat_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B29_BinaryTolerantBatch-execution-Stream-Large",
+        "scenarioId": "B29_BinaryTolerantBatch",
+        "category": "Interpretation",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "binary-text/4,7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "N frames of 1..7 observations. Every seventeenth frame ends in a truncated observation.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "damaged",
+          "fixtureId": "binary-events",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B29_BinaryTolerantBatch_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B29_BinaryTolerantBatch-execution-Stream-Medium",
+        "scenarioId": "B29_BinaryTolerantBatch",
+        "category": "Interpretation",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "binary-text/4,7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "N frames of 1..7 observations. Every seventeenth frame ends in a truncated observation.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "damaged",
+          "fixtureId": "binary-events",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B29_BinaryTolerantBatch_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B29_BinaryTolerantBatch-execution-Stream-Small",
+        "scenarioId": "B29_BinaryTolerantBatch",
+        "category": "Interpretation",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "binary-text/4,7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "N frames of 1..7 observations. Every seventeenth frame ends in a truncated observation.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "damaged",
+          "fixtureId": "binary-events",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B29_BinaryTolerantBatch_BenchmarkStream.cs",
       "outputType": null
     },
     {

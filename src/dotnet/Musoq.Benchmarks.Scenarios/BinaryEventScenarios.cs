@@ -10,6 +10,27 @@ internal static class BinaryEventScenarios
     private const string Definition =
         "binary Sensor { Flags: byte, Channel: short be, Magnitude: int le, Size: byte, Info: byte[Size] }; binary Frame { Samples: Sensor repeat until eof }; ";
 
+    internal static IEnumerable<Scenario> Canonical()
+    {
+        foreach (var scenario in Local())
+        {
+            var id = scenario.Id switch
+            {
+                "EP_Binary_Main_Header" => "B29_BinaryBatchAggregate",
+                "EP_Binary_Main_Variable" => "B29_BinaryBatchLength",
+                "EP_Binary_Main_Nested" => "B29_BinaryNestedBatch",
+                "EP_Binary_Main_Malformed" => "B29_BinaryTolerantBatch",
+                "EP_Binary_Full" => "B29_BinaryBatchFull",
+                _ => null,
+            };
+            if (id is not null)
+                yield return scenario with
+                {
+                    Id = id,
+                };
+        }
+    }
+
     internal static IEnumerable<Scenario> Local()
     {
         foreach (var name in new[] { "Header", "Bits", "Variable", "Conditional", "Nested", "Malformed", "Selective" })

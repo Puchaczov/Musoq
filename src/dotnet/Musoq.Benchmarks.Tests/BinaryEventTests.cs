@@ -9,7 +9,60 @@ namespace Musoq.Benchmarks.Tests;
 public sealed class BinaryEventTests
 {
     public static IEnumerable<object[]> Cases =>
-        ExecutionPlanScenarios.All.Where(x => x.FixtureId == "binary-events").Select(s => new object[] { s.Id });
+        ExecutionPlanScenarios
+            .All.Concat(ScenarioCatalog.All)
+            .Where(x => x.FixtureId == "binary-events")
+            .Select(s => new object[] { s.Id });
+
+    [TestMethod]
+    public void BinaryReaderChangesSelectEveryBatchSize()
+    {
+        var cases = CampaignCases
+            .CreateComplete(new CampaignOptions(), Path.GetTempPath())
+            .Select(c => c.Definition)
+            .Where(c => ScenarioCatalog.Get(c.ScenarioId).FixtureId == "binary-events")
+            .ToArray();
+        Assert.HasCount(15, cases);
+        foreach (var item in cases)
+        {
+            Assert.IsTrue(
+                CampaignSelection.Covers("src/dotnet/Musoq.Schema/Interpreters/BytesInterpreterBase.cs", item)
+            );
+            Assert.AreEqual(
+                item.ScenarioId == "B29_BinaryTolerantBatch",
+                CampaignSelection.Covers("src/dotnet/Musoq.Runtime/Runtime/TolerantInterpretation.cs", item)
+            );
+        }
+    }
+
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void ResultAssertionsCheckBinaryContents(bool ordered)
+    {
+        object?[][] expected =
+        [
+            [new byte[] { 1, 2 }],
+        ];
+        ResultAssertions.Rows(
+            expected,
+            [
+                [new byte[] { 1, 2 }],
+            ],
+            ordered,
+            "payload"
+        );
+        Assert.Throws<AssertFailedException>(() =>
+            ResultAssertions.Rows(
+                expected,
+                [
+                    [new byte[] { 1, 3 }],
+                ],
+                ordered,
+                "payload"
+            )
+        );
+    }
 
     [TestMethod]
     [DynamicData(nameof(Cases))]
@@ -26,8 +79,20 @@ public sealed class BinaryEventTests
                 ExecutionSettings.Create(scenario, n)
             );
             var rows = query.Run().Select(ResultAssertions.Values);
-            string name = id.Split('_')[^1];
-            if (id.Contains("_Main_") || id.Contains("_Dense_"))
+            string name = id switch
+            {
+                "B29_BinaryBatchAggregate" => "Header",
+                "B29_BinaryBatchLength" => "Variable",
+                "B29_BinaryNestedBatch" => "Nested",
+                "B29_BinaryTolerantBatch" => "Malformed",
+                "B29_BinaryBatchFull" => "Full",
+                _ => id.Split('_')[^1],
+            };
+            if (
+                id.Contains("_Main_")
+                || id.Contains("_Dense_")
+                || id.StartsWith("B29_", StringComparison.Ordinal) && name != "Full"
+            )
             {
                 var expected = Expected(name, n, id.Contains("_Dense_"));
                 CollectionAssert.AreEqual(new object[] { expected.Count, expected.Sum }, rows.Single());

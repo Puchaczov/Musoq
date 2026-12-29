@@ -14,14 +14,12 @@ internal static class RepeatedParseLowering
             is [
                 var scan,
                 {
-                    Node: PhysicalInterpretSourceNode { ReuseScalarReader: true },
+                    Node: PhysicalInterpretSourceNode { ReuseScalarReader: true } parser,
                     Setup: [ExecutionInterpretSource scalar]
                 } source,
             ]
         )
         {
-            // Carry only a successful reader to the next row. A failed parse
-            // can leave arbitrary partial state, so it clears the buffer.
             var buffer = new ExecutionVariable(
                 scalar.Rows.Name + "ReaderBuffer",
                 typeof(object),
@@ -29,16 +27,18 @@ internal static class RepeatedParseLowering
             );
             var initialize = new ExecutionLet(buffer, new ExecutionLiteral(null, typeof(object)));
             sources[0] = scan with { Setup = [.. scan.Setup, initialize] };
+            var read = scalar with
+            {
+                Receiver = new ExecutionVariableRead(buffer),
+                RetainReaderOnFailure = parser.FieldReader?.Batch?.RetainReaderOnFailure == true,
+            };
+            // Ordinary readers can contain partial state on failure. Assigning
+            // the nullable result clears their buffer when a read fails.
             sources[1] = source with
             {
-                Setup =
-                [
-                    scalar with
-                    {
-                        Receiver = new ExecutionVariableRead(buffer),
-                    },
-                    new ExecutionAssign(buffer, new ExecutionVariableRead(scalar.Rows)),
-                ],
+                Setup = read.RetainReaderOnFailure
+                    ? [read]
+                    : [read, new ExecutionAssign(buffer, new ExecutionVariableRead(scalar.Rows))],
             };
             return;
         }

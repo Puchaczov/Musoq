@@ -20,6 +20,11 @@ internal sealed record BinaryBatchLayout(
 )
 {
     internal bool Tolerant { get; init; }
+
+    // A reduction consumes only validated slots. Rejected frames never expose the
+    // buffer, and the next success overwrites every required field and its row count.
+    internal bool RetainReaderOnFailure => Tolerant && Expansion is not null;
+
     internal const string TryMethod = "__MusoqTryBatch";
     internal const string RowsMember = "__MusoqBatchRows";
 
@@ -98,6 +103,33 @@ internal sealed record BinaryBatchLayout(
     private static bool Unconditional(FieldDefinitionNode field) =>
         field is { WhenCondition: null, AtOffset: null, Constraint: null, ValueValidation: null };
 
+    // Only a fixed, self-contained child can be read from its parent slice.
+    // A second level, a computed size or an exact mismatch uses normal decoding.
+    private static (BinaryBatchLayout Child, int Length)? NestedField(
+        string name,
+        SubstreamTypeNode stream,
+        SchemaRegistry? registry
+    )
+    {
+        if (
+            registry is null
+            || stream
+                is not {
+                    SizeExpression: IntegerNode literal,
+                    Target: SchemaReferenceTypeNode { IsGenericInstantiation: false } target
+                }
+            || BinaryMetadataField.ConstantSize(literal) is not int length
+            || !registry.TryGetSchema(target.SchemaName, out var registration)
+            || registration?.Node is not BinarySchemaNode { Extends: null, IsGeneric: false } nested
+            || Describe(name, nested, null) is not { LengthOffset: null } child
+            || child.PrefixBytes > length
+            || (stream.Mode == SubstreamMode.Exact && child.PrefixBytes != length)
+        )
+            return null;
+
+        return (child, length);
+    }
+
     private static BinaryBatchLayout? Describe(string name, BinarySchemaNode item, SchemaRegistry? registry)
     {
         var fields = ImmutableArray.CreateBuilder<BinaryBatchField>();
@@ -110,33 +142,17 @@ internal sealed record BinaryBatchLayout(
             if (node is not FieldDefinitionNode field || !Unconditional(field) || lengthOffset.HasValue)
                 return null;
 
-            // Only a fixed, self-contained child can be read from its parent slice.
-            // A second level, a computed size or an exact mismatch uses normal decoding.
             if (field.TypeAnnotation is SubstreamTypeNode stream)
             {
                 if (
-                    registry is null
-                    || bits != 0
-                    || stream
-                        is not {
-                            SizeExpression: IntegerNode sizeLiteral,
-                            Target: SchemaReferenceTypeNode { IsGenericInstantiation: false } target
-                        }
-                    || !BinaryMetadataField.TrySize(sizeLiteral, out var lengthBytes)
-                    || lengthBytes > int.MaxValue - width
-                    || !registry.TryGetSchema(target.SchemaName, out var registration)
-                    || registration?.Node is not BinarySchemaNode { Extends: null, IsGeneric: false } nested
-                    || Describe(field.Name, nested, null) is not { LengthOffset: null } child
-                    || (
-                        stream.Mode == SubstreamMode.Exact
-                            ? child.PrefixBytes != lengthBytes
-                            : child.PrefixBytes > lengthBytes
-                    )
+                    bits != 0
+                    || NestedField(field.Name, stream, registry) is not { } slice
+                    || slice.Length > int.MaxValue - width
                 )
                     return null;
                 if (field.Name != "_")
-                    fields.Add(new(field.Name, stream, width, bits, child));
-                width += lengthBytes;
+                    fields.Add(new(field.Name, stream, width, bits, slice.Child));
+                width += slice.Length;
                 continue;
             }
 
