@@ -623,14 +623,7 @@ namespace GeneratedSample_P34_CustomScalarSubqueryEmptyReset_Full
                 }
                 finally
                 {
-                    try
-                    {
-                        __musoqProgressContext?.CompleteQueryProgress();
-                    }
-                    finally
-                    {
-                        OnPhaseChanged("Subquery0", QueryPhase.End);
-                    }
+                    OnPhaseChanged("Subquery0", QueryPhase.End);
                 }
             }
         }
@@ -740,14 +733,7 @@ namespace GeneratedSample_P34_CustomScalarSubqueryEmptyReset_Full
                 }
                 finally
                 {
-                    try
-                    {
-                        __musoqProgressContext?.CompleteQueryProgress();
-                    }
-                    finally
-                    {
-                        OnPhaseChanged("Subquery0", QueryPhase.End);
-                    }
+                    OnPhaseChanged("Subquery0", QueryPhase.End);
                 }
             }
         }

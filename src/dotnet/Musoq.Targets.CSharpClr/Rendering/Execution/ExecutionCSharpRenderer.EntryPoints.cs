@@ -141,7 +141,7 @@ public sealed partial class ExecutionCSharpRenderer
             if (statement is ReturnStatementSyntax)
                 statements.AddRange(
                     CreateOperatorCounterFlushStatements(operatorProfileUsage, context)
-                        .Concat(CreateClosingPhaseStatements(block, queryIdentifier))
+                        .Append(CreateClosingPhaseStatement(queryIdentifier, session))
                 );
 
             statements.Add(statement);

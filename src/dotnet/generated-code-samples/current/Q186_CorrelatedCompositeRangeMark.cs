@@ -376,14 +376,7 @@ namespace GeneratedSample_Q186_CorrelatedCompositeRangeMark
                 }
                 finally
                 {
-                    try
-                    {
-                        __musoqProgressContext?.CompleteQueryProgress();
-                    }
-                    finally
-                    {
-                        OnPhaseChanged("Subquery0", QueryPhase.End);
-                    }
+                    OnPhaseChanged("Subquery0", QueryPhase.End);
                 }
             }
         }

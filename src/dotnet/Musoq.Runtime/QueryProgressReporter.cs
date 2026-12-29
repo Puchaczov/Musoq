@@ -13,8 +13,7 @@ internal sealed class QueryProgressReporter
     private readonly object _sender;
     private readonly string _queryId;
     private readonly TimeProvider _timeProvider;
-    private readonly Dictionary<string, long> _sourceRows = new(StringComparer.Ordinal);
-    private readonly List<QueryProgressSourceReporter> _sources = [];
+    private readonly Dictionary<string, QueryProgressSourceReporter> _sources = new(StringComparer.Ordinal);
     private long _queryRows;
     private long _sequence;
     private int _completed;
@@ -42,36 +41,38 @@ internal sealed class QueryProgressReporter
     public QueryProgressSourceReporter CreateSource(string sourceContextId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceContextId);
-        var source = new QueryProgressSourceReporter(this, sourceContextId, _timeProvider.GetTimestamp());
         lock (_gate)
         {
             if (_completed == 0 && _completing == 0)
             {
-                _sources.Add(source);
+                if (_sources.TryGetValue(sourceContextId, out var existing))
+                    return existing;
+                var source = new QueryProgressSourceReporter(this, sourceContextId, _timeProvider.GetTimestamp());
+                _sources.Add(sourceContextId, source);
                 return source;
             }
         }
 
-        source.CloseWithoutFlush();
-        return source;
+        var closed = new QueryProgressSourceReporter(this, sourceContextId, 0);
+        closed.CloseWithoutFlush();
+        return closed;
     }
 
     public void Complete()
     {
-        QueryProgressSourceReporter[] sources;
         lock (_gate)
         {
             if (_completed != 0 || _completing != 0)
                 return;
 
+            // Freeze registration before releasing the gate to drain active writers.
             _completing = 1;
-            sources = _sources.ToArray();
         }
 
         try
         {
-            foreach (var source in sources)
-                source.CloseAndFlush();
+            foreach (var source in _sources)
+                source.Value.CloseAndFlush();
         }
         catch
         {
@@ -102,29 +103,6 @@ internal sealed class QueryProgressReporter
         }
     }
 
-    private void Add(string sourceContextId, long rows, bool force)
-    {
-        if (rows <= 0 && !force)
-            return;
-
-        lock (_gate)
-        {
-            if (_completed != 0)
-                return;
-
-            if (rows > 0)
-            {
-                _queryRows = checked(_queryRows + rows);
-                _sourceRows[sourceContextId] = _sourceRows.TryGetValue(sourceContextId, out var current)
-                    ? checked(current + rows)
-                    : rows;
-            }
-
-            if (force || rows > 0)
-                PublishLocked(sourceContextId, rows > 0 ? _sourceRows[sourceContextId] : null, isFinal: false);
-        }
-    }
-
     private void PublishLocked(string? sourceContextId, long? sourceRowsProcessed, bool isFinal)
     {
         var sequence = checked(++_sequence);
@@ -139,6 +117,7 @@ internal sealed class QueryProgressReporter
         private readonly QueryProgressReporter _owner;
         private readonly string _sourceContextId;
         private long _pending;
+        private long _published;
         private long _lastPublishedTimestamp;
         private int _activeWriters;
         private int _closed;
@@ -205,24 +184,21 @@ internal sealed class QueryProgressReporter
 
         private void FlushCore(long timestamp)
         {
-            var pending = Interlocked.Exchange(ref _pending, 0);
-            if (pending == 0)
+            if (Volatile.Read(ref _pending) == 0)
                 return;
 
-            AdvanceLastPublishedTimestamp(timestamp);
-            _owner.Add(_sourceContextId, pending, force: true);
-        }
-
-        private void AdvanceLastPublishedTimestamp(long timestamp)
-        {
-            while (true)
+            // Claim and publish under the same gate so completion cannot overtake a concurrent flush.
+            lock (_owner._gate)
             {
-                var previous = Volatile.Read(ref _lastPublishedTimestamp);
-                if (
-                    timestamp <= previous
-                    || Interlocked.CompareExchange(ref _lastPublishedTimestamp, timestamp, previous) == previous
-                )
+                var pending = Interlocked.Exchange(ref _pending, 0);
+                if (pending == 0)
                     return;
+
+                if (timestamp > _lastPublishedTimestamp)
+                    Volatile.Write(ref _lastPublishedTimestamp, timestamp);
+                _published = checked(_published + pending);
+                _owner._queryRows = checked(_owner._queryRows + pending);
+                _owner.PublishLocked(_sourceContextId, _published, isFinal: false);
             }
         }
 

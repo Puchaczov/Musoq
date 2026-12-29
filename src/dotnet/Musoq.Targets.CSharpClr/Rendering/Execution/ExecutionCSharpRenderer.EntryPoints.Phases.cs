@@ -26,11 +26,12 @@ public sealed partial class ExecutionCSharpRenderer
         );
     }
 
-    internal static IEnumerable<StatementSyntax> CreateClosingPhaseStatements(
-        ExecutionBlock block,
-        string queryIdentifier
-    )
-    {
-        yield return QueryEmitter.GenerateCompletionAndEndStatement(queryIdentifier);
-    }
+    // Helpers share the root's progress context. They close only their own phase.
+    private static StatementSyntax CreateClosingPhaseStatement(
+        string queryIdentifier,
+        ExecutionRenderSession session
+    ) =>
+        session.IsSubqueryHelper
+            ? QueryEmitter.GeneratePhaseChangeStatement(queryIdentifier, QueryPhase.End)
+            : QueryEmitter.GenerateCompletionAndEndStatement(queryIdentifier);
 }

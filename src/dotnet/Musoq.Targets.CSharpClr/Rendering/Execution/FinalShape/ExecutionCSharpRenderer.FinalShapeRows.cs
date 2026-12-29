@@ -228,7 +228,7 @@ public sealed partial class ExecutionCSharpRenderer
             SyntaxFactory.TryStatement(
                 SyntaxFactory.Block(tryStatements),
                 default,
-                SyntaxFactory.FinallyClause(SyntaxFactory.Block(CreateClosingPhaseStatements(block, queryIdentifier)))
+                SyntaxFactory.FinallyClause(SyntaxFactory.Block(CreateClosingPhaseStatement(queryIdentifier, session)))
             )
         );
 

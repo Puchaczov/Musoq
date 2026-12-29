@@ -396,14 +396,7 @@ namespace GeneratedSample_B10_CorrelatedFallback_BenchmarkStream
                 }
                 finally
                 {
-                    try
-                    {
-                        __musoqProgressContext?.CompleteQueryProgress();
-                    }
-                    finally
-                    {
-                        OnPhaseChanged("Subquery0", QueryPhase.End);
-                    }
+                    OnPhaseChanged("Subquery0", QueryPhase.End);
                 }
             }
         }

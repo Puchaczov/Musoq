@@ -396,14 +396,7 @@ namespace GeneratedSample_K22_CustomScalarSubqueryEmptyReset
                 }
                 finally
                 {
-                    try
-                    {
-                        __musoqProgressContext?.CompleteQueryProgress();
-                    }
-                    finally
-                    {
-                        OnPhaseChanged("Subquery0", QueryPhase.End);
-                    }
+                    OnPhaseChanged("Subquery0", QueryPhase.End);
                 }
             }
         }

@@ -334,14 +334,7 @@ namespace GeneratedSample_Q271_SpecCoreAnySomeSubqueries
                 }
                 finally
                 {
-                    try
-                    {
-                        __musoqProgressContext?.CompleteQueryProgress();
-                    }
-                    finally
-                    {
-                        OnPhaseChanged("Subquery0", QueryPhase.End);
-                    }
+                    OnPhaseChanged("Subquery0", QueryPhase.End);
                 }
             }
 
@@ -408,14 +401,7 @@ namespace GeneratedSample_Q271_SpecCoreAnySomeSubqueries
                 }
                 finally
                 {
-                    try
-                    {
-                        __musoqProgressContext?.CompleteQueryProgress();
-                    }
-                    finally
-                    {
-                        OnPhaseChanged("Subquery1", QueryPhase.End);
-                    }
+                    OnPhaseChanged("Subquery1", QueryPhase.End);
                 }
             }
         }

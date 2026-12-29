@@ -130,6 +130,16 @@ public sealed class QueryProgressTests
     }
 
     [TestMethod]
+    public void RepeatedScansShareOneReporterPerSourceWithinTheRun()
+    {
+        var context = CreateContext((_, _) => { }, new QueryProgressOptions());
+        var first = context.CreateProgressSource("source");
+        Assert.IsNotNull(first);
+        Assert.AreSame(first, context.CreateProgressSource("source"));
+        Assert.AreNotSame(first, context.CreateProgressSource("other"));
+    }
+
+    [TestMethod]
     public void Progress_ConcurrentEnumeratorsRemainMonotonic()
     {
         var events = new ConcurrentQueue<QueryProgressEventArgs>();

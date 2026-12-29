@@ -1061,14 +1061,7 @@ namespace GeneratedSample_Q228_PerformanceWideCorrelatedSubquery
                 }
                 finally
                 {
-                    try
-                    {
-                        __musoqProgressContext?.CompleteQueryProgress();
-                    }
-                    finally
-                    {
-                        OnPhaseChanged("Subquery0", QueryPhase.End);
-                    }
+                    OnPhaseChanged("Subquery0", QueryPhase.End);
                 }
             }
 
@@ -1250,14 +1243,7 @@ namespace GeneratedSample_Q228_PerformanceWideCorrelatedSubquery
                 }
                 finally
                 {
-                    try
-                    {
-                        __musoqProgressContext?.CompleteQueryProgress();
-                    }
-                    finally
-                    {
-                        OnPhaseChanged("Subquery1", QueryPhase.End);
-                    }
+                    OnPhaseChanged("Subquery1", QueryPhase.End);
                 }
             }
         }

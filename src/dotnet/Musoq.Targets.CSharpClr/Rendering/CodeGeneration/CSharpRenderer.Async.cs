@@ -120,9 +120,7 @@ public sealed partial class CSharpRenderer
         return SyntaxFactory.TryStatement(
             SyntaxFactory.Block(reads),
             default,
-            SyntaxFactory.FinallyClause(
-                SyntaxFactory.Block(ExecutionCSharpRenderer.CreateClosingPhaseStatements(block, queryId))
-            )
+            SyntaxFactory.FinallyClause(SyntaxFactory.Block(QueryEmitter.GenerateCompletionAndEndStatement(queryId)))
         );
     }
 }

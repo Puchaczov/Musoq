@@ -14,6 +14,56 @@ namespace Musoq.Evaluator.Tests;
 public sealed class QueryProgressIntegrationTests : BasicEntityTestBase
 {
     [TestMethod]
+    [DataRow(false, false)]
+    [DataRow(true, false)]
+    [DataRow(false, true)]
+    [DataRow(true, true)]
+    public async Task RepeatedSubqueriesCompleteProgressOnceAfterAllScans(bool quantified, bool asynchronous)
+    {
+        const string correlated = "(select d.Id from #B.Entities() d where d.Id <= r.Id order by d.Id desc take 1)";
+        const string comparison = "r.Id > all (select d.Id from #B.Entities() d)";
+        var sql = $"select r.Id, {(quantified ? comparison : correlated)} as Result from #A.Entities() r order by r.Id";
+        var sources = new Dictionary<string, IEnumerable<BasicEntity>>
+        {
+            ["#A"] = Enumerable.Range(1, 8).Select(id => new BasicEntity { Id = id }).ToArray(),
+            ["#B"] = Enumerable.Range(1, 3).Select(id => new BasicEntity { Id = id }).ToArray(),
+        };
+        using var vm = CreateAndRunVirtualMachine(sql, sources);
+        var ends = 0;
+        var endsAtCompletion = 0;
+        var events = new List<QueryProgressEventArgs>();
+        vm.PhaseChanged += (_, phase) =>
+        {
+            if (phase.Phase == QueryPhase.End && phase.QueryId == "Subquery0")
+                ends++;
+        };
+        vm.QueryProgress += (_, progress) =>
+        {
+            events.Add(progress);
+            if (progress.IsFinal)
+                endsAtCompletion = ends;
+        };
+
+        using var result = asynchronous
+            ? await vm.RunAsync(TestContext.CancellationToken).ToTestTableAsync()
+            : vm.RunTable(TestContext.CancellationToken);
+        Assert.AreEqual(8, result.Count);
+        Assert.AreEqual(8, ends);
+        Assert.AreEqual(1, events.Count(item => item.IsFinal));
+        Assert.IsTrue(events[^1].IsFinal);
+        Assert.AreEqual(32L, events[^1].QueryRowsProcessed);
+        Assert.AreEqual(8, endsAtCompletion);
+        CollectionAssert.AreEquivalent(
+            new long?[] { 8, 24 },
+            events
+                .Where(item => !item.IsFinal)
+                .GroupBy(item => item.SourceContextId)
+                .Select(group => group.Last().SourceRowsProcessed)
+                .ToArray()
+        );
+    }
+
+    [TestMethod]
     public void CompiledQuery_ReportsConsumedSourceRowsAndFinalSnapshot()
     {
         var query = "select Name from #A.Entities()";
