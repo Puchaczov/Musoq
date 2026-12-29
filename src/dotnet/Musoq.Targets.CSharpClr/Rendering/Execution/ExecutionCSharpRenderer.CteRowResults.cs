@@ -62,8 +62,12 @@ public sealed partial class ExecutionCSharpRenderer
         [
             CreateCteRowResultsClass(slots),
             .. columnHelpers,
-            .. slots.Any(slot => slot.NumericConsumer != null)
-                ? new[] { StoredNumericColumnSyntax.Create() }
+            .. slots.Any(slot => slot.NumericConsumer != null) ? new[] { StoredNumericColumnSyntax.Create() } : [],
+            .. slots.Any(slot =>
+                slot.NumericConsumer != null
+                && slot.RowShape.Fields.Any(field => StoredNumericConsumer.UsesValidityBitmap(field.Type))
+            )
+                ? new[] { StoredNumericColumnSyntax.CreateNullable() }
                 : Array.Empty<MemberDeclarationSyntax>(),
             .. slots
                 .Where(static slot => slot.Kind == ExecutionStoredTableRepresentationKind.GeneratedColumnarBuffer)

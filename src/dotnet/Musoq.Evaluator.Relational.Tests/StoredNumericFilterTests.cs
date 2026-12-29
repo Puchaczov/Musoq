@@ -16,6 +16,31 @@ public sealed class StoredNumericFilterTests : GenericEntityTestBase
     [TestMethod]
     [DataRow(0)]
     [DataRow(1)]
+    [DataRow(50)]
+    [DataRow(99)]
+    [DataRow(100)]
+    public void NullTestsAndProjectionKeepIndependentValidityAcrossStorageChunks(int percent)
+    {
+        var rows = Enumerable
+            .Range(0, percent == 50 ? 65_537 : 2051)
+            .Select(i => new Sample(i, i % 100 < percent ? null : i, i % 64 is 0 or 63 ? null : i % 9))
+            .ToArray();
+        const string sql =
+            Source
+            + "select r.Id as Id, r.Value as V, r.Bound as B from samples r where r.Value is null or (r.Value >= 12 and r.Bound is not null)";
+        using var query = CreateAndRunVirtualMachine(sql, rows, rows.Reverse().ToArray());
+        using var table = query.RunTable(TestContext.CancellationToken);
+
+        var expected = rows.Where(r => !r.Value.HasValue || (r.Value >= 12 && r.Bound.HasValue)).ToArray();
+        var actual = table
+            .Select(r => new Sample(r.GetValue<int>(0), r.GetValue<double?>(1), r.GetValue<double?>(2)))
+            .ToArray();
+        CollectionAssert.AreEqual(expected, actual);
+    }
+
+    [TestMethod]
+    [DataRow(0)]
+    [DataRow(1)]
     [DataRow(2)]
     [DataRow(3)]
     [DataRow(4)]

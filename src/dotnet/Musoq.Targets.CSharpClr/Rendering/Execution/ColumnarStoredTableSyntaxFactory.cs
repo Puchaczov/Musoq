@@ -77,7 +77,16 @@ internal static class ColumnarStoredTableSyntaxFactory
             );
         var members = new List<MemberDeclarationSyntax>();
         if (result.NumericConsumer is StoredNumericFilter filter)
-            members.Add(StoredNumericMaskSyntax.Create(filter.Predicate, "Match"));
+            members.Add(StoredNumericMaskSyntax.Create(filter.Predicate, "Match", filter.Parameters));
+        if (result.NumericConsumer is StoredNumericConsumers shared)
+            foreach (var reader in shared.Readers)
+                members.Add(
+                    StoredNumericMaskSyntax.Create(
+                        reader.Filter.Predicate,
+                        StoredNumericMaskSyntax.MethodName(reader),
+                        reader.Filter.Parameters
+                    )
+                );
         if (result.NumericConsumer is StoredNumericAggregates { GlobalGroup: not null } aggregates)
             members.AddRange(StoredAggregateReductionSyntax.CreateMembers(aggregates));
         for (var index = 0; index < fields.Length; index++)
@@ -86,7 +95,7 @@ internal static class ColumnarStoredTableSyntaxFactory
                 SyntaxFactory
                     .FieldDeclaration(
                         SyntaxFactory
-                            .VariableDeclaration(CreateColumnTypeSyntax(fields[index].Type.RequireClrType(), numeric))
+                            .VariableDeclaration(CreateColumnTypeSyntax(fields[index].Type, numeric))
                             .WithVariables(
                                 SyntaxFactory.SingletonSeparatedList(
                                     SyntaxFactory.VariableDeclarator(CreateColumnName(index))
@@ -106,9 +115,7 @@ internal static class ColumnarStoredTableSyntaxFactory
                                 SyntaxKind.SimpleAssignmentExpression,
                                 SyntaxFactory.IdentifierName(CreateColumnName(index)),
                                 SyntaxFactory
-                                    .ObjectCreationExpression(
-                                        CreateColumnTypeSyntax(field.Type.RequireClrType(), numeric)
-                                    )
+                                    .ObjectCreationExpression(CreateColumnTypeSyntax(field.Type, numeric))
                                     .WithArgumentList(CreateArgumentList(SyntaxFactory.IdentifierName("capacity")))
                             )
                         )
@@ -366,10 +373,21 @@ internal static class ColumnarStoredTableSyntaxFactory
             )
         );
 
-    private static TypeSyntax CreateColumnTypeSyntax(Type elementType, bool numeric) =>
-        SyntaxFactory
-            .GenericName(SyntaxFactory.Identifier(numeric ? "StoredNumericColumn" : "StoredTableColumn"))
+    private static TypeSyntax CreateColumnTypeSyntax(ExecutionTypeRef type, bool numeric)
+    {
+        var elementType = type.RequireClrType();
+        var nullable =
+            numeric && StoredNumericConsumer.UsesValidityBitmap(type) ? Nullable.GetUnderlyingType(elementType) : null;
+        var name =
+            nullable != null ? "StoredNullableColumn"
+            : numeric ? "StoredNumericColumn"
+            : "StoredTableColumn";
+        return SyntaxFactory
+            .GenericName(SyntaxFactory.Identifier(name))
             .WithTypeArgumentList(
-                SyntaxFactory.TypeArgumentList(SyntaxFactory.SingletonSeparatedList(CreateTypeSyntax(elementType)))
+                SyntaxFactory.TypeArgumentList(
+                    SyntaxFactory.SingletonSeparatedList(CreateTypeSyntax(nullable ?? elementType))
+                )
             );
+    }
 }

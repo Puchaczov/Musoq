@@ -26,8 +26,12 @@ internal sealed record NumericColumn(int Index, ExecutionTypeRef Type) : Numeric
 
 internal sealed record NumericConstant(ExecutionLiteral Literal) : NumericOperand;
 
-internal sealed class StoredNumericBindings(GeneratedRowShape shape, string alias)
+internal sealed record NumericParameter(int Index, ExecutionScriptParameterRead Read) : NumericOperand;
+
+internal sealed class StoredNumericBindings(GeneratedRowShape shape, string alias, bool allowParameters = false)
 {
+    private readonly List<NumericParameter> parameters = [];
+    internal IReadOnlyList<NumericParameter> Parameters => ExecutionIrCollections.Freeze(parameters);
     private readonly Dictionary<string, NumericOperand> locals = new(StringComparer.Ordinal);
 
     internal bool Bind(ExecutionLet let) =>
@@ -35,6 +39,20 @@ internal sealed class StoredNumericBindings(GeneratedRowShape shape, string alia
 
     internal NumericOperand? Operand(ExecutionExpression expression)
     {
+        if (
+            allowParameters
+            && expression is ExecutionScriptParameterRead parameter
+            && Supported(parameter.ReturnType)
+            && parameter.ReturnType.Descriptor.Kind != ExecutionPortableTypeKind.Nullable
+        )
+        {
+            var known = parameters.FirstOrDefault(p => p.Read.Name == parameter.Name);
+            if (known != null)
+                return known;
+            var bound = new NumericParameter(parameters.Count, parameter);
+            parameters.Add(bound);
+            return bound;
+        }
         if (expression is ExecutionVariableRead variable)
             return locals.GetValueOrDefault(variable.Variable.Name);
         if (
@@ -44,6 +62,13 @@ internal sealed class StoredNumericBindings(GeneratedRowShape shape, string alia
             } literal
         )
             return new NumericConstant(literal);
+        return ResolveColumn(expression) is { } field && Supported(field.Type)
+            ? new NumericColumn(field.OutputIndex, field.Type)
+            : null;
+    }
+
+    private FieldBinding? ResolveColumn(ExecutionExpression expression)
+    {
         if (
             expression
                 is not ExecutionFieldRead
@@ -55,12 +80,9 @@ internal sealed class StoredNumericBindings(GeneratedRowShape shape, string alia
             || read.SourceReadType != null && read.SourceReadType != read.ReturnType
         )
             return null;
-        var field = shape.Fields.FirstOrDefault(field =>
+        return shape.Fields.FirstOrDefault(field =>
             field.Name == read.FieldName && field.Type.StableId == read.ReturnType.StableId
         );
-        if (field == null || !Supported(field.Type))
-            return null;
-        return new NumericColumn(field.OutputIndex, field.Type);
     }
 
     internal NumericPredicate? Predicate(ExecutionExpression expression)
@@ -92,6 +114,7 @@ internal sealed class StoredNumericBindings(GeneratedRowShape shape, string alia
         bool Compatible(NumericOperand value) =>
             value switch
             {
+                NumericParameter parameter => parameter.Read.ReturnType == element,
                 NumericColumn field => ElementType(field.Type) == element
                     && (
                         field.Type.Descriptor.Kind != ExecutionPortableTypeKind.Nullable || binary.UsesSqlNullSemantics
@@ -107,7 +130,7 @@ internal sealed class StoredNumericBindings(GeneratedRowShape shape, string alia
     }
 
     internal bool SafeProjection(ExecutionExpression expression) =>
-        Operand(expression) != null
+        (expression is ExecutionFieldRead ? ResolveColumn(expression) != null : Operand(expression) != null)
         || expression
             is ExecutionBinary { Kind: BinaryOpKind.Add or BinaryOpKind.Subtract or BinaryOpKind.Multiply } binary
             && Supported(binary.ReturnType)

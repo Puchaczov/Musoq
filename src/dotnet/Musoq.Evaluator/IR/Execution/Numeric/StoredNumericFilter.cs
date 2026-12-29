@@ -1,43 +1,79 @@
+using System.Collections.Generic;
 using System.Linq;
 
 namespace Musoq.Evaluator.IR.Execution;
 
 internal abstract record StoredNumericConsumer
 {
+    // Separate validity avoids the padding of nullable 64-bit values.
+    internal static bool UsesValidityBitmap(ExecutionTypeRef type) =>
+        type.StableId is "nullable<primitive:int64>" or "nullable<primitive:float64>";
+
     internal static StoredNumericConsumer? TryPlan(ExecutionPlan plan, int tableIndex, GeneratedRowShape shape)
     {
-        var loop = plan
+        var loops = plan
             .Body.Nodes.OfType<ExecutionForEach>()
-            .FirstOrDefault(node => node.Source is ExecutionStoredTableRows rows && rows.TableIndex == tableIndex);
+            .Where(node => node.Source is ExecutionStoredTableRows rows && rows.TableIndex == tableIndex)
+            .ToArray();
         if (
-            loop?.Body.Nodes.LastOrDefault() is not (ExecutionIf or ExecutionAggregateSet)
+            loops.Length == 0
             || shape.Fields.Count > 8
-            || !shape.Fields.All(field => StoredNumericBindings.Supported(field.Type))
             || ExecutionIrAnalysis
                 .CollectExpressions<ExecutionStoredTableRows>(plan.Body)
-                .Count(read => read.TableIndex == tableIndex) != 1
+                .Count(read => read.TableIndex == tableIndex) != loops.Length
             || ExecutionIrAnalysis
                 .CollectExpressions<ExecutionStoredTable>(plan.Body)
                 .Any(read => read.TableIndex == tableIndex)
         )
             return null;
-        var bindings = new StoredNumericBindings(shape, loop.Item.Name);
-        var result = loop.Body.Nodes[^1] switch
-        {
-            ExecutionIf { Body.Nodes: [ExecutionAppendRow { Contexts.Count: 0 } append] } conditional =>
-                (StoredNumericConsumer?)StoredNumericFilter.FromLoop(loop.Body, conditional, append, bindings),
-            ExecutionAggregateSet => StoredNumericAggregates.FromLoop(loop.Body, bindings),
-            _ => null,
-        };
+
+        var result = loops.Length == 1 ? PlanLoop(loops[0], shape) : PlanReaders(loops, shape);
         return
             result != null && StoredTableColumnarBufferEligibility.HasColumnarProducer(plan, tableIndex, shape, out _)
             ? result
             : null;
     }
+
+    private static StoredNumericConsumer? PlanLoop(ExecutionForEach loop, GeneratedRowShape shape)
+    {
+        var last = loop.Body.Nodes.LastOrDefault();
+        var bindings = new StoredNumericBindings(shape, loop.Item.Name, last is ExecutionIf);
+        return last switch
+        {
+            ExecutionIf { Body.Nodes: [ExecutionAppendRow { Contexts.Count: 0 } append] } conditional =>
+                StoredNumericFilter.FromLoop(loop.Body, conditional, append, bindings),
+            ExecutionAggregateSet when shape.Fields.All(field => StoredNumericBindings.Supported(field.Type)) =>
+                StoredNumericAggregates.FromLoop(loop.Body, bindings),
+            _ => null,
+        };
+    }
+
+    private static StoredNumericConsumers? PlanReaders(ExecutionForEach[] loops, GeneratedRowShape shape)
+    {
+        var readers = new List<StoredNumericReader>();
+        var aliases = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var loop in loops)
+        {
+            if (!aliases.Add(loop.Item.Name) || PlanLoop(loop, shape) is not StoredNumericFilter filter)
+                return null;
+            readers.Add(new StoredNumericReader(loop.Item.Name, readers.Count, filter));
+        }
+        return new StoredNumericConsumers(ExecutionIrCollections.Freeze(readers));
+    }
 }
 
-internal sealed record StoredNumericFilter(NumericPredicate Predicate, ExecutionBlock MatchedBody)
-    : StoredNumericConsumer
+internal sealed record StoredNumericReader(string Alias, int Index, StoredNumericFilter Filter);
+
+internal sealed record StoredNumericConsumers(IReadOnlyList<StoredNumericReader> Readers) : StoredNumericConsumer
+{
+    internal StoredNumericReader For(string alias) => Readers.Single(reader => reader.Alias == alias);
+}
+
+internal sealed record StoredNumericFilter(
+    NumericPredicate Predicate,
+    ExecutionBlock MatchedBody,
+    IReadOnlyList<NumericParameter> Parameters
+) : StoredNumericConsumer
 {
     internal static StoredNumericFilter? FromLoop(
         ExecutionBlock body,
@@ -52,7 +88,7 @@ internal sealed record StoredNumericFilter(NumericPredicate Predicate, Execution
         return
             bindings.Predicate(conditional.Condition) is { } predicate
             && append.Values.All(value => bindings.SafeProjection(value.Value))
-            ? new StoredNumericFilter(predicate, new ExecutionBlock([.. prefix, append]))
+            ? new StoredNumericFilter(predicate, new ExecutionBlock([.. prefix, append]), bindings.Parameters)
             : null;
     }
 }

@@ -1,3 +1,4 @@
+using System.Linq;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -31,7 +32,8 @@ public sealed partial class ExecutionCSharpRenderer
         body = body.AddStatements(
             SyntaxFactory.ParseStatement($"int {length} = Math.Min(64, {rows}.Count - {start});")
         );
-        switch (slot.NumericConsumer)
+        var reader = (slot.NumericConsumer as StoredNumericConsumers)?.For(loop.Item.Name);
+        switch (reader?.Filter ?? slot.NumericConsumer)
         {
             case StoredNumericFilter filter:
                 using (EnterGeneratedRowVariableType(context, loop.Item.Name, rowsVariable.GeneratedRowTypeName!))
@@ -42,7 +44,13 @@ public sealed partial class ExecutionCSharpRenderer
                             length,
                             index,
                             item,
-                            RenderBlock(filter.MatchedBody, context)
+                            RenderBlock(filter.MatchedBody, context),
+                            reader == null ? "Match" : StoredNumericMaskSyntax.MethodName(reader),
+                            string.Concat(
+                                filter.Parameters.Select(parameter =>
+                                    ", " + GetScriptParameterLocalName(parameter.Read.Name)
+                                )
+                            )
                         ).Statements,
                     ]);
                 break;
@@ -65,7 +73,9 @@ public sealed partial class ExecutionCSharpRenderer
         string length,
         string index,
         StatementSyntax item,
-        BlockSyntax matched
+        BlockSyntax matched,
+        string method,
+        string arguments
     )
     {
         var remaining = index + "Matches";
@@ -80,7 +90,7 @@ public sealed partial class ExecutionCSharpRenderer
             )
             .AddStatements([.. matched.Statements]);
         return SyntaxFactory.Block(
-            SyntaxFactory.ParseStatement($"ulong {remaining} = {rows}.Match({start}, {length});"),
+            SyntaxFactory.ParseStatement($"ulong {remaining} = {rows}.{method}({start}, {length}{arguments});"),
             consume.WithStatement(selected)
         );
     }

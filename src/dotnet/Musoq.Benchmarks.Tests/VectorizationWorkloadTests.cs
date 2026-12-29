@@ -29,6 +29,28 @@ public sealed class VectorizationWorkloadTests
     }
 
     [TestMethod]
+    [DataRow("V_NumericStored_NullableDouble", true)]
+    [DataRow("V_NumericStored_NullableInt64", true)]
+    [DataRow("V_NumericStored_NullableInt32", false)]
+    [DataRow("V_NumericStored_NullableSingle", false)]
+    public void StoredValidityIsSplitOnlyForWideNumericColumns(string id, bool split)
+    {
+        var scenario = ScenarioCatalog.Get(id);
+        var code = InstanceCreator
+            .CompileForInspection(
+                scenario.Sql,
+                "nullable-columns",
+                FixtureCatalog.Prepare(scenario, 1025).CreateSchemaProvider(),
+                BenchmarkLogger.Instance,
+                ExecutionSettings.Create(scenario, 1025)
+            )
+            .GeneratedCSharpCode;
+
+        Assert.AreEqual(split, code.Contains("StoredNullableColumn<", StringComparison.Ordinal));
+        Assert.AreEqual(split, code.Contains(".Valid(start)", StringComparison.Ordinal));
+    }
+
+    [TestMethod]
     [DataRow("V_NumericStored_Int32")]
     [DataRow("V_NumericStored_NullableDouble")]
     public void StoredNumericWorkloadSelectsBatchedComparisonAndKeepsScalarFallbackForDivision(string id)

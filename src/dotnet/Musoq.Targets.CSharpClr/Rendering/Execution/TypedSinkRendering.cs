@@ -224,7 +224,7 @@ public sealed partial class ExecutionCSharpRenderer
                 plan.Body,
                 session.TypedStoredTableResults
             );
-            session.StoredRowsCacheNames = CreateStoredRowsCacheNames(plan.Body);
+            session.StoredRowsCacheNames = CreateStoredRowsCacheNames(plan.Body, session.TypedStoredTableResults);
             session.DeclaredStoredRowsCaches = [];
             session.TableRowShapesByVariableName = CreateTableRowShapeMap(plan.Body);
             session.GeneratedRowVariableTypeNamesByName = CollectGeneratedRowVariableTypeNames(

@@ -56,6 +56,7 @@ public sealed record ExecutionStoredTableRepresentationPlan
         + (
             NumericConsumer switch
             {
+                StoredNumericConsumers shared => $";filter=numeric-batch;readers={shared.Readers.Count}",
                 StoredNumericFilter => ";filter=numeric-batch",
                 StoredNumericAggregates => ";aggregate=numeric-columns",
                 _ => string.Empty,

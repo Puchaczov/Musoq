@@ -5,6 +5,50 @@ namespace Musoq.Targets.CSharpClr;
 
 internal static class StoredNumericColumnSyntax
 {
+    internal static MemberDeclarationSyntax CreateNullable() =>
+        SyntaxFactory.ParseMemberDeclaration(
+            """
+            private struct StoredNullableColumn<T> where T : struct
+            {
+                private StoredNumericColumn<T> values;
+                private StoredNumericColumn<ulong> validity;
+                private ulong pending;
+
+                public StoredNullableColumn(int capacity)
+                {
+                    this = default;
+                    EnsureCapacity(capacity);
+                }
+
+                public int Count => values.Count;
+
+                public void EnsureCapacity(int capacity)
+                {
+                    values.EnsureCapacity(capacity);
+                    validity.EnsureCapacity(capacity >> 6);
+                }
+
+                public void Add(T? item)
+                {
+                    var bit = Count & 63;
+                    values.Add(item.GetValueOrDefault());
+                    pending |= (item.HasValue ? 1UL : 0UL) << bit;
+                    if (bit == 63)
+                    {
+                        validity.Add(pending);
+                        pending = 0;
+                    }
+                }
+
+                public ReadOnlySpan<T> GetSpan(int start, int length) => values.GetSpan(start, length);
+
+                public ulong Valid(int start) => (start >> 6) == validity.Count ? pending : validity[start >> 6];
+
+                public T? this[int index] => (Valid(index) & (1UL << (index & 63))) != 0 ? values[index] : null;
+            }
+            """
+        )!;
+
     internal static MemberDeclarationSyntax Create() =>
         SyntaxFactory.ParseMemberDeclaration(
             """

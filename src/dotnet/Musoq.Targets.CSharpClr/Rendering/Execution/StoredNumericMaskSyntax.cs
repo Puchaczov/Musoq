@@ -9,15 +9,29 @@ namespace Musoq.Targets.CSharpClr;
 
 internal static class StoredNumericMaskSyntax
 {
+    internal static string MethodName(StoredNumericReader reader) =>
+        "Match" + reader.Index.ToString(CultureInfo.InvariantCulture);
+
     // Each call is confined to one populated 64-row segment of a 1024-row storage chunk.
-    internal static MemberDeclarationSyntax Create(NumericPredicate predicate, string name)
+    internal static MemberDeclarationSyntax Create(
+        NumericPredicate predicate,
+        string name,
+        IReadOnlyList<NumericParameter>? parameters = null
+    )
     {
+        var arguments = new StringBuilder();
+        if (parameters != null)
+            foreach (var parameter in parameters)
+                arguments.Append(
+                    CultureInfo.InvariantCulture,
+                    $", {CreateTypeSyntax(parameter.Read.ReturnType.RequireClrType())} arg{parameter.Index}"
+                );
         var body = new StringBuilder();
         var columns = new HashSet<int>();
         var comparisons = 0;
         var expression = Emit(predicate);
         return SyntaxFactory.ParseMemberDeclaration(
-            $"public ulong {name}(int start, int length) {{ ulong active = ulong.MaxValue >> (64 - length); {body} return {expression}; }}"
+            $"public ulong {name}(int start, int length{arguments}) {{ ulong active = ulong.MaxValue >> (64 - length); {body} return {expression}; }}"
         )!;
 
         void Bind(NumericColumn column)
@@ -26,9 +40,14 @@ internal static class StoredNumericMaskSyntax
                 return;
             var name = ColumnarStoredTableSyntaxFactory.CreateColumnName(column.Index);
             var nullable = Nullable.GetUnderlyingType(column.Type.RequireClrType());
-            if (nullable == null)
+            if (nullable == null || StoredNumericConsumer.UsesValidityBitmap(column.Type))
             {
                 body.AppendLine(CultureInfo.InvariantCulture, $"var c{column.Index} = {name}.GetSpan(start, length);");
+                if (nullable != null)
+                    body.AppendLine(
+                        CultureInfo.InvariantCulture,
+                        $"ulong valid{column.Index} = {name}.Valid(start) & active;"
+                    );
                 return;
             }
             var type = CreateTypeSyntax(nullable);
@@ -71,6 +90,11 @@ internal static class StoredNumericMaskSyntax
                     Bind(column);
                     var span = FormattableString.Invariant($"c{column.Index}");
                     return vectorized ? $"{vector}.Create<{type}>({span}.Slice(i, width))" : $"{span}[i]";
+                }
+                if (value is NumericParameter parameter)
+                {
+                    var argument = FormattableString.Invariant($"arg{parameter.Index}");
+                    return vectorized ? $"{vector}.Create({argument})" : argument;
                 }
                 var literal = ExecutionCSharpRenderer.RenderLiteral(((NumericConstant)value).Literal.Value);
                 return vectorized ? $"{vector}.Create(({type})({literal}))" : $"({type})({literal})";

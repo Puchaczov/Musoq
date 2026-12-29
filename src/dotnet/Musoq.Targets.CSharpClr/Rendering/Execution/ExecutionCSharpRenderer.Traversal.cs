@@ -6,7 +6,10 @@ namespace Musoq.Targets.CSharpClr;
 
 public sealed partial class ExecutionCSharpRenderer
 {
-    private static Dictionary<int, string> CreateStoredRowsCacheNames(ExecutionBlock block)
+    private static Dictionary<int, string> CreateStoredRowsCacheNames(
+        ExecutionBlock block,
+        IReadOnlyDictionary<int, TypedStoredTableResult> slots
+    )
     {
         var recursiveTableIndexes = ExecutionIrAnalysis
             .CollectNodes<ExecutionRecursiveCte>(block)
@@ -20,7 +23,11 @@ public sealed partial class ExecutionCSharpRenderer
 
         return CollectStoredTableRowsIndexes(block)
             .GroupBy(static index => index)
-            .Where(group => group.Count() > 1 && singleStoreIndexes.Contains(group.Key))
+            .Where(group =>
+                group.Count() > 1
+                && singleStoreIndexes.Contains(group.Key)
+                && !(slots.TryGetValue(group.Key, out var slot) && slot.NumericConsumer is StoredNumericConsumers)
+            )
             .ToDictionary(
                 static group => group.Key,
                 static group =>
