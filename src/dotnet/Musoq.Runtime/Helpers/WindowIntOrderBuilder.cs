@@ -114,7 +114,7 @@ public sealed class WindowIntOrderBuilder<TPartition>(int rowCount, bool nullPar
     private void Sort(WindowPartitionSet partitions, bool descending)
     {
         var indices = partitions.Indices;
-        var sortKeys = ArrayPool<uint>.Shared.Rent(indices.Length);
+        uint[]? sortKeys = null;
         try
         {
             for (var partitionIndex = 0; partitionIndex < partitions.PartitionCount; partitionIndex++)
@@ -124,18 +124,26 @@ public sealed class WindowIntOrderBuilder<TPartition>(int rowCount, bool nullPar
                 if (count <= 1)
                     continue;
 
+                var positions = indices.AsSpan(start, count);
+                if (WindowFunctionHelpers.IsStrictlyOrdered(positions, _orderKeys, descending))
+                    continue;
+
+                sortKeys ??= ArrayPool<uint>.Shared.Rent(
+                    WindowFunctionHelpers.LargestRemainingPartition(partitions, partitionIndex)
+                );
                 for (var index = 0; index < count; index++)
                 {
-                    var sortKey = (uint)(_orderKeys[indices[start + index]] ^ int.MinValue);
-                    sortKeys[start + index] = descending ? ~sortKey : sortKey;
+                    var sortKey = (uint)(_orderKeys[positions[index]] ^ int.MinValue);
+                    sortKeys[index] = descending ? ~sortKey : sortKey;
                 }
 
-                Array.Sort(sortKeys, indices, start, count);
+                sortKeys.AsSpan(0, count).Sort(positions);
             }
         }
         finally
         {
-            ArrayPool<uint>.Shared.Return(sortKeys);
+            if (sortKeys != null)
+                ArrayPool<uint>.Shared.Return(sortKeys);
         }
     }
 

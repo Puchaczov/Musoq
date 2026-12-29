@@ -50,7 +50,7 @@ public static partial class WindowFunctionHelpers
         }
     }
 
-    private static int LargestRemainingPartition(WindowPartitionSet partitions, int first)
+    internal static int LargestRemainingPartition(WindowPartitionSet partitions, int first)
     {
         var largest = partitions.GetLength(first);
         for (var index = first + 1; index < partitions.PartitionCount; index++)
@@ -59,7 +59,7 @@ public static partial class WindowFunctionHelpers
         return largest;
     }
 
-    private static bool IsStrictlyOrdered<T>(ReadOnlySpan<int> positions, T[] keys, bool descending)
+    internal static bool IsStrictlyOrdered<T>(ReadOnlySpan<int> positions, T[] keys, bool descending)
         where T : struct, IComparable<T>
     {
         var previous = new StructPartitionSortKey<T>(keys[positions[0]], descending);

@@ -10,6 +10,55 @@ namespace Musoq.Evaluator.Tests;
 public sealed class WindowIntOrderBuilderTests : GenericEntityTestBase
 {
     [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void MixedPartitions_ShouldPreservePeerPositionsAndRebuildWhenDirectionChanges(bool nullFirst)
+    {
+        var builder = new WindowIntOrderBuilder<string>(204, nullFirst);
+        var keys = new int[204];
+        for (var row = 0; row < keys.Length; row++)
+        {
+            var partition = row % 3;
+            keys[row] = partition switch
+            {
+                0 => row == 0 ? int.MinValue : row,
+                1 => row == 1 ? int.MaxValue : -row,
+                _ => row / 24,
+            };
+            builder.Add(
+                partition == 2 ? null
+                    : partition == 0 ? "a"
+                    : "b",
+                keys[row],
+                row
+            );
+        }
+        foreach (var descending in new[] { false, true, false })
+        {
+            var set = builder.ToSortedPartitionSet(descending);
+            Assert.AreSame(set, builder.ToSortedPartitionSet(descending));
+            Assert.AreEqual(3, set.PartitionCount);
+
+            // Match the existing paired sort exactly, including its permutation of equal keys.
+            var expected = new int[keys.Length];
+            var encoded = new uint[keys.Length];
+            var offset = 0;
+            foreach (var partition in nullFirst ? new[] { 2, 0, 1 } : new[] { 0, 1, 2 })
+            {
+                var start = offset;
+                for (var row = partition; row < keys.Length; row += 3)
+                {
+                    var sortable = (uint)(keys[row] ^ int.MinValue);
+                    encoded[offset] = descending ? ~sortable : sortable;
+                    expected[offset++] = row;
+                }
+                System.Array.Sort(encoded, expected, start, offset - start);
+            }
+            CollectionAssert.AreEqual(expected, set.Indices);
+        }
+    }
+
+    [TestMethod]
     public void IntegerRanking_WhenDescending_ShouldKeepTypedPartitionsAndPeers() =>
         AssertRanking(
             ["eng", "eng", "sales", "eng", "sales", null, null],
