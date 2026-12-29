@@ -3,7 +3,6 @@ using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Musoq.Runtime.Helpers;
-using Musoq.Schema.DataSources;
 
 namespace Musoq.Runtime;
 
@@ -11,11 +10,8 @@ public sealed partial class PartitionedAggregate<TRow, TKey, TGroup>
 {
     // Avoid starting workers when a resident input cannot amortize their partial tables.
     // Probe only known, array-backed storage. Never advance an iterator or call a provider's indexer.
-    private static bool IsSmallStoredInput(IEnumerable<IReadOnlyList<TRow>> chunks, int degree, CancellationToken token)
+    private static bool IsSmallStoredInput(IReadOnlyList<TRow>[] storage, int degree, CancellationToken token)
     {
-        var storage = chunks is StoredSourceChunks<TRow> stored ? stored.Storage : chunks as IReadOnlyList<TRow>[];
-        if (storage is null)
-            return false;
         if (storage.Length < 4)
             return true;
         const int minimumRowsPerWorker = 16384;
@@ -32,7 +28,23 @@ public sealed partial class PartitionedAggregate<TRow, TKey, TGroup>
         return true;
     }
 
-    // Enumerate once, on the coordinator. Only already published chunks cross threads.
+    // Permission to process rows concurrently does not extend a buffer's lifetime past MoveNext.
+    private void ConsumeBorrowedChunks(IEnumerable<IReadOnlyList<TRow>> chunks, CancellationToken token)
+    {
+        using var iterator = chunks.GetEnumerator();
+        while (true)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!iterator.MoveNext())
+                return;
+            var chunk = iterator.Current;
+            // Preserve the planner's per-chunk reduction (including ParallelSum rounding).
+            if (_serial || !TryCommit(ReduceChunk(chunk, token)))
+                ReadSerialChunk(chunk, token);
+        }
+    }
+
+    // Enumerate once, on the coordinator. Only retained chunks cross threads.
     private void ConsumeChunks(IEnumerable<IReadOnlyList<TRow>> chunks, int degree, CancellationToken token)
     {
         using var iterator = chunks.GetEnumerator();

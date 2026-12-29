@@ -1,9 +1,21 @@
 using System.Buffers;
+using System.Collections.Generic;
+using System.Threading;
 
 namespace Musoq.Runtime;
 
 public sealed partial class PartitionedAggregate<TRow, TKey, TGroup>
 {
+    // Providers join their workers before returning, including when a partition was
+    // rejected or a worker failed. Only outstanding rentals need scan-wide tracking.
+    private List<Partial>? _hinted;
+
+    private void RetireOutstandingHints()
+    {
+        while (_hinted is { Count: > 0 } active)
+            active[^1].Retire();
+    }
+
     private sealed partial class Partial
     {
         private const int SlotCount = 4096;
@@ -40,6 +52,9 @@ public sealed partial class PartitionedAggregate<TRow, TKey, TGroup>
             }
             Array.Clear(slots);
             _stringSlots = slots;
+            var active = LazyInitializer.EnsureInitialized(ref owner._hinted);
+            lock (active)
+                active.Add(this);
             return true;
         }
 
@@ -47,6 +62,9 @@ public sealed partial class PartitionedAggregate<TRow, TKey, TGroup>
         {
             if (_stringSlots is null)
                 return;
+            var active = owner._hinted!;
+            lock (active)
+                active.Remove(this);
             ArrayPool<StringSlot>.Shared.Return(_stringSlots, clearArray: true);
             _stringSlots = null;
         }

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using Musoq.Runtime.Diagnostics;
+using Musoq.Runtime.Helpers;
 using Musoq.Schema.DataSources;
 
 namespace Musoq.Runtime;
@@ -82,7 +83,8 @@ public sealed partial class PartitionedAggregate<TRow, TKey, TGroup> : IOrderedP
         var provider = source as IPartitionedRowSource<TRow>;
         if (providerOwned && provider is null)
             return false;
-        if (!providerOwned && IsSmallStoredInput(chunks, degree, token))
+        var storage = providerOwned ? null : ArrayChunkRows.InspectStorage(chunks);
+        if (storage is IReadOnlyList<TRow>[] arrays && IsSmallStoredInput(arrays, degree, token))
             return false;
 
         token.ThrowIfCancellationRequested();
@@ -101,7 +103,10 @@ public sealed partial class PartitionedAggregate<TRow, TKey, TGroup> : IOrderedP
         );
         if (!providerOwned)
         {
-            consumer.ConsumeChunks(chunks, degree, token);
+            if (storage is IReadOnlyList<TRow>[] or IRetainedSourceChunks { RetainsSuppliedChunks: true })
+                consumer.ConsumeChunks(chunks, degree, token);
+            else
+                consumer.ConsumeBorrowedChunks(chunks, token);
             return true;
         }
 
@@ -121,6 +126,7 @@ public sealed partial class PartitionedAggregate<TRow, TKey, TGroup> : IOrderedP
         }
         finally
         {
+            consumer.RetireOutstandingHints();
             progress?.Flush();
         }
     }

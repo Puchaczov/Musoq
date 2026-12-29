@@ -31,15 +31,7 @@ public sealed class PartitionedAggregateChunkTests
         int[] view = [41, int.MinValue, int.MinValue + 1, 0, int.MinValue, int.MaxValue, 0, 42];
         var custom = new List<int> { int.MaxValue, int.MaxValue - 1, -1, 0, int.MinValue, int.MaxValue };
         var source = new Source(
-            new List<IReadOnlyList<int>>
-            {
-                first,
-                first,
-                new RowChunk<int>(view, 1, 6),
-                custom,
-                Array.Empty<int>(),
-                first,
-            }
+            new IReadOnlyList<int>[] { first, first, new RowChunk<int>(view, 1, 6), custom, Array.Empty<int>(), first }
         );
         var groups = new List<Group>();
 

@@ -249,6 +249,8 @@ internal sealed class QueryProgressChunkEnumerable<T>(
     private readonly QueryProgressReporter.QueryProgressSourceReporter _reporter =
         reporter ?? throw new ArgumentNullException(nameof(reporter));
 
+    internal IEnumerable<IReadOnlyList<T>> Source => _source;
+
     bool IRetainedSourceChunks.RetainsSuppliedChunks =>
         _source is IReadOnlyList<T>[] or IRetainedSourceChunks { RetainsSuppliedChunks: true };
 

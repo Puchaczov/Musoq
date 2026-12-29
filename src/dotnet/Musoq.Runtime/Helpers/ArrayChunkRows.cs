@@ -1,11 +1,33 @@
 using System.Collections.Generic;
 using System.Threading;
+using Musoq.Runtime.Diagnostics;
 using Musoq.Schema.DataSources;
 
 namespace Musoq.Runtime.Helpers;
 
 public static class ArrayChunkRows
 {
+    // Inspect storage metadata only. Always enumerate through the original diagnostic wrappers.
+    internal static IEnumerable<IReadOnlyList<T>> InspectStorage<T>(IEnumerable<IReadOnlyList<T>> chunks)
+    {
+        while (true)
+        {
+            switch (chunks)
+            {
+                case ProfiledChunkedEnumerable<T> profile:
+                    chunks = profile.Source;
+                    break;
+                case QueryProgressChunkEnumerable<T> progress:
+                    chunks = progress.Source;
+                    break;
+                case StoredSourceChunks<T> stored:
+                    return stored.Storage;
+                default:
+                    return chunks;
+            }
+        }
+    }
+
     // Arbitrary datasource indexers can perform work or throw when a skipped row is read.
     public static IReadOnlyList<T> SkipPrefix<T>(IReadOnlyList<T> chunk, ref int remaining, CancellationToken token)
     {
