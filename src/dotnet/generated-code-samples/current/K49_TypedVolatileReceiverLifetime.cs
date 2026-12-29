@@ -42,7 +42,7 @@ ExecutionPlan [compiled]
     PhaseBoundary [Select]
     ChunkedForEach [ko3iko in ko3ikoRows]
       AppendRecord [resultOrderRecords <- ResultRow0WithSortKeys(Position: ko3iko.Position, Tick: NextSerialValue())]
-    OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by Position ASC]
+    OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by Position ASC, adaptive stable int32 radix]
     TransferOwnedRows [resultOrderRecords -> result: ResultRow0WithSortKeys]
     CompleteResult [result: ResultRow0WithSortKeys from owned buffer resultOrderRecords]
 */
@@ -169,7 +169,7 @@ namespace GeneratedSample_K49_TypedVolatileReceiverLifetime
                     }
                 }
 
-                EvaluationHelper.SortRecordsIfUnordered(resultOrderRecords, ResultRow0WithSortKeysComparer.Instance);
+                SortIntegerRecords(resultOrderRecords, ResultRow0WithSortKeysComparer.Instance, static row => row.Position, false);
                 return resultOrderRecords;
             }
             finally

@@ -47,7 +47,7 @@ ExecutionPlan [compiled]
     ChunkedForEach [ko3iko in ko3ikoRows]
       Let [position: int = ko3iko.Position]
       AppendRecord [resultOrderRecords <- ResultRow0WithSortKeys(Position: position, PositionType: GetTypeName(position), IntegralType: GetTypeName(COALESCE(ko3iko.Integral, 0)))]
-    OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by Position ASC]
+    OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by Position ASC, adaptive stable int32 radix]
     TransferOwnedRows [resultOrderRecords -> result: ResultRow0WithSortKeys]
     CompleteResult [result: ResultRow0WithSortKeys from owned buffer resultOrderRecords]
 */
@@ -178,7 +178,7 @@ namespace GeneratedSample_K15_TypedNumericScalarTypeName
                     }
                 }
 
-                EvaluationHelper.SortRecordsIfUnordered(resultOrderRecords, ResultRow0WithSortKeysComparer.Instance);
+                SortIntegerRecords(resultOrderRecords, ResultRow0WithSortKeysComparer.Instance, static row => row.Position, false);
                 return resultOrderRecords;
             }
             finally

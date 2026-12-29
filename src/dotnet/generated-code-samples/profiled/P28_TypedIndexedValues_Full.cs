@@ -56,7 +56,7 @@ ExecutionPlan [compiled]
       Let [numbers: int[] = ko3iko.Numbers]
       Let [costs: Dictionary<string, decimal> = ko3iko.Costs]
       AppendRecord [resultOrderRecords <- ResultRow0WithSortKeys(Position: ko3iko.Position, Last: GetTypedReadOnlyListElement(numbers, -1), Missing: GetTypedReadOnlyListElement(numbers, 8), NullableAmount: GetTypedReadOnlyListElement(ko3iko.Amounts, 1), Cost: GetOptionalReadOnlyDictionaryValue(costs, 'present'), MissingCost: GetOptionalReadOnlyDictionaryValue(costs, 'missing'))]
-    OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by Position ASC]
+    OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by Position ASC, adaptive stable int32 radix]
     TransferOwnedRows [resultOrderRecords -> result: ResultRow0WithSortKeys]
     CompleteResult [result: ResultRow0WithSortKeys from owned buffer resultOrderRecords]
 */
@@ -206,7 +206,7 @@ namespace GeneratedSample_P28_TypedIndexedValues_Full
                     }
                 }
 
-                EvaluationHelper.SortRecordsIfUnordered(resultOrderRecords, ResultRow0WithSortKeysComparer.Instance);
+                SortIntegerRecords(resultOrderRecords, ResultRow0WithSortKeysComparer.Instance, static row => row.Position, false);
                 return resultOrderRecords;
             }
             finally
@@ -349,7 +349,7 @@ namespace GeneratedSample_P28_TypedIndexedValues_Full
 
                         var __op33Scope = profileRecorder?.BeginOperatorValue(__op33Handle) ?? OperatorProfileValueScope.None;
                         __op33Scope.AddInputRows(resultOrderRecords.Count);
-                        EvaluationHelper.SortRecordsIfUnordered(resultOrderRecords, ResultRow0WithSortKeysComparer.Instance);
+                        SortIntegerRecords(resultOrderRecords, ResultRow0WithSortKeysComparer.Instance, static row => row.Position, false);
                         __op33Scope.AddOutputRows(resultOrderRecords.Count);
                         __op33Scope.Dispose();
                         var __op34Scope = profileRecorder?.BeginOperatorValue(__op34Handle) ?? OperatorProfileValueScope.None;

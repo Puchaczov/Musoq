@@ -50,7 +50,7 @@ ExecutionPlan [compiled]
       Let [label: string = ko3iko.Label]
       Let [value: int? = ko3iko.Value]
       AppendRecord [resultOrderRecords <- ResultRow0WithSortKeys(Position: ko3iko.Position, Pair: Concat(label, value), Triple: Concat(label, ':', value), Four: Concat(label, ':', value, '!'))]
-    OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by Position ASC]
+    OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by Position ASC, adaptive stable int32 radix]
     TransferOwnedRows [resultOrderRecords -> result: ResultRow0WithSortKeys]
     CompleteResult [result: ResultRow0WithSortKeys from owned buffer resultOrderRecords]
 */
@@ -199,7 +199,7 @@ namespace GeneratedSample_P68_TypedFixedArityConcat_Full
                     }
                 }
 
-                EvaluationHelper.SortRecordsIfUnordered(resultOrderRecords, ResultRow0WithSortKeysComparer.Instance);
+                SortIntegerRecords(resultOrderRecords, ResultRow0WithSortKeysComparer.Instance, static row => row.Position, false);
                 return resultOrderRecords;
             }
             finally
@@ -346,7 +346,7 @@ namespace GeneratedSample_P68_TypedFixedArityConcat_Full
 
                         var __op29Scope = profileRecorder?.BeginOperatorValue(__op29Handle) ?? OperatorProfileValueScope.None;
                         __op29Scope.AddInputRows(resultOrderRecords.Count);
-                        EvaluationHelper.SortRecordsIfUnordered(resultOrderRecords, ResultRow0WithSortKeysComparer.Instance);
+                        SortIntegerRecords(resultOrderRecords, ResultRow0WithSortKeysComparer.Instance, static row => row.Position, false);
                         __op29Scope.AddOutputRows(resultOrderRecords.Count);
                         __op29Scope.Dispose();
                         var __op30Scope = profileRecorder?.BeginOperatorValue(__op30Handle) ?? OperatorProfileValueScope.None;

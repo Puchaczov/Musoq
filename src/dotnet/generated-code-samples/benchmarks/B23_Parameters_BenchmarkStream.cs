@@ -47,7 +47,7 @@ ExecutionPlan [compiled]
       Let [id: int = r.Id]
       If [(id >= $minimum)]
         AppendRecord [resultOrderRecords <- ResultRow0WithSortKeys(Id: id)]
-    OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by Id ASC]
+    OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by Id ASC, adaptive stable int32 radix]
     TransferOwnedRows [resultOrderRecords -> result: ResultRow0WithSortKeys]
     CompleteResult [result: ResultRow0WithSortKeys from owned buffer resultOrderRecords]
 */
@@ -188,7 +188,7 @@ namespace GeneratedSample_B23_Parameters_BenchmarkStream
                     }
                 }
 
-                EvaluationHelper.SortRecordsIfUnordered(resultOrderRecords, ResultRow0WithSortKeysComparer.Instance);
+                SortIntegerRecords(resultOrderRecords, ResultRow0WithSortKeysComparer.Instance, static row => row.Id, false);
                 return resultOrderRecords;
             }
             finally

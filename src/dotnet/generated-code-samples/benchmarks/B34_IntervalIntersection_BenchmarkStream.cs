@@ -47,7 +47,7 @@ ExecutionPlan [compiled]
     ChunkedForEach [q in qRows]
       If [PositiveIntersection(q.StartTime, q.EndTime, 5, 10)]
         AppendRecord [resultOrderRecords <- ResultRow0WithSortKeys(QueryId: q.Id)]
-    OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by QueryId ASC]
+    OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by QueryId ASC, adaptive stable int32 radix]
     TransferOwnedRows [resultOrderRecords -> result: ResultRow0WithSortKeys]
     CompleteResult [result: ResultRow0WithSortKeys from owned buffer resultOrderRecords]
 */
@@ -177,7 +177,7 @@ namespace GeneratedSample_B34_IntervalIntersection_BenchmarkStream
                     }
                 }
 
-                EvaluationHelper.SortRecordsIfUnordered(resultOrderRecords, ResultRow0WithSortKeysComparer.Instance);
+                SortIntegerRecords(resultOrderRecords, ResultRow0WithSortKeysComparer.Instance, static row => row.QueryId, false);
                 return resultOrderRecords;
             }
             finally

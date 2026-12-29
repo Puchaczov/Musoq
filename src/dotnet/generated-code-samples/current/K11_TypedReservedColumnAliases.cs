@@ -52,7 +52,7 @@ ExecutionPlan [compiled]
       Let [position: int = ko3iko.Position]
       Let [amount: decimal? = ko3iko.Amount]
       AppendRecord [resultOrderRecords <- ResultRow0WithSortKeys(case: position, decimal: amount, T: position, GetValue: amount, VisitColumns: ko3iko.Partition)]
-    OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by case ASC]
+    OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by case ASC, adaptive stable int32 radix]
     TransferOwnedRows [resultOrderRecords -> result: ResultRow0WithSortKeys]
     CompleteResult [result: ResultRow0WithSortKeys from owned buffer resultOrderRecords]
 */
@@ -187,7 +187,7 @@ namespace GeneratedSample_K11_TypedReservedColumnAliases
                     }
                 }
 
-                EvaluationHelper.SortRecordsIfUnordered(resultOrderRecords, ResultRow0WithSortKeysComparer.Instance);
+                SortIntegerRecords(resultOrderRecords, ResultRow0WithSortKeysComparer.Instance, static row => row.@case, false);
                 return resultOrderRecords;
             }
             finally

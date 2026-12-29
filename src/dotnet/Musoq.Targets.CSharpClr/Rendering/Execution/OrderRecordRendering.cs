@@ -133,6 +133,26 @@ public sealed partial class ExecutionCSharpRenderer
             SyntaxFactory.IdentifierName("Instance")
         );
 
+        if (orderRecords.Selection is ExecutionFullOrderRecordSelection { IntegerKey: { } key })
+        {
+            var field = EscapeIdentifier(GetGeneratedFieldName(orderRecords.RecordShape.Fields[key.OutputIndex]));
+            var selector = SyntaxFactory.ParseExpression($"static row => row.{field}");
+            return SyntaxFactory.ExpressionStatement(
+                SyntaxFactory
+                    .InvocationExpression(SyntaxFactory.IdentifierName("SortIntegerRecords"))
+                    .WithArgumentList(
+                        CreateArgumentList(
+                            SyntaxFactory.IdentifierName(orderRecords.Source.Name),
+                            comparer,
+                            selector,
+                            SyntaxFactory.LiteralExpression(
+                                key.Descending ? SyntaxKind.TrueLiteralExpression : SyntaxKind.FalseLiteralExpression
+                            )
+                        )
+                    )
+            );
+        }
+
         return orderRecords.Selection switch
         {
             ExecutionFullOrderRecordSelection => RenderAdaptiveSort(orderRecords.Source.Name, comparer),

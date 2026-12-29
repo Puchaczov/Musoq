@@ -55,6 +55,7 @@ public static partial class ExecutionPlanPrinter
     {
         return selection switch
         {
+            ExecutionFullOrderRecordSelection { IntegerKey: not null } => ", adaptive stable int32 radix",
             ExecutionFullOrderRecordSelection => string.Empty,
             ExecutionTakeOrderRecordSelection take => $", take {take.Count.ToString(CultureInfo.InvariantCulture)}",
             ExecutionSkipTakeOrderRecordSelection skipTake =>

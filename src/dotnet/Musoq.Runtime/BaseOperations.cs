@@ -6,6 +6,16 @@ namespace Musoq.Runtime;
 
 public abstract class BaseOperations
 {
+    protected static void SortIntegerRecords<T>(
+        List<T> records,
+        IComparer<T> comparer,
+        Func<T, int> key,
+        bool descending
+    )
+    {
+        Helpers.IntegerRecordOrdering.SortIfUnordered(records, comparer, key, descending);
+    }
+
     public IOrderedEnumerable<Row> OrderBy<T>(IEnumerable<Row> table, Func<Row, T> selector)
     {
         return table.OrderBy(selector, OrdinalFallbackComparer<T>.Instance);

@@ -50,7 +50,7 @@ ExecutionPlan [compiled]
       Let [name: string = ko3iko.Name]
       If [DYNAMIC_RLIKE(name, ko3iko.City, cache=__rlikeCache0, strategy=runtime-classified)]
         AppendRecord [resultOrderRecords <- ResultRow0WithSortKeys(Id: ko3iko.Id, Name: name)]
-    OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by Id ASC]
+    OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by Id ASC, adaptive stable int32 radix]
     TransferOwnedRows [resultOrderRecords -> result: ResultRow0WithSortKeys]
     CompleteResult [result: ResultRow0WithSortKeys from owned buffer resultOrderRecords]
 */
@@ -190,7 +190,7 @@ namespace GeneratedSample_Q373_DynamicColumnRLike
                     }
                 }
 
-                EvaluationHelper.SortRecordsIfUnordered(resultOrderRecords, ResultRow0WithSortKeysComparer.Instance);
+                SortIntegerRecords(resultOrderRecords, ResultRow0WithSortKeysComparer.Instance, static row => row.Id, false);
                 return resultOrderRecords;
             }
             finally

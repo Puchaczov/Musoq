@@ -109,7 +109,7 @@ public sealed partial class GeneratedCodeSamplesShapeTests
         var code = ReadBenchmarkSample("B01_Wide_BenchmarkStream.cs").Content;
         Assert.Contains("TransferOwnedRows [resultOrderRecords -> result: ResultRow0WithSortKeys]", code);
         Assert.Contains(
-            "EvaluationHelper.SortRecordsIfUnordered(resultOrderRecords, ResultRow0WithSortKeysComparer.Instance);",
+            "SortIntegerRecords(resultOrderRecords, ResultRow0WithSortKeysComparer.Instance, static row => row.Id, false);",
             code
         );
         Assert.Contains("return resultOrderRecords;", code);

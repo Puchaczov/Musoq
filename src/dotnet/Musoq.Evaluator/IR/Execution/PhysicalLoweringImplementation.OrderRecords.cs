@@ -283,7 +283,10 @@ internal sealed partial class PhysicalLoweringImplementation
         orderFields = fields;
         selection = operation switch
         {
-            SortOperation => new ExecutionFullOrderRecordSelection(),
+            SortOperation => new ExecutionFullOrderRecordSelection
+            {
+                IntegerKey = fields is [{ Type.Descriptor.StableName: "primitive:int32" } field] ? field : null,
+            },
             TopNOperation topN => new ExecutionTakeOrderRecordSelection(topN.Count),
             TopOffsetOperation topOffset => new ExecutionSkipTakeOrderRecordSelection(
                 topOffset.SkipCount,

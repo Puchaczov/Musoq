@@ -42,7 +42,7 @@ ExecutionPlan [compiled]
     PhaseBoundary [Select]
     ChunkedForEach [p in pRows]
       AppendRecord [resultOrderRecords <- ResultRow0WithSortKeys(Position: p.Position, Temperature: GetTypedDictionaryValue(p.Signals, 'Temperature'))]
-    OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by Position ASC]
+    OrderRecordList [resultOrderRecords: ResultRow0WithSortKeys by Position ASC, adaptive stable int32 radix]
     TransferOwnedRows [resultOrderRecords -> result: ResultRow0WithSortKeys]
     CompleteResult [result: ResultRow0WithSortKeys from owned buffer resultOrderRecords]
 */
@@ -168,7 +168,7 @@ namespace GeneratedSample_K62_NativeDictionaryNamedMembers
                     }
                 }
 
-                EvaluationHelper.SortRecordsIfUnordered(resultOrderRecords, ResultRow0WithSortKeysComparer.Instance);
+                SortIntegerRecords(resultOrderRecords, ResultRow0WithSortKeysComparer.Instance, static row => row.Position, false);
                 return resultOrderRecords;
             }
             finally
