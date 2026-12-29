@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Numerics;
 
 namespace Musoq.Runtime.Helpers;
 
@@ -28,11 +29,47 @@ public sealed class WindowIntOrderBuilder(int rowCount)
 
         var indices = (int[])_indices.Clone();
         var partitions = new WindowPartitionSet(rowCount, indices, [0], [rowCount]);
-        Sort(partitions, descending);
+        if (!IsStrictlyOrdered(indices, _orderKeys, descending))
+            Sort(partitions, descending);
         _sortedPartitions = partitions;
         _sortedDescending = descending;
         _hasSortedPartitions = true;
         return partitions;
+    }
+
+    // A paired sort can permute equal keys. Only skip it for strictly ordered,
+    // contiguous input, even when the caller supplied positions out of order.
+    private static bool IsStrictlyOrdered(ReadOnlySpan<int> positions, ReadOnlySpan<int> keys, bool descending)
+    {
+        if (positions.Length <= 1)
+            return true;
+        if (positions[0] != 0)
+            return false;
+
+        var index = 1;
+        if (Vector.IsHardwareAccelerated)
+        {
+            var width = Vector<int>.Count;
+            var expected = Vector<int>.Indices + Vector<int>.One;
+            for (; index <= positions.Length - width; index += width)
+            {
+                if (new Vector<int>(positions[index..]) != expected)
+                    return false;
+                var previous = new Vector<int>(keys[(index - 1)..]);
+                var current = new Vector<int>(keys[index..]);
+                if (descending ? !Vector.GreaterThanAll(previous, current) : !Vector.LessThanAll(previous, current))
+                    return false;
+                expected += new Vector<int>(width);
+            }
+        }
+
+        for (; index < positions.Length; index++)
+            if (
+                positions[index] != index
+                || (descending ? keys[index - 1] <= keys[index] : keys[index - 1] >= keys[index])
+            )
+                return false;
+        return true;
     }
 
     private void Sort(WindowPartitionSet partitions, bool descending)
