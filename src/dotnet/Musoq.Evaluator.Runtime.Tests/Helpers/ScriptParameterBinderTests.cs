@@ -349,6 +349,57 @@ public sealed class ScriptParameterBinderTests
         Assert.IsFalse(EvaluationHelper.CollectionParameterMembership<string?>(null, empty));
     }
 
+    [TestMethod]
+    public void RepeatedLargeIntegerProbesPreserveDuplicatesAndSnapshotOwnership()
+    {
+        var keys = Enumerable.Range(0, 10000).Select(i => i / 2).ToArray();
+        var values = new TypedParameterValues();
+        values.SetCollection("keys", keys);
+        var captured = values.Capture().GetRequiredCollection<int>("keys");
+        Array.Fill(keys, -1);
+        values.SetCollection<int>("keys", [-1]);
+        Parallel.For(
+            0,
+            4096,
+            i =>
+            {
+                var key = i % 2 == 0 ? 4999 : -1;
+                Assert.AreEqual(i % 2 == 0, EvaluationHelper.CollectionParameterContains(key, captured));
+                Assert.AreEqual(i % 2 != 0, EvaluationHelper.CollectionParameterNotContains(key, captured));
+            }
+        );
+        Assert.AreEqual(10000, captured.Count);
+        Assert.AreEqual(4999, captured[^2]);
+        Assert.AreEqual(4999, captured[^1]);
+        Assert.IsTrue(
+            EvaluationHelper.CollectionParameterContains(-1, values.Capture().GetRequiredCollection<int>("keys"))
+        );
+    }
+
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void RepeatedLargeStringProbesPreserveOrdinalComparisonAndUnknown(bool includeNull)
+    {
+        var keys = Enumerable.Repeat<string?>("x", 10000).ToArray();
+        if (includeNull)
+            keys[0] = null;
+        keys[^1] = "last";
+        var snapshot = Capture(slots => slots.SetCollection("keys", keys));
+        var captured = ScriptParameterBinder.GetRequiredCollection<string?>(snapshot, "keys");
+        for (var i = 0; i < 128; i++)
+        {
+            Assert.IsTrue(EvaluationHelper.CollectionParameterContains("last", captured));
+            Assert.AreEqual(
+                includeNull ? null : (bool?)false,
+                EvaluationHelper.CollectionParameterMembership("LAST", captured)
+            );
+            Assert.AreEqual(!includeNull, EvaluationHelper.CollectionParameterNotContains("LAST", captured));
+            Assert.IsNull(EvaluationHelper.CollectionParameterMembership(null, captured));
+        }
+        CollectionAssert.AreEqual(keys, captured.ToArray());
+    }
+
     private static ExecutionState Capture(Action<TypedParameterValues> configure)
     {
         var slots = new TypedParameterValues();

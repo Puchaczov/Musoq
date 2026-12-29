@@ -31,6 +31,9 @@ public static partial class EvaluationHelper
         if (values is CapturedCollection<T> snapshot)
             return snapshot.Matches(value);
 
+        if (values is IndexedParameterCollection<T> indexed)
+            return indexed.Matches(value);
+
         var comparer = EqualityComparer<T>.Default;
         var containsNull = false;
         for (var index = 0; index < values.Count; index++)

@@ -23,6 +23,7 @@ internal sealed class ScalarParameterSlot<T>(T value) : TypedParameterSlot
 internal sealed class CollectionParameterSlot<T>(IReadOnlyList<T>? values) : TypedParameterSlot
 {
     private const int MinimumDirectScanLength = 128;
+    private const int MinimumIndexLength = 512;
 
     public IReadOnlyList<T>? Values { get; } = values;
     public override Type ValueType => typeof(IReadOnlyList<T>);
@@ -44,6 +45,9 @@ internal sealed class CollectionParameterSlot<T>(IReadOnlyList<T>? values) : Typ
             containsNull |= directScan && value is null;
         }
         cancellationToken.ThrowIfCancellationRequested();
+        if (captured.Length >= MinimumIndexLength && (typeof(T) == typeof(int) || typeof(T) == typeof(string)))
+            return new CollectionParameterSlot<T>(new IndexedParameterCollection<T>(captured, containsNull));
+
         if (typeof(T) == typeof(int) && captured is int[] integers)
             return new CollectionParameterSlot<int>(new CapturedInt32Collection(integers));
 

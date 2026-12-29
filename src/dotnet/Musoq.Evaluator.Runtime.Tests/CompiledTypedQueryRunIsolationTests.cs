@@ -15,6 +15,41 @@ namespace Musoq.Evaluator.Tests;
 public sealed class CompiledTypedQueryRunIsolationTests
 {
     [TestMethod]
+    public void RuntimeBindingCopiesExternalMapsAndReusesOnlyOwnedSnapshots()
+    {
+        var settings = new Dictionary<string, string> { ["format"] = "json" };
+        var outer = new Dictionary<string, IReadOnlyDictionary<string, string>> { ["source"] = settings };
+        var runnable = new ObservedTypedRunnable
+        {
+            SourceRuntimeSettingsBySourceContextId = new System.Collections.ObjectModel.ReadOnlyDictionary<
+                string,
+                IReadOnlyDictionary<string, string>
+            >(outer),
+        };
+        var first = EvaluatorQueryRuntimeBinding.Capture(runnable);
+        settings["format"] = "text";
+        var second = EvaluatorQueryRuntimeBinding.Capture(runnable);
+        Assert.AreEqual("json", first.SourceRuntimeSettingsBySourceContextId["source"]["format"]);
+        Assert.AreEqual("text", second.SourceRuntimeSettingsBySourceContextId["source"]["format"]);
+
+        runnable.SourceRuntimeSettingsBySourceContextId = first.SourceRuntimeSettingsBySourceContextId;
+        runnable.SourceRuntimeSettingDescriptionsBySourceContextId =
+            first.SourceRuntimeSettingDescriptionsBySourceContextId;
+        runnable.SourceExecutionPlans = first.SourceExecutionPlans;
+        runnable.Provider = new ThrowingSchemaProvider();
+        runnable.Logger = new NullLogger<object>();
+        var next = EvaluatorQueryRuntimeBinding.Capture(runnable);
+        Assert.AreSame(first.SourceRuntimeSettingsBySourceContextId, next.SourceRuntimeSettingsBySourceContextId);
+        Assert.AreSame(
+            first.SourceRuntimeSettingDescriptionsBySourceContextId,
+            next.SourceRuntimeSettingDescriptionsBySourceContextId
+        );
+        Assert.AreSame(first.SourceExecutionPlans, next.SourceExecutionPlans);
+        Assert.AreSame(runnable.Provider, next.Provider);
+        Assert.AreSame(runnable.Logger, next.Logger);
+    }
+
+    [TestMethod]
     public void Run_WithOptions_WhenParametersChangeAfterRun_ShouldUseSnapshot()
     {
         var query = new CompiledTypedQuery<string>(new ObservedTypedRunnable());

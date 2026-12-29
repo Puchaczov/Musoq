@@ -1,6 +1,4 @@
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
 using System.Threading;
 using Microsoft.Extensions.Logging;
 using Musoq.Schema;
@@ -24,42 +22,10 @@ internal sealed record EvaluatorQueryRuntimeBinding(
 
         return new EvaluatorQueryRuntimeBinding(
             runnable.Provider,
-            FreezeNestedStringDictionary(runnable.SourceRuntimeSettingsBySourceContextId),
-            FreezeNestedList(runnable.SourceRuntimeSettingDescriptionsBySourceContextId),
-            new ReadOnlyDictionary<string, SourceExecutionPlan>(
-                new Dictionary<string, SourceExecutionPlan>(runnable.SourceExecutionPlans, StringComparer.Ordinal)
-            ),
+            RuntimeBindingSnapshot.Settings(runnable.SourceRuntimeSettingsBySourceContextId),
+            RuntimeBindingSnapshot.Descriptions(runnable.SourceRuntimeSettingDescriptionsBySourceContextId),
+            RuntimeBindingSnapshot.Plans(runnable.SourceExecutionPlans),
             runnable.Logger
-        );
-    }
-
-    private static IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> FreezeNestedStringDictionary(
-        IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> values
-    )
-    {
-        return new ReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>(
-            values.ToDictionary(
-                static item => item.Key,
-                static item =>
-                    (IReadOnlyDictionary<string, string>)
-                        new ReadOnlyDictionary<string, string>(
-                            new Dictionary<string, string>(item.Value, StringComparer.Ordinal)
-                        ),
-                StringComparer.Ordinal
-            )
-        );
-    }
-
-    private static IReadOnlyDictionary<string, IReadOnlyList<T>> FreezeNestedList<T>(
-        IReadOnlyDictionary<string, IReadOnlyList<T>> values
-    )
-    {
-        return new ReadOnlyDictionary<string, IReadOnlyList<T>>(
-            values.ToDictionary(
-                static item => item.Key,
-                static item => (IReadOnlyList<T>)Array.AsReadOnly(item.Value.ToArray()),
-                StringComparer.Ordinal
-            )
         );
     }
 }

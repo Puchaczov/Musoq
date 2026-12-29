@@ -37,13 +37,16 @@ internal sealed class TypedRunnableFactoryCore<TRunnable>
     {
         RunnableType = runnableType ?? throw new ArgumentNullException(nameof(runnableType));
         _createRunnable = RunnableActivator.Create<TRunnable>(RunnableType);
-        _sourceRuntimeSettingsBySourceContextId =
+        ArgumentNullException.ThrowIfNull(sourceRuntimeSettingsBySourceContextId);
+        ArgumentNullException.ThrowIfNull(sourceRuntimeSettingDescriptionsBySourceContextId);
+        ArgumentNullException.ThrowIfNull(sourceExecutionPlans);
+        _sourceRuntimeSettingsBySourceContextId = RuntimeBindingSnapshot.Settings(
             sourceRuntimeSettingsBySourceContextId
-            ?? throw new ArgumentNullException(nameof(sourceRuntimeSettingsBySourceContextId));
-        _sourceRuntimeSettingDescriptionsBySourceContextId =
+        );
+        _sourceRuntimeSettingDescriptionsBySourceContextId = RuntimeBindingSnapshot.Descriptions(
             sourceRuntimeSettingDescriptionsBySourceContextId
-            ?? throw new ArgumentNullException(nameof(sourceRuntimeSettingDescriptionsBySourceContextId));
-        _sourceExecutionPlans = sourceExecutionPlans ?? throw new ArgumentNullException(nameof(sourceExecutionPlans));
+        );
+        _sourceExecutionPlans = RuntimeBindingSnapshot.Plans(sourceExecutionPlans);
         ParameterDefinitions = parameterDefinitions ?? throw new ArgumentNullException(nameof(parameterDefinitions));
         Diagnostics = diagnostics ?? throw new ArgumentNullException(nameof(diagnostics));
         _loggerResolver = loggerResolver ?? throw new ArgumentNullException(nameof(loggerResolver));

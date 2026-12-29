@@ -76,22 +76,17 @@ public sealed class TypedRunState
 
     public TypedQueryRunOptions CreateOptions(CancellationToken token)
     {
+        token.ThrowIfCancellationRequested();
+        TypedParameterSnapshot snapshot;
+        lock (_runtimeGate)
+            snapshot = _typedParameters?.Capture(token) ?? TypedParameterSnapshot.Empty;
+
         return new TypedQueryRunOptions(
             token,
-            CaptureTypedParameters(),
+            snapshot,
             PhaseChangedHandlers,
             DataSourceProgressHandlers,
-            QueryProgressHandlers,
-            null
-        )
-        {
-            TypedParameters = CaptureTypedParameters(),
-        };
-    }
-
-    private TypedParameterSnapshot CaptureTypedParameters()
-    {
-        lock (_runtimeGate)
-            return _typedParameters?.Capture() ?? TypedParameterSnapshot.Empty;
+            QueryProgressHandlers
+        );
     }
 }
