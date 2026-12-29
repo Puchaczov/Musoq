@@ -1,5 +1,28 @@
 # Upgrade query hosts and providers to Musoq 18.0.0-alpha.4
 
+## Upgrading from alpha.3 to alpha.4
+
+Align the .NET 10 packages used by the host and its providers on
+`18.0.0-alpha.4`. Rebuild both and regenerate stored queries from SQL.
+Keep ordinary chunk enumeration available. Ordered partitions and exact
+counts are independent capabilities and each requires explicit permission.
+
+## Supply an exact row count
+
+Implement `IExactCountSource` on the row source and advertise
+`SourceExecutionPermissions.ExactCount` in the source descriptor. Update the
+compilation identity when changing permissions. Core can then ask
+`TryGetExactCount` to replace one complete scan for a single global row count.
+
+Return a nonnegative count after all accepted operations, including duplicate
+rows. If only an estimate is available, decline before reading input or
+producing any observable effects so Core can enumerate the source normally.
+
+On success, Core skips chunk enumeration. Honor cancellation, preserve
+warnings, progress and failures, and release resources even when no chunks
+are requested. Source-level progress and profiling can record the count as
+one operation. Full operator profiling still requires enumeration.
+
 ## Supply ordered partitions from a parallel scan
 
 Keep returning a typed `RowSource<TRow>` and supporting ordinary `Chunks`.

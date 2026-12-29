@@ -4,6 +4,15 @@ All notable Musoq package releases are documented here. Release entries are grou
 
 ## Unreleased
 
+## 18.0.0-alpha.4
+
+See the [release notes](release-notes/v18.0.0-alpha.4.md) and [provider upgrade guide](docs/runtime-migration-v18.md) before rebuilding hosts and providers.
+
+- **Schema and Plugins** — Providers can offer ordered partitions and exact row counts. Use `ParallelSum` and `ParallelAvg` for floating-point inputs when changes in rounding are acceptable.
+- **Evaluator and Converter** — Reduce intermediate storage for grouped aggregates, joins, numeric CTEs and text and binary readers. Reuse typed parameters within each execution and overlap compiler startup with planning.
+- **Runtime fixes** — Consume borrowed aggregate buffers before the source reuses them. Report completion once the root query finishes, even when subqueries run repeatedly.
+- **Benchmark scenarios** — Compare grouped aggregates, text and binary interpretation, and search counts against deterministic inputs.
+
 ## 18.0.0-alpha.3
 
 See the [release notes](release-notes/v18.0.0-alpha.3.md) for upgrade and provider rebuild guidance.
