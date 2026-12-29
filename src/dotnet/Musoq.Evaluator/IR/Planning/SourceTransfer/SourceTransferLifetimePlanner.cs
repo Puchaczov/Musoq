@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Threading;
+using Musoq.Evaluator.IR.Expressions;
 using Musoq.Evaluator.IR.Logical;
 using Musoq.Evaluator.IR.Logical.Nodes;
 
@@ -79,7 +80,7 @@ internal static class SourceTransferLifetimePlanner
                 );
             }
 
-            if (IsStreamingTransparent(parent))
+            if (IsStreamingTransparent(parent) || IsScalarTextApply(parent, current, scan))
             {
                 current = parent;
                 continue;
@@ -97,6 +98,21 @@ internal static class SourceTransferLifetimePlanner
             "A logical-plan cycle was encountered before a row-shape replacement."
         );
     }
+
+    // CROSS APPLY reads one immutable string and emits at most one parsed value inline.
+    // Continue walking: a sort, join or other retaining parent can still let the source escape.
+    private static bool IsScalarTextApply(LogicalNode parent, LogicalNode current, SchemaScanNode scan) =>
+        parent
+            is ApplyNode
+            {
+                Kind: ApplyKind.Cross,
+                WithOrdinality: false,
+                Left: var input,
+                Right: InterpretSourceNode { Kind: InterpretSourceKind.TryParse, Arguments: [ColumnRef text] }
+            }
+        && ReferenceEquals(input, current)
+        && text.Alias == scan.Alias
+        && text.ReturnType == typeof(string);
 
     private static bool IsStreamingTransparent(LogicalNode node)
     {

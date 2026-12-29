@@ -152,7 +152,7 @@ namespace GeneratedSample_B31_TextPattern_BenchmarkStream
                                 Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert? pRows = null;
                                 try
                                 {
-                                    pRows = global::Musoq.Runtime.TolerantInterpretation.TryParse(_interpreter_Alert, r.Text, __musoqProgressContext, "Alert");
+                                    pRows = _interpreter_Alert.__MusoqTryReadRow(r.Text, __musoqProgressContext);
                                 }
                                 catch (global::Musoq.Schema.Interpreters.ParseException)
                                 {
@@ -195,7 +195,7 @@ namespace GeneratedSample_B31_TextPattern_BenchmarkStream
                                 Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert? pRows = null;
                                 try
                                 {
-                                    pRows = global::Musoq.Runtime.TolerantInterpretation.TryParse(_interpreter_Alert, r.Text, __musoqProgressContext, "Alert");
+                                    pRows = _interpreter_Alert.__MusoqTryReadRow(r.Text, __musoqProgressContext);
                                 }
                                 catch (global::Musoq.Schema.Interpreters.ParseException)
                                 {
@@ -236,7 +236,7 @@ namespace GeneratedSample_B31_TextPattern_BenchmarkStream
                         Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert? pRows = null;
                         try
                         {
-                            pRows = global::Musoq.Runtime.TolerantInterpretation.TryParse(_interpreter_Alert, r.Text, __musoqProgressContext, "Alert");
+                            pRows = _interpreter_Alert.__MusoqTryReadRow(r.Text, __musoqProgressContext);
                         }
                         catch (global::Musoq.Schema.Interpreters.ParseException)
                         {
@@ -475,6 +475,29 @@ namespace Musoq.Generated.Interpreters
             {
                 __musoqOwnText = true;
                 return (Alert)this;
+            }
+
+            internal Alert? __MusoqTryReadRow(string? text, global::Musoq.Runtime.QueryRunContext? context)
+            {
+                if (context is not null)
+                    return global::Musoq.Runtime.TolerantInterpretation.TryParse(this, text, context, "Alert");
+                var data = text.AsSpan();
+                var __parsedValue = (Alert)this;
+                ParsePosition = 0;
+                __musoqOwnText = false;
+                var __musoqReadResult0 = base.ReadPreparedPatternStatus(data, __musoqPattern0, "Tag");
+                if (!__musoqReadResult0.Succeeded)
+                {
+                    goto __musoqFailed;
+                }
+
+                var _field3_Tag = __musoqReadResult0.Value!;
+                __parsedValue.Tag = _field3_Tag;
+                ParsePosition = data.Length;
+                ParsePosition = 0;
+                return __parsedValue;
+                __musoqFailed:
+                    return null;
             }
 
             public override Alert ParseAt(ReadOnlySpan<char> data, int offset)

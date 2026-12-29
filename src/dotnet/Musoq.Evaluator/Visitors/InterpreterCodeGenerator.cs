@@ -144,7 +144,8 @@ public partial class InterpreterCodeGenerator
                 TextSchemaNode text => GenerateTextInterpreterClass(
                     text,
                     reader,
-                    freshTypes?.Contains(reader.TypeName) == true
+                    freshTypes?.Contains(reader.TypeName) == true,
+                    scalarRows?.Contains(reader.TypeName) == true
                 ),
                 _ => throw new InvalidOperationException(
                     $"Cannot generate field reader for schema '{reader.SchemaName}'."

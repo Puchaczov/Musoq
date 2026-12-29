@@ -51,7 +51,7 @@ public partial class InterpreterCodeGenerator
             );
         }
         if (scalarRow)
-            AppendScalarRowReader(builder, declaration.TypeName, schema.Name, allFields);
+            AppendScalarRowReader(builder, declaration.TypeName, schema.Name, allFields, reader);
         BeginStatusMethod(declaration.TypeName);
         _statusNames.UnionWith(allFields.Select(static field => field.LocalVariableName));
         _textInputName = "__musoqTextInput";

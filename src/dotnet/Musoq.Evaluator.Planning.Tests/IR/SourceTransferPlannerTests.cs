@@ -236,6 +236,40 @@ public class SourceTransferPlannerTests
     }
 
     [TestMethod]
+    [DataRow(false, false, true)]
+    [DataRow(true, false, false)]
+    [DataRow(false, true, false)]
+    public void TextApplyOnlyBorrowsItsInputUntilTheNextBoundary(bool sort, bool ordinal, bool local)
+    {
+        var source = new SchemaScanNode(
+            "ledger",
+            "notes",
+            [],
+            "n",
+            new OutputSchema([new ColumnSchema("Text", typeof(string), 0)]),
+            "n:1"
+        );
+        var parser = new InterpretSourceNode(
+            "Notice",
+            InterpretSourceKind.TryParse,
+            [new ColumnRef("n", "Text", typeof(string))],
+            "p",
+            typeof(object),
+            ApplyKind.Cross,
+            new OutputSchema([new ColumnSchema("Code", typeof(string), 0)])
+        );
+        var apply = new ApplyNode(ApplyKind.Cross, source, parser, ordinal);
+        var field = new ColumnRef("p", "Code", typeof(string));
+        var project = new ProjectNode(
+            [new ProjectedField("Code", field, 0)],
+            sort ? new SortNode([new OrderField(field, false)], apply) : apply
+        );
+
+        var lifetime = SourceTransferLifetimePlanner.Plan(project)["n:1"].Lifetime;
+        Assert.AreEqual(local ? SourceRowLifetime.ScanLocal : SourceRowLifetime.EscapesScan, lifetime);
+    }
+
+    [TestMethod]
     public void Plan_WhenNarrowSourceCrossesJoinBeforeProjection_SelectsSealedClass()
     {
         var source = CreateLogicalScan("source:0", "source");

@@ -188,13 +188,12 @@ internal sealed record InterpretationFieldReaderPlan(
     internal const string ReadScalarRow = "__MusoqTryReadRow";
 
     internal static bool CanReadScalarRow(PhysicalInterpretSourceNode source, SchemaRegistry? registry) =>
-        source
-            is {
-                ReuseScalarReader: true,
-                FieldReader: null,
-                UsesFreshTextResult: true,
-                Kind: InterpretSourceKind.TryParse
-            }
+        source is { ReuseScalarReader: true, UsesFreshTextResult: true, Kind: InterpretSourceKind.TryParse }
+        && (
+            source.FieldReader is null
+            || source.FieldReader is { IsText: true, ProjectsCaptures: false, PartialMetadata: false } reader
+                && reader.Fields.Values.All(static demand => demand == InterpretationFieldDemand.Discard)
+        )
         && registry is not null
         && registry.TryGetSchema(source.SchemaName, out var registration)
         && registration?.Node is TextSchemaNode schema
@@ -203,7 +202,7 @@ internal sealed record InterpretationFieldReaderPlan(
     internal static IEnumerable<string> ScalarRowSchemas(PhysicalNode node, SchemaRegistry registry)
     {
         if (node is PhysicalInterpretSourceNode source && CanReadScalarRow(source, registry))
-            yield return source.SchemaName;
+            yield return source.FieldReader?.TypeName ?? source.SchemaName;
         foreach (var child in node.Children)
         foreach (var schema in ScalarRowSchemas(child, registry))
             yield return schema;

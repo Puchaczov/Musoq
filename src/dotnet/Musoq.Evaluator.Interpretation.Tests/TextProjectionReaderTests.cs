@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Musoq.Converter;
@@ -11,6 +13,88 @@ namespace Musoq.Evaluator.Tests;
 [TestClass]
 public sealed class TextProjectionReaderTests
 {
+    [TestMethod]
+    [DataRow("Prefix: chars[2], Code: until '::', Body: rest", "abΩ::tail", "abno", "cd::", "Ω", "")]
+    [DataRow("Code: chars[2], Suffix: until '::', Body: rest", "28x::end", "35unclosed", "46::", "28", "46")]
+    [DataRow("Prefix: until '::', Code: pattern '[0-9]{2}', Body: rest", "x::42", "y::a", "::33", "42", "33")]
+    [DataRow("Prefix: until '::', Code: optional between '<' '>', Body: rest", "p::<one>", "x", "q::<bad", "one", null)]
+    public void ScalarProjectionChecksDiscardedFieldsAndReportsEveryAttempt(
+        string fields,
+        string first,
+        string invalid,
+        string last,
+        string expectedFirst,
+        string? expectedLast
+    )
+    {
+        var sql =
+            $"text Transmission {{ {fields} }}; select p.Code from #schema.first() f "
+            + "cross apply TryParse<Transmission>(f.Text) p";
+        var provider = LibraryExecutionFixture.CreateProvider<TextEntity, BufferFlowLibrary>([
+            new() { Text = first },
+            new() { Text = invalid },
+            new() { Text = last },
+            new() { Text = first },
+        ]);
+        var options = new CompilationOptions(usePrimitiveTypeValidation: false);
+        var inspection = InstanceCreator.CompileForInspection(
+            sql,
+            "inspect",
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        StringAssert.Contains(inspection.PhysicalPlanText, "Body=Discard");
+        StringAssert.Contains(inspection.GeneratedCSharpCode, ".__MusoqTryReadRow(");
+
+        using var query = InstanceCreator.CompileForExecution(
+            sql,
+            "execute",
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        var expected = new[] { expectedFirst, expectedLast, expectedFirst };
+        using var rows = query.RunTable();
+        CollectionAssert.AreEqual(expected, rows.Select(row => row.GetValue<string>(0)).ToArray());
+
+        using var activity = new Activity("Observe projected readings").Start();
+        var codes = new List<int>();
+        activity.SetCustomProperty(
+            "Musoq.InterpretationAttempt.v1",
+            (Action<string, string, int>)((_, _, code) => codes.Add(code))
+        );
+        using var observed = query.RunTable();
+        CollectionAssert.AreEqual(expected, observed.Select(row => row.GetValue<string>(0)).ToArray());
+        CollectionAssert.AreEqual(new[] { true, false, true, true }, codes.Select(code => code == 0).ToArray());
+    }
+
+    [TestMethod]
+    public void ProjectedSuffixKeepsMixedCaseAndMissingDelimiterSemantics()
+    {
+        const string sql = """
+            text Message { Prefix: until '::', Body: rest };
+            select Count(*) from #schema.first() f cross apply TryParse<Message>(f.Text) p
+            where p.Body like '%Málaga'
+            """;
+        var provider = LibraryExecutionFixture.CreateProvider<TextEntity, BufferFlowLibrary>([
+            new() { Text = "a::Málaga" },
+            new() { Text = "Málaga" },
+            new() { Text = "a::Málaga!" },
+            new() { Text = "a::visit MÁLAGA" },
+            new() { Text = "a::" },
+            new() { Text = "a::Málaga" },
+        ]);
+        using var query = InstanceCreator.CompileForExecution(
+            sql,
+            "suffix",
+            provider,
+            new TestsLoggerResolver(),
+            new CompilationOptions(usePrimitiveTypeValidation: false)
+        );
+        Assert.AreEqual(3L, query.Run().Single().GetValue<long>(0));
+    }
+
     [TestMethod]
     [DataRow("[b-f]{3}", "bcftail", "bcf", "tail")]
     [DataRow("[0-9]{2}", "08xyz", "08", "xyz")]
