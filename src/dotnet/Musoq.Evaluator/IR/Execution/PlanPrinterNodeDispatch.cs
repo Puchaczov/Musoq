@@ -167,6 +167,8 @@ public static partial class ExecutionPlanPrinter
                     );
                 if (forEach.PartitionedAggregate is { OrderedDouble: true })
                     builder.AppendLine($"{prefix}OrderedDoubleFold [per-key source order]");
+                if (forEach.IndexedSum is { } indexed)
+                    builder.AppendLine($"{prefix}IndexedIntegralSum [modulus {indexed.Modulus}, source order]");
                 if (forEach.PartitionedAggregate is { ReusePartialGroups: true })
                     builder.AppendLine($"{prefix}ReusablePartialGroups");
                 if (forEach.SharedUpdates is { } shared)

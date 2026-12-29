@@ -24,6 +24,13 @@ internal static class PartitionedAggregateLowering
         if (strategies.GetPartitions(input) is not { } strategy)
             return null;
         var bound = each with { PartitionedAggregate = strategy };
+        if (strategy.IndexedSum is { } indexed)
+            return IndexedSumInput.Resolve(bound) is null
+                ? null
+                : bound with
+                {
+                    IndexedSum = new(indexed.Modulus, ExecutionIrCollections.Freeze(indexed.Divisors)),
+                };
         return strategy.OrderedDouble && bound.SharedUpdates is null ? null : bound;
     }
 }

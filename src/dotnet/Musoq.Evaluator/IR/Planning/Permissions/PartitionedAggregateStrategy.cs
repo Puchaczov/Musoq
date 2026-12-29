@@ -15,7 +15,8 @@ internal sealed record PartitionedAggregateStrategy(
     bool ProviderOwned,
     long GroupBytes,
     bool ReusePartialGroups,
-    bool OrderedDouble
+    bool OrderedDouble,
+    IndexedIntegralSumPlan? IndexedSum = null
 );
 
 internal sealed partial class ParallelStrategyPlanner
@@ -78,6 +79,17 @@ internal sealed partial class ParallelStrategyPlanner
         var degree = CompilationParallelism.ResolveMaxDegreeOfParallelism(compilationOptions);
         if (degree <= 1 || compilationOptions.InstrumentationMode == QueryInstrumentationMode.Full)
             return null;
+        if (provider && IndexedIntegralSumPlan.Match(keys, bindings) is { } indexed)
+        {
+            Partitions.Add(node, new(scan.SourceContextId, degree, true, 0, false, false, indexed));
+            return CreateParallelDecision(
+                "PartitionedAggregate",
+                node.GetType().Name,
+                "Enabled",
+                PlanningConfidence.High,
+                "Project bounded integer keys in workers and apply checked sums in source order."
+            );
+        }
         var orderedDouble = provider && CanFoldOrderedDouble(scan, keys, bindings);
         if (!keys.All(IsPartitionKey) || (!orderedDouble && !bindings.All(IsPartitionAggregate)))
             return null;

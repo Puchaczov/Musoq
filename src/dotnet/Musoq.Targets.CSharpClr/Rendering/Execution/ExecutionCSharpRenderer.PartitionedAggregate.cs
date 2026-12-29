@@ -71,6 +71,9 @@ public sealed partial class ExecutionCSharpRenderer
         var target = GetPartitionGroup(loop, out var lookup);
         var (rowType, keyType, groupType) = GetPartitionTypes(loop, target, context);
 
+        if (loop.IndexedSum is not null)
+            return RenderIndexedIntegralSum(loop, name, target, context);
+
         var key = KeyComponents(
             target.Keys.Select(key =>
                 RenderExpression(ResolvePartitionKey(key, loop.Body), context).NormalizeWhitespace().ToFullString()
@@ -158,6 +161,20 @@ public sealed partial class ExecutionCSharpRenderer
         var operations = context.Session.PartitionOperations[loop];
         var sourceId = CreateStringLiteral(strategy.SourceId).ToFullString();
         var sourceVariable = CreateRowSourceVariableName(rows);
+        if (loop.IndexedSum is { } indexed)
+        {
+            var indexedCall = SyntaxFactory.ParseExpression(
+                $$"""
+                global::Musoq.Runtime.IndexedIntegralSum<{{rowType}}, {{groupType}}>.TryRun(
+                    {{sourceVariable}}, {{rows}}, __musoqProgressContext, token, {{sourceId}}, {{strategy.Degree}},
+                    {{indexed.Modulus}}, {{target.Output.Name}}, new {{operations}}())
+                """
+            );
+            return SyntaxFactory.IfStatement(
+                SyntaxFactory.PrefixUnaryExpression(SyntaxKind.LogicalNotExpression, indexedCall),
+                StatementEmitter.CreateBlock(fallback)
+            );
+        }
         var variableBytes = StringKeyBytes(target.Keys);
         var runtime = strategy.OrderedDouble ? "OrderedDoubleAggregate" : "PartitionedAggregate";
         var options = strategy.OrderedDouble
