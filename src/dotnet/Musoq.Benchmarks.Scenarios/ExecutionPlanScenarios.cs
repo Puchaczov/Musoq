@@ -26,6 +26,7 @@ public static class ExecutionPlanScenarios
     public static IReadOnlyList<Scenario> All { get; } =
         Array.AsReadOnly<Scenario>([
             .. AggregationScenarios.Cases(),
+            .. ObservationScenarios.Cases(),
             .. SubqueryReuseScenarios.Cases(),
             .. IntervalPlanScenarios.Cases(),
             Case("AllPass", Quantified, "All outer amounts exceed every inner amount in one group.", "core/7"),

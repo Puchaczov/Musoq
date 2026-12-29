@@ -115,6 +115,27 @@ internal static class BenchmarkSnapshotGenerator
         );
     }
 
+    internal static string ObservationSample(Scenario scenario, QueryInstrumentationMode mode)
+    {
+        const int size = 100_000;
+        var options = GeneratedCodeSampleArtifacts.CreateSnapshotCompilationOptions(
+            ExecutionSettings.Create(scenario, size).WithInstrumentationMode(mode)
+        );
+        var input = new CompilationInput(
+            scenario.Sql,
+            "Sample_" + scenario.Id,
+            FixtureCatalog.Prepare(scenario, size).CreateSchemaProvider(),
+            options
+        );
+        return GeneratedCodeSampleArtifacts.NormalizeLineEndingsForSnapshot(
+            GeneratedCodeSampleArtifacts.FormatInspection(
+                scenario.Sql,
+                GeneratedCodeSampleFormat.QueryHeaderAndGeneratedCode,
+                InspectStream(input)
+            )
+        );
+    }
+
     private static QueryInspectionResult InspectStream(CompilationInput input)
     {
         var result = InstanceCreator.CompileWithDiagnostics(

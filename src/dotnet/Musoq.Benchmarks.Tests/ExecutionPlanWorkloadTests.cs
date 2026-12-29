@@ -8,7 +8,9 @@ namespace Musoq.Benchmarks.Tests;
 public sealed class ExecutionPlanWorkloadTests
 {
     public static IEnumerable<object[]> Cases =>
-        ExecutionPlanScenarios.All.Select(scenario => new object[] { scenario.Id });
+        ExecutionPlanScenarios
+            .All.Where(s => s.FixtureId != "observations")
+            .Select(scenario => new object[] { scenario.Id });
 
     [TestMethod]
     [DynamicData(nameof(Cases))]

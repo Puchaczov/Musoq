@@ -65,3 +65,13 @@ fallback, keeping the right count exact. Each control checks the actual build si
 case supplies optional typed statistics on supporting revisions. The diagnostic estimates live
 managed bytes at the first yielded row after a full warmup, with fixture arrays already live.
 Check the recorded generated dictionary declaration for payload and capacity.
+
+## Grouped observation disassembly
+
+Build CoreProbe in Release. From the repository root run the following with a trusted ILSpy command line DLL (tested with 10.1.1.8388).
+
+```powershell
+./scripts/benchmarks/Inspect-Observations.ps1 -IlSpyDll $ilSpyDll -Output .artifacts/p1/disassembly
+```
+
+The probe compares every materialized value after artifact reload with ordinary execution. Match the assembly name in query.json to ComputeShapeRows_compiled_0 in query.il and the corresponding assembly listing. Look for Accumulate on partitioned paths. The two processes use default tiering and forced full optimization respectively. Inspect the JIT header for the actual tier. Dynamic methods can receive FullOpts immediately even in a tiered process. Keep binaries, disassembly and machine-specific measurements outside Git. Use the local benchmark runner for timing.

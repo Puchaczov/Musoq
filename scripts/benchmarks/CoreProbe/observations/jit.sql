@@ -1,0 +1,6 @@
+param(capture: string)
+select MethodName, OptimizationTier, CompilationCount, TotalJitUs, NativeCodeBytes
+from dotnet.jitSummary($capture)
+where MethodName like '%ComputeShapeRows%'
+order by TotalJitUs desc
+take 10

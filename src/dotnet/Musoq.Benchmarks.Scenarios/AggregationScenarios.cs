@@ -90,7 +90,7 @@ internal static class AggregationScenarios
         : SchemaBase("sensors", Library()),
             ISchemaProvider
     {
-        private readonly Rows _rows = new(batches);
+        private readonly Rows<Observation> _rows = new(batches);
 
         public ISchema GetSchema(string schema) => this;
 
@@ -137,12 +137,12 @@ internal static class AggregationScenarios
         }
     }
 
-    private sealed class Rows(Observation[][] batches) : RowSource<Observation>, IPartitionedRowSource<Observation>
+    internal sealed class Rows<T>(T[][] batches) : RowSource<T>, IPartitionedRowSource<T>
     {
-        public override IEnumerable<IReadOnlyList<Observation>> Chunks => batches;
+        public override IEnumerable<IReadOnlyList<T>> Chunks => batches;
 
         public bool TryConsumePartitions(
-            IOrderedPartitionConsumer<Observation> consumer,
+            IOrderedPartitionConsumer<T> consumer,
             int maximumParallelism,
             CancellationToken token
         )
@@ -152,7 +152,7 @@ internal static class AggregationScenarios
                 CancellationToken = token,
                 MaxDegreeOfParallelism = maximumParallelism,
             };
-            var window = new IRowPartition<Observation>[maximumParallelism];
+            var window = new IRowPartition<T>[maximumParallelism];
             for (var start = 0; start < batches.Length; start += maximumParallelism)
             {
                 var count = Math.Min(batches.Length - start, maximumParallelism);

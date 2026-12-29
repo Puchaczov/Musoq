@@ -26,6 +26,9 @@ internal static class Program
         );
         switch (args)
         {
+            case ["observations", var id, var count, var output, var repeats]:
+                ObservationProbe.Run(id, int.Parse(count), output, int.Parse(repeats));
+                break;
             case ["compile", var mode, var shape, var setting]:
                 ResolverProbe.Run(mode, shape, setting);
                 break;
