@@ -10,6 +10,7 @@ internal static class ProjectionRows
 {
     private const int CancellationCheckMask = 1023;
     private const int InlineSourceRows = 128;
+    private const int MaxStoredChunksPerWorker = 16;
     private const int TargetRowsPerWorker = 512;
     private const int ChunkParallelMinimumSourceRows = 4_096;
     private const int LargeChunkRows = ChunkParallelMinimumSourceRows / 2;
@@ -194,7 +195,7 @@ internal static class ProjectionRows
             {
                 linkedCancellation.Token.ThrowIfCancellationRequested();
 
-                FillQueue();
+                FillQueue(chunks is IReadOnlyList<TSource>[]);
 
                 if (inFlight.Count == 0)
                 {
@@ -243,7 +244,7 @@ internal static class ProjectionRows
             }
         }
 
-        void FillQueue()
+        void FillQueue(bool resident)
         {
             // While the consumer is still reading the prefix, the entire queue
             // fits in the same row budget used to start parallel work.
@@ -258,13 +259,33 @@ internal static class ProjectionRows
                 var first = ReadNext(budget);
                 if (first == null)
                     break;
-                // Amortize scheduling for tiny chunks without probing an
-                // unbounded tail. Never retain more than two per worker.
-                var second = first.Count < TargetRowsPerWorker ? ReadNext(budget - first.Count) : null;
+                var batch = ReadBatch(first, budget, resident);
                 inFlight.Enqueue(
-                    StartChunkProjection(first, second, predicate, project, includeProjected, linkedCancellation.Token)
+                    StartChunkProjection(batch, predicate, project, includeProjected, linkedCancellation.Token)
                 );
             }
+        }
+
+        ChunkProjectionBatch<TSource> ReadBatch(IReadOnlyList<TSource> first, int budget, bool resident)
+        {
+            var second = first.Count < TargetRowsPerWorker ? ReadNext(budget - first.Count) : null;
+            var count = first.Count + (second?.Count ?? 0);
+            List<IReadOnlyList<TSource>>? tail = null;
+            // Keep the two-chunk read-ahead limit for providers. Only group more
+            // chunks when the entire outer array is already resident.
+            if (resident && second != null && count < TargetRowsPerWorker)
+            {
+                tail = new(MaxStoredChunksPerWorker - 2);
+                while (tail.Count < MaxStoredChunksPerWorker - 2 && count < TargetRowsPerWorker)
+                {
+                    var next = ReadNext(budget - count);
+                    if (next == null)
+                        break;
+                    tail.Add(next);
+                    count += next.Count;
+                }
+            }
+            return new(first, second, tail, count);
         }
 
         IReadOnlyList<TSource>? ReadNext(int budget)
@@ -337,27 +358,19 @@ internal static class ProjectionRows
     }
 
     private static Task<ChunkProjectionResult<TOut>> StartChunkProjection<TSource, TOut>(
-        IReadOnlyList<TSource> chunk,
-        IReadOnlyList<TSource>? second,
+        ChunkProjectionBatch<TSource> batch,
         Func<TSource, bool> predicate,
         Func<TSource, TOut> project,
         Func<TOut, bool>? includeProjected,
         CancellationToken cancellationToken
     )
     {
-        if (chunk.Count == 0 && second is not { Count: > 0 })
+        if (batch.Count == 0)
             return Task.FromResult(ChunkProjectionResult<TOut>.Empty);
 
         return Task.Factory.StartNew(
             static state => ProjectChunkWithFailure((ChunkProjectionWork<TSource, TOut>)state!),
-            new ChunkProjectionWork<TSource, TOut>(
-                chunk,
-                second,
-                predicate,
-                project,
-                includeProjected,
-                cancellationToken
-            ),
+            new ChunkProjectionWork<TSource, TOut>(batch, predicate, project, includeProjected, cancellationToken),
             cancellationToken,
             TaskCreationOptions.DenyChildAttach,
             TaskScheduler.Default
@@ -370,11 +383,15 @@ internal static class ProjectionRows
     {
         TOut[]? values = null;
         var count = 0;
+        var remaining = work.Batch.Count;
         try
         {
-            Project(work.Chunk);
-            if (work.Second != null)
-                Project(work.Second);
+            Project(work.Batch.First);
+            if (work.Batch.Second != null)
+                Project(work.Batch.Second);
+            if (work.Batch.Tail != null)
+                foreach (var chunk in work.Batch.Tail)
+                    Project(chunk);
         }
         catch (Exception exception)
         {
@@ -401,10 +418,26 @@ internal static class ProjectionRows
                 if (!work.Predicate(row))
                     continue;
                 var value = work.Project(row);
-                if (work.IncludeProjected == null || work.IncludeProjected(value))
-                    (values ??= new TOut[checked(work.Chunk.Count + (work.Second?.Count ?? 0))])[count++] = value;
+                if (work.IncludeProjected != null && !work.IncludeProjected(value))
+                    continue;
+
+                if (values == null || count == values.Length)
+                    values = GrowOutput(values, work.Batch.Count, remaining - index);
+                values[count++] = value;
             }
+            remaining -= length;
         }
+    }
+
+    private static TOut[] GrowOutput<TOut>(TOut[]? values, int batchSize, int remaining)
+    {
+        // A late first match suggests a sparse batch. If the rest is dense,
+        // one resize covers all remaining input rows.
+        if (values == null)
+            return new TOut[batchSize - remaining >= 16 ? Math.Min(32, remaining) : remaining];
+
+        Array.Resize(ref values, values.Length + remaining);
+        return values;
     }
 
     private static TShard ProjectShard<TSource, TOut, TShard>(
@@ -497,9 +530,15 @@ internal static class ProjectionRows
         return publishShard(shard, count);
     }
 
-    private readonly record struct ChunkProjectionWork<TSource, TOut>(
-        IReadOnlyList<TSource> Chunk,
+    private readonly record struct ChunkProjectionBatch<TSource>(
+        IReadOnlyList<TSource> First,
         IReadOnlyList<TSource>? Second,
+        List<IReadOnlyList<TSource>>? Tail,
+        int Count
+    );
+
+    private readonly record struct ChunkProjectionWork<TSource, TOut>(
+        ChunkProjectionBatch<TSource> Batch,
         Func<TSource, bool> Predicate,
         Func<TSource, TOut> Project,
         Func<TOut, bool>? IncludeProjected,

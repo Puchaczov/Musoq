@@ -16,6 +16,56 @@ namespace Musoq.Evaluator.Tests.Runtime;
 [global::Musoq.Tests.Common.CultureTestClass]
 public sealed class ProjectionRowsRuntimeTests : MSTestContextTestBase
 {
+    [TestMethod]
+    public void StoredSmallChunks_KeepSparseMatchesWhenABatchBecomesDense()
+    {
+        var input = Enumerable.Range(0, 24576).ToArray();
+        IReadOnlyList<int>[] chunks = input
+            .Chunk(32)
+            .SelectMany((part, index) => index % 3 == 0 ? new[] { Array.Empty<int>(), part } : new[] { part })
+            .ToArray();
+
+        static bool Include(int value) => value % 512 is 31 or >= 256;
+        var actual = TypedProjectionRows
+            .ProjectChunkedValuesParallel<int, int>(
+                chunks,
+                4,
+                Include,
+                static value => value + 5,
+                TestContext.CancellationToken
+            )
+            .ToArray();
+
+        CollectionAssert.AreEqual(input.Where(Include).Select(value => value + 5).ToArray(), actual);
+    }
+
+    [TestMethod]
+    public void StoredSmallChunks_DeliverAllAcceptedValuesBeforeALateFailure()
+    {
+        var error = new InvalidOperationException("projection failed");
+        IReadOnlyList<int>[] chunks = Enumerable.Range(0, 12288).Chunk(32).ToArray();
+        var rows = TypedProjectionRows.ProjectChunkedOptionalValuesParallel<int, string>(
+            chunks,
+            4,
+            value =>
+                value == 4482 ? throw error
+                : value % 31 == 0 ? value.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                : null!,
+            TestContext.CancellationToken
+        );
+        var actual = new List<string>();
+
+        Assert.AreSame(error, Assert.Throws<InvalidOperationException>(() => actual.AddRange(rows)));
+        CollectionAssert.AreEqual(
+            Enumerable
+                .Range(0, 4482)
+                .Where(value => value % 31 == 0)
+                .Select(value => value.ToString(System.Globalization.CultureInfo.InvariantCulture))
+                .ToArray(),
+            actual
+        );
+    }
+
     private sealed class ObservedChunk(int start) : IReadOnlyList<int>
     {
         private int _accessed;
