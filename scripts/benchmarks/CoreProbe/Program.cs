@@ -26,6 +26,9 @@ internal static class Program
         );
         switch (args)
         {
+            case ["binary", var binaryId, var binaryRows, var limit]:
+                BinaryProbe.Run(binaryId, int.Parse(binaryRows), int.Parse(limit));
+                break;
             case ["text-degree", var textId, var rows, var degree]:
                 ObservationProbe.MeasureText(textId, int.Parse(rows), int.Parse(degree));
                 break;

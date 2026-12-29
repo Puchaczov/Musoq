@@ -8,6 +8,7 @@
     </PropertyGroup>
     <ItemGroup>
         <InternalsVisibleTo Include="Musoq.Benchmarks" />
+        <InternalsVisibleTo Include="CoreProbe" />
         <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="All" />
     </ItemGroup>
     <ItemGroup>

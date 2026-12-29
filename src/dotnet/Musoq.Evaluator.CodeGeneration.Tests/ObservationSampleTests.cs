@@ -54,6 +54,17 @@ public sealed class ObservationSampleTests
         VerifyCollection(ids, "text", "MUSOQ_TEXT_PREVIEW", "txt");
     }
 
+    [TestMethod]
+    public void GeneratedBinaryPlansAndCodeMatch()
+    {
+        var ids = ExecutionPlanScenarios
+            .All.Where(s => s.FixtureId == "binary-events" && s.Id != "EP_Binary_Scan")
+            .Select(s => s.Id)
+            .ToArray();
+        Assert.HasCount(28, ids);
+        VerifyCollection(ids, "binary", "MUSOQ_BINARY_PREVIEW", "b28");
+    }
+
     private static void VerifyCollection(
         IEnumerable<string> scenarioIds,
         string collection,

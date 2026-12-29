@@ -62,3 +62,16 @@ and after timing. It consumes rows into a list, checks the count and reports 11 
 executions after six warmups. Use the same input size and repeat in reverse order. A degree
 limit alone does not establish that workers ran. Inspect the physical plan, generated loop and
 trace coverage. Use the Local runner for end-to-end benchmark comparisons.
+
+## Binary sensor runs
+
+Use the same disposable offline environment as for text. Run `sh /tmp/observations/collect.sh EP_Binary_Main_Header`
+for the first case. Repeat with Bits, Conditional, Variable, Malformed, Selective and Nested. Include
+`EP_Binary_Feature_Partial`, `EP_Binary_Feature_Unaligned` and `EP_Binary_Full` as additional controls.
+
+Check the process and start and stop markers and validate trace quality before interpreting the results.
+There are 16 measured executions after eight warmups. At 100,000 input frames per execution the denominator
+is 1,600,000 frames. Divide by the decoded observation count separately when comparing batch sizes.
+Group sampled allocations by generated child, container, byte array, repeat storage and intermediate rows.
+The stack query counts observed frames within the markers. JIT results include setup and reference compilation.
+Use the paired Local measurements for allocation totals and elapsed time.

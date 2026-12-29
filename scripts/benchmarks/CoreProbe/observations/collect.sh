@@ -3,6 +3,7 @@ cd /tmp
 export HOME=/tmp DOTNET_CLI_HOME=/tmp
 id=$1
 case "$id" in
+    EP_Binary_*) repeats=16; queries="binary-stacks binary-jit" ;;
     EP_Text_*) repeats=80; queries="text-stacks text-jit" ;;
     EP_P1_*) repeats=500; queries="jit callers" ;;
     *) echo "Unsupported case" >&2; exit 2 ;;

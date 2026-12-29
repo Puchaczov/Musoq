@@ -27,6 +27,11 @@ public static class FixtureCatalog
             ExecutionPlanScenarios.Requirements,
             s => s.Description
         ),
+        ["binary-events"] = new(
+            BinaryEventScenarios.Prepare,
+            ExecutionPlanScenarios.Requirements,
+            BinaryEventScenarios.Describe
+        ),
         ["text-events"] = new(
             TextEventScenarios.Prepare,
             ExecutionPlanScenarios.Requirements,

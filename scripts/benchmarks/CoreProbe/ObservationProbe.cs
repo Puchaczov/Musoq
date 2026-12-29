@@ -45,13 +45,16 @@ internal static class ObservationProbe
         var valid = scenario.FixtureId switch
         {
             "observations" => count is 100 or 10000 or 100000,
-            "text-events" => count is 1000 or 10000 or 100000,
+            "text-events" or "binary-events" => count is 1000 or 10000 or 100000,
             _ => false,
         };
         if (!valid)
-            throw new ArgumentException("Expected an observation or text event scenario and supported size.");
+            throw new ArgumentException("Expected an observation, binary or text event scenario and supported size.");
         var fixture = FixtureCatalog.Prepare(scenario, count);
-        var options = new CompilationOptions(maxDegreeOfParallelismOverride: Environment.ProcessorCount);
+        var options = new CompilationOptions(
+            usePrimitiveTypeValidation: scenario.ValidatePrimitiveTypes,
+            maxDegreeOfParallelismOverride: Environment.ProcessorCount
+        );
         var provider = fixture.CreateSchemaProvider();
         var built = InstanceCreator.CompileArtifactWithDiagnostics(scenario.Sql, id, provider, Program.Logger, options);
         var artifact =

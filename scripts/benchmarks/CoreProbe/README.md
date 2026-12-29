@@ -91,3 +91,16 @@ Compare the assembly identity in query.json with the matching query type in quer
 native listing. Ignore the reference query. Follow BuildCte and iterator MoveNext into ReadAt
 and its field readers. Check the actual JIT tier and allocations in the caller when a helper
 has been inlined. Use Local benchmark timings separately.
+
+## Binary interpretation disassembly
+
+Build CoreProbe in Release and use `Inspect-Observations.ps1 -Binary` with the same ILSpy and output
+parameters as for text. The manifest selects all binary readers. Use `-Cases Main_Header,Main_Nested`
+for a smaller selection. The supported sizes are 1,000, 10,000 and 100,000. Warmup runs eight times
+before 16 measured executions. The probe verifies the reloaded query against ordinary compilation before
+and after execution. Independent expected results live in the benchmark tests.
+
+Inspect the aggregate and APPLY loops, generated ReadAt methods, array copies, status calls and allocation
+helpers in each native listing. Check for inlining in the caller. Count distinct allocation sites separately
+from sampled or measured allocations. See [binary controls](../BinaryInterpretation.md) and the
+[offline procedure](observations/README.md#binary-sensor-runs).
