@@ -45,3 +45,20 @@ sample. Inspect leaves and workers separately. The text-jit query includes warmu
 executions. Check method names against the selected assembly. Missing CPU samples and incomplete
 thread coverage restrict attribution to observed stacks. Avoid drawing CPU utilization conclusions
 from these counts. Check for GC pauses that overlap the interval when interpreting boundaries.
+
+### Check parallelism limits
+
+Build CoreProbe in Release, then run each limit in a separate process outside the trace session.
+
+```powershell
+$probe = 'scripts/benchmarks/CoreProbe/bin/Release/net10.0/CoreProbe.dll'
+foreach ($limit in 1, 2, 4, 8, [Environment]::ProcessorCount) {
+    dotnet $probe text-degree EP_Text_Feature_Chained 100000 $limit
+}
+```
+
+The probe compares every column in sequence with a separate single-worker compilation before
+and after timing. It consumes rows into a list, checks the count and reports 11 batches of five
+executions after six warmups. Use the same input size and repeat in reverse order. A degree
+limit alone does not establish that workers ran. Inspect the physical plan, generated loop and
+trace coverage. Use the Local runner for end-to-end benchmark comparisons.

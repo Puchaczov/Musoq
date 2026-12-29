@@ -28,6 +28,17 @@ on the SQL. The permanent catalog also tracks `B30_TextFixed`, `B31_TextPattern`
 (with escape processing) and `B32_TextPartial`. Use the exact IDs when comparing. The local
 optional case and the permanent one use different readers.
 
+The following permanent cases share the SQL and input profile of their Local controls.
+
+| Permanent ID | Local control | Observable result |
+| --- | --- | --- |
+| `B32_TextNested` | `EP_Text_Feature_Nested` | Count matches on the child code |
+| `B32_TextRepeatChild` | `EP_Text_Feature_RepeatChild` | Count matches after a variable number of child records |
+| `B32_TextInheritance` | `EP_Text_Feature_Inheritance` | Count matches on the inherited code |
+| `B32_TextChained` | `EP_Text_Feature_Chained` | Count non-null matches across two readers |
+| `B32_TextEscaped` | `EP_Text_Full_Escaped` | Export the ID, channel, decoded tag and payload |
+| `B32_TextPartial` | `EP_Text_Feature_Partial` | Export the ID, consumed length and failure location |
+
 ## Run locally
 
 From the repository root, preview the seven large cases, measure them, then check the complete
@@ -77,3 +88,27 @@ GC and JIT evidence. Record missing observations and event loss before attributi
 Compare a file-backed provider separately with the same input values and an unparsed scan control.
 Isolate each case in a fresh process, repeat in both orders and retain a mixed sequence to expose
 sensitivity to earlier work. File-backed timings include decoding and row delivery.
+
+## Compare provider and engine changes
+
+Use the SeparatedValues benchmark project's synthetic text-event probe with the same harness
+and inputs in both builds. Pin the engine and provider assemblies independently. Verify the
+output rows first, then compare the same case at the same size and process scope.
+
+- **Isolated** starts a fresh process for one query and size. Reuse its compiled query for
+  warmup and measurement. An example argument list is `text-events <directory> 120 Scan 10000`.
+- **Mixed** uses `text-events <directory> 160`. One process runs the scan and interpretation
+  workloads at all three sizes. Later queries share JIT, allocation and collection history
+  with earlier queries. This measures a sequential workload. It does not imply concurrent scans.
+- Alternate build order across fresh processes. Take the median within each launch, then
+  the median across launches. Report the nearest-rank p95 of all timed iterations separately.
+  Investigate slowdowns by comparing launch medians, GC counts, file boundaries and output
+  values. A reversal after reordering is a reason to run more pairs.
+- For a separate file-size check, use `text-sequence <directory> 200 boundary`. It keeps
+  10,000 rows and varies the file size by one byte around 1 MiB. It runs plain inputs first,
+  then quoted inputs. Record the order because the first quoted group can behave differently
+  after several plain groups. Keep these diagnostics separate from the ordinary size comparison.
+- For large aggregate controls, keep direct execution and end-to-end CLI timings separate.
+  Compare identical query text, input bytes and result types. Record first executions separately
+  from warm runs. Compare every group and aggregate with an independent reference. Include
+  process CPU time and peak working set and identify which process those metrics cover.

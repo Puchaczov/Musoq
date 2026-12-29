@@ -15,6 +15,28 @@ public static partial class Expectations
                     ]
                 )
             );
+        foreach (
+            var name in new[] { "B32_TextNested", "B32_TextRepeatChild", "B32_TextInheritance", "B32_TextChained" }
+        )
+            results.Add(
+                name,
+                new(
+                    [("Hits", typeof(long))],
+                    [
+                        [2L],
+                    ]
+                )
+            );
+        results.Add(
+            "B32_TextEscaped",
+            new(
+                [id, ("Channel", typeof(string)), ("Tag", typeof(string)), ("Body", typeof(string))],
+                [
+                    [1, "COOL", "ok", "000001" + new string('~', 19) + "e\u0301Bergen"],
+                    [2, "HEAT", @"a\b", "000002" + new string('~', 38) + "e\u0301Bergen"],
+                ]
+            )
+        );
         results.Add(
             "B32_TextPartial",
             new(

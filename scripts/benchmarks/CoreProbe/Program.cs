@@ -26,6 +26,9 @@ internal static class Program
         );
         switch (args)
         {
+            case ["text-degree", var textId, var rows, var degree]:
+                ObservationProbe.MeasureText(textId, int.Parse(rows), int.Parse(degree));
+                break;
             case ["observations", var id, var count, var output, var repeats]:
                 ObservationProbe.Run(id, int.Parse(count), output, int.Parse(repeats));
                 break;

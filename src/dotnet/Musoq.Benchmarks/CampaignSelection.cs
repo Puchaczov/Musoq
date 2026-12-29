@@ -131,6 +131,7 @@ internal static class CampaignSelection
             return c.Phase is "compilation-cold" or "compilation-warm" or "artifact-load";
         if (
             path.StartsWith("src/dotnet/Musoq.Schema/Interpreters/Text", StringComparison.Ordinal)
+            || path == "src/dotnet/Musoq.Schema/Interpreters/PreparedTextPattern.cs"
             || path.EndsWith("/TolerantInterpretation.cs", StringComparison.Ordinal)
         )
             return c.Sql.Contains("text ", StringComparison.OrdinalIgnoreCase)

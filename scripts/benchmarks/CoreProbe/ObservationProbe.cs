@@ -7,6 +7,37 @@ namespace CoreProbe;
 
 internal static class ObservationProbe
 {
+    internal static void MeasureText(string id, int count, int degree)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(degree);
+        var scenario = ScenarioCatalog.Get(id);
+        if (scenario.FixtureId != "text-events" || count is not (1000 or 10000 or 100000))
+            throw new ArgumentException("Expected a text event scenario and supported size.");
+
+        var fixture = FixtureCatalog.Prepare(scenario, count);
+        using var serial = Compile(1);
+        using var candidate = Compile(degree);
+        var expected = Read(serial);
+        Check();
+        Program.Measure($"{id}/{count}/degree-{degree}", () => candidate.Run().ToList().Count, expected.Length, 5);
+        Check();
+
+        CompiledQuery Compile(int limit) =>
+            InstanceCreator.CompileForExecution(
+                scenario.Sql,
+                Guid.NewGuid().ToString(),
+                fixture.CreateSchemaProvider(),
+                Program.Logger,
+                new CompilationOptions(maxDegreeOfParallelismOverride: limit)
+            );
+
+        void Check()
+        {
+            if (!expected.SequenceEqual(Read(candidate)))
+                throw new InvalidDataException("Text results differ from the single-worker execution.");
+        }
+    }
+
     internal static void Run(string id, int count, string output, int repeats)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(repeats);

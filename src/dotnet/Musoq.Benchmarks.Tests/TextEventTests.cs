@@ -16,12 +16,18 @@ public sealed class TextEventTests
             .Select(c => c.Definition)
             .Where(c => ScenarioCatalog.Get(c.ScenarioId).FixtureId == "text-events")
             .ToArray();
-        Assert.HasCount(12, cases);
+        Assert.HasCount(27, cases);
         foreach (var item in cases)
+        {
+            Assert.IsTrue(
+                CampaignSelection.Covers("src/dotnet/Musoq.Schema/Interpreters/PreparedTextPattern.cs", item),
+                item.Id
+            );
             Assert.IsTrue(
                 CampaignSelection.Covers("src/dotnet/Musoq.Schema/Interpreters/TextInterpreterBase.cs", item),
                 item.Id
             );
+        }
     }
 
     [TestMethod]
@@ -29,6 +35,11 @@ public sealed class TextEventTests
     [DataRow("B31_TextPattern")]
     [DataRow("B32_TextOptional")]
     [DataRow("B32_TextPartial")]
+    [DataRow("B32_TextNested")]
+    [DataRow("B32_TextRepeatChild")]
+    [DataRow("B32_TextInheritance")]
+    [DataRow("B32_TextChained")]
+    [DataRow("B32_TextEscaped")]
     public void EventScale(string id)
     {
         var scenario = ScenarioCatalog.Get(id);
@@ -41,7 +52,23 @@ public sealed class TextEventTests
                 BenchmarkLogger.Instance,
                 ExecutionSettings.Create(scenario, count)
             );
-            if (id == "B32_TextPartial")
+            if (id == "B32_TextEscaped")
+            {
+                var seen = new bool[count];
+                foreach (var row in query.Run())
+                {
+                    var values = ResultAssertions.Values(row);
+                    var index = (int)values[0]!;
+                    Assert.IsFalse(seen[index]);
+                    seen[index] = true;
+                    CheckRow(index, "Full", "Escaped", values);
+                }
+                for (var index = 0; index < count; index++)
+                    Assert.AreEqual(index % 17 != 0 && index % 4 != 3, seen[index]);
+            }
+            else if (id is "B32_TextNested" or "B32_TextRepeatChild" or "B32_TextInheritance" or "B32_TextChained")
+                Assert.AreEqual((count + 1L) / 2, ResultAssertions.Values(query.Run().Single())[0]);
+            else if (id == "B32_TextPartial")
             {
                 var i = 0;
                 foreach (var row in query.Run())

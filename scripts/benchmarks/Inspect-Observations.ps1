@@ -27,7 +27,7 @@ foreach($case in $Cases){
         $start.Environment['DOTNET_TieredCompilation']=if($tier -eq 'tiered'){'1'}else{'0'}
         $start.Environment['DOTNET_JitDisasm']='ComputeShapeRows* Accumulate TryConsumePartitions TryAdd TryCommit ConsumeSerial MergeFrom FindOrAdd FindGroup Reserve ReserveBytes TryCharge'
         if($Text){
-            $start.Environment['DOTNET_JitDisasm']='BuildCte* ComputeShapeRows* *ReadAt* *ReadCore* TryParse Read*Status FindPreparedPattern ParseNestedStatus *MoveNext*'
+            $start.Environment['DOTNET_JitDisasm']='BuildCte* ComputeShapeRows* *ReadAt* *ReadCore* __MusoqTryReadRow __MusoqReadMetadata TryParse Read*Status FindPreparedPattern ParseNestedStatus *MoveNext*'
         }
         $start.Environment['DOTNET_JitDisasmAssemblies']="$id Musoq.Runtime Musoq.Benchmarks.Scenarios Musoq.Schema"
         $start.Environment['DOTNET_JitStdOutFile']=Join-Path $folder "$tier.asm"

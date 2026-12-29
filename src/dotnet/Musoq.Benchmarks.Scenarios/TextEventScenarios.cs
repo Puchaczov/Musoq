@@ -33,6 +33,25 @@ internal static class TextEventScenarios
             "Inspect partial telemetry decoding and the last consumed character.",
             PartialSql
         );
+
+        // Keep the SQL and input distributions identical to the focused Local controls.
+        foreach (var scenario in Local())
+        {
+            var id = scenario.Id switch
+            {
+                "EP_Text_Feature_Nested" => "B32_TextNested",
+                "EP_Text_Feature_RepeatChild" => "B32_TextRepeatChild",
+                "EP_Text_Feature_Inheritance" => "B32_TextInheritance",
+                "EP_Text_Feature_Chained" => "B32_TextChained",
+                "EP_Text_Full_Escaped" => "B32_TextEscaped",
+                _ => null,
+            };
+            if (id is not null)
+                yield return scenario with
+                {
+                    Id = id,
+                };
+        }
     }
 
     private static string CountSql(string fields, string predicate) =>
