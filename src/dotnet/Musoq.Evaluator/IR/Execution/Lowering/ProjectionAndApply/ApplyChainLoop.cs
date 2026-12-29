@@ -40,12 +40,23 @@ internal static class ApplyChainLoop
         return CreateSource(source, body);
     }
 
-    internal static ExecutionSourceLoop Aggregate(IReadOnlyList<JoinSource> sources, ExecutionBlock body)
+    internal static ExecutionSourceLoop Aggregate(
+        IReadOnlyList<JoinSource> sources,
+        ExecutionBlock body,
+        int binaryReadDegree
+    )
     {
-        return Create(sources, 0, body) as ExecutionSourceLoop
+        var loop =
+            Create(sources, 0, body) as ExecutionSourceLoop
             ?? throw new InvalidOperationException(
                 "Aggregate apply-chain fusion expected a source loop after rejecting ordinality inputs."
             );
+        return binaryReadDegree > 1 && loop is ExecutionForEach each && ExecutionRowStreams.IsChunked(each.Source)
+            ? each with
+            {
+                BinaryReadDegree = binaryReadDegree,
+            }
+            : loop;
     }
 
     internal static ExecutionNode CreateSource(

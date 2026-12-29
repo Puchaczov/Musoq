@@ -157,7 +157,12 @@ internal sealed partial class PhysicalLoweringImplementation
                         inputs.SourceLookup,
                         inputs.Shapes,
                         inputs.Sources[0].Setup,
-                        body => ApplyChainLoop.Aggregate(inputs.Sources, body)
+                        body =>
+                            ApplyChainLoop.Aggregate(
+                                inputs.Sources,
+                                body,
+                                ExecutionStrategies.BinaryReadDegree(pipeline.Source.Source)
+                            )
                     )
                 );
             }

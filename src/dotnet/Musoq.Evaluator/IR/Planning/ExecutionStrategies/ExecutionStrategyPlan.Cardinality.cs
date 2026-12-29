@@ -30,7 +30,8 @@ internal sealed partial class ExecutionStrategyPlan
             rowWidthPruningPlans,
             facts,
             partitions,
-            exactCounts
+            exactCounts,
+            binaryReads
         );
     }
 

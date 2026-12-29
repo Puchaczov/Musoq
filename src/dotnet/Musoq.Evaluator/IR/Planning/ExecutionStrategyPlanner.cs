@@ -76,6 +76,8 @@ internal static class ExecutionStrategyPlanner
             else
                 AddDecision(_parallelStrategyPlanner.AddPartitionedAggregate(node));
 
+            AddDecision(_parallelStrategyPlanner.AddBinaryRead(node));
+
             if (node is PhysicalCteNode cte)
             {
                 AddCteStrategy(cte);
@@ -118,7 +120,8 @@ internal static class ExecutionStrategyPlanner
                 new Dictionary<BoundaryRowShapeKind, RowWidthPruningPlan[]>(),
                 [],
                 _parallelStrategyPlanner.Partitions,
-                _exactCounts
+                _exactCounts,
+                _parallelStrategyPlanner.BinaryReads
             );
         }
 

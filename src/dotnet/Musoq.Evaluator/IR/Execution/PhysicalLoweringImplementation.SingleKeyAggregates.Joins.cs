@@ -195,7 +195,12 @@ internal sealed partial class PhysicalLoweringImplementation
             chain.SourceLookup,
             chain.Shapes,
             chain.Sources[0].Setup,
-            body => ApplyChainLoop.Aggregate(chain.Sources, body)
+            body =>
+                ApplyChainLoop.Aggregate(
+                    chain.Sources,
+                    body,
+                    ExecutionStrategies.BinaryReadDegree(pipeline.Source.Source)
+                )
         );
 
         var result = BuildSingleKeyAggregateTableCore(

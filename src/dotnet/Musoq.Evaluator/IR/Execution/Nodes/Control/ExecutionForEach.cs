@@ -32,6 +32,8 @@ public sealed record ExecutionForEach(ExecutionVariable Item, ExecutionExpressio
 
     internal ExecutionHashReservation? HashReservation { get; init; }
 
+    internal int BinaryReadDegree { get; init; }
+
     internal bool OfferExactCount { get; init; }
 
     internal bool UsesCardinality { get; init; }

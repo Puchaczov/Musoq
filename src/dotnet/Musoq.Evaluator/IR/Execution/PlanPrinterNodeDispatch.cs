@@ -153,6 +153,11 @@ public static partial class ExecutionPlanPrinter
                 );
                 break;
             case ExecutionForEach forEach:
+                if (OrderedBinaryRead.Bind(forEach) is { } orderedRead)
+                    builder.AppendLine(
+                        CultureInfo.InvariantCulture,
+                        $"{prefix}OrderedBinaryRead [maxDegree {orderedRead.Degree}]"
+                    );
                 if (forEach.OfferExactCount)
                     builder.AppendLine($"{prefix}ExactCount [provider or enumerate]");
                 if (forEach.PartitionedAggregate is { } partitions)
