@@ -13,7 +13,7 @@ namespace Musoq.Evaluator.IR.Planning;
 // hash build barriers and retain the original identifiers of surviving producers.
 internal static partial class SingleUsePipelinePlanner
 {
-    internal static PhysicalMultiStatementNode Plan(PhysicalMultiStatementNode plan)
+    internal static PhysicalMultiStatementNode Plan(PhysicalMultiStatementNode plan, bool summarizeJoins = false)
     {
         var kept = new List<int>();
         var output = new List<PhysicalNode>();
@@ -33,7 +33,7 @@ internal static partial class SingleUsePipelinePlanner
                 && output[^1] is PhysicalProjectNode { IsDistinct: false } producer
                 && producer.Fields.All(field => field.Expression is ColumnRef)
                 && next is PhysicalProjectNode consumer
-                && Fuse(plan, i - 1, producer, consumer) is { } fused
+                && Fuse(plan, i - 1, producer, consumer, summarizeJoins) is { } fused
             )
             {
                 kept.RemoveAt(kept.Count - 1);
@@ -56,11 +56,14 @@ internal static partial class SingleUsePipelinePlanner
         PhysicalMultiStatementNode plan,
         int index,
         PhysicalProjectNode producer,
-        PhysicalProjectNode consumer
+        PhysicalProjectNode consumer,
+        bool summarizeJoins
     )
     {
         if (FuseScalarCount(plan, index, producer, consumer) is { } count)
             return count;
+        if (summarizeJoins && FuseJoinCount(plan, index, producer, consumer) is { } joinedCount)
+            return joinedCount;
         if (
             producer.Input
                 is PhysicalNestedLoopApplyNode { Right: PhysicalPropertySourceNode { UsesCardinality: true } } expansion

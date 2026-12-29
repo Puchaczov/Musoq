@@ -3,6 +3,8 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using Musoq.Evaluator.Exceptions;
+using Musoq.Evaluator.IR.Physical;
+using Musoq.Evaluator.IR.Physical.Nodes;
 using Musoq.Evaluator.IR.Planning.SourcePlanning;
 using Musoq.Parser;
 using Musoq.Schema;
@@ -11,6 +13,46 @@ namespace Musoq.Evaluator.IR.Planning;
 
 internal static class SourceTransferPlanner
 {
+    // The logical lifetime is conservative until a retaining operator has been
+    // eliminated. Use the actual carrier selected by the final physical scan.
+    internal static IReadOnlyDictionary<string, SourceTransferStrategyPlan> ExecutionTransfers(
+        PhysicalNode root,
+        IReadOnlyDictionary<string, SourceTransferStrategyPlan> original,
+        List<PlanningDecision> decisions
+    )
+    {
+        if (!original.Values.Any(static plan => plan.Carrier == SourceQueryRowCarrier.SealedClass))
+            return original;
+        Dictionary<string, SourceTransferStrategyPlan>? updated = null;
+        Visit(root);
+        return updated ?? original;
+
+        void Visit(PhysicalNode node)
+        {
+            if (
+                node is PhysicalSchemaScanNode { SourceTransferStrategy: { } transfer }
+                && original.TryGetValue(transfer.SourceContextId, out var initial)
+                && initial.Carrier != transfer.Carrier
+            )
+            {
+                updated ??= new(original, StringComparer.Ordinal);
+                updated[transfer.SourceContextId] = transfer;
+                decisions.Add(
+                    new(
+                        PlanningDecisionCategory.PhysicalPlanning,
+                        "SourceLifetime",
+                        transfer.SourceContextId,
+                        "Refined",
+                        PlanningConfidence.High,
+                        transfer.Reason
+                    )
+                );
+            }
+            foreach (var child in node.Children)
+                Visit(child);
+        }
+    }
+
     public static SourceTransferPlanningResult Plan(
         PlanningContext context,
         SourcePlanningFacts sourcePlanning,

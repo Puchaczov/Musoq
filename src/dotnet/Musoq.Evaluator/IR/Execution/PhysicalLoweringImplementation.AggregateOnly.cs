@@ -132,6 +132,16 @@ internal sealed partial class PhysicalLoweringImplementation
         LoweringScope scope
     )
     {
+        if (pipeline.Source.Source is PhysicalHashJoinNode { CountOnly: true } join)
+            return BuildSingleKeyAggregateHashJoinSource(
+                join,
+                resultTableName,
+                cteIndexes,
+                cteShapesByName,
+                schemaFromIndex,
+                scope
+            );
+
         if (
             pipeline.Source.Source is PhysicalNestedLoopApplyNode
             {

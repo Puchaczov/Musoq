@@ -26,7 +26,7 @@ public sealed partial class ExecutionCSharpRenderer
         var state = CreateAggregateAccumulatorAccess(aggregateSet.Group, aggregateSet.Accumulator);
         return kind switch
         {
-            AggregateInlineKind.CountAll => RenderInlineCountAllSet(state),
+            AggregateInlineKind.CountAll => CreateCountIncrementStatement(state, aggregateSet.CountContribution),
             AggregateInlineKind.CountNullable => RenderInlineCountNullableSet(
                 state,
                 CreateInlineAggregateInput(aggregateSet, setArguments, setParameters, rendering)
@@ -106,11 +106,6 @@ public sealed partial class ExecutionCSharpRenderer
         return CastIfNeeded(RenderExpression(setArguments[0], rendering.Context), setParameters[0].ParameterType);
     }
 
-    private static ExpressionStatementSyntax RenderInlineCountAllSet(ExpressionSyntax state)
-    {
-        return CreateCountIncrementStatement(state);
-    }
-
     private static IfStatementSyntax RenderInlineCountNullableSet(ExpressionSyntax state, ExpressionSyntax input)
     {
         return SyntaxFactory.IfStatement(
@@ -135,7 +130,10 @@ public sealed partial class ExecutionCSharpRenderer
         );
     }
 
-    private static ExpressionStatementSyntax CreateCountIncrementStatement(ExpressionSyntax state)
+    private static ExpressionStatementSyntax CreateCountIncrementStatement(
+        ExpressionSyntax state,
+        ExecutionVariable? contribution = null
+    )
     {
         var count = CreateStateFieldAccess(state, "Count");
         return SyntaxFactory.ExpressionStatement(
@@ -147,7 +145,12 @@ public sealed partial class ExecutionCSharpRenderer
                     SyntaxFactory.BinaryExpression(
                         SyntaxKind.AddExpression,
                         count,
-                        SyntaxFactory.LiteralExpression(SyntaxKind.NumericLiteralExpression, SyntaxFactory.Literal(1L))
+                        contribution is null
+                            ? SyntaxFactory.LiteralExpression(
+                                SyntaxKind.NumericLiteralExpression,
+                                SyntaxFactory.Literal(1L)
+                            )
+                            : SyntaxFactory.IdentifierName(EscapeIdentifier(contribution.Name))
                     )
                 )
             )

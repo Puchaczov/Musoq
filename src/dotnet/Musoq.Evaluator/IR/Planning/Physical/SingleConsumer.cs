@@ -7,12 +7,15 @@ namespace Musoq.Evaluator.IR.Planning;
 
 internal static class SingleConsumer
 {
-    internal static PhysicalNode Plan(PhysicalNode node)
+    internal static PhysicalNode Plan(PhysicalNode node, QueryInstrumentationMode instrumentation)
     {
         if (node is PhysicalCteNode)
-            return PhysicalPlanRewriter.RewriteChildren(node, Plan);
+            return PhysicalPlanRewriter.RewriteChildren(node, child => Plan(child, instrumentation));
+        // Full instrumentation counts individual matches and the materialized rows.
+        var summarizeJoins =
+            instrumentation is QueryInstrumentationMode.Disabled or QueryInstrumentationMode.SourceBoundaries;
         return node is PhysicalMultiStatementNode { Statements.Length: >= 2 } statements
-            ? OrderedJoinProjection.Plan(SingleUsePipelinePlanner.Plan(statements))
+            ? OrderedJoinProjection.Plan(SingleUsePipelinePlanner.Plan(statements, summarizeJoins))
             : node;
     }
 

@@ -21,6 +21,10 @@ public sealed partial class ExecutionCSharpRenderer
             createHash.Hash.Name,
             createHash.Storage switch
             {
+                ExecutionHashStorage.MatchCount64 => CreateGroupDictionaryTypeSyntax(
+                    createHash.KeyType,
+                    CreateTypeSyntax(typeof(long))
+                ),
                 ExecutionHashStorage.MatchCount => CreateGroupDictionaryTypeSyntax(
                     createHash.KeyType,
                     CreateTypeSyntax(typeof(int))

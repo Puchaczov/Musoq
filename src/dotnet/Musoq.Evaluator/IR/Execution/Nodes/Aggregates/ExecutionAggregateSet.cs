@@ -45,6 +45,9 @@ public sealed record ExecutionAggregateSet : ExecutionNode
 
     public ExecutionExpression? AccumulatorInput { get; init; }
 
+    // The complete multiplicity of one successful equality lookup.
+    internal ExecutionVariable? CountContribution { get; init; }
+
     internal ExecutionAggregateSet(
         ExecutionVariable group,
         MethodInfo method,

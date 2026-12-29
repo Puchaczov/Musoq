@@ -439,11 +439,12 @@ public static partial class ExecutionPlanPrinter
                 );
                 break;
             case ExecutionCreateHash createHash:
-                if (createHash.Storage == ExecutionHashStorage.MatchCount)
+                if (createHash.Storage is ExecutionHashStorage.MatchCount or ExecutionHashStorage.MatchCount64)
                 {
+                    var width = createHash.Storage == ExecutionHashStorage.MatchCount64 ? "long" : "int";
                     builder.AppendLine(
                         CultureInfo.InvariantCulture,
-                        $"{prefix}CreateMatchCounts [{createHash.Hash.Name}: {FormatType(createHash.KeyType)} -> int{FormatOptionalCapacity(createHash.CapacityHint)}]"
+                        $"{prefix}CreateMatchCounts [{createHash.Hash.Name}: {FormatType(createHash.KeyType)} -> {width}{FormatOptionalCapacity(createHash.CapacityHint)}]"
                     );
                     break;
                 }
@@ -453,7 +454,7 @@ public static partial class ExecutionPlanPrinter
                 );
                 break;
             case ExecutionHashAdd hashAdd:
-                if (hashAdd.Storage == ExecutionHashStorage.MatchCount)
+                if (hashAdd.Storage is ExecutionHashStorage.MatchCount or ExecutionHashStorage.MatchCount64)
                 {
                     builder.AppendLine(
                         CultureInfo.InvariantCulture,

@@ -97,7 +97,7 @@ internal sealed class QueryPlanner
             executionStrategies,
             planFacts.SourcePlanning.SourceInteractionPlansBySourceId,
             executionStrategyResult.Decisions,
-            sourceTransferResult.PlansBySourceId
+            SourceTransferPlanner.ExecutionTransfers(physicalPlan, sourceTransferResult.PlansBySourceId, decisions)
         )
         {
             ShapeBindings = context.ShapeResolver,

@@ -27,6 +27,8 @@ public static partial class ExecutionPlanPrinter
             ? aggregateSet.Group.Name
             : $"{aggregateSet.Group.Name}.{aggregateSet.Accumulator.OwnerFieldName}";
         var state = $"{owner}.{aggregateSet.Accumulator.FieldName}";
+        if (aggregateSet.CountContribution is { } count)
+            return $"TypedAggregateSet [AddCount({state}, {count.Name})]";
         var arguments = string.IsNullOrEmpty(input) ? state : $"{state}, {input}";
         var filter =
             aggregateSet.FilterPredicate == null

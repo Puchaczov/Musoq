@@ -18,6 +18,8 @@ public static partial class PhysicalPlanPrinter
         sb.Append(']');
         if (hashJoin.BuildFromProducer)
             sb.Append(" [producer hash candidate]");
+        if (hashJoin.CountOnly)
+            sb.Append(" [count only]");
         if (hashJoin.GroupMaximum != null)
             sb.Append(" [group maximum]");
         if (hashJoin.Residual is not null)

@@ -63,7 +63,9 @@ internal sealed class PhysicalPlanningPipeline
         return new PhysicalPlanningPipelineResult(
             new PhysicalPlanningArtifacts(
                 optimizationResult.InitialPlan,
-                context.IsSubquery ? inputPlanned : SingleConsumer.Plan(inputPlanned),
+                context.IsSubquery
+                    ? inputPlanned
+                    : SingleConsumer.Plan(inputPlanned, context.CompilationOptions.InstrumentationMode),
                 optimizationResult.OptimizedProperties.ToFacts(),
                 decisions,
                 optimizationResult.Trace

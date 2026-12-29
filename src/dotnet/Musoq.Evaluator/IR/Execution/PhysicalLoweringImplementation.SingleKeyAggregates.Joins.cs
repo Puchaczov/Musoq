@@ -67,11 +67,23 @@ internal sealed partial class PhysicalLoweringImplementation
             CreateScopedHashName(resultTableName, $"{hashSides.Build.Variable.Name}Hash"),
             typeof(object)
         );
-        var matches = new ExecutionVariable($"{hash.Name}Matches", typeof(object));
         var setup = new List<ExecutionNode>(joinSources.Left.Setup.Count + joinSources.Right.Setup.Count + 2);
 
         setup.AddRange(joinSources.Left.Setup);
         setup.AddRange(joinSources.Right.Setup);
+        if (join.CountOnly)
+            return JoinCountLowering.Bind(
+                join,
+                hashSides,
+                sourceLookup,
+                keyType,
+                hash,
+                setup,
+                joinSources,
+                CreateHashCapacityCandidate(hash, hashSides.Build)
+            );
+
+        var matches = new ExecutionVariable($"{hash.Name}Matches", typeof(object));
         if (sidecarIndex != null)
         {
             setup.Add(

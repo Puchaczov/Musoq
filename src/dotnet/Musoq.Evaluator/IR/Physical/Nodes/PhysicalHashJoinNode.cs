@@ -17,6 +17,8 @@ public sealed record PhysicalHashJoinNode(
 
     internal bool BuildFromProducer { get; init; }
 
+    internal bool CountOnly { get; init; }
+
     internal GroupMaximumSummary? GroupMaximum { get; init; }
 
     public override IReadOnlyList<PhysicalNode> Children { get; } = [Left, Right];

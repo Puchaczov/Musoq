@@ -1,4 +1,5 @@
 using System.Linq;
+using Musoq.Evaluator.IR.Bindings;
 using Musoq.Evaluator.IR.Expressions;
 using Musoq.Evaluator.IR.Logical.Nodes;
 using Musoq.Evaluator.IR.Physical;
@@ -10,6 +11,13 @@ namespace Musoq.Evaluator.IR.Planning;
 
 internal static partial class SingleUsePipelinePlanner
 {
+    private static bool IsUnfilteredRowCount(AggregateBinding binding) =>
+        binding is { Kernel: { Inline: true } kernel, ParentDepth: 0, FilterPredicate: null }
+        && kernel.KernelType == typeof(CountAllAggregateKernel)
+        && kernel.DeclarationMethod.DeclaringType == typeof(LibraryBase)
+        && binding.SetArguments.All(static arg => arg is Literal or WildcardLiteral)
+        && binding.GetArguments.All(static arg => arg is Literal or WildcardLiteral);
+
     // The projected rows have a single consumer. Only move total scalar checks
     // and the built-in row counter across the parse barrier. A direct field
     // of a generated child is a stored value. General path navigation, user
@@ -32,13 +40,10 @@ internal static partial class SingleUsePipelinePlanner
                 is not PhysicalSingleKeyAggregateNode
                 {
                     GroupKey: Literal,
-                    Bindings: [{ Kernel: { Inline: true } kernel, ParentDepth: 0, FilterPredicate: null } binding],
+                    Bindings: [var binding],
                     Input: PhysicalFilterNode { Input: PhysicalCteRefNode rows } filter
                 } aggregate
-            || kernel.KernelType != typeof(CountAllAggregateKernel)
-            || kernel.DeclarationMethod.DeclaringType != typeof(LibraryBase)
-            || !binding.SetArguments.All(static arg => arg is Literal or WildcardLiteral)
-            || !binding.GetArguments.All(static arg => arg is Literal or WildcardLiteral)
+            || !IsUnfilteredRowCount(binding)
             || !SingleConsumer.IsOnlyConsumer(plan, index, rows)
         )
             return null;

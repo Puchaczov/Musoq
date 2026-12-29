@@ -5,6 +5,7 @@ internal enum ExecutionHashStorage
     Rows,
     GroupMaximum,
     MatchCount,
+    MatchCount64,
 }
 
 public sealed record ExecutionCreateHash(

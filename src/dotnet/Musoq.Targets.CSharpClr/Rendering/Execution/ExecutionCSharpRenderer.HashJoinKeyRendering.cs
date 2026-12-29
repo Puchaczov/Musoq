@@ -17,7 +17,10 @@ public sealed partial class ExecutionCSharpRenderer
             keyName =>
                 hashAdd.Storage switch
                 {
-                    ExecutionHashStorage.MatchCount => CreateMatchCountUpdate(hashAdd, keyName),
+                    ExecutionHashStorage.MatchCount or ExecutionHashStorage.MatchCount64 => CreateMatchCountUpdate(
+                        hashAdd,
+                        keyName
+                    ),
                     ExecutionHashStorage.GroupMaximum => CreateMaximumUpdateStatement(hashAdd, keyName),
                     _ => CreateHashBucketAddOrCreateStatement(hashAdd, keyName, HashBuildBucketNaming.Resolve(hashAdd)),
                 }
