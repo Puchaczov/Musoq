@@ -16,7 +16,9 @@ public partial class Operators
         RuntimeCacheOptions.PatternCacheSize
     );
     private static readonly BoundedRuntimeCache<RLikeMatcherCacheKey, Regex> RLikePatternCache = new(
-        RuntimeCacheOptions.PatternCacheSize
+        RuntimeCacheOptions.PatternCacheSize,
+        comparer: null,
+        concurrentFactories: true
     );
     private static LegacyLikeMatcherFrontEntry? _legacyLikeMatcherFrontEntry;
 

@@ -12,6 +12,63 @@ namespace Musoq.Evaluator.Tests.Runtime;
 public sealed class BoundedRuntimeCacheTests
 {
     [TestMethod]
+    public async Task ConcurrentFactories_ShouldKeepBuildingOtherKeysAndDiscardResultsAfterClear()
+    {
+        var cache = new BoundedRuntimeCache<int, int>(4, comparer: null, concurrentFactories: true);
+        using var watchdog = new TestWatchdog();
+        var entered = TestWatchdog.Signal();
+        var release = TestWatchdog.Signal();
+        var blocked = TestWatchdog.StartWorker(() =>
+            cache.GetOrAdd(
+                0,
+                _ =>
+                {
+                    entered.SetResult();
+                    release.Task.WaitAsync(watchdog.Token).GetAwaiter().GetResult();
+                    return 10;
+                }
+            )
+        );
+        Task<int>? other = null;
+        await TestWatchdog.WithCleanupAsync(
+            async () =>
+            {
+                await watchdog.ReachedBeforeCompletionAsync(entered.Task, blocked, "first factory");
+                other = TestWatchdog.StartWorker(() => cache.GetOrAdd(1, static key => key));
+                await watchdog.WaitAsync(other, "a distinct cache miss");
+                Assert.AreEqual(1, await other);
+                cache.Clear();
+                cache.GetOrAdd(1, static _ => 20);
+            },
+            () =>
+            {
+                release.TrySetResult();
+                return Task.WhenAll(blocked, other ?? Task.CompletedTask);
+            }
+        );
+        Assert.AreEqual(10, await blocked);
+        Assert.IsFalse(cache.TryGetValue(0, out _));
+        Assert.AreEqual(1, cache.Count);
+        Assert.AreEqual(20, cache.GetOrAdd(1, static _ => throw new AssertFailedException()));
+    }
+
+    [TestMethod]
+    public void ConcurrentFactories_FailedConstructionShouldLeavePriorEntriesAndAllowRetry()
+    {
+        var cache = new BoundedRuntimeCache<string, int>(
+            1,
+            StringComparer.OrdinalIgnoreCase,
+            concurrentFactories: true
+        );
+        cache.GetOrAdd("a", static _ => 1);
+        Assert.Throws<FormatException>(() => cache.GetOrAdd("b", static _ => throw new FormatException()));
+        Assert.AreEqual(1, cache.GetOrAdd("A", static _ => 0));
+        Assert.AreEqual(2, cache.GetOrAdd("b", static _ => 2));
+        Assert.IsFalse(cache.TryGetValue("a", out _));
+        Assert.AreEqual(2, cache.GetOrAdd("B", static _ => 0));
+    }
+
+    [TestMethod]
     public void GetOrAdd_WhenKeyAlreadyExists_ShouldReuseValue()
     {
         var cache = new BoundedRuntimeCache<string, int>(2, StringComparer.Ordinal);
@@ -56,10 +113,16 @@ public sealed class BoundedRuntimeCacheTests
     }
 
     [TestMethod]
-    public async Task GetOrAdd_WhenCalledConcurrentlyForSameKey_ShouldCreateValueOnce()
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task GetOrAdd_WhenCalledConcurrentlyForSameKey_ShouldCreateValueOnce(bool concurrentFactories)
     {
         using var contention = new SynchronousContention();
-        var cache = new BoundedRuntimeCache<string, int>(8, StringComparer.Ordinal)
+        var cache = new BoundedRuntimeCache<string, int>(
+            8,
+            StringComparer.Ordinal,
+            concurrentFactories: concurrentFactories
+        )
         {
             EnterMutationGate = contention.EnterMonitor,
         };
@@ -123,10 +186,18 @@ public sealed class BoundedRuntimeCacheTests
     }
 
     [TestMethod]
-    public async Task GetOrAdd_WhenExistingValueIsStale_ShouldReplaceOnceAndPreserveFifoPosition()
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task GetOrAdd_WhenExistingValueIsStale_ShouldReplaceOnceAndPreserveFifoPosition(
+        bool concurrentFactories
+    )
     {
         using var contention = new SynchronousContention();
-        var cache = new BoundedRuntimeCache<string, int>(2, StringComparer.Ordinal)
+        var cache = new BoundedRuntimeCache<string, int>(
+            2,
+            StringComparer.Ordinal,
+            concurrentFactories: concurrentFactories
+        )
         {
             EnterMutationGate = contention.EnterMonitor,
         };
@@ -157,9 +228,11 @@ public sealed class BoundedRuntimeCacheTests
     }
 
     [TestMethod]
-    public void TryGetValue_WhenReadersAndWritersRunConcurrently_ShouldRemainConsistent()
+    [DataRow(false)]
+    [DataRow(true)]
+    public void TryGetValue_WhenReadersAndWritersRunConcurrently_ShouldRemainConsistent(bool concurrentFactories)
     {
-        var cache = new BoundedRuntimeCache<int, int>(32);
+        var cache = new BoundedRuntimeCache<int, int>(32, comparer: null, concurrentFactories: concurrentFactories);
         cache.GetOrAdd(0, static key => key);
 
         Parallel.For(
@@ -173,6 +246,7 @@ public sealed class BoundedRuntimeCacheTests
         );
 
         Assert.IsTrue(cache.Count <= 32);
+        Assert.AreEqual(cache.Count, Enumerable.Range(0, 64).Count(key => cache.TryGetValue(key, out _)));
         cache.GetOrAdd(63, static key => key);
         Assert.IsTrue(cache.TryGetValue(63, out var value));
         Assert.AreEqual(63, value);
