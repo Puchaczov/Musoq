@@ -28,6 +28,8 @@ public sealed partial class ExecutionCSharpRenderer
     {
         yield return CreateGeneratedRowCountProperty(fields.Count);
         yield return GeneratedRowColumnVisitation.Create(fields, GetGeneratedFieldName, CreateGeneratedFieldTypeSyntax);
+        if (fields.Count >= GeneratedRowColumnVisitation.IndexedAccessThreshold)
+            yield return GeneratedRowColumnVisitation.CreateIndexed(fields, CreateGeneratedFieldTypeSyntax);
         yield return GeneratedRowColumnVisitation.CreateRead(
             fields,
             GetGeneratedFieldName,

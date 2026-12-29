@@ -563,6 +563,45 @@ namespace GeneratedSample_Q107_RuntimeV2LexerManyColumns
                 49 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, string>(this.C50),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
+            public override void VisitColumn<TVisitor>(int columnIndex, ref TVisitor visitor)
+            {
+                switch (columnIndex)
+                {
+                    case 0:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<int>(columnIndex), ref visitor);
+                        return;
+                    case >= 1 and < 5:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<string>(columnIndex), ref visitor);
+                        return;
+                    case 5:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<int>(columnIndex), ref visitor);
+                        return;
+                    case >= 6 and < 8:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<string>(columnIndex), ref visitor);
+                        return;
+                    case >= 8 and < 30:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<int>(columnIndex), ref visitor);
+                        return;
+                    case >= 30 and < 34:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<string>(columnIndex), ref visitor);
+                        return;
+                    case >= 34 and < 45:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<int>(columnIndex), ref visitor);
+                        return;
+                    case >= 45 and < 47:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<bool>(columnIndex), ref visitor);
+                        return;
+                    case 47:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<bool?>(columnIndex), ref visitor);
+                        return;
+                    case >= 48 and < 50:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<string>(columnIndex), ref visitor);
+                        return;
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(columnIndex));
+                }
+            }
+
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
                 global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.C01, ref visitor);

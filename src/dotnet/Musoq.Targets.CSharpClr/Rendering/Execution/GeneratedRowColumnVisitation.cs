@@ -10,6 +10,45 @@ internal static class GeneratedRowColumnVisitation
     private const string ColumnRead = "global::Musoq.Runtime.Tables.TypedColumnRead";
     private const string ColumnVisit = "global::Musoq.Runtime.Tables.TypedColumnVisit";
 
+    // Row.VisitColumn walks every field by default. Keep narrow rows small and
+    // avoid repeated full traversals when comparing wide generated rows.
+    internal const int IndexedAccessThreshold = 16;
+
+    internal static MethodDeclarationSyntax CreateIndexed(
+        IReadOnlyList<FieldBinding> fields,
+        System.Func<FieldBinding, TypeSyntax> fieldType
+    )
+    {
+        // Adjacent fields of the same type share the existing indexed getter.
+        var types = fields.Select(field => ReadType(field, fieldType)).ToArray();
+        var cases = new List<string>();
+        for (var start = 0; start < types.Length; )
+        {
+            var end = start + 1;
+            while (end < types.Length && types[end] == types[start])
+                end++;
+            var pattern = end == start + 1 ? $"{start}" : $">= {start} and < {end}";
+            cases.Add(
+                $"case {pattern}: {ColumnVisit}.Apply(columnIndex, GetValue<{types[start]}>(columnIndex), ref visitor); return;"
+            );
+            start = end;
+        }
+
+        return (MethodDeclarationSyntax)
+            SyntaxFactory.ParseMemberDeclaration(
+                $$"""
+                public override void VisitColumn<TVisitor>(int columnIndex, ref TVisitor visitor)
+                {
+                    switch (columnIndex)
+                    {
+                        {{string.Join("\n", cases)}}
+                        default: throw new ArgumentOutOfRangeException(nameof(columnIndex));
+                    }
+                }
+                """
+            )!;
+    }
+
     public static MethodDeclarationSyntax CreateWrite(
         IReadOnlyList<FieldBinding> fields,
         System.Func<FieldBinding, string> fieldName,

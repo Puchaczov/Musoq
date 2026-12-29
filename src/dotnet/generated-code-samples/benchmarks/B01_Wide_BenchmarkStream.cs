@@ -586,6 +586,21 @@ namespace GeneratedSample_B01_Wide_BenchmarkStream
                 global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(64, this.C63, ref visitor);
             }
 
+            public override void VisitColumn<TVisitor>(int columnIndex, ref TVisitor visitor)
+            {
+                switch (columnIndex)
+                {
+                    case 0:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<int>(columnIndex), ref visitor);
+                        return;
+                    case >= 1 and < 65:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<decimal>(columnIndex), ref visitor);
+                        return;
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(columnIndex));
+                }
+            }
+
             public override T GetValue<T>(int columnIndex) => columnIndex switch
             {
                 0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int>(this.Id),

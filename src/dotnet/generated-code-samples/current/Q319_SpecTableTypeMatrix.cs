@@ -354,6 +354,78 @@ namespace GeneratedSample_Q319_SpecTableTypeMatrix
                 22 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, int?>(this.NullableInt),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))
             };
+            public override void VisitColumn<TVisitor>(int columnIndex, ref TVisitor visitor)
+            {
+                switch (columnIndex)
+                {
+                    case 0:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<byte>(columnIndex), ref visitor);
+                        return;
+                    case 1:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<sbyte>(columnIndex), ref visitor);
+                        return;
+                    case 2:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<short>(columnIndex), ref visitor);
+                        return;
+                    case 3:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<int>(columnIndex), ref visitor);
+                        return;
+                    case 4:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<long>(columnIndex), ref visitor);
+                        return;
+                    case 5:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<ushort>(columnIndex), ref visitor);
+                        return;
+                    case 6:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<uint>(columnIndex), ref visitor);
+                        return;
+                    case 7:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<ulong>(columnIndex), ref visitor);
+                        return;
+                    case 8:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<float>(columnIndex), ref visitor);
+                        return;
+                    case 9:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<double>(columnIndex), ref visitor);
+                        return;
+                    case >= 10 and < 12:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<decimal>(columnIndex), ref visitor);
+                        return;
+                    case >= 12 and < 14:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<bool>(columnIndex), ref visitor);
+                        return;
+                    case 14:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<char>(columnIndex), ref visitor);
+                        return;
+                    case 15:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<string>(columnIndex), ref visitor);
+                        return;
+                    case 16:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<DateTime>(columnIndex), ref visitor);
+                        return;
+                    case 17:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<DateTimeOffset?>(columnIndex), ref visitor);
+                        return;
+                    case 18:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<TimeSpan>(columnIndex), ref visitor);
+                        return;
+                    case 19:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<Guid>(columnIndex), ref visitor);
+                        return;
+                    case 20:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<string>(columnIndex), ref visitor);
+                        return;
+                    case 21:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<int>(columnIndex), ref visitor);
+                        return;
+                    case 22:
+                        global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(columnIndex, GetValue<int?>(columnIndex), ref visitor);
+                        return;
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(columnIndex));
+                }
+            }
+
             public override void VisitColumns<TVisitor>(ref TVisitor visitor)
             {
                 global::Musoq.Runtime.Tables.TypedColumnVisit.Apply(0, this.ByteCol, ref visitor);
