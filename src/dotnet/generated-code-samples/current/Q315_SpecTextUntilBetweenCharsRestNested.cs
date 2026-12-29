@@ -28,7 +28,7 @@ PhysicalMultiStatement
   PhysicalProject [s.Prefix as s.Prefix, s.Tag as s.Tag, s.Key as s.Key, s.Value as s.Value]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#test.lines() as f]
-      PhysicalInterpretSource [#Structured(f.Line) as s]
+      PhysicalInterpretSource [#Structured(f.Line) as s] [fresh text result]
   PhysicalProject [s.Prefix as Prefix, s.Tag as Tag, s.Key as Key, s.Value as Value]
     PhysicalCteRef [fs as fs]
 */
@@ -154,7 +154,7 @@ namespace GeneratedSample_Q315_SpecTextUntilBetweenCharsRestNested
                                     }
 
                                     var f = fChunkViewArray[fChunkViewOffset + fIndex];
-                                    var _interpreter_Structured = new Musoq.Generated.Interpreters.Structured();
+                                    var _interpreter_Structured = new Musoq.Generated.Interpreters.Structured().__MusoqOwnTextRow();
                                     var sRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Structured, f.Line);
                                     if (sRows != null)
                                     {
@@ -178,7 +178,7 @@ namespace GeneratedSample_Q315_SpecTextUntilBetweenCharsRestNested
                                     }
 
                                     var f = fChunkViewList[fChunkViewOffset + fIndex];
-                                    var _interpreter_Structured = new Musoq.Generated.Interpreters.Structured();
+                                    var _interpreter_Structured = new Musoq.Generated.Interpreters.Structured().__MusoqOwnTextRow();
                                     var sRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Structured, f.Line);
                                     if (sRows != null)
                                     {
@@ -200,7 +200,7 @@ namespace GeneratedSample_Q315_SpecTextUntilBetweenCharsRestNested
                             }
 
                             var f = fChunk[fIndex];
-                            var _interpreter_Structured = new Musoq.Generated.Interpreters.Structured();
+                            var _interpreter_Structured = new Musoq.Generated.Interpreters.Structured().__MusoqOwnTextRow();
                             var sRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Structured, f.Line);
                             if (sRows != null)
                             {
@@ -334,6 +334,13 @@ namespace Musoq.Generated.Interpreters
 
         public override string SchemaName => "Structured";
 
+        private bool __musoqOwnText;
+        internal Structured __MusoqOwnTextRow()
+        {
+            __musoqOwnText = true;
+            return (Structured)this;
+        }
+
         public override Structured ParseAt(ReadOnlySpan<char> data, int offset)
         {
             var input = new global::Musoq.Schema.Interpreters.TextParseInput(data);
@@ -348,7 +355,7 @@ namespace Musoq.Generated.Interpreters
             {
                 ParsePosition = offset;
                 SetCurrentField(null);
-                __parsedValue = new Structured();
+                __parsedValue = __musoqOwnText ? (Structured)this : new Structured();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Prefix");
                 var __musoqReadResult0 = base.ReadCharsStatus(data, 2, fieldName: "Prefix");
@@ -390,6 +397,13 @@ namespace Musoq.Generated.Interpreters
                 var _field5_Value = __musoqReadResult3.Value!;
                 __parsedValue.Value = _field5_Value;
                 base.RecordParsedFieldSlot(3);
+                if (__musoqOwnText)
+                {
+                    __musoqOwnText = false;
+                    ParsePosition = 0;
+                    SetCurrentField(null);
+                }
+
                 return global::Musoq.Schema.Interpreters.ParseAttempt<Structured>.Success(__parsedValue);
             }
             catch (global::Musoq.Schema.Interpreters.ParseException __parseFailure)

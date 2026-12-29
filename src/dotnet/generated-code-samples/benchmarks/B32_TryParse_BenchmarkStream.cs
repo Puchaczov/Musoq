@@ -24,7 +24,7 @@ PhysicalSort [r.Id]
   PhysicalProject [r.Id as Id, p.Message as Message]
     PhysicalNestedLoopApply [Outer]
       PhysicalSchemaScan [#bench.rows() as r]
-      PhysicalInterpretSource [#Valid(CASE WHEN ((r.Id % 2) = 0) THEN r.Text ELSE 'bad' END) as p]
+      PhysicalInterpretSource [#Valid(CASE WHEN ((r.Id % 2) = 0) THEN r.Text ELSE 'bad' END) as p] [fresh text result]
 */
 
 // === Execution Plan ===
@@ -141,7 +141,7 @@ namespace GeneratedSample_B32_TryParse_BenchmarkStream
 
                                 var r = rChunkViewArray[rChunkViewOffset + rIndex];
                                 int rId = r.Id;
-                                var _interpreter_Valid = new Musoq.Generated.Interpreters.Valid();
+                                var _interpreter_Valid = new Musoq.Generated.Interpreters.Valid().__MusoqOwnTextRow();
                                 Musoq.Generated.Interpreters.Valid? pRows = null;
                                 try
                                 {
@@ -182,7 +182,7 @@ namespace GeneratedSample_B32_TryParse_BenchmarkStream
 
                                 var r = rChunkViewList[rChunkViewOffset + rIndex];
                                 int rId = r.Id;
-                                var _interpreter_Valid = new Musoq.Generated.Interpreters.Valid();
+                                var _interpreter_Valid = new Musoq.Generated.Interpreters.Valid().__MusoqOwnTextRow();
                                 Musoq.Generated.Interpreters.Valid? pRows = null;
                                 try
                                 {
@@ -221,7 +221,7 @@ namespace GeneratedSample_B32_TryParse_BenchmarkStream
 
                         var r = rChunk[rIndex];
                         int rId = r.Id;
-                        var _interpreter_Valid = new Musoq.Generated.Interpreters.Valid();
+                        var _interpreter_Valid = new Musoq.Generated.Interpreters.Valid().__MusoqOwnTextRow();
                         Musoq.Generated.Interpreters.Valid? pRows = null;
                         try
                         {
@@ -358,6 +358,13 @@ namespace Musoq.Generated.Interpreters
 
         public override string SchemaName => "Valid";
 
+        private bool __musoqOwnText;
+        internal Valid __MusoqOwnTextRow()
+        {
+            __musoqOwnText = true;
+            return (Valid)this;
+        }
+
         public override Valid ParseAt(ReadOnlySpan<char> data, int offset)
         {
             var input = new global::Musoq.Schema.Interpreters.TextParseInput(data);
@@ -372,7 +379,7 @@ namespace Musoq.Generated.Interpreters
             {
                 ParsePosition = offset;
                 SetCurrentField(null);
-                __parsedValue = new Valid();
+                __parsedValue = __musoqOwnText ? (Valid)this : new Valid();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Prefix");
                 var __musoqReadResult0 = base.ExpectLiteralStatus(ref __musoqTextInput, "INFO|", fieldName: "Prefix");
@@ -394,6 +401,13 @@ namespace Musoq.Generated.Interpreters
                 var _field7_Message = __musoqReadResult1.Value!;
                 __parsedValue.Message = _field7_Message;
                 base.RecordParsedFieldSlot(1);
+                if (__musoqOwnText)
+                {
+                    __musoqOwnText = false;
+                    ParsePosition = 0;
+                    SetCurrentField(null);
+                }
+
                 return global::Musoq.Schema.Interpreters.ParseAttempt<Valid>.Success(__parsedValue);
             }
             catch (global::Musoq.Schema.Interpreters.ParseException __parseFailure)

@@ -36,6 +36,8 @@ public sealed class PreparedTextPattern
                 modifiers.HasFlag(TextPatternModifiers.Lazy)
             )
         );
+        if (isLookahead && Regex.Escape(normalized) == normalized)
+            LiteralLookahead = normalized;
         _validationPattern = isLookahead ? null : normalized;
         _anchored = isLookahead && normalized.StartsWith('^') ? normalized : "^" + normalized;
     }
@@ -44,6 +46,7 @@ public sealed class PreparedTextPattern
     public static PreparedTextPattern CreateLookahead(string pattern) =>
         new(pattern, TextPatternModifiers.None, null, isLookahead: true);
 
+    internal string? LiteralLookahead { get; }
     internal string Pattern { get; }
     internal TextPatternModifiers Modifiers { get; }
     internal bool IsLookahead { get; }

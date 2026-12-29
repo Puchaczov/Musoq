@@ -30,7 +30,7 @@ PhysicalMultiStatement
   PhysicalProject [c.Content as c.Content]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#test.lines() as f]
-      PhysicalInterpretSource [#ConfigLine(f.Line) as c]
+      PhysicalInterpretSource [#ConfigLine(f.Line) as c] [fresh text result]
   PhysicalProject [c.Content.Key as c.Content.Key, c.Content.Text as c.Content.Text]
     PhysicalCteRef [fc as fc]
 */
@@ -150,7 +150,7 @@ namespace GeneratedSample_Q317_SpecTextSwitch
                                     }
 
                                     var f = fChunkViewArray[fChunkViewOffset + fIndex];
-                                    var _interpreter_ConfigLine = new Musoq.Generated.Interpreters.ConfigLine();
+                                    var _interpreter_ConfigLine = new Musoq.Generated.Interpreters.ConfigLine().__MusoqOwnTextRow();
                                     var cRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_ConfigLine, f.Line);
                                     if (cRows != null)
                                     {
@@ -183,7 +183,7 @@ namespace GeneratedSample_Q317_SpecTextSwitch
                                     }
 
                                     var f = fChunkViewList[fChunkViewOffset + fIndex];
-                                    var _interpreter_ConfigLine = new Musoq.Generated.Interpreters.ConfigLine();
+                                    var _interpreter_ConfigLine = new Musoq.Generated.Interpreters.ConfigLine().__MusoqOwnTextRow();
                                     var cRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_ConfigLine, f.Line);
                                     if (cRows != null)
                                     {
@@ -214,7 +214,7 @@ namespace GeneratedSample_Q317_SpecTextSwitch
                             }
 
                             var f = fChunk[fIndex];
-                            var _interpreter_ConfigLine = new Musoq.Generated.Interpreters.ConfigLine();
+                            var _interpreter_ConfigLine = new Musoq.Generated.Interpreters.ConfigLine().__MusoqOwnTextRow();
                             var cRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_ConfigLine, f.Line);
                             if (cRows != null)
                             {
@@ -511,6 +511,13 @@ namespace Musoq.Generated.Interpreters
         public override string SchemaName => "ConfigLine";
 
         private static readonly global::Musoq.Schema.Interpreters.PreparedTextPattern __musoqPattern0 = global::Musoq.Schema.Interpreters.PreparedTextPattern.CreateLookahead(@"#");
+        private bool __musoqOwnText;
+        internal ConfigLine __MusoqOwnTextRow()
+        {
+            __musoqOwnText = true;
+            return (ConfigLine)this;
+        }
+
         public override ConfigLine ParseAt(ReadOnlySpan<char> data, int offset)
         {
             var input = new global::Musoq.Schema.Interpreters.TextParseInput(data);
@@ -525,7 +532,7 @@ namespace Musoq.Generated.Interpreters
             {
                 ParsePosition = offset;
                 SetCurrentField(null);
-                __parsedValue = new ConfigLine();
+                __parsedValue = __musoqOwnText ? (ConfigLine)this : new ConfigLine();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Content");
                 object? _field7_Content = default;
@@ -558,6 +565,13 @@ namespace Musoq.Generated.Interpreters
 
                 __parsedValue.Content = _field7_Content;
                 base.RecordParsedFieldSlot(0);
+                if (__musoqOwnText)
+                {
+                    __musoqOwnText = false;
+                    ParsePosition = 0;
+                    SetCurrentField(null);
+                }
+
                 return global::Musoq.Schema.Interpreters.ParseAttempt<ConfigLine>.Success(__parsedValue);
             }
             catch (global::Musoq.Schema.Interpreters.ParseException __parseFailure)

@@ -10,7 +10,11 @@ public partial class InterpreterCodeGenerator
 {
     private string _textInputName = string.Empty;
 
-    private string GenerateTextInterpreterClass(TextSchemaNode schema, InterpretationFieldReaderPlan? reader = null)
+    private string GenerateTextInterpreterClass(
+        TextSchemaNode schema,
+        InterpretationFieldReaderPlan? reader = null,
+        bool supportsFresh = false
+    )
     {
         var plan = BuildTextPlan(schema);
 
@@ -35,6 +39,13 @@ public partial class InterpreterCodeGenerator
         OpenInterpreterClass(builder, declaration, properties);
         AppendPreparedPatternMembers(builder, allFields, className, reader);
 
+        if (supportsFresh)
+        {
+            builder.AppendLine($"private bool {InterpretationFieldReaderPlan.OwnTextFlag};");
+            builder.AppendLine(
+                $"internal {declaration.TypeName} {InterpretationFieldReaderPlan.OwnTextRow}() {{ {InterpretationFieldReaderPlan.OwnTextFlag} = true; return ({declaration.TypeName})this; }}"
+            );
+        }
         BeginStatusMethod(declaration.TypeName);
         _statusNames.UnionWith(allFields.Select(static field => field.LocalVariableName));
         _textInputName = "__musoqTextInput";
@@ -44,8 +55,9 @@ public partial class InterpreterCodeGenerator
         builder.AppendLine("        ParsePosition = offset;");
         builder.AppendLine("        SetCurrentField(null);");
         builder.AppendLine(
-            System.Globalization.CultureInfo.InvariantCulture,
-            $"        __parsedValue = new {declaration.TypeName}();"
+            supportsFresh
+                ? $"        __parsedValue = {InterpretationFieldReaderPlan.OwnTextFlag} ? ({declaration.TypeName})this : new {declaration.TypeName}();"
+                : $"        __parsedValue = new {declaration.TypeName}();"
         );
         builder.AppendLine("        RecordParsedValue(__parsedValue);");
         builder.AppendLine();
@@ -64,7 +76,10 @@ public partial class InterpreterCodeGenerator
             var readCode =
                 reader is { ProjectsCaptures: true } && field.IsCaptureResult
                     ? GeneratePatternCode(field.Source, field.LocalVariableName, false, reader)
-                : plan.UsesDirectDelimitedReads ? GenerateDirectDelimitedRead(field, demand)
+                : field.Source.FieldType == TextFieldType.Repeat && demand == InterpretationFieldDemand.Discard
+                    ? GenerateRepeatCode(field.Source, field.LocalVariableName, true)
+                : plan.UsesDirectDelimitedReads || demand != InterpretationFieldDemand.Value
+                    ? GenerateDirectDelimitedRead(field.Source, field.LocalVariableName, demand)
                 : GenerateTextFieldReadCode(field.Source);
             builder.Append(Indent(readCode, 2));
 
@@ -80,6 +95,10 @@ public partial class InterpreterCodeGenerator
             }
         }
 
+        if (supportsFresh)
+            builder.AppendLine(
+                $"        if ({InterpretationFieldReaderPlan.OwnTextFlag}) {{ {InterpretationFieldReaderPlan.OwnTextFlag} = false; ParsePosition = 0; SetCurrentField(null); }}"
+            );
         builder.Append(InterpreterStatusCodeEmitter.End(declaration.TypeName));
 
         foreach (var field in allFields)

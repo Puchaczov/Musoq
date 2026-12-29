@@ -24,7 +24,7 @@ PhysicalMultiStatement
   PhysicalProject [p.Tag as p.Tag]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#perf.rows() as r]
-      PhysicalInterpretSource [#Alert(r.Text) as p] [text fields: Body=Discard]
+      PhysicalInterpretSource [#Alert(r.Text) as p] [fresh text result] [text fields: Body=Discard]
   PhysicalProject [AggRef(rp.Count(*)) as rp.Count(*)]
     PhysicalSingleKeyAggregate [key: 1 (Int16)] [aggs: Count(*)]
       PhysicalFilter [(rp.p.Tag = 'HEAT')]
@@ -304,7 +304,7 @@ namespace Sample_EP_Text_Main_Delimiter
                             }
 
                             var r = rChunkViewArray[rChunkViewOffset + rIndex];
-                            var _interpreter_Alert = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert();
+                            var _interpreter_Alert = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert().__MusoqOwnTextRow();
                             Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert? statement0_pRows = null;
                             try
                             {
@@ -337,7 +337,7 @@ namespace Sample_EP_Text_Main_Delimiter
                             }
 
                             var r = rChunkViewList[rChunkViewOffset + rIndex];
-                            var _interpreter_Alert = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert();
+                            var _interpreter_Alert = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert().__MusoqOwnTextRow();
                             Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert? statement0_pRows = null;
                             try
                             {
@@ -368,7 +368,7 @@ namespace Sample_EP_Text_Main_Delimiter
                     }
 
                     var r = rChunk[rIndex];
-                    var _interpreter_Alert = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert();
+                    var _interpreter_Alert = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert().__MusoqOwnTextRow();
                     Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert? statement0_pRows = null;
                     try
                     {
@@ -474,7 +474,7 @@ namespace Sample_EP_Text_Main_Delimiter
                                     __op25InputRows++;
                                     __op25OutputRows++;
                                     var __op26Scope = profileRecorder?.BeginOperatorValue(__op26Handle) ?? OperatorProfileValueScope.None;
-                                    var _interpreter_Alert = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert();
+                                    var _interpreter_Alert = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert().__MusoqOwnTextRow();
                                     Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert? statement0_pRows = null;
                                     try
                                     {
@@ -526,7 +526,7 @@ namespace Sample_EP_Text_Main_Delimiter
                                     __op25InputRows++;
                                     __op25OutputRows++;
                                     var __op26Scope = profileRecorder?.BeginOperatorValue(__op26Handle) ?? OperatorProfileValueScope.None;
-                                    var _interpreter_Alert = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert();
+                                    var _interpreter_Alert = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert().__MusoqOwnTextRow();
                                     Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert? statement0_pRows = null;
                                     try
                                     {
@@ -576,7 +576,7 @@ namespace Sample_EP_Text_Main_Delimiter
                             __op25InputRows++;
                             __op25OutputRows++;
                             var __op26Scope = profileRecorder?.BeginOperatorValue(__op26Handle) ?? OperatorProfileValueScope.None;
-                            var _interpreter_Alert = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert();
+                            var _interpreter_Alert = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert().__MusoqOwnTextRow();
                             Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert? statement0_pRows = null;
                             try
                             {
@@ -967,6 +967,13 @@ namespace Musoq.Generated.Interpreters
 
             public override string SchemaName => "Alert";
 
+            private bool __musoqOwnText;
+            internal Alert __MusoqOwnTextRow()
+            {
+                __musoqOwnText = true;
+                return (Alert)this;
+            }
+
             public override Alert ParseAt(ReadOnlySpan<char> data, int offset)
             {
                 var input = new global::Musoq.Schema.Interpreters.TextParseInput(data);
@@ -981,7 +988,7 @@ namespace Musoq.Generated.Interpreters
                 {
                     ParsePosition = offset;
                     SetCurrentField(null);
-                    __parsedValue = new Alert();
+                    __parsedValue = __musoqOwnText ? (Alert)this : new Alert();
                     RecordParsedValue(__parsedValue);
                     SetCurrentField("Tag");
                     string _field3_Tag;
@@ -1020,6 +1027,13 @@ namespace Musoq.Generated.Interpreters
                         }
 
                         var __musoqDelimitedFallback4 = __musoqReadResult5.Value!;
+                    }
+
+                    if (__musoqOwnText)
+                    {
+                        __musoqOwnText = false;
+                        ParsePosition = 0;
+                        SetCurrentField(null);
                     }
 
                     return global::Musoq.Schema.Interpreters.ParseAttempt<Alert>.Success(__parsedValue);

@@ -20,18 +20,37 @@ public partial class InterpreterCodeGenerator
         );
     }
 
-    private string GenerateDirectDelimitedRead(BoundTextField field, InterpretationFieldDemand demand)
+    private string GenerateDirectDelimitedRead(
+        TextFieldDefinitionNode field,
+        string value,
+        InterpretationFieldDemand demand
+    )
     {
-        var value = field.LocalVariableName;
         var fallback = NextStatusName("__musoqDelimitedFallback");
-        var read = GenerateTextFieldReadCode(field.Source, fallback, false);
+        var read = GenerateTextFieldReadCode(field, fallback, false);
         var builder = new StringBuilder();
         var lengthOnly = demand == InterpretationFieldDemand.Length;
         var discard = demand == InterpretationFieldDemand.Discard;
         if (!discard)
             builder.AppendLine(lengthOnly ? $"int {value};" : $"string {value};");
-        if (field.Source.FieldType == TextFieldType.Until)
-            AppendDirectUntilRead(builder, value, field.Source.PrimaryValue![0], demand);
+        if (field.FieldType == TextFieldType.Until)
+            AppendDirectUntilRead(builder, value, field.PrimaryValue!, demand);
+        else if (field.FieldType == TextFieldType.Chars)
+        {
+            var count = field.PrimaryValue!;
+            builder.AppendLine(
+                $"if ((uint)ParsePosition <= (uint)data.Length && (uint)({count}) <= (uint)(data.Length - ParsePosition))"
+            );
+            builder.AppendLine("{");
+            if (!discard)
+                builder.AppendLine(
+                    lengthOnly
+                        ? $"    {value} = {count};"
+                        : $"    {value} = data.Slice(ParsePosition, {count}).ToString();"
+                );
+            builder.AppendLine($"    ParsePosition += {count};");
+            builder.AppendLine("}");
+        }
         else
         {
             builder.AppendLine("if ((uint)ParsePosition <= (uint)data.Length)");
@@ -58,7 +77,7 @@ public partial class InterpreterCodeGenerator
     private void AppendDirectUntilRead(
         StringBuilder builder,
         string value,
-        char delimiter,
+        string delimiter,
         InterpretationFieldDemand demand
     )
     {
@@ -67,17 +86,18 @@ public partial class InterpreterCodeGenerator
         builder.AppendLine(
             $"var {remaining} = (uint)ParsePosition <= (uint)data.Length ? data[ParsePosition..] : default;"
         );
-        builder.AppendLine(
-            CultureInfo.InvariantCulture,
-            $"var {index} = {remaining}.IndexOf('\\u{(int)delimiter:X4}');"
-        );
+        var operand =
+            delimiter.Length == 1
+                ? string.Create(CultureInfo.InvariantCulture, $"'\\u{(int)delimiter[0]:X4}'")
+                : $"\"{InterpretationStringLiterals.EscapeCSharpString(delimiter)}\".AsSpan()";
+        builder.AppendLine($"var {index} = {remaining}.IndexOf({operand});");
         builder.AppendLine($"if ({index} >= 0)");
         builder.AppendLine("{");
         if (demand == InterpretationFieldDemand.Length)
             builder.AppendLine($"    {value} = {index};");
         else if (demand == InterpretationFieldDemand.Value)
             builder.AppendLine($"    {value} = {remaining}[..{index}].ToString();");
-        builder.AppendLine($"    ParsePosition += {index} + 1;");
+        builder.AppendLine(CultureInfo.InvariantCulture, $"    ParsePosition += {index} + {delimiter.Length};");
         builder.AppendLine("}");
     }
 
@@ -185,7 +205,7 @@ public partial class InterpreterCodeGenerator
         if (pattern.Pattern.CaptureGroups.Count == 0)
             return StatusRead(localVar, $"base.ReadPreparedPatternStatus(data, {pattern.Name}, \"{fieldName}\")");
 
-        if (projection?.CaptureSlices.TryGetValue(field.Name, out var slices) == true)
+        if (pattern.Slices is { } slices)
             return GenerateCaptureSlices(field, localVar, fieldName, pattern, slices);
 
         return GeneratePreparedCaptureRead(field, localVar, fieldName, pattern, projection);

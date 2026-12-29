@@ -1,0 +1,205 @@
+using System;
+using System.Linq;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Musoq.Converter;
+using Musoq.Evaluator.Tests.Components;
+using Musoq.Evaluator.Tests.Fixtures;
+using Musoq.Evaluator.Tests.Schema.LibraryExecution;
+
+namespace Musoq.Evaluator.Tests;
+
+[TestClass]
+public sealed class TextProjectionReaderTests
+{
+    [TestMethod]
+    [DataRow("Parse")]
+    [DataRow("TryParse")]
+    public void FreshTextResultsRemainIndependentAcrossExecutions(string operation)
+    {
+        var sql =
+            $"text Zone {{ Code: chars[2], Contents: rest }}; select p.Code, p.Contents from #schema.first() f cross apply {operation}<Zone>(f.Text) p";
+        var first = new TextEntity { Text = "aaone" };
+        var provider = LibraryExecutionFixture.CreateProvider<TextEntity, BufferFlowLibrary>([
+            first,
+            new TextEntity { Text = "bbtwo" },
+        ]);
+        var options = new CompilationOptions(usePrimitiveTypeValidation: false);
+        var inspection = InstanceCreator.CompileForInspection(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        StringAssert.Contains(inspection.PhysicalPlanText, "fresh text result");
+        StringAssert.Contains(inspection.GeneratedCSharpCode, ".__MusoqOwnTextRow(");
+        using var query = InstanceCreator.CompileForExecution(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        using var rows = query.RunTable();
+        first.Text = "xxthree";
+        using var again = query.RunTable();
+        CollectionAssert.AreEquivalent(
+            new[] { "xxthree", "bbtwo" },
+            again.Select(r => r.GetValue<string>(0) + r.GetValue<string>(1)).ToArray()
+        );
+        CollectionAssert.AreEquivalent(
+            new[] { "aaone", "bbtwo" },
+            rows.Select(r => r.GetValue<string>(0) + r.GetValue<string>(1)).ToArray()
+        );
+    }
+
+    [TestMethod]
+    [DataRow("text Zone { Code: rest };", "PartialParse<Zone>(f.Text)", "p.BytesConsumed")]
+    [DataRow("text Zone { __MusoqOwnTextRow: rest };", "TryParse<Zone>(f.Text)", "p.__MusoqOwnTextRow")]
+    public void PartialAndConflictingNamesUseTheGeneralReader(string declaration, string call, string field)
+    {
+        var sql = $"{declaration} select {field} from #schema.first() f cross apply {call} p";
+        var provider = LibraryExecutionFixture.CreateProvider<TextEntity, BufferFlowLibrary>([
+            new TextEntity { Text = "az" },
+        ]);
+        var inspection = InstanceCreator.CompileForInspection(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            new CompilationOptions(usePrimitiveTypeValidation: false)
+        );
+        Assert.DoesNotContain("fresh text result", inspection.PhysicalPlanText);
+    }
+
+    [TestMethod]
+    public void OptionalDelimitersShortCircuitMissingOpenAndRollBackFailedClose()
+    {
+        const string sql = """
+            text Note { Caption: optional between '«界' '»', Detail: rest };
+            select p.Caption, p.Detail from #schema.first() f cross apply Parse<Note>(f.Text) p
+            """;
+        var provider = LibraryExecutionFixture.CreateProvider<TextEntity, BufferFlowLibrary>([
+            new() { Text = "«界x»tail" },
+            new() { Text = "«界truncated" },
+            new() { Text = "«" },
+            new() { Text = "other" },
+        ]);
+        var options = new CompilationOptions(usePrimitiveTypeValidation: false);
+        var inspection = InstanceCreator.CompileForInspection(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        StringAssert.Contains(inspection.GeneratedCSharpCode, "!base.LookaheadMatches(data,");
+        using var query = InstanceCreator.CompileForExecution(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        using var rows = query.RunTable();
+        CollectionAssert.AreEquivalent(
+            new[] { "x-tail", "null-«界truncated", "null-«", "null-other" },
+            rows.Select(r => (r.GetValue<string>(0) ?? "null") + "-" + r.GetValue<string>(1)).ToArray()
+        );
+    }
+
+    [TestMethod]
+    [DataRow("chars[2]")]
+    [DataRow("Pair")]
+    public void DiscardedRepetitionsStillValidateElementsAndConsumeTheTerminator(string element)
+    {
+        var sql =
+            "text Pair { Value: chars[2] }; text RowData { Parts: repeat "
+            + element
+            + " until '!', Tail: rest }; select p.Tail from #schema.first() f cross apply TryParse<RowData>(f.Text) p";
+        var provider = LibraryExecutionFixture.CreateProvider<TextEntity, BufferFlowLibrary>([
+            new() { Text = "!end" },
+            new() { Text = "aabb!tail" },
+            new() { Text = "x" },
+        ]);
+        var options = new CompilationOptions(usePrimitiveTypeValidation: false);
+        var inspection = InstanceCreator.CompileForInspection(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        StringAssert.Contains(inspection.PhysicalPlanText, "Parts=Discard");
+        StringAssert.Contains(inspection.GeneratedCSharpCode, "CheckRepeatProgressStatus(");
+        using var query = InstanceCreator.CompileForExecution(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        using var rows = query.RunTable();
+        CollectionAssert.AreEquivalent(new[] { "end", "tail" }, rows.Select(r => r.GetValue<string>(0)).ToArray());
+    }
+
+    [TestMethod]
+    public void ProjectedRepetitionKeepsAllElementsWithDiscardedTail()
+    {
+        const string sql = """
+            text RowData { Parts: repeat chars[2] until '!', Tail: rest };
+            select p.Parts from #schema.first() f cross apply Parse<RowData>(f.Text) p
+            """;
+        var provider = LibraryExecutionFixture.CreateProvider<TextEntity, BufferFlowLibrary>([
+            new() { Text = "aabb!tail" },
+        ]);
+        using var query = InstanceCreator.CompileForExecution(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            new CompilationOptions(usePrimitiveTypeValidation: false)
+        );
+        using var rows = query.RunTable();
+        CollectionAssert.AreEqual(new[] { "aa", "bb" }, rows.Single().GetValue<string[]>(0));
+    }
+
+    [TestMethod]
+    public void MixedReaderValidatesUnusedFieldsAndMeasuresBorrowedRanges()
+    {
+        const string sql = """
+            text Parcel { Routing: chars[2], City: until '->', Value: pattern '[0-9]+', Note: rest };
+            select Length(p.City), p.Value from #schema.first() f cross apply TryParse<Parcel>(f.Text) p
+            """;
+        var provider = LibraryExecutionFixture.CreateProvider<TextEntity, BufferFlowLibrary>([
+            new() { Text = "xyParis->70data" },
+            new() { Text = "xx->8ok" },
+            new() { Text = "!" },
+            new() { Text = "xyRome" },
+            new() { Text = "xxa->bad" },
+        ]);
+        var options = new CompilationOptions(usePrimitiveTypeValidation: false);
+        var inspection = InstanceCreator.CompileForInspection(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        StringAssert.Contains(inspection.PhysicalPlanText, "Routing=Discard");
+        StringAssert.Contains(inspection.PhysicalPlanText, "Note=Discard");
+        StringAssert.Contains(inspection.PhysicalPlanText, "City=Length");
+        using var query = InstanceCreator.CompileForExecution(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        using var rows = query.RunTable();
+        CollectionAssert.AreEquivalent(
+            new[] { "5-70", "0-8" },
+            rows.Select(r => r.GetValue<int?>(0) + "-" + r.GetValue<string>(1)).ToArray()
+        );
+    }
+}

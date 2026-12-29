@@ -89,6 +89,8 @@ internal static class PhysicalScalarPlanner
                 arguments ??= (IrExpression[])source.Arguments.Clone();
                 arguments[index] = argument;
             }
+            if (planFieldReaders && InterpretationFieldReaderPlan.CanOwnTextRow(source, registry))
+                return source with { Arguments = arguments ?? source.Arguments, UsesFreshTextResult = true };
             if (planFieldReaders && BinaryProjectionReader.CanReadFresh(source, registry))
                 return source with { Arguments = arguments ?? source.Arguments, UsesFreshBinaryResult = true };
             return arguments is null ? source : source with { Arguments = arguments };

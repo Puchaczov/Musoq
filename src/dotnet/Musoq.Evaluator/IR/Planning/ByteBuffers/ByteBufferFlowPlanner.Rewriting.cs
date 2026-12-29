@@ -124,6 +124,10 @@ internal sealed partial class ByteBufferFlowPlanner
         return new(source.SchemaName, container, demands)
         {
             IsText = source.Kind is InterpretSourceKind.Parse or InterpretSourceKind.TryParse,
+            CanReuseRepeatedText =
+                InterpretationFieldReaderPlan
+                    .SliceSchema(source, registry)
+                    ?.Fields.All(InterpretationFieldReaderPlan.IsSimpleDelimitedField) == true,
         };
     }
 

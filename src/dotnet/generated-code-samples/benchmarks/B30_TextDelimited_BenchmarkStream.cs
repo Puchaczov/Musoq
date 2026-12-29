@@ -24,7 +24,7 @@ PhysicalSort [r.Id]
   PhysicalProject [r.Id as Id, p.Level as Level, p.Label as Label]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#bench.rows() as r]
-      PhysicalInterpretSource [#Entry(r.Text) as p] [text fields: Number=Discard]
+      PhysicalInterpretSource [#Entry(r.Text) as p] [fresh text result] [text fields: Number=Discard]
 */
 
 // === Execution Plan ===
@@ -140,7 +140,7 @@ namespace GeneratedSample_B30_TextDelimited_BenchmarkStream
 
                                 var r = rChunkViewArray[rChunkViewOffset + rIndex];
                                 int rId = r.Id;
-                                var _interpreter_Entry = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Entry();
+                                var _interpreter_Entry = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Entry().__MusoqOwnTextRow();
                                 var pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Entry, r.Text);
                                 if (pRows != null)
                                 {
@@ -165,7 +165,7 @@ namespace GeneratedSample_B30_TextDelimited_BenchmarkStream
 
                                 var r = rChunkViewList[rChunkViewOffset + rIndex];
                                 int rId = r.Id;
-                                var _interpreter_Entry = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Entry();
+                                var _interpreter_Entry = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Entry().__MusoqOwnTextRow();
                                 var pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Entry, r.Text);
                                 if (pRows != null)
                                 {
@@ -188,7 +188,7 @@ namespace GeneratedSample_B30_TextDelimited_BenchmarkStream
 
                         var r = rChunk[rIndex];
                         int rId = r.Id;
-                        var _interpreter_Entry = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Entry();
+                        var _interpreter_Entry = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Entry().__MusoqOwnTextRow();
                         var pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Entry, r.Text);
                         if (pRows != null)
                         {
@@ -464,6 +464,13 @@ namespace Musoq.Generated.Interpreters
 
             public override string SchemaName => "Entry";
 
+            private bool __musoqOwnText;
+            internal Entry __MusoqOwnTextRow()
+            {
+                __musoqOwnText = true;
+                return (Entry)this;
+            }
+
             public override Entry ParseAt(ReadOnlySpan<char> data, int offset)
             {
                 var input = new global::Musoq.Schema.Interpreters.TextParseInput(data);
@@ -478,7 +485,7 @@ namespace Musoq.Generated.Interpreters
                 {
                     ParsePosition = offset;
                     SetCurrentField(null);
-                    __parsedValue = new Entry();
+                    __parsedValue = __musoqOwnText ? (Entry)this : new Entry();
                     RecordParsedValue(__parsedValue);
                     SetCurrentField("Level");
                     string _field5_Level;
@@ -542,6 +549,13 @@ namespace Musoq.Generated.Interpreters
 
                     __parsedValue.Label = _field5_Label;
                     base.RecordParsedFieldSlot(2);
+                    if (__musoqOwnText)
+                    {
+                        __musoqOwnText = false;
+                        ParsePosition = 0;
+                        SetCurrentField(null);
+                    }
+
                     return global::Musoq.Schema.Interpreters.ParseAttempt<Entry>.Success(__parsedValue);
                 }
                 catch (global::Musoq.Schema.Interpreters.ParseException __parseFailure)

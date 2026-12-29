@@ -30,7 +30,7 @@ PhysicalMultiStatement
   PhysicalProject [l.Timestamp as l.Timestamp, l.Level as l.Level, l.Message as l.Message]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#test.lines() as f]
-      PhysicalInterpretSource [#LogLine(f.Line) as l]
+      PhysicalInterpretSource [#LogLine(f.Line) as l] [fresh text result]
   PhysicalProject [l.Timestamp as Timestamp, l.Level as Level, l.Message as Message]
     PhysicalCteRef [fl as fl]
 */
@@ -153,7 +153,7 @@ namespace GeneratedSample_Q17_TextParse
                                     }
 
                                     var f = fChunkViewArray[fChunkViewOffset + fIndex];
-                                    var _interpreter_LogLine = new Musoq.Generated.Interpreters.LogLine();
+                                    var _interpreter_LogLine = new Musoq.Generated.Interpreters.LogLine().__MusoqOwnTextRow();
                                     var lRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_LogLine, f.Line);
                                     if (lRows != null)
                                     {
@@ -177,7 +177,7 @@ namespace GeneratedSample_Q17_TextParse
                                     }
 
                                     var f = fChunkViewList[fChunkViewOffset + fIndex];
-                                    var _interpreter_LogLine = new Musoq.Generated.Interpreters.LogLine();
+                                    var _interpreter_LogLine = new Musoq.Generated.Interpreters.LogLine().__MusoqOwnTextRow();
                                     var lRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_LogLine, f.Line);
                                     if (lRows != null)
                                     {
@@ -199,7 +199,7 @@ namespace GeneratedSample_Q17_TextParse
                             }
 
                             var f = fChunk[fIndex];
-                            var _interpreter_LogLine = new Musoq.Generated.Interpreters.LogLine();
+                            var _interpreter_LogLine = new Musoq.Generated.Interpreters.LogLine().__MusoqOwnTextRow();
                             var lRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_LogLine, f.Line);
                             if (lRows != null)
                             {
@@ -321,6 +321,13 @@ namespace Musoq.Generated.Interpreters
 
         public override string SchemaName => "LogLine";
 
+        private bool __musoqOwnText;
+        internal LogLine __MusoqOwnTextRow()
+        {
+            __musoqOwnText = true;
+            return (LogLine)this;
+        }
+
         public override LogLine ParseAt(ReadOnlySpan<char> data, int offset)
         {
             var input = new global::Musoq.Schema.Interpreters.TextParseInput(data);
@@ -335,7 +342,7 @@ namespace Musoq.Generated.Interpreters
             {
                 ParsePosition = offset;
                 SetCurrentField(null);
-                __parsedValue = new LogLine();
+                __parsedValue = __musoqOwnText ? (LogLine)this : new LogLine();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Timestamp");
                 string _field9_Timestamp;
@@ -404,6 +411,13 @@ namespace Musoq.Generated.Interpreters
 
                 __parsedValue.Message = _field7_Message;
                 base.RecordParsedFieldSlot(2);
+                if (__musoqOwnText)
+                {
+                    __musoqOwnText = false;
+                    ParsePosition = 0;
+                    SetCurrentField(null);
+                }
+
                 return global::Musoq.Schema.Interpreters.ParseAttempt<LogLine>.Success(__parsedValue);
             }
             catch (global::Musoq.Schema.Interpreters.ParseException __parseFailure)

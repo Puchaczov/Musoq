@@ -22,6 +22,20 @@ internal sealed record InterpretationFieldReaderPlan(
     ImmutableDictionary<string, InterpretationFieldDemand> Fields
 )
 {
+    internal const string OwnTextRow = "__MusoqOwnTextRow";
+    internal const string OwnTextFlag = "__musoqOwnText";
+
+    // The APPLY receiver is freshly constructed for this read. Reusable and partial
+    // readers must still return a separate payload on every invocation.
+    internal static bool CanOwnTextRow(PhysicalInterpretSourceNode source, SchemaRegistry? registry) =>
+        source.Kind is InterpretSourceKind.Parse or InterpretSourceKind.TryParse
+        && registry is not null
+        && registry.TryGetSchema(source.SchemaName, out var registration)
+        && registration?.Node is TextSchemaNode schema
+        && string.IsNullOrEmpty(schema.Extends)
+        && schema.Name is not (OwnTextRow or OwnTextFlag)
+        && schema.Fields.All(field => field.Name is not (OwnTextRow or OwnTextFlag));
+
     internal bool IsText { get; init; }
 
     internal bool ProjectsCaptures { get; init; }
@@ -59,13 +73,27 @@ internal sealed record InterpretationFieldReaderPlan(
         && field.Modifiers == TextFieldModifier.None
         && field is { FieldType: TextFieldType.Until, PrimaryValue.Length: 1 } or { FieldType: TextFieldType.Rest };
 
-    private static TextSchemaNode? DelimitedSchema(PhysicalInterpretSourceNode source, SchemaRegistry? registry) =>
+    internal bool CanReuseRepeatedText { get; init; }
+
+    private static bool CanSlice(TextFieldDefinitionNode field) =>
+        !field.IsDiscard
+        && field.Modifiers == TextFieldModifier.None
+        && field
+            is { FieldType: TextFieldType.Until, PrimaryValue.Length: > 0 }
+                or { FieldType: TextFieldType.Rest or TextFieldType.Chars or TextFieldType.Repeat };
+
+    internal static TextSchemaNode? SliceSchema(PhysicalInterpretSourceNode source, SchemaRegistry? registry) =>
         source.Kind is InterpretSourceKind.Parse or InterpretSourceKind.TryParse
         && registry is not null
         && registry.TryGetSchema(source.SchemaName, out var registration)
         && registration?.Node is TextSchemaNode schema
         && string.IsNullOrEmpty(schema.Extends)
-        && schema.Fields.All(IsSimpleDelimitedField)
+        && schema.Fields.All(f =>
+            f.CaptureGroups.Length == 0
+            && f.FieldType != TextFieldType.Switch
+            && f.RepeatElement?.CaptureGroups.Length is null or 0
+        )
+        && schema.Fields.Any(CanSlice)
             ? schema
             : null;
 
@@ -88,7 +116,7 @@ internal sealed record InterpretationFieldReaderPlan(
             : null;
 
     internal static bool HasCandidates(PhysicalInterpretSourceNode source, SchemaRegistry? registry) =>
-        DelimitedSchema(source, registry) is not null
+        SliceSchema(source, registry) is not null
         || CaptureSchema(source, registry) is not null
         || source.Kind
             is InterpretSourceKind.Interpret
@@ -135,8 +163,11 @@ internal sealed record InterpretationFieldReaderPlan(
         bool allowIndependentChildren
     )
     {
-        if (DelimitedSchema(source, registry) is { } delimited)
-            return delimited.Fields.Select(field => field.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (SliceSchema(source, registry) is { } delimited)
+            return delimited
+                .Fields.Where(CanSlice)
+                .Select(field => field.Name)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
         var eligible = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         if (
             source.Kind

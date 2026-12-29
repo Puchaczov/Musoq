@@ -43,9 +43,12 @@ public partial class InterpreterCodeGenerator
             if (field.PreparedPattern is { } pattern && !_textPatterns.ContainsKey(field.Source))
             {
                 var name = AllocateMemberName();
-                _textPatterns.Add(field.Source, new PreparedPatternMember(name, pattern));
-                var usesSlices = reader?.CaptureSlices.ContainsKey(field.Name) == true;
-                AppendPatternMember(builder, name, pattern, usesSlices);
+                CaptureSlicePlan? slices = null;
+                if (pattern.CaptureGroups.Count > 0)
+                    slices =
+                        reader?.CaptureSlices.GetValueOrDefault(field.Name) ?? CaptureSlicePlan.TryCreate(field.Source);
+                _textPatterns.Add(field.Source, new PreparedPatternMember(name, pattern, slices));
+                AppendPatternMember(builder, name, pattern, slices is not null);
             }
 
             foreach (var arm in field.SwitchArms)
@@ -91,5 +94,5 @@ public partial class InterpreterCodeGenerator
         );
     }
 
-    private sealed record PreparedPatternMember(string Name, BoundTextPattern Pattern);
+    private sealed record PreparedPatternMember(string Name, BoundTextPattern Pattern, CaptureSlicePlan? Slices);
 }

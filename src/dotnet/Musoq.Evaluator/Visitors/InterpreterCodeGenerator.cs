@@ -117,7 +117,11 @@ public partial class InterpreterCodeGenerator
             else if (registration.Node is TextSchemaNode textSchema)
             {
                 var projection = readers is [{ ProjectsCaptures: true } readerPlan] ? readerPlan : null;
-                var classCode = GenerateTextInterpreterClass(textSchema, projection);
+                var classCode = GenerateTextInterpreterClass(
+                    textSchema,
+                    projection,
+                    freshTypes?.Contains(InterpretationCSharpNames.Qualified(registration.Name)) == true
+                );
                 _generatedCode[registration.Name] = classCode;
                 builder.AppendLine(Indent(classCode, 1));
                 builder.AppendLine();
@@ -134,7 +138,11 @@ public partial class InterpreterCodeGenerator
                     reader,
                     freshTypes?.Contains(reader.TypeName) == true
                 ),
-                TextSchemaNode text => GenerateTextInterpreterClass(text, reader),
+                TextSchemaNode text => GenerateTextInterpreterClass(
+                    text,
+                    reader,
+                    freshTypes?.Contains(reader.TypeName) == true
+                ),
                 _ => throw new InvalidOperationException(
                     $"Cannot generate field reader for schema '{reader.SchemaName}'."
                 ),

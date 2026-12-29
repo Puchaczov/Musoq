@@ -19,6 +19,7 @@ public partial class TextInterpreterBaseTests
     }
 
     [TestMethod]
+    [DataRow(@"<<🚏\q\>>橋>>tail", "<<", ">>", null, @"🚏\q>>橋")]
     [DataRow(@"<a\>b>tail", "<", ">", null, "a>b")]
     [DataRow(@"<a\\>tail", "<", ">", null, @"a\")]
     [DataRow(@"<a\\\>b>tail", "<", ">", null, @"a\>b")]

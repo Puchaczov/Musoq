@@ -17,8 +17,26 @@ public partial class TextInterpreterBaseTests
             bool lazy = false
         ) => ReadPatternMatch(text, pattern, fieldName, greedy, lazy);
 
+        public bool TestLookahead(ReadOnlySpan<char> text, string pattern) =>
+            LookaheadMatchesPatternPrepared(text, PreparedTextPattern.CreateLookahead(pattern), "Branch");
+
         public string TestReadPreparedPattern(ReadOnlySpan<char> text, PreparedTextPattern pattern, string fieldName) =>
             ReadPreparedPatternStatus(text, pattern, fieldName).GetValueOrThrow();
+    }
+
+    [TestMethod]
+    [DataRow("東京", true)]
+    [DataRow("京", false)]
+    [DataRow("東.", true)]
+    [DataRow("東|西", true)]
+    [DataRow("東京駅", false)]
+    [DataRow("^東", true)]
+    public void PreparedLookaheadRespectsPositionAndRegexSyntax(string pattern, bool expected)
+    {
+        var interpreter = new TestTextInterpreter();
+        interpreter.SetPosition(2);
+        Assert.AreEqual(expected, interpreter.TestLookahead("--東京", pattern));
+        Assert.AreEqual(2, interpreter.Position);
     }
 
     [TestMethod]

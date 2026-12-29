@@ -22,6 +22,8 @@ public sealed record ExecutionInterpretSource : ExecutionNode
         ApplyKind = applyKind;
     }
 
+    internal string? OwnRowMethod { get; init; }
+
     internal string? FreshReadMethod { get; init; }
 
     public ExecutionVariable Rows { get; init; }

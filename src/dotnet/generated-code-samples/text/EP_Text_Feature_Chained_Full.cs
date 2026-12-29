@@ -28,11 +28,11 @@ PhysicalMultiStatement
   PhysicalProject [p.Code as p.Code, p.Data as p.Data]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#perf.rows() as r]
-      PhysicalInterpretSource [#Envelope(r.Text) as p]
+      PhysicalInterpretSource [#Envelope(r.Text) as p] [fresh text result]
   PhysicalProject [rp.p.Code as p.Code, d.Detail as d.Detail]
     PhysicalNestedLoopApply [Outer]
       PhysicalCteRef [rp as rp]
-      PhysicalInterpretSource [#DataLine(rp.p.Data) as d]
+      PhysicalInterpretSource [#DataLine(rp.p.Data) as d] [fresh text result]
   PhysicalProject [AggRef(rpd.Count(*)) as rpd.Count(*)]
     PhysicalSingleKeyAggregate [key: 1 (Int16)] [aggs: Count(*)]
       PhysicalFilter [((rpd.p.Code = 'HEAT') AND rpd.d.Detail IS NOT NULL)]
@@ -341,7 +341,7 @@ namespace Sample_EP_Text_Feature_Chained
                             }
 
                             var r = rChunkViewArray[rChunkViewOffset + rIndex];
-                            var _interpreter_Envelope = new Musoq.Generated.Interpreters.Envelope();
+                            var _interpreter_Envelope = new Musoq.Generated.Interpreters.Envelope().__MusoqOwnTextRow();
                             var statement0_pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Envelope, r.Text);
                             if (statement0_pRows != null)
                             {
@@ -365,7 +365,7 @@ namespace Sample_EP_Text_Feature_Chained
                             }
 
                             var r = rChunkViewList[rChunkViewOffset + rIndex];
-                            var _interpreter_Envelope = new Musoq.Generated.Interpreters.Envelope();
+                            var _interpreter_Envelope = new Musoq.Generated.Interpreters.Envelope().__MusoqOwnTextRow();
                             var statement0_pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Envelope, r.Text);
                             if (statement0_pRows != null)
                             {
@@ -387,7 +387,7 @@ namespace Sample_EP_Text_Feature_Chained
                     }
 
                     var r = rChunk[rIndex];
-                    var _interpreter_Envelope = new Musoq.Generated.Interpreters.Envelope();
+                    var _interpreter_Envelope = new Musoq.Generated.Interpreters.Envelope().__MusoqOwnTextRow();
                     var statement0_pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Envelope, r.Text);
                     if (statement0_pRows != null)
                     {
@@ -415,7 +415,7 @@ namespace Sample_EP_Text_Feature_Chained
 
                 Statement0Row0 rp = __storedTable0Rows[__storedTable0Index];
                 string rppCode = rp.p_Code;
-                var _interpreter_DataLine = new Musoq.Generated.Interpreters.DataLine();
+                var _interpreter_DataLine = new Musoq.Generated.Interpreters.DataLine().__MusoqOwnTextRow();
                 Musoq.Generated.Interpreters.DataLine? statement1_dRows = null;
                 try
                 {
@@ -532,7 +532,7 @@ namespace Sample_EP_Text_Feature_Chained
                                     __op35InputRows++;
                                     __op35OutputRows++;
                                     var __op36Scope = profileRecorder?.BeginOperatorValue(__op36Handle) ?? OperatorProfileValueScope.None;
-                                    var _interpreter_Envelope = new Musoq.Generated.Interpreters.Envelope();
+                                    var _interpreter_Envelope = new Musoq.Generated.Interpreters.Envelope().__MusoqOwnTextRow();
                                     var statement0_pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Envelope, r.Text);
                                     __op36Scope.Dispose();
                                     long __op37InputRows = 0L;
@@ -575,7 +575,7 @@ namespace Sample_EP_Text_Feature_Chained
                                     __op35InputRows++;
                                     __op35OutputRows++;
                                     var __op36Scope = profileRecorder?.BeginOperatorValue(__op36Handle) ?? OperatorProfileValueScope.None;
-                                    var _interpreter_Envelope = new Musoq.Generated.Interpreters.Envelope();
+                                    var _interpreter_Envelope = new Musoq.Generated.Interpreters.Envelope().__MusoqOwnTextRow();
                                     var statement0_pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Envelope, r.Text);
                                     __op36Scope.Dispose();
                                     long __op37InputRows = 0L;
@@ -616,7 +616,7 @@ namespace Sample_EP_Text_Feature_Chained
                             __op35InputRows++;
                             __op35OutputRows++;
                             var __op36Scope = profileRecorder?.BeginOperatorValue(__op36Handle) ?? OperatorProfileValueScope.None;
-                            var _interpreter_Envelope = new Musoq.Generated.Interpreters.Envelope();
+                            var _interpreter_Envelope = new Musoq.Generated.Interpreters.Envelope().__MusoqOwnTextRow();
                             var statement0_pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Envelope, r.Text);
                             __op36Scope.Dispose();
                             long __op37InputRows = 0L;
@@ -696,7 +696,7 @@ namespace Sample_EP_Text_Feature_Chained
                         __op41OutputRows++;
                         string rppCode = rp.p_Code;
                         var __op43Scope = profileRecorder?.BeginOperatorValue(__op43Handle) ?? OperatorProfileValueScope.None;
-                        var _interpreter_DataLine = new Musoq.Generated.Interpreters.DataLine();
+                        var _interpreter_DataLine = new Musoq.Generated.Interpreters.DataLine().__MusoqOwnTextRow();
                         Musoq.Generated.Interpreters.DataLine? statement1_dRows = null;
                         try
                         {
@@ -1004,6 +1004,13 @@ namespace Musoq.Generated.Interpreters
 
         public override string SchemaName => "Envelope";
 
+        private bool __musoqOwnText;
+        internal Envelope __MusoqOwnTextRow()
+        {
+            __musoqOwnText = true;
+            return (Envelope)this;
+        }
+
         public override Envelope ParseAt(ReadOnlySpan<char> data, int offset)
         {
             var input = new global::Musoq.Schema.Interpreters.TextParseInput(data);
@@ -1018,7 +1025,7 @@ namespace Musoq.Generated.Interpreters
             {
                 ParsePosition = offset;
                 SetCurrentField(null);
-                __parsedValue = new Envelope();
+                __parsedValue = __musoqOwnText ? (Envelope)this : new Envelope();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Code");
                 var __musoqReadResult0 = base.ReadUntilStatus(data, "::", fieldName: "Code");
@@ -1040,6 +1047,13 @@ namespace Musoq.Generated.Interpreters
                 var _field4_Data = __musoqReadResult1.Value!;
                 __parsedValue.Data = _field4_Data;
                 base.RecordParsedFieldSlot(1);
+                if (__musoqOwnText)
+                {
+                    __musoqOwnText = false;
+                    ParsePosition = 0;
+                    SetCurrentField(null);
+                }
+
                 return global::Musoq.Schema.Interpreters.ParseAttempt<Envelope>.Success(__parsedValue);
             }
             catch (global::Musoq.Schema.Interpreters.ParseException __parseFailure)
@@ -1082,6 +1096,13 @@ namespace Musoq.Generated.Interpreters
 
         public override string SchemaName => "DataLine";
 
+        private bool __musoqOwnText;
+        internal DataLine __MusoqOwnTextRow()
+        {
+            __musoqOwnText = true;
+            return (DataLine)this;
+        }
+
         public override DataLine ParseAt(ReadOnlySpan<char> data, int offset)
         {
             var input = new global::Musoq.Schema.Interpreters.TextParseInput(data);
@@ -1096,7 +1117,7 @@ namespace Musoq.Generated.Interpreters
             {
                 ParsePosition = offset;
                 SetCurrentField(null);
-                __parsedValue = new DataLine();
+                __parsedValue = __musoqOwnText ? (DataLine)this : new DataLine();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Detail");
                 string _field6_Detail;
@@ -1119,6 +1140,13 @@ namespace Musoq.Generated.Interpreters
 
                 __parsedValue.Detail = _field6_Detail;
                 base.RecordParsedFieldSlot(0);
+                if (__musoqOwnText)
+                {
+                    __musoqOwnText = false;
+                    ParsePosition = 0;
+                    SetCurrentField(null);
+                }
+
                 return global::Musoq.Schema.Interpreters.ParseAttempt<DataLine>.Success(__parsedValue);
             }
             catch (global::Musoq.Schema.Interpreters.ParseException __parseFailure)

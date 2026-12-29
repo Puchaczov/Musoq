@@ -17,7 +17,7 @@ internal static class BinaryProjectionReader
 
     internal static IEnumerable<string> RequiredTypes(PhysicalNode node)
     {
-        if (node is PhysicalInterpretSourceNode { UsesFreshBinaryResult: true } source)
+        if (node is PhysicalInterpretSourceNode source && (source.UsesFreshBinaryResult || source.UsesFreshTextResult))
             yield return source.FieldReader?.TypeName ?? InterpretationCSharpNames.Qualified(source.SchemaName);
         foreach (var child in node.Children)
         foreach (var type in RequiredTypes(child))

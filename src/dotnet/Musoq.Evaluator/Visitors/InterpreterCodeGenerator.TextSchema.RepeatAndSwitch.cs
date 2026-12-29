@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Text;
+using Musoq.Evaluator.IR.Planning;
 using Musoq.Parser.Nodes.InterpretationSchema;
 
 namespace Musoq.Evaluator.Visitors;
@@ -10,12 +11,17 @@ public partial class InterpreterCodeGenerator
         StringBuilder builder,
         TextFieldDefinitionNode field,
         string itemVar,
-        string interpreterVar
+        string interpreterVar,
+        bool discard
     )
     {
         if (field.RepeatElement is { } element)
         {
-            builder.Append(Indent(GenerateTextFieldReadCode(element, itemVar, false), 1));
+            var read =
+                discard && element is { FieldType: TextFieldType.Chars, Modifiers: TextFieldModifier.None }
+                    ? GenerateDirectDelimitedRead(element, itemVar, InterpretationFieldDemand.Discard)
+                    : GenerateTextFieldReadCode(element, itemVar, false);
+            builder.Append(Indent(read, 1));
             return;
         }
 
@@ -35,11 +41,10 @@ public partial class InterpreterCodeGenerator
                 field.PrimaryValue ?? throw new InvalidOperationException("Repeat field must specify a schema name")
             );
         var read = new StringBuilder();
-        AppendRepeatedElementRead(read, field, $"_item_{localVar}", $"_interp_{localVar}");
-        var assignment = isDiscard ? "_" : $"var {localVar}";
+        AppendRepeatedElementRead(read, field, $"_item_{localVar}", $"_interp_{localVar}", isDiscard);
         var name = InterpretationStringLiterals.EscapeCSharpString(GetTextFieldDiagnosticName(field));
         return TextRepeatCodeEmitter.Emit(
-            new TextRepeatEmission(field, localVar, schemaName, read.ToString(), assignment)
+            new TextRepeatEmission(field, localVar, schemaName, read.ToString(), isDiscard)
             {
                 MaxRepeatIterations = _maxRepeatIterations,
                 DiagnosticName = GetTextFieldDiagnosticName(field),

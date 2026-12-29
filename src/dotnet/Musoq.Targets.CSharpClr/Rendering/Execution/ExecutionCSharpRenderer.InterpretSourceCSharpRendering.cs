@@ -16,7 +16,11 @@ public sealed partial class ExecutionCSharpRenderer
     {
         var interpreterVariableName = CreateInterpreterVariableName(interpret.SchemaName);
         var invocation = CreateInterpretInvocation(interpret, interpreterVariableName, context);
-        var declaration = CreateInterpreterDeclaration(interpreterVariableName, interpret.InterpreterTypeName);
+        var declaration = CreateInterpreterDeclaration(
+            interpreterVariableName,
+            interpret.InterpreterTypeName,
+            interpret.OwnRowMethod
+        );
         if (interpret.Kind is InterpretSourceKind.TryInterpret or InterpretSourceKind.TryParse)
             return RenderTolerantInterpretSource(interpret, declaration, invocation);
 
@@ -175,14 +179,23 @@ public sealed partial class ExecutionCSharpRenderer
         return invocation;
     }
 
-    private static LocalDeclarationStatementSyntax CreateInterpreterDeclaration(string variableName, string typeName)
+    private static LocalDeclarationStatementSyntax CreateInterpreterDeclaration(
+        string variableName,
+        string typeName,
+        string? ownRowMethod
+    )
     {
-        return CreateLocalDeclaration(
-            SyntaxFactory.IdentifierName("var"),
-            variableName,
-            SyntaxFactory
-                .ObjectCreationExpression(SyntaxFactory.ParseTypeName(typeName))
-                .WithArgumentList(SyntaxFactory.ArgumentList())
-        );
+        ExpressionSyntax receiver = SyntaxFactory
+            .ObjectCreationExpression(SyntaxFactory.ParseTypeName(typeName))
+            .WithArgumentList(SyntaxFactory.ArgumentList());
+        if (ownRowMethod is not null)
+            receiver = SyntaxFactory.InvocationExpression(
+                SyntaxFactory.MemberAccessExpression(
+                    SyntaxKind.SimpleMemberAccessExpression,
+                    receiver,
+                    SyntaxFactory.IdentifierName(ownRowMethod)
+                )
+            );
+        return CreateLocalDeclaration(SyntaxFactory.IdentifierName("var"), variableName, receiver);
     }
 }

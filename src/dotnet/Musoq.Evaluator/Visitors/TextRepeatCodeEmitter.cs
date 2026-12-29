@@ -8,7 +8,7 @@ internal sealed record TextRepeatEmission(
     string LocalName,
     string SchemaName,
     string ReadCode,
-    string Assignment
+    bool Discard
 )
 {
     internal string? DiagnosticName { get; init; }
@@ -22,16 +22,17 @@ internal static class TextRepeatCodeEmitter
 {
     internal static string Emit(TextRepeatEmission emission, Func<string, string> escape)
     {
-        var (field, localVar, schemaName, _, assignment) = emission;
+        var (field, localVar, schemaName, _, discard) = emission;
         var builder = new StringBuilder();
         var listVar = $"_list_{localVar}";
         var interpreterVar = $"_interp_{localVar}";
         var iterationVar = $"_iteration_{localVar}";
 
-        builder.AppendLine(
-            System.Globalization.CultureInfo.InvariantCulture,
-            $"var {listVar} = new System.Collections.Generic.List<{schemaName}>();"
-        );
+        if (!discard)
+            builder.AppendLine(
+                System.Globalization.CultureInfo.InvariantCulture,
+                $"var {listVar} = new System.Collections.Generic.List<{schemaName}>();"
+            );
         if (field.RepeatElement == null)
             builder.AppendLine(
                 System.Globalization.CultureInfo.InvariantCulture,
@@ -39,7 +40,11 @@ internal static class TextRepeatCodeEmitter
             );
         builder.AppendLine(System.Globalization.CultureInfo.InvariantCulture, $"var {iterationVar} = 0;");
         AppendLoop(builder, emission, escape);
-        builder.AppendLine(System.Globalization.CultureInfo.InvariantCulture, $"{assignment} = {listVar}.ToArray();");
+        if (!discard)
+            builder.AppendLine(
+                System.Globalization.CultureInfo.InvariantCulture,
+                $"var {localVar} = {listVar}.ToArray();"
+            );
 
         return builder.ToString();
     }
@@ -80,9 +85,10 @@ internal static class TextRepeatCodeEmitter
         );
         builder.Append(emission.ReadCode);
         builder.Append(emission.ProgressCheck);
-        builder.AppendLine(
-            System.Globalization.CultureInfo.InvariantCulture,
-            $"    _list_{localName}.Add(_item_{localName});"
-        );
+        if (!emission.Discard)
+            builder.AppendLine(
+                System.Globalization.CultureInfo.InvariantCulture,
+                $"    _list_{localName}.Add(_item_{localName});"
+            );
     }
 }

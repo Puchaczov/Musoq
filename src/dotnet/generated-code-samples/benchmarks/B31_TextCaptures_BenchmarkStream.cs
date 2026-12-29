@@ -27,7 +27,7 @@ PhysicalSort [r.Id]
   PhysicalProject [r.Id as Id, p.Fields.Label as Label]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#bench.rows() as r]
-      PhysicalInterpretSource [#Captured(r.Text) as p] [text fields: Fields.Level=Discard, Fields.Number=Discard] [span captures: Fields]
+      PhysicalInterpretSource [#Captured(r.Text) as p] [fresh text result] [text fields: Fields.Level=Discard, Fields.Number=Discard] [span captures: Fields]
 */
 
 // === Execution Plan ===
@@ -139,7 +139,7 @@ namespace GeneratedSample_B31_TextCaptures_BenchmarkStream
 
                                 var r = rChunkViewArray[rChunkViewOffset + rIndex];
                                 int rId = r.Id;
-                                var _interpreter_Captured = new Musoq.Generated.Interpreters.Captured();
+                                var _interpreter_Captured = new Musoq.Generated.Interpreters.Captured().__MusoqOwnTextRow();
                                 var pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Captured, r.Text);
                                 if (pRows != null)
                                 {
@@ -164,7 +164,7 @@ namespace GeneratedSample_B31_TextCaptures_BenchmarkStream
 
                                 var r = rChunkViewList[rChunkViewOffset + rIndex];
                                 int rId = r.Id;
-                                var _interpreter_Captured = new Musoq.Generated.Interpreters.Captured();
+                                var _interpreter_Captured = new Musoq.Generated.Interpreters.Captured().__MusoqOwnTextRow();
                                 var pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Captured, r.Text);
                                 if (pRows != null)
                                 {
@@ -187,7 +187,7 @@ namespace GeneratedSample_B31_TextCaptures_BenchmarkStream
 
                         var r = rChunk[rIndex];
                         int rId = r.Id;
-                        var _interpreter_Captured = new Musoq.Generated.Interpreters.Captured();
+                        var _interpreter_Captured = new Musoq.Generated.Interpreters.Captured().__MusoqOwnTextRow();
                         var pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Captured, r.Text);
                         if (pRows != null)
                         {
@@ -301,6 +301,13 @@ namespace Musoq.Generated.Interpreters
         public override string SchemaName => "Captured";
 
         private static readonly global::Musoq.Schema.Interpreters.PreparedTextPattern __musoqPattern0 = new(@"(?<Level>[A-Z]+)\|(?<Number>[0-9]+)\|(?<Label>.*)", (global::Musoq.Schema.Interpreters.TextPatternModifiers)0);
+        private bool __musoqOwnText;
+        internal Captured __MusoqOwnTextRow()
+        {
+            __musoqOwnText = true;
+            return (Captured)this;
+        }
+
         public override Captured ParseAt(ReadOnlySpan<char> data, int offset)
         {
             var input = new global::Musoq.Schema.Interpreters.TextParseInput(data);
@@ -315,7 +322,7 @@ namespace Musoq.Generated.Interpreters
             {
                 ParsePosition = offset;
                 SetCurrentField(null);
-                __parsedValue = new Captured();
+                __parsedValue = __musoqOwnText ? (Captured)this : new Captured();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Fields");
                 var __musoqCaptureStart0 = ParsePosition;
@@ -333,6 +340,13 @@ namespace Musoq.Generated.Interpreters
                 _field6_Fields.Label = __musoqCaptureText2.ToString();
                 __parsedValue.Fields = _field6_Fields;
                 base.RecordParsedFieldSlot(0);
+                if (__musoqOwnText)
+                {
+                    __musoqOwnText = false;
+                    ParsePosition = 0;
+                    SetCurrentField(null);
+                }
+
                 return global::Musoq.Schema.Interpreters.ParseAttempt<Captured>.Success(__parsedValue);
             }
             catch (global::Musoq.Schema.Interpreters.ParseException __parseFailure)

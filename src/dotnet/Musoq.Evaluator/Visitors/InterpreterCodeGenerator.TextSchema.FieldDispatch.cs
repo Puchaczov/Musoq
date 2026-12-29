@@ -70,6 +70,13 @@ public partial class InterpreterCodeGenerator
         builder.AppendLine("{");
         builder.AppendLine($"var {saved} = ParsePosition;");
         builder.AppendLine("try {");
+        if (field is { FieldType: TextFieldType.Between, PrimaryValue.Length: > 0 })
+        {
+            // An absent opener is normal for optional fields. Avoid constructing
+            // a failure while retaining rollback for a missing closer.
+            var opener = InterpretationStringLiterals.EscapeCSharpString(field.PrimaryValue);
+            builder.AppendLine($"if (!base.LookaheadMatches(data, \"{opener}\")) goto {completed};");
+        }
         builder.Append(read);
         if (!isDiscard)
             builder.AppendLine($"{localVar} = {temporary};");

@@ -65,6 +65,9 @@ public abstract partial class TextInterpreterBase<TOut>
     )
     {
         var regex = PreparePatternStatus(text, pattern, fieldName).GetValueOrThrow();
+        // Preserve the same first-use validation and field-specific failures.
+        if (pattern.LiteralLookahead is { } literal)
+            return text[ParsePosition..].StartsWith(literal.AsSpan());
         var matches = regex.EnumerateMatches(text[ParsePosition..]);
         return matches.MoveNext() && matches.Current.Index == 0;
     }

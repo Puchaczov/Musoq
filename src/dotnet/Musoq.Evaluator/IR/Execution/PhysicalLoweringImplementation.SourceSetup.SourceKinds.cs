@@ -28,6 +28,7 @@ internal sealed partial class PhysicalLoweringImplementation
                 interpret.ApplyKind
             )
             {
+                OwnRowMethod = interpret.UsesFreshTextResult ? InterpretationFieldReaderPlan.OwnTextRow : null,
                 FreshReadMethod = interpret.UsesFreshBinaryResult ? BinaryProjectionReader.MethodName : null,
             },
         ];

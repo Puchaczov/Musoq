@@ -36,7 +36,7 @@ internal sealed partial class ByteBufferFlowPlanner
                             Right: PhysicalInterpretSourceNode
                             {
                                 Kind: InterpretSourceKind.Parse,
-                                FieldReader: { IsText: true, ProjectsCaptures: false },
+                                FieldReader: { CanReuseRepeatedText: true },
                                 Arguments: [ColumnRef text]
                             } source
                         } apply

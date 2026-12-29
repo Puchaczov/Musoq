@@ -160,13 +160,22 @@ public abstract partial class TextInterpreterBase<TOut>
                 continue;
             }
 
-            result ??= new StringBuilder(value.Length);
-            result.Append(value[start..position]);
+            // Defer the builder until a second escape. A single removal can copy
+            // both runs straight into the final string.
+            if (start != 0)
+            {
+                result ??= new StringBuilder(value.Length).Append(value[..(start - 1)]);
+                result.Append(value[start..position]);
+            }
             start = position + 1;
             position += length;
         }
 
-        return result is null ? value.ToString() : result.Append(value[start..]).ToString();
+        if (start == 0)
+            return value.ToString();
+        return result is null
+            ? string.Concat(value[..(start - 1)], value[start..])
+            : result.Append(value[start..]).ToString();
     }
 
     /// <summary>

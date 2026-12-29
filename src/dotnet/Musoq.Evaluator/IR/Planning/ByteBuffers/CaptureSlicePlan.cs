@@ -12,15 +12,15 @@ internal sealed record CaptureSlicePlan(ImmutableArray<CaptureSlice> Groups)
 {
     internal static CaptureSlicePlan? TryCreate(
         TextFieldDefinitionNode field,
-        IReadOnlyDictionary<string, InterpretationFieldDemand> demands
+        IReadOnlyDictionary<string, InterpretationFieldDemand>? demands = null
     )
     {
         var names = new HashSet<string>(field.CaptureGroups, StringComparer.Ordinal);
-        var discarded = names.RemoveWhere(name =>
-            demands.TryGetValue($"{field.Name}.{name}", out var demand) && demand == InterpretationFieldDemand.Discard
-        );
-        if (discarded == 0)
-            return null;
+        if (demands is not null)
+            names.RemoveWhere(name =>
+                demands.TryGetValue($"{field.Name}.{name}", out var demand)
+                && demand == InterpretationFieldDemand.Discard
+            );
         if (names.Count == 0)
             return new([]);
         if (field.Modifiers != TextFieldModifier.None)
@@ -46,15 +46,21 @@ internal sealed record CaptureSlicePlan(ImmutableArray<CaptureSlice> Groups)
                 if (!TryReadSeparator(ref remaining, out var delimiter) || !Excludes(body, delimiter))
                     return null;
                 separator = delimiter;
+                if (!remaining.StartsWith("(?<", StringComparison.Ordinal))
+                {
+                    // A fixed literal suffix cannot affect the first separator.
+                    // Quantifiers, assertions and alternatives still require Match.
+                    while (!remaining.IsEmpty)
+                        if (!TryReadSeparator(ref remaining, out _))
+                            return null;
+                }
             }
             else if (body is not (".*" or ".+") && !IsWordClass(body))
                 return null;
 
             groups.Add(new(name, separator, names.Contains(name)));
         }
-        return remaining.IsEmpty && declared.Count == 0 && groups.Count > 0 && groups[^1].Separator == null
-            ? new(groups.ToImmutable())
-            : null;
+        return remaining.IsEmpty && declared.Count == 0 && groups.Count > 0 ? new(groups.ToImmutable()) : null;
     }
 
     private static bool TryReadSeparator(ref ReadOnlySpan<char> text, out char separator)
@@ -66,7 +72,7 @@ internal sealed record CaptureSlicePlan(ImmutableArray<CaptureSlice> Groups)
         if (!(escaped ? @"|.+*?()[]{}^$\" : " ,:;/=-!#%@~").Contains(separator))
             return false;
         text = text[1..];
-        return !text.IsEmpty;
+        return true;
     }
 
     private static bool Excludes(ReadOnlySpan<char> body, char separator) =>

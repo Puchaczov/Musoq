@@ -425,7 +425,7 @@ namespace GeneratedSample_X08_PacketAnalytics_BenchmarkStream
                     statement1_tRowsTextKey = rp.r_Text;
                     if (((statement1_tRows == null) || (statement1_tRowsPreviousText != statement1_tRowsTextKey)))
                     {
-                        var _interpreter_Entry = new Musoq.Generated.Interpreters.__MusoqFieldReader1.Entry();
+                        var _interpreter_Entry = new Musoq.Generated.Interpreters.__MusoqFieldReader1.Entry().__MusoqOwnTextRow();
                         var statement1_tRowsCurrent = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Entry, rp.r_Text);
                         statement1_tRows = statement1_tRowsCurrent;
                         statement1_tRowsPreviousText = statement1_tRowsTextKey;
@@ -1339,6 +1339,13 @@ namespace Musoq.Generated.Interpreters
 
             public override string SchemaName => "Entry";
 
+            private bool __musoqOwnText;
+            internal Entry __MusoqOwnTextRow()
+            {
+                __musoqOwnText = true;
+                return (Entry)this;
+            }
+
             public override Entry ParseAt(ReadOnlySpan<char> data, int offset)
             {
                 var input = new global::Musoq.Schema.Interpreters.TextParseInput(data);
@@ -1353,7 +1360,7 @@ namespace Musoq.Generated.Interpreters
                 {
                     ParsePosition = offset;
                     SetCurrentField(null);
-                    __parsedValue = new Entry();
+                    __parsedValue = __musoqOwnText ? (Entry)this : new Entry();
                     RecordParsedValue(__parsedValue);
                     SetCurrentField("Level");
                     string _field5_Level;
@@ -1410,6 +1417,13 @@ namespace Musoq.Generated.Interpreters
                         }
 
                         var __musoqDelimitedFallback8 = __musoqReadResult9.Value!;
+                    }
+
+                    if (__musoqOwnText)
+                    {
+                        __musoqOwnText = false;
+                        ParsePosition = 0;
+                        SetCurrentField(null);
                     }
 
                     return global::Musoq.Schema.Interpreters.ParseAttempt<Entry>.Success(__parsedValue);

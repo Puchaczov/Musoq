@@ -29,7 +29,7 @@ PhysicalMultiStatement
   PhysicalProject [p.Ip as p.Ip, p.User as p.User, p.Message as p.Message]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#test.lines() as f]
-      PhysicalInterpretSource [#Patterned(f.Line) as p]
+      PhysicalInterpretSource [#Patterned(f.Line) as p] [fresh text result]
   PhysicalProject [p.Ip as Ip, p.User as User, p.Message as Message]
     PhysicalCteRef [fp as fp]
 */
@@ -153,7 +153,7 @@ namespace GeneratedSample_Q314_SpecTextPatternsLiteralsTokens
                                     }
 
                                     var f = fChunkViewArray[fChunkViewOffset + fIndex];
-                                    var _interpreter_Patterned = new Musoq.Generated.Interpreters.Patterned();
+                                    var _interpreter_Patterned = new Musoq.Generated.Interpreters.Patterned().__MusoqOwnTextRow();
                                     var pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Patterned, f.Line);
                                     if (pRows != null)
                                     {
@@ -177,7 +177,7 @@ namespace GeneratedSample_Q314_SpecTextPatternsLiteralsTokens
                                     }
 
                                     var f = fChunkViewList[fChunkViewOffset + fIndex];
-                                    var _interpreter_Patterned = new Musoq.Generated.Interpreters.Patterned();
+                                    var _interpreter_Patterned = new Musoq.Generated.Interpreters.Patterned().__MusoqOwnTextRow();
                                     var pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Patterned, f.Line);
                                     if (pRows != null)
                                     {
@@ -199,7 +199,7 @@ namespace GeneratedSample_Q314_SpecTextPatternsLiteralsTokens
                             }
 
                             var f = fChunk[fIndex];
-                            var _interpreter_Patterned = new Musoq.Generated.Interpreters.Patterned();
+                            var _interpreter_Patterned = new Musoq.Generated.Interpreters.Patterned().__MusoqOwnTextRow();
                             var pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Patterned, f.Line);
                             if (pRows != null)
                             {
@@ -330,6 +330,13 @@ namespace Musoq.Generated.Interpreters
         public override string SchemaName => "Patterned";
 
         private static readonly global::Musoq.Schema.Interpreters.PreparedTextPattern __musoqPattern0 = new(@"\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}", (global::Musoq.Schema.Interpreters.TextPatternModifiers)0);
+        private bool __musoqOwnText;
+        internal Patterned __MusoqOwnTextRow()
+        {
+            __musoqOwnText = true;
+            return (Patterned)this;
+        }
+
         public override Patterned ParseAt(ReadOnlySpan<char> data, int offset)
         {
             var input = new global::Musoq.Schema.Interpreters.TextParseInput(data);
@@ -344,7 +351,7 @@ namespace Musoq.Generated.Interpreters
             {
                 ParsePosition = offset;
                 SetCurrentField(null);
-                __parsedValue = new Patterned();
+                __parsedValue = __musoqOwnText ? (Patterned)this : new Patterned();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Ip");
                 var __musoqReadResult0 = base.ReadPreparedPatternStatus(data, __musoqPattern0, "Ip");
@@ -392,6 +399,13 @@ namespace Musoq.Generated.Interpreters
                 var _field7_Message = __musoqReadResult4.Value!;
                 __parsedValue.Message = _field7_Message;
                 base.RecordParsedFieldSlot(3);
+                if (__musoqOwnText)
+                {
+                    __musoqOwnText = false;
+                    ParsePosition = 0;
+                    SetCurrentField(null);
+                }
+
                 return global::Musoq.Schema.Interpreters.ParseAttempt<Patterned>.Success(__parsedValue);
             }
             catch (global::Musoq.Schema.Interpreters.ParseException __parseFailure)

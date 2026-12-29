@@ -31,7 +31,7 @@ PhysicalMultiStatement
   PhysicalProject [f.Line as f.Line, t.Key as t.Key, t.Value as t.Value]
     PhysicalNestedLoopApply [Outer]
       PhysicalSchemaScan [#test.lines() as f]
-      PhysicalInterpretSource [#KeyValue(f.Line) as t]
+      PhysicalInterpretSource [#KeyValue(f.Line) as t] [fresh text result]
   PhysicalProject [ft.t.Key as t.Key, ft.t.Value as t.Value, p.ErrorField as p.ErrorField, p.ErrorMessage as p.ErrorMessage, p.BytesConsumed as p.BytesConsumed]
     PhysicalNestedLoopApply [Cross]
       PhysicalCteRef [ft as ft]
@@ -242,7 +242,7 @@ namespace GeneratedSample_Q318_SpecTextTryParseAndPartialParse
 
                             var f = fChunkViewArray[fChunkViewOffset + fIndex];
                             string fLine = f.Line;
-                            var _interpreter_KeyValue = new Musoq.Generated.Interpreters.KeyValue();
+                            var _interpreter_KeyValue = new Musoq.Generated.Interpreters.KeyValue().__MusoqOwnTextRow();
                             Musoq.Generated.Interpreters.KeyValue? statement0_tRows = null;
                             try
                             {
@@ -283,7 +283,7 @@ namespace GeneratedSample_Q318_SpecTextTryParseAndPartialParse
 
                             var f = fChunkViewList[fChunkViewOffset + fIndex];
                             string fLine = f.Line;
-                            var _interpreter_KeyValue = new Musoq.Generated.Interpreters.KeyValue();
+                            var _interpreter_KeyValue = new Musoq.Generated.Interpreters.KeyValue().__MusoqOwnTextRow();
                             Musoq.Generated.Interpreters.KeyValue? statement0_tRows = null;
                             try
                             {
@@ -322,7 +322,7 @@ namespace GeneratedSample_Q318_SpecTextTryParseAndPartialParse
 
                     var f = fChunk[fIndex];
                     string fLine = f.Line;
-                    var _interpreter_KeyValue = new Musoq.Generated.Interpreters.KeyValue();
+                    var _interpreter_KeyValue = new Musoq.Generated.Interpreters.KeyValue().__MusoqOwnTextRow();
                     Musoq.Generated.Interpreters.KeyValue? statement0_tRows = null;
                     try
                     {
@@ -464,6 +464,13 @@ namespace Musoq.Generated.Interpreters
 
         public override string SchemaName => "KeyValue";
 
+        private bool __musoqOwnText;
+        internal KeyValue __MusoqOwnTextRow()
+        {
+            __musoqOwnText = true;
+            return (KeyValue)this;
+        }
+
         public override KeyValue ParseAt(ReadOnlySpan<char> data, int offset)
         {
             var input = new global::Musoq.Schema.Interpreters.TextParseInput(data);
@@ -478,7 +485,7 @@ namespace Musoq.Generated.Interpreters
             {
                 ParsePosition = offset;
                 SetCurrentField(null);
-                __parsedValue = new KeyValue();
+                __parsedValue = __musoqOwnText ? (KeyValue)this : new KeyValue();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Key");
                 string _field3_Key;
@@ -524,6 +531,13 @@ namespace Musoq.Generated.Interpreters
 
                 __parsedValue.Value = _field5_Value;
                 base.RecordParsedFieldSlot(1);
+                if (__musoqOwnText)
+                {
+                    __musoqOwnText = false;
+                    ParsePosition = 0;
+                    SetCurrentField(null);
+                }
+
                 return global::Musoq.Schema.Interpreters.ParseAttempt<KeyValue>.Success(__parsedValue);
             }
             catch (global::Musoq.Schema.Interpreters.ParseException __parseFailure)

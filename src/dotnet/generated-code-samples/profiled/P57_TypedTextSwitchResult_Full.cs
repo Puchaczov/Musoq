@@ -20,7 +20,7 @@ PhysicalMultiStatement
   PhysicalProject [p.Variant as p.Variant]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#schema.first() as s]
-      PhysicalInterpretSource [#Packet(s.Line) as p]
+      PhysicalInterpretSource [#Packet(s.Line) as p] [fresh text result]
   PhysicalProject [p.Variant as Variant]
     PhysicalCteRef [sp as sp]
 */
@@ -152,7 +152,7 @@ namespace GeneratedSample_P57_TypedTextSwitchResult_Full
                                     }
 
                                     var s = sChunkViewArray[sChunkViewOffset + sIndex];
-                                    var _interpreter_Packet = new Musoq.Generated.Interpreters.Packet();
+                                    var _interpreter_Packet = new Musoq.Generated.Interpreters.Packet().__MusoqOwnTextRow();
                                     var pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Packet, s.Line);
                                     if (pRows != null)
                                     {
@@ -176,7 +176,7 @@ namespace GeneratedSample_P57_TypedTextSwitchResult_Full
                                     }
 
                                     var s = sChunkViewList[sChunkViewOffset + sIndex];
-                                    var _interpreter_Packet = new Musoq.Generated.Interpreters.Packet();
+                                    var _interpreter_Packet = new Musoq.Generated.Interpreters.Packet().__MusoqOwnTextRow();
                                     var pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Packet, s.Line);
                                     if (pRows != null)
                                     {
@@ -198,7 +198,7 @@ namespace GeneratedSample_P57_TypedTextSwitchResult_Full
                             }
 
                             var s = sChunk[sIndex];
-                            var _interpreter_Packet = new Musoq.Generated.Interpreters.Packet();
+                            var _interpreter_Packet = new Musoq.Generated.Interpreters.Packet().__MusoqOwnTextRow();
                             var pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Packet, s.Line);
                             if (pRows != null)
                             {
@@ -297,7 +297,7 @@ namespace GeneratedSample_P57_TypedTextSwitchResult_Full
                                             __op16InputRows++;
                                             __op16OutputRows++;
                                             var __op17Scope = profileRecorder?.BeginOperatorValue(__op17Handle) ?? OperatorProfileValueScope.None;
-                                            var _interpreter_Packet = new Musoq.Generated.Interpreters.Packet();
+                                            var _interpreter_Packet = new Musoq.Generated.Interpreters.Packet().__MusoqOwnTextRow();
                                             var pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Packet, s.Line);
                                             __op17Scope.Dispose();
                                             long __op18InputRows = 0L;
@@ -340,7 +340,7 @@ namespace GeneratedSample_P57_TypedTextSwitchResult_Full
                                             __op16InputRows++;
                                             __op16OutputRows++;
                                             var __op17Scope = profileRecorder?.BeginOperatorValue(__op17Handle) ?? OperatorProfileValueScope.None;
-                                            var _interpreter_Packet = new Musoq.Generated.Interpreters.Packet();
+                                            var _interpreter_Packet = new Musoq.Generated.Interpreters.Packet().__MusoqOwnTextRow();
                                             var pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Packet, s.Line);
                                             __op17Scope.Dispose();
                                             long __op18InputRows = 0L;
@@ -381,7 +381,7 @@ namespace GeneratedSample_P57_TypedTextSwitchResult_Full
                                     __op16InputRows++;
                                     __op16OutputRows++;
                                     var __op17Scope = profileRecorder?.BeginOperatorValue(__op17Handle) ?? OperatorProfileValueScope.None;
-                                    var _interpreter_Packet = new Musoq.Generated.Interpreters.Packet();
+                                    var _interpreter_Packet = new Musoq.Generated.Interpreters.Packet().__MusoqOwnTextRow();
                                     var pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Packet, s.Line);
                                     __op17Scope.Dispose();
                                     long __op18InputRows = 0L;
@@ -584,6 +584,13 @@ namespace Musoq.Generated.Interpreters
 
         public override string SchemaName => "Packet";
 
+        private bool __musoqOwnText;
+        internal Packet __MusoqOwnTextRow()
+        {
+            __musoqOwnText = true;
+            return (Packet)this;
+        }
+
         public override Packet ParseAt(ReadOnlySpan<char> data, int offset)
         {
             var input = new global::Musoq.Schema.Interpreters.TextParseInput(data);
@@ -598,7 +605,7 @@ namespace Musoq.Generated.Interpreters
             {
                 ParsePosition = offset;
                 SetCurrentField(null);
-                __parsedValue = new Packet();
+                __parsedValue = __musoqOwnText ? (Packet)this : new Packet();
                 RecordParsedValue(__parsedValue);
                 SetCurrentField("Variant");
                 Arm? _field7_Variant = default;
@@ -617,6 +624,13 @@ namespace Musoq.Generated.Interpreters
 
                 __parsedValue.Variant = _field7_Variant;
                 base.RecordParsedFieldSlot(0);
+                if (__musoqOwnText)
+                {
+                    __musoqOwnText = false;
+                    ParsePosition = 0;
+                    SetCurrentField(null);
+                }
+
                 return global::Musoq.Schema.Interpreters.ParseAttempt<Packet>.Success(__parsedValue);
             }
             catch (global::Musoq.Schema.Interpreters.ParseException __parseFailure)

@@ -38,6 +38,29 @@ public sealed class CaptureFieldDemandTests : BasicEntityTestBase
     }
 
     [TestMethod]
+    public void RequiredCaptureWithLiteralSuffixUsesTheValidatedMatchRange()
+    {
+        const string schema = @"text Item { Part: pattern r'(?<Key>[a-z]*)\.\.' capture (Key), Tail: rest };";
+        var inspection = InstanceCreator.CompileForInspection(
+            schema + " select p.Part.Key from #schema.first() f cross apply Parse<Item>('key..tail') p",
+            Guid.NewGuid().ToString(),
+            LibraryExecutionFixture.CreateProvider<BufferFlowEntity, BufferFlowLibrary>([new()]),
+            new TestsLoggerResolver(),
+            new CompilationOptions(usePrimitiveTypeValidation: false)
+        );
+        StringAssert.Contains(inspection.GeneratedCSharpCode, "Key = __musoqCaptureText");
+        AssertQueryRows(
+            schema
+                + """
+                 select p.Part.Key, p.Tail from values { (S: 'abc..東'), (S: '..x'), (S: 'ab.c') } v
+                 cross apply TryParse<Item>(v.S) p
+                """,
+            ["abc", "東"],
+            ["", "x"]
+        );
+    }
+
+    [TestMethod]
     public void FirstCapture_StopsAtTheFirstSeparator()
     {
         AssertQueryRows(
