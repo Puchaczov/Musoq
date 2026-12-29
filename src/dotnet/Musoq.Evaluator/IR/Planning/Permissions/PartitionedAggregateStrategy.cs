@@ -14,7 +14,8 @@ internal sealed record PartitionedAggregateStrategy(
     int Degree,
     bool ProviderOwned,
     long GroupBytes,
-    bool ReusePartialGroups
+    bool ReusePartialGroups,
+    bool OrderedDouble
 );
 
 internal sealed partial class ParallelStrategyPlanner
@@ -77,24 +78,74 @@ internal sealed partial class ParallelStrategyPlanner
         var degree = CompilationParallelism.ResolveMaxDegreeOfParallelism(compilationOptions);
         if (degree <= 1 || compilationOptions.InstrumentationMode == QueryInstrumentationMode.Full)
             return null;
-        if (!keys.All(IsPartitionKey) || !bindings.All(IsPartitionAggregate))
+        var orderedDouble = provider && CanFoldOrderedDouble(scan, keys, bindings);
+        if (!keys.All(IsPartitionKey) || (!orderedDouble && !bindings.All(IsPartitionAggregate)))
             return null;
 
         // Include table growth, insertion-order entries, typed keys, group objects and accumulator fields.
         var groupBytes = 512L + 256L * keys.Length + 64L * bindings.Length;
         Partitions.Add(
             node,
-            new(scan.SourceContextId, degree, provider, groupBytes, ReusePartialGroups: keys.Length > 0)
+            new(scan.SourceContextId, degree, provider, groupBytes, ReusePartialGroups: keys.Length > 0, orderedDouble)
         );
         return CreateParallelDecision(
             "PartitionedAggregate",
             node.GetType().Name,
             "Enabled",
             PlanningConfidence.High,
-            provider
-                ? "The source can supply ordered typed partitions."
-                : "Stable typed chunks permit ordered partial aggregation."
+            (orderedDouble, provider) switch
+            {
+                (true, _) => "Group stable double values in workers and fold each key in source order.",
+                (_, true) => "The source can supply ordered typed partitions.",
+                _ => "Stable typed chunks permit ordered partial aggregation.",
+            }
         );
+    }
+
+    private static bool CanFoldOrderedDouble(
+        PhysicalSchemaScanNode scan,
+        IrExpression[] keys,
+        AggregateBinding[] bindings
+    )
+    {
+        if (keys.Length == 0 || scan.SourceTransferStrategy is not { Mode: SourceTransferMode.QueryScopedRows })
+            return false;
+
+        // A single stream of present values can feed every ordered total and its
+        // companion aggregates. Count(*) also needs the number of skipped nulls.
+        ColumnRef? input = null;
+        var orderedTotal = false;
+        foreach (var binding in bindings)
+        {
+            if (binding is not { FilterPredicate: null, ParentDepth: 0, Kernel: { } kernel })
+                return false;
+            var kind = AggregateInlinePolicy.Resolve(kernel);
+            if (kind == AggregateInlineKind.CountAll && IsPartitionAggregate(binding))
+                continue;
+            if (
+                binding.SetArguments is not [Literal, ColumnRef { Stability: ColumnStability.Stable } field]
+                || (Nullable.GetUnderlyingType(field.ReturnType) ?? field.ReturnType) != typeof(double)
+                || (input is not null && input != field)
+            )
+                return false;
+            input = field;
+
+            if (kind is AggregateInlineKind.Avg or AggregateInlineKind.Sum)
+            {
+                if (
+                    kernel.UnderlyingResultType != typeof(double)
+                    || (kernel.ExecutionPermissions & FunctionExecutionPermissions.ReassociatedPartialMerge) != 0
+                )
+                    return false;
+                orderedTotal = true;
+            }
+            else if (
+                kind is not (AggregateInlineKind.Min or AggregateInlineKind.Max or AggregateInlineKind.CountNullable)
+                || !IsPartitionAggregate(binding)
+            )
+                return false;
+        }
+        return orderedTotal;
     }
 
     private static bool IsPartitionKey(IrExpression expression)

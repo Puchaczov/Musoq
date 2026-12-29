@@ -15,8 +15,12 @@ internal sealed partial class PartitionReduction<TRow, TKey, TGroup, TOperations
     {
         var previous = Volatile.Read(ref _lastGroupCount);
         var hint = Math.Min(previous, MinimumGroupSample);
-        // Keep the first partition and high-cardinality inputs on direct ownership transfer.
-        if (_buffers is null || previous is 0 or > MinimumGroupSample)
+        // A value buffer must be recycled from the first partition onward. Unlike a
+        // mergeable group, it can never become an output group by ownership transfer.
+        if (
+            _buffers is null
+            || ((previous is 0 or > MinimumGroupSample) && _resetPartial is not IPartitionBufferFactory<TGroup>)
+        )
             return new Partial(this, hint, false, null);
 
         lock (_buffers)

@@ -49,6 +49,8 @@ internal sealed partial class PartitionReduction<TRow, TKey, TGroup, TOperations
         _operations = operations;
         if (!global && groupBytes > 0 && operations is IReusablePartitionGroups<TGroup> reset)
         {
+            if (reset is IPartitionBufferFactory<TGroup> factory)
+                _reserved = factory.BufferBudget;
             _resetPartial = reset;
             _buffers = new();
         }
@@ -273,8 +275,12 @@ internal sealed partial class PartitionReduction<TRow, TKey, TGroup, TOperations
         private TGroup? FindGroup(TKey key)
         {
             ref var slot = ref FindSlot(key);
-            if (slot is not null)
-                return slot;
+            return slot ?? AddGroup(key, ref slot);
+        }
+
+        // Keep the reservation and buffer ownership checks off the existing-key path.
+        private TGroup? AddGroup(TKey key, ref TGroup? slot)
+        {
             if (HasLowReuse() || !Reserve(key))
                 return null;
 
@@ -286,7 +292,10 @@ internal sealed partial class PartitionReduction<TRow, TKey, TGroup, TOperations
             }
             else
             {
-                group = owner._operations.Create(Reusable ? default! : key);
+                if (owner._resetPartial is IPartitionBufferFactory<TGroup> factory)
+                    group = factory.CreateBuffer(GroupCount == 0 ? null : Ordered[0].Value);
+                else
+                    group = owner._operations.Create(Reusable ? default! : key);
                 Ordered.Add(new(key, group));
             }
             GroupCount++;

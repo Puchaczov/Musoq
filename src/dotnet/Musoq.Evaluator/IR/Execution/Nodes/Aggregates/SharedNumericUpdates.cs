@@ -85,6 +85,9 @@ internal sealed record SharedNumericUpdates(
                     return null;
             }
         }
-        return input is not null && numeric is not null && sets.Count > 1 ? new(input, numeric, sets, total) : null;
+        // A lone ordered total still needs the field binding for its value buffer.
+        if (input is null || numeric is null || (sets.Count == 1 && !loop.PartitionedAggregate.OrderedDouble))
+            return null;
+        return new(input, numeric, sets, total);
     }
 }

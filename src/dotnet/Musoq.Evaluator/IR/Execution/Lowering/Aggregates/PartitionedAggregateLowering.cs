@@ -18,6 +18,9 @@ internal static class PartitionedAggregateLowering
         )
             return null;
 
-        return strategies.GetPartitions(input) is { } strategy ? each with { PartitionedAggregate = strategy } : null;
+        if (strategies.GetPartitions(input) is not { } strategy)
+            return null;
+        var bound = each with { PartitionedAggregate = strategy };
+        return strategy.OrderedDouble && bound.SharedUpdates is null ? null : bound;
     }
 }

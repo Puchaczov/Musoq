@@ -157,6 +157,8 @@ public static partial class ExecutionPlanPrinter
                         CultureInfo.InvariantCulture,
                         $"{prefix}PartitionedAggregate [ordered, provider {partitions.ProviderOwned}, maxDegree {partitions.Degree}]"
                     );
+                if (forEach.PartitionedAggregate is { OrderedDouble: true })
+                    builder.AppendLine($"{prefix}OrderedDoubleFold [per-key source order]");
                 if (forEach.PartitionedAggregate is { ReusePartialGroups: true })
                     builder.AppendLine($"{prefix}ReusablePartialGroups");
                 if (forEach.SharedUpdates is { } shared)

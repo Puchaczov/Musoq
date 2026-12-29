@@ -70,7 +70,7 @@ public sealed partial class ExecutionCSharpRenderer
     {
         var target = GetPartitionGroup(loop, out var lookup);
         var (rowType, keyType, groupType) = GetPartitionTypes(loop, target, context);
-        var body = RenderPartitionUpdates(loop, lookup, context);
+
         var key = KeyComponents(
             target.Keys.Select(key =>
                 RenderExpression(ResolvePartitionKey(key, loop.Body), context).NormalizeWhitespace().ToFullString()
@@ -81,7 +81,37 @@ public sealed partial class ExecutionCSharpRenderer
             target.Keys.Count == 1
                 ? "__key"
                 : string.Join(", ", Enumerable.Range(1, target.Keys.Count).Select(index => $"__key.Item{index}"));
-        var reuse = loop.PartitionedAggregate!.ReusePartialGroups;
+        if (loop.PartitionedAggregate!.OrderedDouble)
+        {
+            var shared = loop.SharedUpdates!;
+            var input = RenderExpression(shared.Input, context).NormalizeWhitespace().ToFullString();
+            var updates = SyntaxFactory.Block(SharedNumericBody(shared, SyntaxFactory.IdentifierName("__value")));
+            var countUpdates = loop
+                .Body.Nodes.OfType<ExecutionAggregateSet>()
+                .Where(set => AggregateInlinePolicy.Resolve(set.Accumulator.Kernel) == AggregateInlineKind.CountAll)
+                .Select(set =>
+                    CreateAggregateAccumulatorAccess(set.Group, set.Accumulator).NormalizeWhitespace().ToFullString()
+                )
+                .Select(state => $"{state}.Count = checked({state}.Count + __rows);");
+            return SyntaxFactory.ParseMemberDeclaration(
+                $$"""
+                private readonly struct {{name}} : global::Musoq.Runtime.IOrderedDoubleOperations<{{rowType}}, {{keyType}}, {{groupType}}>
+                {
+                    public {{keyType}} ReadKey(scoped in {{rowType}} {{loop.Item.Name}}) => {{key}};
+                    public double? ReadValue(scoped in {{rowType}} {{loop.Item.Name}}) => {{input}};
+                    public {{groupType}} Create({{keyType}} __key) => new {{groupType}}({{arguments}});
+                    public void Apply({{groupType}} {{target.Group.Name}}, scoped global::System.ReadOnlySpan<double> __values, long __rows)
+                    {
+                        {{string.Join("\n", countUpdates)}}
+                        foreach (var __value in __values)
+                            {{updates.NormalizeWhitespace().ToFullString()}}
+                    }
+                }
+                """
+            )!;
+        }
+        var body = RenderPartitionUpdates(loop, lookup, context);
+        var reuse = loop.PartitionedAggregate.ReusePartialGroups;
         var contract = reuse ? $", global::Musoq.Runtime.IReusablePartitionGroups<{groupType}>" : string.Empty;
         var reset = reuse ? RenderPartialGroupReset(target.Shape, groupType) : string.Empty;
         return SyntaxFactory.ParseMemberDeclaration(
@@ -129,12 +159,15 @@ public sealed partial class ExecutionCSharpRenderer
         var sourceId = CreateStringLiteral(strategy.SourceId).ToFullString();
         var sourceVariable = CreateRowSourceVariableName(rows);
         var variableBytes = StringKeyBytes(target.Keys);
+        var runtime = strategy.OrderedDouble ? "OrderedDoubleAggregate" : "PartitionedAggregate";
+        var options = strategy.OrderedDouble
+            ? ""
+            : $"{(strategy.ProviderOwned ? "true" : "false")}, {(target.Keys.Count == 0 ? "true" : "false")}, ";
         var call = SyntaxFactory.ParseExpression(
             $$"""
-            global::Musoq.Runtime.PartitionedAggregate<{{rowType}}, {{keyType}}, {{groupType}}>.TryRun(
+            global::Musoq.Runtime.{{runtime}}<{{rowType}}, {{keyType}}, {{groupType}}>.TryRun(
                 {{sourceVariable}}, {{rows}}, __musoqProgressContext, token, {{sourceId}}, {{strategy.Degree}},
-                {{(strategy.ProviderOwned ? "true" : "false")}}, {{(target.Keys.Count == 0 ? "true" : "false")}},
-                {{strategy.GroupBytes}}L, {{variableBytes}}, {{target.Output.Name}},
+                {{options}}{{strategy.GroupBytes}}L, {{variableBytes}}, {{target.Output.Name}},
                 new {{operations}}())
             """
         );
