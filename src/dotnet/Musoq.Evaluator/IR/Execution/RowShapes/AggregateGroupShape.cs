@@ -38,5 +38,7 @@ public sealed record AggregateGroupShape : RowShape
     )
         : this(typeName, keys, capturedFields, accumulators, []) { }
 
+    internal bool UsesOrdinalStorage { get; init; }
+
     public bool RequiresParentLinks => OwnerFields.Count > 0;
 }

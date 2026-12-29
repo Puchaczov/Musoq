@@ -58,7 +58,7 @@ public static partial class ExecutionPlanPrinter
 
     private static string FormatAggregateGroupShape(AggregateGroupShape groupShape)
     {
-        return $"; typed: {groupShape.TypeName}";
+        return groupShape.UsesOrdinalStorage ? $"; ordinal: {groupShape.TypeName}" : $"; typed: {groupShape.TypeName}";
     }
 
     private static string FormatTupleExpression(IReadOnlyList<ExecutionExpression> expressions)

@@ -7,7 +7,7 @@ namespace Musoq.Targets.CSharpClr;
 
 public sealed partial class ExecutionCSharpRenderer
 {
-    private ClassDeclarationSyntax RenderAggregateGroupClass(AggregateGroupShape shape, ExecutionRenderContext context)
+    private TypeDeclarationSyntax RenderAggregateGroupClass(AggregateGroupShape shape, ExecutionRenderContext context)
     {
         shape = CreateRenderableAggregateGroupShape(shape, context);
 
@@ -17,6 +17,12 @@ public sealed partial class ExecutionCSharpRenderer
         members.AddRange(shape.Keys.Select(CreateAggregateGroupKeyField));
         members.AddRange(shape.Accumulators.Select(CreateAggregateAccumulatorField));
         members.Add(CreateAggregateGroupConstructor(shape));
+        if (shape.UsesOrdinalStorage)
+            return SyntaxFactory
+                .StructDeclaration(shape.TypeName)
+                .AddModifiers(SyntaxFactory.Token(SyntaxKind.PrivateKeyword))
+                .WithMembers(SyntaxFactory.List(members));
+
         if (shape.OwnerFields.Count == 0 && shape.Accumulators.All(static accumulator => accumulator.CanMerge))
             members.Add(CreateAggregateGroupMergeMethod(shape));
 

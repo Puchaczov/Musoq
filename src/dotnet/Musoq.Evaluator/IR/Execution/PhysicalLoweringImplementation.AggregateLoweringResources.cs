@@ -22,6 +22,9 @@ internal sealed partial class PhysicalLoweringImplementation
             return LoweringAttempt<AggregateLoweringResources>.Unsupported(aggregateGroupUnsupportedReason);
         }
 
+        if (request.UseGroupOrdinals)
+            aggregateGroup = aggregateGroup.WithGroupOrdinals();
+
         if (
             !TryCreateAggregateLibraries(
                 request.Bindings,

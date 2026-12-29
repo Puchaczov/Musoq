@@ -24,9 +24,16 @@ internal static class ExecutionSyntaxFactory
         ExecutionTypeRef keyType,
         TypeSyntax groupType
     ) =>
-        plan.DenseCount
-            ? SyntaxFactory.ParseTypeName($"global::Musoq.Runtime.Tables.DenseGroupMap<{groupType}>")
-            : CreateGroupDictionaryTypeSyntax(keyType, groupType);
+        plan switch
+        {
+            { LeafShape.UsesOrdinalStorage: true } => SyntaxFactory.ParseTypeName(
+                "global::Musoq.Runtime.Tables.DenseGroupMap<int>"
+            ),
+            { DenseCount: true } => SyntaxFactory.ParseTypeName(
+                $"global::Musoq.Runtime.Tables.DenseGroupMap<{groupType}>"
+            ),
+            _ => CreateGroupDictionaryTypeSyntax(keyType, groupType),
+        };
 
     internal static TypeSyntax CreateGroupDictionaryTypeSyntax(Type keyType, TypeSyntax groupType)
     {

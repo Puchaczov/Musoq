@@ -8,7 +8,7 @@ public sealed partial class ExecutionCSharpRenderer
     private static string CreateAggregateGroupShapeSignature(AggregateGroupShape shape)
     {
         var builder = new StringBuilder();
-        builder.Append("keys:");
+        builder.Append(shape.UsesOrdinalStorage ? "ordinal:keys:" : "keys:");
         foreach (var key in shape.Keys)
         {
             builder

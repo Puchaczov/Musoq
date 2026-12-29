@@ -5,13 +5,13 @@ using System.Runtime.InteropServices;
 namespace Musoq.Runtime.Tables;
 
 /// <summary>
-/// Serial grouped COUNT lookup for generated queries. An empty slot has no group,
-/// independently of the count. The caller retains first-seen order and the SQL null group.
+/// Serial grouped COUNT lookup for generated queries. The default value represents
+/// an empty slot. Store either a group reference or a one-based ordinal into the
+/// finalization list. The caller retains first-seen order and the SQL null group.
 /// </summary>
 public sealed class DenseGroupMap<TGroup>
-    where TGroup : class
 {
-    // At most 1 KiB of direct references on 64-bit hosts. The existing finalization
+    // 128 direct entries for either references or ordinals. The existing finalization
     // list tracks occupied slots. Neither capacity nor index depends on a range estimate.
     private const int Capacity = 1024 / sizeof(long);
     private readonly TGroup?[] _slots = new TGroup?[Capacity];

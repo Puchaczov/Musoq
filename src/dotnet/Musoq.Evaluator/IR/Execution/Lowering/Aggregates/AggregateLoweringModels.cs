@@ -78,6 +78,19 @@ internal sealed record AggregateGroupLowering(
 )
 {
     public AggregateGroupShape Shape => Plan.LeafShape;
+
+    public AggregateGroupLowering WithGroupOrdinals()
+    {
+        if (Plan.Levels is not [var level] || Shape.CapturedFields.Count != 0 || Shape.RequiresParentLinks)
+            return this;
+
+        // A serial, single-level count mutates the value directly in the first-seen list.
+        var leaf = Shape with
+        {
+            UsesOrdinalStorage = true,
+        };
+        return this with { Plan = new AggregateGroupPlan(leaf, [level with { Shape = leaf }]) };
+    }
 }
 
 internal sealed record AggregateLoweringResourceRequest(
@@ -91,7 +104,8 @@ internal sealed record AggregateLoweringResourceRequest(
     ExecutionVariable CurrentGroup,
     ExecutionVariable FinalGroup,
     IReadOnlyDictionary<string, RowShape> SourceLookup,
-    string AggregateKind
+    string AggregateKind,
+    bool UseGroupOrdinals = false
 );
 
 internal sealed record AggregateLoweringResources(

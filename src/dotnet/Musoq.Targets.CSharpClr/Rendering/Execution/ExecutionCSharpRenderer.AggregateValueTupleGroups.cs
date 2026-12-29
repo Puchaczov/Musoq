@@ -164,6 +164,9 @@ public sealed partial class ExecutionCSharpRenderer
             SyntaxFactory.IdentifierName(keyVariableName),
             context
         );
+        if (getOrAddGroup.GroupShape.UsesOrdinalStorage)
+            return CreateOrdinalGroupAcquisition(getOrAddGroup, keyVariableName, groupCreation);
+
         var addToFinalize = CreateCollectionAddStatement(
             getOrAddGroup.GroupsToFinalize.Name,
             SyntaxFactory.IdentifierName(CreateGroupRefVariableName(getOrAddGroup.Group.Name))
@@ -330,6 +333,34 @@ public sealed partial class ExecutionCSharpRenderer
                 StatementEmitter.CreateBlock(createdStatements)
             ),
             assignGroup,
+        ];
+    }
+
+    private static StatementSyntax[] CreateOrdinalGroupAcquisition(
+        ExecutionGetOrAddSingleKeyAggregateGroup node,
+        string keyName,
+        ExpressionSyntax creation
+    )
+    {
+        var slot = CreateGroupRefVariableName(node.Group.Name);
+        var list = node.GroupsToFinalize.Name;
+        // List growth can replace its backing array. Take the ref only after adding a new group.
+        return
+        [
+            CreateGroupRefDeclaration(
+                slot,
+                CreateDenseSlotAccess(node.Groups.Name, SyntaxFactory.IdentifierName(keyName))
+            ),
+            SyntaxFactory.IfStatement(
+                SyntaxFactory.ParseExpression($"{slot} == 0"),
+                StatementEmitter.CreateBlock(
+                    CreateCollectionAddStatement(list, creation),
+                    SyntaxFactory.ParseStatement($"{slot} = {list}.Count;")
+                )
+            ),
+            SyntaxFactory.ParseStatement(
+                $"ref var {node.Group.Name} = ref global::System.Runtime.InteropServices.CollectionsMarshal.AsSpan({list})[{slot} - 1];"
+            ),
         ];
     }
 

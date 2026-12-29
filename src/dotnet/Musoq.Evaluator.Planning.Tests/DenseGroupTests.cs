@@ -15,6 +15,8 @@ public enum SeverityCode
     High = 2,
 }
 
+public sealed record IntegerCountRow(int Code, int? Reading);
+
 public sealed record GroupEvent(int? Code, int? Reading = null, SeverityCode Severity = SeverityCode.Low);
 
 [global::Musoq.Tests.Common.CultureTestClass]
@@ -85,6 +87,67 @@ public sealed class DenseGroupTests : BasicEntityTestBase
         var actual = query.Run().Select(r => ((SeverityCode)r.GetValue<int>(0), r.GetValue<long>(1))).ToArray();
         CollectionAssert.AreEqual(new[] { (SeverityCode.Low, 2L), (SeverityCode.High, 1L) }, actual);
     }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void IntegerCountsRetainFirstSeenOrderAcrossSlotBoundariesAndListGrowth(bool countReading)
+    {
+        var rows = new[] { int.MaxValue, 0, int.MinValue, -16, 111, 112, -17, 0 }
+            .Concat(Enumerable.Range(-2048, 4096))
+            .Concat(Enumerable.Range(-2048, 4096).Reverse())
+            .Concat([int.MinValue, int.MaxValue, 111, -16])
+            .Select((code, i) => new IntegerCountRow(code, code % 3 == 0 ? null : i))
+            .ToArray();
+        var count = countReading ? "Count(r.Reading)" : "Count(*)";
+        var sql = $"select r.Code as K, {count} as N from #bench.items() r group by r.Code";
+        var source = new IntegerSource(rows);
+        var code = InstanceCreator
+            .CompileForInspection(sql, Guid.NewGuid().ToString(), source, LoggerResolver, TestCompilationOptions)
+            .GeneratedCSharpCode;
+        Assert.Contains("DenseGroupMap<int>", code);
+        Assert.Contains("checked(", code);
+
+        using var query = InstanceCreator.CompileForExecution(
+            sql,
+            Guid.NewGuid().ToString(),
+            source,
+            LoggerResolver,
+            TestCompilationOptions
+        );
+        var expected = rows.GroupBy(row => row.Code)
+            .Select(group => (group.Key, group.LongCount(row => !countReading || row.Reading.HasValue)))
+            .ToArray();
+        for (var pass = 0; pass < 2; pass++)
+        {
+            var actual = query.Run().Select(row => (row.GetValue<int>(0), row.GetValue<long>(1))).ToArray();
+            CollectionAssert.AreEqual(expected, actual);
+        }
+    }
+
+    [TestMethod]
+    public void IntegerCountsFilterGroupsAndOrderByFinalCount()
+    {
+        IntegerCountRow[] rows = [new(112, 1), new(-16, 1), new(112, null), new(111, 1), new(-16, null), new(112, 2)];
+        const string sql =
+            "select r.Code, Count(*) from #bench.items() r group by r.Code having Count(*) > 1 order by Count(*) desc";
+        using var query = InstanceCreator.CompileForExecution(
+            sql,
+            Guid.NewGuid().ToString(),
+            new IntegerSource(rows),
+            LoggerResolver,
+            TestCompilationOptions
+        );
+        var actual = query.Run().Select(row => (row.GetValue<int>(0), row.GetValue<long>(1))).ToArray();
+        CollectionAssert.AreEqual(new[] { (112, 3L), (-16, 2L) }, actual);
+    }
+
+    private sealed class IntegerSource(IntegerCountRow[] rows)
+        : SinglePassSource<IntegerCountRow>(
+            rows,
+            new SchemaColumn("Code", 0, typeof(int)),
+            new SchemaColumn("Reading", 1, typeof(int?))
+        );
 
     private void Check(GroupEvent[] rows, bool nullable)
     {

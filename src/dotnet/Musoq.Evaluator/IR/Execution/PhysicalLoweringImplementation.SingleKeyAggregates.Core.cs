@@ -61,7 +61,12 @@ internal sealed partial class PhysicalLoweringImplementation
                 currentGroup,
                 finalGroup,
                 source.Lookup,
-                "single-key aggregate"
+                "single-key aggregate",
+                UseGroupOrdinals: pipeline.Aggregate.DenseCount
+                    && pipeline.GroupKeyType == typeof(int)
+                    && !pipeline.Aggregate.InitializeConstantGroup
+                    && !ExecutionStrategies.CanUseParallelSingleKeyAggregate(pipeline.Aggregate)
+                    && ExecutionStrategies.GetPartitions(pipeline.Aggregate) is null
             )
         );
         if (!aggregateResources.IsBuilt)
