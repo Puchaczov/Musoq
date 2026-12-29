@@ -10,7 +10,7 @@ Musoq extends SQL with declarative text and binary layouts, generating parsers a
 
 I increasingly use the engine through coding agents. I ask a question, the agent writes a query, I can read it, validate, and reuse. I am shaping Musoq around that way of working.
 
-[Try Musoq](#try-musoq) · [SQL investigations](#keep-the-investigation-in-sql) · [Format discovery](#discover-a-format-then-query-the-files) · [Experiments](#experiments-with-musoq) · [SQL features](#sql-features-at-a-glance) · [Reusable queries](#from-a-question-to-a-reusable-query) · [How it works](#how-a-query-runs) · [Feedback](#feedback)
+[Try Musoq](#try-musoq) · [Everyday queries](#everyday-questions-i-answer-with-musoq) · [Format discovery](#discover-a-format-then-query-the-files) · [Experiments](#experiments-with-musoq) · [SQL features](#sql-features-at-a-glance) · [Reusable queries](#from-a-question-to-a-reusable-query) · [How it works](#how-a-query-runs) · [Feedback](#feedback)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![NuGet](https://img.shields.io/badge/NuGet-packages-blue.svg)](https://www.nuget.org/packages?q=musoq)
@@ -56,13 +56,125 @@ musoq run "select 1 as Value from system.dual()" --format json
 
 The query returns `[{"Value":1}]`.
 
-## Keep the investigation in SQL
+## Everyday questions I answer with Musoq
 
-Many repository and log investigations start with a text search. Musoq's Search provider covers common ripgrep-style tasks: finding matching files and lines, searching several patterns, extracting fields, and counting matches. I can then keep those findings in SQL to compare sets of files, group the results, or join them with other data.
+Run each query separately with `musoq run`. Adjust the paths to match your files.
 
-### Search several patterns, then group the matches
+### How many units of each product should I reorder?
 
-Search for `ERROR` and `WARN` in the same source call, then count the matches for each label with SQL.
+From the repository root, join [stock counts](docs/examples/readme/fixtures/stock.csv) with the [product catalog](docs/examples/readme/fixtures/products.json) by SKU.
+
+```sql
+select p.Name, s.OnHand, p.TargetStock - s.OnHand as UnitsToOrder
+from separatedvalues.comma('./docs/examples/readme/fixtures/stock.csv', true, 0) s
+inner join json.file('./docs/examples/readme/fixtures/products.json') p on s.Sku = p.Sku
+where s.OnHand < p.ReorderAt
+order by s.OnHand
+```
+
+| Name | OnHand | UnitsToOrder |
+|---|---:|---:|
+| Pencils | 0 | 50 |
+| Notebooks | 3 | 17 |
+
+### Which local Docker images are the largest?
+
+```sql
+select Coalesce(RepoTags[0], ID) as Image, Size / 1048576 as MiB
+from docker.images()
+order by Size desc take 10
+```
+
+### Which daily reports are missing from the ZIP file?
+
+Look for `2026-01-01.csv` through `2026-01-07.csv` at the root of `reports.zip`.
+
+```sql
+select d.ToString(d.DateTime, 'yyyy-MM-dd') as MissingDay
+from time.interval('2026-01-01', '2026-01-07', 'days') d
+left outer join archives.file('./reports.zip') f
+    on f.Key = d.ToString(d.DateTime, 'yyyy-MM-dd') + '.csv'
+where f.Key is null
+order by MissingDay
+```
+
+### How many commits are in each local repository?
+
+```sql
+with Repos as (
+    select d.Parent.FullName as RepoPath
+    from os.directories('./projects', true) d
+    where d.Name = '.git'
+)
+select r.RepoPath, Count(c.Sha) as Commits
+from Repos r
+outer apply git.commits(r.RepoPath) c
+group by r.RepoPath
+order by Commits desc
+```
+
+This counts commits reachable from `HEAD` in each repository with a `.git` directory. `outer apply` keeps empty repositories in the results with zero commits.
+
+<details>
+<summary>Check invoices, customer exports and mailing lists</summary>
+
+**Which invoice numbers are missing from 1001 through 1010?**
+
+```sql
+select n.Value as MissingInvoice
+from system.range(1001, 1011) n
+left outer join separatedvalues.comma('./invoices.csv', true, 0) i on n.Value = i.InvoiceNo
+where i.InvoiceNo is null
+order by MissingInvoice
+```
+
+**Which customers disappeared between two CSV exports?**
+
+```sql
+select distinct a.CustomerId
+from separatedvalues.comma('./customers-before.csv', true, 0) a
+left outer join separatedvalues.comma('./customers-after.csv', true, 0) b
+    on a.CustomerId = b.CustomerId
+where a.CustomerId is not null and b.CustomerId is null
+order by a.CustomerId
+```
+
+**Which addresses are still on the mailing list after unsubscribing?**
+
+Put one address per line in `unsubscribed.txt`.
+
+```sql
+select distinct s.Email
+from separatedvalues.comma('./subscribers.csv', true, 0) s
+inner join flat.file('./unsubscribed.txt') u on s.Email = u.Line
+order by s.Email
+```
+
+</details>
+
+<details>
+<summary>How many Jira issues are unassigned in each status?</summary>
+
+Set `JIRA_URL`, `JIRA_USERNAME` and `JIRA_API_TOKEN`, then replace `SHOP` with your project key.
+
+```sql
+select Status, Count(*) as Unassigned
+from jira.issues('SHOP')
+where Assignee is null
+group by Status
+order by Unassigned desc
+```
+
+</details>
+
+<a name="keep-the-investigation-in-sql"></a><a name="search-several-patterns-then-group-the-matches"></a>
+
+<details>
+<summary>Explore logs by severity and service</summary>
+
+Run these queries from the repository root against the [sample logs](docs/examples/readme/fixtures/).
+
+**How many errors and warnings are in the logs?**
 
 ```sql
 param(root: string = './docs/examples/readme/fixtures')
@@ -81,15 +193,100 @@ order by Level
 | ERROR | 3 |
 | WARN | 1 |
 
-The synthetic log fixtures are in `docs/examples/readme/fixtures`.
+**Which service logged the most errors?**
 
-For these two literal patterns, ripgrep plus PowerShell grouping produces the same totals:
+```sql
+select c.Text as Service, Count(*) as Errors
+from search.matches('./docs/examples/readme/fixtures', 'ERROR service=(?<service>[^ ]+)',
+    options: (scope: (include: array { '*.log' }), text: (mode: 'regex'))) m
+cross apply m.Captures c
+where c.GroupName = 'service'
+group by c.Text
+order by Errors desc
+```
+
+| Service | Errors |
+|---|---:|
+| checkout | 2 |
+| payments | 1 |
+
+Check the totals by level with ripgrep and PowerShell.
 
 ```powershell
 rg --no-config -o --no-filename -g '*.log' 'ERROR|WARN' ./docs/examples/readme/fixtures |
     Group-Object -NoElement |
     Sort-Object Name
 ```
+
+</details>
+
+<details>
+<summary>Which C# class declarations have the most methods?</summary>
+
+```sql
+select p.Name as Project, d.Name as FileName, c.FullName, c.MethodsCount
+from csharp.solution('./app/Example.sln') s
+cross apply s.Projects p
+cross apply p.Documents d
+cross apply d.Classes c
+order by c.MethodsCount desc take 10
+```
+
+</details>
+
+<details>
+<summary>Which CAN bus messages have “Temperature” in a signal name?</summary>
+
+```sql
+select m.Name as Message, s.Name as Signal, s.Unit
+from can.messages('./vehicle.dbc') m
+cross apply m.Signals s
+where s.Name like '%Temperature%'
+order by m.Name
+```
+
+</details>
+
+<details>
+<summary>Compare release folders and find duplicate files</summary>
+
+**What changed between two release directories?**
+
+```sql
+select EnumName(State) as Change,
+       Coalesce(DestinationFileRelative, SourceFileRelative) as FilePath
+from os.dirscompare('./before', './after')
+where State <> 'TheSame'
+order by FilePath
+```
+
+**Which files have identical contents, even under different names?**
+
+```sql
+with Hashes as (
+    select FullPath, Sha256File() as Digest
+    from os.files('./downloads', true)
+)
+select Count(*) as Copies, AggregateValues(h.FullPath, ', ') as Paths
+from Hashes h
+where h.Digest is not null
+group by h.Digest
+having Count(*) > 1
+order by Copies desc
+```
+
+</details>
+
+<details>
+<summary>Which Windows processes use the most paged memory?</summary>
+
+```sql
+select Id, ProcessName, PagedMemorySize64 as PagedBytes
+from os.processes()
+order by PagedBytes desc take 10
+```
+
+</details>
 
 ## Discover a format, then query the files
 
@@ -1000,6 +1197,100 @@ These choices depend on query shape, compilation options, and source contracts.
 The current execution model is primarily row-oriented and managed.
 
 The benchmark suite measures execution, first compilation, warmed compilation, and artifact loading separately. I care about both a query I run once to answer a question and one I keep running, so compilation time matters too. I want to try an optimization, measure its time and allocations before and after, and check that the results stay correct.
+
+### How I use Musoq to optimize Musoq
+
+When a query is slow, I write another one to find out why. I record one Musoq process with `dotnet-trace`, then build `run.midx` with `musoq dotnet index` from the DotNetDiagnostics provider.
+
+These examples read the whole trace. To exclude warmup, I [filter by start and stop markers](scripts/benchmarks/CoreProbe/observations/).
+
+**What was `COUNT(*)` allocating?**
+
+```sql
+select TypeName, Sum(AllocationAmountBytes) as SampledBytes
+from dotnet.allocations('run.midx')
+group by TypeName
+order by SampledBytes desc take 5
+```
+
+Arrays of rows topped the list. I sized each buffer to fit its CSV block. Across eight scans, sampled allocations for those arrays fell from **487 MB to 67 MB**.
+
+**Did my parallel `GROUP BY` fall back to serial execution?**
+
+```sql
+select s.ThreadId, Count(*) as MatchingFrames
+from dotnet.threadSamples('run.midx') s
+inner join dotnet.stackFrames('run.midx') f
+    on s.TraceId = f.TraceId and s.StackId = f.StackId
+where f.MethodName like '%ConsumeSerial%'
+group by s.ThreadId
+order by MatchingFrames desc
+```
+
+I counted **3,689** `ConsumeSerial` frames across eight scans. The [aggregator](src/dotnet/Musoq.Runtime/PartitionedAggregate.cs) switched to serial execution after seeing 2,048 distinct keys. The first repeat came on row 8,193.
+
+<details>
+<summary>Seven more .NET queries, including JIT time, lock waits and GC pauses</summary>
+
+The `Us` suffix means microseconds. Thread samples can include waits.
+
+```sql
+-- Did the trace lose events or miss any stacks?
+select Measurement, Status, Observations, EventsLost, MissingStacks
+from dotnet.captureQuality('run.midx')
+```
+
+```sql
+-- Which methods did the thread sampler catch most often?
+select MethodName, Count(*) as Samples
+from dotnet.threadSamples('run.midx')
+group by MethodName
+order by Samples desc take 5
+```
+
+```sql
+-- Who called Musoq's generated query loop?
+select Caller, Callee, Samples
+from dotnet.callers('run.midx', 'ComputeShapeRows')
+where Measurement = 'threadSamples'
+order by Samples desc take 5
+```
+
+```sql
+-- Which methods took the most JIT compilation time?
+select MethodName, OptimizationTier, CompilationCount, TotalJitUs
+from dotnet.jitSummary('run.midx')
+order by TotalJitUs desc take 5
+```
+
+```sql
+-- Which threads waited longest for locks?
+select ThreadId, Observations, TotalUs
+from dotnet.threadSummary('run.midx')
+where Measurement = 'contentions'
+order by TotalUs desc take 5
+```
+
+```sql
+-- Which operations overlapped a garbage collection pause?
+select a.OperationName,
+       OverlapDuration(a.StartUs, a.EndUs, p.StartUs, p.EndUs) as OverlapUs
+from dotnet.activities('run.midx') a
+inner join dotnet.gcPauses('run.midx') p
+    on a.TraceId = p.TraceId and a.ProcessId = p.ProcessId
+    and (a.StartUs, a.EndUs) overlaps (p.StartUs, p.EndUs)
+order by OverlapUs desc take 5
+```
+
+```sql
+-- On the same workload, which methods took a larger share of thread samples?
+select MethodName, BaselinePercent, CandidatePercent, DeltaPercentagePoints
+from dotnet.compareHotspots('before.midx', 'after.midx')
+where Measurement = 'threadSamples' and DeltaPercentagePoints > 0
+order by DeltaPercentagePoints desc take 5
+```
+
+</details>
 
 ## SQL features at a glance
 

@@ -1,0 +1,6 @@
+[
+    { "Sku": "P100", "Name": "Notebooks", "ReorderAt": 5, "TargetStock": 20 },
+    { "Sku": "P200", "Name": "Binders", "ReorderAt": 4, "TargetStock": 12 },
+    { "Sku": "P300", "Name": "Pencils", "ReorderAt": 10, "TargetStock": 50 },
+    { "Sku": "P400", "Name": "Markers", "ReorderAt": 5, "TargetStock": 15 }
+]
