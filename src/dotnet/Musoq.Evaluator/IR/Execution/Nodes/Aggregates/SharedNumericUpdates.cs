@@ -3,14 +3,15 @@ using Musoq.Schema;
 
 namespace Musoq.Evaluator.IR.Execution;
 
-internal sealed record SharedDecimalUpdates(
+internal sealed record SharedNumericUpdates(
     ExecutionFieldRead Input,
+    ExecutionAggregateSet Numeric,
     IReadOnlyList<ExecutionAggregateSet> Sets,
     ExecutionAggregateSet? Total
 )
 {
     // Resolve the final loop after local extraction. The serial loop is kept intact for replay.
-    internal static SharedDecimalUpdates? FromLoop(ExecutionForEach loop)
+    internal static SharedNumericUpdates? FromLoop(ExecutionForEach loop)
     {
         if (loop.PartitionedAggregate is null)
             return null;
@@ -19,6 +20,7 @@ internal sealed record SharedDecimalUpdates(
         var sets = new List<ExecutionAggregateSet>();
         ExecutionFieldRead? input = null;
         ExecutionAggregateSet? total = null;
+        ExecutionAggregateSet? numeric = null;
         foreach (var node in loop.Body.Nodes)
         {
             switch (node)
@@ -36,14 +38,14 @@ internal sealed record SharedDecimalUpdates(
                     if (kind == AggregateInlineKind.CountAll)
                         continue;
                     if (
-                        kernel.UnderlyingResultType != typeof(decimal)
-                        || kind
-                            is not (
-                                AggregateInlineKind.Min
-                                or AggregateInlineKind.Max
-                                or AggregateInlineKind.Sum
-                                or AggregateInlineKind.Avg
-                            )
+                        kind
+                        is not (
+                            AggregateInlineKind.Min
+                            or AggregateInlineKind.Max
+                            or AggregateInlineKind.Sum
+                            or AggregateInlineKind.Avg
+                            or AggregateInlineKind.CountNullable
+                        )
                     )
                         return null;
 
@@ -55,15 +57,23 @@ internal sealed record SharedDecimalUpdates(
                     };
                     if (field is not { Stability: ColumnStability.Stable } || input != null && input != field)
                         return null;
+                    if (kind != AggregateInlineKind.CountNullable)
+                    {
+                        // Require identical arithmetic types. An integral average can widen to decimal.
+                        var type = field.ReturnType.ResolveClrType();
+                        if ((Nullable.GetUnderlyingType(type) ?? type) != kernel.UnderlyingResultType)
+                            return null;
+                        numeric ??= set;
+                    }
                     input = field;
                     sets.Add(set);
-                    if (set.RequiresDecimalMergeProof)
+                    if (kind is AggregateInlineKind.Sum or AggregateInlineKind.Avg)
                         total ??= set;
                     break;
                 default:
                     return null;
             }
         }
-        return input is not null && sets.Count > 1 ? new(input, sets, total) : null;
+        return input is not null && numeric is not null && sets.Count > 1 ? new(input, numeric, sets, total) : null;
     }
 }

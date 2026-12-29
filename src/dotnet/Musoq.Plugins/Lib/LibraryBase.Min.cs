@@ -6,12 +6,7 @@ public partial class LibraryBase
 {
 #pragma warning disable CS1591
 
-    [AggregateFunction(
-        typeof(MinAggregateKernel<byte>),
-        ExecutionPermissions = FunctionExecutionPermissions.OrderedPartialMerge,
-        Inline = true,
-        EmptyResultBehavior = AggregateEmptyResultBehavior.Null
-    )]
+    [OrderedAggregateFunction(typeof(MinAggregateKernel<byte>))]
     [WindowFunction(
         typeof(MinAggregateKernel<byte>),
         NumericWindowModes | WindowEvaluationModes.Batch,
@@ -20,12 +15,7 @@ public partial class LibraryBase
     )]
     public byte? Min(byte? value, [AggregateParent] int parent = 0) => AggregateDeclaration<byte?>();
 
-    [AggregateFunction(
-        typeof(MinAggregateKernel<sbyte>),
-        ExecutionPermissions = FunctionExecutionPermissions.OrderedPartialMerge,
-        Inline = true,
-        EmptyResultBehavior = AggregateEmptyResultBehavior.Null
-    )]
+    [OrderedAggregateFunction(typeof(MinAggregateKernel<sbyte>))]
     [WindowFunction(
         typeof(MinAggregateKernel<sbyte>),
         NumericWindowModes | WindowEvaluationModes.Batch,
@@ -34,12 +24,7 @@ public partial class LibraryBase
     )]
     public sbyte? Min(sbyte? value, [AggregateParent] int parent = 0) => AggregateDeclaration<sbyte?>();
 
-    [AggregateFunction(
-        typeof(MinAggregateKernel<short>),
-        ExecutionPermissions = FunctionExecutionPermissions.OrderedPartialMerge,
-        Inline = true,
-        EmptyResultBehavior = AggregateEmptyResultBehavior.Null
-    )]
+    [OrderedAggregateFunction(typeof(MinAggregateKernel<short>))]
     [WindowFunction(
         typeof(MinAggregateKernel<short>),
         NumericWindowModes | WindowEvaluationModes.Batch,
@@ -48,12 +33,7 @@ public partial class LibraryBase
     )]
     public short? Min(short? value, [AggregateParent] int parent = 0) => AggregateDeclaration<short?>();
 
-    [AggregateFunction(
-        typeof(MinAggregateKernel<ushort>),
-        ExecutionPermissions = FunctionExecutionPermissions.OrderedPartialMerge,
-        Inline = true,
-        EmptyResultBehavior = AggregateEmptyResultBehavior.Null
-    )]
+    [OrderedAggregateFunction(typeof(MinAggregateKernel<ushort>))]
     [WindowFunction(
         typeof(MinAggregateKernel<ushort>),
         NumericWindowModes | WindowEvaluationModes.Batch,
@@ -62,12 +42,7 @@ public partial class LibraryBase
     )]
     public ushort? Min(ushort? value, [AggregateParent] int parent = 0) => AggregateDeclaration<ushort?>();
 
-    [AggregateFunction(
-        typeof(MinAggregateKernel<int>),
-        ExecutionPermissions = FunctionExecutionPermissions.OrderedPartialMerge,
-        Inline = true,
-        EmptyResultBehavior = AggregateEmptyResultBehavior.Null
-    )]
+    [OrderedAggregateFunction(typeof(MinAggregateKernel<int>))]
     [WindowFunction(
         typeof(MinAggregateKernel<int>),
         NumericWindowModes | WindowEvaluationModes.Batch,
@@ -76,12 +51,7 @@ public partial class LibraryBase
     )]
     public int? Min(int? value, [AggregateParent] int parent = 0) => AggregateDeclaration<int?>();
 
-    [AggregateFunction(
-        typeof(MinAggregateKernel<uint>),
-        ExecutionPermissions = FunctionExecutionPermissions.OrderedPartialMerge,
-        Inline = true,
-        EmptyResultBehavior = AggregateEmptyResultBehavior.Null
-    )]
+    [OrderedAggregateFunction(typeof(MinAggregateKernel<uint>))]
     [WindowFunction(
         typeof(MinAggregateKernel<uint>),
         NumericWindowModes | WindowEvaluationModes.Batch,
@@ -90,12 +60,7 @@ public partial class LibraryBase
     )]
     public uint? Min(uint? value, [AggregateParent] int parent = 0) => AggregateDeclaration<uint?>();
 
-    [AggregateFunction(
-        typeof(MinAggregateKernel<long>),
-        ExecutionPermissions = FunctionExecutionPermissions.OrderedPartialMerge,
-        Inline = true,
-        EmptyResultBehavior = AggregateEmptyResultBehavior.Null
-    )]
+    [OrderedAggregateFunction(typeof(MinAggregateKernel<long>))]
     [WindowFunction(
         typeof(MinAggregateKernel<long>),
         NumericWindowModes | WindowEvaluationModes.Batch,
@@ -104,12 +69,7 @@ public partial class LibraryBase
     )]
     public long? Min(long? value, [AggregateParent] int parent = 0) => AggregateDeclaration<long?>();
 
-    [AggregateFunction(
-        typeof(MinAggregateKernel<ulong>),
-        ExecutionPermissions = FunctionExecutionPermissions.OrderedPartialMerge,
-        Inline = true,
-        EmptyResultBehavior = AggregateEmptyResultBehavior.Null
-    )]
+    [OrderedAggregateFunction(typeof(MinAggregateKernel<ulong>))]
     [WindowFunction(
         typeof(MinAggregateKernel<ulong>),
         NumericWindowModes | WindowEvaluationModes.Batch,
@@ -118,11 +78,7 @@ public partial class LibraryBase
     )]
     public ulong? Min(ulong? value, [AggregateParent] int parent = 0) => AggregateDeclaration<ulong?>();
 
-    [AggregateFunction(
-        typeof(MinAggregateKernel<float>),
-        Inline = true,
-        EmptyResultBehavior = AggregateEmptyResultBehavior.Null
-    )]
+    [OrderedAggregateFunction(typeof(MinAggregateKernel<float>))]
     [WindowFunction(
         typeof(MinAggregateKernel<float>),
         NumericWindowModes | WindowEvaluationModes.Batch,
@@ -131,11 +87,7 @@ public partial class LibraryBase
     )]
     public float? Min(float? value, [AggregateParent] int parent = 0) => AggregateDeclaration<float?>();
 
-    [AggregateFunction(
-        typeof(MinAggregateKernel<double>),
-        Inline = true,
-        EmptyResultBehavior = AggregateEmptyResultBehavior.Null
-    )]
+    [OrderedAggregateFunction(typeof(MinAggregateKernel<double>))]
     [WindowFunction(
         typeof(MinAggregateKernel<double>),
         NumericWindowModes | WindowEvaluationModes.Batch,
@@ -144,12 +96,7 @@ public partial class LibraryBase
     )]
     public double? Min(double? value, [AggregateParent] int parent = 0) => AggregateDeclaration<double?>();
 
-    [AggregateFunction(
-        typeof(MinAggregateKernel<decimal>),
-        ExecutionPermissions = FunctionExecutionPermissions.OrderedPartialMerge,
-        Inline = true,
-        EmptyResultBehavior = AggregateEmptyResultBehavior.Null
-    )]
+    [OrderedAggregateFunction(typeof(MinAggregateKernel<decimal>))]
     [WindowFunction(
         typeof(MinAggregateKernel<decimal>),
         NumericWindowModes | WindowEvaluationModes.Batch,

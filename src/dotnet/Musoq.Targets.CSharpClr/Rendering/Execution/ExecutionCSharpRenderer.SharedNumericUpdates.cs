@@ -6,28 +6,32 @@ namespace Musoq.Targets.CSharpClr;
 
 public sealed partial class ExecutionCSharpRenderer
 {
-    private BlockSyntax RenderSharedDecimalUpdates(SharedDecimalUpdates shared, ExecutionRenderContext context)
+    private BlockSyntax RenderSharedNumericUpdates(SharedNumericUpdates shared, ExecutionRenderContext context)
     {
-        var first = shared.Sets[0];
+        var first = shared.Numeric;
         return RenderInlineNullableValueSet(
             first,
             CreateAggregateAccumulatorAccess(first.Group, first.Accumulator),
-            CastIfNeeded(RenderExpression(shared.Input, context), typeof(decimal?)),
-            (current, _) => SharedDecimalBody(shared, current)
+            CastIfNeeded(RenderExpression(shared.Input, context), first.Accumulator.Kernel.ResultType),
+            (current, _) => SharedNumericBody(shared, current)
         );
     }
 
-    private static List<StatementSyntax> SharedDecimalBody(SharedDecimalUpdates shared, IdentifierNameSyntax current)
+    private static List<StatementSyntax> SharedNumericBody(SharedNumericUpdates shared, IdentifierNameSyntax current)
     {
         var statements = new List<StatementSyntax>();
-        if (shared.Total is not null)
+        if (shared.Total is { RequiresDecimalMergeProof: true })
             statements.Add(SyntaxFactory.ParseStatement($"if (!__bounds.TryInclude({current})) return false;"));
 
         foreach (var set in shared.Sets)
         {
             var state = CreateAggregateAccumulatorAccess(set.Group, set.Accumulator);
             var kind = AggregateInlinePolicy.Resolve(set.Accumulator.Kernel);
-            if (set.RequiresDecimalMergeProof && shared.Total is { } total && !ReferenceEquals(set, total))
+            if (
+                kind is AggregateInlineKind.Avg or AggregateInlineKind.Sum
+                && shared.Total is { } total
+                && !ReferenceEquals(set, total)
+            )
             {
                 // Both totals start empty, consume the same contributions and merge in the same order.
                 var source = CreateAggregateAccumulatorAccess(total.Group, total.Accumulator);
@@ -50,6 +54,7 @@ public sealed partial class ExecutionCSharpRenderer
             statements.AddRange(
                 kind switch
                 {
+                    AggregateInlineKind.CountNullable => [CreateCountIncrementStatement(state)],
                     AggregateInlineKind.Sum => CreateInlineSumStatements(current, state),
                     AggregateInlineKind.Avg => CreateInlineAvgStatements(current, state),
                     AggregateInlineKind.Min => CreateInlineExtremumStatements(
@@ -62,7 +67,7 @@ public sealed partial class ExecutionCSharpRenderer
                         state,
                         SyntaxKind.GreaterThanExpression
                     ),
-                    _ => throw new InvalidOperationException("Unsupported shared decimal update."),
+                    _ => throw new InvalidOperationException("Unsupported shared numeric update."),
                 }
             );
         }

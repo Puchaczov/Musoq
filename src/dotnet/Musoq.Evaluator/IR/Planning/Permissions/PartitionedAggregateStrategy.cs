@@ -132,7 +132,9 @@ internal sealed partial class ParallelStrategyPlanner
         var type = kernel.UnderlyingResultType;
         return AggregateInlinePolicy.Resolve(kernel) is AggregateInlineKind.Min or AggregateInlineKind.Max
             && (
-                type == typeof(byte)
+                type == typeof(float)
+                || type == typeof(double)
+                || type == typeof(byte)
                 || type == typeof(sbyte)
                 || type == typeof(short)
                 || type == typeof(ushort)
@@ -153,6 +155,9 @@ internal sealed partial class ParallelStrategyPlanner
             )
         )
             return false;
+        if ((kernel.ExecutionPermissions & FunctionExecutionPermissions.ReassociatedPartialMerge) != 0)
+            return (kernel.UnderlyingResultType == typeof(float) || kernel.UnderlyingResultType == typeof(double))
+                && AggregateInlinePolicy.Resolve(kernel) is AggregateInlineKind.Sum or AggregateInlineKind.Avg;
         if ((kernel.ExecutionPermissions & FunctionExecutionPermissions.OrderedPartialMerge) != 0)
             return IsOrderedNumericKernel(kernel);
         return AggregateInlinePolicy.Resolve(kernel)

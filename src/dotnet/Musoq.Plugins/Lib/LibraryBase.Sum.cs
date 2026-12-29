@@ -118,4 +118,22 @@ public partial class LibraryBase
         BatchKernelType = typeof(DecimalSumWindowBatch)
     )]
     public decimal? Sum(decimal? value, [AggregateParent] int parent = 0) => AggregateDeclaration<decimal?>();
+
+    /// <summary>Allows partitioned summation. Floating-point rounding and overflow may differ from Sum.</summary>
+    [AggregateFunction(
+        typeof(SumAggregateKernel<float>),
+        ExecutionPermissions = FunctionExecutionPermissions.ReassociatedPartialMerge,
+        Inline = true,
+        EmptyResultBehavior = AggregateEmptyResultBehavior.Null
+    )]
+    public float? ParallelSum(float? value, [AggregateParent] int parent = 0) => AggregateDeclaration<float?>();
+
+    /// <summary>Allows partitioned summation. Floating-point rounding and overflow may differ from Sum.</summary>
+    [AggregateFunction(
+        typeof(SumAggregateKernel<double>),
+        ExecutionPermissions = FunctionExecutionPermissions.ReassociatedPartialMerge,
+        Inline = true,
+        EmptyResultBehavior = AggregateEmptyResultBehavior.Null
+    )]
+    public double? ParallelSum(double? value, [AggregateParent] int parent = 0) => AggregateDeclaration<double?>();
 }

@@ -70,4 +70,53 @@ public sealed partial class PartitionedAggregateTests
         Assert.AreEqual(2L, rows[1].GetValue<long>(5));
         Assert.AreEqual(1, source.Attempts);
     }
+
+    [TestMethod]
+    [DataRow(
+        "select Min(Amount), Sum(Amount), Count(Amount), Avg(Amount), Max(Amount) from #schema.sales()",
+        "SharedDecimalInput [Amount]"
+    )]
+    [DataRow("select Max(Product), Count(Product), Min(Product) from #schema.sales()", "SharedNumericInput [Product]")]
+    [DataRow(
+        "select ParallelSum(Rate), ParallelAvg(Rate), Min(Rate) from #schema.sales()",
+        "SharedNumericInput [Rate]"
+    )]
+    public void StableNumericColumnIsSharedWithCompatibleKernels(string sql, string expected)
+    {
+        var provider = Sales().Provider();
+        var plan = InstanceCreator.CompileForInspection(sql, Guid.NewGuid().ToString("N"), provider, _logger, Options);
+        Assert.Contains(expected, plan.ExecutionPlanText, plan.ExecutionPlanText);
+    }
+
+    [TestMethod]
+    public void NullableIntegerExtremaAndCountsShareOnlyPresentContributions()
+    {
+        var source = Sales();
+        const string sql = "select Min(Product), Count(Product), Max(Product), Count(*) from #schema.sales()";
+        using var query = InstanceCreator.CompileForExecution(sql, "integer", source.Provider(), _logger, Options);
+        using var table = query.RunTable(TestContext.CancellationToken);
+        var row = table.Single();
+        Assert.AreEqual(2, row.GetValue<int?>(0));
+        Assert.AreEqual(3L, row.GetValue<long>(1));
+        Assert.AreEqual(2, row.GetValue<int?>(2));
+        Assert.AreEqual(6L, row.GetValue<long>(3));
+    }
+
+    [TestMethod]
+    public void SharedDecimalCountIncludesEveryReplayedValueOnlyOnce()
+    {
+        var source = new PartitionedSalesSource(
+            [new("A", null, 10000000000000000000000000000m)],
+            [new("A", 1, -10000000000000000000000000000m), new("A", 2, null), new("A", 3, 0.5m)]
+        );
+        const string sql = "select Count(Amount), Avg(Amount), Sum(Amount), Count(*) from #schema.sales()";
+        using var query = InstanceCreator.CompileForExecution(sql, "replay", source.Provider(), _logger, Options);
+        using var table = query.RunTable(TestContext.CancellationToken);
+        var row = table.Single();
+        Assert.AreEqual(3L, row.GetValue<long>(0));
+        Assert.AreEqual(0.5m / 3m, row.GetValue<decimal?>(1));
+        Assert.AreEqual(0.5m, row.GetValue<decimal?>(2));
+        Assert.AreEqual(4L, row.GetValue<long>(3));
+        Assert.AreEqual(3, source.Replayed);
+    }
 }

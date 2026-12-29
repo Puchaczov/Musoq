@@ -44,6 +44,7 @@ ExecutionPlan [compiled]
     PhaseBoundary [GroupBy]
     CreateSingleKeyAggregateContext [groups: string -> ResultAggregateGroup]
     PartitionedAggregate [ordered, provider False, maxDegree 24]
+    SharedDecimalInput [Population]
     ChunkedForEach [ko3iko in ko3ikoRows]
       GetOrAddSingleKeyAggregateGroup [group = groups[ko3iko.City] by City; typed: ResultAggregateGroup]
       Let [population: decimal = ko3iko.Population]
@@ -132,20 +133,14 @@ namespace GeneratedSample_Q256_ParallelAggregateSharedArguments
                 ResultAggregateGroup nullGroup = null;
                 if (!global::Musoq.Runtime.PartitionedAggregate<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity, string, ResultAggregateGroup>.TryRun(ko3ikoRowsSource, ko3ikoRows, __musoqProgressContext, token, "ko3iko:1", 24, false, false, 896L, static __key => 2L * (__key?.Length ?? 0), groupsToFinalize, static (in Musoq.Evaluator.Tests.Schema.Basic.BasicEntity ko3iko) => ko3iko.City, static __key => new ResultAggregateGroup(__key), static (in Musoq.Evaluator.Tests.Schema.Basic.BasicEntity ko3iko, ResultAggregateGroup group, ref global::Musoq.Runtime.DecimalAggregationBounds __bounds) =>
                 {
-                    decimal population = ko3iko.Population;
-                    if (((decimal?)population).HasValue)
                     {
-                        group.__agg0.Count = checked(group.__agg0.Count + 1L);
-                    }
-
-                    decimal population1 = ko3iko.Population;
-                    if (!__bounds.TryInclude(population1))
-                        return false;
-                    {
-                        var __agg1Input = (decimal?)population1;
+                        var __agg1Input = (decimal?)ko3iko.Population;
                         if (__agg1Input.HasValue)
                         {
                             var __agg1Current = __agg1Input.GetValueOrDefault();
+                            if (!__bounds.TryInclude(__agg1Current))
+                                return false;
+                            group.__agg0.Count = checked(group.__agg0.Count + 1L);
                             group.__agg1.Value = group.__agg1.HasValue ? checked(group.__agg1.Value + __agg1Current) : __agg1Current;
                             group.__agg1.HasValue = true;
                         }

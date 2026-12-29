@@ -118,6 +118,11 @@ encode the number of parameter keys and the target hit percentage. Empty allowli
 
 ## Measurement boundaries
 
+Use the Local filter `EP_Agg*` at 1,048,576 rows to compare nullable global, keyed and composite
+aggregates. Each pair uses the same typed observations in resident chunks and source-owned partitions.
+`EP_AggMixed*` adds a second input column. `EP_AggMany*` and `EP_AggSkew*` change the key distribution.
+Use the existing `B14_Group` lifecycle cases for cold and warmed compilation and artifact loading.
+
 The Local filter `EP_*` selects paired distributions for correlated ALL, full outer inequality
 joins, bounded RANGE frames, and partitioned top-two queries. Use 1,000, 2,000 and 4,000
 rows for the first three families, and `EP_Rank*` at 100,000 rows for ranking.

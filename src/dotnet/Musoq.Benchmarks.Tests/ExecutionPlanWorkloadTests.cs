@@ -23,7 +23,9 @@ public sealed class ExecutionPlanWorkloadTests
             ExecutionSettings.Create(scenario, 4)
         );
         ExpectedResult expected;
-        if (id.StartsWith("EP_Interval", StringComparison.Ordinal))
+        if (scenario.FixtureId == "aggregation")
+            expected = AggregationExpected(scenario.DataProfileId.Replace("Parallel", "", StringComparison.Ordinal));
+        else if (id.StartsWith("EP_Interval", StringComparison.Ordinal))
             expected = IntervalExpected(id);
         else if (id.StartsWith("EP_ReuseScalar", StringComparison.Ordinal))
             expected = new(
@@ -81,6 +83,80 @@ public sealed class ExecutionPlanWorkloadTests
         {
             control.Cleanup();
         }
+    }
+
+    private static ExpectedResult AggregationExpected(string profile)
+    {
+        var number = profile switch
+        {
+            "Double" => typeof(double?),
+            "Single" => typeof(float?),
+            _ => typeof(decimal?),
+        };
+        (string, Type)[] values =
+        [
+            ("Low", number),
+            ("MeanValue", number),
+            ("High", number),
+            ("Total", number),
+            ("Present", typeof(long)),
+            ("Samples", typeof(long)),
+        ];
+        (string, Type)[] keyed = [("Zone", typeof(int)), .. values];
+        (string, Type)[] pair = [("Zone", typeof(int)), ("Device", typeof(int)), .. values];
+        // The four readings are -0.5, 0, missing, 1. Skew routes the first three to zone zero.
+        return profile switch
+        {
+            "Global" => new(
+                values,
+                [
+                    [-0.5m, 0.5m / 3m, 1m, 0.5m, 3L, 4L],
+                ]
+            ),
+            "Mixed" => new(
+                [.. keyed, ("PeakUnits", typeof(int?))],
+                [
+                    [0, -0.5m, -0.5m, -0.5m, -0.5m, 1L, 2L, -1],
+                    [1, 0m, 0.5m, 1m, 1m, 2L, 2L, 2],
+                ]
+            ),
+            "Skew" => new(
+                keyed,
+                [
+                    [0, -0.5m, -0.25m, 0m, -0.5m, 2L, 3L],
+                    [1, 1m, 1m, 1m, 1m, 1L, 1L],
+                ]
+            ),
+            "Double" => new(
+                keyed,
+                [
+                    [0, -0.5d, -0.5d, -0.5d, -0.5d, 1L, 2L],
+                    [1, 0d, 0.5d, 1d, 1d, 2L, 2L],
+                ]
+            ),
+            "Single" => new(
+                pair,
+                [
+                    [0, 0, -0.5f, -0.5f, -0.5f, -0.5f, 1L, 2L],
+                    [1, 0, 0f, 0.5f, 1f, 1f, 2L, 2L],
+                ]
+            ),
+            "Composite" => new(
+                pair,
+                [
+                    [0, 0, -0.5m, -0.5m, -0.5m, -0.5m, 1L, 2L],
+                    [1, 0, 0m, 0.5m, 1m, 1m, 2L, 2L],
+                ]
+            ),
+            "Decimal" or "Many" => new(
+                keyed,
+                [
+                    [0, -0.5m, -0.5m, -0.5m, -0.5m, 1L, 2L],
+                    [1, 0m, 0.5m, 1m, 1m, 2L, 2L],
+                ]
+            ),
+            _ => throw new ArgumentOutOfRangeException(nameof(profile)),
+        };
     }
 
     private static ExpectedResult IntervalExpected(string id)

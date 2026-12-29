@@ -120,7 +120,7 @@ public sealed partial class ExecutionCSharpRenderer
                 if (node is ExecutionAggregateSet set && shared.Sets.Contains(set))
                 {
                     if (ReferenceEquals(set, shared.Sets[0]))
-                        statements.Add(RenderSharedDecimalUpdates(shared, context));
+                        statements.Add(RenderSharedNumericUpdates(shared, context));
                     continue;
                 }
             }
@@ -131,7 +131,15 @@ public sealed partial class ExecutionCSharpRenderer
             }
             statements.AddRange(RenderBlock(new ExecutionBlock([node]), context).Statements);
         }
-        statements.Add(SyntaxFactory.ParseStatement("return true;"));
+        // Finish the entire row before reporting rejection. Serial replay uses the same callback
+        // and ignores the speculative result, so even a leading NaN must update every accumulator.
+        var checks = loop
+            .Body.Nodes.OfType<ExecutionAggregateSet>()
+            .Where(set => set.RejectNaNExtremum)
+            .Select(set => $"!double.IsNaN({CreateAggregateAccumulatorAccess(set.Group, set.Accumulator)}.Value)")
+            .ToArray();
+        var valid = checks.Length == 0 ? "true" : string.Join(" && ", checks);
+        statements.Add(SyntaxFactory.ParseStatement($"return {valid};"));
         return SyntaxFactory.Block(statements);
     }
 

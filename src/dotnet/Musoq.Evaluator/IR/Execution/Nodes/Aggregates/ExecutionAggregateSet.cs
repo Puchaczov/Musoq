@@ -22,6 +22,13 @@ public sealed record ExecutionAggregateSet : ExecutionNode
         AccumulatorInput = accumulatorInput;
     }
 
+    // A partition starting with NaN can hide later extrema from a preceding nonempty group.
+    internal bool RejectNaNExtremum =>
+        (
+            Accumulator.Kernel.UnderlyingResultType == typeof(float)
+            || Accumulator.Kernel.UnderlyingResultType == typeof(double)
+        ) && AggregateInlinePolicy.Resolve(Accumulator.Kernel) is AggregateInlineKind.Min or AggregateInlineKind.Max;
+
     internal bool RequiresDecimalMergeProof =>
         Accumulator.Kernel.UnderlyingResultType == typeof(decimal)
         && AggregateInlinePolicy.Resolve(Accumulator.Kernel) is AggregateInlineKind.Sum or AggregateInlineKind.Avg;

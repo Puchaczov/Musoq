@@ -24,7 +24,7 @@ public sealed record ExecutionForEach(ExecutionVariable Item, ExecutionExpressio
     internal PartitionedAggregateStrategy? PartitionedAggregate { get; init; }
 
     // Derive this from the final loop body so that local extraction cannot leave stale bindings.
-    internal SharedDecimalUpdates? SharedUpdates => SharedDecimalUpdates.FromLoop(this);
+    internal SharedNumericUpdates? SharedUpdates => SharedNumericUpdates.FromLoop(this);
 
     internal ExecutionWindowStream? Windows { get; init; }
 

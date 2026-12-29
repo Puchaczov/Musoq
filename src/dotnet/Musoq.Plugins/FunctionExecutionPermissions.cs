@@ -21,4 +21,7 @@ public enum FunctionExecutionPermissions
 
     /// <summary>Allows independent partials under a kernel-specific proof of exact, source-ordered merging.</summary>
     OrderedPartialMerge = 16,
+
+    /// <summary>Permits floating-point totals to be reassociated across ordered partitions. Rounding can change.</summary>
+    ReassociatedPartialMerge = 32,
 }

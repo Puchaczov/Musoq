@@ -82,7 +82,19 @@ proof that every intermediate sum fits at the greatest observed scale.
 If the proof fails or the additional group storage exceeds its 64 MiB
 per-query budget, Core resumes ordinary accumulation at the first uncommitted
 partition. The final result still needs storage proportional to its groups.
-Floating-point sums and averages retain their original evaluation order.
+For float and double, `Sum` and `Avg` retain their original evaluation order.
+Use `ParallelSum` and `ParallelAvg` when your application accepts changes from
+adding partial totals. They return the same nullable numeric type as their
+input and ignore null readings. They may also run serially. For example,
+`select ParallelSum(Rate), ParallelAvg(Rate), Count(*) from #schema.sales()`
+allows both operations to merge in partition order. A regular floating-point
+`Sum` or `Avg` in the same aggregation requires source order for the group.
+
+Different partition boundaries can change rounding, cancellation or overflow.
+For example, grouping the last two values of `1e20, -1e20, 3` together can
+give a double sum of zero instead of three. Use ordinary aggregates when
+the order matters. Floating-point minima and maxima preserve the first
+equal value and use ordered replay when a leading NaN would hide later values.
 
 Core can also process published chunks when the descriptor grants
 `ConcurrentRowProcessing`. For small array-backed inputs the existing serial
