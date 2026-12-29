@@ -29,10 +29,26 @@ internal sealed class CSharpCompilerStartup(EvaluatorRuntimeEnvironment environm
     {
         try
         {
-            // An empty compilation skips most of method lowering. Use one fixed method
-            // and discard the PE directly, without activating or caching any code.
-            const string source =
-                "internal static class CompilerStartup { internal static T Identity<T>(T value) => value; }";
+            // Exercise the closure, foreach and generic call lowering used by generated methods.
+            // The input is fixed and only needs runtime references. No emitted code is loaded.
+            const string source = """
+                using System;
+                using System.Collections.Generic;
+
+                internal static class CompilerStartup
+                {
+                    internal static Func<IEnumerable<T>, List<TResult>> Map<T, TResult>(Func<T, TResult> selector)
+                    {
+                        return source =>
+                        {
+                            var results = new List<TResult>();
+                            foreach (var item in source)
+                                results.Add(selector(item));
+                            return results;
+                        };
+                    }
+                }
+                """;
             var tree = CSharpSyntaxTree.ParseText(source);
             var compilation = environment.CreateCompilation("CompilerStartup").AddSyntaxTrees(tree);
             return compilation.Emit(Stream.Null).Success;

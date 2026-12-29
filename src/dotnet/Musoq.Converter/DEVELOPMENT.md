@@ -119,12 +119,15 @@ Eligible row queries with interpretation schemas reuse executable artifacts afte
 ### First execution on multiple processors
 
 After a cache miss the production C# target starts Roslyn once alongside planning. One fixed generic
-method exercises binding and emission with the existing runtime references. Its output goes to a null
-stream. This trades a small amount of extra CPU and transient allocation for lower first-query latency.
-It never uses provider references or SQL, loads an assembly, or enters a query cache. The worker does
-not inherit caller context and may finish after a cancelled first request. The regular query path still
-owns cancellation, errors and artifact creation. Cache hits, single-processor hosts, inspection and
-stored artifact loading do not start the worker.
+method captures a delegate and loops over an enumerable. This exercises the compiler paths for closures,
+enumerator disposal and generic calls before the real query reaches emission. The worker uses only
+runtime references and discards the emitted bytes. It never uses SQL or provider references, loads a
+generated assembly or enters a query cache.
+
+Preparation trades some additional CPU and temporary allocation for lower first-query latency.
+The worker runs without the caller's execution context and may finish after a cancelled first request.
+The regular query path still owns cancellation, errors and artifact creation. Cache hits, single-processor
+hosts, inspection and stored artifact loading do not start the worker.
 
 ## Key Classes
 
