@@ -39,7 +39,7 @@ internal sealed partial class ByteBufferFlowPlanner
             rewritten = source with
             {
                 Arguments = source.Arguments.Select(expressions.Visit).ToArray(),
-                FieldReader = CreateReader((PhysicalInterpretSourceNode)node),
+                FieldReader = source.FieldReader ?? CreateReader((PhysicalInterpretSourceNode)node),
             };
         if (
             node is PhysicalPropertySourceNode property
@@ -126,8 +126,8 @@ internal sealed partial class ByteBufferFlowPlanner
             IsText = source.Kind is InterpretSourceKind.Parse or InterpretSourceKind.TryParse,
             CanReuseRepeatedText =
                 InterpretationFieldReaderPlan
-                    .SliceSchema(source, registry)
-                    ?.Fields.All(InterpretationFieldReaderPlan.IsSimpleDelimitedField) == true,
+                    .SliceFields(source, registry)
+                    ?.All(InterpretationFieldReaderPlan.IsSimpleDelimitedField) == true,
         };
     }
 

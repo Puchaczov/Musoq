@@ -151,6 +151,20 @@ public sealed class TextEventTests
             Assert.AreEqual(i % 17 == 0 ? "!" : channel + "::" + suffix, values[0]);
             return;
         }
+        if (stage == "Project")
+        {
+            if (name == "Partial")
+            {
+                Assert.AreEqual(i % 17 == 0 ? null : channel, values[1]);
+                Assert.AreEqual(i % 17 == 0 ? "Channel" : null, values[2]);
+            }
+            else
+            {
+                Assert.AreNotEqual(0, i % 17);
+                Assert.AreEqual(channel, values[1]);
+            }
+            return;
+        }
         if (name == "Partial")
         {
             Assert.AreEqual(i % 17 == 0 ? 0 : 6 + suffix.Length, values[1]);

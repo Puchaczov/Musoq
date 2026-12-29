@@ -585,7 +585,6 @@ namespace Musoq.Generated.Interpreters
                     __parsedValue = __musoqOwnText ? (Alert)this : new Alert();
                     RecordParsedValue(__parsedValue);
                     SetCurrentField("Samples");
-                    var _interp__field7_Samples = new Unit();
                     var _iteration__field7_Samples = 0;
                     while (!IsAtEnd(data) && !LookaheadMatches(data, ";"))
                     {
@@ -595,13 +594,19 @@ namespace Musoq.Generated.Interpreters
                         }
 
                         var _startPos__field7_Samples = ParsePosition;
-                        var __musoqReadResult0 = base.ParseNestedStatus(_interp__field7_Samples, ref __musoqTextInput, "Samples");
-                        if (!__musoqReadResult0.Succeeded)
+                        if ((uint)ParsePosition <= (uint)data.Length && 2 <= data.Length - ParsePosition)
+                            ParsePosition += 2;
+                        else
                         {
-                            return global::Musoq.Schema.Interpreters.ParseAttempt<Alert>.Failed(__parsedValue, __musoqReadResult0.Failure!);
+                            var __musoqReadResult0 = base.ParseNestedStatus(new Unit(), ref __musoqTextInput, "Samples");
+                            if (!__musoqReadResult0.Succeeded)
+                            {
+                                return global::Musoq.Schema.Interpreters.ParseAttempt<Alert>.Failed(__parsedValue, __musoqReadResult0.Failure!);
+                            }
+
+                            var _item__field7_Samples = __musoqReadResult0.Value!;
                         }
 
-                        var _item__field7_Samples = __musoqReadResult0.Value!;
                         if (base.CheckRepeatProgressStatus("Samples", _startPos__field7_Samples)is { } __musoqReadFailure2)
                         {
                             return global::Musoq.Schema.Interpreters.ParseAttempt<Alert>.Failed(__parsedValue, __musoqReadFailure2);

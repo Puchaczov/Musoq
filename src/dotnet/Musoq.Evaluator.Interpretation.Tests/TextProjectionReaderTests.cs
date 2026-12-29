@@ -55,6 +55,11 @@ public sealed class TextProjectionReaderTests
 
     [TestMethod]
     [DataRow("text Zone { Code: rest };", "PartialParse<Zone>(f.Text)", "p.BytesConsumed")]
+    [DataRow(
+        "text ParentRow { __MusoqOwnTextRow: chars[1] }; text Zone extends ParentRow { Tail: rest };",
+        "TryParse<Zone>(f.Text)",
+        "p.Tail"
+    )]
     [DataRow("text Zone { __MusoqOwnTextRow: rest };", "TryParse<Zone>(f.Text)", "p.__MusoqOwnTextRow")]
     public void PartialAndConflictingNamesUseTheGeneralReader(string declaration, string call, string field)
     {
@@ -109,6 +114,136 @@ public sealed class TextProjectionReaderTests
     }
 
     [TestMethod]
+    public void PartialMetadataResetsAfterFailuresAndLeavesPayloadQueriesOnTheGeneralReader()
+    {
+        const string definition = "text Frame { Prefix: chars[2], Marker: literal '|', Tail: rest }; ";
+        const string source = " from #schema.first() f cross apply PartialParse<Frame>(f.Text) p";
+        const string sql = definition + "select p.BytesConsumed, p.ErrorField, p.IsSuccess" + source;
+        var provider = LibraryExecutionFixture.CreateProvider<TextEntity, BufferFlowLibrary>([
+            new() { Text = "a" },
+            new() { Text = "ab|cd" },
+            new() { Text = "ab!" },
+            new() { Text = "ab|" },
+        ]);
+        var options = new CompilationOptions(usePrimitiveTypeValidation: false);
+        var inspection = InstanceCreator.CompileForInspection(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        StringAssert.Contains(inspection.PhysicalPlanText, "partial metadata");
+        StringAssert.Contains(inspection.GeneratedCSharpCode, "__MusoqReadMetadata(");
+        using var query = InstanceCreator.CompileForExecution(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        using var rows = query.RunTable();
+        CollectionAssert.AreEquivalent(
+            new[] { "0/Prefix/False", "5//True", "2/Marker/False", "3//True" },
+            rows.Select(row => $"{row.GetValue<int>(0)}/{row.GetValue<string>(1)}/{row.GetValue<bool>(2)}").ToArray()
+        );
+
+        foreach (var column in new[] { "p.ParsedFields.Prefix", "p.CompletedFields", "p.ErrorMessage" })
+        {
+            var general = InstanceCreator.CompileForInspection(
+                definition + "select " + column + source,
+                Guid.NewGuid().ToString(),
+                provider,
+                new TestsLoggerResolver(),
+                options
+            );
+            Assert.DoesNotContain("partial metadata", general.PhysicalPlanText);
+        }
+    }
+
+    [TestMethod]
+    public void InheritedReaderResolvesOverridesBeforeDiscardingFields()
+    {
+        const string sql = """
+            text Header { Prefix: chars[1], Code: chars[1] };
+            text Extended extends Header { Code: chars[2] };
+            text EventLine extends Extended { Body: rest };
+            select p.Code from #schema.first() f cross apply TryParse<EventLine>(f.Text) p
+            """;
+        var provider = LibraryExecutionFixture.CreateProvider<TextEntity, BufferFlowLibrary>([
+            new() { Text = "x12abc" },
+            new() { Text = "y3" },
+            new() { Text = "z45" },
+        ]);
+        var options = new CompilationOptions(usePrimitiveTypeValidation: false);
+        var inspection = InstanceCreator.CompileForInspection(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        StringAssert.Contains(inspection.PhysicalPlanText, "reusable scalar reader");
+        StringAssert.Contains(inspection.PhysicalPlanText, "Prefix=Discard");
+        StringAssert.Contains(inspection.PhysicalPlanText, "Body=Discard");
+        using var query = InstanceCreator.CompileForExecution(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        using var rows = query.RunTable();
+        CollectionAssert.AreEquivalent(new[] { "12", "45" }, rows.Select(row => row.GetValue<string>(0)).ToArray());
+    }
+
+    [TestMethod]
+    public void NestedFixedFieldsUseIndependentValuesAndKeepTheShortInputFailure()
+    {
+        const string schema = "text Pair { Prefix: chars[1], Tag: chars[2] }; text Packet { Meta: Pair, Body: rest }; ";
+        const string source = " from #schema.first() f cross apply TryParse<Packet>(f.Text) p";
+        var provider = LibraryExecutionFixture.CreateProvider<TextEntity, BufferFlowLibrary>([
+            new() { Text = "a12first" },
+            new() { Text = "b3" },
+            new() { Text = "c34second" },
+        ]);
+        var options = new CompilationOptions(usePrimitiveTypeValidation: false);
+        const string sql = schema + "select Count(*) as Hits" + source + " where p.Meta.Tag = '34'";
+        var inspection = InstanceCreator.CompileForInspection(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        StringAssert.Contains(inspection.PhysicalPlanText, "Body=Discard");
+        StringAssert.Contains(inspection.PhysicalPlanText, "reusable scalar reader");
+        Assert.DoesNotContain("PhysicalCteRef [fp as fp]", inspection.PhysicalPlanText);
+        using var count = InstanceCreator.CompileForExecution(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        using var total = count.RunTable();
+        Assert.AreEqual(1L, total.Single().GetValue<long>(0));
+
+        using var projection = InstanceCreator.CompileForExecution(
+            schema + "select p.Meta.Prefix, p.Meta.Tag" + source,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        using var rows = projection.RunTable();
+        CollectionAssert.AreEquivalent(
+            new[] { "a12", "c34" },
+            rows.Select(row => row.GetValue<string>(0) + row.GetValue<string>(1)).ToArray()
+        );
+    }
+
+    [TestMethod]
     [DataRow("chars[2]")]
     [DataRow("Pair")]
     public void DiscardedRepetitionsStillValidateElementsAndConsumeTheTerminator(string element)
@@ -132,6 +267,8 @@ public sealed class TextProjectionReaderTests
         );
         StringAssert.Contains(inspection.PhysicalPlanText, "Parts=Discard");
         StringAssert.Contains(inspection.GeneratedCSharpCode, "CheckRepeatProgressStatus(");
+        if (element == "Pair")
+            StringAssert.Contains(inspection.GeneratedCSharpCode, "ParsePosition += 2;");
         using var query = InstanceCreator.CompileForExecution(
             sql,
             Guid.NewGuid().ToString(),

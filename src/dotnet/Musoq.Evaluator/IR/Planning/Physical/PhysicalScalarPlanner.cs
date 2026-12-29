@@ -23,6 +23,7 @@ internal static class PhysicalScalarPlanner
     {
         var expressions = new ScalarProducerPlanner(cancellationToken);
         var bounds = registry is null ? null : new BinarySchemaReadBounds(registry, cancellationToken);
+        var nextMetadataReader = 0;
         var hasOwnedProjection = false;
         var hasFieldCandidates = false;
         var local = Rewrite(root);
@@ -45,8 +46,44 @@ internal static class PhysicalScalarPlanner
 
         PhysicalNode RewriteProject(PhysicalProjectNode project)
         {
-            // Only immutable scalar values leave this projection. A parsed
-            // object, nested path or user callback must keep independent rows.
+            // This loop observes only immutable status scalars. A payload,
+            // completion set, method call or outer row retains the normal result.
+            if (
+                planFieldReaders
+                && registry is not null
+                && project.Input
+                    is PhysicalNestedLoopApplyNode
+                    {
+                        Kind: ApplyKind.Cross,
+                        WithOrdinality: false,
+                        Left: PhysicalSchemaScanNode input,
+                        Right: PhysicalInterpretSourceNode { Kind: InterpretSourceKind.PartialParse } partial,
+                        ApplyPredicateMovementPlans.Count: 0
+                    } statusApply
+                && project.Fields.All(field =>
+                    field.Expression is ColumnRef column
+                    && (
+                        column.Alias == input.Alias
+                        || column.Alias == partial.Alias
+                            && column.ColumnName is "BytesConsumed" or "ErrorField" or "IsSuccess" or "BitOffset"
+                    )
+                )
+                && InterpretationFieldReaderPlan.PlanPartialMetadata(partial, registry, ref nextMetadataReader)
+                    is { } metadata
+            )
+            {
+                var status = partial with { FieldReader = metadata, ReuseScalarReader = true };
+                return new PhysicalProjectNode(
+                    project.Fields,
+                    new PhysicalNestedLoopApplyNode(statusApply.Kind, input, status)
+                )
+                {
+                    IsDistinct = project.IsDistinct,
+                };
+            }
+
+            // The parent never escapes. Generated children are replaced with a
+            // fresh value per read, even when the parent reader is reused.
             if (
                 project.Input
                     is PhysicalNestedLoopApplyNode
@@ -60,8 +97,16 @@ internal static class PhysicalScalarPlanner
                 && project.Fields.All(field =>
                     field.Expression is ColumnRef column
                     && column.Alias == parser.Alias
-                    && column.ReturnType == typeof(string)
                     && !column.ColumnName.Contains('.')
+                    && (
+                        column.ReturnType == typeof(string)
+                        || (
+                            column.ReturnType == typeof(object)
+                            && InterpretationFieldReaderPlan
+                                .IndependentChildren(parser, registry)
+                                .Contains(column.ColumnName, StringComparer.OrdinalIgnoreCase)
+                        )
+                    )
                 )
             )
             {

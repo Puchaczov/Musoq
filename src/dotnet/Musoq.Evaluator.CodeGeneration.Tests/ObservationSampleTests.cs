@@ -45,10 +45,12 @@ public sealed class ObservationSampleTests
             .All.Where(s =>
                 s.Id.StartsWith("EP_Text_Main_", StringComparison.Ordinal)
                 || s.Id.StartsWith("EP_Text_Feature_", StringComparison.Ordinal)
+                || s.Id.StartsWith("EP_Text_Project_", StringComparison.Ordinal)
+                || s.Id.StartsWith("EP_Text_Full_", StringComparison.Ordinal)
             )
             .Select(s => s.Id)
             .ToArray();
-        Assert.HasCount(18, ids);
+        Assert.HasCount(28, ids);
         VerifyCollection(ids, "text", "MUSOQ_TEXT_PREVIEW", "txt");
     }
 

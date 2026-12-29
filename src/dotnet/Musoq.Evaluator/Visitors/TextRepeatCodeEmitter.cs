@@ -11,6 +11,8 @@ internal sealed record TextRepeatEmission(
     bool Discard
 )
 {
+    internal required bool NeedsReader { get; init; }
+
     internal string? DiagnosticName { get; init; }
 
     internal int MaxRepeatIterations { get; init; } = InterpretationExecutionLimits.DefaultMaxRepeatIterations;
@@ -22,7 +24,7 @@ internal static class TextRepeatCodeEmitter
 {
     internal static string Emit(TextRepeatEmission emission, Func<string, string> escape)
     {
-        var (field, localVar, schemaName, _, discard) = emission;
+        var (_, localVar, schemaName, _, discard) = emission;
         var builder = new StringBuilder();
         var listVar = $"_list_{localVar}";
         var interpreterVar = $"_interp_{localVar}";
@@ -33,7 +35,7 @@ internal static class TextRepeatCodeEmitter
                 System.Globalization.CultureInfo.InvariantCulture,
                 $"var {listVar} = new System.Collections.Generic.List<{schemaName}>();"
             );
-        if (field.RepeatElement == null)
+        if (emission.NeedsReader)
             builder.AppendLine(
                 System.Globalization.CultureInfo.InvariantCulture,
                 $"var {interpreterVar} = new {schemaName}();"

@@ -14,7 +14,7 @@ if($Text -and !$PSBoundParameters.ContainsKey('Cases')){
 }
 foreach($case in $Cases){
     if($Text){
-        if($case -cnotmatch '^(Main|Feature)_[A-Za-z]+$'){throw "Invalid text case $case"}
+        if($case -cnotmatch '^(Main|Feature|Project|Full)_[A-Za-z]+$'){throw "Invalid text case $case"}
     }elseif($case -notmatch '^A[0-9]{2}_(Double|Decimal)(All|Positive)$'){throw "Invalid case $case"}
     $folder=(New-Item -ItemType Directory (Join-Path $root $case)).FullName
     $id=if($Text){"EP_Text_$case"}else{"EP_P1_${case}Partitions"}

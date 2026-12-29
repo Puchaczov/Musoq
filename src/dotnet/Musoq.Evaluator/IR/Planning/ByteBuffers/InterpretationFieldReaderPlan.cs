@@ -32,9 +32,60 @@ internal sealed record InterpretationFieldReaderPlan(
         && registry is not null
         && registry.TryGetSchema(source.SchemaName, out var registration)
         && registration?.Node is TextSchemaNode schema
-        && string.IsNullOrEmpty(schema.Extends)
         && schema.Name is not (OwnTextRow or OwnTextFlag)
-        && schema.Fields.All(field => field.Name is not (OwnTextRow or OwnTextFlag));
+        && TextFields(schema, registry).All(field => field.Name is not (OwnTextRow or OwnTextFlag));
+
+    // The generator merges inherited fields in declaration order, replacing
+    // overridden slots. Plan ownership and demand against that same layout.
+    private static IReadOnlyList<TextFieldDefinitionNode> TextFields(TextSchemaNode schema, SchemaRegistry registry) =>
+        string.IsNullOrEmpty(schema.Extends) ? schema.Fields : InterpretationSchemaFields.GetFields(schema, registry);
+
+    internal const string ReadMetadata = "__MusoqReadMetadata";
+    internal bool PartialMetadata { get; init; }
+
+    internal static InterpretationFieldReaderPlan? PlanPartialMetadata(
+        PhysicalInterpretSourceNode source,
+        SchemaRegistry registry,
+        ref int nextId
+    )
+    {
+        if (
+            !registry.TryGetSchema(source.SchemaName, out var registration)
+            || registration?.Node is not TextSchemaNode schema
+            || Reserved(schema.Name)
+        )
+            return null;
+
+        var fields = TextFields(schema, registry);
+        if (
+            !fields.All(field =>
+                !Reserved(field.Name)
+                && field.Modifiers == TextFieldModifier.None
+                && (
+                    CanSlice(field) && field.FieldType != TextFieldType.Repeat
+                    || field.FieldType == TextFieldType.Literal
+                )
+            )
+        )
+            return null;
+
+        string container;
+        do
+        {
+            container = $"__MusoqMetadataReader{nextId++}";
+        } while (registry.ContainsSchema(container));
+        var demands = fields
+            .Where(CanSlice)
+            .ToImmutableDictionary(
+                field => field.Name,
+                _ => InterpretationFieldDemand.Discard,
+                StringComparer.OrdinalIgnoreCase
+            );
+        return new(source.SchemaName, container, demands) { IsText = true, PartialMetadata = true };
+
+        static bool Reserved(string name) =>
+            name is ReadMetadata or "BytesConsumed" or "IsSuccess" or "BitOffset" or "ErrorField";
+    }
 
     internal bool IsText { get; init; }
 
@@ -52,7 +103,8 @@ internal sealed record InterpretationFieldReaderPlan(
         Fields.GetValueOrDefault(field, InterpretationFieldDemand.Value);
 
     internal string Describe() =>
-        $" [{(IsText ? "text" : "byte")} fields: {string.Join(", ", Fields.OrderBy(field => field.Key, StringComparer.Ordinal).Select(field => $"{field.Key}={field.Value}"))}]"
+        (PartialMetadata ? " [partial metadata]" : string.Empty)
+        + $" [{(IsText ? "text" : "byte")} fields: {string.Join(", ", Fields.OrderBy(field => field.Key, StringComparer.Ordinal).Select(field => $"{field.Key}={field.Value}"))}]"
         + (
             CaptureSlices.Count == 0
                 ? string.Empty
@@ -82,20 +134,29 @@ internal sealed record InterpretationFieldReaderPlan(
             is { FieldType: TextFieldType.Until, PrimaryValue.Length: > 0 }
                 or { FieldType: TextFieldType.Rest or TextFieldType.Chars or TextFieldType.Repeat };
 
-    internal static TextSchemaNode? SliceSchema(PhysicalInterpretSourceNode source, SchemaRegistry? registry) =>
-        source.Kind is InterpretSourceKind.Parse or InterpretSourceKind.TryParse
-        && registry is not null
-        && registry.TryGetSchema(source.SchemaName, out var registration)
-        && registration?.Node is TextSchemaNode schema
-        && string.IsNullOrEmpty(schema.Extends)
-        && schema.Fields.All(f =>
-            f.CaptureGroups.Length == 0
-            && f.FieldType != TextFieldType.Switch
-            && f.RepeatElement?.CaptureGroups.Length is null or 0
+    internal static IReadOnlyList<TextFieldDefinitionNode>? SliceFields(
+        PhysicalInterpretSourceNode source,
+        SchemaRegistry? registry
+    )
+    {
+        if (
+            source.Kind is not (InterpretSourceKind.Parse or InterpretSourceKind.TryParse)
+            || registry is null
+            || !registry.TryGetSchema(source.SchemaName, out var registration)
+            || registration?.Node is not TextSchemaNode schema
         )
-        && schema.Fields.Any(CanSlice)
-            ? schema
+            return null;
+
+        var fields = TextFields(schema, registry);
+        return
+            fields.All(f =>
+                f.CaptureGroups.Length == 0
+                && f.FieldType != TextFieldType.Switch
+                && f.RepeatElement?.CaptureGroups.Length is null or 0
+            ) && fields.Any(CanSlice)
+            ? fields
             : null;
+    }
 
     // The projected capture result has the original nominal type. Only specialize a standalone
     // schema with no nested parsers, where every consumer is visible to the flow analysis.
@@ -116,7 +177,7 @@ internal sealed record InterpretationFieldReaderPlan(
             : null;
 
     internal static bool HasCandidates(PhysicalInterpretSourceNode source, SchemaRegistry? registry) =>
-        SliceSchema(source, registry) is not null
+        SliceFields(source, registry) is not null
         || CaptureSchema(source, registry) is not null
         || source.Kind
             is InterpretSourceKind.Interpret
@@ -147,6 +208,15 @@ internal sealed record InterpretationFieldReaderPlan(
         SchemaRegistry? registry
     )
     {
+        if (SliceFields(source, registry) is { } text)
+        {
+            // Generated child properties are independent objects. A projection of
+            // the child cannot observe any skipped strings on the parent.
+            foreach (var child in text)
+                if (child.FieldType == TextFieldType.SchemaReference && !child.IsDiscard)
+                    yield return child.Name;
+            yield break;
+        }
         if (
             registry is not null
             && registry.TryGetSchema(source.SchemaName, out var registration)
@@ -163,11 +233,8 @@ internal sealed record InterpretationFieldReaderPlan(
         bool allowIndependentChildren
     )
     {
-        if (SliceSchema(source, registry) is { } delimited)
-            return delimited
-                .Fields.Where(CanSlice)
-                .Select(field => field.Name)
-                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (SliceFields(source, registry) is { } delimited)
+            return delimited.Where(CanSlice).Select(field => field.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var eligible = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         if (
             source.Kind

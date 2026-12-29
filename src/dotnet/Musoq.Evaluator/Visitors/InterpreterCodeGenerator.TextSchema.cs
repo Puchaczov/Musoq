@@ -39,6 +39,9 @@ public partial class InterpreterCodeGenerator
         OpenInterpreterClass(builder, declaration, properties);
         AppendPreparedPatternMembers(builder, allFields, className, reader);
 
+        var metadata = reader is { PartialMetadata: true };
+        if (metadata)
+            TextPartialMetadataEmitter.AppendMembers(builder, declaration.TypeName);
         if (supportsFresh)
         {
             builder.AppendLine($"private bool {InterpretationFieldReaderPlan.OwnTextFlag};");
@@ -55,9 +58,10 @@ public partial class InterpreterCodeGenerator
         builder.AppendLine("        ParsePosition = offset;");
         builder.AppendLine("        SetCurrentField(null);");
         builder.AppendLine(
-            supportsFresh
+            metadata ? "        __parsedValue = this;"
+            : supportsFresh
                 ? $"        __parsedValue = {InterpretationFieldReaderPlan.OwnTextFlag} ? ({declaration.TypeName})this : new {declaration.TypeName}();"
-                : $"        __parsedValue = new {declaration.TypeName}();"
+            : $"        __parsedValue = new {declaration.TypeName}();"
         );
         builder.AppendLine("        RecordParsedValue(__parsedValue);");
         builder.AppendLine();
@@ -72,6 +76,10 @@ public partial class InterpreterCodeGenerator
                 $"        SetCurrentField(\"{InterpretationStringLiterals.EscapeCSharpString(field.Name)}\");"
             );
 
+            if (metadata)
+                builder.AppendLine(
+                    $"        ErrorField = \"{InterpretationStringLiterals.EscapeCSharpString(field.Name)}\";"
+                );
             var demand = reader?.Demand(field.Name) ?? InterpretationFieldDemand.Value;
             var readCode =
                 reader is { ProjectsCaptures: true } && field.IsCaptureResult

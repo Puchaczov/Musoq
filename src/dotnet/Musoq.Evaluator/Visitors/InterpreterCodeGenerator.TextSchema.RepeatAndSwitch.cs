@@ -12,7 +12,8 @@ public partial class InterpreterCodeGenerator
         TextFieldDefinitionNode field,
         string itemVar,
         string interpreterVar,
-        bool discard
+        bool discard,
+        int skippedWidth
     )
     {
         if (field.RepeatElement is { } element)
@@ -22,6 +23,25 @@ public partial class InterpreterCodeGenerator
                     ? GenerateDirectDelimitedRead(element, itemVar, InterpretationFieldDemand.Discard)
                     : GenerateTextFieldReadCode(element, itemVar, false);
             builder.Append(Indent(read, 1));
+            return;
+        }
+
+        if (skippedWidth > 0)
+        {
+            builder.AppendLine(FixedTextRangeCheck(skippedWidth));
+            builder.AppendLine(
+                System.Globalization.CultureInfo.InvariantCulture,
+                $"    ParsePosition += {skippedWidth};"
+            );
+            builder.AppendLine("else");
+            builder.AppendLine("{");
+            builder.Append(
+                StatusRead(
+                    itemVar,
+                    $"base.ParseNestedStatus(new {EscapeCSharpIdentifier(field.PrimaryValue!)}(), ref {_textInputName}, \"{InterpretationStringLiterals.EscapeCSharpString(GetTextFieldDiagnosticName(field))}\")"
+                )
+            );
+            builder.AppendLine("}");
             return;
         }
 
@@ -41,11 +61,16 @@ public partial class InterpreterCodeGenerator
                 field.PrimaryValue ?? throw new InvalidOperationException("Repeat field must specify a schema name")
             );
         var read = new StringBuilder();
-        AppendRepeatedElementRead(read, field, $"_item_{localVar}", $"_interp_{localVar}", isDiscard);
+        var skippedWidth =
+            isDiscard && field.RepeatElement is null
+                ? FixedTextWidth(RequireTextSchema(field, field.PrimaryValue!))
+                : 0;
+        AppendRepeatedElementRead(read, field, $"_item_{localVar}", $"_interp_{localVar}", isDiscard, skippedWidth);
         var name = InterpretationStringLiterals.EscapeCSharpString(GetTextFieldDiagnosticName(field));
         return TextRepeatCodeEmitter.Emit(
             new TextRepeatEmission(field, localVar, schemaName, read.ToString(), isDiscard)
             {
+                NeedsReader = field.RepeatElement is null && skippedWidth == 0,
                 MaxRepeatIterations = _maxRepeatIterations,
                 DiagnosticName = GetTextFieldDiagnosticName(field),
                 IterationCheck = StatusCheck(

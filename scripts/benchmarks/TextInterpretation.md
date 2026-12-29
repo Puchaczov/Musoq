@@ -19,6 +19,7 @@ checks expectations independently. Keep these checks separate from timing.
 | `EP_Text_Validate_*` | Count successful parses without exporting fields |
 | `EP_Text_Field_*` | Return the selected field and source ID |
 | `EP_Text_Full_*` | Return all declared values and source ID |
+| `EP_Text_Project_*` | Export one inherited, nested or partially parsed field |
 | `EP_Text_Main_*` | Count matches for delimiters, escapes, fixed widths, malformed records, optional fields, regex and Unicode |
 | `EP_Text_Feature_*` | Check balanced delimiters, unmatched switch arms, captures, chaining, inheritance, nested records, partial parsing, repeat, repeated children, switch and tokens |
 
@@ -59,7 +60,7 @@ dotnet build scripts/benchmarks/CoreProbe -c Release
 ./scripts/benchmarks/Inspect-Observations.ps1 -Text -IlSpyDll $ilSpy -Output "$out/code"
 ```
 
-By default the manifest selects the primary and feature cases. Use `-Cases Main_Fixed,Feature_Repeat`
+By default the manifest selects primary, feature, projection and full-output cases. Use `-Cases Main_Fixed,Feature_Repeat`
 to narrow the selection. Compare each `query.json` and its assembly digest, `query.il`, and the tiered
 and optimized native listings. Look for intermediate row constructors, list growth, array copies,
 string creation and repeated parsing. Count allocation sites separately from allocations per row.

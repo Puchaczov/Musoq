@@ -190,8 +190,12 @@ internal static partial class SingleUsePipelinePlanner
         return false;
     }
 
-    private sealed class ForwardedColumns(ProjectedField[] fields, string alias, string? retainedAlias)
-        : IrExpressionRewriter
+    private sealed class ForwardedColumns(
+        ProjectedField[] fields,
+        string alias,
+        string? retainedAlias,
+        bool allowTextMembers = false
+    ) : IrExpressionRewriter
     {
         internal bool Valid { get; private set; } = true;
 
@@ -216,10 +220,24 @@ internal static partial class SingleUsePipelinePlanner
                 node.Alias == alias
                 && fields.Where(field => name.StartsWith(field.OutputName + ".", StringComparison.Ordinal)).ToArray()
                     is [{ Expression: ColumnRef parent } field]
-                && parent.ColumnName == field.OutputName
                 && parent.ReturnType == typeof(object)
             )
-                return node with { Alias = parent.Alias, SourceColumnIndex = null };
+            {
+                if (parent.ColumnName == field.OutputName)
+                    return node with { Alias = parent.Alias, SourceColumnIndex = null };
+                if (
+                    allowTextMembers
+                    && $"{parent.Alias}.{parent.ColumnName}" == field.OutputName
+                    && node.ReturnType == typeof(string)
+                    && name.AsSpan(field.OutputName.Length + 1).IndexOfAny('.', '[') < 0
+                )
+                    return node with
+                    {
+                        Alias = parent.Alias,
+                        ColumnName = parent.ColumnName + name[field.OutputName.Length..],
+                        SourceColumnIndex = null,
+                    };
+            }
             Valid = false;
             return node;
         }

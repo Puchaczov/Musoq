@@ -83,6 +83,32 @@ internal static class TextEventScenarios
             "Chained"
         );
         yield return Create("EP_Text_Feature_Partial", "Locate truncated event tags.", PartialSql);
+        foreach (var projection in ProjectionControls())
+            yield return projection;
+    }
+
+    private static IEnumerable<Scenario> ProjectionControls()
+    {
+        const string prefix = "text Unit { Code: chars[4] }; ";
+        const string fields = "select r.Id as Id, ";
+        const string apply = " as Code from perf.rows() r cross apply TryParse<Alert>(r.Text) p";
+        yield return Create(
+            "EP_Text_Project_Nested",
+            "Export one nested field.",
+            prefix + "text Alert { Meta: Unit, Body: rest }; " + fields + "p.Meta.Code" + apply
+        );
+        yield return Create(
+            "EP_Text_Project_Inheritance",
+            "Export one inherited field.",
+            prefix + "text Alert extends Unit { Body: rest }; " + fields + "p.Code" + apply
+        );
+        yield return Create(
+            "EP_Text_Project_Partial",
+            "Export a partially parsed field and its failure location.",
+            "text Alert { Channel: chars[4], Separator: literal '::', Body: rest }; "
+                + fields
+                + "p.ParsedFields.Channel as Code, p.ErrorField as Fault from perf.rows() r cross apply PartialParse<Alert>(r.Text) p order by r.Id"
+        );
     }
 
     private static IEnumerable<(string Name, string Fields, string Predicate)> Definitions()

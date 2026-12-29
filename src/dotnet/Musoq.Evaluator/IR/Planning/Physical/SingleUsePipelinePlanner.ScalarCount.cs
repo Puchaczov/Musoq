@@ -11,8 +11,9 @@ namespace Musoq.Evaluator.IR.Planning;
 internal static partial class SingleUsePipelinePlanner
 {
     // The projected rows have a single consumer. Only move total scalar checks
-    // and the built-in row counter across the parse barrier. User code, path
-    // navigation and regex fallbacks can throw or observe the order of reads.
+    // and the built-in row counter across the parse barrier. A direct field
+    // of a generated child is a stored value. General path navigation, user
+    // code and regex fallbacks can throw or observe the order of reads.
     private static PhysicalProjectNode? FuseScalarCount(
         PhysicalMultiStatementNode plan,
         int index,
@@ -45,7 +46,7 @@ internal static partial class SingleUsePipelinePlanner
         )
             return null;
 
-        var rewrite = new ForwardedColumns(producer.Fields, rows.Alias, null);
+        var rewrite = new ForwardedColumns(producer.Fields, rows.Alias, null, allowTextMembers: true);
         var predicate = rewrite.Visit(filter.Predicate);
         if (!rewrite.Valid || !IsTotalComparison(predicate))
             return null;
