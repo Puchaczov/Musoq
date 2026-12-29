@@ -25,11 +25,8 @@ internal static partial class SingleUsePipelinePlanner
             producer.Input
                 is not PhysicalNestedLoopApplyNode
                 {
-                    Kind: ApplyKind.Cross,
                     WithOrdinality: false,
-                    Left: PhysicalSchemaScanNode,
-                    Right: PhysicalInterpretSourceNode { ReuseScalarReader: true },
-                    ApplyPredicateMovementPlans.Count: 0
+                    Right: PhysicalInterpretSourceNode parser,
                 } apply
             || consumer.Input
                 is not PhysicalSingleKeyAggregateNode
@@ -51,6 +48,52 @@ internal static partial class SingleUsePipelinePlanner
         if (!rewrite.Valid || !IsTotalComparison(predicate))
             return null;
 
+        if (apply.Left is PhysicalCteRefNode { IntermediateProducerId: not null } input)
+        {
+            // Keep the upstream parse barrier. The last reader consumes only
+            // stored strings and the counter cannot retain its result.
+            if (
+                !parser.UsesFreshTextResult
+                || parser.Kind != InterpretSourceKind.TryParse
+                || parser.Arguments is not [ColumnRef argument]
+                || argument.Alias != input.Alias
+                || argument.ReturnType != typeof(string)
+                || !producer.Fields.All(field =>
+                    field.Expression is ColumnRef column
+                    && column.ReturnType == typeof(string)
+                    && (
+                        column.Alias == input.Alias
+                        || (column.Alias == parser.Alias && !column.ColumnName.Contains('.'))
+                    )
+                )
+                || (apply.Kind != ApplyKind.Cross && !RejectsMissingRow(predicate, parser.Alias))
+            )
+                return null;
+
+            apply = new PhysicalNestedLoopApplyNode(
+                ApplyKind.Cross,
+                input,
+                parser with
+                {
+                    ApplyKind = ApplyKind.Cross,
+                    ReuseScalarReader = true,
+                }
+            )
+            {
+                ApplyPredicateMovementPlans = apply.ApplyPredicateMovementPlans,
+            };
+        }
+        else if (
+            apply.Left is not PhysicalSchemaScanNode
+            || apply.Kind != ApplyKind.Cross
+            || !parser.ReuseScalarReader
+            // A projected source property may be observable. Reader reuse
+            // must not allow fusion to move or skip a source getter.
+            || producer.Fields.Any(field => field.Expression is ColumnRef column && column.Alias != parser.Alias)
+            || apply.ApplyPredicateMovementPlans.Count != 0
+        )
+            return null;
+
         var grouped = new PhysicalSingleKeyAggregateNode(
             aggregate.GroupKey,
             aggregate.GroupKeyName,
@@ -63,6 +106,17 @@ internal static partial class SingleUsePipelinePlanner
         };
         return new PhysicalProjectNode(consumer.Fields, grouped) { IsDistinct = consumer.IsDistinct };
     }
+
+    private static bool RejectsMissingRow(IrExpression expression, string alias) =>
+        expression switch
+        {
+            IsNullCheck { IsNegated: true, Expression: ColumnRef field } => field.Alias == alias,
+            BinaryOp { Kind: BinaryOpKind.And } both => RejectsMissingRow(both.Left, alias)
+                || RejectsMissingRow(both.Right, alias),
+            BinaryOp { Kind: BinaryOpKind.Or } either => RejectsMissingRow(either.Left, alias)
+                && RejectsMissingRow(either.Right, alias),
+            _ => false,
+        };
 
     private static bool IsTotalComparison(IrExpression expression) =>
         expression switch

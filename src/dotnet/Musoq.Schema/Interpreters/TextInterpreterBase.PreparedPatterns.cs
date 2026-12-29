@@ -82,7 +82,15 @@ public abstract partial class TextInterpreterBase<TOut>
         if (prepared.Failure is { } failure)
             return ParseAttempt<int>.Failed(default, failure);
 
-        var matches = prepared.Value!.EnumerateMatches(text[ParsePosition..]);
+        var remaining = text[ParsePosition..];
+        if (pattern.FixedRange is { } range)
+            return
+                remaining.Length >= range.Length
+                && remaining[..range.Length].IndexOfAnyExceptInRange(range.Start, range.End) < 0
+                ? ParseAttempt<int>.Success(range.Length)
+                : ParseAttempt<int>.Failed(default, PatternMismatch(pattern, fieldName));
+
+        var matches = prepared.Value!.EnumerateMatches(remaining);
         if (!matches.MoveNext() || matches.Current.Index != 0)
             return ParseAttempt<int>.Failed(default, PatternMismatch(pattern, fieldName));
         return ParseAttempt<int>.Success(matches.Current.Length);

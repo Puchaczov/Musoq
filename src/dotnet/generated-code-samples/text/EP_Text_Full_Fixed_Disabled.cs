@@ -20,7 +20,7 @@ PhysicalMultiStatement
   PhysicalProject [r.Id as r.Id, p.Tag as p.Tag, p.Body as p.Body]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#perf.rows() as r]
-      PhysicalInterpretSource [#Alert(r.Text) as p] [fresh text result]
+      PhysicalInterpretSource [#Alert(r.Text) as p] [reusable scalar reader]
   PhysicalProject [r.Id as Id, p.Tag as Tag, p.Body as Body]
     PhysicalCteRef [rp as rp]
 */
@@ -46,10 +46,12 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin:cte0]
     PhaseBoundary [Select]
     SourceScan [r: PerformanceRow] -> rRows
+    Let [pRowsReaderBuffer: object = NULL]
     BeginResult [result: ResultRow0 from ResultRow0]
     ChunkedForEach [r in rRows]
       Let [rId: int = r.Id]
       InterpretSource [Alert.TryParse(r.Text) -> pRows]
+      Assign [pRowsReaderBuffer = pRows]
       ScalarForEach [p in pRows]
         EmitRow [result <- ResultRow0(Id: rId, Tag: p.Tag, Body: p.Body)]
     PhaseBoundary [End:cte0]
@@ -124,6 +126,7 @@ namespace Sample_EP_Text_Full_Fixed
                     var __rSchema = provider.GetSchema("#perf");
                     var rRowsSource = SourceInvocation<Musoq.Benchmarks.Scenarios.PerformanceRow>.Open(__rSchema, "rows", new SourceExecutionContext("r:1", sourceExecutionPlans["r:1"], token, __schemaColumns_compiled_r_0, sourceRuntimeSettingsBySourceContextId["r:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["r:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
                     var rRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.PerformanceRow>(rRowsSource.Chunks, __musoqProgressContext, "r:1") : rRowsSource.Chunks;
+                    Musoq.Generated.Interpreters.Alert pRowsReaderBuffer = null;
                     foreach (var rChunk in rRows)
                     {
                         if (rChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Benchmarks.Scenarios.PerformanceRow> rChunkView)
@@ -140,17 +143,18 @@ namespace Sample_EP_Text_Full_Fixed
 
                                     var r = rChunkViewArray[rChunkViewOffset + rIndex];
                                     int rId = r.Id;
-                                    var _interpreter_Alert = new Musoq.Generated.Interpreters.Alert().__MusoqOwnTextRow();
+                                    var _interpreter_Alert = (pRowsReaderBuffer ?? new Musoq.Generated.Interpreters.Alert()).__MusoqOwnTextRow();
                                     Musoq.Generated.Interpreters.Alert? pRows = null;
                                     try
                                     {
-                                        pRows = global::Musoq.Runtime.TolerantInterpretation.TryParse(_interpreter_Alert, r.Text, __musoqProgressContext, "Alert");
+                                        pRows = _interpreter_Alert.__MusoqTryReadRow(r.Text, __musoqProgressContext);
                                     }
                                     catch (global::Musoq.Schema.Interpreters.ParseException)
                                     {
                                         pRows = null;
                                     }
 
+                                    pRowsReaderBuffer = pRows;
                                     if (pRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -174,17 +178,18 @@ namespace Sample_EP_Text_Full_Fixed
 
                                     var r = rChunkViewList[rChunkViewOffset + rIndex];
                                     int rId = r.Id;
-                                    var _interpreter_Alert = new Musoq.Generated.Interpreters.Alert().__MusoqOwnTextRow();
+                                    var _interpreter_Alert = (pRowsReaderBuffer ?? new Musoq.Generated.Interpreters.Alert()).__MusoqOwnTextRow();
                                     Musoq.Generated.Interpreters.Alert? pRows = null;
                                     try
                                     {
-                                        pRows = global::Musoq.Runtime.TolerantInterpretation.TryParse(_interpreter_Alert, r.Text, __musoqProgressContext, "Alert");
+                                        pRows = _interpreter_Alert.__MusoqTryReadRow(r.Text, __musoqProgressContext);
                                     }
                                     catch (global::Musoq.Schema.Interpreters.ParseException)
                                     {
                                         pRows = null;
                                     }
 
+                                    pRowsReaderBuffer = pRows;
                                     if (pRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -206,17 +211,18 @@ namespace Sample_EP_Text_Full_Fixed
 
                             var r = rChunk[rIndex];
                             int rId = r.Id;
-                            var _interpreter_Alert = new Musoq.Generated.Interpreters.Alert().__MusoqOwnTextRow();
+                            var _interpreter_Alert = (pRowsReaderBuffer ?? new Musoq.Generated.Interpreters.Alert()).__MusoqOwnTextRow();
                             Musoq.Generated.Interpreters.Alert? pRows = null;
                             try
                             {
-                                pRows = global::Musoq.Runtime.TolerantInterpretation.TryParse(_interpreter_Alert, r.Text, __musoqProgressContext, "Alert");
+                                pRows = _interpreter_Alert.__MusoqTryReadRow(r.Text, __musoqProgressContext);
                             }
                             catch (global::Musoq.Schema.Interpreters.ParseException)
                             {
                                 pRows = null;
                             }
 
+                            pRowsReaderBuffer = pRows;
                             if (pRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -341,6 +347,24 @@ namespace Musoq.Generated.Interpreters
         {
             __musoqOwnText = true;
             return (Alert)this;
+        }
+
+        internal Alert? __MusoqTryReadRow(string? text, global::Musoq.Runtime.QueryRunContext? context)
+        {
+            if (context is not null)
+                return global::Musoq.Runtime.TolerantInterpretation.TryParse(this, text, context, "Alert");
+            var data = text.AsSpan();
+            var __parsedValue = (Alert)this;
+            ParsePosition = 0;
+            __musoqOwnText = false;
+            if ((uint)(4) > (uint)(data.Length - ParsePosition))
+                return null;
+            __parsedValue.Tag = data.Slice(ParsePosition, 4).ToString();
+            ParsePosition += 4;
+            __parsedValue.Body = data[ParsePosition..].ToString();
+            ParsePosition = data.Length;
+            ParsePosition = 0;
+            return __parsedValue;
         }
 
         public override Alert ParseAt(ReadOnlySpan<char> data, int offset)

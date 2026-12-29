@@ -20,7 +20,7 @@ PhysicalMultiStatement
   PhysicalProject [r.Id as r.Id, p.Meta as p.Meta]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#perf.rows() as r]
-      PhysicalInterpretSource [#Alert(r.Text) as p] [fresh text result] [text fields: Body=Discard]
+      PhysicalInterpretSource [#Alert(r.Text) as p] [reusable scalar reader] [text fields: Body=Discard]
   PhysicalProject [r.Id as Id, p.Meta.Code as Code]
     PhysicalCteRef [rp as rp]
 */
@@ -45,10 +45,12 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin:cte0]
     PhaseBoundary [Select]
     SourceScan [r: PerformanceRow] -> rRows
+    Let [pRowsReaderBuffer: object = NULL]
     BeginResult [result: ResultRow0 from ResultRow0]
     ChunkedForEach [r in rRows]
       Let [rId: int = r.Id]
       InterpretSource [Alert.TryParse(r.Text) -> pRows]
+      Assign [pRowsReaderBuffer = pRows]
       ScalarForEach [p in pRows]
         EmitRow [result <- ResultRow0(Id: rId, Code: p.Meta?.Code)]
     PhaseBoundary [End:cte0]
@@ -122,6 +124,7 @@ namespace Sample_EP_Text_Project_Nested
                     var __rSchema = provider.GetSchema("#perf");
                     var rRowsSource = SourceInvocation<Musoq.Benchmarks.Scenarios.PerformanceRow>.Open(__rSchema, "rows", new SourceExecutionContext("r:1", sourceExecutionPlans["r:1"], token, __schemaColumns_compiled_r_0, sourceRuntimeSettingsBySourceContextId["r:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["r:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
                     var rRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.PerformanceRow>(rRowsSource.Chunks, __musoqProgressContext, "r:1") : rRowsSource.Chunks;
+                    Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert pRowsReaderBuffer = null;
                     foreach (var rChunk in rRows)
                     {
                         if (rChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Benchmarks.Scenarios.PerformanceRow> rChunkView)
@@ -138,7 +141,7 @@ namespace Sample_EP_Text_Project_Nested
 
                                     var r = rChunkViewArray[rChunkViewOffset + rIndex];
                                     int rId = r.Id;
-                                    var _interpreter_Alert = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert().__MusoqOwnTextRow();
+                                    var _interpreter_Alert = (pRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert()).__MusoqOwnTextRow();
                                     Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert? pRows = null;
                                     try
                                     {
@@ -149,6 +152,7 @@ namespace Sample_EP_Text_Project_Nested
                                         pRows = null;
                                     }
 
+                                    pRowsReaderBuffer = pRows;
                                     if (pRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -172,7 +176,7 @@ namespace Sample_EP_Text_Project_Nested
 
                                     var r = rChunkViewList[rChunkViewOffset + rIndex];
                                     int rId = r.Id;
-                                    var _interpreter_Alert = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert().__MusoqOwnTextRow();
+                                    var _interpreter_Alert = (pRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert()).__MusoqOwnTextRow();
                                     Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert? pRows = null;
                                     try
                                     {
@@ -183,6 +187,7 @@ namespace Sample_EP_Text_Project_Nested
                                         pRows = null;
                                     }
 
+                                    pRowsReaderBuffer = pRows;
                                     if (pRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -204,7 +209,7 @@ namespace Sample_EP_Text_Project_Nested
 
                             var r = rChunk[rIndex];
                             int rId = r.Id;
-                            var _interpreter_Alert = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert().__MusoqOwnTextRow();
+                            var _interpreter_Alert = (pRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert()).__MusoqOwnTextRow();
                             Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert? pRows = null;
                             try
                             {
@@ -215,6 +220,7 @@ namespace Sample_EP_Text_Project_Nested
                                 pRows = null;
                             }
 
+                            pRowsReaderBuffer = pRows;
                             if (pRows != null)
                             {
                                 token.ThrowIfCancellationRequested();

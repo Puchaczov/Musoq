@@ -12,6 +12,81 @@ namespace Musoq.Evaluator.Tests;
 public sealed class TextProjectionReaderTests
 {
     [TestMethod]
+    [DataRow("[b-f]{3}", "bcftail", "bcf", "tail")]
+    [DataRow("[0-9]{2}", "08xyz", "08", "xyz")]
+    [DataRow("[a-z]{2,3}", "abc!", "abc", "!")]
+    [DataRow("[^a-z]{2}", "Ω界y", "Ω界", "y")]
+    [DataRow("[a-z]{2}|[0-9]{2}", "59z", "59", "z")]
+    public void ScalarRangeReadsRespectOffsetsAndOtherPatternForms(
+        string pattern,
+        string input,
+        string prefix,
+        string tail
+    )
+    {
+        var sql =
+            $"text LogLine {{ Key: until '||', Code: pattern '{pattern}', Data: rest }}; "
+            + "select f.Text, p.Code, p.Data from #schema.first() f cross apply TryParse<LogLine>(f.Text) p";
+        var provider = LibraryExecutionFixture.CreateProvider<TextEntity, BufferFlowLibrary>([
+            new() { Text = "a||!" },
+            new() { Text = "b||" + input },
+            new() { Text = "c||" },
+            new() { Text = "d||" + input },
+        ]);
+        var options = new CompilationOptions(usePrimitiveTypeValidation: false);
+        using var query = InstanceCreator.CompileForExecution(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        using var rows = query.RunTable();
+        CollectionAssert.AreEquivalent(
+            new[] { $"b||{input}/{prefix}/{tail}", $"d||{input}/{prefix}/{tail}" },
+            rows.Select(row => string.Join("/", Enumerable.Range(0, 3).Select(row.GetValue<string>))).ToArray()
+        );
+    }
+
+    [TestMethod]
+    public void ReusedReaderKeepsSourceFieldsAndClearsOptionalValues()
+    {
+        const string sql = """
+            text Signal { Kind: until ':', Label: optional between '<' '>', Body: rest };
+            select f.Text, p.Kind, p.Label, p.Body
+            from #schema.first() f cross apply TryParse<Signal>(f.Text) p
+            """;
+        var provider = LibraryExecutionFixture.CreateProvider<TextEntity, BufferFlowLibrary>([
+            new() { Text = "a:<x>one" },
+            new() { Text = "b:two" },
+            new() { Text = "bad" },
+            new() { Text = "c:<y>three" },
+        ]);
+        var options = new CompilationOptions(usePrimitiveTypeValidation: false);
+        var inspection = InstanceCreator.CompileForInspection(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        StringAssert.Contains(inspection.PhysicalPlanText, "reusable scalar reader");
+        StringAssert.Contains(inspection.GeneratedCSharpCode, ".__MusoqTryReadRow(");
+        using var query = InstanceCreator.CompileForExecution(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        using var rows = query.RunTable();
+        CollectionAssert.AreEquivalent(
+            new[] { "a:<x>one/a/x/one", "b:two/b//two", "c:<y>three/c/y/three" },
+            rows.Select(row => string.Join("/", Enumerable.Range(0, 4).Select(row.GetValue<string>))).ToArray()
+        );
+    }
+
+    [TestMethod]
     [DataRow("Parse")]
     [DataRow("TryParse")]
     public void FreshTextResultsRemainIndependentAcrossExecutions(string operation)
@@ -111,6 +186,46 @@ public sealed class TextProjectionReaderTests
             new[] { "x-tail", "null-«界truncated", "null-«", "null-other" },
             rows.Select(r => (r.GetValue<string>(0) ?? "null") + "-" + r.GetValue<string>(1)).ToArray()
         );
+    }
+
+    [TestMethod]
+    [DataRow("p.Label = 'A' and d.Item is not null", 2L, true)]
+    [DataRow("d.Item is null", 1L, false)]
+    [DataRow("p.Label = 'A' or d.Item is not null", 4L, false)]
+    public void ChainedReadersOnlyEliminateNullRejectedOuterRows(string predicate, long expected, bool fused)
+    {
+        var sql =
+            "text Packet { Label: chars[1], Data: rest }; text Subpart { Item: chars[2] }; "
+            + "select Count(*) as Hits from #schema.first() f cross apply Parse<Packet>(f.Text) p "
+            + "outer apply TryParse<Subpart>(p.Data) d where "
+            + predicate;
+        var provider = LibraryExecutionFixture.CreateProvider<TextEntity, BufferFlowLibrary>([
+            new() { Text = "A34" },
+            new() { Text = "A1" },
+            new() { Text = "B23" },
+            new() { Text = "A34" },
+        ]);
+        var options = new CompilationOptions(usePrimitiveTypeValidation: false);
+        var inspection = InstanceCreator.CompileForInspection(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        Assert.AreEqual(
+            !fused,
+            inspection.PhysicalPlanText.Contains("PhysicalNestedLoopApply [Outer]", StringComparison.Ordinal)
+        );
+        using var query = InstanceCreator.CompileForExecution(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        using var rows = query.RunTable();
+        Assert.AreEqual(expected, rows.Single().GetValue<long>(0));
     }
 
     [TestMethod]

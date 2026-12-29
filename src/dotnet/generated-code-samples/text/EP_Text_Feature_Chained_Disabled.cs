@@ -29,14 +29,12 @@ PhysicalMultiStatement
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#perf.rows() as r]
       PhysicalInterpretSource [#Envelope(r.Text) as p] [reusable scalar reader]
-  PhysicalProject [rp.p.Code as p.Code, d.Detail as d.Detail]
-    PhysicalNestedLoopApply [Outer]
-      PhysicalCteRef [rp as rp]
-      PhysicalInterpretSource [#DataLine(rp.p.Data) as d] [fresh text result]
   PhysicalProject [AggRef(rpd.Count(*)) as rpd.Count(*)]
     PhysicalSingleKeyAggregate [key: 1 (Int16)] [aggs: Count(*)]
-      PhysicalFilter [((rpd.p.Code = 'HEAT') AND rpd.d.Detail IS NOT NULL)]
-        PhysicalCteRef [rpd as rpd]
+      PhysicalFilter [((rp.p.Code = 'HEAT') AND d.Detail IS NOT NULL)]
+        PhysicalNestedLoopApply [Cross]
+          PhysicalCteRef [rp as rp]
+          PhysicalInterpretSource [#DataLine(rp.p.Data) as d] [reusable scalar reader]
   PhysicalProject [rpd.Count(*) as Hits]
     PhysicalCteRef [rpdScore as rpdScore]
 */
@@ -58,14 +56,8 @@ ExecutionPlan [compiled]
       p.Data: string <- field p_Data
     SourceEntity [d: object]
       Detail: string <- property Detail
+    AggregateGroup [Statement1AggregateGroup; keys: 0; typed aggs: 1]
     Generated [Statement1Row0]
-      p.Code: string <- field p_Code
-      d.Detail: string <- field d_Detail
-    TableRow [rpd]
-      p.Code: string <- field p_Code
-      d.Detail: string <- field d_Detail
-    AggregateGroup [Statement2AggregateGroup; keys: 0; typed aggs: 1]
-    Generated [Statement2Row0]
       rpd.Count(*): long <- field rpd_Count___
     TableRow [rpdScore]
       rpd.Count(*): long <- field rpd_Count___
@@ -85,30 +77,23 @@ ExecutionPlan [compiled]
       ScalarForEach [p in statement0_pRows]
         AppendRow [statement0 <- Statement0Row0(p.Code: p.Code, p.Data: p.Data)]
     StoreTable [statement0 -> _cteRowResults.Slot0: List<Statement0Row0>]
+    Let [statement1_dRowsReaderBuffer: object = NULL]
     CreateTable [statement1: Statement1Row0]
+    CreateAggregateContext [statement1RootGroup, statement1Group, statement1GroupsToFinalize; typed: Statement1AggregateGroup]
     ForEach [rp in _cteRowResults.Slot0]
-      Let [rppCode: string = rp.p.Code]
       InterpretSource [DataLine.TryParse(rp.p.Data) -> statement1_dRows]
-      Let [dHasMatch: bool = FALSE]
+      Assign [statement1_dRowsReaderBuffer = statement1_dRows]
       ScalarForEach [d in statement1_dRows]
-        Assign [dHasMatch = TRUE]
-        AppendRow [statement1 <- Statement1Row0(p.Code: rppCode, d.Detail: d.Detail)]
-      If [NOT dHasMatch]
-        AppendRow [statement1 <- Statement1Row0(p.Code: rppCode, d.Detail: NULL)]
+        If [((rp.p.Code = 'HEAT') AND d.Detail IS NOT NULL)]
+          EnsureAggregateGroup [statement1Group; typed: Statement1AggregateGroup]
+          TypedAggregateSet [Set(statement1Group.__agg0)]
+    EnsureCapacity [statement1 <- statement1GroupsToFinalize.Count]
+    ForEach [statement1FinalGroup in statement1GroupsToFinalize]
+      AppendRow [statement1 <- Statement1Row0(rpd.Count(*): rpd.Count(*))]
     StoreTable [statement1 -> _cteRowResults.Slot1: List<Statement1Row0>]
-    CreateTable [statement2: Statement2Row0]
-    CreateAggregateContext [statement2RootGroup, statement2Group, statement2GroupsToFinalize; typed: Statement2AggregateGroup]
-    ForEach [rpd in _cteRowResults.Slot1]
-      If [((rpd.p.Code = 'HEAT') AND rpd.d.Detail IS NOT NULL)]
-        EnsureAggregateGroup [statement2Group; typed: Statement2AggregateGroup]
-        TypedAggregateSet [Set(statement2Group.__agg0)]
-    EnsureCapacity [statement2 <- statement2GroupsToFinalize.Count]
-    ForEach [statement2FinalGroup in statement2GroupsToFinalize]
-      AppendRow [statement2 <- Statement2Row0(rpd.Count(*): rpd.Count(*))]
-    StoreTable [statement2 -> _cteRowResults.Slot2: List<Statement2Row0>]
     BeginResult [result: ResultRow0 from ResultRow0]
     PhaseBoundary [Select]
-    ForEach [rpdScore in _cteRowResults.Slot2]
+    ForEach [rpdScore in _cteRowResults.Slot1]
       EmitRow [result <- ResultRow0(Hits: rpdScore.rpd.Count(*))]
     CompleteResult [result: ResultRow0 <- ResultRow0]
 */
@@ -141,14 +126,9 @@ namespace Sample_EP_Text_Feature_Chained
         };
         private static readonly Column[] __columns_compiled_statement1_2 = new Column[]
         {
-            new Column("p.Code", typeof(string), 0),
-            new Column("d.Detail", typeof(string), 1)
-        };
-        private static readonly Column[] __columns_compiled_statement2_3 = new Column[]
-        {
             new Column("rpd.Count(*)", typeof(long), 0)
         };
-        private static readonly Column[] __columns_compiled_result_4 = new Column[]
+        private static readonly Column[] __columns_compiled_result_3 = new Column[]
         {
             new Column("Hits", typeof(long), 0)
         };
@@ -160,7 +140,7 @@ namespace Sample_EP_Text_Feature_Chained
         public TypedParameterSnapshot TypedParameters { get; set; } = TypedParameterSnapshot.Empty;
         public IReadOnlyList<ScriptParameterDefinition> ParameterDefinitions { get; } = Array.Empty<ScriptParameterDefinition>();
         public IReadOnlyList<ScriptParameterContract> ParameterContracts { get; } = Array.Empty<ScriptParameterContract>();
-        public ResultColumns ResultColumns { get; } = new ResultColumns(__columns_compiled_result_4);
+        public ResultColumns ResultColumns { get; } = new ResultColumns(__columns_compiled_result_3);
 
         public event QueryPhaseEventHandler PhaseChanged;
         public event DataSourceEventHandler DataSourceProgress;
@@ -190,17 +170,16 @@ namespace Sample_EP_Text_Feature_Chained
                 OnPhaseChanged("compiled", QueryPhase.Where);
                 _cteRowResults.Slot0 = BuildCte0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, _cteRowResults);
                 _cteRowResults.Slot1 = BuildCte1(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, _cteRowResults);
-                _cteRowResults.Slot2 = BuildCte2(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, _cteRowResults);
                 OnPhaseChanged("compiled", QueryPhase.Select);
-                var __storedTable2Rows = _cteRowResults.Slot2;
-                for (int __storedTable2Index = 0; __storedTable2Index < __storedTable2Rows.Count; ++__storedTable2Index)
+                var __storedTable1Rows = _cteRowResults.Slot1;
+                for (int __storedTable1Index = 0; __storedTable1Index < __storedTable1Rows.Count; ++__storedTable1Index)
                 {
-                    if ((__storedTable2Index & 1023) == 0)
+                    if ((__storedTable1Index & 1023) == 0)
                     {
                         token.ThrowIfCancellationRequested();
                     }
 
-                    Statement2Row0 rpdScore = __storedTable2Rows[__storedTable2Index];
+                    Statement1Row0 rpdScore = __storedTable1Rows[__storedTable1Index];
                     yield return new ResultRow0(rpdScore.rpd_Count___);
                 }
             }
@@ -311,7 +290,11 @@ namespace Sample_EP_Text_Feature_Chained
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
         private static List<Statement1Row0> BuildCte1(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Runtime.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged, CteRowResults _cteRowResults)
         {
+            Musoq.Generated.Interpreters.DataLine statement1_dRowsReaderBuffer = null;
             var statement1 = new List<Statement1Row0>();
+            var statement1GroupsToFinalize = new List<Statement1AggregateGroup>();
+            Statement1AggregateGroup statement1Group = new Statement1AggregateGroup();
+            statement1GroupsToFinalize.Add(statement1Group);
             var __storedTable0Rows = _cteRowResults.Slot0;
             for (int __storedTable0Index = 0; __storedTable0Index < __storedTable0Rows.Count; ++__storedTable0Index)
             {
@@ -321,77 +304,48 @@ namespace Sample_EP_Text_Feature_Chained
                 }
 
                 Statement0Row0 rp = __storedTable0Rows[__storedTable0Index];
-                string rppCode = rp.p_Code;
-                var _interpreter_DataLine = new Musoq.Generated.Interpreters.DataLine().__MusoqOwnTextRow();
+                var _interpreter_DataLine = (statement1_dRowsReaderBuffer ?? new Musoq.Generated.Interpreters.DataLine()).__MusoqOwnTextRow();
                 Musoq.Generated.Interpreters.DataLine? statement1_dRows = null;
                 try
                 {
-                    statement1_dRows = global::Musoq.Runtime.TolerantInterpretation.TryParse(_interpreter_DataLine, rp.p_Data, __musoqProgressContext, "DataLine");
+                    statement1_dRows = _interpreter_DataLine.__MusoqTryReadRow(rp.p_Data, __musoqProgressContext);
                 }
                 catch (global::Musoq.Schema.Interpreters.ParseException)
                 {
                     statement1_dRows = null;
                 }
 
-                bool dHasMatch = false;
+                statement1_dRowsReaderBuffer = statement1_dRows;
                 if (statement1_dRows != null)
                 {
                     token.ThrowIfCancellationRequested();
                     var d = statement1_dRows;
-                    dHasMatch = true;
-                    statement1.Add(new Statement1Row0(rppCode, d.Detail));
-                }
+                    if (((((bool?)((Operators.SqlCompare<string, string>(rp.p_Code, "HEAT", (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight))))) switch
+                    {
+                        false => (bool?)false,
+                        true => (bool?)(d.Detail != null),
+                        _ => (bool?)(d.Detail != null) & (bool?)null
+                    })) == true)
+                    {
+                        if (statement1Group == null)
+                        {
+                            statement1Group = new Statement1AggregateGroup();
+                            statement1GroupsToFinalize.Add(statement1Group);
+                        }
 
-                if ((!dHasMatch))
-                {
-                    statement1.Add(new Statement1Row0(rppCode, null));
+                        statement1Group.__agg0.Count = checked(statement1Group.__agg0.Count + 1L);
+                    }
                 }
+            }
+
+            statement1.EnsureCapacity(statement1GroupsToFinalize.Count);
+            foreach (var statement1FinalGroup in statement1GroupsToFinalize)
+            {
+                token.ThrowIfCancellationRequested();
+                statement1.Add(new Statement1Row0(statement1FinalGroup.__agg0.Count));
             }
 
             return statement1;
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private static List<Statement2Row0> BuildCte2(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Runtime.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged, CteRowResults _cteRowResults)
-        {
-            var statement2 = new List<Statement2Row0>();
-            var statement2GroupsToFinalize = new List<Statement2AggregateGroup>();
-            Statement2AggregateGroup statement2Group = new Statement2AggregateGroup();
-            statement2GroupsToFinalize.Add(statement2Group);
-            var __storedTable1Rows = _cteRowResults.Slot1;
-            for (int __storedTable1Index = 0; __storedTable1Index < __storedTable1Rows.Count; ++__storedTable1Index)
-            {
-                if ((__storedTable1Index & 1023) == 0)
-                {
-                    token.ThrowIfCancellationRequested();
-                }
-
-                Statement1Row0 rpd = __storedTable1Rows[__storedTable1Index];
-                if (((((bool?)((Operators.SqlCompare<string, string>(rpd.p_Code, "HEAT", (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight))))) switch
-                {
-                    false => (bool?)false,
-                    true => (bool?)(rpd.d_Detail != null),
-                    _ => (bool?)(rpd.d_Detail != null) & (bool?)null
-                })) == true)
-                {
-                    if (statement2Group == null)
-                    {
-                        statement2Group = new Statement2AggregateGroup();
-                        statement2GroupsToFinalize.Add(statement2Group);
-                    }
-
-                    statement2Group.__agg0.Count = checked(statement2Group.__agg0.Count + 1L);
-                }
-            }
-
-            statement2.EnsureCapacity(statement2GroupsToFinalize.Count);
-            foreach (var statement2FinalGroup in statement2GroupsToFinalize)
-            {
-                token.ThrowIfCancellationRequested();
-                statement2.Add(new Statement2Row0(statement2FinalGroup.__agg0.Count));
-            }
-
-            return statement2;
         }
 
         private sealed class Statement0Row0
@@ -406,37 +360,25 @@ namespace Sample_EP_Text_Feature_Chained
             }
         }
 
-        private sealed class Statement1Row0
-        {
-            public string p_Code { get; }
-            public string d_Detail { get; }
-
-            public Statement1Row0(string __value0, string __value1)
-            {
-                p_Code = __value0;
-                d_Detail = __value1;
-            }
-        }
-
-        private sealed class Statement2AggregateGroup
+        private sealed class Statement1AggregateGroup
         {
             public Musoq.Plugins.CountAllAggregateKernel.State __agg0;
-            public Statement2AggregateGroup()
+            public Statement1AggregateGroup()
             {
                 Musoq.Plugins.CountAllAggregateKernel.Reset(ref this.__agg0);
             }
 
-            public void MergeFrom(Statement2AggregateGroup source)
+            public void MergeFrom(Statement1AggregateGroup source)
             {
                 Musoq.Plugins.CountAllAggregateKernel.Merge(ref this.__agg0, in source.__agg0);
             }
         }
 
-        private sealed class Statement2Row0
+        private sealed class Statement1Row0
         {
             public long rpd_Count___ { get; }
 
-            public Statement2Row0(long __value0)
+            public Statement1Row0(long __value0)
             {
                 rpd_Count___ = __value0;
             }
@@ -468,7 +410,6 @@ namespace Sample_EP_Text_Feature_Chained
         {
             public List<Statement0Row0> Slot0;
             public List<Statement1Row0> Slot1;
-            public List<Statement2Row0> Slot2;
         }
     }
 }
@@ -625,6 +566,20 @@ namespace Musoq.Generated.Interpreters
         {
             __musoqOwnText = true;
             return (DataLine)this;
+        }
+
+        internal DataLine? __MusoqTryReadRow(string? text, global::Musoq.Runtime.QueryRunContext? context)
+        {
+            if (context is not null)
+                return global::Musoq.Runtime.TolerantInterpretation.TryParse(this, text, context, "DataLine");
+            var data = text.AsSpan();
+            var __parsedValue = (DataLine)this;
+            ParsePosition = 0;
+            __musoqOwnText = false;
+            __parsedValue.Detail = data[ParsePosition..].ToString();
+            ParsePosition = data.Length;
+            ParsePosition = 0;
+            return __parsedValue;
         }
 
         public override DataLine ParseAt(ReadOnlySpan<char> data, int offset)

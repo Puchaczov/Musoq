@@ -31,6 +31,8 @@ internal sealed partial class PhysicalLoweringImplementation
                 OwnRowMethod = interpret.UsesFreshTextResult ? InterpretationFieldReaderPlan.OwnTextRow : null,
                 FreshReadMethod =
                     interpret.FieldReader is { PartialMetadata: true } ? InterpretationFieldReaderPlan.ReadMetadata
+                    : InterpretationFieldReaderPlan.CanReadScalarRow(interpret, _schemaRegistry)
+                        ? InterpretationFieldReaderPlan.ReadScalarRow
                     : interpret.UsesFreshBinaryResult ? BinaryProjectionReader.MethodName
                     : null,
             },

@@ -26,6 +26,12 @@ internal static class PlannedInterpretationReaders
         if (readers.Length == 0 && freshTypes.Count == 0 && !CanDeferGeneration(registry))
             return null;
         var generator = new InterpreterCodeGenerator(registry, limits);
-        return generator.GenerateAll(InterpretationCSharpNames.Namespace, readers, freshTypes);
+        var scalarRows =
+            freshTypes.Count == 0
+                ? null
+                : InterpretationFieldReaderPlan
+                    .ScalarRowSchemas(physical, registry)
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return generator.GenerateAll(InterpretationCSharpNames.Namespace, readers, freshTypes, scalarRows);
     }
 }

@@ -96,15 +96,20 @@ internal static class PhysicalScalarPlanner
                     } apply
                 && project.Fields.All(field =>
                     field.Expression is ColumnRef column
-                    && column.Alias == parser.Alias
                     && !column.ColumnName.Contains('.')
                     && (
-                        column.ReturnType == typeof(string)
+                        column.Alias == scan.Alias
                         || (
-                            column.ReturnType == typeof(object)
-                            && InterpretationFieldReaderPlan
-                                .IndependentChildren(parser, registry)
-                                .Contains(column.ColumnName, StringComparer.OrdinalIgnoreCase)
+                            column.Alias == parser.Alias
+                            && (
+                                column.ReturnType == typeof(string)
+                                || (
+                                    column.ReturnType == typeof(object)
+                                    && InterpretationFieldReaderPlan
+                                        .IndependentChildren(parser, registry)
+                                        .Contains(column.ColumnName, StringComparer.OrdinalIgnoreCase)
+                                )
+                            )
                         )
                     )
                 )

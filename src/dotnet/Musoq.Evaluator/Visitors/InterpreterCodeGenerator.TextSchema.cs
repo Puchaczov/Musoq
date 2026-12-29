@@ -13,7 +13,8 @@ public partial class InterpreterCodeGenerator
     private string GenerateTextInterpreterClass(
         TextSchemaNode schema,
         InterpretationFieldReaderPlan? reader = null,
-        bool supportsFresh = false
+        bool supportsFresh = false,
+        bool scalarRow = false
     )
     {
         var plan = BuildTextPlan(schema);
@@ -49,6 +50,8 @@ public partial class InterpreterCodeGenerator
                 $"internal {declaration.TypeName} {InterpretationFieldReaderPlan.OwnTextRow}() {{ {InterpretationFieldReaderPlan.OwnTextFlag} = true; return ({declaration.TypeName})this; }}"
             );
         }
+        if (scalarRow)
+            AppendScalarRowReader(builder, declaration.TypeName, schema.Name, allFields);
         BeginStatusMethod(declaration.TypeName);
         _statusNames.UnionWith(allFields.Select(static field => field.LocalVariableName));
         _textInputName = "__musoqTextInput";

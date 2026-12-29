@@ -127,6 +127,44 @@ internal sealed record InterpretationFieldReaderPlan(
 
     internal bool CanReuseRepeatedText { get; init; }
 
+    internal const string ReadScalarRow = "__MusoqTryReadRow";
+
+    internal static bool CanReadScalarRow(PhysicalInterpretSourceNode source, SchemaRegistry? registry) =>
+        source
+            is {
+                ReuseScalarReader: true,
+                FieldReader: null,
+                UsesFreshTextResult: true,
+                Kind: InterpretSourceKind.TryParse
+            }
+        && registry is not null
+        && registry.TryGetSchema(source.SchemaName, out var registration)
+        && registration?.Node is TextSchemaNode schema
+        && SupportsScalarRow(schema);
+
+    internal static IEnumerable<string> ScalarRowSchemas(PhysicalNode node, SchemaRegistry registry)
+    {
+        if (node is PhysicalInterpretSourceNode source && CanReadScalarRow(source, registry))
+            yield return source.SchemaName;
+        foreach (var child in node.Children)
+        foreach (var schema in ScalarRowSchemas(child, registry))
+            yield return schema;
+    }
+
+    private static bool SupportsScalarRow(TextSchemaNode schema) =>
+        string.IsNullOrEmpty(schema.Extends)
+        && schema.Name != ReadScalarRow
+        && schema.Fields.All(field =>
+            !field.IsDiscard
+            && field.Name != ReadScalarRow
+            && (
+                (CanSlice(field) && field.FieldType != TextFieldType.Repeat)
+                || field.FieldType == TextFieldType.Between
+                || field
+                    is { FieldType: TextFieldType.Pattern, CaptureGroups.Length: 0, Modifiers: TextFieldModifier.None }
+            )
+        );
+
     private static bool CanSlice(TextFieldDefinitionNode field) =>
         !field.IsDiscard
         && field.Modifiers == TextFieldModifier.None

@@ -56,7 +56,8 @@ public partial class InterpreterCodeGenerator
     internal string GenerateAll(
         string namespaceName,
         IReadOnlyList<InterpretationFieldReaderPlan> readers,
-        IReadOnlySet<string>? freshTypes = null
+        IReadOnlySet<string>? freshTypes = null,
+        IReadOnlySet<string>? scalarRows = null
     )
     {
         var intrinsicName = "__MusoqSchemaIntrinsics";
@@ -120,7 +121,8 @@ public partial class InterpreterCodeGenerator
                 var classCode = GenerateTextInterpreterClass(
                     textSchema,
                     projection,
-                    freshTypes?.Contains(InterpretationCSharpNames.Qualified(registration.Name)) == true
+                    freshTypes?.Contains(InterpretationCSharpNames.Qualified(registration.Name)) == true,
+                    scalarRows?.Contains(registration.Name) == true
                 );
                 _generatedCode[registration.Name] = classCode;
                 builder.AppendLine(Indent(classCode, 1));

@@ -135,6 +135,23 @@ public sealed partial class ExecutionCSharpRenderer
         ExecutionRenderContext context
     )
     {
+        if (interpret.Kind == InterpretSourceKind.TryParse && interpret.FreshReadMethod is { } method)
+            return SyntaxFactory
+                .InvocationExpression(
+                    SyntaxFactory.MemberAccessExpression(
+                        SyntaxKind.SimpleMemberAccessExpression,
+                        SyntaxFactory.IdentifierName(interpreterVariableName),
+                        SyntaxFactory.IdentifierName(method)
+                    )
+                )
+                .WithArgumentList(
+                    CreateArgumentList(
+                        interpret
+                            .Arguments.Select(argument => RenderExpression(argument, context))
+                            .Append(SyntaxFactory.IdentifierName("__musoqProgressContext"))
+                    )
+                );
+
         var statusMethod = interpret.Kind switch
         {
             InterpretSourceKind.TryInterpret => nameof(InterpretationStatus.TryInterpret),

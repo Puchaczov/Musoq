@@ -38,6 +38,8 @@ public sealed class PreparedTextPattern
         );
         if (isLookahead && Regex.Escape(normalized) == normalized)
             LiteralLookahead = normalized;
+        if (!isLookahead && _captureNames.Length == 0)
+            FixedRange = ParseFixedRange(normalized);
         _validationPattern = isLookahead ? null : normalized;
         _anchored = isLookahead && normalized.StartsWith('^') ? normalized : "^" + normalized;
     }
@@ -45,6 +47,36 @@ public sealed class PreparedTextPattern
     /// <summary>Prepares a non-consuming switch lookahead.</summary>
     public static PreparedTextPattern CreateLookahead(string pattern) =>
         new(pattern, TextPatternModifiers.None, null, isLookahead: true);
+
+    internal (char Start, char End, int Length)? FixedRange { get; }
+
+    // Only a single positive character range with an exact repetition count.
+    // The usual first-use regex validation still runs before matching.
+    private static (char, char, int)? ParseFixedRange(string pattern)
+    {
+        if (
+            pattern is not ['[', var start, '-', var end, ']', '{', .., '}']
+            || !char.IsAsciiLetterOrDigit(start)
+            || !char.IsAsciiLetterOrDigit(end)
+            || start > end
+        )
+            return null;
+
+        var count = pattern.AsSpan(6, pattern.Length - 7);
+        if (
+            count.IsEmpty
+            || count.IndexOfAnyExceptInRange('0', '9') >= 0
+            || !int.TryParse(
+                count,
+                System.Globalization.NumberStyles.None,
+                System.Globalization.CultureInfo.InvariantCulture,
+                out var length
+            )
+        )
+            return null;
+
+        return (start, end, length);
+    }
 
     internal string? LiteralLookahead { get; }
     internal string Pattern { get; }
