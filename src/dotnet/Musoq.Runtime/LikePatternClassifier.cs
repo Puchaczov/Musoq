@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Musoq.Runtime;
 
 internal enum LikePatternMatchKind
@@ -76,6 +78,30 @@ internal readonly record struct LikePatternClassificationResult
 
 internal static class LikePatternClassifier
 {
+    // These UTF-16 categories have no simple case pairs. Exclude surrogates,
+    // combining marks, symbols and cased letters, even in a mixed literal.
+    // The prepared matcher and predicate movement must use the same test.
+    internal static bool IsUncasedUnicode(string pattern, LikePatternClassification? match)
+    {
+        if (match is not { Domain: LikePatternCharacterDomain.Unicode } value)
+            return false;
+        foreach (var character in pattern.AsSpan(value.LiteralStart, value.LiteralLength))
+        {
+            if (
+                char.GetUnicodeCategory(character)
+                is not (
+                    UnicodeCategory.OtherLetter
+                    or UnicodeCategory.DecimalDigitNumber
+                    or UnicodeCategory.SpaceSeparator
+                    or UnicodeCategory.DashPunctuation
+                    or UnicodeCategory.OtherPunctuation
+                )
+            )
+                return false;
+        }
+        return true;
+    }
+
     public static LikePatternClassificationResult Classify(string pattern)
     {
         ArgumentNullException.ThrowIfNull(pattern);

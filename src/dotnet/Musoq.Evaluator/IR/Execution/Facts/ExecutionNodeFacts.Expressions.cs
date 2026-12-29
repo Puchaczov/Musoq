@@ -14,6 +14,7 @@ internal static partial class ExecutionNodeFacts
         node switch
         {
             ExecutionSourceScan scan => scan.Binding.Arguments,
+            ExecutionInterpretSource { Receiver: { } receiver } parse => [.. parse.Arguments, receiver],
             ExecutionInterpretSource interpret => interpret.Arguments,
             ExecutionGetOrAddValueTupleAggregateGroup getOrAdd => getOrAdd.Keys,
             ExecutionReturnDesc description => description.Arguments,

@@ -105,12 +105,12 @@ internal sealed partial class PhysicalLoweringImplementation
             .ToArray();
         var residualFilter = ApplyPredicateGuardLoweringService.RemoveLoweredPredicates(pipeline.Filter, loweredPlans);
         var loopBody = CreateLoopBody(residualFilter, CreateOutputAppend(appendRow, scope), chain.SourceLookup);
-        var hoistedSetup = CreateCrossApplyChainHoistedSetup(chain.Sources);
+        var hoistedSetup = ApplyChainLoop.HoistSetup(chain.Sources);
         var nodes = new List<ExecutionNode>(hoistedSetup.Count + 2);
 
         nodes.AddRange(hoistedSetup);
         AddOutputTableCreation(nodes, resultTable, resultShape, scope);
-        nodes.Add(CreateCrossApplyChainLoop(chain.Sources, 0, loopBody));
+        nodes.Add(ApplyChainLoop.Create(chain.Sources, 0, loopBody));
 
         return CompleteOutputTableBuild(
             scope,
@@ -122,38 +122,5 @@ internal sealed partial class PhysicalLoweringImplementation
             pipeline.Project.IsDistinct,
             postOperationProjection.FinalProjection
         );
-    }
-
-    private static List<ExecutionNode> CreateCrossApplyChainHoistedSetup(IReadOnlyList<JoinSource> sources)
-    {
-        var nodes = new List<ExecutionNode>();
-        for (var index = 0; index < sources.Count; index++)
-        {
-            var source = sources[index];
-            if (index > 0 && !source.CanReuseSetupAcrossApplyRows)
-                continue;
-
-            nodes.AddRange(source.Setup);
-        }
-
-        return nodes;
-    }
-
-    private static ExecutionNode CreateCrossApplyChainLoop(
-        IReadOnlyList<JoinSource> sources,
-        int sourceIndex,
-        ExecutionBlock innermostBody
-    )
-    {
-        var source = sources[sourceIndex];
-        if (sourceIndex == sources.Count - 1)
-            return CreateApplySourceLoop(source, innermostBody);
-
-        var nextSource = sources[sourceIndex + 1];
-        var nextLoop = CreateCrossApplyChainLoop(sources, sourceIndex + 1, innermostBody);
-        IReadOnlyList<ExecutionNode> nextSetup = nextSource.CanReuseSetupAcrossApplyRows ? [] : nextSource.Setup;
-        var body = new ExecutionBlock([.. nextSource.ApplyGuardNodes, .. nextSetup, nextLoop]);
-
-        return CreateApplySourceLoop(source, body);
     }
 }

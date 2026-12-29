@@ -26,6 +26,20 @@ public sealed class LikeUnicodePatternSemanticsTests
             ("i", "İ"),
             ("ı", "I"),
             ("Σ", "ς"),
+            ("xk", "%K"),
+            ("서울-４", "%울-４"),
+            ("서울-４", "%울-4"),
+            ("서울-４", "서%"),
+            ("i京", "I京"),
+            ("Σ年", "σ年"),
+            ("بیت", "%ی%"),
+            ("xs", "%ſ"),
+            ("aİ", "%iİ"),
+            ("mi", "%İ"),
+            ("_i", "%ı"),
+            ("zzz", "%水辺"),
+            ("ź", "zź%"),
+            ("i", "%İ%"),
             ("Kelvin", "k%"),
             ("é", "e\u0301"),
             ("\uD83D\uDE00-smile", "\uD83D\uDE00%"),
@@ -46,6 +60,34 @@ public sealed class LikeUnicodePatternSemanticsTests
                 }
             }
         );
+    }
+
+    [TestMethod]
+    public void UncasedLikeDomainHasNoIncomingOrOutgoingSimpleCasePairs()
+    {
+        for (var code = 0; code <= char.MaxValue; code++)
+        {
+            var c = (char)code;
+            Check(c, char.ToLowerInvariant(c));
+            Check(c, char.ToUpperInvariant(c));
+        }
+
+        static void Check(char c, char mapped)
+        {
+            if (c == mapped)
+                return;
+            foreach (var character in new[] { c, mapped })
+            {
+                var literal = "東" + character;
+                Assert.IsFalse(
+                    LikePatternClassifier.IsUncasedUnicode(
+                        literal,
+                        LikePatternClassifier.Classify(literal).Classification
+                    ),
+                    literal
+                );
+            }
+        }
     }
 
     [TestMethod]

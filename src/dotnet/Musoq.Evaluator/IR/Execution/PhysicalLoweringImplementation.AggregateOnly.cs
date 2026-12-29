@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Globalization;
+using Musoq.Evaluator.IR.Physical.Nodes;
 
 namespace Musoq.Evaluator.IR.Execution;
 
@@ -16,29 +17,24 @@ internal sealed partial class PhysicalLoweringImplementation
         LoweringScope scope
     )
     {
-        var aggregateSource = BuildAggregateSource(
-            pipeline.Source.Source,
+        var input = BuildAggregateOnlySource(
+            pipeline,
+            resultTableName,
             cteIndexes,
             cteShapesByName,
             schemaFromIndex,
-            CreateSourceRowsScope(resultTableName),
-            "aggregate-only",
             scope
         );
-        if (!aggregateSource.IsBuilt)
-            return TableBuildResult.Unsupported(aggregateSource.UnsupportedReason);
-
-        var sourceShape = aggregateSource.Source.Shape;
-        var source = aggregateSource.Source.Variable;
-        var sourceSetup = aggregateSource.Source.Setup;
-        var sourceRows = aggregateSource.Source.Rows;
+        if (!input.IsBuilt)
+            return TableBuildResult.Unsupported(input.UnsupportedReason);
+        var source = input.Source;
         var publicFields = SelectAggregateOutputFields(pipeline.Project.Fields, pipeline.Bindings);
         if (publicFields == null)
             return TableBuildResult.Unsupported(
                 $"Execution IR aggregate-only lowering cannot match {pipeline.Project.Fields.Length.ToString(CultureInfo.InvariantCulture)} projected fields to {pipeline.Bindings.Length.ToString(CultureInfo.InvariantCulture)} aggregate bindings."
             );
 
-        var sourceLookup = RowShapeLookup.CreateSourceShapeLookup(sourceShape);
+        var sourceLookup = source.Lookup;
         var projectionAttempt = CreateAggregatePostOperationProjection(
             resultTableName,
             resultShapeName,
@@ -80,14 +76,14 @@ internal sealed partial class PhysicalLoweringImplementation
         var aggregate = aggregateResources.Value;
         var accumulationBlock = CreateAggregateAccumulationBlock(
             pipeline.Source.Filter,
-            sourceShape,
+            sourceLookup,
             new ExecutionBlock([
                 new ExecutionEnsureAggregateGroup(rootGroup, currentGroup, groups, aggregate.Group.Plan),
                 .. aggregate.SetNodes.Nodes,
                 .. aggregate.ValueCapture.Nodes,
             ])
         );
-        var loop = CreateSourceLoop(sourceShape, sourceRows, source, accumulationBlock);
+        var loop = source.CreateLoop(accumulationBlock);
         var appendRow = CreateAggregateAppendRow(resultTable, resultShape, outputFields, aggregate.FinalizationContext);
 
         if (!appendRow.IsBuilt)
@@ -103,20 +99,89 @@ internal sealed partial class PhysicalLoweringImplementation
 
         return CompleteAggregateTableBuild(
             new AggregateTableCompletion(
-                aggregateSource.Source.Shapes,
-                sourceSetup,
+                source.Shapes,
+                source.Setup,
                 aggregate,
                 resultTable,
                 resultShape,
                 new ExecutionCreateAggregateContext(rootGroup, currentGroup, groups, aggregate.Group.Plan),
-                PartitionedAggregateLowering.Bind(ExecutionStrategies, pipeline.Aggregate, loop, aggregate.Group.Shape)
-                    ?? loop,
+                source.ParallelSource is null
+                    ? loop
+                    : PartitionedAggregateLowering.Bind(
+                        ExecutionStrategies,
+                        pipeline.Aggregate,
+                        loop,
+                        aggregate.Group.Shape
+                    ) ?? loop,
                 groups,
                 finalGroup,
                 finalBlock.Value,
                 projection.PostOperations,
                 pipeline.Project.IsDistinct,
                 projection.FinalProjection
+            )
+        );
+    }
+
+    private SingleKeyAggregateExecutionSourceBuildResult BuildAggregateOnlySource(
+        AggregateOnlyPipeline pipeline,
+        string resultTableName,
+        IReadOnlyDictionary<string, int> cteIndexes,
+        IReadOnlyDictionary<string, GeneratedRowShape>? cteShapesByName,
+        int schemaFromIndex,
+        LoweringScope scope
+    )
+    {
+        if (
+            pipeline.Source.Source is PhysicalNestedLoopApplyNode
+            {
+                Right: PhysicalInterpretSourceNode { ReuseScalarReader: true }
+            } apply
+        )
+        {
+            var chain = BuildCrossApplyChain(
+                apply,
+                cteIndexes,
+                cteShapesByName,
+                schemaFromIndex,
+                new Dictionary<string, RowShape>(StringComparer.OrdinalIgnoreCase),
+                CreateSourceRowsScope(resultTableName),
+                scope
+            );
+            if (chain.IsBuilt)
+            {
+                var inputs = chain.Chain;
+                // The reader belongs to this loop. It must not be shared by partitions.
+                return SingleKeyAggregateExecutionSourceBuildResult.Success(
+                    new(
+                        inputs.SourceLookup,
+                        inputs.Shapes,
+                        inputs.Sources[0].Setup,
+                        body => ApplyChainLoop.Aggregate(inputs.Sources, body)
+                    )
+                );
+            }
+        }
+        var result = BuildAggregateSource(
+            pipeline.Source.Source,
+            cteIndexes,
+            cteShapesByName,
+            schemaFromIndex,
+            CreateSourceRowsScope(resultTableName),
+            "aggregate-only",
+            scope
+        );
+        if (!result.IsBuilt)
+            return SingleKeyAggregateExecutionSourceBuildResult.Unsupported(result.UnsupportedReason);
+        var source = result.Source;
+        return SingleKeyAggregateExecutionSourceBuildResult.Success(
+            new(
+                RowShapeLookup.CreateSourceShapeLookup(source.Shape),
+                source.Shapes,
+                source.Setup,
+                body => CreateSourceLoop(source.Shape, source.Rows, source.Variable, body),
+                source.Variable,
+                source.Rows
             )
         );
     }

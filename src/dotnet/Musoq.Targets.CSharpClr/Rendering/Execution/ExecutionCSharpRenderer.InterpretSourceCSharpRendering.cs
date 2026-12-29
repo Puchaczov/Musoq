@@ -19,7 +19,8 @@ public sealed partial class ExecutionCSharpRenderer
         var declaration = CreateInterpreterDeclaration(
             interpreterVariableName,
             interpret.InterpreterTypeName,
-            interpret.OwnRowMethod
+            interpret.OwnRowMethod,
+            interpret.Receiver?.Variable.Name
         );
         if (interpret.Kind is InterpretSourceKind.TryInterpret or InterpretSourceKind.TryParse)
             return RenderTolerantInterpretSource(interpret, declaration, invocation);
@@ -182,12 +183,21 @@ public sealed partial class ExecutionCSharpRenderer
     private static LocalDeclarationStatementSyntax CreateInterpreterDeclaration(
         string variableName,
         string typeName,
-        string? ownRowMethod
+        string? ownRowMethod,
+        string? buffer
     )
     {
         ExpressionSyntax receiver = SyntaxFactory
             .ObjectCreationExpression(SyntaxFactory.ParseTypeName(typeName))
             .WithArgumentList(SyntaxFactory.ArgumentList());
+        if (buffer is not null)
+            receiver = SyntaxFactory.ParenthesizedExpression(
+                SyntaxFactory.BinaryExpression(
+                    SyntaxKind.CoalesceExpression,
+                    SyntaxFactory.IdentifierName(buffer),
+                    receiver
+                )
+            );
         if (ownRowMethod is not null)
             receiver = SyntaxFactory.InvocationExpression(
                 SyntaxFactory.MemberAccessExpression(

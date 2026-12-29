@@ -28,7 +28,7 @@ PhysicalMultiStatement
   PhysicalProject [p.Code as p.Code, p.Data as p.Data]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#perf.rows() as r]
-      PhysicalInterpretSource [#Envelope(r.Text) as p] [fresh text result]
+      PhysicalInterpretSource [#Envelope(r.Text) as p] [reusable scalar reader]
   PhysicalProject [rp.p.Code as p.Code, d.Detail as d.Detail]
     PhysicalNestedLoopApply [Outer]
       PhysicalCteRef [rp as rp]
@@ -76,10 +76,12 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin]
     PhaseBoundary [From]
     SourceScan [r: PerformanceRow] -> statement0_rRows
+    Let [statement0_pRowsReaderBuffer: object = NULL]
     CreateTable [statement0: Statement0Row0]
     PhaseBoundary [Where]
     ChunkedForEach [r in statement0_rRows]
       InterpretSource [Envelope.Parse(r.Text) -> statement0_pRows]
+      Assign [statement0_pRowsReaderBuffer = statement0_pRows]
       ScalarForEach [p in statement0_pRows]
         AppendRow [statement0 <- Statement0Row0(p.Code: p.Code, p.Data: p.Data)]
     StoreTable [statement0 -> _cteRowResults.Slot0: List<Statement0Row0>]
@@ -226,6 +228,7 @@ namespace Sample_EP_Text_Feature_Chained
             var __statement0_rSchema = provider.GetSchema("#perf");
             var statement0_rRowsSource = SourceInvocation<Musoq.Benchmarks.Scenarios.PerformanceRow>.Open(__statement0_rSchema, "rows", new SourceExecutionContext("r:1", sourceExecutionPlans["r:1"], token, __schemaColumns_compiled_r_0, sourceRuntimeSettingsBySourceContextId["r:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["r:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
             var statement0_rRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.PerformanceRow>(statement0_rRowsSource.Chunks, __musoqProgressContext, "r:1") : statement0_rRowsSource.Chunks;
+            Musoq.Generated.Interpreters.Envelope statement0_pRowsReaderBuffer = null;
             var statement0 = new List<Statement0Row0>();
             foreach (var rChunk in statement0_rRows)
             {
@@ -242,8 +245,9 @@ namespace Sample_EP_Text_Feature_Chained
                             }
 
                             var r = rChunkViewArray[rChunkViewOffset + rIndex];
-                            var _interpreter_Envelope = new Musoq.Generated.Interpreters.Envelope().__MusoqOwnTextRow();
+                            var _interpreter_Envelope = (statement0_pRowsReaderBuffer ?? new Musoq.Generated.Interpreters.Envelope()).__MusoqOwnTextRow();
                             var statement0_pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Envelope, r.Text);
+                            statement0_pRowsReaderBuffer = statement0_pRows;
                             if (statement0_pRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -266,8 +270,9 @@ namespace Sample_EP_Text_Feature_Chained
                             }
 
                             var r = rChunkViewList[rChunkViewOffset + rIndex];
-                            var _interpreter_Envelope = new Musoq.Generated.Interpreters.Envelope().__MusoqOwnTextRow();
+                            var _interpreter_Envelope = (statement0_pRowsReaderBuffer ?? new Musoq.Generated.Interpreters.Envelope()).__MusoqOwnTextRow();
                             var statement0_pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Envelope, r.Text);
+                            statement0_pRowsReaderBuffer = statement0_pRows;
                             if (statement0_pRows != null)
                             {
                                 token.ThrowIfCancellationRequested();
@@ -288,8 +293,9 @@ namespace Sample_EP_Text_Feature_Chained
                     }
 
                     var r = rChunk[rIndex];
-                    var _interpreter_Envelope = new Musoq.Generated.Interpreters.Envelope().__MusoqOwnTextRow();
+                    var _interpreter_Envelope = (statement0_pRowsReaderBuffer ?? new Musoq.Generated.Interpreters.Envelope()).__MusoqOwnTextRow();
                     var statement0_pRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Envelope, r.Text);
+                    statement0_pRowsReaderBuffer = statement0_pRows;
                     if (statement0_pRows != null)
                     {
                         token.ThrowIfCancellationRequested();

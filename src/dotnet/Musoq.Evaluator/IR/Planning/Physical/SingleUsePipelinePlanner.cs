@@ -11,7 +11,7 @@ namespace Musoq.Evaluator.IR.Planning;
 
 // Forward stable inputs to compatible operators. Preserve the binary read and
 // hash build barriers and retain the original identifiers of surviving producers.
-internal static class SingleUsePipelinePlanner
+internal static partial class SingleUsePipelinePlanner
 {
     internal static PhysicalMultiStatementNode Plan(PhysicalMultiStatementNode plan)
     {
@@ -51,6 +51,8 @@ internal static class SingleUsePipelinePlanner
         PhysicalProjectNode consumer
     )
     {
+        if (FuseScalarCount(plan, index, producer, consumer) is { } count)
+            return count;
         if (
             producer.Input
                 is PhysicalNestedLoopApplyNode { Right: PhysicalPropertySourceNode { UsesCardinality: true } } expansion

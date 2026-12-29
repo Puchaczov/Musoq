@@ -195,7 +195,7 @@ internal sealed partial class PhysicalLoweringImplementation
             chain.SourceLookup,
             chain.Shapes,
             chain.Sources[0].Setup,
-            body => CreateCrossApplyAggregateChainLoop(chain.Sources, body)
+            body => ApplyChainLoop.Aggregate(chain.Sources, body)
         );
 
         var result = BuildSingleKeyAggregateTableCore(
@@ -206,16 +206,5 @@ internal sealed partial class PhysicalLoweringImplementation
             scopeAggregateVariables
         );
         return result with { LoweredApplyPredicateMovementPlans = loweredPlans };
-    }
-
-    private static ExecutionSourceLoop CreateCrossApplyAggregateChainLoop(
-        IReadOnlyList<JoinSource> sources,
-        ExecutionBlock body
-    )
-    {
-        return CreateCrossApplyChainLoop(sources, 0, body) as ExecutionSourceLoop
-            ?? throw new InvalidOperationException(
-                "Aggregate apply-chain fusion expected a source loop after rejecting ordinality inputs."
-            );
     }
 }

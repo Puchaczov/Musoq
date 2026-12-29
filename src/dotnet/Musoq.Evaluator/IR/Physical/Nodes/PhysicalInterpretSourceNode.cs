@@ -18,6 +18,8 @@ public sealed record PhysicalInterpretSourceNode(
 {
     internal bool UsesFreshTextResult { get; init; }
 
+    internal bool ReuseScalarReader { get; init; }
+
     internal bool UsesFreshBinaryResult { get; init; }
 
     internal InterpretationFieldReaderPlan? FieldReader { get; init; }
@@ -26,6 +28,7 @@ public sealed record PhysicalInterpretSourceNode(
 
     internal string? DescribeReader() =>
         ReuseRepeatedText ? " [reuse repeated text]" + FieldReader?.Describe()
+        : ReuseScalarReader ? " [reusable scalar reader]" + FieldReader?.Describe()
         : UsesFreshTextResult ? " [fresh text result]" + FieldReader?.Describe()
         : UsesFreshBinaryResult ? " [fresh binary result]" + FieldReader?.Describe()
         : FieldReader?.Describe();

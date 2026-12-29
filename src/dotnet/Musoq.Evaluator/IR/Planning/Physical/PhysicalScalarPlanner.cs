@@ -45,6 +45,36 @@ internal static class PhysicalScalarPlanner
 
         PhysicalNode RewriteProject(PhysicalProjectNode project)
         {
+            // Only immutable scalar values leave this projection. A parsed
+            // object, nested path or user callback must keep independent rows.
+            if (
+                project.Input
+                    is PhysicalNestedLoopApplyNode
+                    {
+                        Kind: ApplyKind.Cross,
+                        WithOrdinality: false,
+                        Left: PhysicalSchemaScanNode scan,
+                        Right: PhysicalInterpretSourceNode { UsesFreshTextResult: true } parser,
+                        ApplyPredicateMovementPlans.Count: 0
+                    } apply
+                && project.Fields.All(field =>
+                    field.Expression is ColumnRef column
+                    && column.Alias == parser.Alias
+                    && column.ReturnType == typeof(string)
+                    && !column.ColumnName.Contains('.')
+                )
+            )
+            {
+                var reusable = new PhysicalNestedLoopApplyNode(
+                    apply.Kind,
+                    scan,
+                    parser with
+                    {
+                        ReuseScalarReader = true,
+                    }
+                );
+                return new PhysicalProjectNode(project.Fields, reusable) { IsDistinct = project.IsDistinct };
+            }
             ProjectedField[]? fields = null;
             for (var index = 0; index < project.Fields.Length; index++)
             {

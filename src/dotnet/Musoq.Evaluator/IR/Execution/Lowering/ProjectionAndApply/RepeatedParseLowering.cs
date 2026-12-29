@@ -12,6 +12,39 @@ internal static class RepeatedParseLowering
         if (
             sources
             is [
+                var scan,
+                {
+                    Node: PhysicalInterpretSourceNode { ReuseScalarReader: true },
+                    Setup: [ExecutionInterpretSource scalar]
+                } source,
+            ]
+        )
+        {
+            // Carry only a successful reader to the next row. A failed parse
+            // can leave arbitrary partial state, so it clears the buffer.
+            var buffer = new ExecutionVariable(
+                scalar.Rows.Name + "ReaderBuffer",
+                typeof(object),
+                scalar.InterpreterTypeName
+            );
+            var initialize = new ExecutionLet(buffer, new ExecutionLiteral(null, typeof(object)));
+            sources[0] = scan with { Setup = [.. scan.Setup, initialize] };
+            sources[1] = source with
+            {
+                Setup =
+                [
+                    scalar with
+                    {
+                        Receiver = new ExecutionVariableRead(buffer),
+                    },
+                    new ExecutionAssign(buffer, new ExecutionVariableRead(scalar.Rows)),
+                ],
+            };
+            return;
+        }
+        if (
+            sources
+            is [
                 var rows,
                 ..,
                 {

@@ -17,7 +17,9 @@ internal static partial class ExecutionNodeFacts
                 _ => null,
             },
             ExecutionSourceScan sourceScan => ExecutionExpressionChildren.At(sourceScan.Binding.Arguments, index),
-            ExecutionInterpretSource interpret => ExecutionExpressionChildren.At(interpret.Arguments, index),
+            ExecutionInterpretSource interpret => index == interpret.Arguments.Count
+                ? interpret.Receiver
+                : ExecutionExpressionChildren.At(interpret.Arguments, index),
             ExecutionEnumerableSource enumerable => index switch
             {
                 0 => enumerable.Source,

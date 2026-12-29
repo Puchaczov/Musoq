@@ -30,7 +30,7 @@ PhysicalMultiStatement
   PhysicalProject [l.Timestamp as l.Timestamp, l.Level as l.Level, l.Message as l.Message]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#test.lines() as f]
-      PhysicalInterpretSource [#LogLine(f.Line) as l] [fresh text result]
+      PhysicalInterpretSource [#LogLine(f.Line) as l] [reusable scalar reader]
   PhysicalProject [l.Timestamp as Timestamp, l.Level as Level, l.Message as Message]
     PhysicalCteRef [fl as fl]
 */
@@ -56,9 +56,11 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin:cte0]
     PhaseBoundary [Select]
     SourceScan [f: TextEntity] -> fRows
+    Let [lRowsReaderBuffer: object = NULL]
     BeginResult [result: ResultRow0 from ResultRow0]
     ChunkedForEach [f in fRows]
       InterpretSource [LogLine.Parse(f.Line) -> lRows]
+      Assign [lRowsReaderBuffer = lRows]
       ScalarForEach [l in lRows]
         EmitRow [result <- ResultRow0(Timestamp: l.Timestamp, Level: l.Level, Message: l.Message)]
     PhaseBoundary [End:cte0]
@@ -138,6 +140,7 @@ namespace GeneratedSample_Q17_TextParse
                     var __fSchema = provider.GetSchema("#test");
                     var fRowsSource = SourceInvocation<Musoq.Evaluator.Tests.BinaryOrTextualEvaluatorTestBase.TextEntity>.Open(__fSchema, "lines", new SourceExecutionContext("f:1", sourceExecutionPlans["f:1"], token, __schemaColumns_compiled_f_0, sourceRuntimeSettingsBySourceContextId["f:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["f:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
                     var fRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.BinaryOrTextualEvaluatorTestBase.TextEntity>(fRowsSource.Chunks, __musoqProgressContext, "f:1") : fRowsSource.Chunks;
+                    Musoq.Generated.Interpreters.LogLine lRowsReaderBuffer = null;
                     foreach (var fChunk in fRows)
                     {
                         if (fChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.BinaryOrTextualEvaluatorTestBase.TextEntity> fChunkView)
@@ -153,8 +156,9 @@ namespace GeneratedSample_Q17_TextParse
                                     }
 
                                     var f = fChunkViewArray[fChunkViewOffset + fIndex];
-                                    var _interpreter_LogLine = new Musoq.Generated.Interpreters.LogLine().__MusoqOwnTextRow();
+                                    var _interpreter_LogLine = (lRowsReaderBuffer ?? new Musoq.Generated.Interpreters.LogLine()).__MusoqOwnTextRow();
                                     var lRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_LogLine, f.Line);
+                                    lRowsReaderBuffer = lRows;
                                     if (lRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -177,8 +181,9 @@ namespace GeneratedSample_Q17_TextParse
                                     }
 
                                     var f = fChunkViewList[fChunkViewOffset + fIndex];
-                                    var _interpreter_LogLine = new Musoq.Generated.Interpreters.LogLine().__MusoqOwnTextRow();
+                                    var _interpreter_LogLine = (lRowsReaderBuffer ?? new Musoq.Generated.Interpreters.LogLine()).__MusoqOwnTextRow();
                                     var lRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_LogLine, f.Line);
+                                    lRowsReaderBuffer = lRows;
                                     if (lRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -199,8 +204,9 @@ namespace GeneratedSample_Q17_TextParse
                             }
 
                             var f = fChunk[fIndex];
-                            var _interpreter_LogLine = new Musoq.Generated.Interpreters.LogLine().__MusoqOwnTextRow();
+                            var _interpreter_LogLine = (lRowsReaderBuffer ?? new Musoq.Generated.Interpreters.LogLine()).__MusoqOwnTextRow();
                             var lRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_LogLine, f.Line);
+                            lRowsReaderBuffer = lRows;
                             if (lRows != null)
                             {
                                 token.ThrowIfCancellationRequested();

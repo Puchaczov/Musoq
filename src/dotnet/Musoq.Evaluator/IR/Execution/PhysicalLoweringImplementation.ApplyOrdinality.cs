@@ -1,6 +1,4 @@
 using System.Linq;
-using Musoq.Evaluator.IR.Expressions;
-using Musoq.Evaluator.IR.Physical.Nodes;
 using Musoq.Evaluator.Utils.Symbols;
 
 namespace Musoq.Evaluator.IR.Execution;
@@ -67,57 +65,5 @@ internal sealed partial class PhysicalLoweringImplementation
     private static string CreateApplyOrdinalityVariableName(string alias)
     {
         return CreateIdentifierCandidate($"{alias}Ordinal", 0);
-    }
-
-    private static ExecutionNode CreateApplySourceLoop(
-        JoinSource source,
-        ExecutionBlock loopBody,
-        ExecutionExpression? ordinalityIncrementCondition = null
-    )
-    {
-        if (source.Node is PhysicalPropertySourceNode { UsesCardinality: true })
-            return new ExecutionForEach(source.Variable, source.Rows, loopBody) { UsesCardinality = true };
-        return source.OrdinalityVariable == null
-                ? CreateSourceLoop(source.Shape, source.Rows, source.Variable, loopBody)
-            : ordinalityIncrementCondition == null
-                ? CreateSourceLoopWithOrdinality(
-                    source.Shape,
-                    source.Rows,
-                    source.Variable,
-                    source.OrdinalityVariable,
-                    loopBody
-                )
-            : CreateConditionallyOrdinalApplySourceLoop(source, loopBody, ordinalityIncrementCondition);
-    }
-
-    private static ExecutionNode CreateConditionallyOrdinalApplySourceLoop(
-        JoinSource source,
-        ExecutionBlock loopBody,
-        ExecutionExpression ordinalityIncrementCondition
-    )
-    {
-        var ordinal =
-            source.OrdinalityVariable
-            ?? throw new InvalidOperationException("Conditional APPLY ordinality requires an ordinal variable.");
-        var increment = new ExecutionAssign(
-            ordinal,
-            new ExecutionBinary(
-                BinaryOpKind.Add,
-                new ExecutionVariableRead(ordinal),
-                new ExecutionLiteral(1, typeof(int)),
-                typeof(int)
-            )
-        );
-        var body = new ExecutionBlock([
-            .. loopBody.Nodes,
-            new ExecutionIf(ordinalityIncrementCondition, new ExecutionBlock([increment])),
-        ]);
-
-        return new ExecutionScopedBlock(
-            new ExecutionBlock([
-                new ExecutionLet(ordinal, new ExecutionLiteral(0, typeof(int))),
-                CreateSourceLoop(source.Shape, source.Rows, source.Variable, body),
-            ])
-        );
     }
 }

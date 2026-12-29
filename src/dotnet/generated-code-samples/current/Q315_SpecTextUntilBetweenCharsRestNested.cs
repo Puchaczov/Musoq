@@ -28,7 +28,7 @@ PhysicalMultiStatement
   PhysicalProject [s.Prefix as s.Prefix, s.Tag as s.Tag, s.Key as s.Key, s.Value as s.Value]
     PhysicalNestedLoopApply [Cross]
       PhysicalSchemaScan [#test.lines() as f]
-      PhysicalInterpretSource [#Structured(f.Line) as s] [fresh text result]
+      PhysicalInterpretSource [#Structured(f.Line) as s] [reusable scalar reader]
   PhysicalProject [s.Prefix as Prefix, s.Tag as Tag, s.Key as Key, s.Value as Value]
     PhysicalCteRef [fs as fs]
 */
@@ -56,9 +56,11 @@ ExecutionPlan [compiled]
     PhaseBoundary [Begin:cte0]
     PhaseBoundary [Select]
     SourceScan [f: TextEntity] -> fRows
+    Let [sRowsReaderBuffer: object = NULL]
     BeginResult [result: ResultRow0 from ResultRow0]
     ChunkedForEach [f in fRows]
       InterpretSource [Structured.Parse(f.Line) -> sRows]
+      Assign [sRowsReaderBuffer = sRows]
       ScalarForEach [s in sRows]
         EmitRow [result <- ResultRow0(Prefix: s.Prefix, Tag: s.Tag, Key: s.Key, Value: s.Value)]
     PhaseBoundary [End:cte0]
@@ -139,6 +141,7 @@ namespace GeneratedSample_Q315_SpecTextUntilBetweenCharsRestNested
                     var __fSchema = provider.GetSchema("#test");
                     var fRowsSource = SourceInvocation<Musoq.Evaluator.Tests.BinaryOrTextualEvaluatorTestBase.TextEntity>.Open(__fSchema, "lines", new SourceExecutionContext("f:1", sourceExecutionPlans["f:1"], token, __schemaColumns_compiled_f_0, sourceRuntimeSettingsBySourceContextId["f:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["f:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
                     var fRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Evaluator.Tests.BinaryOrTextualEvaluatorTestBase.TextEntity>(fRowsSource.Chunks, __musoqProgressContext, "f:1") : fRowsSource.Chunks;
+                    Musoq.Generated.Interpreters.Structured sRowsReaderBuffer = null;
                     foreach (var fChunk in fRows)
                     {
                         if (fChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.BinaryOrTextualEvaluatorTestBase.TextEntity> fChunkView)
@@ -154,8 +157,9 @@ namespace GeneratedSample_Q315_SpecTextUntilBetweenCharsRestNested
                                     }
 
                                     var f = fChunkViewArray[fChunkViewOffset + fIndex];
-                                    var _interpreter_Structured = new Musoq.Generated.Interpreters.Structured().__MusoqOwnTextRow();
+                                    var _interpreter_Structured = (sRowsReaderBuffer ?? new Musoq.Generated.Interpreters.Structured()).__MusoqOwnTextRow();
                                     var sRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Structured, f.Line);
+                                    sRowsReaderBuffer = sRows;
                                     if (sRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -178,8 +182,9 @@ namespace GeneratedSample_Q315_SpecTextUntilBetweenCharsRestNested
                                     }
 
                                     var f = fChunkViewList[fChunkViewOffset + fIndex];
-                                    var _interpreter_Structured = new Musoq.Generated.Interpreters.Structured().__MusoqOwnTextRow();
+                                    var _interpreter_Structured = (sRowsReaderBuffer ?? new Musoq.Generated.Interpreters.Structured()).__MusoqOwnTextRow();
                                     var sRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Structured, f.Line);
+                                    sRowsReaderBuffer = sRows;
                                     if (sRows != null)
                                     {
                                         token.ThrowIfCancellationRequested();
@@ -200,8 +205,9 @@ namespace GeneratedSample_Q315_SpecTextUntilBetweenCharsRestNested
                             }
 
                             var f = fChunk[fIndex];
-                            var _interpreter_Structured = new Musoq.Generated.Interpreters.Structured().__MusoqOwnTextRow();
+                            var _interpreter_Structured = (sRowsReaderBuffer ?? new Musoq.Generated.Interpreters.Structured()).__MusoqOwnTextRow();
                             var sRows = global::Musoq.Schema.Interpreters.InterpretationStatus.ParseText(_interpreter_Structured, f.Line);
+                            sRowsReaderBuffer = sRows;
                             if (sRows != null)
                             {
                                 token.ThrowIfCancellationRequested();

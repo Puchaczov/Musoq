@@ -31,7 +31,7 @@ public sealed class TextProjectionReaderTests
             new TestsLoggerResolver(),
             options
         );
-        StringAssert.Contains(inspection.PhysicalPlanText, "fresh text result");
+        StringAssert.Contains(inspection.PhysicalPlanText, "reusable scalar reader");
         StringAssert.Contains(inspection.GeneratedCSharpCode, ".__MusoqOwnTextRow(");
         using var query = InstanceCreator.CompileForExecution(
             sql,
@@ -162,6 +162,54 @@ public sealed class TextProjectionReaderTests
         );
         using var rows = query.RunTable();
         CollectionAssert.AreEqual(new[] { "aa", "bb" }, rows.Single().GetValue<string[]>(0));
+    }
+
+    [TestMethod]
+    [DataRow("p.City = 'Roma'", 2L)]
+    [DataRow("p.City is not null", 4L)]
+    [DataRow("p.City like '%ña'", 1L, false)]
+    [DataRow("p.City like '%ñ_'", 1L, false)]
+    [DataRow("p.City like '%서울'", 1L)]
+    [DataRow("p.City = 'never'", 0L)]
+    public void SingleConsumerCountReadsScalarFieldsInTheApplyLoop(string predicate, long expected, bool fused = true)
+    {
+        var sql =
+            "text Place { City: until '!', Extra: rest }; select Count(*) as Hits "
+            + "from #schema.first() f cross apply TryParse<Place>(f.Text) p where "
+            + predicate;
+        var provider = LibraryExecutionFixture.CreateProvider<TextEntity, BufferFlowLibrary>([
+            new() { Text = "Roma!x" },
+            new() { Text = "bad" },
+            new() { Text = "Roma!y" },
+            new() { Text = "Peña!z" },
+            new() { Text = "서울!" },
+        ]);
+        var options = new CompilationOptions(usePrimitiveTypeValidation: false);
+        var inspection = InstanceCreator.CompileForInspection(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        StringAssert.Contains(inspection.PhysicalPlanText, "PhysicalSingleKeyAggregate");
+        Assert.AreEqual(
+            !fused,
+            inspection.PhysicalPlanText.Contains("PhysicalCteRef [fp as fp]", StringComparison.Ordinal)
+        );
+        StringAssert.Contains(inspection.GeneratedCSharpCode, "ReaderBuffer");
+        if (fused)
+            Assert.DoesNotContain("AppendRow [apply_", inspection.ExecutionPlanText);
+        StringAssert.Contains(inspection.PhysicalPlanText, "PhysicalFilter");
+        using var query = InstanceCreator.CompileForExecution(
+            sql,
+            Guid.NewGuid().ToString(),
+            provider,
+            new TestsLoggerResolver(),
+            options
+        );
+        using var rows = query.RunTable();
+        Assert.AreEqual(expected, rows.Single().GetValue<long>(0));
     }
 
     [TestMethod]

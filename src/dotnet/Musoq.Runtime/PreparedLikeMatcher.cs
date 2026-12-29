@@ -12,6 +12,7 @@ public sealed class PreparedLikeMatcher
     private readonly Lazy<Func<string, bool>>? _asciiLegacyMatcher;
     private readonly TextInfo _textInfo;
     private readonly bool _ordinalIgnoreCaseCompatible;
+    private readonly bool _uncasedUnicode;
 
     internal PreparedLikeMatcher(
         string originalPattern,
@@ -40,6 +41,7 @@ public sealed class PreparedLikeMatcher
 
         OriginalPattern = originalPattern;
         _classification = classification.Classification;
+        _uncasedUnicode = LikePatternClassifier.IsUncasedUnicode(originalPattern, _classification);
         _legacyMatcher = legacyMatcher;
         if (_classification is { } classifiedMatch)
         {
@@ -173,7 +175,7 @@ public sealed class PreparedLikeMatcher
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown LIKE match kind."),
         };
 
-        return directMatch || RequiredLegacyMatcher(content);
+        return directMatch || (!_uncasedUnicode && RequiredLegacyMatcher(content));
     }
 
     private bool RequiredLegacyMatcher(string content)

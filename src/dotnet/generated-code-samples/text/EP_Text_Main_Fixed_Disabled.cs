@@ -21,14 +21,12 @@ MultiStatement
 // === Physical Plan ===
 /*
 PhysicalMultiStatement
-  PhysicalProject [p.Tag as p.Tag]
-    PhysicalNestedLoopApply [Cross]
-      PhysicalSchemaScan [#perf.rows() as r]
-      PhysicalInterpretSource [#Alert(r.Text) as p] [fresh text result] [text fields: Body=Discard]
   PhysicalProject [AggRef(rp.Count(*)) as rp.Count(*)]
     PhysicalSingleKeyAggregate [key: 1 (Int16)] [aggs: Count(*)]
-      PhysicalFilter [(rp.p.Tag = 'HEAT')]
-        PhysicalCteRef [rp as rp]
+      PhysicalFilter [(p.Tag = 'HEAT')]
+        PhysicalNestedLoopApply [Cross]
+          PhysicalSchemaScan [#perf.rows() as r]
+          PhysicalInterpretSource [#Alert(r.Text) as p] [reusable scalar reader] [text fields: Body=Discard]
   PhysicalProject [rp.Count(*) as Hits]
     PhysicalCteRef [rpScore as rpScore]
 */
@@ -42,43 +40,29 @@ ExecutionPlan [compiled]
     SourceEntity [p: object]
       Tag: string <- property Tag
       Body: string <- property Body
-    Generated [Statement0Row0]
-      p.Tag: string <- field p_Tag
-    TableRow [rp]
-      p.Tag: string <- field p_Tag
-    AggregateGroup [Statement1AggregateGroup; keys: 0; typed aggs: 1]
-    Generated [Statement1Row0]
-      rp.Count(*): long <- field rp_Count___
-    TableRow [rpScore]
-      rp.Count(*): long <- field rp_Count___
+    AggregateGroup [ResultAggregateGroup; keys: 0; typed aggs: 1]
     Generated [ResultRow0]
       Hits: long <- field Hits
 
   Body
     PhaseBoundary [Begin]
     PhaseBoundary [From]
-    SourceScan [r: PerformanceRow] -> statement0_rRows
-    CreateTable [statement0: Statement0Row0]
-    PhaseBoundary [Where]
-    ChunkedForEach [r in statement0_rRows]
-      InterpretSource [Alert.TryParse(r.Text) -> statement0_pRows]
-      ScalarForEach [p in statement0_pRows]
-        AppendRow [statement0 <- Statement0Row0(p.Tag: p.Tag)]
-    StoreTable [statement0 -> _cteRowResults.Slot0: List<Statement0Row0>]
-    CreateTable [statement1: Statement1Row0]
-    CreateAggregateContext [statement1RootGroup, statement1Group, statement1GroupsToFinalize; typed: Statement1AggregateGroup]
-    ForEach [rp in _cteRowResults.Slot0]
-      If [(rp.p.Tag = 'HEAT')]
-        EnsureAggregateGroup [statement1Group; typed: Statement1AggregateGroup]
-        TypedAggregateSet [Set(statement1Group.__agg0)]
-    EnsureCapacity [statement1 <- statement1GroupsToFinalize.Count]
-    ForEach [statement1FinalGroup in statement1GroupsToFinalize]
-      AppendRow [statement1 <- Statement1Row0(rp.Count(*): rp.Count(*))]
-    StoreTable [statement1 -> _cteRowResults.Slot1: List<Statement1Row0>]
+    SourceScan [r: PerformanceRow] -> rRows
+    Let [pRowsReaderBuffer: object = NULL]
     BeginResult [result: ResultRow0 from ResultRow0]
+    CreateAggregateContext [rootGroup, group, groupsToFinalize; typed: ResultAggregateGroup]
+    PhaseBoundary [Where]
+    ChunkedForEach [r in rRows]
+      InterpretSource [Alert.TryParse(r.Text) -> pRows]
+      Assign [pRowsReaderBuffer = pRows]
+      ScalarForEach [p in pRows]
+        If [(p.Tag = 'HEAT')]
+          EnsureAggregateGroup [group; typed: ResultAggregateGroup]
+          TypedAggregateSet [Set(group.__agg0)]
+    EnsureShapeCapacity [result <- groupsToFinalize.Count]
     PhaseBoundary [Select]
-    ForEach [rpScore in _cteRowResults.Slot1]
-      EmitRow [result <- ResultRow0(Hits: rpScore.rp.Count(*))]
+    ForEach [finalGroup in groupsToFinalize]
+      EmitRow [result <- ResultRow0(Hits: rp.Count(*))]
     CompleteResult [result: ResultRow0 <- ResultRow0]
 */
 
@@ -103,15 +87,7 @@ namespace Sample_EP_Text_Main_Fixed
     public sealed class CompiledQuery : BaseOperations, IRowRunnable, IQueryProgressSource, IParameterizedRunnable, ITypedParameterizedRunnable
     {
         private static readonly IReadOnlyCollection<ISchemaColumn> __schemaColumns_compiled_r_0 = Array.AsReadOnly(new ISchemaColumn[] { new Column("Text", typeof(string), 0) });
-        private static readonly Column[] __columns_compiled_statement0_1 = new Column[]
-        {
-            new Column("p.Tag", typeof(string), 0)
-        };
-        private static readonly Column[] __columns_compiled_statement1_2 = new Column[]
-        {
-            new Column("rp.Count(*)", typeof(long), 0)
-        };
-        private static readonly Column[] __columns_compiled_result_3 = new Column[]
+        private static readonly Column[] __columns_compiled_result_1 = new Column[]
         {
             new Column("Hits", typeof(long), 0)
         };
@@ -123,7 +99,7 @@ namespace Sample_EP_Text_Main_Fixed
         public TypedParameterSnapshot TypedParameters { get; set; } = TypedParameterSnapshot.Empty;
         public IReadOnlyList<ScriptParameterDefinition> ParameterDefinitions { get; } = Array.Empty<ScriptParameterDefinition>();
         public IReadOnlyList<ScriptParameterContract> ParameterContracts { get; } = Array.Empty<ScriptParameterContract>();
-        public ResultColumns ResultColumns { get; } = new ResultColumns(__columns_compiled_result_3);
+        public ResultColumns ResultColumns { get; } = new ResultColumns(__columns_compiled_result_1);
 
         public event QueryPhaseEventHandler PhaseChanged;
         public event DataSourceEventHandler DataSourceProgress;
@@ -146,24 +122,151 @@ namespace Sample_EP_Text_Main_Fixed
             QueryProgressEventHandler OnQueryProgress = queryContext.QueryProgress;
             try
             {
-                var _cteRowResults = new CteRowResults();
                 ScriptParameterBinder.ValidateNoParameters(queryContext.TypedParameters);
                 OnPhaseChanged("compiled", QueryPhase.Begin);
                 OnPhaseChanged("compiled", QueryPhase.From);
+                var __rSchema = provider.GetSchema("#perf");
+                var rRowsSource = SourceInvocation<Musoq.Benchmarks.Scenarios.PerformanceRow>.Open(__rSchema, "rows", new SourceExecutionContext("r:1", sourceExecutionPlans["r:1"], token, __schemaColumns_compiled_r_0, sourceRuntimeSettingsBySourceContextId["r:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["r:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
+                var rRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.PerformanceRow>(rRowsSource.Chunks, __musoqProgressContext, "r:1") : rRowsSource.Chunks;
+                Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert pRowsReaderBuffer = null;
+                var groupsToFinalize = new List<ResultAggregateGroup>();
+                ResultAggregateGroup group = new ResultAggregateGroup();
+                groupsToFinalize.Add(group);
                 OnPhaseChanged("compiled", QueryPhase.Where);
-                _cteRowResults.Slot0 = BuildCte0(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, _cteRowResults);
-                _cteRowResults.Slot1 = BuildCte1(provider, sourceRuntimeSettingsBySourceContextId, sourceExecutionPlans, logger, token, __musoqProgressContext, OnDataSourceProgress, OnQueryProgress, OnPhaseChanged, _cteRowResults);
-                OnPhaseChanged("compiled", QueryPhase.Select);
-                var __storedTable1Rows = _cteRowResults.Slot1;
-                for (int __storedTable1Index = 0; __storedTable1Index < __storedTable1Rows.Count; ++__storedTable1Index)
+                foreach (var rChunk in rRows)
                 {
-                    if ((__storedTable1Index & 1023) == 0)
+                    if (rChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Benchmarks.Scenarios.PerformanceRow> rChunkView)
                     {
-                        token.ThrowIfCancellationRequested();
+                        if (rChunkView.Source is Musoq.Benchmarks.Scenarios.PerformanceRow[] rChunkViewArray)
+                        {
+                            int rChunkViewOffset = rChunkView.Offset;
+                            for (int rIndex = 0, rIndexCount = rChunkView.Count; rIndex < rIndexCount; ++rIndex)
+                            {
+                                if ((rIndex & 1023) == 0)
+                                {
+                                    token.ThrowIfCancellationRequested();
+                                }
+
+                                var r = rChunkViewArray[rChunkViewOffset + rIndex];
+                                var _interpreter_Alert = (pRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert()).__MusoqOwnTextRow();
+                                Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert? pRows = null;
+                                try
+                                {
+                                    pRows = global::Musoq.Runtime.TolerantInterpretation.TryParse(_interpreter_Alert, r.Text, __musoqProgressContext, "Alert");
+                                }
+                                catch (global::Musoq.Schema.Interpreters.ParseException)
+                                {
+                                    pRows = null;
+                                }
+
+                                pRowsReaderBuffer = pRows;
+                                if (pRows != null)
+                                {
+                                    token.ThrowIfCancellationRequested();
+                                    var p = pRows;
+                                    if (((Operators.SqlCompare<string, string>(p.Tag, "HEAT", (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)))) == true)
+                                    {
+                                        if (group == null)
+                                        {
+                                            group = new ResultAggregateGroup();
+                                            groupsToFinalize.Add(group);
+                                        }
+
+                                        group.__agg0.Count = checked(group.__agg0.Count + 1L);
+                                    }
+                                }
+                            }
+
+                            continue;
+                        }
+
+                        if (rChunkView.Source is List<Musoq.Benchmarks.Scenarios.PerformanceRow> rChunkViewList)
+                        {
+                            int rChunkViewOffset = rChunkView.Offset;
+                            for (int rIndex = 0, rIndexCount = rChunkView.Count; rIndex < rIndexCount; ++rIndex)
+                            {
+                                if ((rIndex & 1023) == 0)
+                                {
+                                    token.ThrowIfCancellationRequested();
+                                }
+
+                                var r = rChunkViewList[rChunkViewOffset + rIndex];
+                                var _interpreter_Alert = (pRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert()).__MusoqOwnTextRow();
+                                Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert? pRows = null;
+                                try
+                                {
+                                    pRows = global::Musoq.Runtime.TolerantInterpretation.TryParse(_interpreter_Alert, r.Text, __musoqProgressContext, "Alert");
+                                }
+                                catch (global::Musoq.Schema.Interpreters.ParseException)
+                                {
+                                    pRows = null;
+                                }
+
+                                pRowsReaderBuffer = pRows;
+                                if (pRows != null)
+                                {
+                                    token.ThrowIfCancellationRequested();
+                                    var p = pRows;
+                                    if (((Operators.SqlCompare<string, string>(p.Tag, "HEAT", (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)))) == true)
+                                    {
+                                        if (group == null)
+                                        {
+                                            group = new ResultAggregateGroup();
+                                            groupsToFinalize.Add(group);
+                                        }
+
+                                        group.__agg0.Count = checked(group.__agg0.Count + 1L);
+                                    }
+                                }
+                            }
+
+                            continue;
+                        }
                     }
 
-                    Statement1Row0 rpScore = __storedTable1Rows[__storedTable1Index];
-                    yield return new ResultRow0(rpScore.rp_Count___);
+                    for (int rIndex = 0, rIndexCount = rChunk.Count; rIndex < rIndexCount; ++rIndex)
+                    {
+                        if ((rIndex & 1023) == 0)
+                        {
+                            token.ThrowIfCancellationRequested();
+                        }
+
+                        var r = rChunk[rIndex];
+                        var _interpreter_Alert = (pRowsReaderBuffer ?? new Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert()).__MusoqOwnTextRow();
+                        Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert? pRows = null;
+                        try
+                        {
+                            pRows = global::Musoq.Runtime.TolerantInterpretation.TryParse(_interpreter_Alert, r.Text, __musoqProgressContext, "Alert");
+                        }
+                        catch (global::Musoq.Schema.Interpreters.ParseException)
+                        {
+                            pRows = null;
+                        }
+
+                        pRowsReaderBuffer = pRows;
+                        if (pRows != null)
+                        {
+                            token.ThrowIfCancellationRequested();
+                            var p = pRows;
+                            if (((Operators.SqlCompare<string, string>(p.Tag, "HEAT", (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)))) == true)
+                            {
+                                if (group == null)
+                                {
+                                    group = new ResultAggregateGroup();
+                                    groupsToFinalize.Add(group);
+                                }
+
+                                group.__agg0.Count = checked(group.__agg0.Count + 1L);
+                            }
+                        }
+                    }
+                }
+
+                OnPhaseChanged("compiled", QueryPhase.Select);
+                foreach (var finalGroup in groupsToFinalize)
+                {
+                    token.ThrowIfCancellationRequested();
+                    yield return new ResultRow0(finalGroup.__agg0.Count);
                 }
             }
             finally
@@ -184,184 +287,17 @@ namespace Sample_EP_Text_Main_Fixed
             return ComputeShapeRows_compiled_0(queryContext);
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private static List<Statement0Row0> BuildCte0(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Runtime.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged, CteRowResults _cteRowResults)
-        {
-            var __statement0_rSchema = provider.GetSchema("#perf");
-            var statement0_rRowsSource = SourceInvocation<Musoq.Benchmarks.Scenarios.PerformanceRow>.Open(__statement0_rSchema, "rows", new SourceExecutionContext("r:1", sourceExecutionPlans["r:1"], token, __schemaColumns_compiled_r_0, sourceRuntimeSettingsBySourceContextId["r:1"], logger, OnDataSourceProgress) { WarningReporter = global::Musoq.Schema.Diagnostics.DataSourceWarningCollector.GetReporter(provider, sourceExecutionPlans["r:1"].Identity) }, global::Musoq.Schema.SourceArguments.Empty);
-            var statement0_rRows = __musoqProgressContext != null ? QueryProgressRuntime.WrapChunks<Musoq.Benchmarks.Scenarios.PerformanceRow>(statement0_rRowsSource.Chunks, __musoqProgressContext, "r:1") : statement0_rRowsSource.Chunks;
-            var statement0 = new List<Statement0Row0>();
-            foreach (var rChunk in statement0_rRows)
-            {
-                if (rChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Benchmarks.Scenarios.PerformanceRow> rChunkView)
-                {
-                    if (rChunkView.Source is Musoq.Benchmarks.Scenarios.PerformanceRow[] rChunkViewArray)
-                    {
-                        int rChunkViewOffset = rChunkView.Offset;
-                        for (int rIndex = 0, rIndexCount = rChunkView.Count; rIndex < rIndexCount; ++rIndex)
-                        {
-                            if ((rIndex & 1023) == 0)
-                            {
-                                token.ThrowIfCancellationRequested();
-                            }
-
-                            var r = rChunkViewArray[rChunkViewOffset + rIndex];
-                            var _interpreter_Alert = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert().__MusoqOwnTextRow();
-                            Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert? statement0_pRows = null;
-                            try
-                            {
-                                statement0_pRows = global::Musoq.Runtime.TolerantInterpretation.TryParse(_interpreter_Alert, r.Text, __musoqProgressContext, "Alert");
-                            }
-                            catch (global::Musoq.Schema.Interpreters.ParseException)
-                            {
-                                statement0_pRows = null;
-                            }
-
-                            if (statement0_pRows != null)
-                            {
-                                token.ThrowIfCancellationRequested();
-                                var p = statement0_pRows;
-                                statement0.Add(new Statement0Row0(p.Tag));
-                            }
-                        }
-
-                        continue;
-                    }
-
-                    if (rChunkView.Source is List<Musoq.Benchmarks.Scenarios.PerformanceRow> rChunkViewList)
-                    {
-                        int rChunkViewOffset = rChunkView.Offset;
-                        for (int rIndex = 0, rIndexCount = rChunkView.Count; rIndex < rIndexCount; ++rIndex)
-                        {
-                            if ((rIndex & 1023) == 0)
-                            {
-                                token.ThrowIfCancellationRequested();
-                            }
-
-                            var r = rChunkViewList[rChunkViewOffset + rIndex];
-                            var _interpreter_Alert = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert().__MusoqOwnTextRow();
-                            Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert? statement0_pRows = null;
-                            try
-                            {
-                                statement0_pRows = global::Musoq.Runtime.TolerantInterpretation.TryParse(_interpreter_Alert, r.Text, __musoqProgressContext, "Alert");
-                            }
-                            catch (global::Musoq.Schema.Interpreters.ParseException)
-                            {
-                                statement0_pRows = null;
-                            }
-
-                            if (statement0_pRows != null)
-                            {
-                                token.ThrowIfCancellationRequested();
-                                var p = statement0_pRows;
-                                statement0.Add(new Statement0Row0(p.Tag));
-                            }
-                        }
-
-                        continue;
-                    }
-                }
-
-                for (int rIndex = 0, rIndexCount = rChunk.Count; rIndex < rIndexCount; ++rIndex)
-                {
-                    if ((rIndex & 1023) == 0)
-                    {
-                        token.ThrowIfCancellationRequested();
-                    }
-
-                    var r = rChunk[rIndex];
-                    var _interpreter_Alert = new Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert().__MusoqOwnTextRow();
-                    Musoq.Generated.Interpreters.__MusoqFieldReader0.Alert? statement0_pRows = null;
-                    try
-                    {
-                        statement0_pRows = global::Musoq.Runtime.TolerantInterpretation.TryParse(_interpreter_Alert, r.Text, __musoqProgressContext, "Alert");
-                    }
-                    catch (global::Musoq.Schema.Interpreters.ParseException)
-                    {
-                        statement0_pRows = null;
-                    }
-
-                    if (statement0_pRows != null)
-                    {
-                        token.ThrowIfCancellationRequested();
-                        var p = statement0_pRows;
-                        statement0.Add(new Statement0Row0(p.Tag));
-                    }
-                }
-            }
-
-            return statement0;
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-        private static List<Statement1Row0> BuildCte1(Musoq.Schema.ISchemaProvider provider, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> sourceRuntimeSettingsBySourceContextId, IReadOnlyDictionary<string, SourceExecutionPlan> sourceExecutionPlans, Microsoft.Extensions.Logging.ILogger logger, CancellationToken token, QueryRunContext? __musoqProgressContext, Musoq.Schema.DataSourceEventHandler OnDataSourceProgress, Musoq.Runtime.QueryProgressEventHandler OnQueryProgress, Action<string, QueryPhase> OnPhaseChanged, CteRowResults _cteRowResults)
-        {
-            var statement1 = new List<Statement1Row0>();
-            var statement1GroupsToFinalize = new List<Statement1AggregateGroup>();
-            Statement1AggregateGroup statement1Group = new Statement1AggregateGroup();
-            statement1GroupsToFinalize.Add(statement1Group);
-            var __storedTable0Rows = _cteRowResults.Slot0;
-            for (int __storedTable0Index = 0; __storedTable0Index < __storedTable0Rows.Count; ++__storedTable0Index)
-            {
-                if ((__storedTable0Index & 1023) == 0)
-                {
-                    token.ThrowIfCancellationRequested();
-                }
-
-                Statement0Row0 rp = __storedTable0Rows[__storedTable0Index];
-                if (((Operators.SqlCompare<string, string>(rp.p_Tag, "HEAT", (string __sqlLeft, string __sqlRight) => (__sqlLeft == __sqlRight)))) == true)
-                {
-                    if (statement1Group == null)
-                    {
-                        statement1Group = new Statement1AggregateGroup();
-                        statement1GroupsToFinalize.Add(statement1Group);
-                    }
-
-                    statement1Group.__agg0.Count = checked(statement1Group.__agg0.Count + 1L);
-                }
-            }
-
-            statement1.EnsureCapacity(statement1GroupsToFinalize.Count);
-            foreach (var statement1FinalGroup in statement1GroupsToFinalize)
-            {
-                token.ThrowIfCancellationRequested();
-                statement1.Add(new Statement1Row0(statement1FinalGroup.__agg0.Count));
-            }
-
-            return statement1;
-        }
-
-        private sealed class Statement0Row0
-        {
-            public string p_Tag { get; }
-
-            public Statement0Row0(string __value0)
-            {
-                p_Tag = __value0;
-            }
-        }
-
-        private sealed class Statement1AggregateGroup
+        private sealed class ResultAggregateGroup
         {
             public Musoq.Plugins.CountAllAggregateKernel.State __agg0;
-            public Statement1AggregateGroup()
+            public ResultAggregateGroup()
             {
                 Musoq.Plugins.CountAllAggregateKernel.Reset(ref this.__agg0);
             }
 
-            public void MergeFrom(Statement1AggregateGroup source)
+            public void MergeFrom(ResultAggregateGroup source)
             {
                 Musoq.Plugins.CountAllAggregateKernel.Merge(ref this.__agg0, in source.__agg0);
-            }
-        }
-
-        private sealed class Statement1Row0
-        {
-            public long rp_Count___ { get; }
-
-            public Statement1Row0(long __value0)
-            {
-                rp_Count___ = __value0;
             }
         }
 
@@ -385,12 +321,6 @@ namespace Sample_EP_Text_Main_Fixed
             {
                 0 => global::Musoq.Runtime.Tables.TypedColumnRead.Read<T, long>(this.Hits),
                 _ => throw new ArgumentOutOfRangeException(nameof(columnIndex))};
-        }
-
-        private sealed class CteRowResults
-        {
-            public List<Statement0Row0> Slot0;
-            public List<Statement1Row0> Slot1;
         }
     }
 }

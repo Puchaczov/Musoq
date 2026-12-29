@@ -119,7 +119,7 @@ internal sealed partial class PhysicalLoweringImplementation
                 : null;
         var nodes = CreateJoinPrelude(joinSources, resultTable, resultShape, scope);
         var rightRows = CreateNestedLoopInnerRows(joinSources.Right, nodes);
-        var rightLoop = CreateApplySourceLoop(
+        var rightLoop = ApplyChainLoop.CreateSource(
             joinSources.Right with
             {
                 Rows = rightRows,
@@ -239,7 +239,7 @@ internal sealed partial class PhysicalLoweringImplementation
             var innerRows = CreateNestedLoopInnerRows(sides.Inner, nodes);
             innerLoop =
                 withOrdinality && ReferenceEquals(sides.Inner, joinSources.Right)
-                    ? CreateApplySourceLoop(
+                    ? ApplyChainLoop.CreateSource(
                         sides.Inner with
                         {
                             Rows = innerRows,
@@ -260,7 +260,7 @@ internal sealed partial class PhysicalLoweringImplementation
         ]);
         var outerLoop =
             withOrdinality && ReferenceEquals(sides.Outer, joinSources.Right)
-                ? CreateApplySourceLoop(sides.Outer, outerBody, ordinalityIncrementCondition)
+                ? ApplyChainLoop.CreateSource(sides.Outer, outerBody, ordinalityIncrementCondition)
                 : CreateSourceLoop(sides.Outer.Shape, sides.Outer.Rows, sides.Outer.Variable, outerBody);
         nodes.Add(outerLoop);
 

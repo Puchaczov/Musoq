@@ -288,15 +288,4 @@ internal sealed partial class PhysicalLoweringImplementation
     {
         return ExecutionRowStreams.CreateForEach(sourceShape, sourceRows, source, loopBody);
     }
-
-    private static ExecutionNode CreateSourceLoopWithOrdinality(
-        RowShape sourceShape,
-        ExecutionExpression sourceRows,
-        ExecutionVariable source,
-        ExecutionVariable ordinal,
-        ExecutionBlock loopBody
-    )
-    {
-        return ExecutionRowStreams.CreateForEachWithOrdinality(sourceShape, sourceRows, source, ordinal, loopBody);
-    }
 }

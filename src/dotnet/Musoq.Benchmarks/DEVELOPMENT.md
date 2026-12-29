@@ -63,6 +63,9 @@ The provider project is outside the host build graph.
 
 ## Verifying performance changes
 
+For text schemas, use the [text interpretation guide](../../../scripts/benchmarks/TextInterpretation.md)
+to compare parsing stages, inspect generated assembly and interpret traces.
+
 Pin the clean baseline SHA before editing. Record the intended case IDs, matching SDK/runtime and machine,
 and what size of change would matter for each workload. Run the initial selection against that revision.
 Use an isolated checkout of the pinned revision for additional cases identified after regeneration.

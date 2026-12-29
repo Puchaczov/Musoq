@@ -132,7 +132,7 @@ internal sealed partial class PhysicalLoweringImplementation
             IReadOnlyList<ExecutionNode> rightSetup = rightSource.Source.CanReuseSetupAcrossApplyRows
                 ? []
                 : rightSource.Source.Setup;
-            var rightLoop = CreateApplySourceLoop(rightSource.Source, loopBody);
+            var rightLoop = ApplyChainLoop.CreateSource(rightSource.Source, loopBody);
             leftLoop = CreateSourceLoop(
                 leftSource.Source.Shape,
                 leftSource.Source.Rows,
@@ -175,7 +175,7 @@ internal sealed partial class PhysicalLoweringImplementation
             if (!appendBlocks.IsBuilt)
                 return TableBuildResult.Unsupported(appendBlocks.UnsupportedReason);
 
-            var rightLoop = CreateApplySourceLoop(
+            var rightLoop = ApplyChainLoop.CreateSource(
                 rightSource.Source,
                 new ExecutionBlock([
                     new ExecutionAssign(hasMatch, new ExecutionLiteral(true, typeof(bool))),
