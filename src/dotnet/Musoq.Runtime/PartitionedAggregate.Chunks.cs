@@ -1,0 +1,104 @@
+using System.Collections.Generic;
+using System.Runtime.ExceptionServices;
+using System.Threading;
+using System.Threading.Tasks;
+using Musoq.Runtime.Helpers;
+using Musoq.Schema.DataSources;
+
+namespace Musoq.Runtime;
+
+public sealed partial class PartitionedAggregate<TRow, TKey, TGroup>
+{
+    // Avoid starting workers when a resident input cannot amortize their partial tables.
+    // Probe only known, array-backed storage. Never advance an iterator or call a provider's indexer.
+    private static bool IsSmallStoredInput(IEnumerable<IReadOnlyList<TRow>> chunks, int degree, CancellationToken token)
+    {
+        var storage = chunks is StoredSourceChunks<TRow> stored ? stored.Storage : chunks as IReadOnlyList<TRow>[];
+        if (storage is null)
+            return false;
+        if (storage.Length < 4)
+            return true;
+        const int minimumRowsPerWorker = 16384;
+        var remaining = minimumRowsPerWorker * Math.Clamp(degree, 1, 64);
+        foreach (var chunk in storage)
+        {
+            token.ThrowIfCancellationRequested();
+            if (!ArrayChunkRows.TryGetCount(chunk, out var count))
+                return false;
+            remaining -= count;
+            if (remaining <= 0)
+                return false;
+        }
+        return true;
+    }
+
+    // Enumerate once, on the coordinator. Only already published chunks cross threads.
+    private void ConsumeChunks(IEnumerable<IReadOnlyList<TRow>> chunks, int degree, CancellationToken token)
+    {
+        using var iterator = chunks.GetEnumerator();
+        var width = Math.Clamp(degree, 1, 64);
+        var batch = new IReadOnlyList<TRow>[width];
+        var results = new Partial?[width];
+        var options = new ParallelOptions { CancellationToken = token, MaxDegreeOfParallelism = width };
+        while (true)
+        {
+            token.ThrowIfCancellationRequested();
+            var count = 0;
+            ExceptionDispatchInfo? error = null;
+            try
+            {
+                while (count < width && iterator.MoveNext())
+                    batch[count++] = iterator.Current;
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                error = ExceptionDispatchInfo.Capture(exception);
+            }
+
+            if (!_serial && count > 1)
+                Parallel.For(0, count, options, index => results[index] = ReduceChunk(batch[index], token));
+            for (var index = 0; index < count; index++)
+            {
+                var chunk = batch[index];
+                if (_serial || results[index] is not { } partial || !TryCommit(partial))
+                    ReadSerialChunk(chunk, token);
+                batch[index] = null!;
+                results[index] = null;
+            }
+            error?.Throw();
+            if (count != width)
+                return;
+        }
+    }
+
+    private Partial ReduceChunk(IReadOnlyList<TRow> chunk, CancellationToken token)
+    {
+        var partial = new Partial(this);
+        try
+        {
+            for (var index = 0; index < chunk.Count; index++)
+            {
+                if ((index & 1023) == 0)
+                    token.ThrowIfCancellationRequested();
+                if (!partial.TryAdd(chunk[index]))
+                    break;
+            }
+        }
+        catch (Exception) when (!token.IsCancellationRequested)
+        {
+            // Re-evaluate the retained chunk in source order so the first observable failure wins.
+            partial.Valid = false;
+        }
+        return partial;
+    }
+
+    private void ReadSerialChunk(IReadOnlyList<TRow> chunk, CancellationToken token)
+    {
+        for (var index = 0; index < chunk.Count; index++)
+        {
+            if ((index & 1023) == 0)
+                token.ThrowIfCancellationRequested();
+            ConsumeSerial(chunk[index]);
+        }
+    }
+}

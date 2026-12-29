@@ -235,7 +235,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             ],
             aggregate
         );
-        var builder = CreateBuilder();
+        var builder = CreateBuilder(new CompilationOptions(maxDegreeOfParallelismOverride: 2), null);
 
         var result = builder.Build(project, "Q_ValueTupleAggregate");
         var plan = RequireExecutionPlan(result);
@@ -257,6 +257,7 @@ public sealed partial class PhysicalToExecutionPlanBuilderTests
             "    SourceScan [p: Person] -> pRows",
             "    BeginResult [result: ResultRow0 from ResultRow0]",
             "    CreateValueTupleAggregateContext [groups: (string, int) -> ResultAggregateGroup]",
+            "    PartitionedAggregate [ordered, provider False, maxDegree 2]",
             "    ChunkedForEach [p in pRows]",
             "      GetOrAddValueTupleAggregateGroup [group = groups[(p.Name, p.Age)] by p.Name, p.Age; typed: ResultAggregateGroup]",
             "      TypedAggregateSet [Set(group.__agg0, 1)]",

@@ -634,8 +634,30 @@ public static partial class DataSourceLifecycle
         string sourceName,
         string alias,
         string sourceContextId
-    ) : RowSource<T>, IInt32ProbeFilterSource
+    ) : RowSource<T>, IInt32ProbeFilterSource, IPartitionedRowSource<T>
     {
+        public bool TryConsumePartitions(
+            IOrderedPartitionConsumer<T> consumer,
+            int maximumParallelism,
+            System.Threading.CancellationToken token
+        )
+        {
+            if (inner is not IPartitionedRowSource<T> partitions)
+                return false;
+            var guarded = new OrderedPartitionGuard<T>(consumer);
+            try
+            {
+                return partitions.TryConsumePartitions(guarded, maximumParallelism, token);
+            }
+            catch (Exception exception)
+                when (exception is not (OperationCanceledException or DataSourceLifecycleException)
+                    && !ReferenceEquals(exception, guarded.ConsumerFailure)
+                )
+            {
+                throw DataSourceLifecycleException.ForRead(schemaName, sourceName, alias, sourceContextId, exception);
+            }
+        }
+
         public bool TryAccept(Int32ProbeFilter filter)
         {
             try

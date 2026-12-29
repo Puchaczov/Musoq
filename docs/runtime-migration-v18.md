@@ -1,4 +1,94 @@
-# Upgrade query hosts and providers to Musoq 18.0.0-alpha.2
+# Upgrade query hosts and providers to Musoq 18.0.0-alpha.4
+
+## Supply ordered partitions from a parallel scan
+
+Keep returning a typed `RowSource<TRow>` and supporting ordinary `Chunks`.
+A scanner that owns stable, contiguous blocks can also implement
+`IPartitionedRowSource<TRow>` and advertise
+`SourceExecutionPermissions.OrderedPartitions` in its source descriptor.
+Update the compilation identity when changing permissions. This permission
+does not authorize overlapping opens or concurrent processing of published chunks.
+
+Use the query's cancellation token and limit worker concurrency to the smaller
+of the source budget and `maximumParallelism`. If the scan cannot preserve
+order, replay an uncommitted block without observable effects, or bound
+retained input, return false before starting. Never reopen the source.
+
+For each contiguous block, keep one consumer on a single worker. Pass each
+materialized row by reference. Stop the block when `TryAdd` returns false.
+The coordinator drains results in input order. For example, a source with
+an immutable array per block can use this worker and coordinator pattern.
+
+```csharp
+var partial = consumer.CreatePartition();
+foreach (var row in block)
+{
+    token.ThrowIfCancellationRequested();
+    if (!partial.TryAdd(in row))
+        break;
+}
+
+// On the coordinator, once all previous blocks have committed
+if (!consumer.TryCommit(partial))
+{
+    foreach (var row in block)
+        consumer.ConsumeSerial(in row);
+    // Discard later partials and pass all remaining rows through ConsumeSerial.
+}
+```
+
+### Reuse a string pool slot during grouping
+
+If your decoder already pools repeated strings, check for the optional
+`IStringKeyPartition<TRow>` interface once per partition. A source may keep
+calling the original `TryAdd(in row)` for every row. No additional permission
+is needed. For a block of rows with corresponding integer pool slots, replace
+the worker loop above with this one.
+
+```csharp
+var hints = partial as IStringKeyPartition<TRow>;
+var useHints = hints is { AcceptsStringKeyHints: true };
+for (var index = 0; index < block.Length; index++)
+{
+    token.ThrowIfCancellationRequested();
+    var row = block[index];
+    var accepted = useHints
+        ? hints!.TryAdd(in row, slots[index])
+        : partial.TryAdd(in row);
+    if (!accepted)
+        break;
+}
+```
+
+Supply the same nonnegative slot for repeated instances when convenient.
+Use a negative value for a missing or unpooled string. Avoid allocating a
+new dictionary just to obtain slots. A hint is local to one partition.
+Reusing a slot for different values, omitting a hint and switching from pooled
+to ordinary strings are safe. Core checks the actual key, uses ordinal equality
+on cache misses, and retains the original commit and replay rules. Global
+aggregates, composite keys and other key types do not request these hints.
+
+Release each block after commit or serial consumption. Join outstanding work
+on cancellation or failure. Report the first source error in input order and
+propagate consumer exceptions unchanged. Never share consumers across queries.
+See the [in-memory provider example](../src/dotnet/Musoq.Evaluator.Tests.Common/Schema/Generic/PartitionedSalesSource.cs)
+for ordered commit, out-of-order completion and refusal before reading input.
+
+With full parallelism, inspect the execution plan for `PartitionedAggregate`
+on global and grouped queries over stable columns. Eligible kernels include
+counts, integral and decimal minimum and maximum, decimal sums and averages,
+and averages of integers up to 32 bits. Decimal partials require a runtime
+proof that every intermediate sum fits at the greatest observed scale.
+If the proof fails or the additional group storage exceeds its 64 MiB
+per-query budget, Core resumes ordinary accumulation at the first uncommitted
+partition. The final result still needs storage proportional to its groups.
+Floating-point sums and averages retain their original evaluation order.
+
+Core can also process published chunks when the descriptor grants
+`ConcurrentRowProcessing`. For small array-backed inputs the existing serial
+loop avoids the cost of scheduling workers and merging their groups.
+A provider without either permission keeps the ordinary execution path.
+Existing cardinality shortcuts take precedence for whole-source row counts.
 
 ## Upgrading from alpha.1 to alpha.2
 

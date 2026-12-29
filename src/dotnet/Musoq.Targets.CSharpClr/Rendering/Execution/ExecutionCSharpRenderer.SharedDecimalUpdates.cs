@@ -1,0 +1,74 @@
+using System.Collections.Generic;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace Musoq.Targets.CSharpClr;
+
+public sealed partial class ExecutionCSharpRenderer
+{
+    private BlockSyntax RenderSharedDecimalUpdates(SharedDecimalUpdates shared, ExecutionRenderContext context)
+    {
+        var first = shared.Sets[0];
+        return RenderInlineNullableValueSet(
+            first,
+            CreateAggregateAccumulatorAccess(first.Group, first.Accumulator),
+            CastIfNeeded(RenderExpression(shared.Input, context), typeof(decimal?)),
+            (current, _) => SharedDecimalBody(shared, current)
+        );
+    }
+
+    private static List<StatementSyntax> SharedDecimalBody(SharedDecimalUpdates shared, IdentifierNameSyntax current)
+    {
+        var statements = new List<StatementSyntax>();
+        if (shared.Total is not null)
+            statements.Add(SyntaxFactory.ParseStatement($"if (!__bounds.TryInclude({current})) return false;"));
+
+        foreach (var set in shared.Sets)
+        {
+            var state = CreateAggregateAccumulatorAccess(set.Group, set.Accumulator);
+            var kind = AggregateInlinePolicy.Resolve(set.Accumulator.Kernel);
+            if (set.RequiresDecimalMergeProof && shared.Total is { } total && !ReferenceEquals(set, total))
+            {
+                // Both totals start empty, consume the same contributions and merge in the same order.
+                var source = CreateAggregateAccumulatorAccess(total.Group, total.Accumulator);
+                var value = CreateStateFieldAccess(source, TotalField(total));
+                statements.Add(
+                    SyntaxFactory.ExpressionStatement(
+                        SyntaxFactory.AssignmentExpression(
+                            SyntaxKind.SimpleAssignmentExpression,
+                            CreateStateFieldAccess(state, TotalField(set)),
+                            value
+                        )
+                    )
+                );
+                if (kind == AggregateInlineKind.Avg)
+                    statements.Add(CreateCountIncrementStatement(state));
+                statements.Add(CreateHasValueAssignment(state));
+                continue;
+            }
+
+            statements.AddRange(
+                kind switch
+                {
+                    AggregateInlineKind.Sum => CreateInlineSumStatements(current, state),
+                    AggregateInlineKind.Avg => CreateInlineAvgStatements(current, state),
+                    AggregateInlineKind.Min => CreateInlineExtremumStatements(
+                        current,
+                        state,
+                        SyntaxKind.LessThanExpression
+                    ),
+                    AggregateInlineKind.Max => CreateInlineExtremumStatements(
+                        current,
+                        state,
+                        SyntaxKind.GreaterThanExpression
+                    ),
+                    _ => throw new InvalidOperationException("Unsupported shared decimal update."),
+                }
+            );
+        }
+        return statements;
+    }
+
+    private static string TotalField(ExecutionAggregateSet set) =>
+        AggregateInlinePolicy.Resolve(set.Accumulator.Kernel) == AggregateInlineKind.Avg ? "Sum" : "Value";
+}

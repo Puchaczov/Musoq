@@ -89,6 +89,7 @@ ExecutionPlan [compiled]
     CreateTable [cte0: Cte0Row0]
     PhaseBoundary [GroupBy:cte0]
     CreateSingleKeyAggregateContext [cte0Groups: int -> Cte0AggregateGroup]
+    PartitionedAggregate [ordered, provider False, maxDegree 24]
     ChunkedForEach [r in cte0_rRows]
       GetOrAddSingleKeyAggregateGroup [cte0Group = cte0Groups[r.Key] by r.Key; typed: Cte0AggregateGroup]
       Let [amount: decimal = r.Amount]
@@ -239,106 +240,125 @@ namespace GeneratedSample_B21_CteReuse_BenchmarkStream
                 var cte0 = new List<Cte0Row0>();
                 var cte0GroupsToFinalize = new List<Cte0AggregateGroup>();
                 var cte0Groups = new Dictionary<int, Cte0AggregateGroup>();
-                foreach (var rChunk in cte0_rRows)
+                if (!global::Musoq.Runtime.PartitionedAggregate<Musoq.Benchmarks.Scenarios.FixtureRow, int, Cte0AggregateGroup>.TryRun(cte0_rRowsSource, cte0_rRows, __musoqProgressContext, token, "r:1", 24, false, false, 832L, null, cte0GroupsToFinalize, static (in Musoq.Benchmarks.Scenarios.FixtureRow r) => r.Key, static __key => new Cte0AggregateGroup(__key), static (in Musoq.Benchmarks.Scenarios.FixtureRow r, Cte0AggregateGroup cte0Group, ref global::Musoq.Runtime.DecimalAggregationBounds __bounds) =>
                 {
-                    if (rChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Benchmarks.Scenarios.FixtureRow> rChunkView)
+                    decimal amount = r.Amount;
+                    if (!__bounds.TryInclude(amount))
+                        return false;
                     {
-                        if (rChunkView.Source is Musoq.Benchmarks.Scenarios.FixtureRow[] rChunkViewArray)
+                        var __agg0Input = (decimal?)amount;
+                        if (__agg0Input.HasValue)
                         {
-                            int rChunkViewOffset = rChunkView.Offset;
-                            for (int rIndex = 0, rIndexCount = rChunkView.Count; rIndex < rIndexCount; ++rIndex)
-                            {
-                                if ((rIndex & 1023) == 0)
-                                {
-                                    token.ThrowIfCancellationRequested();
-                                }
-
-                                var r = rChunkViewArray[rChunkViewOffset + rIndex];
-                                int groupKey = r.Key;
-                                ref var cte0GroupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(cte0Groups, groupKey, out var cte0GroupExists);
-                                if (!cte0GroupExists)
-                                {
-                                    cte0GroupRef = new Cte0AggregateGroup(groupKey);
-                                    cte0GroupsToFinalize.Add(cte0GroupRef);
-                                }
-
-                                Cte0AggregateGroup cte0Group = cte0GroupRef;
-                                decimal amount = r.Amount;
-                                {
-                                    var __agg0Input = (decimal?)amount;
-                                    if (__agg0Input.HasValue)
-                                    {
-                                        var __agg0Current = __agg0Input.GetValueOrDefault();
-                                        cte0Group.__agg0.Value = cte0Group.__agg0.HasValue ? checked(cte0Group.__agg0.Value + __agg0Current) : __agg0Current;
-                                        cte0Group.__agg0.HasValue = true;
-                                    }
-                                }
-                            }
-
-                            continue;
-                        }
-
-                        if (rChunkView.Source is List<Musoq.Benchmarks.Scenarios.FixtureRow> rChunkViewList)
-                        {
-                            int rChunkViewOffset = rChunkView.Offset;
-                            for (int rIndex = 0, rIndexCount = rChunkView.Count; rIndex < rIndexCount; ++rIndex)
-                            {
-                                if ((rIndex & 1023) == 0)
-                                {
-                                    token.ThrowIfCancellationRequested();
-                                }
-
-                                var r = rChunkViewList[rChunkViewOffset + rIndex];
-                                int groupKey = r.Key;
-                                ref var cte0GroupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(cte0Groups, groupKey, out var cte0GroupExists);
-                                if (!cte0GroupExists)
-                                {
-                                    cte0GroupRef = new Cte0AggregateGroup(groupKey);
-                                    cte0GroupsToFinalize.Add(cte0GroupRef);
-                                }
-
-                                Cte0AggregateGroup cte0Group = cte0GroupRef;
-                                decimal amount = r.Amount;
-                                {
-                                    var __agg0Input = (decimal?)amount;
-                                    if (__agg0Input.HasValue)
-                                    {
-                                        var __agg0Current = __agg0Input.GetValueOrDefault();
-                                        cte0Group.__agg0.Value = cte0Group.__agg0.HasValue ? checked(cte0Group.__agg0.Value + __agg0Current) : __agg0Current;
-                                        cte0Group.__agg0.HasValue = true;
-                                    }
-                                }
-                            }
-
-                            continue;
+                            var __agg0Current = __agg0Input.GetValueOrDefault();
+                            cte0Group.__agg0.Value = cte0Group.__agg0.HasValue ? checked(cte0Group.__agg0.Value + __agg0Current) : __agg0Current;
+                            cte0Group.__agg0.HasValue = true;
                         }
                     }
 
-                    for (int rIndex = 0, rIndexCount = rChunk.Count; rIndex < rIndexCount; ++rIndex)
+                    return true;
+                }, static (__target, __partial) => __target.MergeFrom(__partial)))
+                {
+                    foreach (var rChunk in cte0_rRows)
                     {
-                        if ((rIndex & 1023) == 0)
+                        if (rChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Benchmarks.Scenarios.FixtureRow> rChunkView)
                         {
-                            token.ThrowIfCancellationRequested();
-                        }
-
-                        var r = rChunk[rIndex];
-                        int groupKey = r.Key;
-                        ref var cte0GroupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(cte0Groups, groupKey, out var cte0GroupExists);
-                        if (!cte0GroupExists)
-                        {
-                            cte0GroupRef = new Cte0AggregateGroup(groupKey);
-                            cte0GroupsToFinalize.Add(cte0GroupRef);
-                        }
-
-                        Cte0AggregateGroup cte0Group = cte0GroupRef;
-                        decimal amount = r.Amount;
-                        {
-                            var __agg0Input = (decimal?)amount;
-                            if (__agg0Input.HasValue)
+                            if (rChunkView.Source is Musoq.Benchmarks.Scenarios.FixtureRow[] rChunkViewArray)
                             {
-                                var __agg0Current = __agg0Input.GetValueOrDefault();
-                                cte0Group.__agg0.Value = cte0Group.__agg0.HasValue ? checked(cte0Group.__agg0.Value + __agg0Current) : __agg0Current;
-                                cte0Group.__agg0.HasValue = true;
+                                int rChunkViewOffset = rChunkView.Offset;
+                                for (int rIndex = 0, rIndexCount = rChunkView.Count; rIndex < rIndexCount; ++rIndex)
+                                {
+                                    if ((rIndex & 1023) == 0)
+                                    {
+                                        token.ThrowIfCancellationRequested();
+                                    }
+
+                                    var r = rChunkViewArray[rChunkViewOffset + rIndex];
+                                    int groupKey = r.Key;
+                                    ref var cte0GroupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(cte0Groups, groupKey, out var cte0GroupExists);
+                                    if (!cte0GroupExists)
+                                    {
+                                        cte0GroupRef = new Cte0AggregateGroup(groupKey);
+                                        cte0GroupsToFinalize.Add(cte0GroupRef);
+                                    }
+
+                                    Cte0AggregateGroup cte0Group = cte0GroupRef;
+                                    decimal amount = r.Amount;
+                                    {
+                                        var __agg0Input = (decimal?)amount;
+                                        if (__agg0Input.HasValue)
+                                        {
+                                            var __agg0Current = __agg0Input.GetValueOrDefault();
+                                            cte0Group.__agg0.Value = cte0Group.__agg0.HasValue ? checked(cte0Group.__agg0.Value + __agg0Current) : __agg0Current;
+                                            cte0Group.__agg0.HasValue = true;
+                                        }
+                                    }
+                                }
+
+                                continue;
+                            }
+
+                            if (rChunkView.Source is List<Musoq.Benchmarks.Scenarios.FixtureRow> rChunkViewList)
+                            {
+                                int rChunkViewOffset = rChunkView.Offset;
+                                for (int rIndex = 0, rIndexCount = rChunkView.Count; rIndex < rIndexCount; ++rIndex)
+                                {
+                                    if ((rIndex & 1023) == 0)
+                                    {
+                                        token.ThrowIfCancellationRequested();
+                                    }
+
+                                    var r = rChunkViewList[rChunkViewOffset + rIndex];
+                                    int groupKey = r.Key;
+                                    ref var cte0GroupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(cte0Groups, groupKey, out var cte0GroupExists);
+                                    if (!cte0GroupExists)
+                                    {
+                                        cte0GroupRef = new Cte0AggregateGroup(groupKey);
+                                        cte0GroupsToFinalize.Add(cte0GroupRef);
+                                    }
+
+                                    Cte0AggregateGroup cte0Group = cte0GroupRef;
+                                    decimal amount = r.Amount;
+                                    {
+                                        var __agg0Input = (decimal?)amount;
+                                        if (__agg0Input.HasValue)
+                                        {
+                                            var __agg0Current = __agg0Input.GetValueOrDefault();
+                                            cte0Group.__agg0.Value = cte0Group.__agg0.HasValue ? checked(cte0Group.__agg0.Value + __agg0Current) : __agg0Current;
+                                            cte0Group.__agg0.HasValue = true;
+                                        }
+                                    }
+                                }
+
+                                continue;
+                            }
+                        }
+
+                        for (int rIndex = 0, rIndexCount = rChunk.Count; rIndex < rIndexCount; ++rIndex)
+                        {
+                            if ((rIndex & 1023) == 0)
+                            {
+                                token.ThrowIfCancellationRequested();
+                            }
+
+                            var r = rChunk[rIndex];
+                            int groupKey = r.Key;
+                            ref var cte0GroupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(cte0Groups, groupKey, out var cte0GroupExists);
+                            if (!cte0GroupExists)
+                            {
+                                cte0GroupRef = new Cte0AggregateGroup(groupKey);
+                                cte0GroupsToFinalize.Add(cte0GroupRef);
+                            }
+
+                            Cte0AggregateGroup cte0Group = cte0GroupRef;
+                            decimal amount = r.Amount;
+                            {
+                                var __agg0Input = (decimal?)amount;
+                                if (__agg0Input.HasValue)
+                                {
+                                    var __agg0Current = __agg0Input.GetValueOrDefault();
+                                    cte0Group.__agg0.Value = cte0Group.__agg0.HasValue ? checked(cte0Group.__agg0.Value + __agg0Current) : __agg0Current;
+                                    cte0Group.__agg0.HasValue = true;
+                                }
                             }
                         }
                     }

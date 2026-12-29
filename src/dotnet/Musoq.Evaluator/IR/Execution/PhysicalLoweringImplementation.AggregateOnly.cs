@@ -109,7 +109,8 @@ internal sealed partial class PhysicalLoweringImplementation
                 resultTable,
                 resultShape,
                 new ExecutionCreateAggregateContext(rootGroup, currentGroup, groups, aggregate.Group.Plan),
-                loop,
+                PartitionedAggregateLowering.Bind(ExecutionStrategies, pipeline.Aggregate, loop, aggregate.Group.Shape)
+                    ?? loop,
                 groups,
                 finalGroup,
                 finalBlock.Value,

@@ -15,6 +15,8 @@ public sealed class ProfiledChunkedEnumerable<T> : IEnumerable<IReadOnlyList<T>>
         _recorder = recorder;
     }
 
+    internal SourceProfileRecorder Recorder => _recorder;
+
     public static IEnumerable<IReadOnlyList<T>> Create(
         IEnumerable<IReadOnlyList<T>> source,
         SourceProfileRecorder recorder

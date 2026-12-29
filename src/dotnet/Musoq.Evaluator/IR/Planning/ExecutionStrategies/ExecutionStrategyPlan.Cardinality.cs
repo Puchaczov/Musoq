@@ -28,7 +28,8 @@ internal sealed partial class ExecutionStrategyPlan
             setOperationStrategies,
             sourceBoundaryStrategies,
             rowWidthPruningPlans,
-            facts
+            facts,
+            partitions
         );
     }
 

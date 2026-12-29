@@ -1,0 +1,158 @@
+using System.Collections.Generic;
+using System.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace Musoq.Targets.CSharpClr;
+
+public sealed partial class ExecutionCSharpRenderer
+{
+    private sealed record PartitionGroup(
+        AggregateGroupShape Shape,
+        ExecutionVariable Group,
+        ExecutionVariable Output,
+        IReadOnlyList<ExecutionExpression> Keys
+    );
+
+    private StatementSyntax RenderPartitionedAggregate(
+        ExecutionForEach loop,
+        StatementSyntax fallback,
+        ExecutionRenderContext context
+    )
+    {
+        var strategy = loop.PartitionedAggregate!;
+        var rows = ((ExecutionRowStream)loop.Source).Variable.Name;
+        var lookup = loop.Body.Nodes.Single(node =>
+            node
+                is ExecutionGetOrAddSingleKeyAggregateGroup
+                    or ExecutionGetOrAddValueTupleAggregateGroup
+                    or ExecutionEnsureAggregateGroup
+        );
+        var target = lookup switch
+        {
+            ExecutionGetOrAddSingleKeyAggregateGroup single => new PartitionGroup(
+                single.GroupShape,
+                single.Group,
+                single.GroupsToFinalize,
+                [single.Key]
+            ),
+            ExecutionGetOrAddValueTupleAggregateGroup tuple => new PartitionGroup(
+                tuple.GroupShape,
+                tuple.Group,
+                tuple.GroupsToFinalize,
+                tuple.Keys
+            ),
+            ExecutionEnsureAggregateGroup global => new PartitionGroup(
+                global.GroupShape,
+                global.CurrentGroup,
+                global.Groups,
+                []
+            ),
+            _ => throw new InvalidOperationException("Missing aggregate group."),
+        };
+        var body = RenderPartitionUpdates(loop, lookup, context);
+        var rowType = CreateVariableTypeSyntax(loop.Item).NormalizeWhitespace().ToFullString();
+        var groupType = GetAggregateGroupTypeName(target.Shape, context);
+        var keyType = KeyComponents(
+            target.Keys.Select(key => CreateTypeSyntax(key.ReturnType).NormalizeWhitespace().ToFullString()),
+            "int"
+        );
+        var key = KeyComponents(
+            target.Keys.Select(key =>
+                RenderExpression(ResolvePartitionKey(key, loop.Body), context).NormalizeWhitespace().ToFullString()
+            ),
+            "0"
+        );
+        var arguments =
+            target.Keys.Count == 1
+                ? "__key"
+                : string.Join(", ", Enumerable.Range(1, target.Keys.Count).Select(index => $"__key.Item{index}"));
+        var sourceId = CreateStringLiteral(strategy.SourceId).ToFullString();
+        var sourceVariable = CreateRowSourceVariableName(rows);
+        var variableBytes = StringKeyBytes(target.Keys);
+        var call = SyntaxFactory.ParseExpression(
+            $$"""
+            global::Musoq.Runtime.PartitionedAggregate<{{rowType}}, {{keyType}}, {{groupType}}>.TryRun(
+                {{sourceVariable}}, {{rows}}, __musoqProgressContext, token, {{sourceId}}, {{strategy.Degree}},
+                {{(strategy.ProviderOwned ? "true" : "false")}}, {{(target.Keys.Count == 0 ? "true" : "false")}},
+                {{strategy.GroupBytes}}L, {{variableBytes}}, {{target.Output.Name}},
+                static (in {{rowType}} {{loop.Item.Name}}) => {{key}},
+                static __key => new {{groupType}}({{arguments}}),
+                static (in {{rowType}} {{loop.Item.Name}}, {{groupType}} {{target.Group.Name}}, ref global::Musoq.Runtime.DecimalAggregationBounds __bounds) =>
+                    {{body.NormalizeWhitespace().ToFullString()}},
+                static (__target, __partial) => __target.MergeFrom(__partial))
+            """
+        );
+        return SyntaxFactory.IfStatement(
+            SyntaxFactory.PrefixUnaryExpression(SyntaxKind.LogicalNotExpression, call),
+            StatementEmitter.CreateBlock(fallback)
+        );
+    }
+
+    // Common subexpression elimination may hoist a shared column into the serial row body.
+    // The key selector runs in its own scope, so read that stable column from its row.
+    private static ExecutionExpression ResolvePartitionKey(ExecutionExpression key, ExecutionBlock body)
+    {
+        if (key is ExecutionVariableRead local)
+            foreach (var node in body.Nodes)
+                if (node is ExecutionLet binding && binding.Variable == local.Variable)
+                    return binding.Value;
+        return key;
+    }
+
+    private BlockSyntax RenderPartitionUpdates(
+        ExecutionForEach loop,
+        ExecutionNode lookup,
+        ExecutionRenderContext context
+    )
+    {
+        var shared = loop.SharedUpdates;
+        var statements = new List<StatementSyntax>();
+        foreach (var node in loop.Body.Nodes)
+        {
+            if (ReferenceEquals(node, lookup))
+                continue;
+            if (shared is not null)
+            {
+                if (node is ExecutionLet)
+                    continue;
+                if (node is ExecutionAggregateSet set && shared.Sets.Contains(set))
+                {
+                    if (ReferenceEquals(set, shared.Sets[0]))
+                        statements.Add(RenderSharedDecimalUpdates(shared, context));
+                    continue;
+                }
+            }
+            if (node is ExecutionAggregateSet { RequiresDecimalMergeProof: true, AccumulatorInput: { } input })
+            {
+                var value = RenderExpression(input, context).NormalizeWhitespace().ToFullString();
+                statements.Add(SyntaxFactory.ParseStatement($"if (!__bounds.TryInclude({value})) return false;"));
+            }
+            statements.AddRange(RenderBlock(new ExecutionBlock([node]), context).Statements);
+        }
+        statements.Add(SyntaxFactory.ParseStatement("return true;"));
+        return SyntaxFactory.Block(statements);
+    }
+
+    private static string StringKeyBytes(IReadOnlyList<ExecutionExpression> keys)
+    {
+        var lengths = new List<string>();
+        for (var index = 0; index < keys.Count; index++)
+        {
+            if (keys[index].ReturnType.RequireClrType() != typeof(string))
+                continue;
+            var access = keys.Count == 1 ? "__key" : $"__key.Item{index + 1}";
+            lengths.Add($"2L * ({access}?.Length ?? 0)");
+        }
+        return lengths.Count == 0 ? "null" : "static __key => " + string.Join(" + ", lengths);
+    }
+
+    private static string KeyComponents(IEnumerable<string> elements, string empty) =>
+        elements.ToArray() switch
+        {
+            [] => empty,
+            [var single] => single,
+            var tuple => $"({string.Join(", ", tuple)})",
+        };
+}

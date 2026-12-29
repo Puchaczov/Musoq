@@ -1,0 +1,56 @@
+using System.Buffers;
+
+namespace Musoq.Runtime;
+
+public sealed partial class PartitionedAggregate<TRow, TKey, TGroup>
+{
+    private sealed partial class Partial
+    {
+        private const int SlotCount = 4096;
+        private StringSlot[]? _stringSlots;
+        private bool _skipHints;
+
+        public bool AcceptsStringKeyHints => typeof(TKey) == typeof(string);
+
+        private TGroup? FindByHint(TKey key, string text, int hint)
+        {
+            if (_stringSlots is null && (_skipHints || !TryRentStringSlots()))
+                return FindGroup(key);
+
+            // Pool slots can collide or be reused. Only the same immutable string can bypass
+            // the dictionary. A different instance, including an equal one, uses ordinary equality.
+            ref var entry = ref _stringSlots![hint & (SlotCount - 1)];
+            if (ReferenceEquals(text, entry.Text))
+                return entry.Group;
+
+            var group = FindGroup(key);
+            if (group is not null)
+                entry = new StringSlot(text, group);
+            return group;
+        }
+
+        private bool TryRentStringSlots()
+        {
+            var slots = ArrayPool<StringSlot>.Shared.Rent(SlotCount);
+            if (!ReserveBytes(64L + 2L * IntPtr.Size * slots.Length))
+            {
+                ArrayPool<StringSlot>.Shared.Return(slots, clearArray: true);
+                _skipHints = true;
+                return false;
+            }
+            Array.Clear(slots);
+            _stringSlots = slots;
+            return true;
+        }
+
+        private void ReleaseStringSlots()
+        {
+            if (_stringSlots is null)
+                return;
+            ArrayPool<StringSlot>.Shared.Return(_stringSlots, clearArray: true);
+            _stringSlots = null;
+        }
+
+        private readonly record struct StringSlot(string Text, TGroup Group);
+    }
+}

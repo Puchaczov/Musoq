@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Musoq.Evaluator.IR.Bindings;
 using Musoq.Evaluator.IR.Expressions;
+using Musoq.Evaluator.IR.Physical;
 using Musoq.Evaluator.IR.Physical.Nodes;
 
 namespace Musoq.Evaluator.IR.Execution.Lowering.Aggregates;
@@ -11,7 +12,12 @@ internal sealed record AggregateOnlyPipeline(
     LoweringSourcePipeline Source,
     IrExpression? HavingPredicate,
     IReadOnlyList<PostOperation> PostOperations
-);
+)
+{
+    // Projection fusion replaces Project. Retain the identity selected by the physical planner.
+    public PhysicalNode Aggregate { get; } =
+        Project.Input is PhysicalHavingFilterNode having ? having.Input : Project.Input;
+}
 
 internal sealed record AggregateSingleKeyPipeline(
     PhysicalProjectNode Project,
@@ -41,7 +47,12 @@ internal sealed record ValueTupleAggregatePipeline(
     string[] GroupKeyNames,
     Type[] GroupKeyTypes,
     IReadOnlyList<PostOperation> PostOperations
-);
+)
+{
+    // Projection fusion replaces Project. Retain the identity selected by the physical planner.
+    public PhysicalNode Aggregate { get; } =
+        Project.Input is PhysicalHavingFilterNode having ? having.Input : Project.Input;
+}
 
 internal sealed record AggregateFinalizationGroupKeys(
     IReadOnlyList<IrExpression> Expressions,

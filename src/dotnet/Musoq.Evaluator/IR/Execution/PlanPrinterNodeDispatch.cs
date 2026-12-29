@@ -152,6 +152,13 @@ public static partial class ExecutionPlanPrinter
                 );
                 break;
             case ExecutionForEach forEach:
+                if (forEach.PartitionedAggregate is { } partitions)
+                    builder.AppendLine(
+                        CultureInfo.InvariantCulture,
+                        $"{prefix}PartitionedAggregate [ordered, provider {partitions.ProviderOwned}, maxDegree {partitions.Degree}]"
+                    );
+                if (forEach.SharedUpdates is { } shared)
+                    builder.AppendLine($"{prefix}SharedDecimalInput [{shared.Input.FieldName}]");
                 if (forEach.ProbeFilter is { } filter)
                     builder.AppendLine(
                         $"{prefix}Int32ProbeFilter [offer {filter.Hash.Name} to {filter.Rows.Name}.{filter.Column}]"

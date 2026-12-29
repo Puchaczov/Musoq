@@ -1,12 +1,12 @@
 <Project>
     <PropertyGroup>
-        <MusoqAbstractionsVersion>18.0.0-alpha.3</MusoqAbstractionsVersion>
-        <MusoqParserVersion>18.0.0-alpha.3</MusoqParserVersion>
-        <MusoqFormatterVersion>18.0.0-alpha.3</MusoqFormatterVersion>
-        <MusoqPluginsVersion>18.0.0-alpha.3</MusoqPluginsVersion>
-        <MusoqSchemaVersion>18.0.0-alpha.3</MusoqSchemaVersion>
-        <MusoqEvaluatorVersion>18.0.0-alpha.3</MusoqEvaluatorVersion>
-        <MusoqConverterVersion>18.0.0-alpha.3</MusoqConverterVersion>
-        <MusoqBenchmarksScenariosVersion>18.0.0-alpha.3</MusoqBenchmarksScenariosVersion>
+        <MusoqAbstractionsVersion>18.0.0-alpha.4</MusoqAbstractionsVersion>
+        <MusoqParserVersion>18.0.0-alpha.4</MusoqParserVersion>
+        <MusoqFormatterVersion>18.0.0-alpha.4</MusoqFormatterVersion>
+        <MusoqPluginsVersion>18.0.0-alpha.4</MusoqPluginsVersion>
+        <MusoqSchemaVersion>18.0.0-alpha.4</MusoqSchemaVersion>
+        <MusoqEvaluatorVersion>18.0.0-alpha.4</MusoqEvaluatorVersion>
+        <MusoqConverterVersion>18.0.0-alpha.4</MusoqConverterVersion>
+        <MusoqBenchmarksScenariosVersion>18.0.0-alpha.4</MusoqBenchmarksScenariosVersion>
     </PropertyGroup>
 </Project>

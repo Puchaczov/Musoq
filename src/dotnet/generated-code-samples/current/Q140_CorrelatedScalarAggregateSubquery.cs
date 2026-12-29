@@ -79,6 +79,7 @@ ExecutionPlan [compiled]
     CreateTable [cte0: Cte0Row0]
     PhaseBoundary [GroupBy:cte0]
     CreateSingleKeyAggregateContext [cte0Groups: string -> Cte0AggregateGroup]
+    PartitionedAggregate [ordered, provider False, maxDegree 24]
     ChunkedForEach [b in cte0_bRows]
       GetOrAddSingleKeyAggregateGroup [cte0Group = cte0Groups[b.Country] by b.Country; typed: Cte0AggregateGroup]
       Let [population: decimal = b.Population]
@@ -340,151 +341,170 @@ namespace GeneratedSample_Q140_CorrelatedScalarAggregateSubquery
                 var cte0GroupsToFinalize = new List<Cte0AggregateGroup>();
                 var cte0Groups = new Dictionary<string, Cte0AggregateGroup>();
                 Cte0AggregateGroup cte0NullGroup = null;
-                foreach (var bChunk in cte0_bRows)
+                if (!global::Musoq.Runtime.PartitionedAggregate<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity, string, Cte0AggregateGroup>.TryRun(cte0_bRowsSource, cte0_bRows, __musoqProgressContext, token, "b:2", 24, false, false, 832L, static __key => 2L * (__key?.Length ?? 0), cte0GroupsToFinalize, static (in Musoq.Evaluator.Tests.Schema.Basic.BasicEntity b) => b.Country, static __key => new Cte0AggregateGroup(__key), static (in Musoq.Evaluator.Tests.Schema.Basic.BasicEntity b, Cte0AggregateGroup cte0Group, ref global::Musoq.Runtime.DecimalAggregationBounds __bounds) =>
                 {
-                    if (bChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> bChunkView)
+                    decimal population = b.Population;
+                    if (!__bounds.TryInclude(population))
+                        return false;
                     {
-                        if (bChunkView.Source is Musoq.Evaluator.Tests.Schema.Basic.BasicEntity[] bChunkViewArray)
+                        var __agg0Input = (decimal?)population;
+                        if (__agg0Input.HasValue)
                         {
-                            int bChunkViewOffset = bChunkView.Offset;
-                            for (int bIndex = 0, bIndexCount = bChunkView.Count; bIndex < bIndexCount; ++bIndex)
-                            {
-                                if ((bIndex & 1023) == 0)
-                                {
-                                    token.ThrowIfCancellationRequested();
-                                }
-
-                                var b = bChunkViewArray[bChunkViewOffset + bIndex];
-                                string groupKey = b.Country;
-                                Cte0AggregateGroup cte0Group = null;
-                                if (groupKey != null)
-                                {
-                                    ref var cte0GroupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(cte0Groups, groupKey, out var cte0GroupExists);
-                                    if (!cte0GroupExists)
-                                    {
-                                        cte0GroupRef = new Cte0AggregateGroup(groupKey);
-                                        cte0GroupsToFinalize.Add(cte0GroupRef);
-                                    }
-
-                                    cte0Group = cte0GroupRef;
-                                }
-                                else
-                                {
-                                    if (cte0NullGroup == null)
-                                    {
-                                        cte0NullGroup = new Cte0AggregateGroup(null);
-                                        cte0GroupsToFinalize.Add(cte0NullGroup);
-                                    }
-
-                                    cte0Group = cte0NullGroup;
-                                }
-
-                                decimal population = b.Population;
-                                {
-                                    var __agg0Input = (decimal?)population;
-                                    if (__agg0Input.HasValue)
-                                    {
-                                        var __agg0Current = __agg0Input.GetValueOrDefault();
-                                        cte0Group.__agg0.Value = cte0Group.__agg0.HasValue ? checked(cte0Group.__agg0.Value + __agg0Current) : __agg0Current;
-                                        cte0Group.__agg0.HasValue = true;
-                                    }
-                                }
-                            }
-
-                            continue;
-                        }
-
-                        if (bChunkView.Source is List<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> bChunkViewList)
-                        {
-                            int bChunkViewOffset = bChunkView.Offset;
-                            for (int bIndex = 0, bIndexCount = bChunkView.Count; bIndex < bIndexCount; ++bIndex)
-                            {
-                                if ((bIndex & 1023) == 0)
-                                {
-                                    token.ThrowIfCancellationRequested();
-                                }
-
-                                var b = bChunkViewList[bChunkViewOffset + bIndex];
-                                string groupKey = b.Country;
-                                Cte0AggregateGroup cte0Group = null;
-                                if (groupKey != null)
-                                {
-                                    ref var cte0GroupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(cte0Groups, groupKey, out var cte0GroupExists);
-                                    if (!cte0GroupExists)
-                                    {
-                                        cte0GroupRef = new Cte0AggregateGroup(groupKey);
-                                        cte0GroupsToFinalize.Add(cte0GroupRef);
-                                    }
-
-                                    cte0Group = cte0GroupRef;
-                                }
-                                else
-                                {
-                                    if (cte0NullGroup == null)
-                                    {
-                                        cte0NullGroup = new Cte0AggregateGroup(null);
-                                        cte0GroupsToFinalize.Add(cte0NullGroup);
-                                    }
-
-                                    cte0Group = cte0NullGroup;
-                                }
-
-                                decimal population = b.Population;
-                                {
-                                    var __agg0Input = (decimal?)population;
-                                    if (__agg0Input.HasValue)
-                                    {
-                                        var __agg0Current = __agg0Input.GetValueOrDefault();
-                                        cte0Group.__agg0.Value = cte0Group.__agg0.HasValue ? checked(cte0Group.__agg0.Value + __agg0Current) : __agg0Current;
-                                        cte0Group.__agg0.HasValue = true;
-                                    }
-                                }
-                            }
-
-                            continue;
+                            var __agg0Current = __agg0Input.GetValueOrDefault();
+                            cte0Group.__agg0.Value = cte0Group.__agg0.HasValue ? checked(cte0Group.__agg0.Value + __agg0Current) : __agg0Current;
+                            cte0Group.__agg0.HasValue = true;
                         }
                     }
 
-                    for (int bIndex = 0, bIndexCount = bChunk.Count; bIndex < bIndexCount; ++bIndex)
+                    return true;
+                }, static (__target, __partial) => __target.MergeFrom(__partial)))
+                {
+                    foreach (var bChunk in cte0_bRows)
                     {
-                        if ((bIndex & 1023) == 0)
+                        if (bChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> bChunkView)
                         {
-                            token.ThrowIfCancellationRequested();
-                        }
-
-                        var b = bChunk[bIndex];
-                        string groupKey = b.Country;
-                        Cte0AggregateGroup cte0Group = null;
-                        if (groupKey != null)
-                        {
-                            ref var cte0GroupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(cte0Groups, groupKey, out var cte0GroupExists);
-                            if (!cte0GroupExists)
+                            if (bChunkView.Source is Musoq.Evaluator.Tests.Schema.Basic.BasicEntity[] bChunkViewArray)
                             {
-                                cte0GroupRef = new Cte0AggregateGroup(groupKey);
-                                cte0GroupsToFinalize.Add(cte0GroupRef);
+                                int bChunkViewOffset = bChunkView.Offset;
+                                for (int bIndex = 0, bIndexCount = bChunkView.Count; bIndex < bIndexCount; ++bIndex)
+                                {
+                                    if ((bIndex & 1023) == 0)
+                                    {
+                                        token.ThrowIfCancellationRequested();
+                                    }
+
+                                    var b = bChunkViewArray[bChunkViewOffset + bIndex];
+                                    string groupKey = b.Country;
+                                    Cte0AggregateGroup cte0Group = null;
+                                    if (groupKey != null)
+                                    {
+                                        ref var cte0GroupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(cte0Groups, groupKey, out var cte0GroupExists);
+                                        if (!cte0GroupExists)
+                                        {
+                                            cte0GroupRef = new Cte0AggregateGroup(groupKey);
+                                            cte0GroupsToFinalize.Add(cte0GroupRef);
+                                        }
+
+                                        cte0Group = cte0GroupRef;
+                                    }
+                                    else
+                                    {
+                                        if (cte0NullGroup == null)
+                                        {
+                                            cte0NullGroup = new Cte0AggregateGroup(null);
+                                            cte0GroupsToFinalize.Add(cte0NullGroup);
+                                        }
+
+                                        cte0Group = cte0NullGroup;
+                                    }
+
+                                    decimal population = b.Population;
+                                    {
+                                        var __agg0Input = (decimal?)population;
+                                        if (__agg0Input.HasValue)
+                                        {
+                                            var __agg0Current = __agg0Input.GetValueOrDefault();
+                                            cte0Group.__agg0.Value = cte0Group.__agg0.HasValue ? checked(cte0Group.__agg0.Value + __agg0Current) : __agg0Current;
+                                            cte0Group.__agg0.HasValue = true;
+                                        }
+                                    }
+                                }
+
+                                continue;
                             }
 
-                            cte0Group = cte0GroupRef;
-                        }
-                        else
-                        {
-                            if (cte0NullGroup == null)
+                            if (bChunkView.Source is List<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> bChunkViewList)
                             {
-                                cte0NullGroup = new Cte0AggregateGroup(null);
-                                cte0GroupsToFinalize.Add(cte0NullGroup);
+                                int bChunkViewOffset = bChunkView.Offset;
+                                for (int bIndex = 0, bIndexCount = bChunkView.Count; bIndex < bIndexCount; ++bIndex)
+                                {
+                                    if ((bIndex & 1023) == 0)
+                                    {
+                                        token.ThrowIfCancellationRequested();
+                                    }
+
+                                    var b = bChunkViewList[bChunkViewOffset + bIndex];
+                                    string groupKey = b.Country;
+                                    Cte0AggregateGroup cte0Group = null;
+                                    if (groupKey != null)
+                                    {
+                                        ref var cte0GroupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(cte0Groups, groupKey, out var cte0GroupExists);
+                                        if (!cte0GroupExists)
+                                        {
+                                            cte0GroupRef = new Cte0AggregateGroup(groupKey);
+                                            cte0GroupsToFinalize.Add(cte0GroupRef);
+                                        }
+
+                                        cte0Group = cte0GroupRef;
+                                    }
+                                    else
+                                    {
+                                        if (cte0NullGroup == null)
+                                        {
+                                            cte0NullGroup = new Cte0AggregateGroup(null);
+                                            cte0GroupsToFinalize.Add(cte0NullGroup);
+                                        }
+
+                                        cte0Group = cte0NullGroup;
+                                    }
+
+                                    decimal population = b.Population;
+                                    {
+                                        var __agg0Input = (decimal?)population;
+                                        if (__agg0Input.HasValue)
+                                        {
+                                            var __agg0Current = __agg0Input.GetValueOrDefault();
+                                            cte0Group.__agg0.Value = cte0Group.__agg0.HasValue ? checked(cte0Group.__agg0.Value + __agg0Current) : __agg0Current;
+                                            cte0Group.__agg0.HasValue = true;
+                                        }
+                                    }
+                                }
+
+                                continue;
+                            }
+                        }
+
+                        for (int bIndex = 0, bIndexCount = bChunk.Count; bIndex < bIndexCount; ++bIndex)
+                        {
+                            if ((bIndex & 1023) == 0)
+                            {
+                                token.ThrowIfCancellationRequested();
                             }
 
-                            cte0Group = cte0NullGroup;
-                        }
-
-                        decimal population = b.Population;
-                        {
-                            var __agg0Input = (decimal?)population;
-                            if (__agg0Input.HasValue)
+                            var b = bChunk[bIndex];
+                            string groupKey = b.Country;
+                            Cte0AggregateGroup cte0Group = null;
+                            if (groupKey != null)
                             {
-                                var __agg0Current = __agg0Input.GetValueOrDefault();
-                                cte0Group.__agg0.Value = cte0Group.__agg0.HasValue ? checked(cte0Group.__agg0.Value + __agg0Current) : __agg0Current;
-                                cte0Group.__agg0.HasValue = true;
+                                ref var cte0GroupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(cte0Groups, groupKey, out var cte0GroupExists);
+                                if (!cte0GroupExists)
+                                {
+                                    cte0GroupRef = new Cte0AggregateGroup(groupKey);
+                                    cte0GroupsToFinalize.Add(cte0GroupRef);
+                                }
+
+                                cte0Group = cte0GroupRef;
+                            }
+                            else
+                            {
+                                if (cte0NullGroup == null)
+                                {
+                                    cte0NullGroup = new Cte0AggregateGroup(null);
+                                    cte0GroupsToFinalize.Add(cte0NullGroup);
+                                }
+
+                                cte0Group = cte0NullGroup;
+                            }
+
+                            decimal population = b.Population;
+                            {
+                                var __agg0Input = (decimal?)population;
+                                if (__agg0Input.HasValue)
+                                {
+                                    var __agg0Current = __agg0Input.GetValueOrDefault();
+                                    cte0Group.__agg0.Value = cte0Group.__agg0.HasValue ? checked(cte0Group.__agg0.Value + __agg0Current) : __agg0Current;
+                                    cte0Group.__agg0.HasValue = true;
+                                }
                             }
                         }
                     }

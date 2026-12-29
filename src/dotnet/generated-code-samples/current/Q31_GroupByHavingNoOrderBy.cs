@@ -45,6 +45,7 @@ ExecutionPlan [compiled]
     BeginResult [result: ResultRow0 from ResultRow0]
     PhaseBoundary [GroupBy]
     CreateSingleKeyAggregateContext [groups: string -> ResultAggregateGroup]
+    PartitionedAggregate [ordered, provider False, maxDegree 24]
     ChunkedForEach [ko3iko in ko3ikoRows]
       GetOrAddSingleKeyAggregateGroup [group = groups[ko3iko.City] by City; typed: ResultAggregateGroup]
       Let [population: decimal = ko3iko.Population]
@@ -132,170 +133,195 @@ namespace GeneratedSample_Q31_GroupByHavingNoOrderBy
                 var groupsToFinalize = new List<ResultAggregateGroup>();
                 var groups = new Dictionary<string, ResultAggregateGroup>();
                 ResultAggregateGroup nullGroup = null;
-                foreach (var ko3ikoChunk in ko3ikoRows)
+                if (!global::Musoq.Runtime.PartitionedAggregate<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity, string, ResultAggregateGroup>.TryRun(ko3ikoRowsSource, ko3ikoRows, __musoqProgressContext, token, "ko3iko:1", 24, false, false, 896L, static __key => 2L * (__key?.Length ?? 0), groupsToFinalize, static (in Musoq.Evaluator.Tests.Schema.Basic.BasicEntity ko3iko) => ko3iko.City, static __key => new ResultAggregateGroup(__key), static (in Musoq.Evaluator.Tests.Schema.Basic.BasicEntity ko3iko, ResultAggregateGroup group, ref global::Musoq.Runtime.DecimalAggregationBounds __bounds) =>
                 {
-                    if (ko3ikoChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> ko3ikoChunkView)
+                    decimal population = ko3iko.Population;
+                    if (!__bounds.TryInclude(population))
+                        return false;
                     {
-                        if (ko3ikoChunkView.Source is Musoq.Evaluator.Tests.Schema.Basic.BasicEntity[] ko3ikoChunkViewArray)
+                        var __agg0Input = (decimal?)population;
+                        if (__agg0Input.HasValue)
                         {
-                            int ko3ikoChunkViewOffset = ko3ikoChunkView.Offset;
-                            for (int ko3ikoIndex = 0, ko3ikoIndexCount = ko3ikoChunkView.Count; ko3ikoIndex < ko3ikoIndexCount; ++ko3ikoIndex)
-                            {
-                                if ((ko3ikoIndex & 1023) == 0)
-                                {
-                                    token.ThrowIfCancellationRequested();
-                                }
-
-                                var ko3iko = ko3ikoChunkViewArray[ko3ikoChunkViewOffset + ko3ikoIndex];
-                                string groupKey = ko3iko.City;
-                                ResultAggregateGroup group = null;
-                                if (groupKey != null)
-                                {
-                                    ref var groupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(groups, groupKey, out var groupExists);
-                                    if (!groupExists)
-                                    {
-                                        groupRef = new ResultAggregateGroup(groupKey);
-                                        groupsToFinalize.Add(groupRef);
-                                    }
-
-                                    group = groupRef;
-                                }
-                                else
-                                {
-                                    if (nullGroup == null)
-                                    {
-                                        nullGroup = new ResultAggregateGroup(null);
-                                        groupsToFinalize.Add(nullGroup);
-                                    }
-
-                                    group = nullGroup;
-                                }
-
-                                decimal population = ko3iko.Population;
-                                {
-                                    var __agg0Input = (decimal?)population;
-                                    if (__agg0Input.HasValue)
-                                    {
-                                        var __agg0Current = __agg0Input.GetValueOrDefault();
-                                        group.__agg0.Value = group.__agg0.HasValue ? checked(group.__agg0.Value + __agg0Current) : __agg0Current;
-                                        group.__agg0.HasValue = true;
-                                    }
-                                }
-
-                                string city = ko3iko.City;
-                                if ((string)city != null)
-                                {
-                                    group.__agg1.Count = checked(group.__agg1.Count + 1L);
-                                }
-                            }
-
-                            continue;
-                        }
-
-                        if (ko3ikoChunkView.Source is List<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> ko3ikoChunkViewList)
-                        {
-                            int ko3ikoChunkViewOffset = ko3ikoChunkView.Offset;
-                            for (int ko3ikoIndex = 0, ko3ikoIndexCount = ko3ikoChunkView.Count; ko3ikoIndex < ko3ikoIndexCount; ++ko3ikoIndex)
-                            {
-                                if ((ko3ikoIndex & 1023) == 0)
-                                {
-                                    token.ThrowIfCancellationRequested();
-                                }
-
-                                var ko3iko = ko3ikoChunkViewList[ko3ikoChunkViewOffset + ko3ikoIndex];
-                                string groupKey = ko3iko.City;
-                                ResultAggregateGroup group = null;
-                                if (groupKey != null)
-                                {
-                                    ref var groupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(groups, groupKey, out var groupExists);
-                                    if (!groupExists)
-                                    {
-                                        groupRef = new ResultAggregateGroup(groupKey);
-                                        groupsToFinalize.Add(groupRef);
-                                    }
-
-                                    group = groupRef;
-                                }
-                                else
-                                {
-                                    if (nullGroup == null)
-                                    {
-                                        nullGroup = new ResultAggregateGroup(null);
-                                        groupsToFinalize.Add(nullGroup);
-                                    }
-
-                                    group = nullGroup;
-                                }
-
-                                decimal population = ko3iko.Population;
-                                {
-                                    var __agg0Input = (decimal?)population;
-                                    if (__agg0Input.HasValue)
-                                    {
-                                        var __agg0Current = __agg0Input.GetValueOrDefault();
-                                        group.__agg0.Value = group.__agg0.HasValue ? checked(group.__agg0.Value + __agg0Current) : __agg0Current;
-                                        group.__agg0.HasValue = true;
-                                    }
-                                }
-
-                                string city = ko3iko.City;
-                                if ((string)city != null)
-                                {
-                                    group.__agg1.Count = checked(group.__agg1.Count + 1L);
-                                }
-                            }
-
-                            continue;
+                            var __agg0Current = __agg0Input.GetValueOrDefault();
+                            group.__agg0.Value = group.__agg0.HasValue ? checked(group.__agg0.Value + __agg0Current) : __agg0Current;
+                            group.__agg0.HasValue = true;
                         }
                     }
 
-                    for (int ko3ikoIndex = 0, ko3ikoIndexCount = ko3ikoChunk.Count; ko3ikoIndex < ko3ikoIndexCount; ++ko3ikoIndex)
+                    string city = ko3iko.City;
+                    if ((string)city != null)
                     {
-                        if ((ko3ikoIndex & 1023) == 0)
-                        {
-                            token.ThrowIfCancellationRequested();
-                        }
+                        group.__agg1.Count = checked(group.__agg1.Count + 1L);
+                    }
 
-                        var ko3iko = ko3ikoChunk[ko3ikoIndex];
-                        string groupKey = ko3iko.City;
-                        ResultAggregateGroup group = null;
-                        if (groupKey != null)
+                    return true;
+                }, static (__target, __partial) => __target.MergeFrom(__partial)))
+                {
+                    foreach (var ko3ikoChunk in ko3ikoRows)
+                    {
+                        if (ko3ikoChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> ko3ikoChunkView)
                         {
-                            ref var groupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(groups, groupKey, out var groupExists);
-                            if (!groupExists)
+                            if (ko3ikoChunkView.Source is Musoq.Evaluator.Tests.Schema.Basic.BasicEntity[] ko3ikoChunkViewArray)
                             {
-                                groupRef = new ResultAggregateGroup(groupKey);
-                                groupsToFinalize.Add(groupRef);
+                                int ko3ikoChunkViewOffset = ko3ikoChunkView.Offset;
+                                for (int ko3ikoIndex = 0, ko3ikoIndexCount = ko3ikoChunkView.Count; ko3ikoIndex < ko3ikoIndexCount; ++ko3ikoIndex)
+                                {
+                                    if ((ko3ikoIndex & 1023) == 0)
+                                    {
+                                        token.ThrowIfCancellationRequested();
+                                    }
+
+                                    var ko3iko = ko3ikoChunkViewArray[ko3ikoChunkViewOffset + ko3ikoIndex];
+                                    string groupKey = ko3iko.City;
+                                    ResultAggregateGroup group = null;
+                                    if (groupKey != null)
+                                    {
+                                        ref var groupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(groups, groupKey, out var groupExists);
+                                        if (!groupExists)
+                                        {
+                                            groupRef = new ResultAggregateGroup(groupKey);
+                                            groupsToFinalize.Add(groupRef);
+                                        }
+
+                                        group = groupRef;
+                                    }
+                                    else
+                                    {
+                                        if (nullGroup == null)
+                                        {
+                                            nullGroup = new ResultAggregateGroup(null);
+                                            groupsToFinalize.Add(nullGroup);
+                                        }
+
+                                        group = nullGroup;
+                                    }
+
+                                    decimal population = ko3iko.Population;
+                                    {
+                                        var __agg0Input = (decimal?)population;
+                                        if (__agg0Input.HasValue)
+                                        {
+                                            var __agg0Current = __agg0Input.GetValueOrDefault();
+                                            group.__agg0.Value = group.__agg0.HasValue ? checked(group.__agg0.Value + __agg0Current) : __agg0Current;
+                                            group.__agg0.HasValue = true;
+                                        }
+                                    }
+
+                                    string city = ko3iko.City;
+                                    if ((string)city != null)
+                                    {
+                                        group.__agg1.Count = checked(group.__agg1.Count + 1L);
+                                    }
+                                }
+
+                                continue;
                             }
 
-                            group = groupRef;
-                        }
-                        else
-                        {
-                            if (nullGroup == null)
+                            if (ko3ikoChunkView.Source is List<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> ko3ikoChunkViewList)
                             {
-                                nullGroup = new ResultAggregateGroup(null);
-                                groupsToFinalize.Add(nullGroup);
+                                int ko3ikoChunkViewOffset = ko3ikoChunkView.Offset;
+                                for (int ko3ikoIndex = 0, ko3ikoIndexCount = ko3ikoChunkView.Count; ko3ikoIndex < ko3ikoIndexCount; ++ko3ikoIndex)
+                                {
+                                    if ((ko3ikoIndex & 1023) == 0)
+                                    {
+                                        token.ThrowIfCancellationRequested();
+                                    }
+
+                                    var ko3iko = ko3ikoChunkViewList[ko3ikoChunkViewOffset + ko3ikoIndex];
+                                    string groupKey = ko3iko.City;
+                                    ResultAggregateGroup group = null;
+                                    if (groupKey != null)
+                                    {
+                                        ref var groupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(groups, groupKey, out var groupExists);
+                                        if (!groupExists)
+                                        {
+                                            groupRef = new ResultAggregateGroup(groupKey);
+                                            groupsToFinalize.Add(groupRef);
+                                        }
+
+                                        group = groupRef;
+                                    }
+                                    else
+                                    {
+                                        if (nullGroup == null)
+                                        {
+                                            nullGroup = new ResultAggregateGroup(null);
+                                            groupsToFinalize.Add(nullGroup);
+                                        }
+
+                                        group = nullGroup;
+                                    }
+
+                                    decimal population = ko3iko.Population;
+                                    {
+                                        var __agg0Input = (decimal?)population;
+                                        if (__agg0Input.HasValue)
+                                        {
+                                            var __agg0Current = __agg0Input.GetValueOrDefault();
+                                            group.__agg0.Value = group.__agg0.HasValue ? checked(group.__agg0.Value + __agg0Current) : __agg0Current;
+                                            group.__agg0.HasValue = true;
+                                        }
+                                    }
+
+                                    string city = ko3iko.City;
+                                    if ((string)city != null)
+                                    {
+                                        group.__agg1.Count = checked(group.__agg1.Count + 1L);
+                                    }
+                                }
+
+                                continue;
+                            }
+                        }
+
+                        for (int ko3ikoIndex = 0, ko3ikoIndexCount = ko3ikoChunk.Count; ko3ikoIndex < ko3ikoIndexCount; ++ko3ikoIndex)
+                        {
+                            if ((ko3ikoIndex & 1023) == 0)
+                            {
+                                token.ThrowIfCancellationRequested();
                             }
 
-                            group = nullGroup;
-                        }
-
-                        decimal population = ko3iko.Population;
-                        {
-                            var __agg0Input = (decimal?)population;
-                            if (__agg0Input.HasValue)
+                            var ko3iko = ko3ikoChunk[ko3ikoIndex];
+                            string groupKey = ko3iko.City;
+                            ResultAggregateGroup group = null;
+                            if (groupKey != null)
                             {
-                                var __agg0Current = __agg0Input.GetValueOrDefault();
-                                group.__agg0.Value = group.__agg0.HasValue ? checked(group.__agg0.Value + __agg0Current) : __agg0Current;
-                                group.__agg0.HasValue = true;
-                            }
-                        }
+                                ref var groupRef = ref System.Runtime.InteropServices.CollectionsMarshal.GetValueRefOrAddDefault(groups, groupKey, out var groupExists);
+                                if (!groupExists)
+                                {
+                                    groupRef = new ResultAggregateGroup(groupKey);
+                                    groupsToFinalize.Add(groupRef);
+                                }
 
-                        string city = ko3iko.City;
-                        if ((string)city != null)
-                        {
-                            group.__agg1.Count = checked(group.__agg1.Count + 1L);
+                                group = groupRef;
+                            }
+                            else
+                            {
+                                if (nullGroup == null)
+                                {
+                                    nullGroup = new ResultAggregateGroup(null);
+                                    groupsToFinalize.Add(nullGroup);
+                                }
+
+                                group = nullGroup;
+                            }
+
+                            decimal population = ko3iko.Population;
+                            {
+                                var __agg0Input = (decimal?)population;
+                                if (__agg0Input.HasValue)
+                                {
+                                    var __agg0Current = __agg0Input.GetValueOrDefault();
+                                    group.__agg0.Value = group.__agg0.HasValue ? checked(group.__agg0.Value + __agg0Current) : __agg0Current;
+                                    group.__agg0.HasValue = true;
+                                }
+                            }
+
+                            string city = ko3iko.City;
+                            if ((string)city != null)
+                            {
+                                group.__agg1.Count = checked(group.__agg1.Count + 1L);
+                            }
                         }
                     }
                 }

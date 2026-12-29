@@ -10,6 +10,11 @@ namespace Musoq.Evaluator.IR.Planning;
 internal sealed partial class ExecutionStrategyPlan
 {
     private readonly PhysicalNodeIdentityMap identityMap;
+    private readonly IReadOnlyDictionary<PhysicalNodeId, PartitionedAggregateStrategy> partitions;
+
+    internal PartitionedAggregateStrategy? GetPartitions(PhysicalNode aggregate) =>
+        identityMap.TryGetId(aggregate, out var id) ? partitions.GetValueOrDefault(id) : null;
+
     private readonly IReadOnlySet<PhysicalNodeId> parallelAggregateCandidateIds;
     private readonly IReadOnlySet<PhysicalNodeId> parallelFilterProjectCandidateIds;
     private readonly IReadOnlyDictionary<PhysicalNodeId, IReadOnlyList<PlannedParallelCteLevel>> parallelCteLevels;
@@ -32,9 +37,11 @@ internal sealed partial class ExecutionStrategyPlan
         IReadOnlyDictionary<PhysicalNodeId, SetOperationStrategyDecision> setOperationStrategies,
         IReadOnlyDictionary<string, SourceBoundaryStrategyPlan> sourceBoundaryStrategies,
         IReadOnlyDictionary<BoundaryRowShapeKind, RowWidthPruningPlan[]> rowWidthPruningPlans,
-        IReadOnlyList<CardinalityFact> cardinalityFacts
+        IReadOnlyList<CardinalityFact> cardinalityFacts,
+        IReadOnlyDictionary<PhysicalNodeId, PartitionedAggregateStrategy> partitions
     )
     {
+        this.partitions = partitions;
         ArgumentNullException.ThrowIfNull(identityMap);
         ArgumentNullException.ThrowIfNull(parallelAggregateCandidateIds);
         ArgumentNullException.ThrowIfNull(parallelFilterProjectCandidateIds);
@@ -70,7 +77,8 @@ internal sealed partial class ExecutionStrategyPlan
         IReadOnlyDictionary<PhysicalSetOperationNode, SetOperationStrategyDecision> setOperationStrategies,
         IReadOnlyDictionary<string, SourceBoundaryStrategyPlan> sourceBoundaryStrategies,
         IReadOnlyDictionary<BoundaryRowShapeKind, RowWidthPruningPlan[]> rowWidthPruningPlans,
-        IReadOnlyList<CardinalityFact> cardinalityFacts
+        IReadOnlyList<CardinalityFact> cardinalityFacts,
+        IReadOnlyDictionary<PhysicalNode, PartitionedAggregateStrategy>? partitions = null
     )
     {
         ArgumentNullException.ThrowIfNull(identityMap);
@@ -86,7 +94,8 @@ internal sealed partial class ExecutionStrategyPlan
             ToIdDictionary(identityMap, setOperationStrategies),
             sourceBoundaryStrategies,
             rowWidthPruningPlans,
-            cardinalityFacts
+            cardinalityFacts,
+            ToIdDictionary(identityMap, partitions ?? new Dictionary<PhysicalNode, PartitionedAggregateStrategy>())
         );
     }
 
@@ -108,7 +117,8 @@ internal sealed partial class ExecutionStrategyPlan
             setOperationStrategies,
             strategiesByBoundaryId,
             rowWidthPruningPlans,
-            cardinalityFacts
+            cardinalityFacts,
+            partitions
         );
     }
 
@@ -132,7 +142,8 @@ internal sealed partial class ExecutionStrategyPlan
             setOperationStrategies,
             sourceBoundaryStrategies,
             plansByKind,
-            cardinalityFacts
+            cardinalityFacts,
+            partitions
         );
     }
 

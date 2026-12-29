@@ -69,6 +69,8 @@ internal static class ExecutionStrategyPlanner
             if (ExecutionStrategyPipelineDecomposer.TryDecomposeSupportedPipeline(node) is { } supportedPipeline)
                 AddDecision(_parallelStrategyPlanner.AddFilterProjectCandidate(supportedPipeline));
 
+            AddDecision(_parallelStrategyPlanner.AddPartitionedAggregate(node));
+
             if (node is PhysicalCteNode cte)
             {
                 AddCteStrategy(cte);
@@ -95,7 +97,8 @@ internal static class ExecutionStrategyPlanner
                 _setOperationStrategies,
                 new Dictionary<string, SourceBoundaryStrategyPlan>(StringComparer.Ordinal),
                 new Dictionary<BoundaryRowShapeKind, RowWidthPruningPlan[]>(),
-                []
+                [],
+                _parallelStrategyPlanner.Partitions
             );
         }
 

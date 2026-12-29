@@ -1,4 +1,4 @@
-namespace Musoq.Evaluator.IR.Execution;
+namespace Musoq.Evaluator.IR;
 
 /// <summary>
 ///     Inline rendering shape selected for an aggregate kernel. <see cref="None"/> means the

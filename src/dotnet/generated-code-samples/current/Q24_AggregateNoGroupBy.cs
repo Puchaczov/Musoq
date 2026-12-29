@@ -43,6 +43,7 @@ ExecutionPlan [compiled]
     SourceScan [ko3iko: BasicEntity] -> ko3ikoRows
     BeginResult [result: ResultRow0 from ResultRow0]
     CreateAggregateContext [rootGroup, group, groupsToFinalize; typed: ResultAggregateGroup]
+    PartitionedAggregate [ordered, provider False, maxDegree 24]
     ChunkedForEach [ko3iko in ko3ikoRows]
       EnsureAggregateGroup [group; typed: ResultAggregateGroup]
       Let [population: decimal = ko3iko.Population]
@@ -133,206 +134,261 @@ namespace GeneratedSample_Q24_AggregateNoGroupBy
                 var groupsToFinalize = new List<ResultAggregateGroup>();
                 ResultAggregateGroup group = new ResultAggregateGroup();
                 groupsToFinalize.Add(group);
-                foreach (var ko3ikoChunk in ko3ikoRows)
+                if (!global::Musoq.Runtime.PartitionedAggregate<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity, int, ResultAggregateGroup>.TryRun(ko3ikoRowsSource, ko3ikoRows, __musoqProgressContext, token, "ko3iko:1", 24, false, true, 768L, null, groupsToFinalize, static (in Musoq.Evaluator.Tests.Schema.Basic.BasicEntity ko3iko) => 0, static __key => new ResultAggregateGroup(), static (in Musoq.Evaluator.Tests.Schema.Basic.BasicEntity ko3iko, ResultAggregateGroup group, ref global::Musoq.Runtime.DecimalAggregationBounds __bounds) =>
                 {
-                    if (ko3ikoChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> ko3ikoChunkView)
+                    decimal population = ko3iko.Population;
                     {
-                        if (ko3ikoChunkView.Source is Musoq.Evaluator.Tests.Schema.Basic.BasicEntity[] ko3ikoChunkViewArray)
+                        var __agg0Input = (decimal?)population;
+                        if (__agg0Input.HasValue)
                         {
-                            int ko3ikoChunkViewOffset = ko3ikoChunkView.Offset;
-                            for (int ko3ikoIndex = 0, ko3ikoIndexCount = ko3ikoChunkView.Count; ko3ikoIndex < ko3ikoIndexCount; ++ko3ikoIndex)
+                            var __agg0Current = __agg0Input.GetValueOrDefault();
+                            if (!group.__agg0.HasValue || __agg0Current > group.__agg0.Value)
                             {
-                                if ((ko3ikoIndex & 1023) == 0)
-                                {
-                                    token.ThrowIfCancellationRequested();
-                                }
-
-                                var ko3iko = ko3ikoChunkViewArray[ko3ikoChunkViewOffset + ko3ikoIndex];
-                                if (group == null)
-                                {
-                                    group = new ResultAggregateGroup();
-                                    groupsToFinalize.Add(group);
-                                }
-
-                                decimal population = ko3iko.Population;
-                                {
-                                    var __agg0Input = (decimal?)population;
-                                    if (__agg0Input.HasValue)
-                                    {
-                                        var __agg0Current = __agg0Input.GetValueOrDefault();
-                                        if (!group.__agg0.HasValue || __agg0Current > group.__agg0.Value)
-                                        {
-                                            group.__agg0.Value = __agg0Current;
-                                        }
-
-                                        group.__agg0.HasValue = true;
-                                    }
-                                }
-
-                                decimal population1 = ko3iko.Population;
-                                {
-                                    var __agg1Input = (decimal?)population1;
-                                    if (__agg1Input.HasValue)
-                                    {
-                                        var __agg1Current = __agg1Input.GetValueOrDefault();
-                                        if (!group.__agg1.HasValue || __agg1Current < group.__agg1.Value)
-                                        {
-                                            group.__agg1.Value = __agg1Current;
-                                        }
-
-                                        group.__agg1.HasValue = true;
-                                    }
-                                }
-
-                                decimal population2 = ko3iko.Population;
-                                {
-                                    var __agg2Input = (decimal?)population2;
-                                    if (__agg2Input.HasValue)
-                                    {
-                                        var __agg2Current = __agg2Input.GetValueOrDefault();
-                                        group.__agg2.Value = group.__agg2.HasValue ? checked(group.__agg2.Value + __agg2Current) : __agg2Current;
-                                        group.__agg2.HasValue = true;
-                                    }
-                                }
-
-                                string name = ko3iko.Name;
-                                if ((string)name != null)
-                                {
-                                    group.__agg3.Count = checked(group.__agg3.Count + 1L);
-                                }
+                                group.__agg0.Value = __agg0Current;
                             }
 
-                            continue;
-                        }
-
-                        if (ko3ikoChunkView.Source is List<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> ko3ikoChunkViewList)
-                        {
-                            int ko3ikoChunkViewOffset = ko3ikoChunkView.Offset;
-                            for (int ko3ikoIndex = 0, ko3ikoIndexCount = ko3ikoChunkView.Count; ko3ikoIndex < ko3ikoIndexCount; ++ko3ikoIndex)
-                            {
-                                if ((ko3ikoIndex & 1023) == 0)
-                                {
-                                    token.ThrowIfCancellationRequested();
-                                }
-
-                                var ko3iko = ko3ikoChunkViewList[ko3ikoChunkViewOffset + ko3ikoIndex];
-                                if (group == null)
-                                {
-                                    group = new ResultAggregateGroup();
-                                    groupsToFinalize.Add(group);
-                                }
-
-                                decimal population = ko3iko.Population;
-                                {
-                                    var __agg0Input = (decimal?)population;
-                                    if (__agg0Input.HasValue)
-                                    {
-                                        var __agg0Current = __agg0Input.GetValueOrDefault();
-                                        if (!group.__agg0.HasValue || __agg0Current > group.__agg0.Value)
-                                        {
-                                            group.__agg0.Value = __agg0Current;
-                                        }
-
-                                        group.__agg0.HasValue = true;
-                                    }
-                                }
-
-                                decimal population1 = ko3iko.Population;
-                                {
-                                    var __agg1Input = (decimal?)population1;
-                                    if (__agg1Input.HasValue)
-                                    {
-                                        var __agg1Current = __agg1Input.GetValueOrDefault();
-                                        if (!group.__agg1.HasValue || __agg1Current < group.__agg1.Value)
-                                        {
-                                            group.__agg1.Value = __agg1Current;
-                                        }
-
-                                        group.__agg1.HasValue = true;
-                                    }
-                                }
-
-                                decimal population2 = ko3iko.Population;
-                                {
-                                    var __agg2Input = (decimal?)population2;
-                                    if (__agg2Input.HasValue)
-                                    {
-                                        var __agg2Current = __agg2Input.GetValueOrDefault();
-                                        group.__agg2.Value = group.__agg2.HasValue ? checked(group.__agg2.Value + __agg2Current) : __agg2Current;
-                                        group.__agg2.HasValue = true;
-                                    }
-                                }
-
-                                string name = ko3iko.Name;
-                                if ((string)name != null)
-                                {
-                                    group.__agg3.Count = checked(group.__agg3.Count + 1L);
-                                }
-                            }
-
-                            continue;
+                            group.__agg0.HasValue = true;
                         }
                     }
 
-                    for (int ko3ikoIndex = 0, ko3ikoIndexCount = ko3ikoChunk.Count; ko3ikoIndex < ko3ikoIndexCount; ++ko3ikoIndex)
+                    decimal population1 = ko3iko.Population;
                     {
-                        if ((ko3ikoIndex & 1023) == 0)
+                        var __agg1Input = (decimal?)population1;
+                        if (__agg1Input.HasValue)
                         {
-                            token.ThrowIfCancellationRequested();
-                        }
-
-                        var ko3iko = ko3ikoChunk[ko3ikoIndex];
-                        if (group == null)
-                        {
-                            group = new ResultAggregateGroup();
-                            groupsToFinalize.Add(group);
-                        }
-
-                        decimal population = ko3iko.Population;
-                        {
-                            var __agg0Input = (decimal?)population;
-                            if (__agg0Input.HasValue)
+                            var __agg1Current = __agg1Input.GetValueOrDefault();
+                            if (!group.__agg1.HasValue || __agg1Current < group.__agg1.Value)
                             {
-                                var __agg0Current = __agg0Input.GetValueOrDefault();
-                                if (!group.__agg0.HasValue || __agg0Current > group.__agg0.Value)
+                                group.__agg1.Value = __agg1Current;
+                            }
+
+                            group.__agg1.HasValue = true;
+                        }
+                    }
+
+                    decimal population2 = ko3iko.Population;
+                    if (!__bounds.TryInclude(population2))
+                        return false;
+                    {
+                        var __agg2Input = (decimal?)population2;
+                        if (__agg2Input.HasValue)
+                        {
+                            var __agg2Current = __agg2Input.GetValueOrDefault();
+                            group.__agg2.Value = group.__agg2.HasValue ? checked(group.__agg2.Value + __agg2Current) : __agg2Current;
+                            group.__agg2.HasValue = true;
+                        }
+                    }
+
+                    string name = ko3iko.Name;
+                    if ((string)name != null)
+                    {
+                        group.__agg3.Count = checked(group.__agg3.Count + 1L);
+                    }
+
+                    return true;
+                }, static (__target, __partial) => __target.MergeFrom(__partial)))
+                {
+                    foreach (var ko3ikoChunk in ko3ikoRows)
+                    {
+                        if (ko3ikoChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> ko3ikoChunkView)
+                        {
+                            if (ko3ikoChunkView.Source is Musoq.Evaluator.Tests.Schema.Basic.BasicEntity[] ko3ikoChunkViewArray)
+                            {
+                                int ko3ikoChunkViewOffset = ko3ikoChunkView.Offset;
+                                for (int ko3ikoIndex = 0, ko3ikoIndexCount = ko3ikoChunkView.Count; ko3ikoIndex < ko3ikoIndexCount; ++ko3ikoIndex)
                                 {
-                                    group.__agg0.Value = __agg0Current;
+                                    if ((ko3ikoIndex & 1023) == 0)
+                                    {
+                                        token.ThrowIfCancellationRequested();
+                                    }
+
+                                    var ko3iko = ko3ikoChunkViewArray[ko3ikoChunkViewOffset + ko3ikoIndex];
+                                    if (group == null)
+                                    {
+                                        group = new ResultAggregateGroup();
+                                        groupsToFinalize.Add(group);
+                                    }
+
+                                    decimal population = ko3iko.Population;
+                                    {
+                                        var __agg0Input = (decimal?)population;
+                                        if (__agg0Input.HasValue)
+                                        {
+                                            var __agg0Current = __agg0Input.GetValueOrDefault();
+                                            if (!group.__agg0.HasValue || __agg0Current > group.__agg0.Value)
+                                            {
+                                                group.__agg0.Value = __agg0Current;
+                                            }
+
+                                            group.__agg0.HasValue = true;
+                                        }
+                                    }
+
+                                    decimal population1 = ko3iko.Population;
+                                    {
+                                        var __agg1Input = (decimal?)population1;
+                                        if (__agg1Input.HasValue)
+                                        {
+                                            var __agg1Current = __agg1Input.GetValueOrDefault();
+                                            if (!group.__agg1.HasValue || __agg1Current < group.__agg1.Value)
+                                            {
+                                                group.__agg1.Value = __agg1Current;
+                                            }
+
+                                            group.__agg1.HasValue = true;
+                                        }
+                                    }
+
+                                    decimal population2 = ko3iko.Population;
+                                    {
+                                        var __agg2Input = (decimal?)population2;
+                                        if (__agg2Input.HasValue)
+                                        {
+                                            var __agg2Current = __agg2Input.GetValueOrDefault();
+                                            group.__agg2.Value = group.__agg2.HasValue ? checked(group.__agg2.Value + __agg2Current) : __agg2Current;
+                                            group.__agg2.HasValue = true;
+                                        }
+                                    }
+
+                                    string name = ko3iko.Name;
+                                    if ((string)name != null)
+                                    {
+                                        group.__agg3.Count = checked(group.__agg3.Count + 1L);
+                                    }
                                 }
 
-                                group.__agg0.HasValue = true;
+                                continue;
                             }
-                        }
 
-                        decimal population1 = ko3iko.Population;
-                        {
-                            var __agg1Input = (decimal?)population1;
-                            if (__agg1Input.HasValue)
+                            if (ko3ikoChunkView.Source is List<Musoq.Evaluator.Tests.Schema.Basic.BasicEntity> ko3ikoChunkViewList)
                             {
-                                var __agg1Current = __agg1Input.GetValueOrDefault();
-                                if (!group.__agg1.HasValue || __agg1Current < group.__agg1.Value)
+                                int ko3ikoChunkViewOffset = ko3ikoChunkView.Offset;
+                                for (int ko3ikoIndex = 0, ko3ikoIndexCount = ko3ikoChunkView.Count; ko3ikoIndex < ko3ikoIndexCount; ++ko3ikoIndex)
                                 {
-                                    group.__agg1.Value = __agg1Current;
+                                    if ((ko3ikoIndex & 1023) == 0)
+                                    {
+                                        token.ThrowIfCancellationRequested();
+                                    }
+
+                                    var ko3iko = ko3ikoChunkViewList[ko3ikoChunkViewOffset + ko3ikoIndex];
+                                    if (group == null)
+                                    {
+                                        group = new ResultAggregateGroup();
+                                        groupsToFinalize.Add(group);
+                                    }
+
+                                    decimal population = ko3iko.Population;
+                                    {
+                                        var __agg0Input = (decimal?)population;
+                                        if (__agg0Input.HasValue)
+                                        {
+                                            var __agg0Current = __agg0Input.GetValueOrDefault();
+                                            if (!group.__agg0.HasValue || __agg0Current > group.__agg0.Value)
+                                            {
+                                                group.__agg0.Value = __agg0Current;
+                                            }
+
+                                            group.__agg0.HasValue = true;
+                                        }
+                                    }
+
+                                    decimal population1 = ko3iko.Population;
+                                    {
+                                        var __agg1Input = (decimal?)population1;
+                                        if (__agg1Input.HasValue)
+                                        {
+                                            var __agg1Current = __agg1Input.GetValueOrDefault();
+                                            if (!group.__agg1.HasValue || __agg1Current < group.__agg1.Value)
+                                            {
+                                                group.__agg1.Value = __agg1Current;
+                                            }
+
+                                            group.__agg1.HasValue = true;
+                                        }
+                                    }
+
+                                    decimal population2 = ko3iko.Population;
+                                    {
+                                        var __agg2Input = (decimal?)population2;
+                                        if (__agg2Input.HasValue)
+                                        {
+                                            var __agg2Current = __agg2Input.GetValueOrDefault();
+                                            group.__agg2.Value = group.__agg2.HasValue ? checked(group.__agg2.Value + __agg2Current) : __agg2Current;
+                                            group.__agg2.HasValue = true;
+                                        }
+                                    }
+
+                                    string name = ko3iko.Name;
+                                    if ((string)name != null)
+                                    {
+                                        group.__agg3.Count = checked(group.__agg3.Count + 1L);
+                                    }
                                 }
 
-                                group.__agg1.HasValue = true;
+                                continue;
                             }
                         }
 
-                        decimal population2 = ko3iko.Population;
+                        for (int ko3ikoIndex = 0, ko3ikoIndexCount = ko3ikoChunk.Count; ko3ikoIndex < ko3ikoIndexCount; ++ko3ikoIndex)
                         {
-                            var __agg2Input = (decimal?)population2;
-                            if (__agg2Input.HasValue)
+                            if ((ko3ikoIndex & 1023) == 0)
                             {
-                                var __agg2Current = __agg2Input.GetValueOrDefault();
-                                group.__agg2.Value = group.__agg2.HasValue ? checked(group.__agg2.Value + __agg2Current) : __agg2Current;
-                                group.__agg2.HasValue = true;
+                                token.ThrowIfCancellationRequested();
                             }
-                        }
 
-                        string name = ko3iko.Name;
-                        if ((string)name != null)
-                        {
-                            group.__agg3.Count = checked(group.__agg3.Count + 1L);
+                            var ko3iko = ko3ikoChunk[ko3ikoIndex];
+                            if (group == null)
+                            {
+                                group = new ResultAggregateGroup();
+                                groupsToFinalize.Add(group);
+                            }
+
+                            decimal population = ko3iko.Population;
+                            {
+                                var __agg0Input = (decimal?)population;
+                                if (__agg0Input.HasValue)
+                                {
+                                    var __agg0Current = __agg0Input.GetValueOrDefault();
+                                    if (!group.__agg0.HasValue || __agg0Current > group.__agg0.Value)
+                                    {
+                                        group.__agg0.Value = __agg0Current;
+                                    }
+
+                                    group.__agg0.HasValue = true;
+                                }
+                            }
+
+                            decimal population1 = ko3iko.Population;
+                            {
+                                var __agg1Input = (decimal?)population1;
+                                if (__agg1Input.HasValue)
+                                {
+                                    var __agg1Current = __agg1Input.GetValueOrDefault();
+                                    if (!group.__agg1.HasValue || __agg1Current < group.__agg1.Value)
+                                    {
+                                        group.__agg1.Value = __agg1Current;
+                                    }
+
+                                    group.__agg1.HasValue = true;
+                                }
+                            }
+
+                            decimal population2 = ko3iko.Population;
+                            {
+                                var __agg2Input = (decimal?)population2;
+                                if (__agg2Input.HasValue)
+                                {
+                                    var __agg2Current = __agg2Input.GetValueOrDefault();
+                                    group.__agg2.Value = group.__agg2.HasValue ? checked(group.__agg2.Value + __agg2Current) : __agg2Current;
+                                    group.__agg2.HasValue = true;
+                                }
+                            }
+
+                            string name = ko3iko.Name;
+                            if ((string)name != null)
+                            {
+                                group.__agg3.Count = checked(group.__agg3.Count + 1L);
+                            }
                         }
                     }
                 }

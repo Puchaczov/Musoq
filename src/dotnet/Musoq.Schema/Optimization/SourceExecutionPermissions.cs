@@ -12,4 +12,7 @@ public enum SourceExecutionPermissions
 
     /// <summary>Allows already supplied rows to be read and processed concurrently.</summary>
     ConcurrentRowProcessing = 2,
+
+    /// <summary>Allows the provider to supply ordered partitions to an execution-local typed consumer.</summary>
+    OrderedPartitions = 4,
 }

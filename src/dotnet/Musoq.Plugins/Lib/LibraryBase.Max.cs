@@ -8,6 +8,7 @@ public partial class LibraryBase
 
     [AggregateFunction(
         typeof(MaxAggregateKernel<byte>),
+        ExecutionPermissions = FunctionExecutionPermissions.OrderedPartialMerge,
         Inline = true,
         EmptyResultBehavior = AggregateEmptyResultBehavior.Null
     )]
@@ -21,6 +22,7 @@ public partial class LibraryBase
 
     [AggregateFunction(
         typeof(MaxAggregateKernel<sbyte>),
+        ExecutionPermissions = FunctionExecutionPermissions.OrderedPartialMerge,
         Inline = true,
         EmptyResultBehavior = AggregateEmptyResultBehavior.Null
     )]
@@ -34,6 +36,7 @@ public partial class LibraryBase
 
     [AggregateFunction(
         typeof(MaxAggregateKernel<short>),
+        ExecutionPermissions = FunctionExecutionPermissions.OrderedPartialMerge,
         Inline = true,
         EmptyResultBehavior = AggregateEmptyResultBehavior.Null
     )]
@@ -47,6 +50,7 @@ public partial class LibraryBase
 
     [AggregateFunction(
         typeof(MaxAggregateKernel<ushort>),
+        ExecutionPermissions = FunctionExecutionPermissions.OrderedPartialMerge,
         Inline = true,
         EmptyResultBehavior = AggregateEmptyResultBehavior.Null
     )]
@@ -60,6 +64,7 @@ public partial class LibraryBase
 
     [AggregateFunction(
         typeof(MaxAggregateKernel<int>),
+        ExecutionPermissions = FunctionExecutionPermissions.OrderedPartialMerge,
         Inline = true,
         EmptyResultBehavior = AggregateEmptyResultBehavior.Null
     )]
@@ -73,6 +78,7 @@ public partial class LibraryBase
 
     [AggregateFunction(
         typeof(MaxAggregateKernel<uint>),
+        ExecutionPermissions = FunctionExecutionPermissions.OrderedPartialMerge,
         Inline = true,
         EmptyResultBehavior = AggregateEmptyResultBehavior.Null
     )]
@@ -86,6 +92,7 @@ public partial class LibraryBase
 
     [AggregateFunction(
         typeof(MaxAggregateKernel<long>),
+        ExecutionPermissions = FunctionExecutionPermissions.OrderedPartialMerge,
         Inline = true,
         EmptyResultBehavior = AggregateEmptyResultBehavior.Null
     )]
@@ -99,6 +106,7 @@ public partial class LibraryBase
 
     [AggregateFunction(
         typeof(MaxAggregateKernel<ulong>),
+        ExecutionPermissions = FunctionExecutionPermissions.OrderedPartialMerge,
         Inline = true,
         EmptyResultBehavior = AggregateEmptyResultBehavior.Null
     )]
@@ -138,6 +146,7 @@ public partial class LibraryBase
 
     [AggregateFunction(
         typeof(MaxAggregateKernel<decimal>),
+        ExecutionPermissions = FunctionExecutionPermissions.OrderedPartialMerge,
         Inline = true,
         EmptyResultBehavior = AggregateEmptyResultBehavior.Null
     )]

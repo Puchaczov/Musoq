@@ -8,7 +8,7 @@ public partial class LibraryBase
 
     [AggregateFunction(
         typeof(AverageKernel<byte, decimal>),
-        Name = nameof(Avg),
+        ExecutionPermissions = FunctionExecutionPermissions.OrderedPartialMerge,
         Inline = true,
         EmptyResultBehavior = AggregateEmptyResultBehavior.Null
     )]
@@ -17,7 +17,7 @@ public partial class LibraryBase
 
     [AggregateFunction(
         typeof(AverageKernel<sbyte, decimal>),
-        Name = nameof(Avg),
+        ExecutionPermissions = FunctionExecutionPermissions.OrderedPartialMerge,
         Inline = true,
         EmptyResultBehavior = AggregateEmptyResultBehavior.Null
     )]
@@ -26,7 +26,7 @@ public partial class LibraryBase
 
     [AggregateFunction(
         typeof(AverageKernel<short, decimal>),
-        Name = nameof(Avg),
+        ExecutionPermissions = FunctionExecutionPermissions.OrderedPartialMerge,
         Inline = true,
         EmptyResultBehavior = AggregateEmptyResultBehavior.Null
     )]
@@ -35,7 +35,7 @@ public partial class LibraryBase
 
     [AggregateFunction(
         typeof(AverageKernel<ushort, decimal>),
-        Name = nameof(Avg),
+        ExecutionPermissions = FunctionExecutionPermissions.OrderedPartialMerge,
         Inline = true,
         EmptyResultBehavior = AggregateEmptyResultBehavior.Null
     )]
@@ -44,7 +44,7 @@ public partial class LibraryBase
 
     [AggregateFunction(
         typeof(AverageKernel<int, decimal>),
-        Name = nameof(Avg),
+        ExecutionPermissions = FunctionExecutionPermissions.OrderedPartialMerge,
         Inline = true,
         EmptyResultBehavior = AggregateEmptyResultBehavior.Null
     )]
@@ -53,7 +53,7 @@ public partial class LibraryBase
 
     [AggregateFunction(
         typeof(AverageKernel<uint, decimal>),
-        Name = nameof(Avg),
+        ExecutionPermissions = FunctionExecutionPermissions.OrderedPartialMerge,
         Inline = true,
         EmptyResultBehavior = AggregateEmptyResultBehavior.Null
     )]
@@ -62,7 +62,6 @@ public partial class LibraryBase
 
     [AggregateFunction(
         typeof(AverageKernel<long, decimal>),
-        Name = nameof(Avg),
         Inline = true,
         EmptyResultBehavior = AggregateEmptyResultBehavior.Null
     )]
@@ -71,7 +70,6 @@ public partial class LibraryBase
 
     [AggregateFunction(
         typeof(AverageKernel<ulong, decimal>),
-        Name = nameof(Avg),
         Inline = true,
         EmptyResultBehavior = AggregateEmptyResultBehavior.Null
     )]
@@ -80,7 +78,6 @@ public partial class LibraryBase
 
     [AggregateFunction(
         typeof(AvgAggregateKernel<float>),
-        Name = nameof(Avg),
         Inline = true,
         EmptyResultBehavior = AggregateEmptyResultBehavior.Null
     )]
@@ -89,7 +86,6 @@ public partial class LibraryBase
 
     [AggregateFunction(
         typeof(AvgAggregateKernel<double>),
-        Name = nameof(Avg),
         Inline = true,
         EmptyResultBehavior = AggregateEmptyResultBehavior.Null
     )]
@@ -98,7 +94,7 @@ public partial class LibraryBase
 
     [AggregateFunction(
         typeof(AvgAggregateKernel<decimal>),
-        Name = nameof(Avg),
+        ExecutionPermissions = FunctionExecutionPermissions.OrderedPartialMerge,
         Inline = true,
         EmptyResultBehavior = AggregateEmptyResultBehavior.Null
     )]

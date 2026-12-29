@@ -22,6 +22,10 @@ public sealed record ExecutionAggregateSet : ExecutionNode
         AccumulatorInput = accumulatorInput;
     }
 
+    internal bool RequiresDecimalMergeProof =>
+        Accumulator.Kernel.UnderlyingResultType == typeof(decimal)
+        && AggregateInlinePolicy.Resolve(Accumulator.Kernel) is AggregateInlineKind.Sum or AggregateInlineKind.Avg;
+
     public ExecutionVariable Group { get; init; }
 
     public ExecutionCallableRef Method { get; init; }

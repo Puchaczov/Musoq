@@ -1,11 +1,10 @@
 using Musoq.Plugins;
 
-namespace Musoq.Evaluator.IR.Execution;
+namespace Musoq.Evaluator.IR;
 
 /// <summary>
 ///     Decides whether and how an aggregate kernel may be inlined into generated code.
-///     This is an Execution IR level policy: it owns the eligibility decision so the C#
-///     renderer only selects syntax for an already-resolved decision.
+///     The planner and execution IR share kernel identification so that generated code uses the same typed operations.
 /// </summary>
 internal static class AggregateInlinePolicy
 {

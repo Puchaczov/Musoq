@@ -93,17 +93,19 @@ internal sealed partial class PhysicalLoweringImplementation
         var loop = source.CreateLoop(accumulationBlock);
         ExecutionNode aggregateLoop = initializeGroup
             ? loop
-            : TryCreateParallelSingleKeyAggregateLoop(
-                pipeline,
-                source,
-                groupKey,
-                currentGroup,
-                rootGroup,
-                groupsToFinalize,
-                aggregateBody,
-                aggregate.Group.Shape,
-                aggregate.SetNodes
-            ) ?? (ExecutionNode)loop;
+            : PartitionedAggregateLowering.Bind(ExecutionStrategies, pipeline.Aggregate, loop, aggregate.Group.Shape)
+                ?? (ExecutionNode?)TryCreateParallelSingleKeyAggregateLoop(
+                    pipeline,
+                    source,
+                    groupKey,
+                    currentGroup,
+                    rootGroup,
+                    groupsToFinalize,
+                    aggregateBody,
+                    aggregate.Group.Shape,
+                    aggregate.SetNodes
+                )
+                ?? (ExecutionNode)loop;
         var appendRow = CreateGroupedAggregateAppendRow(
             resultTable,
             resultShape,
@@ -135,7 +137,7 @@ internal sealed partial class PhysicalLoweringImplementation
                     groupsToFinalize,
                     nullGroup,
                     pipeline.GroupKeyType,
-                    ReferenceEquals(aggregateLoop, loop) ? serialPlan : aggregate.Group.Plan
+                    aggregateLoop is ExecutionParallelSingleKeyAggregateLoop ? aggregate.Group.Plan : serialPlan
                 ),
                 aggregateLoop,
                 groupsToFinalize,

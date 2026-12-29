@@ -18,4 +18,7 @@ public enum FunctionExecutionPermissions
 
     /// <summary>Allows partial-state merging with equivalent results and failures.</summary>
     EquivalentPartialMerge = 8,
+
+    /// <summary>Allows independent partials under a kernel-specific proof of exact, source-ordered merging.</summary>
+    OrderedPartialMerge = 16,
 }

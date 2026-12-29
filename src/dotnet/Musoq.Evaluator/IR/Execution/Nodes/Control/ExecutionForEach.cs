@@ -21,6 +21,11 @@ internal sealed record ExecutionHashReservation(ExecutionVariable Hash, Streamed
 public sealed record ExecutionForEach(ExecutionVariable Item, ExecutionExpression Source, ExecutionBlock Body)
     : ExecutionSourceLoop(Item, Source, Body)
 {
+    internal PartitionedAggregateStrategy? PartitionedAggregate { get; init; }
+
+    // Derive this from the final loop body so that local extraction cannot leave stale bindings.
+    internal SharedDecimalUpdates? SharedUpdates => SharedDecimalUpdates.FromLoop(this);
+
     internal ExecutionWindowStream? Windows { get; init; }
 
     internal ExecutionProbeFilter? ProbeFilter { get; init; }

@@ -55,6 +55,8 @@ public sealed partial class ExecutionCSharpRenderer
             foreach (var declaration in DeclareWindowState(windows))
                 yield return declaration;
         var loop = RenderChunkedForEachCore(forEach.Item, forEach.Source, forEach.Body, forEach, context);
+        if (forEach.PartitionedAggregate is not null)
+            loop = RenderPartitionedAggregate(forEach, loop, context);
         yield return forEach.ProbeFilter is { } filter ? OfferProbeFilter(filter, loop) : loop;
     }
 

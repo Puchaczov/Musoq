@@ -41,6 +41,8 @@ ExecutionPlan [compiled]
     SourceScan [r: FixtureRow] -> rRows
     BeginResult [result: ResultRow0 from ResultRow0]
     CreateAggregateContext [rootGroup, group, groupsToFinalize; typed: ResultAggregateGroup]
+    PartitionedAggregate [ordered, provider False, maxDegree 24]
+    SharedDecimalInput [Amount]
     ChunkedForEach [r in rRows]
       EnsureAggregateGroup [group; typed: ResultAggregateGroup]
       Let [amount: decimal = r.Amount]
@@ -122,141 +124,163 @@ namespace GeneratedSample_B14_WholeAggregate_BenchmarkStream
                 var groupsToFinalize = new List<ResultAggregateGroup>();
                 ResultAggregateGroup group = new ResultAggregateGroup();
                 groupsToFinalize.Add(group);
-                foreach (var rChunk in rRows)
+                if (!global::Musoq.Runtime.PartitionedAggregate<Musoq.Benchmarks.Scenarios.FixtureRow, int, ResultAggregateGroup>.TryRun(rRowsSource, rRows, __musoqProgressContext, token, "r:1", 24, false, true, 704L, null, groupsToFinalize, static (in Musoq.Benchmarks.Scenarios.FixtureRow r) => 0, static __key => new ResultAggregateGroup(), static (in Musoq.Benchmarks.Scenarios.FixtureRow r, ResultAggregateGroup group, ref global::Musoq.Runtime.DecimalAggregationBounds __bounds) =>
                 {
-                    if (rChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Benchmarks.Scenarios.FixtureRow> rChunkView)
                     {
-                        if (rChunkView.Source is Musoq.Benchmarks.Scenarios.FixtureRow[] rChunkViewArray)
+                        var __agg0Input = (decimal?)r.Amount;
+                        if (__agg0Input.HasValue)
                         {
-                            int rChunkViewOffset = rChunkView.Offset;
-                            for (int rIndex = 0, rIndexCount = rChunkView.Count; rIndex < rIndexCount; ++rIndex)
-                            {
-                                if ((rIndex & 1023) == 0)
-                                {
-                                    token.ThrowIfCancellationRequested();
-                                }
-
-                                var r = rChunkViewArray[rChunkViewOffset + rIndex];
-                                if (group == null)
-                                {
-                                    group = new ResultAggregateGroup();
-                                    groupsToFinalize.Add(group);
-                                }
-
-                                decimal amount = r.Amount;
-                                {
-                                    var __agg0Input = (decimal?)amount;
-                                    if (__agg0Input.HasValue)
-                                    {
-                                        var __agg0Current = __agg0Input.GetValueOrDefault();
-                                        group.__agg0.Sum = group.__agg0.HasValue ? checked(group.__agg0.Sum + __agg0Current) : __agg0Current;
-                                        group.__agg0.Count = checked(group.__agg0.Count + 1L);
-                                        group.__agg0.HasValue = true;
-                                    }
-                                }
-
-                                decimal amount1 = r.Amount;
-                                {
-                                    var __agg1Input = (decimal?)amount1;
-                                    if (__agg1Input.HasValue)
-                                    {
-                                        var __agg1Current = __agg1Input.GetValueOrDefault();
-                                        group.__agg1.Value = group.__agg1.HasValue ? checked(group.__agg1.Value + __agg1Current) : __agg1Current;
-                                        group.__agg1.HasValue = true;
-                                    }
-                                }
-
-                                group.__agg2.Count = checked(group.__agg2.Count + 1L);
-                            }
-
-                            continue;
-                        }
-
-                        if (rChunkView.Source is List<Musoq.Benchmarks.Scenarios.FixtureRow> rChunkViewList)
-                        {
-                            int rChunkViewOffset = rChunkView.Offset;
-                            for (int rIndex = 0, rIndexCount = rChunkView.Count; rIndex < rIndexCount; ++rIndex)
-                            {
-                                if ((rIndex & 1023) == 0)
-                                {
-                                    token.ThrowIfCancellationRequested();
-                                }
-
-                                var r = rChunkViewList[rChunkViewOffset + rIndex];
-                                if (group == null)
-                                {
-                                    group = new ResultAggregateGroup();
-                                    groupsToFinalize.Add(group);
-                                }
-
-                                decimal amount = r.Amount;
-                                {
-                                    var __agg0Input = (decimal?)amount;
-                                    if (__agg0Input.HasValue)
-                                    {
-                                        var __agg0Current = __agg0Input.GetValueOrDefault();
-                                        group.__agg0.Sum = group.__agg0.HasValue ? checked(group.__agg0.Sum + __agg0Current) : __agg0Current;
-                                        group.__agg0.Count = checked(group.__agg0.Count + 1L);
-                                        group.__agg0.HasValue = true;
-                                    }
-                                }
-
-                                decimal amount1 = r.Amount;
-                                {
-                                    var __agg1Input = (decimal?)amount1;
-                                    if (__agg1Input.HasValue)
-                                    {
-                                        var __agg1Current = __agg1Input.GetValueOrDefault();
-                                        group.__agg1.Value = group.__agg1.HasValue ? checked(group.__agg1.Value + __agg1Current) : __agg1Current;
-                                        group.__agg1.HasValue = true;
-                                    }
-                                }
-
-                                group.__agg2.Count = checked(group.__agg2.Count + 1L);
-                            }
-
-                            continue;
+                            var __agg0Current = __agg0Input.GetValueOrDefault();
+                            if (!__bounds.TryInclude(__agg0Current))
+                                return false;
+                            group.__agg0.Sum = group.__agg0.HasValue ? checked(group.__agg0.Sum + __agg0Current) : __agg0Current;
+                            group.__agg0.Count = checked(group.__agg0.Count + 1L);
+                            group.__agg0.HasValue = true;
+                            group.__agg1.Value = group.__agg0.Sum;
+                            group.__agg1.HasValue = true;
                         }
                     }
 
-                    for (int rIndex = 0, rIndexCount = rChunk.Count; rIndex < rIndexCount; ++rIndex)
+                    group.__agg2.Count = checked(group.__agg2.Count + 1L);
+                    return true;
+                }, static (__target, __partial) => __target.MergeFrom(__partial)))
+                {
+                    foreach (var rChunk in rRows)
                     {
-                        if ((rIndex & 1023) == 0)
+                        if (rChunk is global::Musoq.Schema.DataSources.RowChunk<Musoq.Benchmarks.Scenarios.FixtureRow> rChunkView)
                         {
-                            token.ThrowIfCancellationRequested();
-                        }
-
-                        var r = rChunk[rIndex];
-                        if (group == null)
-                        {
-                            group = new ResultAggregateGroup();
-                            groupsToFinalize.Add(group);
-                        }
-
-                        decimal amount = r.Amount;
-                        {
-                            var __agg0Input = (decimal?)amount;
-                            if (__agg0Input.HasValue)
+                            if (rChunkView.Source is Musoq.Benchmarks.Scenarios.FixtureRow[] rChunkViewArray)
                             {
-                                var __agg0Current = __agg0Input.GetValueOrDefault();
-                                group.__agg0.Sum = group.__agg0.HasValue ? checked(group.__agg0.Sum + __agg0Current) : __agg0Current;
-                                group.__agg0.Count = checked(group.__agg0.Count + 1L);
-                                group.__agg0.HasValue = true;
+                                int rChunkViewOffset = rChunkView.Offset;
+                                for (int rIndex = 0, rIndexCount = rChunkView.Count; rIndex < rIndexCount; ++rIndex)
+                                {
+                                    if ((rIndex & 1023) == 0)
+                                    {
+                                        token.ThrowIfCancellationRequested();
+                                    }
+
+                                    var r = rChunkViewArray[rChunkViewOffset + rIndex];
+                                    if (group == null)
+                                    {
+                                        group = new ResultAggregateGroup();
+                                        groupsToFinalize.Add(group);
+                                    }
+
+                                    decimal amount = r.Amount;
+                                    {
+                                        var __agg0Input = (decimal?)amount;
+                                        if (__agg0Input.HasValue)
+                                        {
+                                            var __agg0Current = __agg0Input.GetValueOrDefault();
+                                            group.__agg0.Sum = group.__agg0.HasValue ? checked(group.__agg0.Sum + __agg0Current) : __agg0Current;
+                                            group.__agg0.Count = checked(group.__agg0.Count + 1L);
+                                            group.__agg0.HasValue = true;
+                                        }
+                                    }
+
+                                    decimal amount1 = r.Amount;
+                                    {
+                                        var __agg1Input = (decimal?)amount1;
+                                        if (__agg1Input.HasValue)
+                                        {
+                                            var __agg1Current = __agg1Input.GetValueOrDefault();
+                                            group.__agg1.Value = group.__agg1.HasValue ? checked(group.__agg1.Value + __agg1Current) : __agg1Current;
+                                            group.__agg1.HasValue = true;
+                                        }
+                                    }
+
+                                    group.__agg2.Count = checked(group.__agg2.Count + 1L);
+                                }
+
+                                continue;
+                            }
+
+                            if (rChunkView.Source is List<Musoq.Benchmarks.Scenarios.FixtureRow> rChunkViewList)
+                            {
+                                int rChunkViewOffset = rChunkView.Offset;
+                                for (int rIndex = 0, rIndexCount = rChunkView.Count; rIndex < rIndexCount; ++rIndex)
+                                {
+                                    if ((rIndex & 1023) == 0)
+                                    {
+                                        token.ThrowIfCancellationRequested();
+                                    }
+
+                                    var r = rChunkViewList[rChunkViewOffset + rIndex];
+                                    if (group == null)
+                                    {
+                                        group = new ResultAggregateGroup();
+                                        groupsToFinalize.Add(group);
+                                    }
+
+                                    decimal amount = r.Amount;
+                                    {
+                                        var __agg0Input = (decimal?)amount;
+                                        if (__agg0Input.HasValue)
+                                        {
+                                            var __agg0Current = __agg0Input.GetValueOrDefault();
+                                            group.__agg0.Sum = group.__agg0.HasValue ? checked(group.__agg0.Sum + __agg0Current) : __agg0Current;
+                                            group.__agg0.Count = checked(group.__agg0.Count + 1L);
+                                            group.__agg0.HasValue = true;
+                                        }
+                                    }
+
+                                    decimal amount1 = r.Amount;
+                                    {
+                                        var __agg1Input = (decimal?)amount1;
+                                        if (__agg1Input.HasValue)
+                                        {
+                                            var __agg1Current = __agg1Input.GetValueOrDefault();
+                                            group.__agg1.Value = group.__agg1.HasValue ? checked(group.__agg1.Value + __agg1Current) : __agg1Current;
+                                            group.__agg1.HasValue = true;
+                                        }
+                                    }
+
+                                    group.__agg2.Count = checked(group.__agg2.Count + 1L);
+                                }
+
+                                continue;
                             }
                         }
 
-                        decimal amount1 = r.Amount;
+                        for (int rIndex = 0, rIndexCount = rChunk.Count; rIndex < rIndexCount; ++rIndex)
                         {
-                            var __agg1Input = (decimal?)amount1;
-                            if (__agg1Input.HasValue)
+                            if ((rIndex & 1023) == 0)
                             {
-                                var __agg1Current = __agg1Input.GetValueOrDefault();
-                                group.__agg1.Value = group.__agg1.HasValue ? checked(group.__agg1.Value + __agg1Current) : __agg1Current;
-                                group.__agg1.HasValue = true;
+                                token.ThrowIfCancellationRequested();
                             }
-                        }
 
-                        group.__agg2.Count = checked(group.__agg2.Count + 1L);
+                            var r = rChunk[rIndex];
+                            if (group == null)
+                            {
+                                group = new ResultAggregateGroup();
+                                groupsToFinalize.Add(group);
+                            }
+
+                            decimal amount = r.Amount;
+                            {
+                                var __agg0Input = (decimal?)amount;
+                                if (__agg0Input.HasValue)
+                                {
+                                    var __agg0Current = __agg0Input.GetValueOrDefault();
+                                    group.__agg0.Sum = group.__agg0.HasValue ? checked(group.__agg0.Sum + __agg0Current) : __agg0Current;
+                                    group.__agg0.Count = checked(group.__agg0.Count + 1L);
+                                    group.__agg0.HasValue = true;
+                                }
+                            }
+
+                            decimal amount1 = r.Amount;
+                            {
+                                var __agg1Input = (decimal?)amount1;
+                                if (__agg1Input.HasValue)
+                                {
+                                    var __agg1Current = __agg1Input.GetValueOrDefault();
+                                    group.__agg1.Value = group.__agg1.HasValue ? checked(group.__agg1.Value + __agg1Current) : __agg1Current;
+                                    group.__agg1.HasValue = true;
+                                }
+                            }
+
+                            group.__agg2.Count = checked(group.__agg2.Count + 1L);
+                        }
                     }
                 }
 

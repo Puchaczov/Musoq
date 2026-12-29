@@ -106,6 +106,7 @@ public partial class LibraryBase
 
     [AggregateFunction(
         typeof(SumAggregateKernel<decimal>),
+        ExecutionPermissions = FunctionExecutionPermissions.OrderedPartialMerge,
         Name = nameof(Sum),
         Inline = true,
         EmptyResultBehavior = AggregateEmptyResultBehavior.Null
