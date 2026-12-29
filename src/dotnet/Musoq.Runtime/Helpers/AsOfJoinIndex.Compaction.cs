@@ -6,12 +6,12 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
     where T : class
     where TEquality : notnull
 {
-    private static IAsOfJoinBucket Compact<TEntry>(List<TEntry> entries, IComparer<TKey> comparer)
+    private static IAsOfJoinBucket Compact<TEntry>(Span<TEntry> entries, IComparer<TKey> comparer)
         where TEntry : struct, IOrderedEntry
     {
         var count = 1;
         var lastKey = entries[0].Key;
-        for (var index = 1; index < entries.Count; index++)
+        for (var index = 1; index < entries.Length; index++)
         {
             var entry = entries[index];
             if (comparer.Compare(lastKey, entry.Key) == 0)

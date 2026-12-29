@@ -21,13 +21,16 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
             _entries = entries;
         }
 
-        public static IAsOfJoinBucket Create(List<AsOfJoinEntry> entries, IComparer<TKey> comparer)
+        public static IAsOfJoinBucket Create(JoinEntryBuffer<TKey, AsOfJoinEntry> entries, IComparer<TKey> comparer)
         {
             if (entries.Count == 0)
                 return Empty;
 
+            if (entries.IsStrictlyIncreasing())
+                return new AsOfJoinBucket(entries.Finish());
+
             var hasDuplicates = false;
-            entries.Sort(
+            entries.Entries.Sort(
                 (left, right) =>
                 {
                     var comparison = comparer.Compare(left.Key, right.Key);
@@ -40,9 +43,9 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
             );
 
             if (hasDuplicates && PrimitiveTypeResolver.IsPrimitiveType(typeof(TKey)))
-                return Compact(entries, comparer);
+                return Compact(entries.Entries, comparer);
 
-            return new AsOfJoinBucket(entries.ToArray());
+            return new AsOfJoinBucket(entries.Finish());
         }
 
         public T? Find(TKey probeValue, BinaryOpKind comparisonKind, IComparer<TKey> comparer) =>
@@ -62,7 +65,7 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
         }
 
         public static IAsOfJoinBucket Create(
-            List<AsOfJoinTieEntry<TTie>> entries,
+            JoinEntryBuffer<TKey, AsOfJoinTieEntry<TTie>> entries,
             IComparer<TKey> comparer,
             IComparer<TTie> tieBreakComparer
         )
@@ -70,8 +73,11 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
             if (entries.Count == 0)
                 return Empty;
 
+            if (entries.IsStrictlyIncreasing())
+                return new AsOfJoinTieBucket<TTie>(entries.Finish());
+
             var hasDuplicates = false;
-            entries.Sort(
+            entries.Entries.Sort(
                 (left, right) =>
                 {
                     var comparison = comparer.Compare(left.Key, right.Key);
@@ -85,9 +91,9 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
             );
 
             if (hasDuplicates && PrimitiveTypeResolver.IsPrimitiveType(typeof(TKey)))
-                return Compact(entries, comparer);
+                return Compact(entries.Entries, comparer);
 
-            return new AsOfJoinTieBucket<TTie>(entries.ToArray());
+            return new AsOfJoinTieBucket<TTie>(entries.Finish());
         }
 
         public T? Find(TKey probeValue, BinaryOpKind comparisonKind, IComparer<TKey> comparer) =>
@@ -198,10 +204,8 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
         return result;
     }
 
-    private interface IOrderedEntry
+    private interface IOrderedEntry : IJoinEntry<TKey>
     {
-        TKey Key { get; }
-
         T Row { get; }
     }
 

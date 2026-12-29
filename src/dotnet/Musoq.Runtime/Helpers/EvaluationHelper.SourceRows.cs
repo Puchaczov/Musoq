@@ -103,7 +103,7 @@ public static partial class EvaluationHelper
         return result;
     }
 
-    private static int CountStoredArrayRows<T>(IReadOnlyList<T>[] chunks)
+    internal static int CountStoredArrayRows<T>(IReadOnlyList<T>[] chunks)
     {
         long count = 0;
         foreach (var chunk in chunks)

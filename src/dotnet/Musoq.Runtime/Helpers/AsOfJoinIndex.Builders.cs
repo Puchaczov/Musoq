@@ -14,7 +14,7 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
         IComparer<TKey> comparer
     )
     {
-        var entries = new List<AsOfJoinEntry>();
+        var entries = JoinEntryBuffer<TKey, AsOfJoinEntry>.ForRows(candidates);
         var ordinal = 0;
 
         foreach (var candidate in candidates)
@@ -45,7 +45,7 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
         IComparer<TKey> comparer
     )
     {
-        var entries = new List<AsOfJoinEntry>();
+        var entries = JoinEntryBuffer<TKey, AsOfJoinEntry>.ForChunks(candidateChunks);
         var ordinal = 0;
 
         foreach (var chunk in candidateChunks)
@@ -86,7 +86,7 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
         IComparer<TTie> tieBreakComparer
     )
     {
-        var entries = new List<AsOfJoinTieEntry<TTie>>();
+        var entries = JoinEntryBuffer<TKey, AsOfJoinTieEntry<TTie>>.ForRows(candidates);
         var ordinal = 0;
 
         foreach (var candidate in candidates)
@@ -119,7 +119,7 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
         IComparer<TTie> tieBreakComparer
     )
     {
-        var entries = new List<AsOfJoinTieEntry<TTie>>();
+        var entries = JoinEntryBuffer<TKey, AsOfJoinTieEntry<TTie>>.ForChunks(candidateChunks);
         var ordinal = 0;
 
         foreach (var chunk in candidateChunks)
@@ -159,7 +159,7 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
         IComparer<TKey> comparer
     )
     {
-        var entriesByEqualityKey = new Dictionary<TEquality, List<AsOfJoinEntry>>();
+        var entriesByEqualityKey = new Dictionary<TEquality, JoinEntryBuffer<TKey, AsOfJoinEntry>>();
         var ordinal = 0;
 
         foreach (var candidate in candidates)
@@ -179,7 +179,7 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
 
             if (!entriesByEqualityKey.TryGetValue(equalityKey, out var entries))
             {
-                entries = [];
+                entries = new();
                 entriesByEqualityKey.Add(equalityKey, entries);
             }
 
@@ -206,7 +206,7 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
         IComparer<TKey> comparer
     )
     {
-        var entriesByEqualityKey = new Dictionary<TEquality, List<AsOfJoinEntry>>();
+        var entriesByEqualityKey = new Dictionary<TEquality, JoinEntryBuffer<TKey, AsOfJoinEntry>>();
         var ordinal = 0;
 
         foreach (var chunk in candidateChunks)
@@ -232,7 +232,7 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
 
                 if (!entriesByEqualityKey.TryGetValue(equalityKey, out var entries))
                 {
-                    entries = [];
+                    entries = new();
                     entriesByEqualityKey.Add(equalityKey, entries);
                 }
 
@@ -262,7 +262,7 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
         IComparer<TTie> tieBreakComparer
     )
     {
-        var entriesByEqualityKey = new Dictionary<TEquality, List<AsOfJoinTieEntry<TTie>>>();
+        var entriesByEqualityKey = new Dictionary<TEquality, JoinEntryBuffer<TKey, AsOfJoinTieEntry<TTie>>>();
         var ordinal = 0;
 
         foreach (var candidate in candidates)
@@ -282,7 +282,7 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
 
             if (!entriesByEqualityKey.TryGetValue(equalityKey, out var entries))
             {
-                entries = [];
+                entries = new();
                 entriesByEqualityKey.Add(equalityKey, entries);
             }
 
@@ -307,7 +307,7 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
         IComparer<TTie> tieBreakComparer
     )
     {
-        var entriesByEqualityKey = new Dictionary<TEquality, List<AsOfJoinTieEntry<TTie>>>();
+        var entriesByEqualityKey = new Dictionary<TEquality, JoinEntryBuffer<TKey, AsOfJoinTieEntry<TTie>>>();
         var ordinal = 0;
 
         foreach (var chunk in candidateChunks)
@@ -333,7 +333,7 @@ public sealed partial class AsOfJoinIndex<T, TKey, TEquality>
 
                 if (!entriesByEqualityKey.TryGetValue(equalityKey, out var entries))
                 {
-                    entries = [];
+                    entries = new();
                     entriesByEqualityKey.Add(equalityKey, entries);
                 }
 

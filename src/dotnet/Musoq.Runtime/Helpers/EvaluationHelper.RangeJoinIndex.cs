@@ -28,7 +28,7 @@ public sealed class RangeJoinIndex<TRow, TKey>
         ArgumentNullException.ThrowIfNull(keySelector);
         ValidateComparisonKind(comparisonKind);
 
-        var entries = new List<RangeJoinEntry>();
+        var entries = JoinEntryBuffer<TKey, RangeJoinEntry>.ForRows(candidates);
         var ordinal = 0;
 
         foreach (var candidate in candidates)
@@ -46,7 +46,7 @@ public sealed class RangeJoinIndex<TRow, TKey>
 
         SortEntries(entries);
 
-        return new RangeJoinIndex<TRow, TKey>(entries.ToArray(), null, comparisonKind);
+        return new RangeJoinIndex<TRow, TKey>(entries.Finish(), null, comparisonKind);
     }
 
     public static RangeJoinIndex<TRow, TKey> Create<TPartitionKey>(
@@ -61,7 +61,7 @@ public sealed class RangeJoinIndex<TRow, TKey>
         ArgumentNullException.ThrowIfNull(keySelector);
         ValidateComparisonKind(comparisonKind);
 
-        var entries = new Dictionary<TPartitionKey, List<RangeJoinEntry>>();
+        var entries = new Dictionary<TPartitionKey, JoinEntryBuffer<TKey, RangeJoinEntry>>();
         var ordinal = 0;
         foreach (var candidate in candidates)
             AddPartitionedCandidate(entries, candidate, partitionKeySelector, keySelector, ref ordinal);
@@ -79,7 +79,7 @@ public sealed class RangeJoinIndex<TRow, TKey>
         ArgumentNullException.ThrowIfNull(keySelector);
         ValidateComparisonKind(comparisonKind);
 
-        var entries = new List<RangeJoinEntry>();
+        var entries = JoinEntryBuffer<TKey, RangeJoinEntry>.ForChunks(candidateChunks);
         var ordinal = 0;
 
         foreach (var chunk in candidateChunks)
@@ -105,7 +105,7 @@ public sealed class RangeJoinIndex<TRow, TKey>
 
         SortEntries(entries);
 
-        return new RangeJoinIndex<TRow, TKey>(entries.ToArray(), null, comparisonKind);
+        return new RangeJoinIndex<TRow, TKey>(entries.Finish(), null, comparisonKind);
     }
 
     public static RangeJoinIndex<TRow, TKey> CreateFromChunks<TPartitionKey>(
@@ -120,7 +120,7 @@ public sealed class RangeJoinIndex<TRow, TKey>
         ArgumentNullException.ThrowIfNull(keySelector);
         ValidateComparisonKind(comparisonKind);
 
-        var entries = new Dictionary<TPartitionKey, List<RangeJoinEntry>>();
+        var entries = new Dictionary<TPartitionKey, JoinEntryBuffer<TKey, RangeJoinEntry>>();
         var ordinal = 0;
         foreach (var chunk in candidateChunks)
         {
@@ -220,7 +220,7 @@ public sealed class RangeJoinIndex<TRow, TKey>
     }
 
     private static void AddPartitionedCandidate<TPartitionKey>(
-        Dictionary<TPartitionKey, List<RangeJoinEntry>> entries,
+        Dictionary<TPartitionKey, JoinEntryBuffer<TKey, RangeJoinEntry>> entries,
         TRow? candidate,
         Func<TRow, TPartitionKey> partitionKeySelector,
         Func<TRow, TKey> keySelector,
@@ -237,7 +237,7 @@ public sealed class RangeJoinIndex<TRow, TKey>
 
         if (!entries.TryGetValue(partitionKey, out var partition))
         {
-            partition = [];
+            partition = new();
             entries.Add(partitionKey, partition);
         }
 
@@ -246,7 +246,7 @@ public sealed class RangeJoinIndex<TRow, TKey>
     }
 
     private static RangeJoinIndex<TRow, TKey> CreatePartitioned<TPartitionKey>(
-        Dictionary<TPartitionKey, List<RangeJoinEntry>> entries,
+        Dictionary<TPartitionKey, JoinEntryBuffer<TKey, RangeJoinEntry>> entries,
         BinaryOpKind comparisonKind
     )
     {
@@ -254,15 +254,18 @@ public sealed class RangeJoinIndex<TRow, TKey>
         foreach (var pair in entries)
         {
             SortEntries(pair.Value);
-            partitions.Add(pair.Key, pair.Value.ToArray());
+            partitions.Add(pair.Key, pair.Value.Finish());
         }
 
         return new RangeJoinIndex<TRow, TKey>([], new PartitionLookup<TPartitionKey>(partitions), comparisonKind);
     }
 
-    private static void SortEntries(List<RangeJoinEntry> entries)
+    private static void SortEntries(JoinEntryBuffer<TKey, RangeJoinEntry> entries)
     {
-        entries.Sort(
+        if (entries.IsStrictlyIncreasing())
+            return;
+
+        entries.Entries.Sort(
             static (left, right) =>
             {
                 var comparison = CompareKeys(left.Key, right.Key);
@@ -307,7 +310,7 @@ public sealed class RangeJoinIndex<TRow, TKey>
         }
     }
 
-    internal readonly record struct RangeJoinEntry(TKey Key, TRow Row, int Ordinal);
+    internal readonly record struct RangeJoinEntry(TKey Key, TRow Row, int Ordinal) : IJoinEntry<TKey>;
 
     private interface IPartitionLookup { }
 
