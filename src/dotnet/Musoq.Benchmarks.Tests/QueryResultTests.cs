@@ -149,6 +149,35 @@ public static partial class Expectations
             )
         );
         AddBinaryBatches(results);
+        // The four-row fixture ends before the first rare line or the first marked file.
+        results.Add(
+            "B35_SearchRareCount",
+            new(
+                [("Total", typeof(long))],
+                [
+                    [0L],
+                ]
+            )
+        );
+        results.Add(
+            "B35_SearchDenseCount",
+            new(
+                [("Total", typeof(long))],
+                [
+                    [4L],
+                ]
+            )
+        );
+        results.Add(
+            "B35_SearchLineTotal",
+            new(
+                [("Total", typeof(int?))],
+                [
+                    [0],
+                ]
+            )
+        );
+        results.Add("B35_SearchFirstLine", new([("Total", typeof(int))], []));
         AddProfiles(results);
         AddCosts(results);
         return results;

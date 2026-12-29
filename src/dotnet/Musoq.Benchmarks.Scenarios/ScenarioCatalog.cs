@@ -64,6 +64,7 @@ public static partial class ScenarioCatalog
         AddProfiles(scenarios);
         AddCostScenarios(scenarios);
         scenarios.AddRange(Intervals());
+        scenarios.AddRange(SearchEventScenarios.Canonical());
         return scenarios;
     }
 }

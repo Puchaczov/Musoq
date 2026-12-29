@@ -634,8 +634,28 @@ public static partial class DataSourceLifecycle
         string sourceName,
         string alias,
         string sourceContextId
-    ) : RowSource<T>, IInt32ProbeFilterSource, IPartitionedRowSource<T>
+    ) : RowSource<T>, IInt32ProbeFilterSource, IPartitionedRowSource<T>, IExactCountSource
     {
+        public bool TryGetExactCount(CancellationToken token, out long count)
+        {
+            count = 0;
+            token.ThrowIfCancellationRequested();
+            try
+            {
+                if (inner is not IExactCountSource source || !source.TryGetExactCount(token, out count))
+                    return false;
+                token.ThrowIfCancellationRequested();
+                if (count < 0)
+                    throw new InvalidOperationException("The source reported a negative row count.");
+                return true;
+            }
+            catch (Exception exception)
+                when (exception is not (OperationCanceledException or DataSourceLifecycleException))
+            {
+                throw DataSourceLifecycleException.ForRead(schemaName, sourceName, alias, sourceContextId, exception);
+            }
+        }
+
         public bool TryConsumePartitions(
             IOrderedPartitionConsumer<T> consumer,
             int maximumParallelism,

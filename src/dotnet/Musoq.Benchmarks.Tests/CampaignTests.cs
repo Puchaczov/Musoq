@@ -30,7 +30,7 @@ public sealed class CampaignTests
                 item.Definition.Phase is "first-row" or "first-100" && item.Definition.InputCount == 1007
             )
         );
-        Assert.AreEqual(121, cases.Count(item => item.Definition.Phase == "execution"));
+        Assert.AreEqual(125, cases.Count(item => item.Definition.Phase == "execution"));
         Assert.IsTrue(
             cases.Where(item => item.Definition.Phase == "execution").All(item => item.Definition.InputCount == 1007)
         );
@@ -99,7 +99,7 @@ public sealed class CampaignTests
             .Distinct()
             .Order()
             .ToArray();
-        CollectionAssert.AreEqual(Enumerable.Range(1, 34).ToArray(), families);
+        CollectionAssert.AreEqual(Enumerable.Range(1, 35).ToArray(), families);
         Assert.AreEqual(10, ScenarioCatalog.All.Count(item => item.Id.StartsWith('X')));
         Type[] actual =
         [

@@ -49,7 +49,7 @@ public sealed class StreamingBoundaryTests
         Assert.AreEqual(ScenarioCatalog.SuiteVersion, manifest.SuiteVersion);
         Assert.IsFalse(cases.Any(item => item.Definition.ResultApi == "Table"));
         var full = cases.Select(item => item.Definition).Where(item => item.Phase == "execution").ToArray();
-        Assert.AreEqual(354, full.Count(item => item.ResultApi == "Stream"));
+        Assert.AreEqual(366, full.Count(item => item.ResultApi == "Stream"));
         Assert.AreEqual(9, full.Count(item => item.ResultApi == "Typed"));
         Assert.IsTrue(full.All(item => !item.Consumption.Contains("table", StringComparison.OrdinalIgnoreCase)));
     }

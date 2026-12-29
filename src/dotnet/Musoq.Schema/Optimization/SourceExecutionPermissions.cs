@@ -15,4 +15,7 @@ public enum SourceExecutionPermissions
 
     /// <summary>Allows the provider to supply ordered partitions to an execution-local typed consumer.</summary>
     OrderedPartitions = 4,
+
+    /// <summary>Allows a single global row count to be offered to an IExactCountSource.</summary>
+    ExactCount = 8,
 }

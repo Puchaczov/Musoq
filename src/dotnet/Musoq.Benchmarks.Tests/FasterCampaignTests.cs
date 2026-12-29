@@ -147,6 +147,26 @@ public sealed class FasterCampaignTests
     }
 
     [TestMethod]
+    public void ExactCountContractCoversSearchExecutionAtEverySize()
+    {
+        var cases = CampaignCases.CreateComplete(new CampaignOptions(), Path.GetTempPath());
+        var covered = cases
+            .Where(item =>
+                CampaignSelection.Covers("src/dotnet/Musoq.Schema/DataSources/IExactCountSource.cs", item.Definition)
+            )
+            .ToArray();
+        Assert.HasCount(12, covered);
+        foreach (var group in covered.GroupBy(item => item.Definition.ScenarioId))
+        {
+            StringAssert.StartsWith(group.Key, "B35_Search");
+            CollectionAssert.AreEquivalent(
+                new[] { 1000, 10000, 100000 },
+                group.Select(item => item.Definition.InputCount).ToArray()
+            );
+        }
+    }
+
+    [TestMethod]
     public void Empty_selection_never_expands()
     {
         Assert.Throws<ArgumentException>(() => CampaignCases.Create(new() { SelectedIds = [] }, Path.GetTempPath()));

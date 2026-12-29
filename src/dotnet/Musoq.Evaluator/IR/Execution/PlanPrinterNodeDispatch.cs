@@ -153,6 +153,8 @@ public static partial class ExecutionPlanPrinter
                 );
                 break;
             case ExecutionForEach forEach:
+                if (forEach.OfferExactCount)
+                    builder.AppendLine($"{prefix}ExactCount [provider or enumerate]");
                 if (forEach.PartitionedAggregate is { } partitions)
                     builder.AppendLine(
                         CultureInfo.InvariantCulture,

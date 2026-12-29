@@ -65,6 +65,14 @@ public sealed class ObservationSampleTests
         VerifyCollection(ids, "binary", "MUSOQ_BINARY_PREVIEW", "b28");
     }
 
+    [TestMethod]
+    public void GeneratedSearchPlansAndCodeMatch()
+    {
+        var ids = ExecutionPlanScenarios.All.Where(s => s.FixtureId == "search-events").Select(s => s.Id).ToArray();
+        Assert.HasCount(12, ids);
+        VerifyCollection(ids, "search", "MUSOQ_SEARCH_PREVIEW", "s28");
+    }
+
     private static void VerifyCollection(
         IEnumerable<string> scenarioIds,
         string collection,

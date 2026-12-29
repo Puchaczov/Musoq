@@ -10,6 +10,11 @@ namespace Musoq.Evaluator.IR.Planning;
 internal sealed partial class ExecutionStrategyPlan
 {
     private readonly PhysicalNodeIdentityMap identityMap;
+    private readonly IReadOnlySet<PhysicalNodeId> exactCounts;
+
+    internal bool OffersExactCount(PhysicalNode aggregate) =>
+        identityMap.TryGetId(aggregate, out var id) && exactCounts.Contains(id);
+
     private readonly IReadOnlyDictionary<PhysicalNodeId, PartitionedAggregateStrategy> partitions;
 
     internal PartitionedAggregateStrategy? GetPartitions(PhysicalNode aggregate) =>
@@ -38,10 +43,12 @@ internal sealed partial class ExecutionStrategyPlan
         IReadOnlyDictionary<string, SourceBoundaryStrategyPlan> sourceBoundaryStrategies,
         IReadOnlyDictionary<BoundaryRowShapeKind, RowWidthPruningPlan[]> rowWidthPruningPlans,
         IReadOnlyList<CardinalityFact> cardinalityFacts,
-        IReadOnlyDictionary<PhysicalNodeId, PartitionedAggregateStrategy> partitions
+        IReadOnlyDictionary<PhysicalNodeId, PartitionedAggregateStrategy> partitions,
+        IReadOnlySet<PhysicalNodeId> exactCounts
     )
     {
         this.partitions = partitions;
+        this.exactCounts = exactCounts;
         ArgumentNullException.ThrowIfNull(identityMap);
         ArgumentNullException.ThrowIfNull(parallelAggregateCandidateIds);
         ArgumentNullException.ThrowIfNull(parallelFilterProjectCandidateIds);
@@ -78,7 +85,8 @@ internal sealed partial class ExecutionStrategyPlan
         IReadOnlyDictionary<string, SourceBoundaryStrategyPlan> sourceBoundaryStrategies,
         IReadOnlyDictionary<BoundaryRowShapeKind, RowWidthPruningPlan[]> rowWidthPruningPlans,
         IReadOnlyList<CardinalityFact> cardinalityFacts,
-        IReadOnlyDictionary<PhysicalNode, PartitionedAggregateStrategy>? partitions = null
+        IReadOnlyDictionary<PhysicalNode, PartitionedAggregateStrategy>? partitions = null,
+        IReadOnlySet<PhysicalNode>? exactCounts = null
     )
     {
         ArgumentNullException.ThrowIfNull(identityMap);
@@ -95,7 +103,8 @@ internal sealed partial class ExecutionStrategyPlan
             sourceBoundaryStrategies,
             rowWidthPruningPlans,
             cardinalityFacts,
-            ToIdDictionary(identityMap, partitions ?? new Dictionary<PhysicalNode, PartitionedAggregateStrategy>())
+            ToIdDictionary(identityMap, partitions ?? new Dictionary<PhysicalNode, PartitionedAggregateStrategy>()),
+            ToIdSet(identityMap, exactCounts ?? new HashSet<PhysicalNode>())
         );
     }
 
@@ -118,7 +127,8 @@ internal sealed partial class ExecutionStrategyPlan
             strategiesByBoundaryId,
             rowWidthPruningPlans,
             cardinalityFacts,
-            partitions
+            partitions,
+            exactCounts
         );
     }
 
@@ -143,7 +153,8 @@ internal sealed partial class ExecutionStrategyPlan
             sourceBoundaryStrategies,
             plansByKind,
             cardinalityFacts,
-            partitions
+            partitions,
+            exactCounts
         );
     }
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Musoq.Evaluator.IR.Expressions;
 using Musoq.Evaluator.IR.Physical;
 using Musoq.Evaluator.IR.Physical.Nodes;
 using Musoq.Evaluator.Visitors.Helpers.CteDependencyGraph;
@@ -54,6 +55,7 @@ internal static class ExecutionStrategyPlanner
         private readonly Dictionary<PhysicalSetOperationNode, SetOperationStrategyDecision> _setOperationStrategies =
             new(ReferenceComparer<PhysicalSetOperationNode>.Instance);
         private readonly List<PlanningDecision> _decisions = [];
+        private readonly HashSet<PhysicalNode> _exactCounts = new(ReferenceComparer<PhysicalNode>.Instance);
         private int _nextCteSidecarIndexSlot;
 
         public IReadOnlyList<PlanningDecision> Decisions => _decisions;
@@ -69,7 +71,10 @@ internal static class ExecutionStrategyPlanner
             if (ExecutionStrategyPipelineDecomposer.TryDecomposeSupportedPipeline(node) is { } supportedPipeline)
                 AddDecision(_parallelStrategyPlanner.AddFilterProjectCandidate(supportedPipeline));
 
-            AddDecision(_parallelStrategyPlanner.AddPartitionedAggregate(node));
+            if (compilationOptions.InstrumentationMode == QueryInstrumentationMode.Disabled && CanOfferCount(node))
+                _exactCounts.Add(node);
+            else
+                AddDecision(_parallelStrategyPlanner.AddPartitionedAggregate(node));
 
             if (node is PhysicalCteNode cte)
             {
@@ -85,6 +90,20 @@ internal static class ExecutionStrategyPlanner
                 Visit(child);
         }
 
+        private bool CanOfferCount(PhysicalNode node)
+        {
+            var (input, bindings) = node switch
+            {
+                PhysicalAggregateOnlyNode global => (global.Input, global.Bindings),
+                PhysicalSingleKeyAggregateNode { GroupKey: Literal } single => (single.Input, single.Bindings),
+                _ => (null, null),
+            };
+            return input is PhysicalSchemaScanNode scan
+                && bindings is [{ FilterPredicate: null, ParentDepth: 0, Kernel: { } kernel }]
+                && AggregateInlinePolicy.Resolve(kernel) == AggregateInlineKind.CountAll
+                && permissions.Check(scan, SourceExecutionPermissions.ExactCount).IsEligible;
+        }
+
         public ExecutionStrategyPlan CreatePlan()
         {
             return ExecutionStrategyPlan.Create(
@@ -98,7 +117,8 @@ internal static class ExecutionStrategyPlanner
                 new Dictionary<string, SourceBoundaryStrategyPlan>(StringComparer.Ordinal),
                 new Dictionary<BoundaryRowShapeKind, RowWidthPruningPlan[]>(),
                 [],
-                _parallelStrategyPlanner.Partitions
+                _parallelStrategyPlanner.Partitions,
+                _exactCounts
             );
         }
 

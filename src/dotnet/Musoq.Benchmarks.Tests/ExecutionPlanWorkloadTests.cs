@@ -9,7 +9,7 @@ public sealed class ExecutionPlanWorkloadTests
 {
     public static IEnumerable<object[]> Cases =>
         ExecutionPlanScenarios
-            .All.Where(s => s.FixtureId is not ("observations" or "text-events" or "binary-events"))
+            .All.Where(s => s.FixtureId is not ("observations" or "text-events" or "binary-events" or "search-events"))
             .Select(scenario => new object[] { scenario.Id });
 
     [TestMethod]

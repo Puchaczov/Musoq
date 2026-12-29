@@ -1,13 +1,21 @@
 # Musoq.Benchmarks
 
-The complete catalog has **399 canonical cases**. The 118 full-read scenarios supply 354 dynamic
+The complete catalog has **411 canonical cases**. The 122 full-read scenarios supply 366 dynamic
 executions. Nine typed, 18 compilation and artifact-load, and 18 preview measurements
 complete the catalog. The previews include two basic projection scenarios outside the
-118 full-read scenarios.
+122 full-read scenarios.
 
-The suite measures 34 feature families and ten composed pipelines. Results are individual elapsed times
+The suite measures 35 feature families and ten composed pipelines. Results are individual elapsed times
 and allocations, with separate execution, first-compilation, warmed-compilation, artifact-load and typed-output
 cases. There is no overall score. The runner and tests are non-packable. The shared scenarios ship as a separate package.
+
+The four B35 Search scenarios use 1,000, 10,000 or 100,000 preclassified input records.
+They measure rare and dense counts, the sum of per-file line counts and a first-line request.
+The engine fixture starts after file classification. It measures typed result delivery, including
+the optional exact-count contract. It excludes directory traversal, IO, decoding and pattern matching.
+Use the Local filter `B35_Search*` for the 12 canonical cases and `EP_Search_*` for all 36 focused
+cases. The [Search measurement guide](../../../scripts/benchmarks/SearchPerformance.md) maps the cases
+to SQL workloads and explains the separate file-backed harness.
 
 The five B29 binary batch scenarios consume 1,000, 10,000 or 100,000 synthetic sensor frames.
 Each frame holds one to seven observations with a mixed-endian header and a variable byte payload.

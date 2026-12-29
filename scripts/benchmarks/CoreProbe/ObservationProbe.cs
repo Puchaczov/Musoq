@@ -45,11 +45,13 @@ internal static class ObservationProbe
         var valid = scenario.FixtureId switch
         {
             "observations" => count is 100 or 10000 or 100000,
-            "text-events" or "binary-events" => count is 1000 or 10000 or 100000,
+            "text-events" or "binary-events" or "search-events" => count is 1000 or 10000 or 100000,
             _ => false,
         };
         if (!valid)
-            throw new ArgumentException("Expected an observation, binary or text event scenario and supported size.");
+            throw new ArgumentException(
+                "Expected an observation, binary, search or text event scenario and supported size."
+            );
         var fixture = FixtureCatalog.Prepare(scenario, count);
         var options = new CompilationOptions(
             usePrimitiveTypeValidation: scenario.ValidatePrimitiveTypes,

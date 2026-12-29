@@ -75,3 +75,16 @@ is 1,600,000 frames. Divide by the decoded observation count separately when com
 Group sampled allocations by generated child, container, byte array, repeat storage and intermediate rows.
 The stack query counts observed frames within the markers. JIT results include setup and reference compilation.
 Use the paired Local measurements for allocation totals and elapsed time.
+
+## Classified Search records
+
+Run each EP_Search_Snn ID in its own directory with the offline procedure above.
+The probe executes 80 times after warmup. These workloads start with classified
+records. A line with two hits contributes one line or two occurrences according to
+the selected scenario. Compare the number of classified inputs, emitted rows and
+result rows separately. Query the marked interval with allocations.sql, gc.sql,
+contention.sql and search-stacks.sql. The search-jit query includes startup.
+
+For an external source probe, reuse the same event provider and start/stop convention.
+Check the trace for exactly one pair of markers per process. Report file scanning
+and decoding separately from the classified workloads.

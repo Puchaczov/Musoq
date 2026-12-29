@@ -52,6 +52,7 @@ public sealed class BuildConfigurationGuardrailTests
                 + benchmarkCount
                 + ManifestCount("observations")
                 + ManifestCount("binary")
+                + ManifestCount("search")
                 + ManifestCount("text")
                 + ManifestCount("1brc"),
             sampleFiles

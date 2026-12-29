@@ -129,6 +129,14 @@ internal static class CampaignSelection
             || path.StartsWith("src/dotnet/Musoq.Targets.", StringComparison.Ordinal)
         )
             return c.Phase is "compilation-cold" or "compilation-warm" or "artifact-load";
+        if (
+            path
+            is "src/dotnet/Musoq.Schema/DataSources/IExactCountSource.cs"
+                or "src/dotnet/Musoq.Schema/DataSources/DataSourceLifecycle.cs"
+                or "src/dotnet/Musoq.Schema/Optimization/SourceExecutionPermissions.cs"
+                or "src/dotnet/Musoq.Benchmarks.Scenarios/SearchEventScenarios.cs"
+        )
+            return c.ScenarioId.StartsWith("B35_Search", StringComparison.Ordinal);
         if (path.StartsWith("src/dotnet/Musoq.Schema/Interpreters/Bytes", StringComparison.Ordinal))
             return c.Sql.Contains("binary ", StringComparison.OrdinalIgnoreCase);
         if (

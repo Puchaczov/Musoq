@@ -27,6 +27,7 @@ public static class FixtureCatalog
             ExecutionPlanScenarios.Requirements,
             s => s.Description
         ),
+        ["search-events"] = new(SearchEventScenarios.Prepare, ExecutionPlanScenarios.Requirements, s => s.Description),
         ["binary-events"] = new(
             BinaryEventScenarios.Prepare,
             ExecutionPlanScenarios.Requirements,

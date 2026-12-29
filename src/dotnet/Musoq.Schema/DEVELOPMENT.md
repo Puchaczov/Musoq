@@ -353,3 +353,20 @@ Schema is a core contract module â€” changes here ripple through:
 - Type inference during compilation
 - Run schema tests: `dotnet test src/dotnet/Musoq.Schema.Tests --configuration Release --no-build --nologo --verbosity quiet --logger "console;verbosity=minimal"`
 - Run evaluator tests for integration: `dotnet test src/dotnet/Musoq.sln --filter "FullyQualifiedName~Musoq.Evaluator.Tests" --configuration Release --no-build --nologo --verbosity quiet --logger "console;verbosity=minimal"`
+
+## Optional exact count
+
+A synchronous provider that can count a complete scan without constructing rows can return
+a descriptor with `ExecutionPermissions = SourceExecutionPermissions.ExactCount` and implement
+[IExactCountSource](DataSources/IExactCountSource.cs) on the returned source, including its typed adapter.
+Existing providers can keep their descriptors and ordinary chunks unchanged.
+
+For example, use the row count of an immutable in-memory input after checking cancellation.
+Return false before reading input if a predicate, page, or diagnostic would require enumeration.
+Return true with zero for empty input. Preserve multiplicity, failures and source progress. Count
+the actual accepted rows of this scan and release its resources before returning. The query may
+obtain the Chunks enumerable before making the offer, so leave acquisition lazy.
+
+The planner can offer an unfiltered global wildcard count. The ordinary loop handles declines,
+instrumented queries, query progress callbacks, residual row work, grouping by a column and other
+aggregates. See [the classified sample](../generated-code-samples/search/EP_Search_S04_Disabled.cs).

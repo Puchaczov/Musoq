@@ -18,6 +18,9 @@ internal static class PartitionedAggregateLowering
         )
             return null;
 
+        if (strategies.OffersExactCount(input) && each.GlobalCount is { Predicate: null })
+            return each with { OfferExactCount = true };
+
         if (strategies.GetPartitions(input) is not { } strategy)
             return null;
         var bound = each with { PartitionedAggregate = strategy };

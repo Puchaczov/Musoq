@@ -9273,6 +9273,330 @@
     },
     {
       "definition": {
+        "id": "B35_SearchDenseCount-execution-Stream-Large",
+        "scenarioId": "B35_SearchDenseCount",
+        "category": "Search",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "core/7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "Dense mixed-case matching lines. N classified records, 25 per file. Rare hits begin at line 17 and repeat every 997.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "S04",
+          "fixtureId": "search-events",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B35_SearchDenseCount_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B35_SearchDenseCount-execution-Stream-Medium",
+        "scenarioId": "B35_SearchDenseCount",
+        "category": "Search",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "core/7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "Dense mixed-case matching lines. N classified records, 25 per file. Rare hits begin at line 17 and repeat every 997.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "S04",
+          "fixtureId": "search-events",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B35_SearchDenseCount_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B35_SearchDenseCount-execution-Stream-Small",
+        "scenarioId": "B35_SearchDenseCount",
+        "category": "Search",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "core/7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "Dense mixed-case matching lines. N classified records, 25 per file. Rare hits begin at line 17 and repeat every 997.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "S04",
+          "fixtureId": "search-events",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B35_SearchDenseCount_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B35_SearchFirstLine-execution-Stream-Large",
+        "scenarioId": "B35_SearchFirstLine",
+        "category": "Search",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "core/7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "First matching line. N classified records, 25 per file. Rare hits begin at line 17 and repeat every 997.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "S18",
+          "fixtureId": "search-events",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B35_SearchFirstLine_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B35_SearchFirstLine-execution-Stream-Medium",
+        "scenarioId": "B35_SearchFirstLine",
+        "category": "Search",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "core/7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "First matching line. N classified records, 25 per file. Rare hits begin at line 17 and repeat every 997.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "S18",
+          "fixtureId": "search-events",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B35_SearchFirstLine_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B35_SearchFirstLine-execution-Stream-Small",
+        "scenarioId": "B35_SearchFirstLine",
+        "category": "Search",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "core/7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "First matching line. N classified records, 25 per file. Rare hits begin at line 17 and repeat every 997.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "S18",
+          "fixtureId": "search-events",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B35_SearchFirstLine_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B35_SearchLineTotal-execution-Stream-Large",
+        "scenarioId": "B35_SearchLineTotal",
+        "category": "Search",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "core/7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "Total matching lines across files. N classified records, 25 per file. Rare hits begin at line 17 and repeat every 997.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "S16",
+          "fixtureId": "search-events",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B35_SearchLineTotal_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B35_SearchLineTotal-execution-Stream-Medium",
+        "scenarioId": "B35_SearchLineTotal",
+        "category": "Search",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "core/7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "Total matching lines across files. N classified records, 25 per file. Rare hits begin at line 17 and repeat every 997.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "S16",
+          "fixtureId": "search-events",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B35_SearchLineTotal_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B35_SearchLineTotal-execution-Stream-Small",
+        "scenarioId": "B35_SearchLineTotal",
+        "category": "Search",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "core/7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "Total matching lines across files. N classified records, 25 per file. Rare hits begin at line 17 and repeat every 997.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "S16",
+          "fixtureId": "search-events",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B35_SearchLineTotal_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B35_SearchRareCount-execution-Stream-Large",
+        "scenarioId": "B35_SearchRareCount",
+        "category": "Search",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Large",
+        "inputCount": 100000,
+        "sql": "",
+        "specification": "core/7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "Rare matching lines. N classified records, 25 per file. Rare hits begin at line 17 and repeat every 997.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "S02",
+          "fixtureId": "search-events",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B35_SearchRareCount_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B35_SearchRareCount-execution-Stream-Medium",
+        "scenarioId": "B35_SearchRareCount",
+        "category": "Search",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Medium",
+        "inputCount": 10000,
+        "sql": "",
+        "specification": "core/7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "Rare matching lines. N classified records, 25 per file. Rare hits begin at line 17 and repeat every 997.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "S02",
+          "fixtureId": "search-events",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B35_SearchRareCount_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
+        "id": "B35_SearchRareCount-execution-Stream-Small",
+        "scenarioId": "B35_SearchRareCount",
+        "category": "Search",
+        "phase": "execution",
+        "resultApi": "Stream",
+        "size": "Small",
+        "inputCount": 1000,
+        "sql": "",
+        "specification": "core/7",
+        "consumption": "Read each row once and consume every projected column.",
+        "jobSettings": "",
+        "distribution": "Rare matching lines. N classified records, 25 per file. Rare hits begin at line 17 and repeat every 997.",
+        "inputUnit": "rows",
+        "arguments": {
+          "dataProfileId": "S02",
+          "fixtureId": "search-events",
+          "primitiveTypeValidation": "True",
+          "structuralMaxDepth": "32",
+          "structuralMaxNodes": "100000",
+          "structuralMaxStringBytes": "67108864"
+        }
+      },
+      "file": "B35_SearchRareCount_BenchmarkStream.cs",
+      "outputType": null
+    },
+    {
+      "definition": {
         "id": "BQ_Filter1-first-100-Stream-Large",
         "scenarioId": "BQ_Filter1",
         "category": "Basic queries",

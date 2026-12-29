@@ -104,3 +104,16 @@ Inspect the aggregate and APPLY loops, generated ReadAt methods, array copies, s
 helpers in each native listing. Check for inlining in the caller. Count distinct allocation sites separately
 from sampled or measured allocations. See [binary controls](../BinaryInterpretation.md) and the
 [offline procedure](observations/README.md#binary-sensor-runs).
+
+## Search query disassembly
+
+Run the following command after building CoreProbe and setting the ILSpy path as above.
+
+~~~powershell
+./scripts/benchmarks/Inspect-Observations.ps1 -Search -IlSpyDll $ilSpyDll -Output .artifacts/search-disassembly -Size 1000
+~~~
+
+Use a fresh destination. The default selection covers all twelve classified Search scenarios.
+The input sizes are 1000, 10000 and 100000. Inspect the iterator, count branches, source
+row construction and cancellation in the optimized and tiered listings. Verify the actual JIT tier
+and query assembly identity. See [offline profiles](observations/README.md#classified-search-records).

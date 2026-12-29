@@ -29,6 +29,7 @@ public static class ExecutionPlanScenarios
             .. ObservationScenarios.Cases(),
             .. TextEventScenarios.Local(),
             .. BinaryEventScenarios.Local(),
+            .. SearchEventScenarios.Local(),
             .. SubqueryReuseScenarios.Cases(),
             .. IntervalPlanScenarios.Cases(),
             Case("AllPass", Quantified, "All outer amounts exceed every inner amount in one group.", "core/7"),
