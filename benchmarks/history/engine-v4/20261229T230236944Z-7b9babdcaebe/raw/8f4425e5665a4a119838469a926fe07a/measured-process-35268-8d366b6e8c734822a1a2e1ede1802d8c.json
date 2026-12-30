@@ -1,0 +1,20 @@
+{
+  "processId": 35268,
+  "capturedUtc": "2026-12-30T02:38:47.8791805+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.4\u002B7b9babdcaebe7576c68af51d3f5e2598bd6a0f9a",
+  "suiteInformationalVersion": "18.0.0-alpha.4\u002B7b9babdcaebe7576c68af51d3f5e2598bd6a0f9a",
+  "source": {
+    "commit": "7b9babdcaebe7576c68af51d3f5e2598bd6a0f9a",
+    "branch": "release/18.0.0-alpha.4",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "B28_BinarySubstream",
+  "sql": "binary Body { Value: int le };\r\nbinary Packet {\r\n    Kind: byte,\r\n    Body: substream[4] as Body exact,\r\n    Count: byte,\r\n    Tail: byte[Count]\r\n};\r\nselect r.Id as Id, p.Body.Value as Value\r\nfrom bench.rows() r\r\ncross apply Interpret\u003CPacket\u003E(r.Payload) p\r\norder by r.Id",
+  "inputCount": 10000
+}

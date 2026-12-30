@@ -1,0 +1,20 @@
+{
+  "processId": 44396,
+  "capturedUtc": "2026-12-30T03:24:03.7059462+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.4\u002B7b9babdcaebe7576c68af51d3f5e2598bd6a0f9a",
+  "suiteInformationalVersion": "18.0.0-alpha.4\u002B7b9babdcaebe7576c68af51d3f5e2598bd6a0f9a",
+  "source": {
+    "commit": "7b9babdcaebe7576c68af51d3f5e2598bd6a0f9a",
+    "branch": "release/18.0.0-alpha.4",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "B32_TextChained",
+  "sql": "text Envelope { Code: until \u0027::\u0027, Data: rest }; text DataLine { Detail: rest }; select Count(*) as Hits from perf.rows() r cross apply Parse\u003CEnvelope\u003E(r.Text) p outer apply TryParse\u003CDataLine\u003E(p.Data) d where p.Code = \u0027HEAT\u0027 and d.Detail is not null",
+  "inputCount": 10000
+}

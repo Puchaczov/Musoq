@@ -1,0 +1,20 @@
+{
+  "processId": 37608,
+  "capturedUtc": "2026-12-30T03:19:33.1417927+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.4\u002B7b9babdcaebe7576c68af51d3f5e2598bd6a0f9a",
+  "suiteInformationalVersion": "18.0.0-alpha.4\u002B7b9babdcaebe7576c68af51d3f5e2598bd6a0f9a",
+  "source": {
+    "commit": "7b9babdcaebe7576c68af51d3f5e2598bd6a0f9a",
+    "branch": "release/18.0.0-alpha.4",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "B31_TextPattern",
+  "sql": "text Alert { Tag: pattern \u0027[A-Z]{4}\u0027, Body: rest }; select Count(*) as Hits from perf.rows() r cross apply TryParse\u003CAlert\u003E(r.Text) p where p.Tag = \u0027HEAT\u0027",
+  "inputCount": 1000
+}

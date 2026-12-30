@@ -17,7 +17,11 @@ class CampaignSeriesTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.charts = runpy.run_path(str(Path(__file__).with_name("Generate-ReadmeCharts.py")))
-        cls.originals = [cls.charts["load_campaign"](p) for p in cls.charts["DEFAULT_HISTORY"][-2:]]
+        root = cls.charts["ROOT"]
+        cls.originals = [
+            cls.charts["load_campaign"](root / "benchmarks/history/engine-v3/20261130T061511546Z-508b50dc301a"),
+            cls.charts["load_campaign"](root / "benchmarks/history/engine-v3/20261207T230555548Z-fcf5d776fca8"),
+        ]
 
     @staticmethod
     def streaming_copy(original):

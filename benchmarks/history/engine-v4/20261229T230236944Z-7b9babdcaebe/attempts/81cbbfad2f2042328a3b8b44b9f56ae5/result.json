@@ -1,0 +1,37 @@
+{
+  "caseId": "B03_VolatileScalarControl-execution-Stream-Large",
+  "startedUtc": "2026-12-29T23:50:58.7303495+00:00",
+  "finishedUtc": "2026-12-29T23:51:52.1965571+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 7044230.217633928,
+  "medianNanoseconds": 7044146.09375,
+  "standardDeviationNanoseconds": 50244.41192536829,
+  "confidenceLowerNanoseconds": 7009196.432517514,
+  "confidenceUpperNanoseconds": 7079264.002750343,
+  "sampleCount": 28,
+  "allocatedBytesPerOperation": 4002089,
+  "gen0Collections": 9,
+  "gen1Collections": 0,
+  "gen2Collections": 0,
+  "gcOperations": 128,
+  "rawReports": [
+    "raw/81cbbfad2f2042328a3b8b44b9f56ae5/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/81cbbfad2f2042328a3b8b44b9f56ae5/measured-process-42016-c1a7367385f0417bbc24a6546b95aaed.json",
+    "raw/81cbbfad2f2042328a3b8b44b9f56ae5/measured-process-45396-15baae02d58b48eb906a9b9afbc6e9a9.json",
+    "raw/81cbbfad2f2042328a3b8b44b9f56ae5/setup-9fa9f15d42f049a7bbab0342b389a326.json",
+    "raw/81cbbfad2f2042328a3b8b44b9f56ae5/setup-ad36c17febbf4089bbb524c18545292a.json"
+  ],
+  "attemptId": "81cbbfad2f2042328a3b8b44b9f56ae5",
+  "cost": {
+    "batch": {
+      "id": "e110133f1af9426fbe016c201d3b2ecc",
+      "seconds": 22.4159998,
+      "executables": 1
+    },
+    "setupSeconds": 3.0859699000000003,
+    "pilotSeconds": 5.5913837,
+    "warmupSeconds": 12.6660441,
+    "actualSeconds": 27.115178
+  }
+}

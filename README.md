@@ -1149,27 +1149,25 @@ At that scale, bottlenecks in earlier versions became serious limits on what I c
 ### Benchmark trends
 
 The charts below follow nine composed synthetic workflows over **100,000 input rows**, using the recorded
-**17.0.17**, **17.0.23**, **17.0.24**, and **17.0.25** Official campaigns. All four used
-the same Intel Core Ultra 9 285K, .NET 10.0.14 (SDK 10.0.403), BenchmarkDotNet 0.15.8, and Official settings.
-See the [17.0.17](benchmarks/history/engine-v3/20261111T233043559Z-f182beae1eb5/manifest.json),
-[17.0.23](benchmarks/history/engine-v3/20261127T224018042Z-6932c0f6fab1/manifest.json),
-[17.0.24](benchmarks/history/engine-v3/20261130T061511546Z-508b50dc301a/manifest.json), and
-[17.0.25](benchmarks/history/engine-v3/20261207T230555548Z-fcf5d776fca8/manifest.json) campaign records.
+**18.0.0-alpha.3** and **18.0.0-alpha.4** Official campaigns. Both used the same Intel Core Ultra 9 285K,
+.NET 10.0.16 (SDK 10.0.405), BenchmarkDotNet 0.15.8, 24 logical processors, and `reference-desktop` profile.
+See the [18.0.0-alpha.3](benchmarks/history/engine-v4/20261222T220249258Z-2e00aef1ced0/manifest.json) and
+[18.0.0-alpha.4](benchmarks/history/engine-v4/20261229T230236944Z-7b9babdcaebe/manifest.json) campaign records.
 
-![Mean execution time and observed min–max ranges across four recorded Musoq versions for nine workflows](images/benchmarks/release-execution.svg)
+![Mean execution time and observed min–max ranges across two recorded Musoq versions for nine workflows](images/benchmarks/release-execution.svg)
 
-![Managed allocations per query across the same four recorded Musoq versions and nine workflows; lower is better](images/benchmarks/release-allocations.svg)
+![Managed allocations per query across the same two recorded Musoq versions and nine workflows; lower is better](images/benchmarks/release-allocations.svg)
 
 Queries are compiled before measurement; inputs are synthetic and in memory, and all result rows are consumed. Source I/O and compilation are excluded. Allocations are cumulative managed bytes per query, rather than peak process memory. Results depend on the query, provider, data distribution, and hardware.
 
 Timing whiskers show the minimum and maximum of the samples BenchmarkDotNet used to calculate each mean.
 
 <details>
-<summary>17.0.25 workload timings and input-size scaling</summary>
+<summary>18.0.0-alpha.4 workload timings and input-size scaling</summary>
 
-![Mean execution time with observed min–max ranges and managed allocations for six analytics queries over 100,000 input rows at Musoq 17.0.25](images/benchmarks/execution.svg)
+![Mean execution time with observed min–max ranges and managed allocations for six analytics queries over 100,000 input rows at Musoq 18.0.0-alpha.4](images/benchmarks/execution.svg)
 
-![Mean execution time and observed min–max ranges at 1,000, 10,000, and 100,000 input rows for four Musoq 17.0.25 workflows on logarithmic axes](images/benchmarks/scaling.svg)
+![Mean execution time and observed min–max ranges at 1,000, 10,000, and 100,000 input rows for four Musoq 18.0.0-alpha.4 workflows on logarithmic axes](images/benchmarks/scaling.svg)
 
 </details>
 

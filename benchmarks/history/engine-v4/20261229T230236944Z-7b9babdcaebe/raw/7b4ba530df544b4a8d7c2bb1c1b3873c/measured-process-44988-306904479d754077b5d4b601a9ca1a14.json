@@ -1,0 +1,20 @@
+{
+  "processId": 44988,
+  "capturedUtc": "2026-12-30T03:26:59.3370533+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.4\u002B7b9babdcaebe7576c68af51d3f5e2598bd6a0f9a",
+  "suiteInformationalVersion": "18.0.0-alpha.4\u002B7b9babdcaebe7576c68af51d3f5e2598bd6a0f9a",
+  "source": {
+    "commit": "7b9babdcaebe7576c68af51d3f5e2598bd6a0f9a",
+    "branch": "release/18.0.0-alpha.4",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "B32_TextEscaped",
+  "sql": "text Alert { Channel: until \u0027::\u0027, Tag: between \u0027\u003C\u0027 \u0027\u003E\u0027 escaped, Body: rest }; select r.Id as Id, p.Channel as Channel, p.Tag as Tag, p.Body as Body from perf.rows() r cross apply TryParse\u003CAlert\u003E(r.Text) p",
+  "inputCount": 1000
+}

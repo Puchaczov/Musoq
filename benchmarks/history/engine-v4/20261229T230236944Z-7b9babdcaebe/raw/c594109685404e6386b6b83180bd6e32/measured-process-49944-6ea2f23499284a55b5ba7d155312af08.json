@@ -1,0 +1,20 @@
+{
+  "processId": 49944,
+  "capturedUtc": "2026-12-30T03:08:57.1955226+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.4\u002B7b9babdcaebe7576c68af51d3f5e2598bd6a0f9a",
+  "suiteInformationalVersion": "18.0.0-alpha.4\u002B7b9babdcaebe7576c68af51d3f5e2598bd6a0f9a",
+  "source": {
+    "commit": "7b9babdcaebe7576c68af51d3f5e2598bd6a0f9a",
+    "branch": "release/18.0.0-alpha.4",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "B30_TextDelimited",
+  "sql": "text Entry { Level: until \u0027|\u0027, Number: until \u0027|\u0027, Label: rest }; select r.Id as Id, p.Level as Level, p.Label as Label\r\nfrom bench.rows() r\r\ncross apply Parse\u003CEntry\u003E(r.Text) p\r\norder by r.Id",
+  "inputCount": 10000
+}

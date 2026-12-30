@@ -1,0 +1,20 @@
+{
+  "processId": 49668,
+  "capturedUtc": "2026-12-30T04:27:34.0976337+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.4\u002B7b9babdcaebe7576c68af51d3f5e2598bd6a0f9a",
+  "suiteInformationalVersion": "18.0.0-alpha.4\u002B7b9babdcaebe7576c68af51d3f5e2598bd6a0f9a",
+  "source": {
+    "commit": "7b9babdcaebe7576c68af51d3f5e2598bd6a0f9a",
+    "branch": "release/18.0.0-alpha.4",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "B34_IntervalIntersection",
+  "sql": "select q.Id as QueryId from bench.executions() q\r\nwhere Duration(Intersection(Interval(q.StartTime,q.EndTime),Interval(5,10))) \u003E 0L\r\norder by q.Id",
+  "inputCount": 10000
+}

@@ -1,0 +1,37 @@
+{
+  "caseId": "B33_OverlapsJoin-execution-Stream-Large",
+  "startedUtc": "2026-12-30T03:59:15.620196+00:00",
+  "finishedUtc": "2026-12-30T04:00:18.7620143+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 9446320.53724315,
+  "medianNanoseconds": 9442478.90625,
+  "standardDeviationNanoseconds": 329150.7273243644,
+  "confidenceLowerNanoseconds": 9314149.91967914,
+  "confidenceUpperNanoseconds": 9578491.15480716,
+  "sampleCount": 73,
+  "allocatedBytesPerOperation": 15400028,
+  "gen0Collections": 12,
+  "gen1Collections": 11,
+  "gen2Collections": 7,
+  "gcOperations": 64,
+  "rawReports": [
+    "raw/ac80920ba3d9441fbede38b5f67d9106/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/ac80920ba3d9441fbede38b5f67d9106/measured-process-32316-613ed5f04eef4c7a9adb50470a3e1c99.json",
+    "raw/ac80920ba3d9441fbede38b5f67d9106/measured-process-48988-973dd0701ddf4e1aa9997edaf60b0a28.json",
+    "raw/ac80920ba3d9441fbede38b5f67d9106/setup-01fb36a553ff4ab7ba9bfcfe8c1c41cd.json",
+    "raw/ac80920ba3d9441fbede38b5f67d9106/setup-b45c68b4616244b5815ed68b60ea1bc1.json"
+  ],
+  "attemptId": "ac80920ba3d9441fbede38b5f67d9106",
+  "cost": {
+    "batch": {
+      "id": "99451846fc334112a1e57b83d49d309e",
+      "seconds": 24.7523116,
+      "executables": 1
+    },
+    "setupSeconds": 3.0687275,
+    "pilotSeconds": 2.1918541,
+    "warmupSeconds": 8.5276427,
+    "actualSeconds": 44.1332604
+  }
+}

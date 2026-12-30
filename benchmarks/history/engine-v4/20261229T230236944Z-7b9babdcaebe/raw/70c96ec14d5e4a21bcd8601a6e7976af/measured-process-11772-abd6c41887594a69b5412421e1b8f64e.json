@@ -1,0 +1,20 @@
+{
+  "processId": 11772,
+  "capturedUtc": "2026-12-30T01:14:48.1056511+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.4\u002B7b9babdcaebe7576c68af51d3f5e2598bd6a0f9a",
+  "suiteInformationalVersion": "18.0.0-alpha.4\u002B7b9babdcaebe7576c68af51d3f5e2598bd6a0f9a",
+  "source": {
+    "commit": "7b9babdcaebe7576c68af51d3f5e2598bd6a0f9a",
+    "branch": "release/18.0.0-alpha.4",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "B14_Group",
+  "sql": "select r.Key as Id, Sum(r.Amount) as Total, Count(distinct r.Optional) filter (where r.Id % 2 = 0) as Present\r\nfrom bench.rows() r\r\ngroup by r.Key\r\nhaving Sum(r.Amount) \u003E 0\r\norder by Id",
+  "inputCount": 100000
+}

@@ -1,0 +1,25 @@
+{
+  "caseId": "B05_Membership-execution-Stream-Small",
+  "startedUtc": "2026-12-29T23:57:49.1814519+00:00",
+  "finishedUtc": "2026-12-29T23:58:01.5846375+00:00",
+  "status": "failed",
+  "error": "BenchmarkDotNet produced no successful samples. Inspect raw reports.",
+  "meanNanoseconds": null,
+  "medianNanoseconds": null,
+  "standardDeviationNanoseconds": null,
+  "confidenceLowerNanoseconds": null,
+  "confidenceUpperNanoseconds": null,
+  "sampleCount": 0,
+  "allocatedBytesPerOperation": null,
+  "gen0Collections": null,
+  "gen1Collections": null,
+  "gen2Collections": null,
+  "gcOperations": null,
+  "rawReports": [
+    "raw/ddcee7d33bf14e99a1341f572d97c343/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/ddcee7d33bf14e99a1341f572d97c343/measured-process-1012-fec2e4bb049a4db0aa32c166f53c9b57.json",
+    "raw/ddcee7d33bf14e99a1341f572d97c343/setup-c672d0863b764e3f86ed9224f53749e5.json"
+  ],
+  "attemptId": "ddcee7d33bf14e99a1341f572d97c343",
+  "cost": null
+}

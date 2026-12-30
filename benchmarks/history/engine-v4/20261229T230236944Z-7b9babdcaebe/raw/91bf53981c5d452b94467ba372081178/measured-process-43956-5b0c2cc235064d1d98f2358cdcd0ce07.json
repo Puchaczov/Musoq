@@ -1,0 +1,20 @@
+{
+  "processId": 43956,
+  "capturedUtc": "2026-12-30T02:46:52.177124+00:00",
+  "runtime": ".NET 10.0.16",
+  "serverGc": true,
+  "effectiveProcessors": 24,
+  "engineInformationalVersion": "18.0.0-alpha.4\u002B7b9babdcaebe7576c68af51d3f5e2598bd6a0f9a",
+  "suiteInformationalVersion": "18.0.0-alpha.4\u002B7b9babdcaebe7576c68af51d3f5e2598bd6a0f9a",
+  "source": {
+    "commit": "7b9babdcaebe7576c68af51d3f5e2598bd6a0f9a",
+    "branch": "release/18.0.0-alpha.4",
+    "tags": [],
+    "dirty": false,
+    "ciBranch": null,
+    "detached": false
+  },
+  "scenarioId": "B29_BinaryBatchFull",
+  "sql": "binary Sensor { Flags: byte, Channel: short be, Magnitude: int le, Size: byte, Info: byte[Size] }; binary Frame { Samples: Sensor repeat until eof }; select r.Id as Id, x.Channel as Channel, x.Magnitude as Magnitude, x.Flags as Flags, x.Size as Size, x.Info as Info from perf.rows() r cross apply Interpret\u003CFrame\u003E(r.Payload) f cross apply f.Samples x",
+  "inputCount": 10000
+}

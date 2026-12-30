@@ -1,0 +1,3708 @@
+{
+  "elapsedSeconds": 23464.1010444,
+  "estimatedRemainingSeconds": 0,
+  "estimatedCompletionUtc": "2026-12-30T05:33:41.0485597+00:00",
+  "buildSeconds": 521.0074056999999,
+  "executables": 22,
+  "cases": [
+    {
+      "caseId": "B32_TextOptional-execution-Stream-Large",
+      "wallSeconds": 217.0570977,
+      "setupSeconds": 3.7735157,
+      "pilotSeconds": 3.7460181,
+      "warmupSeconds": 14.4581021,
+      "actualSeconds": 187.7637648,
+      "otherSeconds": 7.315697000000057
+    },
+    {
+      "caseId": "X10_StructuredPipeline-execution-Stream-Large",
+      "wallSeconds": 198.572677,
+      "setupSeconds": 4.0233269,
+      "pilotSeconds": 3.7165388,
+      "warmupSeconds": 11.619342,
+      "actualSeconds": 158.1710842,
+      "otherSeconds": 21.04238510000002
+    },
+    {
+      "caseId": "B11_ScalarAggregate-execution-Stream-Large",
+      "wallSeconds": 193.7835602,
+      "setupSeconds": 3.7656725,
+      "pilotSeconds": 2.9582263,
+      "warmupSeconds": 9.7033445,
+      "actualSeconds": 153.7693552,
+      "otherSeconds": 23.586961700000018
+    },
+    {
+      "caseId": "B29_BinaryRepeat-execution-Stream-Large",
+      "wallSeconds": 162.4035353,
+      "setupSeconds": 3.7970783,
+      "pilotSeconds": 3.2620562,
+      "warmupSeconds": 11.0238604,
+      "actualSeconds": 124.9865643,
+      "otherSeconds": 19.3339761
+    },
+    {
+      "caseId": "B02_Filter_Selectivity1-execution-Stream-Large",
+      "wallSeconds": 158.7036814,
+      "setupSeconds": 3.1044373,
+      "pilotSeconds": 2.6521997,
+      "warmupSeconds": 11.6216978,
+      "actualSeconds": 129.5400132,
+      "otherSeconds": 11.785333399999985
+    },
+    {
+      "caseId": "B27_Binary4KiB-execution-Stream-Large",
+      "wallSeconds": 156.4129116,
+      "setupSeconds": 3.8793067,
+      "pilotSeconds": 2.6883152,
+      "warmupSeconds": 7.8064171,
+      "actualSeconds": 121.4593573,
+      "otherSeconds": 20.579515299999997
+    },
+    {
+      "caseId": "B30_TextDelimited-execution-Stream-Large",
+      "wallSeconds": 155.6707898,
+      "setupSeconds": 3.8226752,
+      "pilotSeconds": 2.19892,
+      "warmupSeconds": 9.3353871,
+      "actualSeconds": 117.9459644,
+      "otherSeconds": 22.36784310000003
+    },
+    {
+      "caseId": "B01_Scan-first-100-Stream-Medium",
+      "wallSeconds": 150.9837176,
+      "setupSeconds": 2.9889202,
+      "pilotSeconds": 3.4619312,
+      "warmupSeconds": 12.9804983,
+      "actualSeconds": 124.8302684,
+      "otherSeconds": 6.722099500000013
+    },
+    {
+      "caseId": "B26_AcceptedPredicate-execution-Stream-Large",
+      "wallSeconds": 149.9465217,
+      "setupSeconds": 3.2451679999999996,
+      "pilotSeconds": 4.0249152,
+      "warmupSeconds": 13.7697068,
+      "actualSeconds": 113.0467459,
+      "otherSeconds": 15.85998579999999
+    },
+    {
+      "caseId": "B08_CrossJoin-execution-Stream-Large",
+      "wallSeconds": 139.4133828,
+      "setupSeconds": 3.4376714,
+      "pilotSeconds": 1.6213078,
+      "warmupSeconds": 7.284344,
+      "actualSeconds": 102.5363317,
+      "otherSeconds": 24.533727899999974
+    },
+    {
+      "caseId": "B02_Filter_Selectivity0-execution-Stream-Large",
+      "wallSeconds": 139.1333712,
+      "setupSeconds": 3.1127975,
+      "pilotSeconds": 2.2135688,
+      "warmupSeconds": 6.9806457,
+      "actualSeconds": 116.7563844,
+      "otherSeconds": 10.069974800000011
+    },
+    {
+      "caseId": "B14_Group_ManyGroups-execution-Stream-Large",
+      "wallSeconds": 124.5730593,
+      "setupSeconds": 3.4700818,
+      "pilotSeconds": 2.4930301,
+      "warmupSeconds": 10.4731629,
+      "actualSeconds": 89.7040538,
+      "otherSeconds": 18.432730699999993
+    },
+    {
+      "caseId": "B01_Scan-first-row-Stream-Medium",
+      "wallSeconds": 121.3284714,
+      "setupSeconds": 3.0552526,
+      "pilotSeconds": 3.4849023,
+      "warmupSeconds": 11.3687982,
+      "actualSeconds": 97.0160673,
+      "otherSeconds": 6.40345099999999
+    },
+    {
+      "caseId": "B08_RightJoin-execution-Stream-Large",
+      "wallSeconds": 109.63905,
+      "setupSeconds": 3.4626173,
+      "pilotSeconds": 1.9060886,
+      "warmupSeconds": 7.826926,
+      "actualSeconds": 78.5247788,
+      "otherSeconds": 17.91863929999998
+    },
+    {
+      "caseId": "B34_FragmentedCoverage-execution-Stream-Medium",
+      "wallSeconds": 106.7971733,
+      "setupSeconds": 3.1923622,
+      "pilotSeconds": 2.7938128,
+      "warmupSeconds": 8.7114413,
+      "actualSeconds": 87.1981676,
+      "otherSeconds": 4.901389399999985
+    },
+    {
+      "caseId": "B11_ScalarAggregate-execution-Stream-Medium",
+      "wallSeconds": 106.3664082,
+      "setupSeconds": 3.5749098999999998,
+      "pilotSeconds": 2.6905873,
+      "warmupSeconds": 8.7356204,
+      "actualSeconds": 84.6327023,
+      "otherSeconds": 6.732588299999989
+    },
+    {
+      "caseId": "B17_MultipleWindows-execution-Stream-Large",
+      "wallSeconds": 105.4354156,
+      "setupSeconds": 3.5521797,
+      "pilotSeconds": 3.528364,
+      "warmupSeconds": 13.4109329,
+      "actualSeconds": 70.8224997,
+      "otherSeconds": 14.121439300000006
+    },
+    {
+      "caseId": "B08_FullJoin-execution-Stream-Large",
+      "wallSeconds": 105.0469977,
+      "setupSeconds": 3.4221394,
+      "pilotSeconds": 2.7490136,
+      "warmupSeconds": 11.2603789,
+      "actualSeconds": 70.4972024,
+      "otherSeconds": 17.118263400000004
+    },
+    {
+      "caseId": "X05_CollectionPivot-execution-Stream-Large",
+      "wallSeconds": 103.2967203,
+      "setupSeconds": 3.9369321,
+      "pilotSeconds": 2.840945,
+      "warmupSeconds": 13.639408,
+      "actualSeconds": 67.873947,
+      "otherSeconds": 15.005488199999988
+    },
+    {
+      "caseId": "B23_StructuredInput-execution-Stream-Large",
+      "wallSeconds": 102.8137495,
+      "setupSeconds": 3.5904894,
+      "pilotSeconds": 3.4927219,
+      "warmupSeconds": 12.5951815,
+      "actualSeconds": 69.0872426,
+      "otherSeconds": 14.048114100000006
+    },
+    {
+      "caseId": "B07_EqualityJoin_Shuffled-execution-Stream-Large",
+      "wallSeconds": 101.8880329,
+      "setupSeconds": 3.3947836999999996,
+      "pilotSeconds": 7.4246623,
+      "warmupSeconds": 12.706563,
+      "actualSeconds": 65.2750718,
+      "otherSeconds": 13.08695209999999
+    },
+    {
+      "caseId": "B01_Scan-execution-Typed-Large",
+      "wallSeconds": 99.5450684,
+      "setupSeconds": 3.8220861,
+      "pilotSeconds": 3.5322461,
+      "warmupSeconds": 12.3614278,
+      "actualSeconds": 65.6007791,
+      "otherSeconds": 14.22852930000002
+    },
+    {
+      "caseId": "B32_TextNested-execution-Stream-Large",
+      "wallSeconds": 98.5992743,
+      "setupSeconds": 3.5891587,
+      "pilotSeconds": 3.1780791,
+      "warmupSeconds": 10.0638059,
+      "actualSeconds": 76.527814,
+      "otherSeconds": 5.240416599999989
+    },
+    {
+      "caseId": "B01_Scan-first-100-Stream-Large",
+      "wallSeconds": 98.3027367,
+      "setupSeconds": 3.2439261,
+      "pilotSeconds": 2.6343709,
+      "warmupSeconds": 9.8000914,
+      "actualSeconds": 67.9126734,
+      "otherSeconds": 14.711674900000006
+    },
+    {
+      "caseId": "B07_DuplicateJoin-execution-Stream-Large",
+      "wallSeconds": 96.2183567,
+      "setupSeconds": 3.4236227,
+      "pilotSeconds": 2.4326005,
+      "warmupSeconds": 12.0210812,
+      "actualSeconds": 62.6596623,
+      "otherSeconds": 15.68139
+    },
+    {
+      "caseId": "B07_NullableCompositeJoin-execution-Stream-Large",
+      "wallSeconds": 93.3682158,
+      "setupSeconds": 3.1817326,
+      "pilotSeconds": 7.2771799,
+      "warmupSeconds": 14.7921496,
+      "actualSeconds": 61.0841254,
+      "otherSeconds": 7.033028300000005
+    },
+    {
+      "caseId": "B32_TryParse-execution-Stream-Large",
+      "wallSeconds": 92.3925707,
+      "setupSeconds": 3.6366967,
+      "pilotSeconds": 1.9193582,
+      "warmupSeconds": 10.9405443,
+      "actualSeconds": 60.191261,
+      "otherSeconds": 15.70471049999999
+    },
+    {
+      "caseId": "B34_UnorderedCoverage-execution-Stream-Small",
+      "wallSeconds": 92.3262003,
+      "setupSeconds": 3.0790254,
+      "pilotSeconds": 2.7343112,
+      "warmupSeconds": 10.7225398,
+      "actualSeconds": 71.546395,
+      "otherSeconds": 4.2439289
+    },
+    {
+      "caseId": "B01_Scan-execution-Stream-Medium",
+      "wallSeconds": 90.5912963,
+      "setupSeconds": 3.073235,
+      "pilotSeconds": 2.4388602,
+      "warmupSeconds": 9.3020034,
+      "actualSeconds": 70.192351,
+      "otherSeconds": 5.5848467
+    },
+    {
+      "caseId": "B29_BinaryRepeat-execution-Stream-Medium",
+      "wallSeconds": 87.9681002,
+      "setupSeconds": 3.5708501000000004,
+      "pilotSeconds": 2.7864765,
+      "warmupSeconds": 8.2589046,
+      "actualSeconds": 67.8614343,
+      "otherSeconds": 5.4904346999999945
+    },
+    {
+      "caseId": "B01_Scan-first-row-Stream-Large",
+      "wallSeconds": 87.3275581,
+      "setupSeconds": 3.2318556999999997,
+      "pilotSeconds": 2.5444241,
+      "warmupSeconds": 11.1728525,
+      "actualSeconds": 56.2882586,
+      "otherSeconds": 14.090167200000003
+    },
+    {
+      "caseId": "X04_TemporalAnalytics-execution-Stream-Large",
+      "wallSeconds": 86.7292497,
+      "setupSeconds": 3.6499916,
+      "pilotSeconds": 4.9937923,
+      "warmupSeconds": 12.0275651,
+      "actualSeconds": 53.7733745,
+      "otherSeconds": 12.284526200000002
+    },
+    {
+      "caseId": "B02_Scalar-execution-Stream-Large",
+      "wallSeconds": 86.4639133,
+      "setupSeconds": 3.2980695,
+      "pilotSeconds": 3.9461311,
+      "warmupSeconds": 16.9600547,
+      "actualSeconds": 49.5413224,
+      "otherSeconds": 12.718335600000003
+    },
+    {
+      "caseId": "B19_Intersect-execution-Stream-Large",
+      "wallSeconds": 85.4112454,
+      "setupSeconds": 3.3581253,
+      "pilotSeconds": 2.2290088,
+      "warmupSeconds": 11.5530967,
+      "actualSeconds": 53.7943562,
+      "otherSeconds": 14.476658399999998
+    },
+    {
+      "caseId": "B08_SemiJoin-execution-Stream-Large",
+      "wallSeconds": 85.3085478,
+      "setupSeconds": 3.3124786,
+      "pilotSeconds": 2.4158645,
+      "warmupSeconds": 8.754988,
+      "actualSeconds": 55.5846938,
+      "otherSeconds": 15.240522900000002
+    },
+    {
+      "caseId": "B03_Guards-execution-Stream-Medium",
+      "wallSeconds": 84.4282106,
+      "setupSeconds": 3.0579426,
+      "pilotSeconds": 2.1383919,
+      "warmupSeconds": 6.5979252,
+      "actualSeconds": 66.4450826,
+      "otherSeconds": 6.188868299999982
+    },
+    {
+      "caseId": "B29_BinaryBatchFull-execution-Stream-Medium",
+      "wallSeconds": 84.0164059,
+      "setupSeconds": 3.5207794999999997,
+      "pilotSeconds": 1.9707142,
+      "warmupSeconds": 7.9830451,
+      "actualSeconds": 64.7037814,
+      "otherSeconds": 5.8380856999999935
+    },
+    {
+      "caseId": "X01_SalesReporting-execution-Stream-Large",
+      "wallSeconds": 83.6858551,
+      "setupSeconds": 4.0591412,
+      "pilotSeconds": 3.1153838,
+      "warmupSeconds": 13.7402205,
+      "actualSeconds": 49.3829863,
+      "otherSeconds": 13.388123299999997
+    },
+    {
+      "caseId": "B03_Guards-execution-Stream-Large",
+      "wallSeconds": 83.0145443,
+      "setupSeconds": 3.3253546,
+      "pilotSeconds": 3.2899153,
+      "warmupSeconds": 12.3643853,
+      "actualSeconds": 51.7459532,
+      "otherSeconds": 12.288935899999998
+    },
+    {
+      "caseId": "B31_TextPattern-execution-Stream-Large",
+      "wallSeconds": 82.9464618,
+      "setupSeconds": 3.5615235,
+      "pilotSeconds": 4.0910769,
+      "warmupSeconds": 10.1643708,
+      "actualSeconds": 60.7474314,
+      "otherSeconds": 4.382059199999979
+    },
+    {
+      "caseId": "B24_Enums-execution-Stream-Large",
+      "wallSeconds": 81.9528777,
+      "setupSeconds": 3.3554779000000003,
+      "pilotSeconds": 3.2116666,
+      "warmupSeconds": 13.9002794,
+      "actualSeconds": 48.1120001,
+      "otherSeconds": 13.373453699999999
+    },
+    {
+      "caseId": "B19_KeyedUnion-execution-Stream-Large",
+      "wallSeconds": 81.5644163,
+      "setupSeconds": 3.4977988,
+      "pilotSeconds": 2.9825384,
+      "warmupSeconds": 9.5436398,
+      "actualSeconds": 52.7627821,
+      "otherSeconds": 12.777657200000014
+    },
+    {
+      "caseId": "B30_TextFixed-execution-Stream-Large",
+      "wallSeconds": 80.9936022,
+      "setupSeconds": 3.666967,
+      "pilotSeconds": 3.2243088,
+      "warmupSeconds": 10.2135489,
+      "actualSeconds": 59.2948374,
+      "otherSeconds": 4.5939400999999975
+    },
+    {
+      "caseId": "B29_InterpretAt-execution-Stream-Medium",
+      "wallSeconds": 80.6350874,
+      "setupSeconds": 3.3448024,
+      "pilotSeconds": 2.737847,
+      "warmupSeconds": 12.0062166,
+      "actualSeconds": 57.2079456,
+      "otherSeconds": 5.338275799999991
+    },
+    {
+      "caseId": "B32_TextInheritance-execution-Stream-Large",
+      "wallSeconds": 80.4722691,
+      "setupSeconds": 3.5754327999999997,
+      "pilotSeconds": 2.821989,
+      "warmupSeconds": 8.5659975,
+      "actualSeconds": 60.5474804,
+      "otherSeconds": 4.9613694000000095
+    },
+    {
+      "caseId": "X01_SalesReporting-execution-Stream-Medium",
+      "wallSeconds": 79.0678529,
+      "setupSeconds": 3.8647091,
+      "pilotSeconds": 2.4988887,
+      "warmupSeconds": 7.9101851,
+      "actualSeconds": 60.4215309,
+      "otherSeconds": 4.3725391000000045
+    },
+    {
+      "caseId": "B08_CrossJoin-execution-Stream-Medium",
+      "wallSeconds": 77.806845,
+      "setupSeconds": 3.1217769,
+      "pilotSeconds": 3.0876783,
+      "warmupSeconds": 10.6459015,
+      "actualSeconds": 55.3855183,
+      "otherSeconds": 5.56597
+    },
+    {
+      "caseId": "B25_Couple-execution-Stream-Medium",
+      "wallSeconds": 77.1608691,
+      "setupSeconds": 2.9924491,
+      "pilotSeconds": 2.4238347,
+      "warmupSeconds": 6.8566716,
+      "actualSeconds": 59.33877,
+      "otherSeconds": 5.549143700000002
+    },
+    {
+      "caseId": "B13_Apply-execution-Stream-Large",
+      "wallSeconds": 76.629876,
+      "setupSeconds": 3.3731691,
+      "pilotSeconds": 3.1990681,
+      "warmupSeconds": 13.1805892,
+      "actualSeconds": 44.3964544,
+      "otherSeconds": 12.48059519999999
+    },
+    {
+      "caseId": "B33_PointInRange-execution-Stream-Large",
+      "wallSeconds": 76.5906252,
+      "setupSeconds": 3.0349276,
+      "pilotSeconds": 2.1083238,
+      "warmupSeconds": 9.0244413,
+      "actualSeconds": 56.5206961,
+      "otherSeconds": 5.902236400000007
+    },
+    {
+      "caseId": "B08_AntiJoin-execution-Stream-Large",
+      "wallSeconds": 75.9859567,
+      "setupSeconds": 3.2686164,
+      "pilotSeconds": 3.6365683,
+      "warmupSeconds": 15.648948,
+      "actualSeconds": 41.3428122,
+      "otherSeconds": 12.089011800000009
+    },
+    {
+      "caseId": "B05_Membership-execution-Stream-Large",
+      "wallSeconds": 75.625053,
+      "setupSeconds": 3.3623835,
+      "pilotSeconds": 3.1512286,
+      "warmupSeconds": 14.2171912,
+      "actualSeconds": 42.4202899,
+      "otherSeconds": 12.473959799999989
+    },
+    {
+      "caseId": "B13_OuterApply-execution-Stream-Large",
+      "wallSeconds": 75.5695009,
+      "setupSeconds": 3.6217344000000002,
+      "pilotSeconds": 3.0762956,
+      "warmupSeconds": 12.3588128,
+      "actualSeconds": 43.9788794,
+      "otherSeconds": 12.533778700000006
+    },
+    {
+      "caseId": "B34_IntervalCte-execution-Stream-Large",
+      "wallSeconds": 75.3264076,
+      "setupSeconds": 3.2824874,
+      "pilotSeconds": 2.3325488,
+      "warmupSeconds": 8.1505111,
+      "actualSeconds": 56.5309421,
+      "otherSeconds": 5.0299182000000044
+    },
+    {
+      "caseId": "B16_RowsFrame-execution-Stream-Large",
+      "wallSeconds": 75.2547031,
+      "setupSeconds": 3.4246363,
+      "pilotSeconds": 1.8731315,
+      "warmupSeconds": 7.7162075,
+      "actualSeconds": 47.0428869,
+      "otherSeconds": 15.197840899999996
+    },
+    {
+      "caseId": "B25_Couple-execution-Stream-Large",
+      "wallSeconds": 74.8703296,
+      "setupSeconds": 3.2866134999999996,
+      "pilotSeconds": 3.3654397,
+      "warmupSeconds": 10.0714854,
+      "actualSeconds": 46.121814,
+      "otherSeconds": 12.024977000000007
+    },
+    {
+      "caseId": "B08_LeftJoin-execution-Stream-Large",
+      "wallSeconds": 74.8361959,
+      "setupSeconds": 3.4241599000000003,
+      "pilotSeconds": 3.4165529,
+      "warmupSeconds": 11.6812947,
+      "actualSeconds": 43.8030366,
+      "otherSeconds": 12.5111518
+    },
+    {
+      "caseId": "B08_ThetaJoin-execution-Stream-Large",
+      "wallSeconds": 74.5129983,
+      "setupSeconds": 3.3718553,
+      "pilotSeconds": 2.1031333,
+      "warmupSeconds": 6.3476634,
+      "actualSeconds": 47.9283841,
+      "otherSeconds": 14.7619622
+    },
+    {
+      "caseId": "B32_TextChained-execution-Stream-Medium",
+      "wallSeconds": 74.4537732,
+      "setupSeconds": 3.9447441999999997,
+      "pilotSeconds": 3.352586,
+      "warmupSeconds": 10.7747453,
+      "actualSeconds": 51.667831,
+      "otherSeconds": 4.713866699999997
+    },
+    {
+      "caseId": "B33_BoundedDistance-execution-Stream-Large",
+      "wallSeconds": 72.4413199,
+      "setupSeconds": 3.0029911,
+      "pilotSeconds": 3.0420781,
+      "warmupSeconds": 12.6199688,
+      "actualSeconds": 48.8208365,
+      "otherSeconds": 4.955445399999995
+    },
+    {
+      "caseId": "B23_Parameters-execution-Stream-Large",
+      "wallSeconds": 71.6564149,
+      "setupSeconds": 3.2945247,
+      "pilotSeconds": 2.6875573,
+      "warmupSeconds": 8.3433676,
+      "actualSeconds": 44.9389011,
+      "otherSeconds": 12.392064200000007
+    },
+    {
+      "caseId": "B33_OverlapProjection-execution-Stream-Large",
+      "wallSeconds": 71.4674757,
+      "setupSeconds": 3.0795662,
+      "pilotSeconds": 6.3598425,
+      "warmupSeconds": 11.615179,
+      "actualSeconds": 45.2246382,
+      "otherSeconds": 5.188249799999994
+    },
+    {
+      "caseId": "X08_PacketAnalytics-execution-Stream-Large",
+      "wallSeconds": 71.2592421,
+      "setupSeconds": 4.3983098,
+      "pilotSeconds": 9.4424965,
+      "warmupSeconds": 14.6078654,
+      "actualSeconds": 33.1699031,
+      "otherSeconds": 9.640667299999997
+    },
+    {
+      "caseId": "X06_Consolidation-execution-Stream-Large",
+      "wallSeconds": 71.1470167,
+      "setupSeconds": 3.5997078,
+      "pilotSeconds": 2.4654452,
+      "warmupSeconds": 8.8724896,
+      "actualSeconds": 43.4126854,
+      "otherSeconds": 12.796688699999983
+    },
+    {
+      "caseId": "B16_RangeFrame-execution-Stream-Large",
+      "wallSeconds": 71.1094266,
+      "setupSeconds": 3.4361148999999997,
+      "pilotSeconds": 2.1499742,
+      "warmupSeconds": 7.7605826,
+      "actualSeconds": 44.3335721,
+      "otherSeconds": 13.4291828
+    },
+    {
+      "caseId": "B34_IntervalValueJoin-execution-Stream-Large",
+      "wallSeconds": 71.063768,
+      "setupSeconds": 3.0392871,
+      "pilotSeconds": 3.1229151,
+      "warmupSeconds": 9.819038,
+      "actualSeconds": 49.9859467,
+      "otherSeconds": 5.096581100000002
+    },
+    {
+      "caseId": "B34_IntervalCte-execution-Stream-Medium",
+      "wallSeconds": 70.9633805,
+      "setupSeconds": 3.0939899,
+      "pilotSeconds": 2.8343101,
+      "warmupSeconds": 9.162923,
+      "actualSeconds": 50.73526,
+      "otherSeconds": 5.1368975000000106
+    },
+    {
+      "caseId": "B10_Exists-execution-Stream-Large",
+      "wallSeconds": 70.5430178,
+      "setupSeconds": 3.5070093,
+      "pilotSeconds": 2.6569872,
+      "warmupSeconds": 8.1549761,
+      "actualSeconds": 43.4108615,
+      "otherSeconds": 12.813183700000003
+    },
+    {
+      "caseId": "B06_Distinct-execution-Stream-Large",
+      "wallSeconds": 70.082539,
+      "setupSeconds": 3.286558,
+      "pilotSeconds": 3.7837756,
+      "warmupSeconds": 12.1004452,
+      "actualSeconds": 39.29962,
+      "otherSeconds": 11.612140200000006
+    },
+    {
+      "caseId": "B23_Parameters-execution-Stream-Medium",
+      "wallSeconds": 69.7272717,
+      "setupSeconds": 3.1036437,
+      "pilotSeconds": 3.8084567,
+      "warmupSeconds": 13.1167196,
+      "actualSeconds": 44.6692473,
+      "otherSeconds": 5.0292043999999905
+    },
+    {
+      "caseId": "B14_Group-execution-Stream-Large",
+      "wallSeconds": 69.5962541,
+      "setupSeconds": 3.4390296,
+      "pilotSeconds": 2.8837984,
+      "warmupSeconds": 9.2393058,
+      "actualSeconds": 41.7361227,
+      "otherSeconds": 12.297997599999995
+    },
+    {
+      "caseId": "B28_BinarySubstream-execution-Stream-Medium",
+      "wallSeconds": 69.5158854,
+      "setupSeconds": 3.5455193,
+      "pilotSeconds": 3.5986557,
+      "warmupSeconds": 10.3229916,
+      "actualSeconds": 47.2045219,
+      "otherSeconds": 4.8441969
+    },
+    {
+      "caseId": "B29_InterpretAt-execution-Stream-Large",
+      "wallSeconds": 69.4475269,
+      "setupSeconds": 3.5787468000000002,
+      "pilotSeconds": 3.8839295,
+      "warmupSeconds": 13.7996391,
+      "actualSeconds": 36.822857,
+      "otherSeconds": 11.362354499999995
+    },
+    {
+      "caseId": "B28_BinarySwitch-execution-Stream-Large",
+      "wallSeconds": 68.3463771,
+      "setupSeconds": 3.7510082000000002,
+      "pilotSeconds": 2.619837,
+      "warmupSeconds": 11.1795205,
+      "actualSeconds": 38.2372869,
+      "otherSeconds": 12.558724499999997
+    },
+    {
+      "caseId": "B34_IntervalCoverage-execution-Stream-Large",
+      "wallSeconds": 68.3127544,
+      "setupSeconds": 3.1425433,
+      "pilotSeconds": 3.480274,
+      "warmupSeconds": 10.9234598,
+      "actualSeconds": 46.6825698,
+      "otherSeconds": 4.083907500000002
+    },
+    {
+      "caseId": "B17_MultipleWindows-execution-Stream-Medium",
+      "wallSeconds": 68.1751698,
+      "setupSeconds": 3.2720323000000002,
+      "pilotSeconds": 2.10635,
+      "warmupSeconds": 8.3290987,
+      "actualSeconds": 50.1889626,
+      "otherSeconds": 4.278726200000001
+    },
+    {
+      "caseId": "B01_Scan-execution-Stream-Large",
+      "wallSeconds": 66.7896385,
+      "setupSeconds": 3.2865578,
+      "pilotSeconds": 3.4313988,
+      "warmupSeconds": 12.0140294,
+      "actualSeconds": 36.6842382,
+      "otherSeconds": 11.3734143
+    },
+    {
+      "caseId": "B07_DuplicateJoin_Fanout8-execution-Stream-Large",
+      "wallSeconds": 66.4654169,
+      "setupSeconds": 3.3733595000000003,
+      "pilotSeconds": 3.7611096,
+      "warmupSeconds": 8.0285857,
+      "actualSeconds": 39.0146505,
+      "otherSeconds": 12.287711599999994
+    },
+    {
+      "caseId": "BQ_Filter1-first-row-Stream-Large",
+      "wallSeconds": 66.1092956,
+      "setupSeconds": 3.3086779,
+      "pilotSeconds": 3.6995138,
+      "warmupSeconds": 13.4576478,
+      "actualSeconds": 33.876309,
+      "otherSeconds": 11.767147099999995
+    },
+    {
+      "caseId": "B01_Scan_Unordered-execution-Stream-Large",
+      "wallSeconds": 65.8848636,
+      "setupSeconds": 3.2966693,
+      "pilotSeconds": 2.5857509,
+      "warmupSeconds": 9.3536002,
+      "actualSeconds": 38.8165761,
+      "otherSeconds": 11.832267100000003
+    },
+    {
+      "caseId": "B22_Recursive-execution-Stream-Large",
+      "wallSeconds": 65.8264819,
+      "setupSeconds": 3.5894989,
+      "pilotSeconds": 1.9173406,
+      "warmupSeconds": 8.1580185,
+      "actualSeconds": 38.6734985,
+      "otherSeconds": 13.488125399999994
+    },
+    {
+      "caseId": "B22_Recursive-execution-Stream-Medium",
+      "wallSeconds": 65.7300184,
+      "setupSeconds": 3.3026483,
+      "pilotSeconds": 3.533094,
+      "warmupSeconds": 14.3790481,
+      "actualSeconds": 40.3627581,
+      "otherSeconds": 4.152469900000007
+    },
+    {
+      "caseId": "B34_EndpointCte-execution-Stream-Large",
+      "wallSeconds": 65.2067489,
+      "setupSeconds": 3.1043408,
+      "pilotSeconds": 2.3475911,
+      "warmupSeconds": 7.4218577,
+      "actualSeconds": 47.5085088,
+      "otherSeconds": 4.824450499999983
+    },
+    {
+      "caseId": "B07_DuplicateJoin-execution-Stream-Medium",
+      "wallSeconds": 65.1724748,
+      "setupSeconds": 3.1358148000000003,
+      "pilotSeconds": 3.4581296,
+      "warmupSeconds": 10.3076293,
+      "actualSeconds": 43.917767,
+      "otherSeconds": 4.3531341000000054
+    },
+    {
+      "caseId": "X03_Reconciliation-execution-Stream-Large",
+      "wallSeconds": 64.8905188,
+      "setupSeconds": 3.7376719,
+      "pilotSeconds": 4.3556176,
+      "warmupSeconds": 12.4981375,
+      "actualSeconds": 33.7694469,
+      "otherSeconds": 10.529644899999994
+    },
+    {
+      "caseId": "B07_DuplicateJoin_Fanout8-execution-Stream-Medium",
+      "wallSeconds": 64.5824942,
+      "setupSeconds": 3.2507305,
+      "pilotSeconds": 3.5970022,
+      "warmupSeconds": 16.0024745,
+      "actualSeconds": 36.9947882,
+      "otherSeconds": 4.737498799999997
+    },
+    {
+      "caseId": "B32_Partial-execution-Stream-Large",
+      "wallSeconds": 64.2116544,
+      "setupSeconds": 3.7332535,
+      "pilotSeconds": 10.4670331,
+      "warmupSeconds": 12.5545783,
+      "actualSeconds": 28.7097817,
+      "otherSeconds": 8.747007799999999
+    },
+    {
+      "caseId": "X05_CollectionPivot-execution-Stream-Medium",
+      "wallSeconds": 63.2383487,
+      "setupSeconds": 3.6761774000000003,
+      "pilotSeconds": 2.4733592,
+      "warmupSeconds": 11.5653937,
+      "actualSeconds": 40.5304821,
+      "otherSeconds": 4.992936300000004
+    },
+    {
+      "caseId": "B05_Membership-execution-Stream-Medium",
+      "wallSeconds": 63.1787198,
+      "setupSeconds": 3.1291156,
+      "pilotSeconds": 3.5588498,
+      "warmupSeconds": 13.6833658,
+      "actualSeconds": 38.9465941,
+      "otherSeconds": 3.8607945000000115
+    },
+    {
+      "caseId": "B33_OverlapsJoin-execution-Stream-Large",
+      "wallSeconds": 63.1418183,
+      "setupSeconds": 3.0687275,
+      "pilotSeconds": 2.1918541,
+      "warmupSeconds": 8.5276427,
+      "actualSeconds": 44.1332604,
+      "otherSeconds": 5.2203335999999965
+    },
+    {
+      "caseId": "B19_KeyedUnion-execution-Stream-Medium",
+      "wallSeconds": 63.1303462,
+      "setupSeconds": 3.1466041000000002,
+      "pilotSeconds": 2.2224825,
+      "warmupSeconds": 6.9518869,
+      "actualSeconds": 46.3779082,
+      "otherSeconds": 4.431464500000004
+    },
+    {
+      "caseId": "B15_RankingOffset-execution-Stream-Large",
+      "wallSeconds": 63.0614364,
+      "setupSeconds": 3.4452220000000002,
+      "pilotSeconds": 2.7044547,
+      "warmupSeconds": 10.1273749,
+      "actualSeconds": 34.5287531,
+      "otherSeconds": 12.255631699999995
+    },
+    {
+      "caseId": "B33_InequalityOverlap-execution-Stream-Large",
+      "wallSeconds": 63.0051413,
+      "setupSeconds": 3.0205648,
+      "pilotSeconds": 2.1504,
+      "warmupSeconds": 9.0888376,
+      "actualSeconds": 43.5536355,
+      "otherSeconds": 5.1917034000000015
+    },
+    {
+      "caseId": "B28_BinarySwitch-execution-Stream-Medium",
+      "wallSeconds": 62.5900675,
+      "setupSeconds": 3.5234647,
+      "pilotSeconds": 3.5901153,
+      "warmupSeconds": 12.2339469,
+      "actualSeconds": 39.1378066,
+      "otherSeconds": 4.104734000000008
+    },
+    {
+      "caseId": "BQ_Project-first-100-Stream-Medium",
+      "wallSeconds": 62.1002424,
+      "setupSeconds": 3.0911417,
+      "pilotSeconds": 3.6542082,
+      "warmupSeconds": 12.8763085,
+      "actualSeconds": 38.7216458,
+      "otherSeconds": 3.7569382000000004
+    },
+    {
+      "caseId": "B07_EqualityJoin-execution-Stream-Medium",
+      "wallSeconds": 61.9139636,
+      "setupSeconds": 3.1499846,
+      "pilotSeconds": 3.5110036,
+      "warmupSeconds": 15.8000504,
+      "actualSeconds": 35.1719144,
+      "otherSeconds": 4.281010600000009
+    },
+    {
+      "caseId": "B09_AsOf-execution-Stream-Large",
+      "wallSeconds": 61.7611286,
+      "setupSeconds": 3.4977267999999997,
+      "pilotSeconds": 6.39827,
+      "warmupSeconds": 12.1932896,
+      "actualSeconds": 30.1568054,
+      "otherSeconds": 9.5150368
+    },
+    {
+      "caseId": "B30_Text1KiB-execution-Stream-Large",
+      "wallSeconds": 61.3369477,
+      "setupSeconds": 3.8260702,
+      "pilotSeconds": 1.9781543,
+      "warmupSeconds": 9.0874537,
+      "actualSeconds": 34.8389958,
+      "otherSeconds": 11.60627370000001
+    },
+    {
+      "caseId": "B30_TextDelimited-execution-Stream-Medium",
+      "wallSeconds": 61.1032959,
+      "setupSeconds": 3.4640887,
+      "pilotSeconds": 3.9056523,
+      "warmupSeconds": 11.6137199,
+      "actualSeconds": 36.9761298,
+      "otherSeconds": 5.143705199999999
+    },
+    {
+      "caseId": "B08_FullJoin-execution-Stream-Medium",
+      "wallSeconds": 60.8364115,
+      "setupSeconds": 3.1387882,
+      "pilotSeconds": 2.7563735,
+      "warmupSeconds": 9.408988,
+      "actualSeconds": 41.4165491,
+      "otherSeconds": 4.115712699999996
+    },
+    {
+      "caseId": "B34_EndpointCte-execution-Stream-Medium",
+      "wallSeconds": 60.775225,
+      "setupSeconds": 3.0448331,
+      "pilotSeconds": 3.6009707,
+      "warmupSeconds": 12.4360251,
+      "actualSeconds": 37.6212019,
+      "otherSeconds": 4.072194199999998
+    },
+    {
+      "caseId": "BQ_Project-first-row-Stream-Large",
+      "wallSeconds": 60.5369192,
+      "setupSeconds": 3.3712356000000003,
+      "pilotSeconds": 3.8135735,
+      "warmupSeconds": 10.5378187,
+      "actualSeconds": 31.6138003,
+      "otherSeconds": 11.2004911
+    },
+    {
+      "caseId": "B18_Pivot-execution-Stream-Large",
+      "wallSeconds": 60.5169869,
+      "setupSeconds": 3.4510496,
+      "pilotSeconds": 3.2826812,
+      "warmupSeconds": 9.4889752,
+      "actualSeconds": 33.4796602,
+      "otherSeconds": 10.814620700000006
+    },
+    {
+      "caseId": "B16_RowsFrame-execution-Typed-Medium",
+      "wallSeconds": 60.3401788,
+      "setupSeconds": 3.8537694,
+      "pilotSeconds": 3.0190637,
+      "warmupSeconds": 12.5681109,
+      "actualSeconds": 36.7228319,
+      "otherSeconds": 4.176402899999999
+    },
+    {
+      "caseId": "B31_TextCaptures-compilation-warm-Stream-ContractFixture",
+      "wallSeconds": 60.12511,
+      "setupSeconds": 3.4216870999999998,
+      "pilotSeconds": 1.9352024,
+      "warmupSeconds": 10.0863699,
+      "actualSeconds": 34.4877534,
+      "otherSeconds": 10.194097199999995
+    },
+    {
+      "caseId": "B16_RangeFrame-execution-Stream-Medium",
+      "wallSeconds": 60.0170642,
+      "setupSeconds": 3.2035139,
+      "pilotSeconds": 2.9283497,
+      "warmupSeconds": 10.6488019,
+      "actualSeconds": 39.2973662,
+      "otherSeconds": 3.9390325000000033
+    },
+    {
+      "caseId": "B07_EqualityJoin-execution-Stream-Large",
+      "wallSeconds": 59.8870416,
+      "setupSeconds": 3.3523122,
+      "pilotSeconds": 1.8991958,
+      "warmupSeconds": 8.9481885,
+      "actualSeconds": 32.2692926,
+      "otherSeconds": 13.418052500000002
+    },
+    {
+      "caseId": "B34_IntervalSetCte-execution-Stream-Medium",
+      "wallSeconds": 59.8092658,
+      "setupSeconds": 3.1993194,
+      "pilotSeconds": 4.4313787,
+      "warmupSeconds": 19.3653023,
+      "actualSeconds": 29.0448701,
+      "otherSeconds": 3.768395300000005
+    },
+    {
+      "caseId": "B16_PartitionedRowsFrame-execution-Stream-Large",
+      "wallSeconds": 59.6590716,
+      "setupSeconds": 3.2040585999999998,
+      "pilotSeconds": 3.4645945,
+      "warmupSeconds": 10.8252957,
+      "actualSeconds": 35.1157221,
+      "otherSeconds": 7.0494007
+    },
+    {
+      "caseId": "B19_Except-execution-Stream-Medium",
+      "wallSeconds": 59.590309,
+      "setupSeconds": 3.1555097,
+      "pilotSeconds": 2.7098155,
+      "warmupSeconds": 7.3897856,
+      "actualSeconds": 42.3180151,
+      "otherSeconds": 4.017183099999997
+    },
+    {
+      "caseId": "B19_Except-execution-Stream-Large",
+      "wallSeconds": 59.5567582,
+      "setupSeconds": 3.3693332,
+      "pilotSeconds": 2.1175319,
+      "warmupSeconds": 7.9220794,
+      "actualSeconds": 33.1213818,
+      "otherSeconds": 13.026431899999992
+    },
+    {
+      "caseId": "B28_BinarySubstream-compilation-warm-Stream-ContractFixture",
+      "wallSeconds": 59.4010336,
+      "setupSeconds": 3.4717079999999996,
+      "pilotSeconds": 1.9117763,
+      "warmupSeconds": 10.4916374,
+      "actualSeconds": 33.2408409,
+      "otherSeconds": 10.285070999999995
+    },
+    {
+      "caseId": "X06_Consolidation-execution-Stream-Medium",
+      "wallSeconds": 59.3682451,
+      "setupSeconds": 3.3243802000000002,
+      "pilotSeconds": 3.0160104,
+      "warmupSeconds": 13.0980607,
+      "actualSeconds": 35.7324472,
+      "otherSeconds": 4.197346600000003
+    },
+    {
+      "caseId": "B31_TextCaptures-execution-Stream-Medium",
+      "wallSeconds": 58.9979343,
+      "setupSeconds": 3.50378,
+      "pilotSeconds": 3.7536903,
+      "warmupSeconds": 14.7880658,
+      "actualSeconds": 31.9468963,
+      "otherSeconds": 5.005501899999999
+    },
+    {
+      "caseId": "B02_Scalar-execution-Stream-Medium",
+      "wallSeconds": 58.8045562,
+      "setupSeconds": 3.074072,
+      "pilotSeconds": 3.2123444,
+      "warmupSeconds": 19.3709866,
+      "actualSeconds": 29.0343666,
+      "otherSeconds": 4.112786600000007
+    },
+    {
+      "caseId": "B35_SearchDenseCount-execution-Stream-Small",
+      "wallSeconds": 58.0523868,
+      "setupSeconds": 2.9810942999999996,
+      "pilotSeconds": 4.3341985,
+      "warmupSeconds": 17.6100146,
+      "actualSeconds": 29.4240882,
+      "otherSeconds": 3.7029911999999996
+    },
+    {
+      "caseId": "B34_IntervalCoverage-execution-Stream-Medium",
+      "wallSeconds": 57.8961776,
+      "setupSeconds": 3.2612829000000003,
+      "pilotSeconds": 2.8066619,
+      "warmupSeconds": 9.2753514,
+      "actualSeconds": 38.8590553,
+      "otherSeconds": 3.6938261000000026
+    },
+    {
+      "caseId": "B33_IntervalContainment-execution-Stream-Large",
+      "wallSeconds": 57.876696,
+      "setupSeconds": 2.9882799,
+      "pilotSeconds": 3.2102438,
+      "warmupSeconds": 11.7864057,
+      "actualSeconds": 35.2281031,
+      "otherSeconds": 4.663663499999998
+    },
+    {
+      "caseId": "B32_TextPartial-execution-Stream-Large",
+      "wallSeconds": 57.3684706,
+      "setupSeconds": 3.3656189000000003,
+      "pilotSeconds": 3.3009995,
+      "warmupSeconds": 12.709599,
+      "actualSeconds": 32.5015179,
+      "otherSeconds": 5.49073529999999
+    },
+    {
+      "caseId": "B33_PointInRange-execution-Stream-Medium",
+      "wallSeconds": 57.3095679,
+      "setupSeconds": 2.9417359000000003,
+      "pilotSeconds": 3.9322926,
+      "warmupSeconds": 13.4377512,
+      "actualSeconds": 33.1597995,
+      "otherSeconds": 3.837988700000004
+    },
+    {
+      "caseId": "B14_Group_ManyGroups-execution-Stream-Medium",
+      "wallSeconds": 57.2046722,
+      "setupSeconds": 3.2516916,
+      "pilotSeconds": 2.2267747,
+      "warmupSeconds": 8.5628704,
+      "actualSeconds": 38.6402922,
+      "otherSeconds": 4.523043299999998
+    },
+    {
+      "caseId": "B32_TextInheritance-execution-Stream-Medium",
+      "wallSeconds": 57.2031253,
+      "setupSeconds": 3.5084318000000003,
+      "pilotSeconds": 3.0409362,
+      "warmupSeconds": 9.9645039,
+      "actualSeconds": 37.2075857,
+      "otherSeconds": 3.4816676999999956
+    },
+    {
+      "caseId": "B27_BinaryHeader-execution-Stream-Large",
+      "wallSeconds": 57.1436969,
+      "setupSeconds": 3.6921125,
+      "pilotSeconds": 2.0481867,
+      "warmupSeconds": 8.0121326,
+      "actualSeconds": 30.9790623,
+      "otherSeconds": 12.4122028
+    },
+    {
+      "caseId": "B01_Wide_Unordered-execution-Stream-Large",
+      "wallSeconds": 56.5733384,
+      "setupSeconds": 3.7302984,
+      "pilotSeconds": 9.4435804,
+      "warmupSeconds": 9.4588014,
+      "actualSeconds": 26.0097718,
+      "otherSeconds": 7.930886399999995
+    },
+    {
+      "caseId": "B29_BinaryBatchLength-execution-Stream-Large",
+      "wallSeconds": 56.5049098,
+      "setupSeconds": 3.6524338,
+      "pilotSeconds": 3.2587006,
+      "warmupSeconds": 11.8243974,
+      "actualSeconds": 33.712639,
+      "otherSeconds": 4.056739
+    },
+    {
+      "caseId": "B34_IntervalValueJoin-execution-Stream-Small",
+      "wallSeconds": 56.4201953,
+      "setupSeconds": 3.0594276000000002,
+      "pilotSeconds": 4.1330789,
+      "warmupSeconds": 18.7536574,
+      "actualSeconds": 26.8384813,
+      "otherSeconds": 3.6355500999999997
+    },
+    {
+      "caseId": "B14_Group-execution-Typed-Large",
+      "wallSeconds": 56.4092686,
+      "setupSeconds": 4.1085058,
+      "pilotSeconds": 2.6619288,
+      "warmupSeconds": 8.6023636,
+      "actualSeconds": 30.6069146,
+      "otherSeconds": 10.4295558
+    },
+    {
+      "caseId": "B10_PartitionedRangeExists-execution-Stream-Large",
+      "wallSeconds": 55.7317667,
+      "setupSeconds": 3.2936398000000002,
+      "pilotSeconds": 6.4520227,
+      "warmupSeconds": 10.4877942,
+      "actualSeconds": 29.8496218,
+      "otherSeconds": 5.648688200000002
+    },
+    {
+      "caseId": "B08_ThetaJoin-execution-Stream-Medium",
+      "wallSeconds": 55.4076867,
+      "setupSeconds": 3.2480549,
+      "pilotSeconds": 4.2835525,
+      "warmupSeconds": 14.6809739,
+      "actualSeconds": 29.2862624,
+      "otherSeconds": 3.9088430000000045
+    },
+    {
+      "caseId": "B26_ComputedProjection_Residual-execution-Stream-Small",
+      "wallSeconds": 55.3316051,
+      "setupSeconds": 3.1072602,
+      "pilotSeconds": 4.078693,
+      "warmupSeconds": 16.0714194,
+      "actualSeconds": 28.397506,
+      "otherSeconds": 3.676726499999994
+    },
+    {
+      "caseId": "B33_OverlapProjection-execution-Stream-Medium",
+      "wallSeconds": 55.2071808,
+      "setupSeconds": 3.0694062000000004,
+      "pilotSeconds": 2.7696199,
+      "warmupSeconds": 9.8197228,
+      "actualSeconds": 35.5400853,
+      "otherSeconds": 4.008346599999996
+    },
+    {
+      "caseId": "B30_Text1KiB-execution-Stream-Small",
+      "wallSeconds": 55.1328158,
+      "setupSeconds": 3.4425331999999997,
+      "pilotSeconds": 4.1130828,
+      "warmupSeconds": 15.2768202,
+      "actualSeconds": 28.6758344,
+      "otherSeconds": 3.6245452
+    },
+    {
+      "caseId": "B23_Parameters-execution-Stream-Small",
+      "wallSeconds": 55.1113245,
+      "setupSeconds": 2.9649752,
+      "pilotSeconds": 4.1592034,
+      "warmupSeconds": 16.6684705,
+      "actualSeconds": 27.706575,
+      "otherSeconds": 3.612100399999999
+    },
+    {
+      "caseId": "B08_SemiJoin-execution-Stream-Medium",
+      "wallSeconds": 54.8988497,
+      "setupSeconds": 3.1133842,
+      "pilotSeconds": 4.0138942,
+      "warmupSeconds": 15.2869567,
+      "actualSeconds": 28.6386229,
+      "otherSeconds": 3.845991699999999
+    },
+    {
+      "caseId": "X09_RecursiveChunks-execution-Stream-Medium",
+      "wallSeconds": 54.8639247,
+      "setupSeconds": 3.7012351,
+      "pilotSeconds": 3.8681018,
+      "warmupSeconds": 11.2985539,
+      "actualSeconds": 31.8023906,
+      "otherSeconds": 4.1936433000000015
+    },
+    {
+      "caseId": "BQ_Filter1-first-row-Stream-Small",
+      "wallSeconds": 54.8395659,
+      "setupSeconds": 3.0602353,
+      "pilotSeconds": 4.1385675,
+      "warmupSeconds": 14.586386,
+      "actualSeconds": 29.1497019,
+      "otherSeconds": 3.9046751999999962
+    },
+    {
+      "caseId": "B08_LeftJoin-execution-Stream-Medium",
+      "wallSeconds": 54.7797105,
+      "setupSeconds": 3.2311788,
+      "pilotSeconds": 2.6703258,
+      "warmupSeconds": 7.8053146,
+      "actualSeconds": 36.467578,
+      "otherSeconds": 4.605313299999992
+    },
+    {
+      "caseId": "B32_TextNested-execution-Stream-Medium",
+      "wallSeconds": 54.7429276,
+      "setupSeconds": 3.4952073,
+      "pilotSeconds": 3.9023755,
+      "warmupSeconds": 15.1803535,
+      "actualSeconds": 28.4438812,
+      "otherSeconds": 3.721110100000004
+    },
+    {
+      "caseId": "B01_Scan_Unordered-execution-Stream-Medium",
+      "wallSeconds": 54.6759176,
+      "setupSeconds": 3.0475133000000003,
+      "pilotSeconds": 3.7927283,
+      "warmupSeconds": 15.1939841,
+      "actualSeconds": 28.8323979,
+      "otherSeconds": 3.8092939999999977
+    },
+    {
+      "caseId": "B12_Quantified-execution-Stream-Large",
+      "wallSeconds": 54.570182,
+      "setupSeconds": 3.4227571,
+      "pilotSeconds": 8.2553257,
+      "warmupSeconds": 8.6752116,
+      "actualSeconds": 25.356221,
+      "otherSeconds": 8.860666600000005
+    },
+    {
+      "caseId": "X09_RecursiveChunks-execution-Stream-Large",
+      "wallSeconds": 54.4253344,
+      "setupSeconds": 4.0803275,
+      "pilotSeconds": 6.1987154,
+      "warmupSeconds": 8.6283868,
+      "actualSeconds": 26.2905061,
+      "otherSeconds": 9.227398599999994
+    },
+    {
+      "caseId": "B03_Guards-execution-Stream-Small",
+      "wallSeconds": 54.3229556,
+      "setupSeconds": 3.0127735,
+      "pilotSeconds": 4.2764229,
+      "warmupSeconds": 13.100641,
+      "actualSeconds": 30.2424172,
+      "otherSeconds": 3.690700999999997
+    },
+    {
+      "caseId": "B20_TopOffset-execution-Stream-Medium",
+      "wallSeconds": 54.196356,
+      "setupSeconds": 3.0693304,
+      "pilotSeconds": 3.765744,
+      "warmupSeconds": 15.8175174,
+      "actualSeconds": 27.9086056,
+      "otherSeconds": 3.635158600000004
+    },
+    {
+      "caseId": "B13_Apply-execution-Stream-Medium",
+      "wallSeconds": 54.1962023,
+      "setupSeconds": 3.1515332999999996,
+      "pilotSeconds": 2.3215857,
+      "warmupSeconds": 9.880959,
+      "actualSeconds": 34.6677226,
+      "otherSeconds": 4.174401700000011
+    },
+    {
+      "caseId": "B29_BinaryBatchAggregate-execution-Stream-Large",
+      "wallSeconds": 54.1926059,
+      "setupSeconds": 3.6754945,
+      "pilotSeconds": 4.085938,
+      "warmupSeconds": 13.4101288,
+      "actualSeconds": 28.7617651,
+      "otherSeconds": 4.259279499999995
+    },
+    {
+      "caseId": "BQ_Filter1-first-100-Stream-Large",
+      "wallSeconds": 54.119997,
+      "setupSeconds": 3.3633037000000003,
+      "pilotSeconds": 3.5545179,
+      "warmupSeconds": 10.4706954,
+      "actualSeconds": 26.2894665,
+      "otherSeconds": 10.442013499999991
+    },
+    {
+      "caseId": "B31_TextPattern-execution-Stream-Medium",
+      "wallSeconds": 54.0999856,
+      "setupSeconds": 3.5639851,
+      "pilotSeconds": 4.2465183,
+      "warmupSeconds": 13.4363672,
+      "actualSeconds": 29.0961493,
+      "otherSeconds": 3.756965700000002
+    },
+    {
+      "caseId": "B27_BinaryHeader-execution-Stream-Medium",
+      "wallSeconds": 53.8366677,
+      "setupSeconds": 3.4746230000000002,
+      "pilotSeconds": 3.1231047,
+      "warmupSeconds": 11.2646973,
+      "actualSeconds": 31.7092848,
+      "otherSeconds": 4.264957899999999
+    },
+    {
+      "caseId": "B26_ResidualPredicate-execution-Stream-Large",
+      "wallSeconds": 53.6213283,
+      "setupSeconds": 3.2986018,
+      "pilotSeconds": 2.6388366,
+      "warmupSeconds": 8.5506972,
+      "actualSeconds": 28.7212121,
+      "otherSeconds": 10.411980600000003
+    },
+    {
+      "caseId": "B01_Wide-execution-Stream-Medium",
+      "wallSeconds": 53.5891029,
+      "setupSeconds": 3.4261885999999997,
+      "pilotSeconds": 2.7838452,
+      "warmupSeconds": 11.9017772,
+      "actualSeconds": 30.6208315,
+      "otherSeconds": 4.856460399999996
+    },
+    {
+      "caseId": "B33_InequalityOverlap-execution-Stream-Medium",
+      "wallSeconds": 53.5348199,
+      "setupSeconds": 2.9862344,
+      "pilotSeconds": 3.2178377,
+      "warmupSeconds": 10.9540351,
+      "actualSeconds": 32.5757095,
+      "otherSeconds": 3.801003200000004
+    },
+    {
+      "caseId": "B03_VolatileScalarControl-execution-Stream-Large",
+      "wallSeconds": 53.4662076,
+      "setupSeconds": 3.0859699000000003,
+      "pilotSeconds": 5.5913837,
+      "warmupSeconds": 12.6660441,
+      "actualSeconds": 27.115178,
+      "otherSeconds": 5.007631899999993
+    },
+    {
+      "caseId": "X05_CollectionPivot-execution-Stream-Small",
+      "wallSeconds": 53.249763,
+      "setupSeconds": 3.7193579,
+      "pilotSeconds": 4.1461364,
+      "warmupSeconds": 11.9193462,
+      "actualSeconds": 29.6383654,
+      "otherSeconds": 3.826557100000006
+    },
+    {
+      "caseId": "B10_CorrelatedFallback-execution-Stream-Large",
+      "wallSeconds": 53.1693154,
+      "setupSeconds": 3.4816303,
+      "pilotSeconds": 7.7018629,
+      "warmupSeconds": 9.2598096,
+      "actualSeconds": 24.1756706,
+      "otherSeconds": 8.550342000000004
+    },
+    {
+      "caseId": "X02_JoinWindow-execution-Stream-Small",
+      "wallSeconds": 53.1544875,
+      "setupSeconds": 3.6020656,
+      "pilotSeconds": 3.7156043,
+      "warmupSeconds": 11.5125887,
+      "actualSeconds": 30.5929382,
+      "otherSeconds": 3.7312906999999953
+    },
+    {
+      "caseId": "B08_ThetaJoin-execution-Stream-Small",
+      "wallSeconds": 52.9235504,
+      "setupSeconds": 3.1857528,
+      "pilotSeconds": 3.762054,
+      "warmupSeconds": 16.4817065,
+      "actualSeconds": 25.9211855,
+      "otherSeconds": 3.5728516
+    },
+    {
+      "caseId": "B34_TemporalDuration-execution-Stream-Medium",
+      "wallSeconds": 52.8841657,
+      "setupSeconds": 3.0954175,
+      "pilotSeconds": 4.2226637,
+      "warmupSeconds": 13.3940012,
+      "actualSeconds": 28.5630528,
+      "otherSeconds": 3.609030500000003
+    },
+    {
+      "caseId": "B27_Binary4KiB-execution-Stream-Small",
+      "wallSeconds": 52.8159964,
+      "setupSeconds": 3.3903475,
+      "pilotSeconds": 2.7798716,
+      "warmupSeconds": 10.3917367,
+      "actualSeconds": 33.2144005,
+      "otherSeconds": 3.039640100000007
+    },
+    {
+      "caseId": "B32_TryParse-execution-Stream-Medium",
+      "wallSeconds": 52.7949066,
+      "setupSeconds": 3.4579673,
+      "pilotSeconds": 3.0621155,
+      "warmupSeconds": 9.3391131,
+      "actualSeconds": 32.3837183,
+      "otherSeconds": 4.551992400000003
+    },
+    {
+      "caseId": "B02_Filter_Selectivity100-execution-Stream-Medium",
+      "wallSeconds": 52.7397357,
+      "setupSeconds": 3.0360423,
+      "pilotSeconds": 3.3207305,
+      "warmupSeconds": 11.1955983,
+      "actualSeconds": 31.5957184,
+      "otherSeconds": 3.591646199999996
+    },
+    {
+      "caseId": "B07_DuplicateJoin-execution-Stream-Small",
+      "wallSeconds": 52.6863358,
+      "setupSeconds": 3.2825943000000004,
+      "pilotSeconds": 4.0458345,
+      "warmupSeconds": 15.614037,
+      "actualSeconds": 26.156312,
+      "otherSeconds": 3.587558000000005
+    },
+    {
+      "caseId": "B34_FragmentedCoverage-execution-Stream-Small",
+      "wallSeconds": 52.6113286,
+      "setupSeconds": 3.0723251,
+      "pilotSeconds": 3.9972909,
+      "warmupSeconds": 14.0033938,
+      "actualSeconds": 27.9230129,
+      "otherSeconds": 3.615305899999999
+    },
+    {
+      "caseId": "BQ_Project-first-100-Stream-Large",
+      "wallSeconds": 52.5468353,
+      "setupSeconds": 3.2828518,
+      "pilotSeconds": 3.1391004,
+      "warmupSeconds": 10.5916336,
+      "actualSeconds": 24.0713169,
+      "otherSeconds": 11.461932599999997
+    },
+    {
+      "caseId": "B07_NullableCompositeJoin-execution-Stream-Medium",
+      "wallSeconds": 52.4750777,
+      "setupSeconds": 3.1720536,
+      "pilotSeconds": 3.1346853,
+      "warmupSeconds": 9.5345938,
+      "actualSeconds": 32.6160197,
+      "otherSeconds": 4.017725300000002
+    },
+    {
+      "caseId": "B34_GapExpansion-execution-Stream-Large",
+      "wallSeconds": 52.3005458,
+      "setupSeconds": 3.4022783,
+      "pilotSeconds": 2.8811252,
+      "warmupSeconds": 11.9450187,
+      "actualSeconds": 30.1904163,
+      "otherSeconds": 3.8817073000000057
+    },
+    {
+      "caseId": "X10_StructuredPipeline-execution-Stream-Small",
+      "wallSeconds": 52.2784763,
+      "setupSeconds": 3.6541491,
+      "pilotSeconds": 3.6616291,
+      "warmupSeconds": 15.4861952,
+      "actualSeconds": 25.8779634,
+      "otherSeconds": 3.598539500000008
+    },
+    {
+      "caseId": "B32_Partial-execution-Stream-Small",
+      "wallSeconds": 52.2441411,
+      "setupSeconds": 3.3311527,
+      "pilotSeconds": 3.7868928,
+      "warmupSeconds": 14.4646854,
+      "actualSeconds": 27.0310868,
+      "otherSeconds": 3.6303234000000053
+    },
+    {
+      "caseId": "B33_PointInRange-execution-Stream-Small",
+      "wallSeconds": 52.1711526,
+      "setupSeconds": 3.0429871,
+      "pilotSeconds": 3.8389825,
+      "warmupSeconds": 14.7946244,
+      "actualSeconds": 27.0491079,
+      "otherSeconds": 3.445450700000002
+    },
+    {
+      "caseId": "B34_IntervalSetCte-execution-Stream-Small",
+      "wallSeconds": 52.0864873,
+      "setupSeconds": 3.2133836999999996,
+      "pilotSeconds": 4.0560577,
+      "warmupSeconds": 13.1308904,
+      "actualSeconds": 28.0343235,
+      "otherSeconds": 3.651831999999999
+    },
+    {
+      "caseId": "BQ_Filter1-first-100-Stream-Small",
+      "wallSeconds": 52.0556833,
+      "setupSeconds": 3.0606888999999997,
+      "pilotSeconds": 3.7865477,
+      "warmupSeconds": 14.4959946,
+      "actualSeconds": 27.0857126,
+      "otherSeconds": 3.626739499999996
+    },
+    {
+      "caseId": "B13_OuterApply-execution-Stream-Medium",
+      "wallSeconds": 52.0205431,
+      "setupSeconds": 3.2838365,
+      "pilotSeconds": 2.435109,
+      "warmupSeconds": 8.5973389,
+      "actualSeconds": 33.3779484,
+      "otherSeconds": 4.326310299999996
+    },
+    {
+      "caseId": "B29_BinaryTolerantBatch-execution-Stream-Large",
+      "wallSeconds": 51.9851863,
+      "setupSeconds": 3.6723801,
+      "pilotSeconds": 3.9357228,
+      "warmupSeconds": 12.1524119,
+      "actualSeconds": 28.0897393,
+      "otherSeconds": 4.134932199999998
+    },
+    {
+      "caseId": "B28_BinarySubstream-execution-Stream-Small",
+      "wallSeconds": 51.9711053,
+      "setupSeconds": 3.4444612,
+      "pilotSeconds": 3.8228645,
+      "warmupSeconds": 13.6526079,
+      "actualSeconds": 27.4069283,
+      "otherSeconds": 3.644243399999997
+    },
+    {
+      "caseId": "BQ_Project-first-row-Stream-Small",
+      "wallSeconds": 51.6941978,
+      "setupSeconds": 3.0759142,
+      "pilotSeconds": 4.3505238,
+      "warmupSeconds": 11.5638411,
+      "actualSeconds": 29.0112871,
+      "otherSeconds": 3.692631600000002
+    },
+    {
+      "caseId": "B14_Skewed-execution-Stream-Small",
+      "wallSeconds": 51.6863483,
+      "setupSeconds": 3.2353023,
+      "pilotSeconds": 4.0065769,
+      "warmupSeconds": 12.9877115,
+      "actualSeconds": 27.7569613,
+      "otherSeconds": 3.699796299999999
+    },
+    {
+      "caseId": "X02_JoinWindow-execution-Stream-Medium",
+      "wallSeconds": 51.6617441,
+      "setupSeconds": 3.4496066,
+      "pilotSeconds": 3.5218319,
+      "warmupSeconds": 14.0838522,
+      "actualSeconds": 26.4939776,
+      "otherSeconds": 4.1124757999999915
+    },
+    {
+      "caseId": "B34_FloatingInterval-execution-Stream-Medium",
+      "wallSeconds": 51.3690379,
+      "setupSeconds": 2.9653321999999998,
+      "pilotSeconds": 4.0367396,
+      "warmupSeconds": 13.5734457,
+      "actualSeconds": 27.1749778,
+      "otherSeconds": 3.618542600000005
+    },
+    {
+      "caseId": "B19_KeyedUnion-execution-Stream-Small",
+      "wallSeconds": 51.1997255,
+      "setupSeconds": 3.1262858,
+      "pilotSeconds": 3.9177889,
+      "warmupSeconds": 12.912889,
+      "actualSeconds": 27.6603866,
+      "otherSeconds": 3.582375200000005
+    },
+    {
+      "caseId": "B07_EqualityJoin-execution-Stream-Small",
+      "wallSeconds": 51.140934,
+      "setupSeconds": 3.1528416,
+      "pilotSeconds": 4.0892435,
+      "warmupSeconds": 12.8209134,
+      "actualSeconds": 27.4237281,
+      "otherSeconds": 3.6542073999999936
+    },
+    {
+      "caseId": "B35_SearchLineTotal-execution-Stream-Small",
+      "wallSeconds": 51.0353558,
+      "setupSeconds": 3.05065,
+      "pilotSeconds": 4.2765175,
+      "warmupSeconds": 11.4240278,
+      "actualSeconds": 28.7058498,
+      "otherSeconds": 3.5783107000000065
+    },
+    {
+      "caseId": "B31_TextCaptures-execution-Stream-Large",
+      "wallSeconds": 51.0221034,
+      "setupSeconds": 3.7959988,
+      "pilotSeconds": 6.3841755,
+      "warmupSeconds": 7.1872189,
+      "actualSeconds": 24.9170947,
+      "otherSeconds": 8.737615500000004
+    },
+    {
+      "caseId": "B35_SearchRareCount-execution-Stream-Large",
+      "wallSeconds": 51.0134175,
+      "setupSeconds": 3.0043061,
+      "pilotSeconds": 3.7908582,
+      "warmupSeconds": 13.5749251,
+      "actualSeconds": 27.0836077,
+      "otherSeconds": 3.5597203999999962
+    },
+    {
+      "caseId": "B35_SearchDenseCount-execution-Stream-Large",
+      "wallSeconds": 50.9895362,
+      "setupSeconds": 3.0224856,
+      "pilotSeconds": 3.7339272,
+      "warmupSeconds": 14.2306221,
+      "actualSeconds": 26.5124388,
+      "otherSeconds": 3.490062499999997
+    },
+    {
+      "caseId": "B14_WholeAggregate-execution-Stream-Small",
+      "wallSeconds": 50.9709749,
+      "setupSeconds": 3.2348847,
+      "pilotSeconds": 4.0020774,
+      "warmupSeconds": 11.4751076,
+      "actualSeconds": 28.5960061,
+      "otherSeconds": 3.6628991000000006
+    },
+    {
+      "caseId": "B30_TextDelimited-execution-Stream-Small",
+      "wallSeconds": 50.963927,
+      "setupSeconds": 3.4395084999999996,
+      "pilotSeconds": 3.9321479,
+      "warmupSeconds": 12.6724802,
+      "actualSeconds": 27.2913542,
+      "otherSeconds": 3.628436199999996
+    },
+    {
+      "caseId": "B15_RankingOffset-execution-Stream-Medium",
+      "wallSeconds": 50.7065512,
+      "setupSeconds": 3.2142258999999997,
+      "pilotSeconds": 2.7178177,
+      "warmupSeconds": 10.974492,
+      "actualSeconds": 30.1263109,
+      "otherSeconds": 3.673704700000002
+    },
+    {
+      "caseId": "B33_OverlapsJoin-execution-Stream-Small",
+      "wallSeconds": 50.6216554,
+      "setupSeconds": 2.9779077,
+      "pilotSeconds": 4.1650927,
+      "warmupSeconds": 12.639449,
+      "actualSeconds": 27.3478631,
+      "otherSeconds": 3.491342899999996
+    },
+    {
+      "caseId": "B02_Filter_Selectivity1-execution-Stream-Medium",
+      "wallSeconds": 50.5114335,
+      "setupSeconds": 3.0298007,
+      "pilotSeconds": 3.6276732,
+      "warmupSeconds": 14.0534151,
+      "actualSeconds": 26.2065421,
+      "otherSeconds": 3.594002400000001
+    },
+    {
+      "caseId": "X07_LogAnalytics-execution-Stream-Large",
+      "wallSeconds": 50.3841017,
+      "setupSeconds": 4.3295054,
+      "pilotSeconds": 2.2471776,
+      "warmupSeconds": 10.9357993,
+      "actualSeconds": 22.1342237,
+      "otherSeconds": 10.7373957
+    },
+    {
+      "caseId": "B26_ResidualPredicate-execution-Stream-Small",
+      "wallSeconds": 50.2993669,
+      "setupSeconds": 2.986879,
+      "pilotSeconds": 3.9602013,
+      "warmupSeconds": 12.6600764,
+      "actualSeconds": 27.0793275,
+      "otherSeconds": 3.6128826999999966
+    },
+    {
+      "caseId": "B02_Filter_Selectivity50-execution-Stream-Large",
+      "wallSeconds": 50.2584394,
+      "setupSeconds": 3.1321677,
+      "pilotSeconds": 3.0278268,
+      "warmupSeconds": 11.7170881,
+      "actualSeconds": 26.5636015,
+      "otherSeconds": 5.817755300000005
+    },
+    {
+      "caseId": "B13_ApplyInvariant-execution-Stream-Large",
+      "wallSeconds": 50.2359834,
+      "setupSeconds": 3.3260268,
+      "pilotSeconds": 6.0374756,
+      "warmupSeconds": 12.0658572,
+      "actualSeconds": 23.9657189,
+      "otherSeconds": 4.840904900000002
+    },
+    {
+      "caseId": "B02_Filter_Selectivity1-execution-Stream-Small",
+      "wallSeconds": 50.2201837,
+      "setupSeconds": 2.9537622,
+      "pilotSeconds": 3.7070696,
+      "warmupSeconds": 13.3065157,
+      "actualSeconds": 26.7080783,
+      "otherSeconds": 3.544757900000004
+    },
+    {
+      "caseId": "B07_EqualityJoin_Shuffled-execution-Stream-Small",
+      "wallSeconds": 49.9755031,
+      "setupSeconds": 3.1267009000000003,
+      "pilotSeconds": 3.6581821,
+      "warmupSeconds": 14.8368371,
+      "actualSeconds": 24.9145869,
+      "otherSeconds": 3.4391960999999966
+    },
+    {
+      "caseId": "B28_BinarySubstream-execution-Stream-Large",
+      "wallSeconds": 49.9215352,
+      "setupSeconds": 3.7246040000000002,
+      "pilotSeconds": 2.3060508,
+      "warmupSeconds": 9.6236788,
+      "actualSeconds": 23.2408912,
+      "otherSeconds": 11.0263104
+    },
+    {
+      "caseId": "B14_Group_ManyGroups-execution-Stream-Small",
+      "wallSeconds": 49.8617867,
+      "setupSeconds": 3.2551243,
+      "pilotSeconds": 3.8450244,
+      "warmupSeconds": 11.8382456,
+      "actualSeconds": 27.3409627,
+      "otherSeconds": 3.582429700000006
+    },
+    {
+      "caseId": "B18_Unpivot-execution-Stream-Medium",
+      "wallSeconds": 49.8240885,
+      "setupSeconds": 3.0627072999999996,
+      "pilotSeconds": 2.6313256,
+      "warmupSeconds": 9.1375613,
+      "actualSeconds": 30.7692104,
+      "otherSeconds": 4.2232839000000055
+    },
+    {
+      "caseId": "B07_DuplicateJoin_Fanout8-execution-Stream-Small",
+      "wallSeconds": 49.6419235,
+      "setupSeconds": 3.1091860000000002,
+      "pilotSeconds": 3.5010838,
+      "warmupSeconds": 11.4215822,
+      "actualSeconds": 28.1177512,
+      "otherSeconds": 3.4923202999999923
+    },
+    {
+      "caseId": "B16_PartitionedRowsFrame-execution-Stream-Medium",
+      "wallSeconds": 49.5063805,
+      "setupSeconds": 3.1039308,
+      "pilotSeconds": 2.3209855,
+      "warmupSeconds": 7.8093902,
+      "actualSeconds": 32.6372544,
+      "otherSeconds": 3.634819599999993
+    },
+    {
+      "caseId": "B33_PartitionedOverlap-execution-Stream-Medium",
+      "wallSeconds": 49.3647135,
+      "setupSeconds": 2.9471042,
+      "pilotSeconds": 3.72825,
+      "warmupSeconds": 12.7506433,
+      "actualSeconds": 26.2985761,
+      "otherSeconds": 3.640139900000001
+    },
+    {
+      "caseId": "X06_Consolidation-execution-Stream-Small",
+      "wallSeconds": 49.3548874,
+      "setupSeconds": 3.3519117,
+      "pilotSeconds": 3.4364858,
+      "warmupSeconds": 15.1621794,
+      "actualSeconds": 23.9484823,
+      "otherSeconds": 3.4558282000000027
+    },
+    {
+      "caseId": "B32_Partial-execution-Stream-Medium",
+      "wallSeconds": 49.3487598,
+      "setupSeconds": 3.3777017000000003,
+      "pilotSeconds": 3.3113027,
+      "warmupSeconds": 9.8317071,
+      "actualSeconds": 29.0900437,
+      "otherSeconds": 3.738004600000007
+    },
+    {
+      "caseId": "B07_EqualityJoin_Shuffled-execution-Stream-Medium",
+      "wallSeconds": 49.3291477,
+      "setupSeconds": 3.1831101,
+      "pilotSeconds": 3.3199479,
+      "warmupSeconds": 13.4834633,
+      "actualSeconds": 25.241887,
+      "otherSeconds": 4.100739399999998
+    },
+    {
+      "caseId": "B34_FragmentedCoverage-execution-Stream-Large",
+      "wallSeconds": 49.1843984,
+      "setupSeconds": 3.0888590000000002,
+      "pilotSeconds": 3.6574216,
+      "warmupSeconds": 11.3884135,
+      "actualSeconds": 27.223193,
+      "otherSeconds": 3.8265113000000035
+    },
+    {
+      "caseId": "B16_RowsFrame-execution-Typed-Small",
+      "wallSeconds": 49.1595829,
+      "setupSeconds": 3.7981641,
+      "pilotSeconds": 3.7794358,
+      "warmupSeconds": 10.834243,
+      "actualSeconds": 27.1122614,
+      "otherSeconds": 3.635478599999992
+    },
+    {
+      "caseId": "B23_StructuredInput-execution-Stream-Medium",
+      "wallSeconds": 49.0735533,
+      "setupSeconds": 3.2820021,
+      "pilotSeconds": 3.4550838,
+      "warmupSeconds": 14.0226414,
+      "actualSeconds": 24.7347957,
+      "otherSeconds": 3.5790303000000065
+    },
+    {
+      "caseId": "B08_AntiJoin-execution-Stream-Small",
+      "wallSeconds": 49.0118044,
+      "setupSeconds": 2.9616575000000003,
+      "pilotSeconds": 3.7877701,
+      "warmupSeconds": 12.897332,
+      "actualSeconds": 25.8501816,
+      "otherSeconds": 3.5148632000000006
+    },
+    {
+      "caseId": "B33_OverlapsJoin-execution-Stream-Medium",
+      "wallSeconds": 48.9108896,
+      "setupSeconds": 2.9658309000000003,
+      "pilotSeconds": 2.1097334,
+      "warmupSeconds": 6.421445,
+      "actualSeconds": 33.8897425,
+      "otherSeconds": 3.5241377999999983
+    },
+    {
+      "caseId": "B04_Patterns-execution-Stream-Large",
+      "wallSeconds": 48.835646,
+      "setupSeconds": 3.2447603000000003,
+      "pilotSeconds": 4.3773704,
+      "warmupSeconds": 9.0202159,
+      "actualSeconds": 24.0562018,
+      "otherSeconds": 8.1370976
+    },
+    {
+      "caseId": "B04_Patterns-execution-Stream-Small",
+      "wallSeconds": 48.785416,
+      "setupSeconds": 2.9593716,
+      "pilotSeconds": 4.0385007,
+      "warmupSeconds": 11.5884806,
+      "actualSeconds": 26.7036701,
+      "otherSeconds": 3.495393
+    },
+    {
+      "caseId": "B32_TextEscaped-execution-Stream-Large",
+      "wallSeconds": 48.7339266,
+      "setupSeconds": 3.383967,
+      "pilotSeconds": 3.382904,
+      "warmupSeconds": 10.5123774,
+      "actualSeconds": 27.1079601,
+      "otherSeconds": 4.346718099999997
+    },
+    {
+      "caseId": "B33_IntervalContainment-execution-Stream-Medium",
+      "wallSeconds": 48.6090725,
+      "setupSeconds": 2.9655103,
+      "pilotSeconds": 2.8508568,
+      "warmupSeconds": 9.0819203,
+      "actualSeconds": 30.2341541,
+      "otherSeconds": 3.476631000000001
+    },
+    {
+      "caseId": "B33_InequalityOverlap-execution-Stream-Small",
+      "wallSeconds": 48.4283378,
+      "setupSeconds": 2.9424778,
+      "pilotSeconds": 3.734495,
+      "warmupSeconds": 11.4511273,
+      "actualSeconds": 26.8719463,
+      "otherSeconds": 3.428291399999999
+    },
+    {
+      "caseId": "B14_WholeAggregate-execution-Stream-Large",
+      "wallSeconds": 48.3383773,
+      "setupSeconds": 3.5809726,
+      "pilotSeconds": 3.1337336,
+      "warmupSeconds": 9.1511546,
+      "actualSeconds": 22.8580408,
+      "otherSeconds": 9.614475699999996
+    },
+    {
+      "caseId": "X02_JoinWindow-execution-Stream-Large",
+      "wallSeconds": 48.1416163,
+      "setupSeconds": 3.739538,
+      "pilotSeconds": 5.4287752,
+      "warmupSeconds": 6.8915882,
+      "actualSeconds": 23.1305189,
+      "otherSeconds": 8.951196000000003
+    },
+    {
+      "caseId": "B08_SemiJoin-execution-Stream-Small",
+      "wallSeconds": 48.0565585,
+      "setupSeconds": 2.9789820999999996,
+      "pilotSeconds": 3.9597491,
+      "warmupSeconds": 10.8000539,
+      "actualSeconds": 26.8015174,
+      "otherSeconds": 3.5162559999999985
+    },
+    {
+      "caseId": "B32_TextRepeatChild-execution-Stream-Large",
+      "wallSeconds": 47.9964786,
+      "setupSeconds": 3.5916043,
+      "pilotSeconds": 3.4719873,
+      "warmupSeconds": 11.7449478,
+      "actualSeconds": 25.1322311,
+      "otherSeconds": 4.055708100000004
+    },
+    {
+      "caseId": "B32_TextOptional-execution-Stream-Small",
+      "wallSeconds": 47.9084863,
+      "setupSeconds": 3.5298684,
+      "pilotSeconds": 3.7660666,
+      "warmupSeconds": 10.4316549,
+      "actualSeconds": 26.5608459,
+      "otherSeconds": 3.6200505000000014
+    },
+    {
+      "caseId": "B03_StableScalarReuse-execution-Stream-Medium",
+      "wallSeconds": 47.8015156,
+      "setupSeconds": 3.0344778999999997,
+      "pilotSeconds": 3.8450977,
+      "warmupSeconds": 10.6751547,
+      "actualSeconds": 26.7261193,
+      "otherSeconds": 3.5206660000000056
+    },
+    {
+      "caseId": "B32_TextChained-execution-Stream-Large",
+      "wallSeconds": 47.727978,
+      "setupSeconds": 3.7254892,
+      "pilotSeconds": 5.984473,
+      "warmupSeconds": 10.2586009,
+      "actualSeconds": 23.1578514,
+      "otherSeconds": 4.601563500000005
+    },
+    {
+      "caseId": "BQ_Filter1-first-100-Stream-Medium",
+      "wallSeconds": 47.493583,
+      "setupSeconds": 3.093629,
+      "pilotSeconds": 3.7000219,
+      "warmupSeconds": 10.5807485,
+      "actualSeconds": 26.4861527,
+      "otherSeconds": 3.633030899999998
+    },
+    {
+      "caseId": "B21_CteReuse-execution-Stream-Small",
+      "wallSeconds": 47.4931995,
+      "setupSeconds": 3.4654064,
+      "pilotSeconds": 3.4467808,
+      "warmupSeconds": 14.9029656,
+      "actualSeconds": 22.2647386,
+      "otherSeconds": 3.413308100000002
+    },
+    {
+      "caseId": "B33_PartitionedOverlap-execution-Stream-Large",
+      "wallSeconds": 47.4906766,
+      "setupSeconds": 3.0459359,
+      "pilotSeconds": 2.2430196,
+      "warmupSeconds": 8.4761392,
+      "actualSeconds": 29.1643026,
+      "otherSeconds": 4.5612793000000025
+    },
+    {
+      "caseId": "B16_RowsFrame-execution-Typed-Large",
+      "wallSeconds": 47.4054973,
+      "setupSeconds": 4.0353708,
+      "pilotSeconds": 2.1050243,
+      "warmupSeconds": 7.0357542,
+      "actualSeconds": 23.4643345,
+      "otherSeconds": 10.765013500000002
+    },
+    {
+      "caseId": "BQ_Project-first-100-Stream-Small",
+      "wallSeconds": 47.3957752,
+      "setupSeconds": 2.9624296,
+      "pilotSeconds": 3.6815171,
+      "warmupSeconds": 12.4370468,
+      "actualSeconds": 24.8949061,
+      "otherSeconds": 3.4198756000000046
+    },
+    {
+      "caseId": "B27_BinaryHeader-execution-Stream-Small",
+      "wallSeconds": 47.2652868,
+      "setupSeconds": 3.4096218,
+      "pilotSeconds": 3.4808109,
+      "warmupSeconds": 12.8015854,
+      "actualSeconds": 24.0556547,
+      "otherSeconds": 3.5176139999999982
+    },
+    {
+      "caseId": "X08_PacketAnalytics-execution-Stream-Medium",
+      "wallSeconds": 47.063027,
+      "setupSeconds": 4.0551061,
+      "pilotSeconds": 2.3263018,
+      "warmupSeconds": 7.2506357,
+      "actualSeconds": 29.1935144,
+      "otherSeconds": 4.237469000000001
+    },
+    {
+      "caseId": "B34_EndpointCte-execution-Stream-Small",
+      "wallSeconds": 47.0318221,
+      "setupSeconds": 3.0445978,
+      "pilotSeconds": 2.9697311,
+      "warmupSeconds": 8.5545663,
+      "actualSeconds": 29.229889,
+      "otherSeconds": 3.2330379000000065
+    },
+    {
+      "caseId": "B34_TemporalDuration-execution-Stream-Small",
+      "wallSeconds": 46.8412839,
+      "setupSeconds": 2.9826829,
+      "pilotSeconds": 3.5268613,
+      "warmupSeconds": 12.2444241,
+      "actualSeconds": 24.6646562,
+      "otherSeconds": 3.4226594000000006
+    },
+    {
+      "caseId": "B34_GroupedPeakConcurrency-execution-Stream-Large",
+      "wallSeconds": 46.818145,
+      "setupSeconds": 3.2935138,
+      "pilotSeconds": 4.5240626,
+      "warmupSeconds": 9.9584316,
+      "actualSeconds": 25.6696671,
+      "otherSeconds": 3.3724698999999987
+    },
+    {
+      "caseId": "B27_BinaryHeader-artifact-load-Stream-ContractFixture",
+      "wallSeconds": 46.8181051,
+      "setupSeconds": 4.0797282,
+      "pilotSeconds": 3.7137014,
+      "warmupSeconds": 10.9894203,
+      "actualSeconds": 23.9294618,
+      "otherSeconds": 4.105793400000003
+    },
+    {
+      "caseId": "B02_Filter_Selectivity0-execution-Stream-Medium",
+      "wallSeconds": 46.8011683,
+      "setupSeconds": 3.0049148,
+      "pilotSeconds": 3.1406131,
+      "warmupSeconds": 14.4479664,
+      "actualSeconds": 22.7921638,
+      "otherSeconds": 3.4155101999999964
+    },
+    {
+      "caseId": "B02_Filter_Selectivity50-execution-Stream-Small",
+      "wallSeconds": 46.7105824,
+      "setupSeconds": 3.0639003000000002,
+      "pilotSeconds": 3.4631463,
+      "warmupSeconds": 12.7446556,
+      "actualSeconds": 24.0732521,
+      "otherSeconds": 3.3656280999999986
+    },
+    {
+      "caseId": "B21_CteReuse-execution-Stream-Large",
+      "wallSeconds": 46.6512273,
+      "setupSeconds": 3.8063987,
+      "pilotSeconds": 2.6295061,
+      "warmupSeconds": 9.685659,
+      "actualSeconds": 20.7228485,
+      "otherSeconds": 9.806814999999997
+    },
+    {
+      "caseId": "B26_ComputedProjection_Accepted-execution-Stream-Small",
+      "wallSeconds": 46.3029301,
+      "setupSeconds": 3.0974996,
+      "pilotSeconds": 3.4845009,
+      "warmupSeconds": 13.922178,
+      "actualSeconds": 22.589154,
+      "otherSeconds": 3.209597599999995
+    },
+    {
+      "caseId": "B21_CteReuse-execution-Stream-Medium",
+      "wallSeconds": 46.1764488,
+      "setupSeconds": 3.4903174999999997,
+      "pilotSeconds": 3.6295957,
+      "warmupSeconds": 11.8208351,
+      "actualSeconds": 23.6438315,
+      "otherSeconds": 3.5918689999999955
+    },
+    {
+      "caseId": "B34_FloatingInterval-execution-Stream-Small",
+      "wallSeconds": 45.9493713,
+      "setupSeconds": 2.9038518,
+      "pilotSeconds": 3.5905574,
+      "warmupSeconds": 11.5043801,
+      "actualSeconds": 24.4904296,
+      "otherSeconds": 3.4601524000000055
+    },
+    {
+      "caseId": "B02_Scalar-execution-Stream-Small",
+      "wallSeconds": 45.7113742,
+      "setupSeconds": 2.9304131,
+      "pilotSeconds": 3.4043113,
+      "warmupSeconds": 11.9932873,
+      "actualSeconds": 23.9968363,
+      "otherSeconds": 3.3865261999999987
+    },
+    {
+      "caseId": "B29_BinaryBatchFull-execution-Stream-Large",
+      "wallSeconds": 45.6922789,
+      "setupSeconds": 3.6566144,
+      "pilotSeconds": 7.6042587,
+      "warmupSeconds": 9.600516,
+      "actualSeconds": 20.4863535,
+      "otherSeconds": 4.344536299999994
+    },
+    {
+      "caseId": "B14_Skewed-execution-Stream-Large",
+      "wallSeconds": 45.6868238,
+      "setupSeconds": 3.46357,
+      "pilotSeconds": 2.9655042,
+      "warmupSeconds": 9.8186626,
+      "actualSeconds": 19.6799153,
+      "otherSeconds": 9.759171700000003
+    },
+    {
+      "caseId": "B08_RightJoin-execution-Stream-Medium",
+      "wallSeconds": 45.6566858,
+      "setupSeconds": 3.1978280000000003,
+      "pilotSeconds": 3.2036167,
+      "warmupSeconds": 13.7573977,
+      "actualSeconds": 22.0341645,
+      "otherSeconds": 3.4636789000000014
+    },
+    {
+      "caseId": "B34_IntervalIntersection-execution-Stream-Medium",
+      "wallSeconds": 45.4987405,
+      "setupSeconds": 2.9388074,
+      "pilotSeconds": 3.7016546,
+      "warmupSeconds": 10.7230186,
+      "actualSeconds": 24.811719,
+      "otherSeconds": 3.3235408999999976
+    },
+    {
+      "caseId": "B29_BinaryBatchFull-execution-Stream-Small",
+      "wallSeconds": 45.4671552,
+      "setupSeconds": 3.4799352,
+      "pilotSeconds": 3.2379886,
+      "warmupSeconds": 11.7887616,
+      "actualSeconds": 23.6283351,
+      "otherSeconds": 3.3321346999999975
+    },
+    {
+      "caseId": "BQ_Filter1-first-row-Stream-Medium",
+      "wallSeconds": 45.4648663,
+      "setupSeconds": 3.109254,
+      "pilotSeconds": 3.2765301,
+      "warmupSeconds": 11.9251973,
+      "actualSeconds": 23.5175886,
+      "otherSeconds": 3.6362962999999944
+    },
+    {
+      "caseId": "B31_TextPattern-execution-Stream-Small",
+      "wallSeconds": 45.4606915,
+      "setupSeconds": 3.5115409,
+      "pilotSeconds": 3.4570377,
+      "warmupSeconds": 11.1528565,
+      "actualSeconds": 23.9287924,
+      "otherSeconds": 3.4104640000000046
+    },
+    {
+      "caseId": "B01_Wide_Unordered-execution-Stream-Medium",
+      "wallSeconds": 45.3571912,
+      "setupSeconds": 3.3967419999999997,
+      "pilotSeconds": 3.3622396,
+      "warmupSeconds": 10.5706455,
+      "actualSeconds": 24.3671504,
+      "otherSeconds": 3.6604136999999994
+    },
+    {
+      "caseId": "B27_Binary4KiB-execution-Stream-Medium",
+      "wallSeconds": 45.2736752,
+      "setupSeconds": 3.4629175,
+      "pilotSeconds": 3.3422461,
+      "warmupSeconds": 11.8598473,
+      "actualSeconds": 23.720854,
+      "otherSeconds": 2.8878103000000017
+    },
+    {
+      "caseId": "B01_Scan-execution-Typed-Medium",
+      "wallSeconds": 45.1837728,
+      "setupSeconds": 3.6604146,
+      "pilotSeconds": 2.4064691,
+      "warmupSeconds": 8.6162285,
+      "actualSeconds": 26.447518,
+      "otherSeconds": 4.0531425999999975
+    },
+    {
+      "caseId": "B34_IntervalCte-execution-Stream-Small",
+      "wallSeconds": 45.0091045,
+      "setupSeconds": 3.0149619999999997,
+      "pilotSeconds": 2.9619326,
+      "warmupSeconds": 12.922985,
+      "actualSeconds": 22.8427137,
+      "otherSeconds": 3.2665112000000036
+    },
+    {
+      "caseId": "B29_BinaryNestedBatch-execution-Stream-Medium",
+      "wallSeconds": 44.9468045,
+      "setupSeconds": 3.6883599,
+      "pilotSeconds": 3.2083536,
+      "warmupSeconds": 12.5644228,
+      "actualSeconds": 22.1656053,
+      "otherSeconds": 3.3200628999999964
+    },
+    {
+      "caseId": "B09_AsOf-execution-Stream-Medium",
+      "wallSeconds": 44.9350427,
+      "setupSeconds": 3.2487725000000003,
+      "pilotSeconds": 3.3889338,
+      "warmupSeconds": 10.9842071,
+      "actualSeconds": 23.3211601,
+      "otherSeconds": 3.9919691999999927
+    },
+    {
+      "caseId": "B24_Enums-execution-Stream-Medium",
+      "wallSeconds": 44.808355,
+      "setupSeconds": 3.1126259000000003,
+      "pilotSeconds": 3.2861633,
+      "warmupSeconds": 11.1808744,
+      "actualSeconds": 23.69975,
+      "otherSeconds": 3.528941400000001
+    },
+    {
+      "caseId": "B32_TextNested-execution-Stream-Small",
+      "wallSeconds": 44.6308244,
+      "setupSeconds": 3.5021228,
+      "pilotSeconds": 3.2547232,
+      "warmupSeconds": 9.9353475,
+      "actualSeconds": 24.6261574,
+      "otherSeconds": 3.3124734999999994
+    },
+    {
+      "caseId": "B18_Unpivot-execution-Stream-Large",
+      "wallSeconds": 44.6226298,
+      "setupSeconds": 3.2661043999999997,
+      "pilotSeconds": 1.5448287,
+      "warmupSeconds": 7.4702958,
+      "actualSeconds": 21.2881787,
+      "otherSeconds": 11.053222199999997
+    },
+    {
+      "caseId": "B34_UnorderedCoverage-execution-Stream-Large",
+      "wallSeconds": 44.4509251,
+      "setupSeconds": 3.1234754000000002,
+      "pilotSeconds": 5.8780854,
+      "warmupSeconds": 9.630078,
+      "actualSeconds": 22.3503017,
+      "otherSeconds": 3.4689846000000024
+    },
+    {
+      "caseId": "B14_CompositeGroups-execution-Stream-Medium",
+      "wallSeconds": 44.4206572,
+      "setupSeconds": 3.1638972,
+      "pilotSeconds": 3.4082656,
+      "warmupSeconds": 10.4060736,
+      "actualSeconds": 24.0002517,
+      "otherSeconds": 3.442169100000001
+    },
+    {
+      "caseId": "X01_SalesReporting-execution-Stream-Small",
+      "wallSeconds": 44.0880422,
+      "setupSeconds": 3.7907461,
+      "pilotSeconds": 2.927751,
+      "warmupSeconds": 9.511877,
+      "actualSeconds": 24.5111873,
+      "otherSeconds": 3.3464807999999984
+    },
+    {
+      "caseId": "B29_InterpretAt-execution-Stream-Small",
+      "wallSeconds": 44.0266323,
+      "setupSeconds": 3.3797447,
+      "pilotSeconds": 3.2606307,
+      "warmupSeconds": 11.3936192,
+      "actualSeconds": 22.7599526,
+      "otherSeconds": 3.232685100000001
+    },
+    {
+      "caseId": "B34_IntervalIntersection-execution-Stream-Small",
+      "wallSeconds": 44.0082055,
+      "setupSeconds": 2.9325029000000002,
+      "pilotSeconds": 3.6049544,
+      "warmupSeconds": 10.3567446,
+      "actualSeconds": 23.7537234,
+      "otherSeconds": 3.3602802000000054
+    },
+    {
+      "caseId": "B03_VolatileScalarControl-execution-Stream-Medium",
+      "wallSeconds": 43.9007905,
+      "setupSeconds": 2.9759849999999997,
+      "pilotSeconds": 3.3494008,
+      "warmupSeconds": 12.8124299,
+      "actualSeconds": 21.4314364,
+      "otherSeconds": 3.331538400000003
+    },
+    {
+      "caseId": "B14_Group-artifact-load-Stream-ContractFixture",
+      "wallSeconds": 43.8637045,
+      "setupSeconds": 3.8895615,
+      "pilotSeconds": 4.8327253,
+      "warmupSeconds": 12.5838921,
+      "actualSeconds": 18.8718605,
+      "otherSeconds": 3.685665099999998
+    },
+    {
+      "caseId": "B07_StringKeyJoin-execution-Stream-Large",
+      "wallSeconds": 43.853549,
+      "setupSeconds": 3.1869712000000003,
+      "pilotSeconds": 5.4312575,
+      "warmupSeconds": 8.7172983,
+      "actualSeconds": 21.1352622,
+      "otherSeconds": 5.382759799999999
+    },
+    {
+      "caseId": "B01_Wide_Unordered-execution-Stream-Small",
+      "wallSeconds": 43.8477727,
+      "setupSeconds": 3.3011326,
+      "pilotSeconds": 2.7155161,
+      "warmupSeconds": 7.9202023,
+      "actualSeconds": 26.6296815,
+      "otherSeconds": 3.2812401999999956
+    },
+    {
+      "caseId": "B07_StringKeyJoin-execution-Stream-Small",
+      "wallSeconds": 43.642422,
+      "setupSeconds": 3.0633399,
+      "pilotSeconds": 3.2366064,
+      "warmupSeconds": 12.3248914,
+      "actualSeconds": 21.8280529,
+      "otherSeconds": 3.1895314000000035
+    },
+    {
+      "caseId": "B34_GroupedPeakConcurrency-execution-Stream-Medium",
+      "wallSeconds": 43.611181,
+      "setupSeconds": 3.2272325,
+      "pilotSeconds": 3.8738014,
+      "warmupSeconds": 9.4290019,
+      "actualSeconds": 23.6635341,
+      "otherSeconds": 3.4176111000000056
+    },
+    {
+      "caseId": "B33_BoundedDistance-execution-Stream-Medium",
+      "wallSeconds": 43.5181645,
+      "setupSeconds": 2.9673556999999997,
+      "pilotSeconds": 2.4051787,
+      "warmupSeconds": 7.5702803,
+      "actualSeconds": 26.8914248,
+      "otherSeconds": 3.6839249999999986
+    },
+    {
+      "caseId": "B32_TextPartial-execution-Stream-Medium",
+      "wallSeconds": 43.4621625,
+      "setupSeconds": 3.3239644999999998,
+      "pilotSeconds": 2.3271339,
+      "warmupSeconds": 7.5247203,
+      "actualSeconds": 27.1696707,
+      "otherSeconds": 3.1166730999999963
+    },
+    {
+      "caseId": "B26_ComputedProjection_Accepted-execution-Stream-Large",
+      "wallSeconds": 43.4491197,
+      "setupSeconds": 3.0003174,
+      "pilotSeconds": 3.0147992,
+      "warmupSeconds": 12.8045981,
+      "actualSeconds": 21.4373723,
+      "otherSeconds": 3.1920326999999986
+    },
+    {
+      "caseId": "B08_AntiJoin-execution-Stream-Medium",
+      "wallSeconds": 43.3617279,
+      "setupSeconds": 3.0529982,
+      "pilotSeconds": 3.2276388,
+      "warmupSeconds": 11.7361737,
+      "actualSeconds": 21.9536149,
+      "otherSeconds": 3.391302299999996
+    },
+    {
+      "caseId": "B05_Membership-execution-Stream-Small",
+      "wallSeconds": 43.2980611,
+      "setupSeconds": 3.0384931,
+      "pilotSeconds": 3.1749693,
+      "warmupSeconds": 12.2100098,
+      "actualSeconds": 21.3126869,
+      "otherSeconds": 3.561902
+    },
+    {
+      "caseId": "B34_GroupedPeakConcurrency-execution-Stream-Small",
+      "wallSeconds": 43.2354204,
+      "setupSeconds": 3.2596395,
+      "pilotSeconds": 3.2233939,
+      "warmupSeconds": 11.5622445,
+      "actualSeconds": 21.8648162,
+      "otherSeconds": 3.3253263000000075
+    },
+    {
+      "caseId": "B30_TextFixed-execution-Stream-Medium",
+      "wallSeconds": 43.2321769,
+      "setupSeconds": 3.5936896000000003,
+      "pilotSeconds": 3.337849,
+      "warmupSeconds": 10.5574695,
+      "actualSeconds": 22.4889312,
+      "otherSeconds": 3.2542376000000033
+    },
+    {
+      "caseId": "B31_TextCaptures-execution-Stream-Small",
+      "wallSeconds": 43.2216218,
+      "setupSeconds": 3.4898635000000002,
+      "pilotSeconds": 3.3513901,
+      "warmupSeconds": 10.9077261,
+      "actualSeconds": 22.2202673,
+      "otherSeconds": 3.252374800000002
+    },
+    {
+      "caseId": "B02_Filter_Selectivity100-execution-Stream-Large",
+      "wallSeconds": 43.1515319,
+      "setupSeconds": 3.0668851,
+      "pilotSeconds": 2.1792584,
+      "warmupSeconds": 6.7485592,
+      "actualSeconds": 25.6129578,
+      "otherSeconds": 5.5438714000000004
+    },
+    {
+      "caseId": "B02_Filter_Selectivity0-execution-Stream-Small",
+      "wallSeconds": 43.0245068,
+      "setupSeconds": 2.9753079,
+      "pilotSeconds": 3.3271383,
+      "warmupSeconds": 10.1319704,
+      "actualSeconds": 23.3419766,
+      "otherSeconds": 3.2481136
+    },
+    {
+      "caseId": "B32_TextEscaped-execution-Stream-Medium",
+      "wallSeconds": 42.9863964,
+      "setupSeconds": 3.3713064,
+      "pilotSeconds": 2.8742189,
+      "warmupSeconds": 8.8405312,
+      "actualSeconds": 24.72054,
+      "otherSeconds": 3.179799899999992
+    },
+    {
+      "caseId": "B29_BinaryBatchLength-execution-Stream-Medium",
+      "wallSeconds": 42.9560932,
+      "setupSeconds": 3.5940859,
+      "pilotSeconds": 3.5135581,
+      "warmupSeconds": 11.3308266,
+      "actualSeconds": 21.2934098,
+      "otherSeconds": 3.2242127999999965
+    },
+    {
+      "caseId": "B12_Quantified-execution-Stream-Medium",
+      "wallSeconds": 42.9441404,
+      "setupSeconds": 3.2041717,
+      "pilotSeconds": 2.5980078,
+      "warmupSeconds": 8.0600856,
+      "actualSeconds": 25.2602061,
+      "otherSeconds": 3.821669200000006
+    },
+    {
+      "caseId": "BQ_Project-first-row-Stream-Medium",
+      "wallSeconds": 42.9159069,
+      "setupSeconds": 3.0454698000000002,
+      "pilotSeconds": 3.5047139,
+      "warmupSeconds": 11.1040881,
+      "actualSeconds": 21.6655358,
+      "otherSeconds": 3.596099300000006
+    },
+    {
+      "caseId": "B22_Recursive-execution-Stream-Small",
+      "wallSeconds": 42.7737794,
+      "setupSeconds": 3.4028661,
+      "pilotSeconds": 3.2198472,
+      "warmupSeconds": 10.9306039,
+      "actualSeconds": 21.9709782,
+      "otherSeconds": 3.249484000000006
+    },
+    {
+      "caseId": "B28_BinarySwitch-execution-Stream-Small",
+      "wallSeconds": 42.6829047,
+      "setupSeconds": 3.4633711,
+      "pilotSeconds": 3.4162229,
+      "warmupSeconds": 9.3408494,
+      "actualSeconds": 23.2098554,
+      "otherSeconds": 3.252605900000006
+    },
+    {
+      "caseId": "X07_LogAnalytics-execution-Stream-Medium",
+      "wallSeconds": 42.3937813,
+      "setupSeconds": 4.0669334,
+      "pilotSeconds": 3.0222608,
+      "warmupSeconds": 10.1505821,
+      "actualSeconds": 21.7781751,
+      "otherSeconds": 3.3758299000000065
+    },
+    {
+      "caseId": "B33_OverlapsFilter-execution-Stream-Small",
+      "wallSeconds": 42.3419084,
+      "setupSeconds": 2.8791843000000004,
+      "pilotSeconds": 3.0889142,
+      "warmupSeconds": 10.8437911,
+      "actualSeconds": 22.3395123,
+      "otherSeconds": 3.190506500000005
+    },
+    {
+      "caseId": "B03_StableScalarReuse-execution-Stream-Small",
+      "wallSeconds": 42.313046,
+      "setupSeconds": 2.9458086999999997,
+      "pilotSeconds": 3.1718961,
+      "warmupSeconds": 10.4546564,
+      "actualSeconds": 22.6039596,
+      "otherSeconds": 3.1367252000000043
+    },
+    {
+      "caseId": "B01_Scan_Unordered-execution-Stream-Small",
+      "wallSeconds": 42.1840086,
+      "setupSeconds": 3.3281649,
+      "pilotSeconds": 3.4332131,
+      "warmupSeconds": 9.169626,
+      "actualSeconds": 22.9622038,
+      "otherSeconds": 3.290800799999996
+    },
+    {
+      "caseId": "B29_BinaryBatchAggregate-execution-Stream-Medium",
+      "wallSeconds": 42.1732715,
+      "setupSeconds": 3.5720934,
+      "pilotSeconds": 3.0570051,
+      "warmupSeconds": 11.2314896,
+      "actualSeconds": 21.0769758,
+      "otherSeconds": 3.2357076000000013
+    },
+    {
+      "caseId": "B10_PartitionedRangeExists-execution-Stream-Medium",
+      "wallSeconds": 42.1251005,
+      "setupSeconds": 3.1377785,
+      "pilotSeconds": 2.515122,
+      "warmupSeconds": 9.4675045,
+      "actualSeconds": 23.3939479,
+      "otherSeconds": 3.6107476
+    },
+    {
+      "caseId": "B20_TopOffset-execution-Stream-Small",
+      "wallSeconds": 42.022368,
+      "setupSeconds": 3.0123403,
+      "pilotSeconds": 3.139029,
+      "warmupSeconds": 9.8936173,
+      "actualSeconds": 22.7850998,
+      "otherSeconds": 3.1922815999999976
+    },
+    {
+      "caseId": "B35_SearchRareCount-execution-Stream-Small",
+      "wallSeconds": 41.7788158,
+      "setupSeconds": 3.0077884,
+      "pilotSeconds": 3.4448637,
+      "warmupSeconds": 9.8033846,
+      "actualSeconds": 22.3786712,
+      "otherSeconds": 3.1441078999999945
+    },
+    {
+      "caseId": "B10_CorrelatedFallback-execution-Stream-Small",
+      "wallSeconds": 41.4763926,
+      "setupSeconds": 3.1450436,
+      "pilotSeconds": 3.0745992,
+      "warmupSeconds": 10.9045709,
+      "actualSeconds": 21.14783,
+      "otherSeconds": 3.204348899999996
+    },
+    {
+      "caseId": "X03_Reconciliation-execution-Stream-Medium",
+      "wallSeconds": 41.4593118,
+      "setupSeconds": 3.496191,
+      "pilotSeconds": 2.3243557,
+      "warmupSeconds": 10.6695327,
+      "actualSeconds": 21.2896005,
+      "otherSeconds": 3.679631900000004
+    },
+    {
+      "caseId": "B10_Exists-execution-Stream-Small",
+      "wallSeconds": 41.4303207,
+      "setupSeconds": 3.0649435,
+      "pilotSeconds": 3.3475045,
+      "warmupSeconds": 10.1199038,
+      "actualSeconds": 21.7102726,
+      "otherSeconds": 3.187696300000006
+    },
+    {
+      "caseId": "B16_RangeFrame-execution-Stream-Small",
+      "wallSeconds": 41.1376885,
+      "setupSeconds": 3.1387771,
+      "pilotSeconds": 2.9328473,
+      "warmupSeconds": 9.6736575,
+      "actualSeconds": 22.1934009,
+      "otherSeconds": 3.199005700000008
+    },
+    {
+      "caseId": "B08_FullJoin-execution-Stream-Small",
+      "wallSeconds": 41.0762195,
+      "setupSeconds": 3.1085952,
+      "pilotSeconds": 3.3682354,
+      "warmupSeconds": 8.9811916,
+      "actualSeconds": 22.4022821,
+      "otherSeconds": 3.2159151999999906
+    },
+    {
+      "caseId": "B14_CompositeGroups-execution-Stream-Small",
+      "wallSeconds": 40.6418184,
+      "setupSeconds": 3.1048222,
+      "pilotSeconds": 3.0229697,
+      "warmupSeconds": 11.3506846,
+      "actualSeconds": 20.0085277,
+      "otherSeconds": 3.1548142000000006
+    },
+    {
+      "caseId": "B20_TopOffset-execution-Stream-Large",
+      "wallSeconds": 40.5465726,
+      "setupSeconds": 3.3718409,
+      "pilotSeconds": 2.3188749,
+      "warmupSeconds": 8.2593035,
+      "actualSeconds": 17.5993412,
+      "otherSeconds": 8.997212099999995
+    },
+    {
+      "caseId": "B29_BinaryTolerantBatch-execution-Stream-Medium",
+      "wallSeconds": 40.4242089,
+      "setupSeconds": 3.6216261000000003,
+      "pilotSeconds": 3.2538404,
+      "warmupSeconds": 9.6437714,
+      "actualSeconds": 20.7104193,
+      "otherSeconds": 3.1945517000000017
+    },
+    {
+      "caseId": "B26_ComputedProjection_Residual-execution-Stream-Large",
+      "wallSeconds": 40.3897605,
+      "setupSeconds": 3.0648647,
+      "pilotSeconds": 3.0164779,
+      "warmupSeconds": 9.9440667,
+      "actualSeconds": 21.1979282,
+      "otherSeconds": 3.1664230000000018
+    },
+    {
+      "caseId": "B10_CorrelatedFallback-execution-Stream-Medium",
+      "wallSeconds": 40.1967314,
+      "setupSeconds": 3.2863752,
+      "pilotSeconds": 2.4854311,
+      "warmupSeconds": 7.8745402,
+      "actualSeconds": 23.2441224,
+      "otherSeconds": 3.306262499999999
+    },
+    {
+      "caseId": "B01_Scan-first-100-Stream-Small",
+      "wallSeconds": 40.1865863,
+      "setupSeconds": 2.9298916999999998,
+      "pilotSeconds": 2.9747705,
+      "warmupSeconds": 10.3893412,
+      "actualSeconds": 20.8119323,
+      "otherSeconds": 3.0806506000000056
+    },
+    {
+      "caseId": "B32_TextChained-execution-Stream-Small",
+      "wallSeconds": 40.0545542,
+      "setupSeconds": 3.6886194,
+      "pilotSeconds": 3.1405492,
+      "warmupSeconds": 8.5841574,
+      "actualSeconds": 21.4572661,
+      "otherSeconds": 3.183962099999995
+    },
+    {
+      "caseId": "B26_AcceptedPredicate-execution-Stream-Medium",
+      "wallSeconds": 40.0397293,
+      "setupSeconds": 3.050135,
+      "pilotSeconds": 3.2569404,
+      "warmupSeconds": 8.669096,
+      "actualSeconds": 21.7859023,
+      "otherSeconds": 3.277655600000003
+    },
+    {
+      "caseId": "B19_Intersect-execution-Stream-Medium",
+      "wallSeconds": 39.9957935,
+      "setupSeconds": 3.1940011,
+      "pilotSeconds": 3.0861314,
+      "warmupSeconds": 9.6955752,
+      "actualSeconds": 20.5521851,
+      "otherSeconds": 3.4679006999999977
+    },
+    {
+      "caseId": "B33_OverlapsFilter-execution-Stream-Large",
+      "wallSeconds": 39.9025919,
+      "setupSeconds": 2.9230369,
+      "pilotSeconds": 2.7437436,
+      "warmupSeconds": 11.7099055,
+      "actualSeconds": 19.5174585,
+      "otherSeconds": 3.008447399999998
+    },
+    {
+      "caseId": "B14_Group-execution-Stream-Medium",
+      "wallSeconds": 39.878645,
+      "setupSeconds": 3.2356334,
+      "pilotSeconds": 3.1651032,
+      "warmupSeconds": 9.1868035,
+      "actualSeconds": 20.9187881,
+      "otherSeconds": 3.3723168000000037
+    },
+    {
+      "caseId": "B14_Group-execution-Typed-Medium",
+      "wallSeconds": 39.7514081,
+      "setupSeconds": 3.8589809,
+      "pilotSeconds": 3.1971014,
+      "warmupSeconds": 8.4517896,
+      "actualSeconds": 20.9956673,
+      "otherSeconds": 3.2478689000000003
+    },
+    {
+      "caseId": "B29_BinaryNestedBatch-execution-Stream-Large",
+      "wallSeconds": 39.5761093,
+      "setupSeconds": 3.6951397000000004,
+      "pilotSeconds": 2.2876942,
+      "warmupSeconds": 7.5880814,
+      "actualSeconds": 22.4761341,
+      "otherSeconds": 3.5290599000000036
+    },
+    {
+      "caseId": "B19_Intersect-execution-Stream-Small",
+      "wallSeconds": 39.5702393,
+      "setupSeconds": 3.1154548,
+      "pilotSeconds": 3.6102537,
+      "warmupSeconds": 8.4388635,
+      "actualSeconds": 21.2330663,
+      "otherSeconds": 3.172600999999993
+    },
+    {
+      "caseId": "B12_Quantified-execution-Stream-Small",
+      "wallSeconds": 39.5563058,
+      "setupSeconds": 3.1600099999999998,
+      "pilotSeconds": 3.1176448,
+      "warmupSeconds": 9.591492,
+      "actualSeconds": 20.4928298,
+      "otherSeconds": 3.194329199999995
+    },
+    {
+      "caseId": "B16_RowsFrame-execution-Stream-Medium",
+      "wallSeconds": 39.4036787,
+      "setupSeconds": 3.1604841,
+      "pilotSeconds": 2.9156646,
+      "warmupSeconds": 9.0018743,
+      "actualSeconds": 20.8242165,
+      "otherSeconds": 3.5014392000000036
+    },
+    {
+      "caseId": "X04_TemporalAnalytics-execution-Stream-Small",
+      "wallSeconds": 39.1797768,
+      "setupSeconds": 3.2818217,
+      "pilotSeconds": 2.8362791,
+      "warmupSeconds": 9.412673,
+      "actualSeconds": 20.594873,
+      "otherSeconds": 3.0541300000000007
+    },
+    {
+      "caseId": "B14_Group-execution-Typed-Small",
+      "wallSeconds": 39.0894264,
+      "setupSeconds": 3.8459653,
+      "pilotSeconds": 2.754589,
+      "warmupSeconds": 11.3719193,
+      "actualSeconds": 18.0218889,
+      "otherSeconds": 3.0950638999999924
+    },
+    {
+      "caseId": "B29_BinaryNestedBatch-execution-Stream-Small",
+      "wallSeconds": 39.0041415,
+      "setupSeconds": 3.6200773,
+      "pilotSeconds": 2.6834905,
+      "warmupSeconds": 11.1239277,
+      "actualSeconds": 18.5008865,
+      "otherSeconds": 3.0757595000000073
+    },
+    {
+      "caseId": "X04_TemporalAnalytics-execution-Stream-Medium",
+      "wallSeconds": 38.9018404,
+      "setupSeconds": 3.3403225,
+      "pilotSeconds": 2.4549488,
+      "warmupSeconds": 7.167152,
+      "actualSeconds": 22.4422678,
+      "otherSeconds": 3.4971493000000002
+    },
+    {
+      "caseId": "B13_ApplyInvariant-execution-Stream-Medium",
+      "wallSeconds": 38.8783788,
+      "setupSeconds": 3.1018717999999996,
+      "pilotSeconds": 3.0598714,
+      "warmupSeconds": 8.4546798,
+      "actualSeconds": 21.0394237,
+      "otherSeconds": 3.2225321000000022
+    },
+    {
+      "caseId": "B32_TextRepeatChild-execution-Stream-Medium",
+      "wallSeconds": 38.8563153,
+      "setupSeconds": 3.6013371999999997,
+      "pilotSeconds": 2.9108427,
+      "warmupSeconds": 8.8437763,
+      "actualSeconds": 20.2861529,
+      "otherSeconds": 3.214206199999996
+    },
+    {
+      "caseId": "B34_TemporalDuration-execution-Stream-Large",
+      "wallSeconds": 38.7415429,
+      "setupSeconds": 3.0502022,
+      "pilotSeconds": 2.6039039,
+      "warmupSeconds": 11.2557067,
+      "actualSeconds": 19.0182726,
+      "otherSeconds": 2.813457500000002
+    },
+    {
+      "caseId": "B35_SearchLineTotal-execution-Stream-Large",
+      "wallSeconds": 38.6657891,
+      "setupSeconds": 3.1095439000000002,
+      "pilotSeconds": 3.0792645,
+      "warmupSeconds": 9.800371,
+      "actualSeconds": 19.6625496,
+      "otherSeconds": 3.014060100000002
+    },
+    {
+      "caseId": "B01_Wide-execution-Stream-Large",
+      "wallSeconds": 38.502293,
+      "setupSeconds": 3.5592565,
+      "pilotSeconds": 3.9557243,
+      "warmupSeconds": 10.3374003,
+      "actualSeconds": 14.1176116,
+      "otherSeconds": 6.532300300000006
+    },
+    {
+      "caseId": "B26_ResidualPredicate-execution-Stream-Medium",
+      "wallSeconds": 38.3471141,
+      "setupSeconds": 2.9698664,
+      "pilotSeconds": 2.3959468,
+      "warmupSeconds": 6.5485568,
+      "actualSeconds": 23.2745562,
+      "otherSeconds": 3.1581879000000015
+    },
+    {
+      "caseId": "B02_Filter_Selectivity100-execution-Stream-Small",
+      "wallSeconds": 38.2741843,
+      "setupSeconds": 3.0294251,
+      "pilotSeconds": 2.765392,
+      "warmupSeconds": 8.9244388,
+      "actualSeconds": 20.6542048,
+      "otherSeconds": 2.9007236000000063
+    },
+    {
+      "caseId": "B08_CrossJoin-execution-Stream-Small",
+      "wallSeconds": 38.2570097,
+      "setupSeconds": 3.1226738999999997,
+      "pilotSeconds": 2.8929894,
+      "warmupSeconds": 8.7593663,
+      "actualSeconds": 20.4134988,
+      "otherSeconds": 3.0684812999999984
+    },
+    {
+      "caseId": "B29_BinaryRepeat-execution-Stream-Small",
+      "wallSeconds": 38.2124286,
+      "setupSeconds": 3.5297375,
+      "pilotSeconds": 2.5923768,
+      "warmupSeconds": 10.0811711,
+      "actualSeconds": 19.0774683,
+      "otherSeconds": 2.9316749000000044
+    },
+    {
+      "caseId": "B14_CompositeGroups-execution-Stream-Large",
+      "wallSeconds": 38.0604331,
+      "setupSeconds": 3.182573,
+      "pilotSeconds": 2.5890069,
+      "warmupSeconds": 8.5124257,
+      "actualSeconds": 18.1046833,
+      "otherSeconds": 5.671744199999996
+    },
+    {
+      "caseId": "B32_TextPartial-execution-Stream-Small",
+      "wallSeconds": 37.9479967,
+      "setupSeconds": 3.3899199,
+      "pilotSeconds": 2.8530794,
+      "warmupSeconds": 7.4557897,
+      "actualSeconds": 21.2423387,
+      "otherSeconds": 3.0068689999999947
+    },
+    {
+      "caseId": "B30_TextFixed-execution-Stream-Small",
+      "wallSeconds": 37.932395,
+      "setupSeconds": 3.5130868,
+      "pilotSeconds": 2.8425444,
+      "warmupSeconds": 10.344499,
+      "actualSeconds": 18.2977151,
+      "otherSeconds": 2.9345497000000016
+    },
+    {
+      "caseId": "B35_SearchFirstLine-execution-Stream-Small",
+      "wallSeconds": 37.9285834,
+      "setupSeconds": 2.9389012,
+      "pilotSeconds": 2.7862752,
+      "warmupSeconds": 10.2130398,
+      "actualSeconds": 19.1667127,
+      "otherSeconds": 2.8236545000000035
+    },
+    {
+      "caseId": "B06_Distinct-execution-Stream-Small",
+      "wallSeconds": 37.7412505,
+      "setupSeconds": 3.0056146,
+      "pilotSeconds": 2.8174024,
+      "warmupSeconds": 9.4596647,
+      "actualSeconds": 19.4678001,
+      "otherSeconds": 2.9907687000000003
+    },
+    {
+      "caseId": "B03_StableScalarReuse-execution-Stream-Large",
+      "wallSeconds": 37.6640216,
+      "setupSeconds": 3.004189,
+      "pilotSeconds": 2.2284644,
+      "warmupSeconds": 9.8165368,
+      "actualSeconds": 17.2426586,
+      "otherSeconds": 5.372172800000001
+    },
+    {
+      "caseId": "B09_AsOf-execution-Stream-Small",
+      "wallSeconds": 37.622633,
+      "setupSeconds": 3.1951131,
+      "pilotSeconds": 3.2406173,
+      "warmupSeconds": 8.4551398,
+      "actualSeconds": 19.5575288,
+      "otherSeconds": 3.1742339999999984
+    },
+    {
+      "caseId": "B01_Scan-first-row-Stream-Small",
+      "wallSeconds": 37.5465823,
+      "setupSeconds": 2.9689112,
+      "pilotSeconds": 3.0665402,
+      "warmupSeconds": 9.0819542,
+      "actualSeconds": 19.501819,
+      "otherSeconds": 2.927357699999998
+    },
+    {
+      "caseId": "B16_PartitionedRowsFrame-execution-Stream-Small",
+      "wallSeconds": 37.4558085,
+      "setupSeconds": 3.103357,
+      "pilotSeconds": 2.8506421,
+      "warmupSeconds": 9.6542185,
+      "actualSeconds": 18.9789353,
+      "otherSeconds": 2.8686556000000003
+    },
+    {
+      "caseId": "B29_BinaryBatchAggregate-execution-Stream-Small",
+      "wallSeconds": 37.3946015,
+      "setupSeconds": 3.5656735,
+      "pilotSeconds": 2.5194747,
+      "warmupSeconds": 11.0042458,
+      "actualSeconds": 17.3270658,
+      "otherSeconds": 2.9781416999999983
+    },
+    {
+      "caseId": "B35_SearchLineTotal-execution-Stream-Medium",
+      "wallSeconds": 37.3067903,
+      "setupSeconds": 3.0236853999999997,
+      "pilotSeconds": 2.8358082,
+      "warmupSeconds": 9.0446938,
+      "actualSeconds": 19.4405281,
+      "otherSeconds": 2.9620748000000034
+    },
+    {
+      "caseId": "B16_RowsFrame-execution-Stream-Small",
+      "wallSeconds": 37.1972295,
+      "setupSeconds": 3.2309858,
+      "pilotSeconds": 2.9856418,
+      "warmupSeconds": 8.8559246,
+      "actualSeconds": 19.0458108,
+      "otherSeconds": 3.0788665
+    },
+    {
+      "caseId": "B08_RightJoin-execution-Stream-Small",
+      "wallSeconds": 37.1794914,
+      "setupSeconds": 3.1082239,
+      "pilotSeconds": 2.7635578,
+      "warmupSeconds": 9.4336761,
+      "actualSeconds": 18.8453126,
+      "otherSeconds": 3.0287210000000044
+    },
+    {
+      "caseId": "B34_IntervalValueJoin-execution-Stream-Medium",
+      "wallSeconds": 37.1154858,
+      "setupSeconds": 3.017346,
+      "pilotSeconds": 2.2464764,
+      "warmupSeconds": 7.103383,
+      "actualSeconds": 21.7063709,
+      "otherSeconds": 3.041909499999999
+    },
+    {
+      "caseId": "B23_StructuredInput-execution-Stream-Small",
+      "wallSeconds": 37.0899295,
+      "setupSeconds": 3.3334064000000003,
+      "pilotSeconds": 2.9255013,
+      "warmupSeconds": 8.9646003,
+      "actualSeconds": 18.8438126,
+      "otherSeconds": 3.0226088999999945
+    },
+    {
+      "caseId": "B34_GapExpansion-execution-Stream-Small",
+      "wallSeconds": 36.8333479,
+      "setupSeconds": 3.3500499,
+      "pilotSeconds": 2.7972127,
+      "warmupSeconds": 7.7031463,
+      "actualSeconds": 20.0160329,
+      "otherSeconds": 2.966906099999999
+    },
+    {
+      "caseId": "B34_IntervalCoverage-execution-Stream-Small",
+      "wallSeconds": 36.7036558,
+      "setupSeconds": 3.0683941,
+      "pilotSeconds": 3.0180569,
+      "warmupSeconds": 8.8254915,
+      "actualSeconds": 18.8174172,
+      "otherSeconds": 2.9742960999999966
+    },
+    {
+      "caseId": "B18_Unpivot-execution-Stream-Small",
+      "wallSeconds": 36.358189,
+      "setupSeconds": 3.0201134,
+      "pilotSeconds": 2.5235055,
+      "warmupSeconds": 9.6548096,
+      "actualSeconds": 18.0503254,
+      "otherSeconds": 3.109435100000006
+    },
+    {
+      "caseId": "B04_Patterns-execution-Stream-Medium",
+      "wallSeconds": 36.3251311,
+      "setupSeconds": 3.1050736,
+      "pilotSeconds": 2.5752657,
+      "warmupSeconds": 11.0417006,
+      "actualSeconds": 16.5623133,
+      "otherSeconds": 3.040777900000002
+    },
+    {
+      "caseId": "B03_VolatileScalarControl-execution-Stream-Small",
+      "wallSeconds": 36.2593058,
+      "setupSeconds": 2.9793570999999996,
+      "pilotSeconds": 2.5846454,
+      "warmupSeconds": 10.4075988,
+      "actualSeconds": 17.2944687,
+      "otherSeconds": 2.9932357999999972
+    },
+    {
+      "caseId": "B29_BinaryTolerantBatch-execution-Stream-Small",
+      "wallSeconds": 36.2183186,
+      "setupSeconds": 3.5737787,
+      "pilotSeconds": 2.7633334,
+      "warmupSeconds": 9.7283936,
+      "actualSeconds": 17.1906125,
+      "otherSeconds": 2.962200400000004
+    },
+    {
+      "caseId": "B34_IntervalSetCte-execution-Stream-Large",
+      "wallSeconds": 36.0783939,
+      "setupSeconds": 3.2216281999999996,
+      "pilotSeconds": 2.9238872,
+      "warmupSeconds": 9.4103288,
+      "actualSeconds": 17.5735452,
+      "otherSeconds": 2.9490045000000045
+    },
+    {
+      "caseId": "B26_ComputedProjection_Residual-execution-Stream-Medium",
+      "wallSeconds": 36.0565659,
+      "setupSeconds": 3.0945134999999997,
+      "pilotSeconds": 2.445866,
+      "warmupSeconds": 7.5075388,
+      "actualSeconds": 20.1049776,
+      "otherSeconds": 2.9036700000000053
+    },
+    {
+      "caseId": "B32_TryParse-execution-Stream-Small",
+      "wallSeconds": 36.0158826,
+      "setupSeconds": 3.3403441000000003,
+      "pilotSeconds": 2.7264309,
+      "warmupSeconds": 8.1388985,
+      "actualSeconds": 18.8592798,
+      "otherSeconds": 2.950929299999995
+    },
+    {
+      "caseId": "B19_Except-execution-Stream-Small",
+      "wallSeconds": 35.9410681,
+      "setupSeconds": 3.2264792,
+      "pilotSeconds": 2.8664221,
+      "warmupSeconds": 7.171467,
+      "actualSeconds": 19.76494,
+      "otherSeconds": 2.9117598000000022
+    },
+    {
+      "caseId": "B08_LeftJoin-execution-Stream-Small",
+      "wallSeconds": 35.8735039,
+      "setupSeconds": 3.1397038000000004,
+      "pilotSeconds": 2.8153481,
+      "warmupSeconds": 8.4985025,
+      "actualSeconds": 18.3396551,
+      "otherSeconds": 3.0802943999999997
+    },
+    {
+      "caseId": "B07_StringKeyJoin-execution-Stream-Medium",
+      "wallSeconds": 35.5324675,
+      "setupSeconds": 3.1088671999999997,
+      "pilotSeconds": 2.2748861,
+      "warmupSeconds": 9.79951,
+      "actualSeconds": 17.2790199,
+      "otherSeconds": 3.070184300000001
+    },
+    {
+      "caseId": "B13_Apply-execution-Stream-Small",
+      "wallSeconds": 35.3884149,
+      "setupSeconds": 3.0961049000000003,
+      "pilotSeconds": 2.7209268,
+      "warmupSeconds": 8.3270468,
+      "actualSeconds": 18.3775455,
+      "otherSeconds": 2.8667909000000016
+    },
+    {
+      "caseId": "B30_Text1KiB-execution-Stream-Medium",
+      "wallSeconds": 35.3099632,
+      "setupSeconds": 3.5482886000000002,
+      "pilotSeconds": 2.7665442,
+      "warmupSeconds": 8.4277652,
+      "actualSeconds": 17.85175,
+      "otherSeconds": 2.715615200000002
+    },
+    {
+      "caseId": "B01_Scan-execution-Typed-Small",
+      "wallSeconds": 35.2652084,
+      "setupSeconds": 3.6169043,
+      "pilotSeconds": 2.7346234,
+      "warmupSeconds": 7.7814328,
+      "actualSeconds": 17.999507,
+      "otherSeconds": 3.1327408999999946
+    },
+    {
+      "caseId": "B32_TextOptional-execution-Stream-Medium",
+      "wallSeconds": 35.2226243,
+      "setupSeconds": 3.6201413000000002,
+      "pilotSeconds": 2.5499923,
+      "warmupSeconds": 9.4582745,
+      "actualSeconds": 16.631138,
+      "otherSeconds": 2.963078199999998
+    },
+    {
+      "caseId": "B33_OverlapProjection-execution-Stream-Small",
+      "wallSeconds": 35.0562481,
+      "setupSeconds": 3.0317724999999998,
+      "pilotSeconds": 2.8291186,
+      "warmupSeconds": 8.3414326,
+      "actualSeconds": 17.9055403,
+      "otherSeconds": 2.9483840999999984
+    },
+    {
+      "caseId": "B06_Distinct-execution-Stream-Medium",
+      "wallSeconds": 34.988775,
+      "setupSeconds": 3.1027245,
+      "pilotSeconds": 2.1092746,
+      "warmupSeconds": 7.1209012,
+      "actualSeconds": 19.2527315,
+      "otherSeconds": 3.403143199999999
+    },
+    {
+      "caseId": "B01_Wide-execution-Stream-Small",
+      "wallSeconds": 34.8769201,
+      "setupSeconds": 3.3202668,
+      "pilotSeconds": 2.4361488,
+      "warmupSeconds": 8.2548907,
+      "actualSeconds": 17.7380454,
+      "otherSeconds": 3.1275684000000012
+    },
+    {
+      "caseId": "B14_Group-execution-Stream-Small",
+      "wallSeconds": 34.7861531,
+      "setupSeconds": 3.1988769,
+      "pilotSeconds": 2.7896922,
+      "warmupSeconds": 7.8016103,
+      "actualSeconds": 18.0816767,
+      "otherSeconds": 2.9142969999999977
+    },
+    {
+      "caseId": "B29_BinaryBatchLength-execution-Stream-Small",
+      "wallSeconds": 34.6304098,
+      "setupSeconds": 3.6021354,
+      "pilotSeconds": 2.7727088,
+      "warmupSeconds": 8.0759516,
+      "actualSeconds": 17.2583688,
+      "otherSeconds": 2.9212452000000013
+    },
+    {
+      "caseId": "B15_RankingOffset-execution-Stream-Small",
+      "wallSeconds": 34.5997029,
+      "setupSeconds": 3.1487797,
+      "pilotSeconds": 2.5204114,
+      "warmupSeconds": 8.2756063,
+      "actualSeconds": 17.717857,
+      "otherSeconds": 2.9370484999999995
+    },
+    {
+      "caseId": "B34_FloatingInterval-execution-Stream-Large",
+      "wallSeconds": 34.3759288,
+      "setupSeconds": 2.9188317,
+      "pilotSeconds": 2.7555221,
+      "warmupSeconds": 8.6128913,
+      "actualSeconds": 17.1373608,
+      "otherSeconds": 2.9513228999999974
+    },
+    {
+      "caseId": "B02_Filter_Selectivity50-execution-Stream-Medium",
+      "wallSeconds": 34.2638465,
+      "setupSeconds": 3.0178536,
+      "pilotSeconds": 2.2454976,
+      "warmupSeconds": 10.0948409,
+      "actualSeconds": 15.9783621,
+      "otherSeconds": 2.927292300000003
+    },
+    {
+      "caseId": "B13_ApplyInvariant-execution-Stream-Small",
+      "wallSeconds": 34.163054,
+      "setupSeconds": 3.1322681,
+      "pilotSeconds": 2.2530698,
+      "warmupSeconds": 8.9763826,
+      "actualSeconds": 16.9605207,
+      "otherSeconds": 2.840812800000002
+    },
+    {
+      "caseId": "B01_Scan-execution-Stream-Small",
+      "wallSeconds": 33.9896224,
+      "setupSeconds": 2.9756256,
+      "pilotSeconds": 2.6380259,
+      "warmupSeconds": 7.1987462,
+      "actualSeconds": 18.3644091,
+      "otherSeconds": 2.812815600000004
+    },
+    {
+      "caseId": "B34_GapExpansion-execution-Stream-Medium",
+      "wallSeconds": 33.9041206,
+      "setupSeconds": 3.4035743,
+      "pilotSeconds": 2.4825343,
+      "warmupSeconds": 7.5643561,
+      "actualSeconds": 17.3644881,
+      "otherSeconds": 3.0891677999999985
+    },
+    {
+      "caseId": "B25_Couple-execution-Stream-Small",
+      "wallSeconds": 33.8978021,
+      "setupSeconds": 2.9667806,
+      "pilotSeconds": 2.3894166,
+      "warmupSeconds": 9.3069352,
+      "actualSeconds": 16.398532,
+      "otherSeconds": 2.8361376999999983
+    },
+    {
+      "caseId": "B35_SearchFirstLine-execution-Stream-Large",
+      "wallSeconds": 33.8554852,
+      "setupSeconds": 2.9441158,
+      "pilotSeconds": 2.3319563,
+      "warmupSeconds": 10.0179565,
+      "actualSeconds": 15.7744034,
+      "otherSeconds": 2.7870531999999955
+    },
+    {
+      "caseId": "B24_Enums-execution-Stream-Small",
+      "wallSeconds": 33.8020958,
+      "setupSeconds": 3.0468469000000002,
+      "pilotSeconds": 2.6442653,
+      "warmupSeconds": 8.4141445,
+      "actualSeconds": 16.7816261,
+      "otherSeconds": 2.915212999999998
+    },
+    {
+      "caseId": "B17_MultipleWindows-execution-Stream-Small",
+      "wallSeconds": 33.7227853,
+      "setupSeconds": 3.2227430999999997,
+      "pilotSeconds": 2.7201432,
+      "warmupSeconds": 7.112727,
+      "actualSeconds": 17.7745122,
+      "otherSeconds": 2.8926598000000006
+    },
+    {
+      "caseId": "B18_Pivot-execution-Stream-Medium",
+      "wallSeconds": 33.6720829,
+      "setupSeconds": 3.2550673999999997,
+      "pilotSeconds": 2.4009712,
+      "warmupSeconds": 7.567947,
+      "actualSeconds": 17.3911337,
+      "otherSeconds": 3.056963599999996
+    },
+    {
+      "caseId": "B14_WholeAggregate-execution-Stream-Medium",
+      "wallSeconds": 33.5983541,
+      "setupSeconds": 3.3067775,
+      "pilotSeconds": 2.297441,
+      "warmupSeconds": 8.2899105,
+      "actualSeconds": 16.5841663,
+      "otherSeconds": 3.1200588000000025
+    },
+    {
+      "caseId": "B13_OuterApply-execution-Stream-Small",
+      "wallSeconds": 33.5884061,
+      "setupSeconds": 3.3635412999999996,
+      "pilotSeconds": 2.645375,
+      "warmupSeconds": 8.1719727,
+      "actualSeconds": 16.5034608,
+      "otherSeconds": 2.9040563000000006
+    },
+    {
+      "caseId": "B10_Exists-execution-Stream-Medium",
+      "wallSeconds": 33.3986761,
+      "setupSeconds": 3.177586,
+      "pilotSeconds": 2.5555445,
+      "warmupSeconds": 7.4218247,
+      "actualSeconds": 17.1396071,
+      "otherSeconds": 3.1041138000000075
+    },
+    {
+      "caseId": "B14_Group-compilation-warm-Stream-ContractFixture",
+      "wallSeconds": 33.3552615,
+      "setupSeconds": 3.1929741,
+      "pilotSeconds": 2.0624253,
+      "warmupSeconds": 8.6895248,
+      "actualSeconds": 16.5315766,
+      "otherSeconds": 2.8787606999999937
+    },
+    {
+      "caseId": "B35_SearchDenseCount-execution-Stream-Medium",
+      "wallSeconds": 33.2268237,
+      "setupSeconds": 2.9369761,
+      "pilotSeconds": 2.5584485,
+      "warmupSeconds": 8.305441,
+      "actualSeconds": 16.6381915,
+      "otherSeconds": 2.787766599999994
+    },
+    {
+      "caseId": "B32_TextInheritance-execution-Stream-Small",
+      "wallSeconds": 33.1269757,
+      "setupSeconds": 3.4056328000000002,
+      "pilotSeconds": 2.4859716,
+      "warmupSeconds": 7.4378831,
+      "actualSeconds": 17.0019524,
+      "otherSeconds": 2.7955358000000032
+    },
+    {
+      "caseId": "X09_RecursiveChunks-execution-Stream-Small",
+      "wallSeconds": 33.0175124,
+      "setupSeconds": 3.7936651,
+      "pilotSeconds": 2.6263642,
+      "warmupSeconds": 6.7341439,
+      "actualSeconds": 16.8491555,
+      "otherSeconds": 3.014183700000004
+    },
+    {
+      "caseId": "B32_TextEscaped-execution-Stream-Small",
+      "wallSeconds": 33.0127922,
+      "setupSeconds": 3.3184472,
+      "pilotSeconds": 2.2957294,
+      "warmupSeconds": 7.3459326,
+      "actualSeconds": 17.2345065,
+      "otherSeconds": 2.8181765
+    },
+    {
+      "caseId": "X03_Reconciliation-execution-Stream-Small",
+      "wallSeconds": 33.0125832,
+      "setupSeconds": 3.583946,
+      "pilotSeconds": 2.5372059,
+      "warmupSeconds": 8.7572861,
+      "actualSeconds": 15.3288714,
+      "otherSeconds": 2.8052737999999984
+    },
+    {
+      "caseId": "B32_TextRepeatChild-execution-Stream-Small",
+      "wallSeconds": 33.0055409,
+      "setupSeconds": 3.6146927,
+      "pilotSeconds": 2.4656438,
+      "warmupSeconds": 7.6562819,
+      "actualSeconds": 16.4202591,
+      "otherSeconds": 2.848663400000003
+    },
+    {
+      "caseId": "B33_IntervalContainment-execution-Stream-Small",
+      "wallSeconds": 32.9028644,
+      "setupSeconds": 3.0153137,
+      "pilotSeconds": 2.6946036,
+      "warmupSeconds": 8.4568739,
+      "actualSeconds": 15.9194278,
+      "otherSeconds": 2.8166454000000005
+    },
+    {
+      "caseId": "B26_AcceptedPredicate-execution-Stream-Small",
+      "wallSeconds": 32.8878948,
+      "setupSeconds": 2.9661146,
+      "pilotSeconds": 2.6251293,
+      "warmupSeconds": 6.8226233,
+      "actualSeconds": 17.7035517,
+      "otherSeconds": 2.7704758999999974
+    },
+    {
+      "caseId": "B10_PartitionedRangeExists-execution-Stream-Small",
+      "wallSeconds": 32.8661801,
+      "setupSeconds": 3.1909176,
+      "pilotSeconds": 2.6126827,
+      "warmupSeconds": 8.7307183,
+      "actualSeconds": 15.4356792,
+      "otherSeconds": 2.896182300000003
+    },
+    {
+      "caseId": "X07_LogAnalytics-execution-Stream-Small",
+      "wallSeconds": 32.8599596,
+      "setupSeconds": 4.0770716,
+      "pilotSeconds": 2.2678922,
+      "warmupSeconds": 7.8604049,
+      "actualSeconds": 15.7778475,
+      "otherSeconds": 2.876743400000006
+    },
+    {
+      "caseId": "B26_ComputedProjection_Accepted-execution-Stream-Medium",
+      "wallSeconds": 32.7603702,
+      "setupSeconds": 3.0630689,
+      "pilotSeconds": 2.6303864,
+      "warmupSeconds": 6.9418424,
+      "actualSeconds": 17.3160068,
+      "otherSeconds": 2.809065699999998
+    },
+    {
+      "caseId": "B33_OverlapsFilter-execution-Stream-Medium",
+      "wallSeconds": 32.676612,
+      "setupSeconds": 2.9328111999999997,
+      "pilotSeconds": 2.1974595,
+      "warmupSeconds": 8.9555196,
+      "actualSeconds": 15.8053344,
+      "otherSeconds": 2.7854872999999998
+    },
+    {
+      "caseId": "B33_BoundedDistance-execution-Stream-Small",
+      "wallSeconds": 32.6136548,
+      "setupSeconds": 3.0216479,
+      "pilotSeconds": 2.8630091,
+      "warmupSeconds": 7.1101346,
+      "actualSeconds": 16.8655408,
+      "otherSeconds": 2.7533223999999983
+    },
+    {
+      "caseId": "B34_UnorderedCoverage-execution-Stream-Medium",
+      "wallSeconds": 32.3264107,
+      "setupSeconds": 3.0211544999999997,
+      "pilotSeconds": 2.4619393,
+      "warmupSeconds": 7.636767,
+      "actualSeconds": 16.2847857,
+      "otherSeconds": 2.921764199999995
+    },
+    {
+      "caseId": "B35_SearchRareCount-execution-Stream-Medium",
+      "wallSeconds": 32.1152328,
+      "setupSeconds": 2.9736293,
+      "pilotSeconds": 2.5756004,
+      "warmupSeconds": 7.1956133,
+      "actualSeconds": 16.5868566,
+      "otherSeconds": 2.7835332000000044
+    },
+    {
+      "caseId": "B33_PartitionedOverlap-execution-Stream-Small",
+      "wallSeconds": 32.1031874,
+      "setupSeconds": 2.9841908999999998,
+      "pilotSeconds": 2.6790441,
+      "warmupSeconds": 7.1419002,
+      "actualSeconds": 16.4519929,
+      "otherSeconds": 2.8460593000000003
+    },
+    {
+      "caseId": "X08_PacketAnalytics-execution-Stream-Small",
+      "wallSeconds": 32.0171293,
+      "setupSeconds": 4.1066415,
+      "pilotSeconds": 2.3958531,
+      "warmupSeconds": 7.1851653,
+      "actualSeconds": 15.3907497,
+      "otherSeconds": 2.9387196999999965
+    },
+    {
+      "caseId": "X10_StructuredPipeline-execution-Stream-Medium",
+      "wallSeconds": 31.9163171,
+      "setupSeconds": 3.7593613,
+      "pilotSeconds": 2.5574142,
+      "warmupSeconds": 6.8586275,
+      "actualSeconds": 15.7682265,
+      "otherSeconds": 2.972687599999997
+    },
+    {
+      "caseId": "B14_Skewed-execution-Stream-Medium",
+      "wallSeconds": 31.8749313,
+      "setupSeconds": 3.2491731,
+      "pilotSeconds": 2.3313421,
+      "warmupSeconds": 7.4404631,
+      "actualSeconds": 15.8829135,
+      "otherSeconds": 2.9710395
+    },
+    {
+      "caseId": "B18_Pivot-execution-Stream-Small",
+      "wallSeconds": 31.3429063,
+      "setupSeconds": 3.1921762,
+      "pilotSeconds": 2.2236054,
+      "warmupSeconds": 7.3328561,
+      "actualSeconds": 15.7908119,
+      "otherSeconds": 2.8034567
+    },
+    {
+      "caseId": "B34_IntervalIntersection-execution-Stream-Large",
+      "wallSeconds": 31.3309762,
+      "setupSeconds": 2.9227506,
+      "pilotSeconds": 2.5889068,
+      "warmupSeconds": 7.3762397,
+      "actualSeconds": 15.729681,
+      "otherSeconds": 2.713398099999999
+    },
+    {
+      "caseId": "B17_MultipleWindows-compilation-warm-Stream-ContractFixture",
+      "wallSeconds": 31.2868637,
+      "setupSeconds": 3.264383,
+      "pilotSeconds": 3.6417755,
+      "warmupSeconds": 12.8101903,
+      "actualSeconds": 8.9549938,
+      "otherSeconds": 2.6155211000000005
+    },
+    {
+      "caseId": "B35_SearchFirstLine-execution-Stream-Medium",
+      "wallSeconds": 31.2144878,
+      "setupSeconds": 2.9310433,
+      "pilotSeconds": 2.523625,
+      "warmupSeconds": 6.9414412,
+      "actualSeconds": 16.203457,
+      "otherSeconds": 2.6149213000000024
+    },
+    {
+      "caseId": "B22_Recursive-compilation-warm-Stream-ContractFixture",
+      "wallSeconds": 30.6657754,
+      "setupSeconds": 3.3097782000000002,
+      "pilotSeconds": 3.0101585,
+      "warmupSeconds": 10.7187441,
+      "actualSeconds": 11.0568331,
+      "otherSeconds": 2.570261500000001
+    },
+    {
+      "caseId": "B11_ScalarAggregate-execution-Stream-Small",
+      "wallSeconds": 30.612681,
+      "setupSeconds": 3.5344971000000003,
+      "pilotSeconds": 2.3890962,
+      "warmupSeconds": 6.610204,
+      "actualSeconds": 15.2369847,
+      "otherSeconds": 2.841898999999998
+    },
+    {
+      "caseId": "B01_Wide-compilation-warm-Stream-ContractFixture",
+      "wallSeconds": 29.9300805,
+      "setupSeconds": 3.3406551,
+      "pilotSeconds": 3.6975877,
+      "warmupSeconds": 9.5097832,
+      "actualSeconds": 10.5162361,
+      "otherSeconds": 2.8658184
+    },
+    {
+      "caseId": "B07_NullableCompositeJoin-execution-Stream-Small",
+      "wallSeconds": 29.7372307,
+      "setupSeconds": 3.2369595,
+      "pilotSeconds": 2.2316492,
+      "warmupSeconds": 6.4984597,
+      "actualSeconds": 14.9423423,
+      "otherSeconds": 2.8278200000000027
+    },
+    {
+      "caseId": "B01_Scan-compilation-warm-Stream-ContractFixture",
+      "wallSeconds": 29.3008688,
+      "setupSeconds": 2.9539483,
+      "pilotSeconds": 2.6387054,
+      "warmupSeconds": 9.9362128,
+      "actualSeconds": 11.0623881,
+      "otherSeconds": 2.7096142000000007
+    },
+    {
+      "caseId": "B10_CorrelatedFallback-compilation-warm-Stream-ContractFixture",
+      "wallSeconds": 28.4033043,
+      "setupSeconds": 3.2137854,
+      "pilotSeconds": 3.1621685,
+      "warmupSeconds": 11.0605792,
+      "actualSeconds": 8.5265644,
+      "otherSeconds": 2.4402068000000003
+    },
+    {
+      "caseId": "B31_TextCaptures-compilation-cold-Stream-ContractFixture",
+      "wallSeconds": 15.0766786,
+      "setupSeconds": 2.9516526,
+      "pilotSeconds": 0,
+      "warmupSeconds": 0,
+      "actualSeconds": 10.8076914,
+      "otherSeconds": 1.3173345999999988
+    },
+    {
+      "caseId": "B28_BinarySubstream-compilation-cold-Stream-ContractFixture",
+      "wallSeconds": 14.991407,
+      "setupSeconds": 2.9316068,
+      "pilotSeconds": 0,
+      "warmupSeconds": 0,
+      "actualSeconds": 10.7045321,
+      "otherSeconds": 1.3552681000000018
+    },
+    {
+      "caseId": "B01_Wide-compilation-cold-Stream-ContractFixture",
+      "wallSeconds": 14.7829093,
+      "setupSeconds": 3.0016570000000002,
+      "pilotSeconds": 0,
+      "warmupSeconds": 0,
+      "actualSeconds": 10.4273948,
+      "otherSeconds": 1.3538575000000002
+    },
+    {
+      "caseId": "B22_Recursive-compilation-cold-Stream-ContractFixture",
+      "wallSeconds": 14.4725178,
+      "setupSeconds": 2.9771422,
+      "pilotSeconds": 0,
+      "warmupSeconds": 0,
+      "actualSeconds": 10.1607812,
+      "otherSeconds": 1.3345944000000003
+    },
+    {
+      "caseId": "B14_Group-compilation-cold-Stream-ContractFixture",
+      "wallSeconds": 14.3556422,
+      "setupSeconds": 2.9586628,
+      "pilotSeconds": 0,
+      "warmupSeconds": 0,
+      "actualSeconds": 10.0301122,
+      "otherSeconds": 1.3668671999999997
+    },
+    {
+      "caseId": "B10_CorrelatedFallback-compilation-cold-Stream-ContractFixture",
+      "wallSeconds": 14.1811995,
+      "setupSeconds": 2.9744063,
+      "pilotSeconds": 0,
+      "warmupSeconds": 0,
+      "actualSeconds": 9.8535713,
+      "otherSeconds": 1.3532218999999994
+    },
+    {
+      "caseId": "B17_MultipleWindows-compilation-cold-Stream-ContractFixture",
+      "wallSeconds": 14.1394891,
+      "setupSeconds": 3.0006093000000003,
+      "pilotSeconds": 0,
+      "warmupSeconds": 0,
+      "actualSeconds": 9.7846328,
+      "otherSeconds": 1.354246999999999
+    },
+    {
+      "caseId": "B01_Scan-compilation-cold-Stream-ContractFixture",
+      "wallSeconds": 14.1327003,
+      "setupSeconds": 3.2328401999999996,
+      "pilotSeconds": 0,
+      "warmupSeconds": 0,
+      "actualSeconds": 8.961039,
+      "otherSeconds": 1.9388211000000002
+    }
+  ]
+}

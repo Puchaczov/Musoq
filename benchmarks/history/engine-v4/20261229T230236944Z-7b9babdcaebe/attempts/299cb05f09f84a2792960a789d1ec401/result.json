@@ -1,0 +1,37 @@
+{
+  "caseId": "X09_RecursiveChunks-execution-Stream-Medium",
+  "startedUtc": "2026-12-30T05:23:17.8044681+00:00",
+  "finishedUtc": "2026-12-30T05:24:12.6683928+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 1821133.1359863281,
+  "medianNanoseconds": 1823842.919921875,
+  "standardDeviationNanoseconds": 33164.006947404385,
+  "confidenceLowerNanoseconds": 1799831.5492330845,
+  "confidenceUpperNanoseconds": 1842434.7227395717,
+  "sampleCount": 32,
+  "allocatedBytesPerOperation": 7848691,
+  "gen0Collections": 53,
+  "gen1Collections": 26,
+  "gen2Collections": 8,
+  "gcOperations": 512,
+  "rawReports": [
+    "raw/299cb05f09f84a2792960a789d1ec401/Musoq.Benchmarks.QueryExecutionBenchmark-report-full.json",
+    "raw/299cb05f09f84a2792960a789d1ec401/measured-process-29264-b5f49f259cbe444c94573d0f0909e256.json",
+    "raw/299cb05f09f84a2792960a789d1ec401/measured-process-37236-f56e7a32f1e6478aa613299510c1f5df.json",
+    "raw/299cb05f09f84a2792960a789d1ec401/setup-4195c871c30448579425ec754017149a.json",
+    "raw/299cb05f09f84a2792960a789d1ec401/setup-56b88ff8289947b38c389a0609fa41ad.json"
+  ],
+  "attemptId": "299cb05f09f84a2792960a789d1ec401",
+  "cost": {
+    "batch": {
+      "id": "dc822578bd154e79a73ac29eb6cc44d7",
+      "seconds": 24.2525416,
+      "executables": 1
+    },
+    "setupSeconds": 3.7012351,
+    "pilotSeconds": 3.8681018,
+    "warmupSeconds": 11.2985539,
+    "actualSeconds": 31.8023906
+  }
+}

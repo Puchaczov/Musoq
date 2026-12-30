@@ -19,11 +19,9 @@ from ReadmeBenchmarkComparisons import prepare_comparisons
 
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_RUN = ROOT / "benchmarks/history/engine-v3/20261207T230555548Z-fcf5d776fca8"
+DEFAULT_RUN = ROOT / "benchmarks/history/engine-v4/20261229T230236944Z-7b9babdcaebe"
 DEFAULT_HISTORY = [
-    ROOT / "benchmarks/history/engine-v3/20261111T233043559Z-f182beae1eb5",
-    ROOT / "benchmarks/history/engine-v3/20261127T224018042Z-6932c0f6fab1",
-    ROOT / "benchmarks/history/engine-v3/20261130T061511546Z-508b50dc301a",
+    ROOT / "benchmarks/history/engine-v4/20261222T220249258Z-2e00aef1ced0",
     DEFAULT_RUN,
 ]
 WORKLOADS = [

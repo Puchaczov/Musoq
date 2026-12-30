@@ -1,0 +1,49 @@
+{
+  "caseId": "B31_TextCaptures-compilation-cold-Stream-ContractFixture",
+  "startedUtc": "2026-12-30T03:13:00.4146924+00:00",
+  "finishedUtc": "2026-12-30T03:13:15.491371+00:00",
+  "status": "complete",
+  "error": null,
+  "meanNanoseconds": 1350961425,
+  "medianNanoseconds": 1349983050,
+  "standardDeviationNanoseconds": 19597745.881660547,
+  "confidenceLowerNanoseconds": 1313491020.8955798,
+  "confidenceUpperNanoseconds": 1388431829.1044202,
+  "sampleCount": 8,
+  "allocatedBytesPerOperation": null,
+  "gen0Collections": null,
+  "gen1Collections": null,
+  "gen2Collections": null,
+  "gcOperations": null,
+  "rawReports": [
+    "raw/be470e4600784609949d11afe0ea36ba/Musoq.Benchmarks.ColdCompilationBenchmark-report-full.json",
+    "raw/be470e4600784609949d11afe0ea36ba/measured-process-24612-1800b0c51b7b4b01a202e2e769650272.json",
+    "raw/be470e4600784609949d11afe0ea36ba/measured-process-31220-5ba7920dbd104ce3a5fb9803baf28da8.json",
+    "raw/be470e4600784609949d11afe0ea36ba/measured-process-35844-7bf40b4074704fab913f70e898727785.json",
+    "raw/be470e4600784609949d11afe0ea36ba/measured-process-37128-b7c13d474b034355bf7439c9611e7905.json",
+    "raw/be470e4600784609949d11afe0ea36ba/measured-process-41396-378c4625b8ea429fbf86bb94286120c1.json",
+    "raw/be470e4600784609949d11afe0ea36ba/measured-process-42436-ec3835faa2e14139b80a526e7efde13a.json",
+    "raw/be470e4600784609949d11afe0ea36ba/measured-process-4304-32054a4de0004023bf5115bb346b6de3.json",
+    "raw/be470e4600784609949d11afe0ea36ba/measured-process-52928-240272e8360e4f6597bfa55a43de1c87.json",
+    "raw/be470e4600784609949d11afe0ea36ba/setup-09179098c13f4913bd79e4d4b2327ef9.json",
+    "raw/be470e4600784609949d11afe0ea36ba/setup-09b1a23b5c7c46bab0f738d1c7eb28b8.json",
+    "raw/be470e4600784609949d11afe0ea36ba/setup-39eb18faef2b424d8c2477e48059876b.json",
+    "raw/be470e4600784609949d11afe0ea36ba/setup-6c305d082df94c10a9d84671d2067a74.json",
+    "raw/be470e4600784609949d11afe0ea36ba/setup-6ee5b069c2964c318a892b219c4fe455.json",
+    "raw/be470e4600784609949d11afe0ea36ba/setup-962ee66765fa4ee2aca4f15ed8e4d3a6.json",
+    "raw/be470e4600784609949d11afe0ea36ba/setup-9c281841666a4f31957201d1ccd2e161.json",
+    "raw/be470e4600784609949d11afe0ea36ba/setup-c12eb8cd31ac4b39a01630c5da86c53d.json"
+  ],
+  "attemptId": "be470e4600784609949d11afe0ea36ba",
+  "cost": {
+    "batch": {
+      "id": "57df998138b04d20a961d4b37f2201ba",
+      "seconds": 24.299155,
+      "executables": 1
+    },
+    "setupSeconds": 2.9516526,
+    "pilotSeconds": 0,
+    "warmupSeconds": 0,
+    "actualSeconds": 10.8076914
+  }
+}
