@@ -23,34 +23,25 @@ class CampaignSeriesTests(unittest.TestCase):
             cls.charts["load_campaign"](root / "benchmarks/history/engine-v3/20261207T230555548Z-fcf5d776fca8"),
         ]
 
-    @staticmethod
-    def streaming_copy(original):
-        # Adapt only in-memory fixtures, including the references to the observed raw timings.
-        item = copy.deepcopy(original)
-        item["manifest"]["suiteVersion"] = "engine-v4"
-        for key in list(item["cases"]):
-            if "-execution-Table-" not in key:
-                continue
-            new_key = key.replace("-Table-", "-Stream-")
-            case = item["cases"].pop(key)
-            case.update(id=new_key, resultApi="Stream", consumption="Visit every cell once")
-            item["cases"][new_key] = case
-            measurement = item["measurements"].pop(key)
-            measurement["caseId"] = new_key
-            item["measurements"][new_key] = measurement
-        return item
+        cls.streams = [
+            cls.charts["load_campaign"](root / "benchmarks/history/engine-v4/20261222T220249258Z-2e00aef1ced0"),
+            cls.charts["load_campaign"](root / "benchmarks/history/engine-v4/20261229T230236944Z-7b9babdcaebe"),
+        ]
 
     def test_both_suites_render_separately(self):
-        for history, api in [(self.originals, "Table"), ([self.streaming_copy(x) for x in self.originals], "Stream")]:
+        for history, api in [(self.originals, "Table"), (self.streams, "Stream")]:
             self.charts["validate_history"](history)
             for name in ("execution_chart", "scaling_chart"):
                 self.assertIn(f"{api} results fully consumed", self.charts[name](history[-1]))
 
-    def test_mixed_suites_and_wrong_output_are_rejected(self):
-        first, last = self.originals
-        with self.assertRaisesRegex(ValueError, "single benchmark suite"):
-            self.charts["validate_history"]([first, self.streaming_copy(last)])
-        invalid = self.streaming_copy(last)
+    def test_mixed_suites_require_matching_machine_and_full_consumption(self):
+        first, last = self.originals[-1], self.streams[0]
+        self.charts["validate_history"]([first, last])
+        different = copy.deepcopy(last)
+        different["manifest"]["provenance"]["hardware"]["logicalCores"] += 1
+        with self.assertRaisesRegex(ValueError, "Machine configuration"):
+            self.charts["validate_history"]([first, different])
+        invalid = copy.deepcopy(last)
         scenario = self.charts["WORKLOADS"][0][0]
         invalid["cases"][f"{scenario}-execution-Stream-Large"]["resultApi"] = "Typed"
         with self.assertRaisesRegex(ValueError, "full-consumption definition"):

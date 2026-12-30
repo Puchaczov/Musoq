@@ -226,14 +226,16 @@ the read-only Verify/Latest actions themselves do not modify the README or gener
 1. Use the runner's Latest receipt to identify the selected campaign for the new engine version. Retain
    the Verify receipt and campaign path. Local, Dry, incomplete, or unverified runs are not chart points.
 2. Choose two to four distinct recorded engine versions in chronological order, including the new train.
-   Use a single suite for the overview and all release panels. The generator selects `Table` for
-   `engine-v3` and `Stream` for `engine-v4`. Keep the historical charts until at least two
-   comparable Official v4 campaigns are available. Keep the existing baseline when compatible and use recent compatible versions for the remaining
-   points. Compare the same exported case definitions, inputs, consumption and job settings, hardware,
-   and runtime environment. The generator allows only SQL line-ending differences outside string
-   literals; do not weaken its compatibility checks or normalize away meaningful differences. If the
-   new campaign cannot join a comparable series, retain the current charts and report the reason;
-   a separate series or new baseline needs an explicit explanation rather than a continuous trend.
+   Keep the existing baseline when compatible and use recent versions for the remaining points.
+   Match CPU model, architecture, physical and logical core counts, effective processors, RAM rounded
+   to the nearest GiB and maximum parallelism. Keep different machine configurations separate.
+   Compare fully consumed `Table` (engine-v3) and `Stream` (engine-v4) results by workflow.
+   Preserve each release’s native case ID for raw timing ranges. The comparison CSV uses the scenario
+   ID to group the same Large execution workload across releases. SQL, inputs, arguments and job
+   settings must match. Only SQL line endings outside literals may be normalized.
+   Show suite, API, runtime and SDK changes alongside the series. Changes across that boundary
+   reflect the combined upgrade. If the machine or workload differs, retain the current charts
+   and report the incompatibility.
 3. Update `DEFAULT_RUN` and `DEFAULT_HISTORY` in the
    [chart generator](../../../scripts/benchmarks/Generate-ReadmeCharts.py) to the selected retained
    campaigns, then run it from the repository with Python 3 and the pinned .NET SDK. The generator builds

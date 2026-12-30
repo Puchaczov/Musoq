@@ -1148,15 +1148,20 @@ At that scale, bottlenecks in earlier versions became serious limits on what I c
 
 ### Benchmark trends
 
-The charts below follow nine composed synthetic workflows over **100,000 input rows**, using the recorded
-**18.0.0-alpha.3** and **18.0.0-alpha.4** Official campaigns. Both used the same Intel Core Ultra 9 285K,
-.NET 10.0.16 (SDK 10.0.405), BenchmarkDotNet 0.15.8, 24 logical processors, and `reference-desktop` profile.
-See the [18.0.0-alpha.3](benchmarks/history/engine-v4/20261222T220249258Z-2e00aef1ced0/manifest.json) and
-[18.0.0-alpha.4](benchmarks/history/engine-v4/20261229T230236944Z-7b9babdcaebe/manifest.json) campaign records.
+The charts compare nine workflows over **100,000 input rows** on the same Intel Core Ultra 9 285K
+with 24 logical processors. All four Official campaigns used BenchmarkDotNet 0.15.8 on `reference-desktop`.
 
-![Mean execution time and observed min–max ranges across two recorded Musoq versions for nine workflows](images/benchmarks/release-execution.svg)
+| Recorded releases | Result consumption | Runtime and SDK |
+| --- | --- | --- |
+| [17.0.17](benchmarks/history/engine-v3/20261111T233043559Z-f182beae1eb5/manifest.json) and [17.0.25](benchmarks/history/engine-v3/20261207T230555548Z-fcf5d776fca8/manifest.json) | Materialized table (engine-v3) | .NET 10.0.14, SDK 10.0.403 |
+| [18.0.0-alpha.3](benchmarks/history/engine-v4/20261222T220249258Z-2e00aef1ced0/manifest.json) and [18.0.0-alpha.4](benchmarks/history/engine-v4/20261229T230236944Z-7b9babdcaebe/manifest.json) | Streamed rows (engine-v4) | .NET 10.0.16, SDK 10.0.405 |
 
-![Managed allocations per query across the same two recorded Musoq versions and nine workflows; lower is better](images/benchmarks/release-allocations.svg)
+Each percentage compares adjacent points. The change from 17.0.25 to 18.0.0-alpha.3 includes both
+the move to streaming and the runtime upgrade. These measurements cannot isolate their individual effects.
+
+![Mean execution time and observed min–max ranges for nine workflows across Musoq 17 and 18](images/benchmarks/release-execution.svg)
+
+![Managed allocations per query for the same nine workflows across Musoq 17 and 18](images/benchmarks/release-allocations.svg)
 
 Queries are compiled before measurement; inputs are synthetic and in memory, and all result rows are consumed. Source I/O and compilation are excluded. Allocations are cumulative managed bytes per query, rather than peak process memory. Results depend on the query, provider, data distribution, and hardware.
 

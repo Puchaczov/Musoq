@@ -21,6 +21,8 @@ from ReadmeBenchmarkComparisons import prepare_comparisons
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_RUN = ROOT / "benchmarks/history/engine-v4/20261229T230236944Z-7b9babdcaebe"
 DEFAULT_HISTORY = [
+    ROOT / "benchmarks/history/engine-v3/20261111T233043559Z-f182beae1eb5",
+    ROOT / "benchmarks/history/engine-v3/20261207T230555548Z-fcf5d776fca8",
     ROOT / "benchmarks/history/engine-v4/20261222T220249258Z-2e00aef1ced0",
     DEFAULT_RUN,
 ]
@@ -86,10 +88,11 @@ def observed_time_range(campaign, case_id):
     return lower, upper
 
 
-def text(x, y, value, *, size=14, fill="#334155", anchor="start", weight="400"):
+def text(x, y, value, *, size=14, fill="#334155", anchor="start", weight="400", halo=False):
+    outline = ' paint-order="stroke" stroke="#f8fafc" stroke-width="3"' if halo else ""
     return (
         f'<text x="{x:.2f}" y="{y:.2f}" font-size="{size}" fill="{fill}" '
-        f'text-anchor="{anchor}" font-weight="{weight}">{escape(str(value))}</text>'
+        f'text-anchor="{anchor}" font-weight="{weight}"{outline}>{escape(str(value))}</text>'
     )
 
 
@@ -123,10 +126,11 @@ def frame(title, description, version, *, height=560, api=None, subtitle=None):
     ]
 
 
-def finish(parts, provenance, *, height=560):
+def finish(parts, provenance, *, height=560, runtime=None):
+    runtime = runtime or provenance["environment"]["runtime"]
     parts.extend([
         text(32, height - 46, "Execution only; compilation and source I/O excluded.", size=12),
-        text(32, height - 26, f"{provenance['hardware']['cpuModel']} | {provenance['environment']['runtime']} | BenchmarkDotNet Official", size=12),
+        text(32, height - 26, f"{provenance['hardware']['cpuModel']} | {runtime} | BenchmarkDotNet Official", size=12),
         "</g></svg>",
     ])
     return "\n".join(parts) + "\n"
@@ -244,8 +248,36 @@ def load_campaign(directory):
     }
 
 
+def machine_key(provenance):
+    hardware = provenance["hardware"]
+    return (
+        hardware["cpuModel"], hardware["architecture"], hardware["physicalCores"],
+        hardware["logicalCores"], hardware["effectiveProcessors"], round(hardware["memoryBytes"] / 2**30),
+        provenance["environment"]["maxDegreeOfParallelism"],
+    )
+
+
+def comparison_input(campaign):
+    # Partition SQL by workflow while retaining each original measurement and its native case ID.
+    return {
+        "manifest": campaign["manifest"],
+        "measurements": {
+            scenario: campaign["measurements"][execution_id(campaign, scenario, "Large")]
+            for scenario, *_ in TREND_WORKLOADS
+        },
+    }
+
+
 def comparable_definition(case):
     definition = case.copy()
+    consumption = {
+        "Table": "Enumerate every row and consume typed projected values; dispose table results.",
+        "Stream": "Read each row once and consume every projected column.",
+    }
+    api = definition.pop("resultApi")
+    if definition.pop("consumption") != consumption[api]:
+        raise ValueError(f"Expected full consumption: {case['id']}")
+    del definition["id"]
     sql = definition["sql"]
     # Historical exports used CRCRLF. Do not normalize whitespace or SQL literals.
     for literal in re.findall(r"'(?:''|[^'])*'", sql):
@@ -262,9 +294,11 @@ def validate_history(campaigns):
     if timestamps != sorted(timestamps) or len(set(timestamps)) != len(timestamps):
         raise ValueError("Campaigns must be ordered by their recording time")
     baseline = campaigns[0]
-    if any(result_api(item) != result_api(baseline) for item in campaigns):
-        raise ValueError("Release panels require a single benchmark suite and result API")
-    reference = baseline["manifest"]["provenance"]
+    reference = machine_key(baseline["manifest"]["provenance"])
+    baseline_cases = {
+        scenario: comparable_definition(baseline["cases"][execution_id(baseline, scenario, "Large")])
+        for scenario, *_ in TREND_WORKLOADS
+    }
     versions = []
     for campaign in campaigns:
         provenance = campaign["manifest"]["provenance"]
@@ -272,14 +306,14 @@ def validate_history(campaigns):
         if version in versions:
             raise ValueError(f"Duplicate engine version: {version}")
         versions.append(version)
-        if provenance["hardware"] != reference["hardware"] or provenance["environment"] != reference["environment"]:
-            raise ValueError(f"Hardware or environment changed for {version}")
+        if machine_key(provenance) != reference:
+            raise ValueError(f"Machine configuration changed for {version}")
         if provenance["environment"]["mode"] != "Official" or provenance["source"]["dirty"]:
             raise ValueError(f"Require an Official campaign from a clean source tree: {version}")
         for scenario, *_ in TREND_WORKLOADS:
             case_id = execution_id(campaign, scenario, "Large")
             case = campaign["cases"][case_id]
-            if comparable_definition(case) != comparable_definition(baseline["cases"][case_id]):
+            if comparable_definition(case) != baseline_cases[scenario]:
                 raise ValueError(f"Workflow definition changed: {version}, {case_id}")
             if case["inputCount"] != 100000 or case["inputUnit"] != "rows":
                 raise ValueError(f"Require 100,000 input rows: {case_id}")
@@ -356,7 +390,7 @@ def release_panel(origin, workload, series, versions):
             label_y = y(upper) - 8
         parts.extend([
             f'<circle cx="{x(index):.2f}" cy="{y(value):.2f}" r="4" fill="{color}"/>',
-            text(x(index), label_y, measurement_label(value, unit), size=11, anchor="middle", weight="600"),
+            text(x(index), label_y, measurement_label(value, unit), size=11, anchor="middle", weight="600", halo=True),
             text(x(index), top + 169, version.partition("-")[0], size=11, anchor="middle"),
         ])
         suffix = version.partition("-")[2]
@@ -385,16 +419,19 @@ def release_chart(campaigns, metric, comparisons):
     timing = metric == "meanNanoseconds"
     if timing:
         description += "Timing whiskers show the observed minimum and maximum. "
+    for campaign, version in zip(campaigns, versions):
+        manifest = campaign["manifest"]
+        env = manifest["provenance"]["environment"]
+        description += f"{version} uses {manifest['suiteVersion']} {result_api(campaign)}, {env['runtime']} (SDK {env['sdk']}). "
     panels = []
     for index, workload in enumerate(TREND_WORKLOADS):
-        case_id = execution_id(campaigns[-1], workload[0], "Large")
-        series = trend_values(comparisons, case_id, metric)
+        series = trend_values(comparisons, workload[0], metric)
         values, unit = series["values"], series["unit"]
         if timing:
             divisor = 1e9 if unit == "s" else 1e6
             series["ranges"] = [
                 (lower / divisor, upper / divisor)
-                for lower, upper in (observed_time_range(campaign, case_id) for campaign in campaigns)
+                for lower, upper in (observed_time_range(c, execution_id(c, workload[0], "Large")) for c in campaigns)
             ]
         description += workload[1] + ": "
         for position, (version, value) in enumerate(zip(versions, values)):
@@ -414,14 +451,17 @@ def release_chart(campaigns, metric, comparisons):
         panels.extend(release_panel(origin, workload, series, versions))
     provenance = campaigns[-1]["manifest"]["provenance"]
     parts = frame(title, description, versions[-1], height=height,
-                  subtitle="100,000 synthetic input rows | Same workflow definitions, hardware and runtime")
+                  subtitle="100,000 synthetic input rows | Same workflows and machine configuration | All results consumed")
     parts.append(text(32, 91, "Lower is better | Green: decrease; red: increase | Each panel has its own zero-based scale", size=12))
     parts.extend(panels)
     if metric == "allocatedBytesPerOperation":
         parts.append(text(32, height - 71, "Cumulative managed allocations per query; this does not measure peak process memory.", size=12))
     else:
         parts.append(text(32, height - 71, "Dots show means | Whiskers show observed min–max | Percentages compare means", size=12))
-    return finish(parts, provenance, height=height)
+    contexts = [
+        f"{result_api(c)} / {c['manifest']['provenance']['environment']['runtime']}" for c in campaigns
+    ]
+    return finish(parts, provenance, height=height, runtime=" → ".join(dict.fromkeys(contexts)))
 
 
 def main():
@@ -435,15 +475,15 @@ def main():
     measurements = campaign["measurements"]
     history = [load_campaign(directory) for directory in args.history_directories]
     validate_history(history)
-    if result_api(campaign) != result_api(history[-1]):
-        raise ValueError("Use the same benchmark suite for the overview and release panels")
+    if machine_key(campaign["manifest"]["provenance"]) != machine_key(history[-1]["manifest"]["provenance"]):
+        raise ValueError("Use the same machine for the overview and release panels")
     provenance = campaign["manifest"]["provenance"]
     if provenance["environment"]["mode"] != "Official" or provenance["source"]["dirty"]:
         raise ValueError("The overview requires an Official campaign from a clean source tree")
     for case in [execution_id(campaign, scenario, size) for scenario, *_ in WORKLOADS for size in ("Small", "Medium", "Large")]:
         assert measurements[case]["status"] == "complete", case
     comparisons = prepare_comparisons(
-        history, [execution_id(campaign, scenario, "Large") for scenario, *_ in TREND_WORKLOADS],
+        [comparison_input(c) for c in history], [scenario for scenario, *_ in TREND_WORKLOADS],
         work_directory=args.work_directory,
     )
     charts = {

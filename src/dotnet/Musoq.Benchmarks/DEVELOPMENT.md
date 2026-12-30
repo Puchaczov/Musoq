@@ -20,7 +20,7 @@ Follow the repository-wide guide and the measurement contract in README.md.
 - Keep the wrapper thin and use ordinary C#. Do not introduce a query DSL or aggregate scoring.
 - First compilation requires a fresh process without preceding compilation. Warmed process does not imply cache hit;
   define these paths through their setup boundaries without compiler probes.
-- Preserve branch/commit and CPU/core/RAM/runtime provenance. Separate machine/environment series.
+- Preserve branch/commit and CPU/core/RAM/runtime provenance. Separate machine/environment series for controlled comparisons. For README release trends, group by [machine configuration](README.md#refreshing-readme-performance-charts) and disclose runtime and result API changes.
 - Persist per-case attempts and raw JSON; failures remain visible. Resume requires identical source revision,
   engine version, suite, exact cases and environment/settings. Successful cases and complete campaigns are immutable.
 - Official history is committable. Working binaries/logs remain ignored. Never automatically commit or push results.
