@@ -88,7 +88,7 @@ public sealed partial class ExecutionCSharpRenderer
         {
             var shared = loop.SharedUpdates!;
             var input = RenderExpression(shared.Input, context).NormalizeWhitespace().ToFullString();
-            var updates = SyntaxFactory.Block(SharedNumericBody(shared, SyntaxFactory.IdentifierName("__value")));
+            var updates = RenderOrderedDoubleFold(shared);
             var countUpdates = loop
                 .Body.Nodes.OfType<ExecutionAggregateSet>()
                 .Where(set => AggregateInlinePolicy.Resolve(set.Accumulator.Kernel) == AggregateInlineKind.CountAll)
@@ -106,8 +106,7 @@ public sealed partial class ExecutionCSharpRenderer
                     public void Apply({{groupType}} {{target.Group.Name}}, scoped global::System.ReadOnlySpan<double> __values, long __rows)
                     {
                         {{string.Join("\n", countUpdates)}}
-                        foreach (var __value in __values)
-                            {{updates.NormalizeWhitespace().ToFullString()}}
+                        {{updates}}
                     }
                 }
                 """

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using Musoq.Schema.DataSources;
 
@@ -73,10 +74,16 @@ public static class OrderedDoubleAggregate<TRow, TKey, TGroup>
     private const int PageSize = 128;
     private const long PageBudget = 48L * 1024 * 1024;
 
+    [InlineArray(PageSize)]
+    private struct PageValues
+    {
+        private double _element0;
+    }
+
     private sealed class Page
     {
-        public readonly double[] Values = new double[PageSize];
         public Page? Next;
+        public PageValues Values;
     }
 
     private sealed class Pages
@@ -133,31 +140,45 @@ public static class OrderedDoubleAggregate<TRow, TKey, TGroup>
 
         public Group Create(TKey key) => new(operations.Create(key));
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Accumulate(scoped in TRow row, Group group, ref DecimalAggregationBounds bounds)
         {
             var value = operations.ReadValue(in row);
             if (group.State is { } state)
-            {
-                operations.Apply(state, value.HasValue ? [value.Value] : [], 1);
-                return true;
-            }
+                return ApplySerial(state, value);
+
             group.Rows++;
             if (!value.HasValue)
                 return true;
+
             var page = group.Tail;
-            if (page is null || group.Used == PageSize)
-            {
-                page = group.Storage!.Rent();
-                if (page is null)
-                    return false;
-                if (group.Tail is null)
-                    group.Head = page;
-                else
-                    group.Tail.Next = page;
-                group.Tail = page;
-                group.Used = 0;
-            }
-            page.Values[group.Used++] = value.Value;
+            var index = group.Used;
+            if (page is null || (uint)index >= PageSize)
+                return AppendPage(group, value.GetValueOrDefault());
+
+            page.Values[index] = value.GetValueOrDefault();
+            group.Used = index + 1;
+            return true;
+        }
+
+        private bool ApplySerial(TGroup state, double? value)
+        {
+            operations.Apply(state, value.HasValue ? [value.Value] : [], 1);
+            return true;
+        }
+
+        private static bool AppendPage(Group group, double value)
+        {
+            var page = group.Storage!.Rent();
+            if (page is null)
+                return false;
+            if (group.Tail is null)
+                group.Head = page;
+            else
+                group.Tail.Next = page;
+            group.Tail = page;
+            page.Values[0] = value;
+            group.Used = 1;
             return true;
         }
 
@@ -175,7 +196,7 @@ public static class OrderedDoubleAggregate<TRow, TKey, TGroup>
             {
                 token.ThrowIfCancellationRequested();
                 var last = page == partial.Tail;
-                operations.Apply(target.State!, page.Values.AsSpan(0, last ? partial.Used : PageSize), rows);
+                operations.Apply(target.State!, page.Values[..(last ? partial.Used : PageSize)], rows);
                 if (last)
                     return;
                 rows = 0;

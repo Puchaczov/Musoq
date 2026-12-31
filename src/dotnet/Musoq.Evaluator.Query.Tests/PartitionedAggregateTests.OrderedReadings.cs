@@ -126,6 +126,43 @@ public sealed partial class PartitionedAggregateTests
     }
 
     [TestMethod]
+    [DataRow(127)]
+    [DataRow(128)]
+    [DataRow(129)]
+    public void OrderedTotalsPreserveEveryAdditionAcrossPageBoundaries(int prefixLength)
+    {
+        const string sql = """
+            select Region, Sum(Reading), Avg(Reading), Min(Reading), Max(Reading), Count(Reading), Count(*)
+            from #readings.rows() group by Region
+            """;
+        var zeros = Enumerable.Repeat(new object?[] { "A", 0d }, prefixLength - 1);
+        var source = new OrderedReadingSchema([
+            [
+                ["A", null],
+                ["B", -0d],
+            ],
+            [.. zeros, ["A", 1e20], ["A", null], ["A", -1e20], ["A", 3d], ["B", null]],
+            [
+                ["A", null],
+            ],
+        ]);
+        using var query = InstanceCreator.CompileForExecution(sql, "boundaries", source, _logger, Options);
+        using var table = query.RunTable(TestContext.CancellationToken);
+        var rows = table.ToArray();
+
+        Assert.HasCount(2, rows);
+        Assert.AreEqual(3d, rows[0].GetValue<double?>(1));
+        Assert.AreEqual(3d / (prefixLength + 2), rows[0].GetValue<double?>(2));
+        Assert.AreEqual(-1e20, rows[0].GetValue<double?>(3));
+        Assert.AreEqual(1e20, rows[0].GetValue<double?>(4));
+        Assert.AreEqual(prefixLength + 2L, rows[0].GetValue<long>(5));
+        Assert.AreEqual(prefixLength + 5L, rows[0].GetValue<long>(6));
+        Assert.AreEqual(long.MinValue, BitConverter.DoubleToInt64Bits(rows[1].GetValue<double?>(1)!.Value));
+        Assert.AreEqual(long.MinValue, BitConverter.DoubleToInt64Bits(rows[1].GetValue<double?>(2)!.Value));
+        Assert.AreEqual(3, source.Commits);
+    }
+
+    [TestMethod]
     public void OrderedReadingsReplayAnEntireRejectedBlockAfterACorrectPrefix()
     {
         var distinct = Enumerable.Range(0, 18000).Select(i => new object?[] { "X" + i, 1d }).ToArray();
